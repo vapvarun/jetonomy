@@ -920,7 +920,7 @@ class Space extends Model {
 		if ( self::slug_taken( $slug, $id ) ) {
 			return new \WP_Error(
 				'jetonomy_slug_taken',
-				/* translators: 1: the slug the owner typed, 2: the singular Space label, lowercase. */
+				/* translators: 1: the slug the owner typed, 2: the singular Space or Category label, lowercase. */
 				sprintf( __( 'The slug "%1$s" is already used by another %2$s.', 'jetonomy' ), $slug, \Jetonomy\space_label( false, true ) ),
 				array( 'status' => 409 )
 			);

@@ -1906,7 +1906,7 @@ class Template_Loader {
 			'networkError'          => __( 'Network error. Please try again.', 'jetonomy' ),
 			'follow'                => __( 'Follow', 'jetonomy' ),
 			'following'             => __( 'Following', 'jetonomy' ),
-			/* translators: %s: a space: the space label the site owner configured (e.g. space, group), or a space title. */
+			/* translators: %s: the name of what is followed: a space or category name, or the space label. */
 			'followingSpace'        => sprintf( __( 'Following %s', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
 			/* translators: %s: the unfollowed space or topic title. */
 			'unfollowedSpace'       => sprintf( __( 'Unfollowed %s', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),

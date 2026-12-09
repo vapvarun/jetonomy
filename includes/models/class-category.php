@@ -138,7 +138,7 @@ class Category extends Model {
 				// so say why instead of quietly renaming it - wp_update_term() rule.
 				return new \WP_Error(
 					'jetonomy_slug_taken',
-					/* translators: 1: the slug the owner typed, 2: the singular Category label, lowercase. */
+					/* translators: 1: the slug the owner typed, 2: the singular Space or Category label, lowercase. */
 					sprintf( __( 'The slug "%1$s" is already used by another %2$s.', 'jetonomy' ), $slug, \Jetonomy\jetonomy_label( 'category', false, true ) ),
 					array( 'status' => 409 )
 				);

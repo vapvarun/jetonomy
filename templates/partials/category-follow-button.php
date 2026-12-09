@@ -21,9 +21,9 @@ if ( ! is_user_logged_in() || empty( $category->id ) ) {
 }
 
 $jt_cat_following = \Jetonomy\Models\Subscription::is_subscribed( get_current_user_id(), 'category', (int) $category->id );
-/* translators: %s: category name. */
+/* translators: %s: the name of the space or category being followed. */
 $jt_label_off = sprintf( __( 'Follow %s', 'jetonomy' ), (string) $category->name );
-/* translators: %s: category name. */
+/* translators: %s: the name of what is followed: a space or category name, or the space label. */
 $jt_label_on = sprintf( __( 'Following %s', 'jetonomy' ), (string) $category->name );
 ?>
 <button type="button" class="jt-btn jt-btn-sm jt-follow-category-btn <?php echo esc_attr( $jt_cat_following ? 'jt-btn-fill jt-following' : 'jt-btn-ghost' ); ?>"

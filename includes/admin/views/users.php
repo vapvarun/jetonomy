@@ -191,7 +191,7 @@ $restriction_labels = array(
 						<div class="row-actions">
 							<span class="edit"><a href="<?php echo esc_url( get_edit_user_link( $u->user_id ) ); ?>"><?php esc_html_e( 'View Profile', 'jetonomy' ); ?></a> | </span>
 							<?php if ( current_user_can( 'manage_options' ) ) : ?>
-								<?php /* translators: %s: space label, plural, lowercase (e.g. "spaces"). */ ?>
+								<?php /* translators: %s: the plural space label. */ ?>
 								<span class="follow-all"><a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=jetonomy_follow_all_spaces&user_id=' . absint( $u->user_id ) ), 'jetonomy_follow_all_spaces_' . absint( $u->user_id ) ) ); ?>"><?php echo esc_html( sprintf( __( 'Follow all %s', 'jetonomy' ), \Jetonomy\space_label( true, true ) ) ); ?></a> | </span>
 							<?php endif; ?>
 							<span class="trust"><a href="#" class="jetonomy-change-trust-trigger" data-user-id="<?php echo absint( $u->user_id ); ?>" data-current="<?php echo absint( $u->trust_level ); ?>"><?php esc_html_e( 'Change Trust Level', 'jetonomy' ); ?></a><?php echo $jt_may_restrict ? ' | ' : ''; ?></span>

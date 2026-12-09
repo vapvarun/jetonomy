@@ -2,14 +2,14 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Jetonomy 2.1.0\n"
+"Project-Id-Version: Jetonomy 2.2.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/jetonomy\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09T20:56:07+00:00\n"
+"POT-Creation-Date: 2026-12-09T21:03:24+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -962,10 +962,8 @@ msgid "Deleted user (#%d)"
 msgstr ""
 
 #. translators: %s: what was deleted, a lowercase label such as "member", "topic" or "reply".
-#. translators: %s: the plural Member label.
 #: includes/admin/class-activity-list-table.php:313
 #: includes/admin/class-activity-list-table.php:458
-#: includes/admin/views/settings.php:477
 #, php-format
 msgid "Deleted %s"
 msgstr ""
@@ -3569,6 +3567,12 @@ msgstr ""
 msgid "What happens to community data when someone leaves or the plugin is deleted."
 msgstr ""
 
+#. translators: %s: the singular Member label, lowercase.
+#: includes/admin/views/settings.php:477
+#, php-format
+msgid "When a %s is deleted"
+msgstr ""
+
 #. translators: 1: topic label, plural, lowercase. 2: reply label, plural, lowercase. 3: member label, singular, lowercase.
 #: includes/admin/views/settings.php:481
 #, php-format
@@ -5801,8 +5805,7 @@ msgstr ""
 msgid "View Profile"
 msgstr ""
 
-#. translators: %s: space label, plural, lowercase (e.g. "spaces").
-#. translators: %s: space label, plural (e.g. "Spaces").
+#. translators: %s: the plural space label.
 #: includes/admin/views/users.php:195
 #: templates/views/subscriptions.php:107
 #, php-format
@@ -7888,8 +7891,7 @@ msgstr ""
 msgid "Following"
 msgstr ""
 
-#. translators: %s: a space: the space label the site owner configured (e.g. space, group), or a space title.
-#. translators: %s: category name.
+#. translators: %s: the name of what is followed: a space or category name, or the space label.
 #: includes/class-template-loader.php:1910
 #: includes/helpers.php:716
 #: templates/partials/category-follow-button.php:27
@@ -8488,8 +8490,7 @@ msgstr ""
 msgid "No %1$s in this %2$s yet."
 msgstr ""
 
-#. translators: %s: space title.
-#. translators: %s: category name.
+#. translators: %s: the name of the space or category being followed.
 #: includes/helpers.php:714
 #: templates/partials/category-follow-button.php:25
 #, php-format
@@ -9192,8 +9193,7 @@ msgstr ""
 msgid "You cannot block a moderator."
 msgstr ""
 
-#. translators: 1: the slug the owner typed, 2: the singular Category label, lowercase.
-#. translators: 1: the slug the owner typed, 2: the singular Space label, lowercase.
+#. translators: 1: the slug the owner typed, 2: the singular Space or Category label, lowercase.
 #: includes/models/class-category.php:142
 #: includes/models/class-space.php:924
 #, php-format
@@ -10257,8 +10257,7 @@ msgstr ""
 msgid "%s not posted"
 msgstr ""
 
-#. translators: %s: the topic or reply label, singular or plural.
-#. translators: %s: the topic label, singular and lowercase (e.g. topic).
+#. translators: %s: the topic or reply label.
 #: includes/notifications/class-notifier.php:1945
 #: includes/notifications/class-notifier.php:1949
 #: templates/partials/feed-card.php:121

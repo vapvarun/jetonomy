@@ -710,9 +710,9 @@ if ( ! function_exists( 'jetonomy_render_space_grid' ) ) {
 			$jt_desc   = (string) ( $space->description ?? '' );
 			// Each button names its space: a page of identical "Follow" buttons is
 			// unusable from a screen reader's button list. The visible word stays in the name.
-			/* translators: %s: space title. */
+			/* translators: %s: the name of the space or category being followed. */
 			$jt_label_off = sprintf( __( 'Follow %s', 'jetonomy' ), (string) $space->title );
-			/* translators: %s: a space: the space label the site owner configured (e.g. space, group), or a space title. */
+			/* translators: %s: the name of what is followed: a space or category name, or the space label. */
 			$jt_label_on = sprintf( __( 'Following %s', 'jetonomy' ), (string) $space->title );
 			?>
 			<li class="jt-card jt-space-card<?php echo '' !== $jt_cover ? ' jt-space-card--cover' : ''; ?>">

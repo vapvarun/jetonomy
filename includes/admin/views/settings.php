@@ -474,7 +474,7 @@ $jetonomy_schema = \Jetonomy\Settings::schema();
 				</div>
 				<table class="form-table"><!-- jetonomy-audit-table-ok: core .form-table; wp-admin stacks label/field rows below 782px -->
 					<tr>
-						<th scope="row"><?php /* translators: %s: the plural Member label. */ echo esc_html( sprintf( __( 'Deleted %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', true ) ) ); ?></th>
+						<th scope="row"><?php /* translators: %s: the singular Member label, lowercase. */ echo esc_html( sprintf( __( 'When a %s is deleted', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', false, true ) ) ); ?></th>
 						<td>
 							<label>
 								<input type="checkbox" name="jetonomy_settings[erase_content_on_delete]" value="1" <?php checked( ! empty( $settings['erase_content_on_delete'] ) ); ?> <?php disabled( ! current_user_can( 'delete_users' ) ); ?>>

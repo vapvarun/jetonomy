@@ -1941,11 +1941,11 @@ class Notifier {
 		);
 		$type_label  = esc_html( $type_labels[ $type ] ?? ucfirst( str_replace( '_', ' ', $type ) ) );
 
-		/* translators: %s: the topic or reply label, singular or plural. */
+		/* translators: %s: the topic or reply label. */
 		$view_topic = sprintf( __( 'View %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic' ) );
 		$cta_labels = array(
 			'reply_to_post'          => $view_topic,
-			/* translators: %s: the topic or reply label, singular or plural. */
+			/* translators: %s: the topic or reply label. */
 			'reply_to_reply'         => sprintf( __( 'View %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply' ) ),
 			'mention'                => $view_topic,
 			'vote_on_post'           => $view_topic,

@@ -104,7 +104,7 @@ $jt_render_group = static function ( array $items, string $type, string $base, a
 				<?php // One click follows every space the member can read; a queued job, no notifications (REST: POST /subscriptions/follow-all-spaces). ?>
 				<button type="button" class="jt-btn jt-btn-ghost jt-btn-sm" data-wp-on--click="actions.followAllSpaces">
 					<?php jetonomy_echo_icon( 'bell', 14 ); ?>
-					<?php /* translators: %s: space label, plural (e.g. "Spaces"). */ echo esc_html( sprintf( __( 'Follow all %s', 'jetonomy' ), \Jetonomy\space_label( true ) ) ); ?>
+					<?php /* translators: %s: the plural space label. */ echo esc_html( sprintf( __( 'Follow all %s', 'jetonomy' ), \Jetonomy\space_label( true ) ) ); ?>
 				</button>
 			</div>
 

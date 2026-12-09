@@ -3507,8 +3507,8 @@ button.jt-mobile-tab { background: none; border: 0; font: inherit; font-size: 0.
 
 /* ── Skeleton Loading Placeholders ── */
 @keyframes jt-shimmer {
-  0% { background-position: right -400px top 0; }
-  100% { background-position: right 400px top 0; }
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
 }
 .jt-skeleton {
   background: linear-gradient(-90deg, var(--jt-bg-muted) 25%, var(--jt-bg-subtle) 50%, var(--jt-bg-muted) 75%);
