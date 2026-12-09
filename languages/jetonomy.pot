@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09T20:51:03+00:00\n"
+"POT-Creation-Date: 2026-12-09T20:56:07+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -1118,7 +1118,7 @@ msgstr ""
 #: includes/admin/class-revisions-list-table.php:437
 #: includes/admin/views/content.php:89
 #: includes/admin/views/replies.php:128
-#: templates/views/search.php:301
+#: templates/views/search.php:300
 #: templates/views/space-members.php:393
 msgid "Clear"
 msgstr ""
@@ -1137,8 +1137,8 @@ msgstr ""
 #: includes/admin/class-admin.php:167
 #: includes/admin/views/tags.php:46
 #: templates/partials/compose-fields.php:120
-#: templates/views/search.php:315
-#: templates/views/search.php:462
+#: templates/views/search.php:314
+#: templates/views/search.php:461
 #: templates/views/single-post.php:611
 msgid "Tags"
 msgstr ""
@@ -2239,7 +2239,7 @@ msgstr ""
 #: includes/admin/views/replies.php:145
 #: includes/admin/views/tags.php:83
 #: templates/views/moderation.php:460
-#: templates/views/search.php:300
+#: templates/views/search.php:299
 #: templates/views/space-moderation.php:260
 msgid "Apply"
 msgstr ""
@@ -2280,7 +2280,7 @@ msgstr ""
 #: includes/admin/views/replies.php:187
 #: includes/admin/views/replies.php:315
 #: includes/admin/views/replies.php:341
-#: templates/views/search.php:288
+#: templates/views/search.php:287
 msgid "Author"
 msgstr ""
 
@@ -6349,7 +6349,7 @@ msgid "You can only edit your own %s."
 msgstr ""
 
 #: includes/api/class-search-controller.php:155
-#: templates/views/search.php:485
+#: templates/views/search.php:484
 msgid "Search query must be at least 2 characters."
 msgstr ""
 
@@ -7780,6 +7780,7 @@ msgstr ""
 #: includes/class-template-loader.php:1448
 #: templates/partials/empty-state.php:118
 #: templates/partials/empty-state.php:119
+#: templates/views/search.php:252
 msgid "Search the community"
 msgstr ""
 
@@ -8459,7 +8460,7 @@ msgstr ""
 
 #: includes/functions.php:2028
 #: templates/views/notifications.php:113
-#: templates/views/search.php:311
+#: templates/views/search.php:310
 #: assets/js/admin-settings.js:256
 msgid "All"
 msgstr ""
@@ -12404,56 +12405,50 @@ msgstr ""
 msgid "Mark as read"
 msgstr ""
 
-#. translators: %s: the plural space label the site owner configured (e.g. spaces, groups).
-#: templates/views/search.php:253
-#, php-format
-msgid "Search discussions, %s, tags…"
-msgstr ""
-
-#: templates/views/search.php:274
+#: templates/views/search.php:273
 msgid "Filters"
 msgstr ""
 
-#: templates/views/search.php:279
+#: templates/views/search.php:278
 msgid "Date from"
 msgstr ""
 
-#: templates/views/search.php:282
+#: templates/views/search.php:281
 msgid "Date to"
 msgstr ""
 
-#: templates/views/search.php:285
+#: templates/views/search.php:284
 msgid "Tag"
 msgstr ""
 
-#: templates/views/search.php:286
+#: templates/views/search.php:285
 msgid "e.g. javascript"
 msgstr ""
 
-#: templates/views/search.php:289
+#: templates/views/search.php:288
 msgid "Name or username"
 msgstr ""
 
-#: templates/views/search.php:291
+#: templates/views/search.php:290
 #: assets/js/blocks-editor.js:97
 msgid "Sort"
 msgstr ""
 
-#: templates/views/search.php:293
+#: templates/views/search.php:292
 msgid "Relevance"
 msgstr ""
 
-#: templates/views/search.php:294
+#: templates/views/search.php:293
 #: templates/views/single-post.php:929
 msgid "Newest"
 msgstr ""
 
-#: templates/views/search.php:295
+#: templates/views/search.php:294
 msgid "Most voted"
 msgstr ""
 
 #. translators: %d: number of results
-#: templates/views/search.php:336
+#: templates/views/search.php:335
 #, php-format
 msgid "%d result"
 msgid_plural "%d results"
@@ -12461,23 +12456,23 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: search query
-#: templates/views/search.php:362
+#: templates/views/search.php:361
 #, php-format
 msgid "No results for \"%s\""
 msgstr ""
 
-#: templates/views/search.php:363
+#: templates/views/search.php:362
 msgid "Try different or fewer keywords, or browse the community."
 msgstr ""
 
 #. translators: %s: the plural space label the site owner configured (e.g. spaces, groups).
-#: templates/views/search.php:365
+#: templates/views/search.php:364
 #, php-format
 msgid "Browse all %s"
 msgstr ""
 
 #. translators: %s: the plural space label the site owner configured (e.g. spaces, groups).
-#: templates/views/search.php:484
+#: templates/views/search.php:483
 #, php-format
 msgid "Enter a search term above to find discussions, %s, and tags."
 msgstr ""
@@ -13993,7 +13988,7 @@ msgid "Submitting…"
 msgstr ""
 
 #. translators: %d: number of characters still allowed in the title.
-#: assets/js/composer.js:1259
+#: assets/js/composer.js:1266
 #, js-format
 msgid "%d character left"
 msgid_plural "%d characters left"
@@ -14001,7 +13996,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: maximum title length in characters.
-#: assets/js/composer.js:1265
+#: assets/js/composer.js:1272
 #, js-format
 msgid "Titles can be up to %d characters."
 msgstr ""

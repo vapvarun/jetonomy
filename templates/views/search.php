@@ -249,8 +249,7 @@ $crumbs = array(
 					<span class="jt-search-page-icon" aria-hidden="true"><?php jetonomy_echo_icon( 'search', 20 ); ?></span>
 					<input type="text" name="q" dir="auto"
 						value="<?php echo esc_attr( $q ); ?>"
-						<?php /* translators: %s: the plural space label the site owner configured (e.g. spaces, groups). */ ?>
-						placeholder="<?php echo esc_attr( sprintf( __( 'Search discussions, %s, tags…', 'jetonomy' ), \Jetonomy\space_label( true, true ) ) ); ?>"
+						placeholder="<?php esc_attr_e( 'Search the community', 'jetonomy' ); ?>"
 						autofocus>
 				</div>
 				<input type="hidden" name="filter" value="<?php echo esc_attr( $filter ); ?>">
