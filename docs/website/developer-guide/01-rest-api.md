@@ -259,7 +259,7 @@ Full-text search across Posts, Replies, Spaces, and Tags. Uses MySQL `FULLTEXT` 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | `q` | string | Yes | - | Query string (min 2 chars) |
-| `type` | string | - | `post` | `post`, `reply`, `space`, `tag`, `all` |
+| `type` | string | - | `post` | `post`, `reply`, `space`, `category`, `tag`, `all` |
 | `space_id` | int | - | - | Restrict to a specific space |
 | `date_from` | string | - | - | ISO date `YYYY-MM-DD` |
 | `date_to` | string | - | - | ISO date `YYYY-MM-DD` |
@@ -267,7 +267,7 @@ Full-text search across Posts, Replies, Spaces, and Tags. Uses MySQL `FULLTEXT` 
 | `tag` | string | - | - | Filter by tag slug |
 | `sort` | string | - | `relevance` | `relevance`, `newest`, `votes` |
 
-Using `type=all` returns a grouped response with `posts`, `spaces`, and `tags` keys.
+Using `type=all` returns a grouped response with `posts`, `spaces`, `categories`, and `tags` keys. A category row carries `parent_name` for sub-categories, and categories a member may not see (hidden, or with no space they can read) are left out.
 
 ```javascript
 const params = new URLSearchParams({

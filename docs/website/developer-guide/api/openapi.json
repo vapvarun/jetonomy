@@ -6817,6 +6817,7 @@
                 "post",
                 "reply",
                 "space",
+                "category",
                 "tag",
                 "all"
               ],

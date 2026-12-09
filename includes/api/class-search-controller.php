@@ -44,7 +44,7 @@ class Search_Controller extends Base_Controller {
 					'type'      => array(
 						'type'    => 'string',
 						'default' => 'post',
-						'enum'    => array( 'post', 'reply', 'space', 'tag', 'all' ),
+						'enum'    => array( 'post', 'reply', 'space', 'category', 'tag', 'all' ),
 					),
 					'space_id'  => array(
 						'type'    => 'integer',
@@ -185,7 +185,7 @@ class Search_Controller extends Base_Controller {
 		// The words to highlight in results, matched as word prefixes.
 		$terms = \Jetonomy\Search\Fulltext_Search::query_terms( (string) $q );
 
-		// Combined "all" mode returns posts, spaces, and tags grouped. Limit/offset
+		// Combined "all" mode returns posts, spaces, categories and tags grouped. Limit/offset
 		// apply to the posts group only — spaces/tags are a header slice (a fixed
 		// preview list), not a paginated collection in this mode.
 		if ( 'all' === $type || empty( $type ) ) {
@@ -214,6 +214,13 @@ class Search_Controller extends Base_Controller {
 					'limit' => 20,
 				)
 			) : $none;
+			$found_cats   = $side ? $adapter->query(
+				array(
+					'type'  => 'category',
+					'q'     => $q,
+					'limit' => 10,
+				)
+			) : $none;
 			$found_tags   = $side ? $adapter->query(
 				array(
 					'type'  => 'tag',
@@ -225,13 +232,15 @@ class Search_Controller extends Base_Controller {
 			$posts_total  = $found_posts['total'];
 			$spaces       = $found_spaces['items'];
 			$spaces_total = $found_spaces['total'];
+			$cats         = $found_cats['items'];
+			$cats_total   = $found_cats['total'];
 			$tags         = $found_tags['items'];
 			$tags_total   = $found_tags['total'];
 
 			$response = new WP_REST_Response(
 				array(
 					'data' => array(
-						'posts'  => array_map(
+						'posts'      => array_map(
 							function ( $row ) {
 								$item         = $this->prepare_post( $row );
 								$item['type'] = 'post';
@@ -242,14 +251,21 @@ class Search_Controller extends Base_Controller {
 						// Base_Controller::prepare_space(). Casting the raw row here
 						// shipped string-typed numerics and internal columns to
 						// clients.
-						'spaces' => array_map(
+						'spaces'     => array_map(
 							function ( $row ) {
 								$item         = $this->prepare_space( $row );
 								$item['type'] = 'space';
 								return $item; },
 							$spaces
 						),
-						'tags'   => array_map(
+						'categories' => array_map(
+							function ( $row ) {
+								$item         = $this->prepare_category( $row );
+								$item['type'] = 'category';
+								return $item; },
+							$cats
+						),
+						'tags'       => array_map(
 							function ( $row ) {
 								return (array) $row; },
 							$tags
@@ -261,9 +277,10 @@ class Search_Controller extends Base_Controller {
 						// callers that need a combined number can add them up themselves.
 						'total'    => $posts_total,
 						'totals'   => array(
-							'posts'  => $posts_total,
-							'spaces' => $spaces_total,
-							'tags'   => $tags_total,
+							'posts'      => $posts_total,
+							'spaces'     => $spaces_total,
+							'categories' => $cats_total,
+							'tags'       => $tags_total,
 						),
 						'offset'   => $offset,
 						'has_more' => ( $offset + count( $posts ) ) < $posts_total,
@@ -282,7 +299,7 @@ class Search_Controller extends Base_Controller {
 		$results = array();
 		$total   = 0;
 
-		if ( in_array( $type, array( 'post', 'reply', 'space', 'tag' ), true ) ) {
+		if ( in_array( $type, array( 'post', 'reply', 'space', 'category', 'tag' ), true ) ) {
 			$found   = $adapter->query(
 				array_merge(
 					$scope,
@@ -319,6 +336,9 @@ class Search_Controller extends Base_Controller {
 				switch ( $type ) {
 					case 'space':
 						$item = $this->prepare_space( $row );
+						break;
+					case 'category':
+						$item = $this->prepare_category( $row );
 						break;
 					case 'post':
 						$item = $this->prepare_post( $row );

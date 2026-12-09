@@ -278,27 +278,6 @@ class Categories_Controller extends Base_Controller {
 	}
 
 	/**
-	 * Format a category object for API output.
-	 */
-	private function prepare_category( object $category ): array {
-		return array(
-			'id'            => (int) $category->id,
-			'name'          => $category->name,
-			'slug'          => $category->slug,
-			'description'   => $category->description ?? '',
-			'parent_id'     => $category->parent_id ? (int) $category->parent_id : null,
-			'icon'          => $category->icon ?? '',
-			'color'         => $category->color ?? '',
-			'visibility'    => $category->visibility ?? 'public',
-			'sort_order'    => (int) ( $category->sort_order ?? 0 ),
-			'space_count'   => (int) ( $category->space_count ?? 0 ),
-			// Whether the viewer follows this category (and so every space in it).
-			'is_subscribed' => get_current_user_id() ? \Jetonomy\Models\Subscription::is_subscribed( get_current_user_id(), 'category', (int) $category->id ) : false,
-			'created_at'    => $category->created_at ?? null,
-		);
-	}
-
-	/**
 	 * Args for create_item.
 	 */
 	private function get_create_args(): array {

@@ -104,6 +104,11 @@ class Fulltext_Search implements Search_Query_Adapter {
 					'items' => $this->search_spaces( $q, $limit, $offset ),
 					'total' => $count ? $this->count_spaces( $q ) : 0,
 				);
+			case 'category':
+				return array(
+					'items' => $this->search_categories( $q, $limit, $offset ),
+					'total' => $count ? $this->count_categories( $q ) : 0,
+				);
 			case 'tag':
 				return array(
 					'items' => $this->search_tags( $q, $limit, $offset ),
@@ -448,6 +453,61 @@ class Fulltext_Search implements Search_Query_Adapter {
 				...$all_params
 			)
 		) ?: array();
+	}
+
+	/**
+	 * LIKE search on category names and descriptions, sub-categories included.
+	 *
+	 * Gated with Category::viewer_visibility_sql(), the predicate the category listings use, so a hidden category, or one
+	 * with no space the viewer may see, is not findable by name. Rows carry parent_name for "Parent > Child" display.
+	 * Categories are few (a site has dozens, not thousands), so a LIKE needs no index.
+	 *
+	 * @param string $q      Keyword.
+	 * @param int    $limit  Page size.
+	 * @param int    $offset Row offset.
+	 * @return object[]
+	 */
+	private function search_categories( string $q, int $limit = 10, int $offset = 0 ): array {
+		global $wpdb;
+		$cats = table( 'categories' );
+		$like = '%' . $wpdb->esc_like( $q ) . '%';
+
+		[ $vis_sql, $vis_params ] = \Jetonomy\Models\Category::viewer_visibility_sql( get_current_user_id(), 'c' );
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		return $wpdb->get_results(
+			$wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				"SELECT c.*, p.name AS parent_name FROM {$cats} c LEFT JOIN {$cats} p ON p.id = c.parent_id WHERE (c.name LIKE %s OR c.description LIKE %s) AND {$vis_sql} ORDER BY c.space_count DESC, c.id ASC LIMIT %d OFFSET %d",
+				$like,
+				$like,
+				...array_merge( $vis_params, array( $limit, $offset ) )
+			)
+		) ?: array();
+	}
+
+	/**
+	 * Count companion to search_categories(): same filter, so the total matches the rows.
+	 *
+	 * @param string $q Keyword.
+	 */
+	private function count_categories( string $q ): int {
+		global $wpdb;
+		$cats = table( 'categories' );
+		$like = '%' . $wpdb->esc_like( $q ) . '%';
+
+		[ $vis_sql, $vis_params ] = \Jetonomy\Models\Category::viewer_visibility_sql( get_current_user_id(), 'c' );
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		return (int) $wpdb->get_var(
+			$wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				"SELECT COUNT(*) FROM {$cats} c WHERE (c.name LIKE %s OR c.description LIKE %s) AND {$vis_sql}",
+				$like,
+				$like,
+				...$vis_params
+			)
+		);
 	}
 
 	/**

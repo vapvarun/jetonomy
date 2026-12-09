@@ -281,10 +281,10 @@ DELETE /subscriptions/{id}      Unsubscribe
 ### Search
 
 ```
-GET /search?q=...&type=post|reply|space|tag|all&sort=relevance|newest|votes&limit=&offset=
+GET /search?q=...&type=post|reply|space|category|tag|all&sort=relevance|newest|votes&limit=&offset=
 ```
 
-MySQL FULLTEXT boolean-mode search. `type=all` returns `{posts, spaces, tags}` grouped, with `limit`/`offset` applying to the `posts` group only. 1.7.1 added real `limit`/`offset` pagination (previously hardcoded to 20/10 per type) plus `X-WP-Total`/`X-WP-TotalPages` headers.
+MySQL FULLTEXT boolean-mode search. `type=all` returns `{posts, spaces, categories, tags}` grouped, with `limit`/`offset` applying to the `posts` group only. 1.7.1 added real `limit`/`offset` pagination (previously hardcoded to 20/10 per type) plus `X-WP-Total`/`X-WP-TotalPages` headers.
 
 ### Categories, Tags, Leaderboards, Bookmarks
 
