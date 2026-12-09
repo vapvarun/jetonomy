@@ -166,6 +166,9 @@ class Abilities {
 				),
 				'execute_callback'    => array( $this, 'execute_create_post' ),
 				'permission_callback' => function ( $input ) {
+					if ( ! $this->existing_space( $input['space_id'] ?? null ) ) {
+						return $this->space_not_found();
+					}
 					$space_id = (int) $input['space_id'];
 
 					// REST_Posts_Controller::create_item() refuses archived and
@@ -1469,10 +1472,9 @@ class Abilities {
 	}
 
 	public function execute_get_space( $input ) {
-		$space = Space::find( (int) $input['space_id'] );
+		$space = $this->existing_space( $input['space_id'] ?? null );
 		if ( ! $space ) {
-			/* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */
-			return new WP_Error( 'jetonomy_space_not_found', sprintf( __( '%s not found.', 'jetonomy' ), \Jetonomy\space_label() ) );
+			return $this->space_not_found();
 		}
 
 		// This had NO read gate: it answered with any space's title,
@@ -1482,8 +1484,7 @@ class Abilities {
 		// split this whole round is about. Same error as the missing row, so an
 		// id probe cannot tell "no such space" from "not for you".
 		if ( ! $this->check_permission_or_public( 'read', (int) $space->id ) ) {
-			/* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */
-			return new WP_Error( 'jetonomy_space_not_found', sprintf( __( '%s not found.', 'jetonomy' ), \Jetonomy\space_label() ) );
+			return $this->space_not_found();
 		}
 
 		return array(
@@ -1498,14 +1499,13 @@ class Abilities {
 	}
 
 	public function execute_join_space( $input ) {
-		$user_id  = get_current_user_id();
-		$space_id = (int) $input['space_id'];
-		$space    = Space::find( $space_id );
+		$user_id = get_current_user_id();
+		$space   = $this->existing_space( $input['space_id'] ?? null );
 
 		if ( ! $space ) {
-			/* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */
-			return new WP_Error( 'jetonomy_space_not_found', sprintf( __( '%s not found.', 'jetonomy' ), \Jetonomy\space_label() ) );
+			return $this->space_not_found();
 		}
+		$space_id = (int) $space->id;
 
 		if ( SpaceMember::is_member( $space_id, $user_id ) ) {
 			return array( 'status' => 'joined' );
@@ -1768,6 +1768,30 @@ class Abilities {
 	══════════════════════════════════════════════
 	 *  Permission Helpers
 	 * ══════════════════════════════════════════════*/
+
+	/**
+	 * The space an ability input names, or null when there is none.
+	 *
+	 * An id beyond the integer range is "no such space": casting it first would wrap to a
+	 * different, real id before the lookup.
+	 *
+	 * @param mixed $raw The input's space_id.
+	 * @return object|null The space row.
+	 */
+	private function existing_space( $raw ) {
+		if ( ! is_numeric( $raw ) || $raw < 1 || $raw > PHP_INT_MAX ) {
+			return null;
+		}
+		return Space::find( (int) $raw ) ?: null;
+	}
+
+	/**
+	 * The one "no such space" answer, 404 like the REST routes.
+	 */
+	private function space_not_found(): WP_Error {
+		/* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */
+		return new WP_Error( 'jetonomy_space_not_found', sprintf( __( '%s not found.', 'jetonomy' ), \Jetonomy\space_label() ), array( 'status' => 404 ) );
+	}
 
 	private function check_auth_and_permission( string $action, int $space_id ): bool {
 		$user_id = get_current_user_id();

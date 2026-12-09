@@ -1234,13 +1234,7 @@ function jetonomySetVoted( el, on ) {
     if ( ! el ) return;
     el.classList.toggle( 'voted', !! on );
     el.setAttribute( 'aria-pressed', on ? 'true' : 'false' );
-    // "Remove your upvote" while active, so a second press reads as taking the
-    // vote back (jetonomy_vote_attrs() renders both labels).
-    const label = on ? el.dataset.jtLabelOn : el.dataset.jtLabelOff;
-    if ( label ) {
-        el.setAttribute( 'title', label );
-        el.setAttribute( 'aria-label', label );
-    }
+    // The name stays put (jetonomy_vote_attrs()); aria-pressed is the state.
 }
 
 /**
@@ -2825,19 +2819,13 @@ const { state, actions } = store( 'jetonomy', {
             const postId = btnEl.dataset.postId;
             if ( ! postId ) return;
 
-            // One place that moves every part of the bookmarked state (data attribute, class,
-            // title, accessible name and pressed state) for the optimistic apply, the server
-            // reconcile and the revert. The icon colour is the visual feedback; a screen-reader
-            // user needs the accessible name and pressed state to change too.
+            // One place that moves the bookmarked state (data attribute, class, pressed state) for
+            // the optimistic apply, the server reconcile and the revert. The name stays "Bookmark":
+            // aria-pressed is the state, so a name that also flipped would read "Remove bookmark, pressed".
             const setBookmarked = ( on ) => {
                 on = !! on;
-                const label = on
-                    ? ( state.i18n?.removeBookmark || 'Remove bookmark' )
-                    : ( state.i18n?.bookmark || 'Bookmark' );
                 btnEl.dataset.bookmarked = on ? '1' : '0';
                 btnEl.classList.toggle( 'bookmarked', on );
-                btnEl.title = label;
-                btnEl.setAttribute( 'aria-label', label );
                 btnEl.setAttribute( 'aria-pressed', on ? 'true' : 'false' );
             };
 

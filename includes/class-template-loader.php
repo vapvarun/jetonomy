@@ -1919,7 +1919,6 @@ class Template_Loader {
 			'leaveSpaceFailed'      => __( 'Could not leave. Please try again.', 'jetonomy' ),
 			'copyLink'              => __( 'Copy link', 'jetonomy' ),
 			'bookmark'              => __( 'Bookmark', 'jetonomy' ),
-			'removeBookmark'        => __( 'Remove bookmark', 'jetonomy' ),
 			'bookmarked'            => __( 'Bookmarked', 'jetonomy' ),
 			'bookmarkRemoved'       => __( 'Bookmark removed', 'jetonomy' ),
 			/* translators: %s: the singular label of the item (the configured noun). */
