@@ -12414,6 +12414,10 @@
             "type": "boolean",
             "description": "Settings section: general."
           },
+          "erase_content_on_delete": {
+            "type": "boolean",
+            "description": "Settings section: general."
+          },
           "trust_thresholds": {
             "type": "object",
             "additionalProperties": {

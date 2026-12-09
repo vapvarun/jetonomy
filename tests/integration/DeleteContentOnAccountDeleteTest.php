@@ -1,0 +1,147 @@
+<?php
+/**
+ * The owner's opt-in: deleting an account also deletes the member's topics and replies.
+ *
+ * @package Jetonomy\Tests\Integration
+ */
+
+namespace Jetonomy\Tests\Integration;
+
+use WP_UnitTestCase;
+use Jetonomy\DB\Schema;
+use Jetonomy\Models\Post;
+use Jetonomy\Models\Reply;
+use Jetonomy\Models\Space;
+use Jetonomy\Privacy;
+
+class DeleteContentOnAccountDeleteTest extends WP_UnitTestCase {
+
+	private int $space;
+
+	public function set_up(): void {
+		parent::set_up();
+		Schema::create_tables();
+		$this->space = Space::create(
+			array(
+				'title'      => 'Erase ' . wp_rand( 1000, 9999 ),
+				'visibility' => 'public',
+				'type'       => 'forum',
+			)
+		);
+	}
+
+	private function drain( int $uid ): void {
+		$privacy = new Privacy();
+		$page    = 1;
+		$run     = new \ReflectionMethod( $privacy, 'erase_pass' );
+		do {
+			$work = $run->invoke( $privacy, $uid, $page++, true )['work'];
+		} while ( $work > 0 && $page < 20 );
+	}
+
+	/** @return array{0:int,1:int,2:int} leaver, their topic, their reply under another member's topic. */
+	private function fixture(): array {
+		$leaver = self::factory()->user->create();
+		$other  = self::factory()->user->create();
+		$mine   = Post::create(
+			array(
+				'space_id'  => $this->space,
+				'author_id' => $leaver,
+				'title'     => 'Mine',
+				'content'   => 'x',
+				'status'    => 'publish',
+			)
+		);
+		$theirs = Post::create(
+			array(
+				'space_id'  => $this->space,
+				'author_id' => $other,
+				'title'     => 'Theirs',
+				'content'   => 'y',
+				'status'    => 'publish',
+			)
+		);
+		$under  = Reply::create(
+			array(
+				'post_id'   => $mine,
+				'author_id' => $other,
+				'content'   => 'under mine',
+				'status'    => 'publish',
+			)
+		);
+		$reply  = Reply::create(
+			array(
+				'post_id'   => $theirs,
+				'author_id' => $leaver,
+				'content'   => 'mine too',
+				'status'    => 'publish',
+			)
+		);
+		$this->assertNotEmpty( $under );
+		return array( $leaver, (int) $mine, (int) $reply, (int) $theirs );
+	}
+
+	public function test_off_keeps_content_anonymised(): void {
+		delete_option( 'jetonomy_settings' );
+		[ $leaver, $mine, $reply ] = $this->fixture();
+
+		$this->drain( $leaver );
+
+		Post::bust_cache( $mine );
+		$this->assertSame( 0, (int) Post::find( $mine )->author_id );
+		$this->assertSame( 0, (int) Reply::find( $reply )->author_id );
+	}
+
+	public function test_on_deletes_topics_replies_and_fixes_counts(): void {
+		update_option( 'jetonomy_settings', array( 'erase_content_on_delete' => 1 ) );
+		[ $leaver, $mine, $reply, $theirs ] = $this->fixture();
+		$before                             = (int) Post::find( $theirs )->reply_count;
+
+		$this->drain( $leaver );
+
+		$this->assertNull( Post::find( $mine ), 'their topic is gone' );
+		$this->assertNull( Reply::find( $reply ), 'their reply is gone' );
+		$this->assertSame( $before - 1, (int) Post::find( $theirs )->reply_count, 'the topic they replied under is recounted' );
+	}
+
+	public function test_on_is_bounded_per_slice(): void {
+		update_option( 'jetonomy_settings', array( 'erase_content_on_delete' => 1 ) );
+		add_filter( 'jetonomy_erase_batch_size', static fn() => 2 );
+		$leaver = self::factory()->user->create();
+		foreach ( range( 1, 5 ) as $i ) {
+			Post::create(
+				array(
+					'space_id'  => $this->space,
+					'author_id' => $leaver,
+					'title'     => "T$i",
+					'content'   => 'x',
+					'status'    => 'publish',
+				)
+			);
+		}
+
+		$privacy = new Privacy();
+		$run     = new \ReflectionMethod( $privacy, 'erase_pass' );
+		$run->invoke( $privacy, $leaver, 1, true );
+
+		$this->assertCount( 3, Post::ids_by_author( $leaver, 0, true ), 'one slice removes at most the batch size' );
+	}
+
+	public function test_a_trashed_topic_is_erased_too(): void {
+		update_option( 'jetonomy_settings', array( 'erase_content_on_delete' => 1 ) );
+		$leaver = self::factory()->user->create();
+		$id     = Post::create(
+			array(
+				'space_id'  => $this->space,
+				'author_id' => $leaver,
+				'title'     => 'Trashed',
+				'content'   => 'x',
+				'status'    => 'trash',
+			)
+		);
+
+		$this->drain( $leaver );
+
+		$this->assertNull( Post::find( (int) $id ) );
+	}
+}

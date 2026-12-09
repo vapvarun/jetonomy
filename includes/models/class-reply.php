@@ -2319,16 +2319,14 @@ class Reply extends Model {
 	/**
 	 * Ids of every reply an author wrote that is not in the trash.
 	 *
-	 * @param int $user_id Author user ID.
+	 * @param int  $user_id       Author user ID.
+	 * @param int  $limit         Most ids to return; 0 is all of them.
+	 * @param bool $include_trash Also the trashed ones (an erasure leaves none behind).
 	 * @return int[]
 	 */
-	public static function ids_by_author( int $user_id ): array {
-		return array_map(
-			'intval',
-			(array) static::db()->get_col(
-				static::db()->prepare( 'SELECT id FROM ' . static::table() . " WHERE author_id = %d AND status != 'trash'", $user_id )
-			)
-		);
+	public static function ids_by_author( int $user_id, int $limit = 0, bool $include_trash = false ): array {
+		$sql = 'SELECT id FROM ' . static::table() . ' WHERE author_id = %d' . ( $include_trash ? '' : " AND status != 'trash'" ) . ' ORDER BY id' . ( $limit > 0 ? ' LIMIT ' . $limit : '' );
+		return array_map( 'intval', (array) static::db()->get_col( static::db()->prepare( $sql, $user_id ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- table name and an int limit only.
 	}
 
 	/**

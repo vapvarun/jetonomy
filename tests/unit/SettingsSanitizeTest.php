@@ -33,12 +33,12 @@ class SettingsSanitizeTest extends WP_UnitTestCase {
 	}
 
 	/** A General-tab submit. base_slug is what gates that branch of the sanitizer. */
-	private function general_tab( array $fields = [] ): array {
+	private function general_tab( array $fields = array() ): array {
 		return array_merge(
-			[
+			array(
 				'base_slug'       => 'community',
 				'community_title' => 'Community',
-			],
+			),
 			$fields
 		);
 	}
@@ -47,7 +47,7 @@ class SettingsSanitizeTest extends WP_UnitTestCase {
 	 * @dataProvider general_tab_checkboxes
 	 */
 	public function test_a_general_tab_checkbox_survives_a_save( string $key ): void {
-		$clean = $this->admin->sanitize_settings( $this->general_tab( [ $key => '1' ] ) );
+		$clean = $this->admin->sanitize_settings( $this->general_tab( array( $key => '1' ) ) );
 
 		$this->assertArrayHasKey( $key, $clean, "{$key} was dropped by sanitize_settings()" );
 		$this->assertTrue( (bool) $clean[ $key ], "{$key} did not persist as ON" );
@@ -61,7 +61,7 @@ class SettingsSanitizeTest extends WP_UnitTestCase {
 	 * @dataProvider general_tab_checkboxes
 	 */
 	public function test_an_unticked_general_tab_checkbox_turns_off( string $key ): void {
-		$this->admin->sanitize_settings( $this->general_tab( [ $key => '1' ] ) );
+		$this->admin->sanitize_settings( $this->general_tab( array( $key => '1' ) ) );
 
 		$clean = $this->admin->sanitize_settings( $this->general_tab() );
 
@@ -76,30 +76,45 @@ class SettingsSanitizeTest extends WP_UnitTestCase {
 	 * /community/ URL 404'd (the base moved to the site root) after one save.
 	 */
 	public function test_a_cleared_base_slug_keeps_the_current_base(): void {
-		update_option( 'jetonomy_settings', [ 'base_slug' => 'forum' ] );
+		update_option( 'jetonomy_settings', array( 'base_slug' => 'forum' ) );
 
-		$clean = $this->admin->sanitize_settings( $this->general_tab( [ 'base_slug' => '' ] ) );
+		$clean = $this->admin->sanitize_settings( $this->general_tab( array( 'base_slug' => '' ) ) );
 
 		$this->assertSame( 'forum', $clean['base_slug'] );
 	}
 
 	/** A site that already stored an empty slug, or never saved Settings, runs on 'community'. */
 	public function test_base_slug_falls_back_to_community_when_empty_or_unset(): void {
-		update_option( 'jetonomy_settings', [ 'base_slug' => '' ] );
+		update_option( 'jetonomy_settings', array( 'base_slug' => '' ) );
 		$this->assertSame( 'community', \Jetonomy\base_slug() );
 
-		update_option( 'jetonomy_settings', [] );
+		update_option( 'jetonomy_settings', array() );
 		$this->assertSame( 'community', \Jetonomy\base_slug() );
 	}
 
 	public static function general_tab_checkboxes(): array {
-		return [
+		return array(
 			// Gates permanent space deletion for non-administrators.
-			'allow_space_admin_purge'    => [ 'allow_space_admin_purge' ],
+			'allow_space_admin_purge'    => array( 'allow_space_admin_purge' ),
 			// Already worked - here so the pair above cannot regress alone.
-			'require_email_verification' => [ 'require_email_verification' ],
-			'front_page'                 => [ 'front_page' ],
-		];
+			'require_email_verification' => array( 'require_email_verification' ),
+			'front_page'                 => array( 'front_page' ),
+		);
+	}
+
+	/** The erasure choice belongs to whoever may delete users: they can switch it on and back off, nobody else changes it. */
+	public function test_erase_content_on_delete_saves_for_a_user_admin_only(): void {
+		update_option( 'jetonomy_settings', array( 'erase_content_on_delete' => true ) );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
+		$kept = \Jetonomy\Settings::sanitize( $this->general_tab( array() ) );
+		$this->assertNotFalse( $kept['erase_content_on_delete'] ?? true, 'a member cannot turn it off' );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$off = \Jetonomy\Settings::sanitize( $this->general_tab( array() ) );
+		$this->assertFalse( $off['erase_content_on_delete'], 'an admin unticking it turns it off' );
+		$on = \Jetonomy\Settings::sanitize( $this->general_tab( array( 'erase_content_on_delete' => '1' ) ) );
+		$this->assertTrue( $on['erase_content_on_delete'] );
 	}
 
 	/**
@@ -134,7 +149,7 @@ class SettingsSanitizeTest extends WP_UnitTestCase {
 					'reputation_points' => array(
 						'post_upvoted'   => 'false',
 						'reply_upvoted'  => '0x1A',
-						'reply_accepted'  => '99999',
+						'reply_accepted' => '99999',
 					),
 				)
 			)
@@ -165,8 +180,8 @@ class SettingsSanitizeTest extends WP_UnitTestCase {
 			$this->general_tab(
 				array(
 					'reputation_points' => array(
-						'post_upvoted'  => '20000',
-						'post_removed'  => '-20000',
+						'post_upvoted' => '20000',
+						'post_removed' => '-20000',
 					),
 				)
 			)

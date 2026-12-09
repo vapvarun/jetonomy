@@ -470,9 +470,19 @@ $jetonomy_schema = \Jetonomy\Settings::schema();
 			<div class="jt-settings-card">
 				<div class="jt-settings-card__head">
 					<p class="jt-settings-card__title"><?php esc_html_e( 'Data', 'jetonomy' ); ?></p>
-					<p class="jt-settings-card__desc"><?php esc_html_e( 'What happens to your community when the plugin is deleted.', 'jetonomy' ); ?></p>
+					<p class="jt-settings-card__desc"><?php esc_html_e( 'What happens to community data when someone leaves or the plugin is deleted.', 'jetonomy' ); ?></p>
 				</div>
 				<table class="form-table"><!-- jetonomy-audit-table-ok: core .form-table; wp-admin stacks label/field rows below 782px -->
+					<tr>
+						<th scope="row"><?php /* translators: %s: the plural Member label. */ echo esc_html( sprintf( __( 'Deleted %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', true ) ) ); ?></th>
+						<td>
+							<label>
+								<input type="checkbox" name="jetonomy_settings[erase_content_on_delete]" value="1" <?php checked( ! empty( $settings['erase_content_on_delete'] ) ); ?> <?php disabled( ! current_user_can( 'delete_users' ) ); ?>>
+								<?php /* translators: 1: topic label, plural, lowercase. 2: reply label, plural, lowercase. 3: member label, singular, lowercase. */ echo esc_html( sprintf( __( 'Also delete their %1$s and %2$s when a %3$s\'s account is deleted', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', true, true ), \Jetonomy\jetonomy_label( 'reply', true, true ), \Jetonomy\jetonomy_label( 'member', false, true ) ) ); ?>
+							</label>
+							<p class="description"><?php /* translators: 1: topic label, plural, lowercase. 2: reply label, plural, lowercase. 3: topic label, singular, lowercase. */ echo esc_html( sprintf( __( 'Off by default: their %1$s and %2$s stay and show as [deleted], so conversations stay readable. When on, they are removed with the account, including the %2$s others wrote under a deleted %3$s, and the WordPress personal-data eraser does the same. Use it when you must honour erasure requests. This cannot be undone.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', true, true ), \Jetonomy\jetonomy_label( 'reply', true, true ), \Jetonomy\jetonomy_label( 'topic', false, true ) ) ); ?></p>
+						</td>
+					</tr>
 					<tr>
 						<th scope="row"><?php esc_html_e( 'On delete', 'jetonomy' ); ?></th>
 						<td>

@@ -667,6 +667,11 @@ class Privacy {
 		);
 	}
 
+	/** The owner's choice (Settings > General): erase a deleted member's topics and replies instead of anonymising them. */
+	private static function deletes_content(): bool {
+		return ! empty( get_option( 'jetonomy_settings', array() )['erase_content_on_delete'] );
+	}
+
 	/** Anonymize up to $limit authored rows in one table; returns rows affected. */
 	private function batch_anonymize_author( string $table_key, int $uid, int $limit ): int {
 		global $wpdb;
@@ -828,8 +833,28 @@ class Privacy {
 			);
 		}
 
+		// The owner's opt-in (Settings > General): delete the topics and replies instead of keeping them anonymised.
+		// Through the models, so counters, dependents and jetonomy_after_delete_* run; bounded like every other table.
+		// A topic goes with the replies under it (the existing topic-delete rule), then the member's remaining replies.
+		$deleting = self::deletes_content();
+		if ( $deleting ) {
+			foreach ( Models\Post::ids_by_author( $uid, $batch, true ) as $id ) {
+				$gone     = true === Models\Post::delete( $id ) ? 1 : 0;
+				$work    += $gone;
+				$removed += $gone;
+			}
+			foreach ( Models\Reply::ids_by_author( $uid, $batch, true ) as $id ) {
+				$gone     = true === Models\Reply::delete( $id ) ? 1 : 0;
+				$work    += $gone;
+				$removed += $gone;
+			}
+		}
+
 		// Anonymize authored content (kept: threads and the denormalized counters stay intact), bounded per table.
 		foreach ( self::ANON_TABLES as $authored ) {
+			if ( $deleting && in_array( $authored, array( 'posts', 'replies' ), true ) ) {
+				continue; // Deleted above: anonymising first would strand the rest as [deleted] rows no later slice finds.
+			}
 			if ( 'spaces' === $authored ) {
 				continue; // Ownership is handed over, never blanked: any still owned found no successor.
 			}
@@ -1008,13 +1033,15 @@ class Privacy {
 			<p><strong><?php esc_html_e( 'Jetonomy community data', 'jetonomy' ); ?></strong></p>
 			<p>
 				<?php
+				$keep = ! self::deletes_content();
 				echo esc_html(
 					sprintf(
-						/* translators: 1: plural Topic label, lowercase. 2: plural Reply label, lowercase. 3: plural Space label, lowercase. */
-						__( 'Their %1$s and %2$s stay and show as [deleted]. Votes, follows, bookmarks, notifications, memberships and profile are erased in the background, so a large account may take a few minutes. A %3$s they own passes to another admin and is archived if nobody is left to run it.', 'jetonomy' ),
+						/* translators: 1: plural Topic label, lowercase. 2: plural Reply label, lowercase. 3: plural Space label, lowercase. 4: singular Topic label, lowercase. */
+						$keep ? __( 'Their %1$s and %2$s stay and show as [deleted]. Votes, follows, bookmarks, notifications, memberships and profile are erased in the background, so a large account may take a few minutes. A %3$s they own passes to another admin and is archived if nobody is left to run it.', 'jetonomy' ) : __( 'Their %1$s and %2$s are deleted, with the %2$s under a deleted %4$s, and so are their votes, follows, bookmarks, notifications, memberships and profile, in the background, so a large account may take a few minutes. A %3$s they own passes to another admin and is archived if nobody is left to run it.', 'jetonomy' ),
 						\Jetonomy\jetonomy_label( 'topic', true, true ),
 						\Jetonomy\jetonomy_label( 'reply', true, true ),
-						\Jetonomy\space_label( false, true )
+						\Jetonomy\space_label( false, true ),
+						\Jetonomy\jetonomy_label( 'topic', false, true )
 					)
 				);
 				?>

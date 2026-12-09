@@ -162,6 +162,7 @@ class Settings {
 			'require_email_verification'    => $s( 'general', 'boolean' ),
 			'allow_space_admin_purge'       => $s( 'general', 'boolean' ),
 			'remove_data_on_uninstall'      => $s( 'general', 'boolean' ),
+			'erase_content_on_delete'       => $s( 'general', 'boolean' ),
 			'trust_thresholds'              => $s(
 				'trust',
 				'object',
@@ -852,6 +853,10 @@ class Settings {
 			// An unchecked checkbox submits nothing, so absence inside a
 			// General-tab save means OFF - the same rule front_page above uses.
 			$clean['allow_space_admin_purge'] = ! empty( $input['allow_space_admin_purge'] );
+			// Erasing a deleted member's topics and replies is a privacy-policy call: whoever may delete users decides it.
+			if ( current_user_can( 'delete_users' ) ) {
+				$clean['erase_content_on_delete'] = ! empty( $input['erase_content_on_delete'] );
+			}
 			// Arming data removal on delete is for whoever can delete plugins; a
 			// delegated settings manager keeps the stored value.
 			if ( current_user_can( 'manage_options' ) ) {
