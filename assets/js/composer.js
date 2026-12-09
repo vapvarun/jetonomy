@@ -1207,7 +1207,14 @@ document.addEventListener( 'DOMContentLoaded', () => {
         }
     } );
 
-    window.addEventListener( 'scroll', closeDropdown, true );
+    // Capture phase so any scrolling ancestor closes the list - except the list itself: scrolling its own
+    // overflow (wheel, bar drag, touch) is how a member reaches the tenth match.
+    window.addEventListener( 'scroll', function ( e ) {
+        if ( dropdown && e.target instanceof Node && dropdown.contains( e.target ) ) {
+            return;
+        }
+        closeDropdown();
+    }, true );
     window.addEventListener( 'resize', closeDropdown );
 }() );
 
