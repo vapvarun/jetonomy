@@ -4820,3 +4820,13 @@ tr.jetonomy-moderated td {
 	margin: 0;
 	padding: 12px 20px 16px;
 }
+
+/* One-line clip for long table text; the full text sits in the title attribute. */
+.jetonomy-admin .jt-clip {
+	display: inline-block;
+	max-inline-size: 24ch;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	vertical-align: bottom;
+}
