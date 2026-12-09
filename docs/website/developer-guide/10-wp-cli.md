@@ -313,6 +313,7 @@ Read and write Jetonomy settings using dotted key paths.
 | `list` | List all settings |
 | `reset` | Reset a single key to its default |
 | `reset-all` | Reset all settings to defaults |
+| `reset-role-caps` | Put every role's Jetonomy capabilities back to the defaults (not reachable over REST: an app token must not edit who holds moderate or manage caps) |
 | `keys` | List available keys under a parent path |
 
 **Flags - get:** `[--key=<dotted_path>]` `[--format=<format>]`
@@ -457,12 +458,13 @@ wp jetonomy content backfill-plain --seconds=60
 
 ### Maintenance commands
 
-Four commands keep the community's stored numbers and rules in step. They take no id, and the yes/no flags follow the same rule as every other command.
+Five commands keep the community's stored numbers and rules in step. They take no id, and the yes/no flags follow the same rule as every other command.
 
 | Command | Description |
 |---------|-------------|
 | `recount` | Rebuild the stored counts and scores from the real rows: each topic's reply count, each space's topic and member counts, each member's topic and reply counts, and the vote scores of topics and replies. `--type=<type>` limits it to `posts`, `spaces`, `votes` or `users` (default `all`). Prints the number of rows it changed for each step. |
 | `trust-evaluate` | Work out every member's trust level and promote those who now qualify. Levels never go down on their own. Prints how many profiles it checked and how many members it promoted. `--dry-run` reports how many would be promoted (a count, not a list) and changes nothing. |
+| `repair-handles` | Replace public handles that are an email address in slug form (`jane-example-com`) with a non-email handle, and a display name that is the same email. Use it on a site where members log in with their email. `--dry-run` lists every change and writes nothing; run it first. Runs in the background in slices, covers the whole network on multisite, and is never run for you on update. Old profile links and `@mentions` of the old handle stop resolving. |
 | `flush-rules` | Flush and regenerate WordPress's rewrite rules (the same as saving Settings > Permalinks), for forum addresses that return a not-found page. |
 | `backfill-activity` | Add the missing activity-log entries for published topics, replies and space joins that exist but were never logged (after installing the activity tracker, or after a migration). Skips what is already logged, so running it twice adds nothing new. |
 

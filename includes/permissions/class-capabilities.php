@@ -208,6 +208,22 @@ class Capabilities {
 	}
 
 	/**
+	 * Put every role back to the Jetonomy defaults.
+	 *
+	 * Core roles get their ROLE_MAP set; a role nobody mapped (Customer, Student)
+	 * gets no stored row and runs on the member-grade fallback, as on a fresh
+	 * install. An empty array is stored on purpose, not a deleted option: register()
+	 * reads "no option" as an old site and would snapshot the live roles back into
+	 * it, which is the opposite of a reset.
+	 *
+	 * @since 2.2.0
+	 */
+	public static function reset_to_defaults(): void {
+		update_option( self::ROLE_CAPS_OPTION, array(), false );
+		self::register();
+	}
+
+	/**
 	 * Register all Jetonomy capabilities on WordPress roles.
 	 *
 	 * Defaults are cumulative per ROLE_MAP; the owner's saved overrides

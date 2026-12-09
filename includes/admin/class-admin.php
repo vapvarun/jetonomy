@@ -944,13 +944,24 @@ class Admin {
 			if ( ! current_user_can( 'manage_options' ) ) {
 				// Drop only the mapping - the rest of the Permissions tab
 				// (trust thresholds, rate limits) is still theirs to save.
-				unset( $input['role_caps'], $input['role_caps_submitted'], $input['role_caps_reset'], $input['role_caps_roles'] );
+				unset( $input['role_caps'], $input['role_caps_submitted'], $input['role_caps_reset'], $input['role_caps_roles'], $input['role_caps_reset_all'] );
 				add_settings_error(
 					'jetonomy_settings',
 					'jetonomy_role_caps_forbidden',
 					__( 'Only administrators can change the role capability mapping.', 'jetonomy' )
 				);
 			}
+		}
+		if ( ! empty( $input['role_caps_submitted'] ) && ! empty( $input['role_caps_reset_all'] ) ) {
+			// The "Reset to defaults" button: nothing else on the tab is read, so a reset never half-saves.
+			\Jetonomy\Permissions\Capabilities::reset_to_defaults();
+			add_settings_error(
+				'jetonomy_settings',
+				'jetonomy_role_caps_reset_all',
+				__( 'Role capabilities are back to the Jetonomy defaults.', 'jetonomy' ),
+				'success'
+			);
+			unset( $input['role_caps'], $input['role_caps_submitted'], $input['role_caps_reset'], $input['role_caps_roles'], $input['role_caps_reset_all'] );
 		}
 		if ( ! empty( $input['role_caps_submitted'] ) ) {
 			$roles     = array_keys( get_editable_roles() );
@@ -1003,7 +1014,7 @@ class Admin {
 			}
 			update_option( \Jetonomy\Permissions\Capabilities::ROLE_CAPS_OPTION, $overrides, false );
 			\Jetonomy\Permissions\Capabilities::register();
-			unset( $input['role_caps'], $input['role_caps_submitted'], $input['role_caps_reset'], $input['role_caps_roles'] );
+			unset( $input['role_caps'], $input['role_caps_submitted'], $input['role_caps_reset'], $input['role_caps_roles'], $input['role_caps_reset_all'] );
 		}
 
 		// Every other section: the one sanitizer the REST route and the CLI share.
@@ -1365,7 +1376,7 @@ class Admin {
 	// ── Page Renderers ──
 
 	public function render_dashboard(): void {
-		$today = current_time( 'Y-m-d' );
+		$today_start = \Jetonomy\day_bounds_utc()[0];
 
 		$stats = array(
 			'total_posts'   => Post::count( array( 'status' => 'publish' ) ),
@@ -1373,7 +1384,7 @@ class Admin {
 			'active_spaces' => Space::count( array( 'status' => 'active' ) ),
 			'users'         => UserProfile::count_members(),
 			'pending_flags' => Flag::count_pending( \Jetonomy\Moderation\Moderation_Permissions::unreadable_space_ids( get_current_user_id() ) ),
-			'posts_today'   => Post::count_published_since( $today . ' 00:00:00' ),
+			'posts_today'   => Post::count_published_since( $today_start ),
 		);
 
 		$recent_activity = ActivityLog::list_recent( 10 ) ?: array();

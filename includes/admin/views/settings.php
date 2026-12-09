@@ -739,12 +739,12 @@ $jetonomy_schema = \Jetonomy\Settings::schema();
 								<th scope="row"><strong title="<?php echo esc_attr( $jt_cap ); ?>"><?php echo esc_html( $jt_cap_label ); ?></strong></th>
 								<?php foreach ( $jt_map_roles as $jt_role_slug => $jt_role_label ) : ?>
 									<td data-colname="<?php echo esc_attr( $jt_role_label ); ?>">
-										<input type="checkbox"
+										<label class="jt-matrix-cell"><input type="checkbox"
 											name="jetonomy_settings[role_caps][<?php echo esc_attr( $jt_role_slug ); ?>][]"
 											value="<?php echo esc_attr( $jt_cap ); ?>"
 											aria-label="<?php echo esc_attr( sprintf( /* translators: 1: capability label, 2: role name */ __( '%1$s for %2$s', 'jetonomy' ), $jt_cap_label, $jt_role_label ) ); ?>"
 											<?php checked( in_array( $jt_cap, $jt_effective[ $jt_role_slug ] ?? array(), true ) ); ?>
-											<?php disabled( isset( $jt_no_read[ $jt_role_slug ] ) && 'jetonomy_read' !== $jt_cap ); ?>>
+											<?php disabled( isset( $jt_no_read[ $jt_role_slug ] ) && 'jetonomy_read' !== $jt_cap ); ?>></label>
 									</td>
 								<?php endforeach; ?>
 							</tr>
@@ -752,6 +752,13 @@ $jetonomy_schema = \Jetonomy\Settings::schema();
 					</tbody>
 				</table>
 				</div><!-- /.jt-matrix-scroll -->
+				<p class="jt-role-caps-reset">
+					<button type="submit" class="button" name="jetonomy_settings[role_caps_reset_all]" value="1"
+						data-jt-confirm="<?php /* translators: %s: product name shown in wp-admin (default "Jetonomy"). */ echo esc_attr( sprintf( __( 'Put every role back to the %s defaults? Unsaved ticks on this tab are discarded.', 'jetonomy' ), \Jetonomy\brand_name() ) ); ?>">
+						<?php esc_html_e( 'Reset to defaults', 'jetonomy' ); ?>
+					</button>
+					<span class="description"><?php esc_html_e( 'Restores the original capabilities of every role.', 'jetonomy' ); ?></span>
+				</p>
 				<?php endif; ?>
 			</div>
 
@@ -927,18 +934,18 @@ $jetonomy_schema = \Jetonomy\Settings::schema();
 							<tr>
 								<th scope="row"><?php echo esc_html( $label ); ?></th>
 								<td data-colname="<?php esc_attr_e( 'Web', 'jetonomy' ); ?>">
-									<input type="checkbox"
+									<label class="jt-matrix-cell"><input type="checkbox"
 										aria-label="<?php echo esc_attr( sprintf( /* translators: %s: notification type */ __( 'Web notification for %s', 'jetonomy' ), $label ) ); ?>"
 										name="jetonomy_settings[notification_defaults][<?php echo esc_attr( $type ); ?>][web]"
 										value="1"
-										<?php checked( $web_on ); ?>>
+										<?php checked( $web_on ); ?>></label>
 								</td>
 								<td data-colname="<?php esc_attr_e( 'Email', 'jetonomy' ); ?>">
-									<input type="checkbox"
+									<label class="jt-matrix-cell"><input type="checkbox"
 										aria-label="<?php echo esc_attr( sprintf( /* translators: %s: notification type */ __( 'Email notification for %s', 'jetonomy' ), $label ) ); ?>"
 										name="jetonomy_settings[notification_defaults][<?php echo esc_attr( $type ); ?>][email]"
 										value="1"
-										<?php checked( $email_on ); ?>>
+										<?php checked( $email_on ); ?>></label>
 								</td>
 							</tr>
 						<?php endforeach; ?>

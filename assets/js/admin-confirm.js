@@ -83,7 +83,13 @@
 			}
 
 			if ( form && ( 'submit' === trigger.type || 'BUTTON' === trigger.tagName ) ) {
-				form.submit();
+				// requestSubmit( trigger ) sends the button's own name/value (the reset buttons rely on it) and
+				// is not shadowed by the field WordPress names "submit" on settings forms, which breaks form.submit().
+				if ( 'submit' === trigger.type && 'function' === typeof form.requestSubmit ) {
+					form.requestSubmit( trigger );
+				} else {
+					HTMLFormElement.prototype.submit.call( form );
+				}
 				return;
 			}
 		} );
