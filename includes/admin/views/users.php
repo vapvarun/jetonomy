@@ -41,7 +41,7 @@ $restriction_labels = array(
 	<?php // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only flag set by the admin-post redirect. ?>
 	<?php if ( isset( $_GET['jt_followall'] ) ) : ?>
 		<?php if ( '1' === sanitize_text_field( wp_unslash( $_GET['jt_followall'] ) ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
-			<div class="notice notice-success is-dismissible"><p><?php /* translators: %s: the plural Space label, lowercase. jt-terms-ok: translator note, not shown */ echo esc_html( sprintf( __( 'Queued: this member will follow every %s they can read. It runs in the background and sends no notifications.', 'jetonomy' ), \Jetonomy\space_label( true, true ) ) ); ?></p></div>
+			<div class="notice notice-success is-dismissible"><p><?php /* translators: %s: the singular Space label, lowercase. jt-terms-ok: translator note, not shown */ echo esc_html( sprintf( __( 'Queued: this member will follow every %s they can read. It runs in the background and sends no notifications.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ) ); ?></p></div>
 		<?php else : ?>
 			<div class="notice notice-error is-dismissible"><p><?php esc_html_e( 'Could not queue the job. Please try again.', 'jetonomy' ); ?></p></div>
 		<?php endif; ?>

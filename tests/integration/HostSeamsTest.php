@@ -220,6 +220,57 @@ class HostSeamsTest extends WP_UnitTestCase {
 		$this->assertSame( 'Second', Reply::find( $reply )->content );
 	}
 
+	public function test_a_re_index_inside_an_edit_is_not_a_second_edit(): void {
+		// Pro Custom Fields rewrites content_plain from a post_updated listener. That derived write must neither run the
+		// veto filter nor announce a second edit.
+		$id      = $this->topic();
+		$log     = $this->spy( 'jetonomy_post_updated' );
+		$vetoes  = new \ArrayObject();
+		add_filter(
+			'jetonomy_before_update_post',
+			static function ( $proceed, $post_id, $data ) use ( $vetoes ) {
+				$vetoes[] = array_keys( $data );
+				return $proceed;
+			},
+			10,
+			3
+		);
+		$ran = false; // One shot: on the old code the derived write re-announced itself without end.
+		add_action(
+			'jetonomy_post_updated',
+			static function ( $post_id ) use ( &$ran ) {
+				if ( $ran ) {
+					return;
+				}
+				$ran = true;
+				Post::update( (int) $post_id, array( 'content_plain' => 'Derived search text' ) );
+			}
+		);
+
+		Post::update( $id, array( 'title' => 'Real edit' ) );
+
+		$this->assertCount( 1, $log, 'one edit, one announcement' );
+		$this->assertCount( 1, $vetoes, 'the veto filter saw the edit once, not the re-index' );
+		$this->assertSame( 'Derived search text', Post::find( $id )->content_plain );
+		remove_all_actions( 'jetonomy_post_updated' );
+	}
+
+	public function test_a_derived_reply_write_is_not_an_edit(): void {
+		$post  = $this->topic();
+		$reply = Reply::create(
+			array(
+				'post_id'   => $post,
+				'author_id' => $this->author,
+				'content'   => 'First',
+			)
+		);
+		$log   = $this->spy( 'jetonomy_reply_updated' );
+		add_filter( 'jetonomy_before_update_reply', static fn() => new \WP_Error( 'host_says_no', 'No.' ) );
+
+		$this->assertTrue( Reply::update( $reply, array( 'content_plain' => 'Derived' ) ) );
+		$this->assertCount( 0, $log );
+	}
+
 	/* ---------------------------------------------------------------- 3. delete-user cursor job */
 
 	public function test_account_delete_queues_a_job_and_erases_in_slices_including_extension_rows(): void {

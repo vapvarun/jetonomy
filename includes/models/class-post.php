@@ -24,10 +24,11 @@ class Post extends Model {
 	public const TITLE_MAX_LENGTH = 255;
 
 	/**
-	 * Columns a write may carry without being an edit: counters and timestamps the plugin keeps itself. Such a write is
-	 * neither vetoed by `jetonomy_before_update_post` nor announced by `jetonomy_post_updated`.
+	 * Columns a write may carry without being an edit: counters and timestamps the plugin keeps itself, and
+	 * `content_plain`, the search text derived from the content (a re-index writes it alone, a real edit also carries
+	 * `content`). Such a write is neither vetoed by `jetonomy_before_update_post` nor announced by `jetonomy_post_updated`.
 	 */
-	private const BOOKKEEPING_COLUMNS = array( 'reply_count', 'view_count', 'vote_score', 'flag_count', 'last_reply_at', 'last_reply_by', 'accepted_reply_id', 'is_resolved', 'updated_at' );
+	private const BOOKKEEPING_COLUMNS = array( 'reply_count', 'view_count', 'vote_score', 'flag_count', 'last_reply_at', 'last_reply_by', 'accepted_reply_id', 'is_resolved', 'updated_at', 'content_plain' );
 
 	/**
 	 * Refuse a title the column cannot hold, before anything is written.
@@ -321,8 +322,8 @@ class Post extends Model {
 			 *
 			 * Every writer funnels through Post::update() (REST, wp-admin AJAX, WP-CLI, importers, Pro), so this is the one
 			 * place a plugin that owns forum rules (banned words, a host's moderation) can refuse an edit. Same shape as
-			 * `jetonomy_before_update_space` and `jetonomy_before_delete_post`. Writes that only change counters or
-			 * timestamps do not run it. Inspect `$data` and answer `true` for the columns you do not care about.
+			 * `jetonomy_before_update_space` and `jetonomy_before_delete_post`. Writes that only change counters,
+			 * timestamps or the derived search text do not run it. Inspect `$data` and answer `true` for the columns you do not care about.
 			 *
 			 * @since 2.2.0
 			 *
@@ -409,7 +410,7 @@ class Post extends Model {
 			/**
 			 * Fires once after a topic was edited, whoever wrote it (REST, wp-admin, WP-CLI, importers, Pro).
 			 *
-			 * Not fired for writes that only change counters or timestamps.
+			 * Not fired for writes that only change counters, timestamps or the derived search text.
 			 *
 			 * @since 1.0.0 Fired by the REST and wp-admin edit routes only.
 			 * @since 2.2.0 Fired by Post::update(), so every writer announces its edit.

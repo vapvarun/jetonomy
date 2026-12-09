@@ -2001,8 +2001,8 @@ class Template_Loader {
 			/* translators: %s: the reply label the site owner renamed; used only when it was renamed (built-in wording comes from view.js). */
 			'newRepliesRenamed'     => sprintf( __( 'New %s. Click to refresh.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply', true, true ) ),
 			'linkCopied'            => __( 'Link copied', 'jetonomy' ),
-			/* translators: %s: the plural Space label, lowercase. jt-terms-ok: translator note, not shown */
-			'followAllConfirm'      => sprintf( __( 'Follow every %s you can read? You will get notifications for new topics in each. You can unfollow any of them later.', 'jetonomy' ), \Jetonomy\space_label( true, true ) ),
+			/* translators: %s: the singular Space label, lowercase. jt-terms-ok: translator note, not shown */
+			'followAllConfirm'      => sprintf( __( 'Follow every %s you can read? You will get notifications for new topics in each. You can unfollow any of them later.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
 			/* translators: %s: the plural Space label, lowercase. jt-terms-ok: translator note, not shown */
 			'followAllQueued'       => sprintf( __( 'Following your %s. This takes a moment; reload to see the list.', 'jetonomy' ), \Jetonomy\space_label( true, true ) ),
 			'followAllFailed'       => __( 'Could not follow them. Please try again.', 'jetonomy' ),

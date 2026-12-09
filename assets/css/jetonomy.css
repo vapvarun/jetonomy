@@ -2484,7 +2484,7 @@
   @media (max-width: 640px) {
     .jt-form-actions { flex-wrap: wrap; }
     .jt-publish-mode { width: 100%; }
-    .jt-publish-mode__submit { flex: 1; }
+    .jt-publish-mode__submit { flex: 1; justify-content: center; text-align: center; }
     .jt-publish-mode__menu { min-width: unset; }
   }
 

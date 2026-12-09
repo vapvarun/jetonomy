@@ -24,10 +24,10 @@ class Reply extends Model {
 	private const MAX_ANCESTOR_HOPS = 10;
 
 	/**
-	 * Columns a write may carry without being an edit: counters and flags the plugin keeps itself. Such a write is
+	 * Columns a write may carry without being an edit: counters and flags the plugin keeps itself, and `content_plain`, the derived search text (a real edit also carries `content`). Such a write is
 	 * neither vetoed by `jetonomy_before_update_reply` nor announced by `jetonomy_reply_updated`.
 	 */
-	private const BOOKKEEPING_COLUMNS = array( 'vote_score', 'flag_count', 'is_accepted', 'updated_at' );
+	private const BOOKKEEPING_COLUMNS = array( 'vote_score', 'flag_count', 'is_accepted', 'updated_at', 'content_plain' );
 
 	/**
 	 * Ordering a topic's replies render in when no ?rsort is supplied.

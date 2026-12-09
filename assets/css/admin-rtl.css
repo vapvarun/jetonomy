@@ -2166,6 +2166,14 @@ tr.jetonomy-moderated td {
 		flex-direction: column;
 	}
 
+	/* In a column the primary cell keeps core's `flex: 1 1 0`, a basis of 0 on the
+	   vertical axis. With core's overflow:hidden on an expanded cell that collapses
+	   it to its padding and clips the content (the invite link, long titles). Size
+	   it to its content instead. */
+	.jetonomy-admin .wp-list-table tr.is-expanded td.column-primary {
+		flex: 0 0 auto;
+	}
+
 	/* Expanded-row details: settings-sheet presentation. Core renders plain
 	   bold label + value; upgrade to muted uppercase label left, value right,
 	   hairline dividers between rows. display:flex must out-rank core's
