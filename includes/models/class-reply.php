@@ -142,7 +142,7 @@ class Reply extends Model {
 			$is_published = 'publish' === ( $data['status'] ?? 'publish' );
 
 			if ( $is_published && ! empty( $data['post_id'] ) ) {
-				Post::increment_reply_count( (int) $data['post_id'], 1, (string) $data['created_at'] );
+				Post::increment_reply_count( (int) $data['post_id'], 1, (string) $data['created_at'], (int) ( $data['author_id'] ?? 0 ) );
 			}
 			if ( $is_published && ! empty( $data['author_id'] ) && self::topic_is_published( (int) ( $data['post_id'] ?? 0 ) ) ) {
 				UserProfile::increment_reply_count( (int) $data['author_id'] );
@@ -273,7 +273,7 @@ class Reply extends Model {
 
 		if ( 0 !== $delta && $reply ) {
 			if ( ! empty( $reply->post_id ) ) {
-				Post::increment_reply_count( (int) $reply->post_id, $delta );
+				Post::increment_reply_count( (int) $reply->post_id, $delta, null, (int) ( $reply->author_id ?? 0 ) );
 			}
 			if ( ! empty( $reply->author_id ) && self::topic_is_published( (int) ( $reply->post_id ?? 0 ) ) ) {
 				UserProfile::increment_reply_count( (int) $reply->author_id, $delta );

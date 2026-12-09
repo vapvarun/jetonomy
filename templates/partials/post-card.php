@@ -13,9 +13,9 @@ $display = \Jetonomy\Author::for_display( (int) $post->author_id, $post );
 $jt_is_masked = (int) $display['id'] !== (int) $post->author_id;
 $profile      = \Jetonomy\Models\UserProfile::find_by_user( (int) $post->author_id );
 $space        = \Jetonomy\Models\Space::find( (int) $post->space_id );
-// 1.4.0 C.5: caller passes `has_unread` from the bulk read-status map.
-// Boolean signal — pill text reads "New" regardless of how many.
-$has_unread = isset( $has_unread ) ? (bool) $has_unread : false;
+// `has_unread` overrides the viewer's primed read state (prime_post_cards() + post_is_unread()).
+// Boolean signal - pill text reads "New" regardless of how many.
+$has_unread = isset( $has_unread ) ? (bool) $has_unread : \Jetonomy\post_is_unread( $post );
 // 1.5.0: the My Bookmarks page passes show_bookmark_toggle so each card
 // offers a one-click "Remove bookmark" — the bookmarks list was otherwise a
 // dead end (no way to manage the very bookmarks it exists to show).

@@ -196,7 +196,7 @@ class Tag extends Model {
 	 *
 	 * One IN-query for the whole page — the space listing called
 	 * list_for_post() per card (20 JOINs per page). Empties are seeded so
-	 * tagless posts never re-query. Mirrors ReadStatus::last_read_for_posts.
+	 * tagless posts never re-query. Mirrors ReadStatus::unread_post_ids.
 	 *
 	 * @param int[] $post_ids Post ids about to be rendered.
 	 */

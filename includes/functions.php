@@ -428,19 +428,45 @@ function label_map(): array {
 }
 
 /**
+ * The request's set of topics with replies the viewer has not seen, filled by
+ * prime_post_cards(). Pass the set to store it; call bare to read it.
+ *
+ * @param array<int,true>|null $set Post ids to store, or null to read.
+ * @return array<int,true>
+ */
+function unread_post_registry( ?array $set = null ): array {
+	static $unread = array();
+	if ( null !== $set ) {
+		$unread = $unread + $set;
+	}
+	return $unread;
+}
+
+/**
+ * Whether the viewer has a reply they have not seen on this topic (the "New" pill).
+ * Needs prime_post_cards() to have run for the list; answers false otherwise.
+ *
+ * @param object $post Topic row.
+ */
+function post_is_unread( object $post ): bool {
+	return isset( unread_post_registry()[ (int) $post->id ] );
+}
+
+/**
  * Batch-load everything a list of topic cards reads, so each card costs no
  * per-row queries: author role labels (per space, since a tag or drafts list
  * mixes spaces), author profiles, tag pills, and the viewer's votes. Every
  * page that renders post-card / feed-card rows calls this once first; the
  * models keep a per-row fallback for theme-overridden partials.
  *
+ * It also records which of the rows carry a reply the viewer has not seen,
+ * for post_is_unread() (the "New" pill). Guests have no read state.
+ *
  * @param object[] $posts Topic rows about to render.
- * @return array<int,int> post_id => the viewer's last-read reply id, for the
- *                        "new replies" pill. Empty for guests.
  */
-function prime_post_cards( array $posts ): array {
+function prime_post_cards( array $posts ): void {
 	if ( ! $posts ) {
-		return array();
+		return;
 	}
 	$ids        = array_map( static fn( $p ) => (int) $p->id, $posts );
 	$author_ids = array_map( static fn( $p ) => (int) $p->author_id, $posts );
@@ -459,13 +485,13 @@ function prime_post_cards( array $posts ): array {
 
 	$viewer = get_current_user_id();
 	if ( $viewer <= 0 ) {
-		return array();
+		return;
 	}
 	// Each card's vote button asks the permission engine, which checks the
 	// viewer's ban in that topic's space.
 	Models\Restriction::prime_space_bans( $viewer, array_keys( $authors ) );
 	Models\Vote::user_votes_map( $viewer, 'post', $ids );
-	return Models\ReadStatus::last_read_for_posts( $viewer, $ids );
+	unread_post_registry( Models\ReadStatus::unread_post_ids( $viewer, $posts ) );
 }
 
 /**

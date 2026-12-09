@@ -22,7 +22,7 @@ $display = \Jetonomy\Author::for_display( (int) $post->author_id, $post );
 $jt_is_masked = (int) $display['id'] !== (int) $post->author_id;
 $profile      = \Jetonomy\Models\UserProfile::find_by_user( (int) $post->author_id );
 $space        = \Jetonomy\Models\Space::find( (int) $post->space_id );
-$has_unread   = isset( $has_unread ) ? (bool) $has_unread : false;
+$has_unread   = isset( $has_unread ) ? (bool) $has_unread : \Jetonomy\post_is_unread( $post );
 $post_url     = \Jetonomy\route_url( 'post', ( $space->slug ?? '' ), $post->slug );
 $time_ago     = \Jetonomy\time_ago( (string) $post->created_at );
 $viewer_id    = get_current_user_id();

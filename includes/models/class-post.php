@@ -1232,8 +1232,10 @@ class Post extends Model {
 	 * @param string|null $at Optional UTC datetime to record as last_reply_at
 	 *                        (importer seam: a backdated reply carries its own
 	 *                        date, not the migration run time). Null = now.
+	 * @param int         $by_user Author of the new reply, kept as last_reply_by so a list can tell
+	 *                        a member's own reply from someone else's. 0 = unknown.
 	 */
-	public static function increment_reply_count( int $id, int $by = 1, ?string $at = null ): void {
+	public static function increment_reply_count( int $id, int $by = 1, ?string $at = null, int $by_user = 0 ): void {
 		$now = now();
 
 		// A REMOVAL must not advertise new activity. This wrote last_reply_at =
@@ -1244,9 +1246,10 @@ class Post extends Model {
 		if ( $by > 0 ) {
 			static::db()->query(
 				static::db()->prepare(
-					'UPDATE ' . static::table() . ' SET reply_count = GREATEST(reply_count + %d, 0), last_reply_at = %s, updated_at = %s WHERE id = %d',
+					'UPDATE ' . static::table() . ' SET reply_count = GREATEST(reply_count + %d, 0), last_reply_at = %s, last_reply_by = NULLIF(%d, 0), updated_at = %s WHERE id = %d',
 					$by,
 					( null !== $at && '' !== $at ) ? $at : $now,
+					max( 0, $by_user ),
 					$now,
 					$id
 				)

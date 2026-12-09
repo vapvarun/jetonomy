@@ -482,9 +482,8 @@ $crumbs[] = array(
 			<?php if ( ! empty( $posts ) ) : ?>
 				<?php
 				// One batch load for every card on the page (roles, profiles,
-				// tags, the viewer's votes and last-read ids).
-				$jt_read_map = \Jetonomy\prime_post_cards( $posts );
-				$jt_viewer   = get_current_user_id();
+				// tags, the viewer's votes and unread state).
+				\Jetonomy\prime_post_cards( $posts );
 				?>
 				<?php
 				// Feed spaces render the post body inline as a social-feed
@@ -500,27 +499,7 @@ $crumbs[] = array(
 					<?php endif; ?>
 				<div class="<?php echo esc_attr( $jt_topics_class . ( 'site' === $_jt_group ? ' jt-topics--site' : '' ) ); ?>">
 					<?php foreach ( $_jt_group_posts as $post ) : ?>
-						<?php
-						// Boolean signal: does the viewer have unread replies on
-						// this thread? An ID-arithmetic count would be misleading
-						// because reply IDs aren't contiguous per post — only the
-						// "newer than last_read" comparison is reliable.
-						$jt_has_unread = false;
-						if ( $jt_viewer > 0 ) {
-							$jt_last_reply = (int) ( $post->last_reply_id ?? 0 );
-							$jt_last_read  = $jt_read_map[ (int) $post->id ] ?? 0;
-							$jt_has_unread = $jt_last_reply > $jt_last_read && (int) $post->author_id !== $jt_viewer;
-						}
-						?>
-						<?php
-						\Jetonomy\Template_Loader::partial(
-							$jt_card_partial,
-							array(
-								'post'       => $post,
-								'has_unread' => $jt_has_unread,
-							)
-						);
-						?>
+						<?php \Jetonomy\Template_Loader::partial( $jt_card_partial, array( 'post' => $post ) ); ?>
 					<?php endforeach; ?>
 				</div>
 					<?php if ( 'site' === $_jt_group ) : ?>
