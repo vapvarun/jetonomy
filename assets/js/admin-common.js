@@ -1471,14 +1471,16 @@
 				$('<td>', { 'class': 'column-uses', 'data-colname': i18n.inviteUses }).text(uses).appendTo($tr);
 				$('<td>', { 'class': 'column-expires', 'data-colname': i18n.inviteExpires }).text(expires).appendTo($tr);
 				var $actions = $('<td>', { 'class': 'column-actions', 'data-colname': i18n.actions });
+				// One action group (the shared gap), Revoke in the danger style like every other destructive row action.
+				var $group = $('<span>', { 'class': 'jt-row-actions' }).appendTo($actions);
 				$('<button>', { type: 'button', 'class': 'button button-small jetonomy-copy-invite' })
 					.attr('data-url', invite.invite_url)
 					.text(i18n.copy)
-					.appendTo($actions);
-				$('<button>', { type: 'button', 'class': 'button button-small button-link-delete jetonomy-revoke-invite' })
+					.appendTo($group);
+				$('<button>', { type: 'button', 'class': 'button button-small button--danger jetonomy-revoke-invite' })
 					.attr('data-id', invite.id)
-					.text(' ' + (i18n.revoke))
-					.appendTo($actions);
+					.text(i18n.revoke)
+					.appendTo($group);
 				$actions.appendTo($tr);
 				return $tr;
 			}

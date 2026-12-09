@@ -210,7 +210,9 @@
     --jt-leading-snug:  1.35;
     --jt-leading-normal: 1.5;
 
-    /* Tap target minimum — apply via min-height on interactive elements */
+    /* Tap target minimum — apply via min-height on interactive elements.
+       40px for a mouse; the single touch value (44px) is set under
+       (pointer: coarse) below. Never override it per component. */
     --jt-tap: 40px;
 
     /* Transitions */
@@ -224,6 +226,11 @@
     --jt-code-fg: #d4d4d4;              /* code block text — always light */
 
     /* Warning variants */
+  }
+
+  /* Touch (phones and tablets, any width): the one 44px tap target. */
+  @media (pointer: coarse) {
+    :root { --jt-tap: 44px; }
   }
 
   /* Derived tokens - every value computed FROM --jt-text / --jt-bg /

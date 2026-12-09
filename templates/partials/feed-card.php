@@ -127,7 +127,7 @@ $author_name = '' !== $display['name'] ? $display['name'] : __( 'Anonymous', 'je
 		</a>
 
 		<a class="jt-feed-act jt-feed-act-permalink" href="<?php echo esc_url( $post_url ); ?>">
-			<?php esc_html_e( 'Open', 'jetonomy' ); ?>
+			<?php echo esc_html( sprintf( /* translators: %s: the topic label, singular and lowercase (e.g. topic). */ __( 'View %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', false, true ) ) ); ?>
 		</a>
 	</footer>
 </article>

@@ -4323,6 +4323,12 @@ tr.jetonomy-moderated td {
 		align-items: center;
 	}
 
+	/* WP core's mobile rule (.form-table td select, display: block) out-specifies the
+	   rule above under 783px and would leave the icon outside the box. Same value, same weight. */
+	.jetonomy-admin .form-table td select {
+		display: inline-flex;
+	}
+
 	.jetonomy-admin select::picker-icon {
 		position: absolute;
 		inset-inline-end: 10px;
@@ -4781,4 +4787,36 @@ tr.jetonomy-moderated td {
 	gap: var(--jt-space-2, 8px);
 	float: none;
 	margin: 0 0 var(--jt-space-4, 16px);
+}
+
+/* Role matrix and notification defaults: every checkbox sits in a label, so the
+   cell is the hit area on touch while the visible box keeps its size. */
+.jt-matrix-cell {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+@media (max-width: 782px), (pointer: coarse) {
+	.jt-matrix-cell {
+		min-inline-size: 44px;
+		min-block-size: 44px;
+		cursor: pointer;
+	}
+}
+
+/* Filter forms that rely on core .tablenav spacing: one flex row with a gap, wrapping on phones. */
+.jetonomy-user-filters {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+.jetonomy-user-filters > * {
+	margin: 0;
+}
+
+/* A help line that closes a card (it sits under a table, outside any padded body). */
+.jt-settings-card > p.description {
+	margin: 0;
+	padding: 12px 20px 16px;
 }

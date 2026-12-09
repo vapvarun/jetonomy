@@ -1264,21 +1264,47 @@ details.jt-nav-category[open] > summary.jt-nav-category-title::after {
 .jt-compose-topic-embed .jt-btn {
 	display: inline-flex;
 	align-items: center;
+	justify-content: center;
 	gap: var(--jt-space-2);
 	min-block-size: var(--jt-tap, 40px);
 	padding: var(--jt-space-2) var(--jt-space-4);
 	border: 1.5px solid var(--jt-border-strong);
 	border-radius: var(--jt-radius-full);
-	background: var(--jt-bg);
-	color: var(--jt-text-secondary);
 	font: inherit;
 	font-weight: 600;
 	cursor: pointer;
 }
-.jt-compose-topic-embed .jt-btn:hover,
-.jt-compose-topic-embed .jt-btn:focus-visible {
+/* Only the secondary look: the embed's own primary buttons (.jt-btn-fill: Post topic,
+   Sign in to post) carry their own fill and must not be repainted as ghost buttons. */
+.jt-compose-topic-embed .jt-btn:not(.jt-btn-fill) {
+	background: var(--jt-bg);
+	color: var(--jt-text-secondary);
+}
+.jt-compose-topic-embed .jt-btn:not(.jt-btn-fill):hover,
+.jt-compose-topic-embed .jt-btn:not(.jt-btn-fill):focus-visible {
 	background: var(--jt-bg-hover);
 	color: var(--jt-text);
+}
+
+.jt-compose-topic-embed .jt-btn-fill { border-color: transparent; }
+
+/* The shared composer partial (compose-fields.php) uses .jt-form-group / .jt-label,
+   which jetonomy.css styles but this stylesheet-only landing page never loads. */
+.jt-compose-topic-embed .jt-form-group { margin-block-end: var(--jt-space-4); }
+.jt-compose-topic-embed .jt-custom-fields-title {
+	margin: 0 0 var(--jt-space-3);
+	padding: 0;
+	font-size: var(--jt-text-lg);
+	font-weight: 700;
+	line-height: 1.3;
+	color: var(--jt-text);
+}
+.jt-compose-topic-embed .jt-label {
+	display: block;
+	margin-block-end: var(--jt-space-1);
+	font-size: 0.875rem;
+	font-weight: 600;
+	color: var(--jt-text-secondary);
 }
 
 .jt-compose-topic-submit {
