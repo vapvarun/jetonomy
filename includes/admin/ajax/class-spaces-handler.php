@@ -360,7 +360,7 @@ class Spaces_Handler {
 		}
 
 		$offset = jetonomy_reorder_offset(
-			absint( $_POST['paged'] ?? 1 ),
+			\Jetonomy\page_number( $_POST['paged'] ?? 1 ),
 			absint( $_POST['per_page'] ?? 20 )
 		);
 
@@ -881,7 +881,7 @@ class Spaces_Handler {
 
 		// Paged: the "Load more" button asks for the next page.
 		$per_page = 50;
-		$page     = max( 1, absint( $_POST['page'] ?? 1 ) );
+		$page     = \Jetonomy\page_number( $_POST['page'] ?? 1 );
 		$total    = InviteLink::count_by_space( $space_id );
 		$invites  = array();
 		foreach ( InviteLink::list_by_space( $space_id, $per_page, jetonomy_page_offset( $page, $per_page ) ) as $invite ) {

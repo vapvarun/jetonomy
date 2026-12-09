@@ -215,7 +215,7 @@ class Categories_Handler {
 		// Sub-categories always render in full under their parent, so their
 		// batch is the whole group and starts at 0.
 		$offset = $parent_id ? 0 : jetonomy_reorder_offset(
-			absint( $_POST['paged'] ?? 1 ),
+			\Jetonomy\page_number( $_POST['paged'] ?? 1 ),
 			absint( $_POST['per_page'] ?? 20 )
 		);
 

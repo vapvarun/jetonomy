@@ -1442,7 +1442,7 @@ class Admin {
 		$all_categories = Category::list_top_level();
 
 		// Paginated top-level categories for the main table.
-		$paged    = max( 1, absint( $_GET['paged'] ?? 1 ) );
+		$paged    = \Jetonomy\page_number( $_GET['paged'] ?? 1 );
 		$per_page = absint( $_GET['per_page'] ?? 20 );
 		if ( ! in_array( $per_page, array( 20, 50, 100 ), true ) ) {
 			$per_page = 20;
@@ -1467,7 +1467,7 @@ class Admin {
 	 * loading everything into the DOM at once.
 	 */
 	public function render_tags(): void {
-		$paged    = max( 1, absint( $_GET['paged'] ?? 1 ) );
+		$paged    = \Jetonomy\page_number( $_GET['paged'] ?? 1 );
 		$per_page = absint( $_GET['per_page'] ?? 20 );
 		if ( ! in_array( $per_page, array( 20, 50, 100 ), true ) ) {
 			$per_page = 20;
@@ -1565,7 +1565,7 @@ class Admin {
 			'orderby'     => $orderby,
 			'order'       => $order,
 		);
-		$paged    = max( 1, absint( $_GET['paged'] ?? 1 ) );
+		$paged    = \Jetonomy\page_number( $_GET['paged'] ?? 1 );
 		$per_page = absint( $_GET['per_page'] ?? 20 );
 		if ( ! in_array( $per_page, array( 20, 50, 100 ), true ) ) {
 			$per_page = 20;
@@ -1776,7 +1776,7 @@ class Admin {
 			$object_type = $raw_type;
 			// One page of snapshots plus the next-older one, so the last row on the page still has something to diff against.
 			$rev_per   = 20;
-			$rev_page  = isset( $_GET['paged'] ) ? max( 1, absint( wp_unslash( $_GET['paged'] ) ) ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only navigation param.
+			$rev_page  = isset( $_GET['paged'] ) ? \Jetonomy\page_number( $_GET['paged'] ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only navigation param.
 			$rev_total = \Jetonomy\Models\Revision::count(
 				array(
 					'object_type' => $object_type,
@@ -1832,7 +1832,7 @@ class Admin {
 	public function render_users(): void {
 		$search       = sanitize_text_field( $_GET['s'] ?? '' );
 		$filter_trust = sanitize_text_field( $_GET['trust_level'] ?? '' );
-		$paged        = max( 1, absint( $_GET['paged'] ?? 1 ) );
+		$paged        = \Jetonomy\page_number( $_GET['paged'] ?? 1 );
 		$per_page     = 20;
 		$offset       = jetonomy_page_offset( $paged, $per_page );
 
@@ -1934,7 +1934,7 @@ class Admin {
 			'order'    => $order,
 		);
 
-		$paged    = max( 1, absint( $_GET['paged'] ?? 1 ) );
+		$paged    = \Jetonomy\page_number( $_GET['paged'] ?? 1 );
 		$per_page = 20;
 		$offset   = jetonomy_page_offset( $paged, $per_page );
 
@@ -1975,7 +1975,7 @@ class Admin {
 		$search_query = sanitize_text_field( $_GET['s'] ?? '' );
 
 		// Pagination — 50 per page for large reply sets.
-		$paged    = max( 1, absint( $_GET['paged'] ?? 1 ) );
+		$paged    = \Jetonomy\page_number( $_GET['paged'] ?? 1 );
 		$per_page = 50;
 		$offset   = jetonomy_page_offset( $paged, $per_page );
 

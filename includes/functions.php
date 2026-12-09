@@ -191,7 +191,20 @@ function leaderboard_empty_state( string $period ): array {
  */
 function list_page(): int {
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only page number.
-	return max( 1, absint( wp_unslash( $_GET['pg'] ?? $_GET['paged'] ?? 1 ) ) );
+	return page_number( $_GET['pg'] ?? $_GET['paged'] ?? 1 );
+}
+
+/**
+ * A page number from a request value: 1 or more, whatever the value.
+ *
+ * Never `max( 1, absint( $v ) )`: absint() drops the sign, so `?paged=-3` opened page 3. A negative, zero,
+ * non-numeric or array value is page 1. Every list that pages from the URL reads it through here.
+ *
+ * @param mixed $raw The raw request value (an unslashed or slashed string, an int, or junk).
+ * @return int 1 or more.
+ */
+function page_number( $raw ): int {
+	return max( 1, is_scalar( $raw ) ? (int) wp_unslash( (string) $raw ) : 1 );
 }
 
 /**
