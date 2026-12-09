@@ -135,38 +135,14 @@ class Votes_Controller extends Base_Controller {
 		}
 
 		$result = Vote::record( $user_id, $type, $id, $value );
-		if ( is_wp_error( $result ) ) {
-			return new WP_REST_Response(
-				array(
-					'code'    => $result->get_error_code(),
-					'message' => $result->get_error_message(),
-				),
-				403
-			);
-		}
-
-		// Count new and changed votes only. Keyed on what cast() actually did, not
-		// the pre-read above, so parallel requests cannot slip an uncounted vote in
-		// (and a parallel duplicate that changed nothing is not counted twice).
-		if ( in_array( $result['action'], array( 'created', 'updated' ), true ) ) {
+		if ( ! is_wp_error( $result ) && in_array( $result['action'], array( 'created', 'updated' ), true ) ) {
+			// Count new and changed votes only. Keyed on what cast() actually did, not
+			// the pre-read above, so parallel requests cannot slip an uncounted vote in
+			// (and a parallel duplicate that changed nothing is not counted twice).
 			\Jetonomy\Permissions\Rate_Limiter::increment( $user_id, 'vote' );
 		}
 
-		// Re-fetch current score.
-		$updated = $this->load_object( $type, $id );
-		$score   = is_wp_error( $updated ) ? 0 : (int) ( $updated->vote_score ?? 0 );
-
-		return new WP_REST_Response(
-			array_merge(
-				$this->visible_outcome( $result, $user_id, $type, $id ),
-				array(
-					'score'     => $score,
-					// What the member has now, so the page lights the right arrow even when a parallel request decided otherwise.
-					'user_vote' => (int) Vote::get_user_vote( $user_id, $type, $id ),
-				)
-			),
-			200
-		);
+		return $this->vote_response( $result, $user_id, $type, $id );
 	}
 
 	/**
@@ -202,8 +178,9 @@ class Votes_Controller extends Base_Controller {
 		if ( null === $existing ) {
 			return new WP_REST_Response(
 				array(
-					'action' => 'none',
-					'score'  => (int) ( $object->vote_score ?? 0 ),
+					'action'    => 'none',
+					'score'     => (int) ( $object->vote_score ?? 0 ),
+					'user_vote' => 0,
 				),
 				200
 			);
@@ -211,7 +188,18 @@ class Votes_Controller extends Base_Controller {
 
 		// Re-casting the same value toggles the vote off; record() also takes back
 		// the author's reputation and the vote notification, as the POST toggle does.
-		$result = Vote::record( $user_id, $type, $id, $existing );
+		return $this->vote_response( Vote::record( $user_id, $type, $id, $existing ), $user_id, $type, $id );
+	}
+
+	/**
+	 * The response both POST and DELETE /vote return after Vote::record().
+	 *
+	 * @param array|WP_Error $result  From Vote::record().
+	 * @param int            $user_id Voter.
+	 * @param string         $type    'post' or 'reply'.
+	 * @param int            $id      Object ID.
+	 */
+	private function vote_response( $result, int $user_id, string $type, int $id ): WP_REST_Response {
 		if ( is_wp_error( $result ) ) {
 			return new WP_REST_Response(
 				array(
@@ -223,13 +211,12 @@ class Votes_Controller extends Base_Controller {
 		}
 
 		$updated = $this->load_object( $type, $id );
-		$score   = is_wp_error( $updated ) ? 0 : (int) ( $updated->vote_score ?? 0 );
 
 		return new WP_REST_Response(
 			array_merge(
 				$this->visible_outcome( $result, $user_id, $type, $id ),
 				array(
-					'score'     => $score,
+					'score'     => is_wp_error( $updated ) ? 0 : (int) ( $updated->vote_score ?? 0 ),
 					// What the member has now, so the page lights the right arrow even when a parallel request decided otherwise.
 					'user_vote' => (int) Vote::get_user_vote( $user_id, $type, $id ),
 				)

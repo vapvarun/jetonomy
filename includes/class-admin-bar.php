@@ -114,10 +114,9 @@ class Admin_Bar {
 			$space_slug = (string) get_query_var(
 				'post' === $route ? 'jetonomy_space_slug' : 'jetonomy_slug'
 			);
-			if ( '' !== $space_slug && class_exists( '\Jetonomy\Models\Space' ) ) {
+			if ( '' !== $space_slug ) {
 				$space = \Jetonomy\Models\Space::find_by_slug( $space_slug );
-				if ( $space && class_exists( '\Jetonomy\Permissions\Permission_Engine' )
-					&& \Jetonomy\Permissions\Permission_Engine::is_space_admin( (int) $user->ID, (int) $space->id )
+				if ( $space && \Jetonomy\Permissions\Permission_Engine::is_space_admin( (int) $user->ID, (int) $space->id )
 				) {
 					$wp_admin_bar->add_menu(
 						array(

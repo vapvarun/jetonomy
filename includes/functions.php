@@ -2124,3 +2124,122 @@ function strict_int( $raw ): ?int {
 	}
 	return null;
 }
+
+/**
+ * Fire a template render action so one extension's failure cannot take the page down.
+ *
+ * Templates fire dozens of `jetonomy_*` actions that other plugins print into
+ * (post actions, sidebar slots, composer toolbar...). A callback that throws
+ * mid-page truncated the whole community page; here the failure stays inside
+ * its own region: that region's partial output is discarded, the error is
+ * logged and `jetonomy_render_action_failed` fires, and the page carries on.
+ * Same arguments and hook name as `do_action()`, so every existing listener
+ * keeps working and `did_action()` still counts it.
+ *
+ * Use it for hooks fired while a template renders. Hooks fired from models,
+ * controllers and background jobs keep plain `do_action()`.
+ *
+ * @since 2.2.0
+ *
+ * @param string $hook    Action name.
+ * @param mixed  ...$args Arguments passed to the listeners.
+ */
+function render_action( string $hook, ...$args ): void {
+	global $wp_current_filter;
+
+	$depth = is_array( $wp_current_filter ) ? count( $wp_current_filter ) : 0;
+	ob_start();
+	try {
+		do_action( $hook, ...$args ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- the caller passes a literal jetonomy_ name.
+		echo ob_get_clean(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- output of the listeners, escaped by each.
+	} catch ( \Throwable $e ) {
+		ob_end_clean();
+		// do_action() pushed its name onto the filter stack and never popped it.
+		if ( is_array( $wp_current_filter ) ) {
+			array_splice( $wp_current_filter, $depth );
+		}
+		error_log( sprintf( 'Jetonomy: a listener on "%s" threw and was skipped: %s in %s:%d', $hook, $e->getMessage(), $e->getFile(), $e->getLine() ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+		/**
+		 * A render-action listener threw. The region was skipped, the page continued.
+		 *
+		 * @since 2.2.0
+		 *
+		 * @param string     $hook The action that was being fired.
+		 * @param \Throwable $e    What the listener threw.
+		 */
+		do_action( 'jetonomy_render_action_failed', $hook, $e );
+	}
+}
+
+/**
+ * Run a callback under a MySQL named lock, so two requests cannot interleave a read-change-write.
+ *
+ * The one lock helper for Free and Pro (slug claims, enabled-extension list, idempotent writes). The name is scoped to
+ * this site's table prefix, so a multisite network or two installs sharing a server never block each other. If the lock
+ * cannot be had within `$wait` seconds the callback still runs, un-serialised: a stuck lock must never lose the
+ * owner's click or a member's post. The lock is always released, even when the callback throws.
+ *
+ * @since 2.2.0
+ *
+ * @param string   $name Short lock name, e.g. 'space_slug'.
+ * @param callable $fn   Work to run while holding the lock; its return value is returned.
+ * @param int      $wait Seconds to wait for the lock.
+ * @return mixed Whatever `$fn` returns.
+ */
+function with_lock( string $name, callable $fn, int $wait = 5 ) {
+	return DB\Lock::run( $name, $fn, $wait );
+}
+
+/**
+ * Is the bundled EDD licensing SDK complete enough to load?
+ *
+ * A partial build or extract that keeps the entry file but drops `src/` would fatal the moment the SDK instantiates one
+ * of its classes. The one check for Free and Pro; both load the SDK only when it answers true.
+ *
+ * @since 2.2.0
+ */
+function edd_sdk_complete(): bool {
+	$dir = JETONOMY_DIR . 'libs/edd-sl-sdk/';
+	return file_exists( $dir . 'edd-sl-sdk.php' ) && file_exists( $dir . 'src/Versions.php' );
+}
+
+/**
+ * Ids of the Pro extensions that are switched on.
+ *
+ * Free never reads Pro's option: Pro answers through the `jetonomy_enabled_extensions` filter, so the storage can change
+ * without touching Free. Empty without Pro.
+ *
+ * @since 2.2.0
+ *
+ * @return string[]
+ */
+function enabled_extensions(): array {
+	/**
+	 * Ids of the enabled extensions. Jetonomy Pro fills this.
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param string[] $ids Extension ids. Default empty.
+	 */
+	return array_values( array_filter( (array) apply_filters( 'jetonomy_enabled_extensions', array() ), 'is_string' ) );
+}
+
+/**
+ * The product name wp-admin shows in headings, banners and help text.
+ *
+ * The one source for Free and Pro: White Label fills `jetonomy_brand_name` from its Brand Name setting.
+ *
+ * @since 2.2.0
+ *
+ * @return string Unescaped.
+ */
+function brand_name(): string {
+	/**
+	 * Filters the product name shown in wp-admin headings and help text.
+	 *
+	 * @since 2.0.2
+	 *
+	 * @param string $name Product name. Default "Jetonomy".
+	 */
+	return (string) apply_filters( 'jetonomy_brand_name', __( 'Jetonomy', 'jetonomy' ) );
+}

@@ -1246,11 +1246,7 @@ class Template_Loader {
 				// Pro itself was deactivated or removed, and free silently
 				// skips emit while no one fills in for it. Result: the post
 				// route ships zero meta. Belt-and-suspenders here is cheap.
-				$seo_pro_active = defined( 'JETONOMY_PRO_VERSION' ) && in_array(
-					'seo-pro',
-					(array) get_option( 'jetonomy_pro_extensions', array() ),
-					true
-				);
+				$seo_pro_active = defined( 'JETONOMY_PRO_VERSION' ) && in_array( 'seo-pro', \Jetonomy\enabled_extensions(), true );
 
 				// Routes seo-pro emits its own OG/meta for. Its
 				// get_current_context() resolves the post-detail route plus the

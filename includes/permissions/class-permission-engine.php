@@ -237,7 +237,7 @@ class Permission_Engine {
 		}
 
 		// Layer 0b: Silence check — can read but not write.
-		if ( $user_id && class_exists( 'Jetonomy\Models\Restriction' ) && Restriction::is_silenced( $user_id ) ) {
+		if ( $user_id && Restriction::is_silenced( $user_id ) ) {
 			if ( in_array( $action, self::SILENCED_WRITE_ACTIONS, true ) ) {
 				return false;
 			}

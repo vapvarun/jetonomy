@@ -219,7 +219,7 @@ class App_Config_Controller extends Base_Controller {
 	 * @return array<string,bool>
 	 */
 	private function feature_flags( array $settings ): array { // phpcs:ignore VariableAnalysis.CodeAnalysis.VariableAnalysis.UnusedFunctionParameter
-		$ext = (array) get_option( 'jetonomy_pro_extensions', array() );
+		$ext = \Jetonomy\enabled_extensions();
 		$has = static function ( string $id ) use ( $ext ): bool {
 			return in_array( $id, $ext, true );
 		};

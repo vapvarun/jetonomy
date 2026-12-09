@@ -2599,6 +2599,27 @@
       "audit_notes": "2.0.1: internal door (Jetonomy Pro only, not a general extension point) over Notifier::create_and_maybe_email(). Pro DMs (type message) gain preferences, block gate, push/host contract and email; Pro calls it only for the first unread message per conversation until the recipient reads it (the Messages unread count/thread still show every message), and falls back to a bare Notification::create() when has_action() is false (older free). Deep link always resolved via notification_deep_link(). Email default for message is ON at read time via Notifier::default_email(); no migration."
     },
     {
+      "name": "jetonomy_demo_cleanup",
+      "type": "action",
+      "args": "manifest",
+      "where": "includes/admin/ajax/class-demo-seeder.php",
+      "consumed_by": "jetonomy-pro"
+    },
+    {
+      "name": "jetonomy_demo_reset_tables",
+      "type": "filter",
+      "args": "string[]",
+      "where": "includes/admin/ajax/class-demo-seeder.php",
+      "consumed_by": "jetonomy-pro"
+    },
+    {
+      "name": "jetonomy_demo_seed_extra",
+      "type": "filter",
+      "args": "delta, admin_id, u, demo, now",
+      "where": "includes/admin/ajax/class-demo-seeder.php",
+      "consumed_by": "jetonomy-pro"
+    },
+    {
       "name": "jetonomy_display_name_choices",
       "type": "filter",
       "args_count": 2,
@@ -2705,6 +2726,13 @@
       "args": "user_id",
       "where": "includes/api/class-auth-controller.php",
       "consumed_by": null
+    },
+    {
+      "name": "jetonomy_enabled_extensions",
+      "type": "filter",
+      "args": "string[]",
+      "where": "includes/functions.php",
+      "consumed_by": "jetonomy-pro"
     },
     {
       "name": "jetonomy_erase_batch_size",
@@ -2954,6 +2982,14 @@
       "args": "ua",
       "where": "includes/api/class-posts-controller.php",
       "consumed_by": null
+    },
+    {
+      "name": "jetonomy_loaded",
+      "type": "action",
+      "args": "Jetonomy\\Jetonomy $jetonomy (the main object, same as jetonomy())",
+      "where": "includes/class-jetonomy.php (end of Jetonomy::init(), plugins_loaded priority 10)",
+      "consumed_by": null,
+      "notes": "Since 2.1.0. Fires once per request after boot; not when Jetonomy is paused on PHP < 8.1. Detection stays defined( JETONOMY_VERSION ) / function_exists( jetonomy )."
     },
     {
       "name": "jetonomy_max_space_pins",
@@ -3381,6 +3417,13 @@
       "audit_notes": "2.1.0: the one registry of recurring jobs for Free and Pro. Pro extensions register through Queue::recurring(); Pro keeps no scheduler of its own."
     },
     {
+      "name": "jetonomy_render_action_failed",
+      "type": "action",
+      "args": "hook, Throwable",
+      "where": "includes/functions.php",
+      "consumed_by": null
+    },
+    {
       "name": "jetonomy_replies_query_args",
       "type": "filter",
       "args": "",
@@ -3595,6 +3638,20 @@
       "consumed_by": []
     },
     {
+      "name": "jetonomy_settings_schema",
+      "type": "filter",
+      "args": "array $schema",
+      "where": "includes/class-settings.php",
+      "consumed_by": null
+    },
+    {
+      "name": "jetonomy_settings_updated",
+      "type": "action",
+      "args": "string[] $changed, string $source (form|rest|cli)",
+      "where": "includes/class-settings.php",
+      "consumed_by": null
+    },
+    {
       "name": "jetonomy_show_community_nav",
       "type": "filter",
       "args": "show",
@@ -3726,6 +3783,14 @@
       "type": "action",
       "where": "templates/partials/sidebar.php (widget loop, owner order since 2.1.0)",
       "consumed_by": []
+    },
+    {
+      "name": "jetonomy_sidebar_widgets",
+      "type": "filter",
+      "args": "array $widgets",
+      "where": "includes/helpers.php",
+      "consumed_by": null,
+      "since": "2.1.0"
     },
     {
       "name": "jetonomy_sitemap_changefreq",
@@ -4123,36 +4188,6 @@
       "args": "",
       "where": "includes/models/class-vote.php",
       "consumed_by": []
-    },
-    {
-      "name": "jetonomy_settings_schema",
-      "type": "filter",
-      "args": "array $schema",
-      "where": "includes/class-settings.php",
-      "consumed_by": null
-    },
-    {
-      "name": "jetonomy_settings_updated",
-      "type": "action",
-      "args": "string[] $changed, string $source (form|rest|cli)",
-      "where": "includes/class-settings.php",
-      "consumed_by": null
-    },
-    {
-      "name": "jetonomy_sidebar_widgets",
-      "type": "filter",
-      "args": "array $widgets",
-      "where": "includes/helpers.php",
-      "consumed_by": null,
-      "since": "2.1.0"
-    },
-    {
-      "name": "jetonomy_loaded",
-      "type": "action",
-      "args": "Jetonomy\\Jetonomy $jetonomy (the main object, same as jetonomy())",
-      "where": "includes/class-jetonomy.php (end of Jetonomy::init(), plugins_loaded priority 10)",
-      "consumed_by": null,
-      "notes": "Since 2.1.0. Fires once per request after boot; not when Jetonomy is paused on PHP < 8.1. Detection stays defined( JETONOMY_VERSION ) / function_exists( jetonomy )."
     }
   ],
   "buddypress_integration": {

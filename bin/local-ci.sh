@@ -242,6 +242,7 @@ fi
 
 step "Journey depth: every journey has a checklist, every stamp a complete walk (report; blocks at release)"
 bash bin/test-check-journey-depth.sh >/dev/null 2>&1 || { fail "bin/check-journey-depth.php no longer fails when its rules are broken: bash bin/test-check-journey-depth.sh"; FAILED_GATES+=("journey-depth-selftest"); }
+bash bin/test-check-never-fatal.sh >/dev/null 2>&1 || { fail "bin/check-never-fatal.php no longer fails when its rules are broken: bash bin/test-check-never-fatal.sh"; FAILED_GATES+=("never-fatal-selftest"); }
 bash bin/test-check-runbook-fresh.sh >/dev/null 2>&1 || { fail "bin/check-runbook-fresh.php no longer behaves: bash bin/test-check-runbook-fresh.sh"; FAILED_GATES+=("runbook-fresh-selftest"); }
 # Structure (ids, roles, refusals, escapes) blocks now; only walk records wait for release.
 if ! php bin/check-journey-depth.php --structure >/dev/null 2>&1; then

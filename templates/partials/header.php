@@ -105,7 +105,7 @@ if ( ! apply_filters( 'jetonomy_show_community_nav', true ) ) {
 			 * @since 1.0.0
 			 */
 			?>
-			<?php do_action( 'jetonomy_header_nav_items' ); ?>
+			<?php \Jetonomy\render_action( 'jetonomy_header_nav_items' ); ?>
 		</div>
 
 		<div class="jt-community-nav-actions">
@@ -134,7 +134,7 @@ if ( ! apply_filters( 'jetonomy_show_community_nav', true ) ) {
 						 * @since 2.0.7
 						 * @param string $context 'panel' here, 'page' on the Notifications page.
 						 */
-						do_action( 'jetonomy_notifications_prompt', 'panel' );
+						\Jetonomy\render_action( 'jetonomy_notifications_prompt', 'panel' );
 						?>
 						<div class="jt-notif-panel-body">
 							<div class="jt-notif-panel-loading"><?php esc_html_e( 'Loading...', 'jetonomy' ); ?></div>

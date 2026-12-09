@@ -159,7 +159,7 @@ $settings_url = \Jetonomy\get_profile_action_url( 'notification-settings', get_c
 
 	<?php
 	/** This action is documented in templates/partials/header.php */
-	do_action( 'jetonomy_notifications_prompt', 'page' );
+	\Jetonomy\render_action( 'jetonomy_notifications_prompt', 'page' );
 	?>
 
 	<nav class="jt-notif-tabs" aria-label="<?php esc_attr_e( 'Filter notifications', 'jetonomy' ); ?>">

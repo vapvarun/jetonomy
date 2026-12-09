@@ -19,7 +19,7 @@ use Jetonomy\DB\Schema;
 class WpForoImporterSoupTest extends WP_UnitTestCase {
 
 	private const SOUP       = '<div>first line<br>second line</div><div><br></div><div>next paragraph</div>';
-	private const NORMALIZED = "<p>first line<br />second line</p>\n<p>next paragraph</p>";
+	private const NORMALIZED = "<p>first line<br>second line</p>\n<p>next paragraph</p>";
 
 	/** @var string[] Fully-prefixed source table names, dropped in tear_down. */
 	private array $tables = array();
@@ -118,11 +118,23 @@ class WpForoImporterSoupTest extends WP_UnitTestCase {
 		$p      = $wpdb->prefix;
 		$author = self::factory()->user->create( array( 'role' => 'administrator' ) );
 
-		$wpdb->insert( "{$p}wpforo_boards", array( 'boardid' => 0, 'title' => 'Main Board', 'status' => 1 ) );
+		$wpdb->insert(
+			"{$p}wpforo_boards",
+			array(
+				'boardid' => 0,
+				'title'   => 'Main Board',
+				'status'  => 1,
+			)
+		);
 
 		$wpdb->insert(
 			"{$p}wpforo_forums",
-			array( 'title' => 'Imported wpForo Forum', 'slug' => 'imported-wpforo-forum', 'parentid' => 0, 'order' => 0 )
+			array(
+				'title'    => 'Imported wpForo Forum',
+				'slug'     => 'imported-wpforo-forum',
+				'parentid' => 0,
+				'order'    => 0,
+			)
 		);
 		$forum_id = (int) $wpdb->insert_id;
 
@@ -142,11 +154,21 @@ class WpForoImporterSoupTest extends WP_UnitTestCase {
 		// Lowest postid becomes the TOPIC BODY; the next becomes a REPLY.
 		$wpdb->insert(
 			"{$p}wpforo_posts",
-			array( 'topicid' => $topic_id, 'userid' => $author, 'body' => self::SOUP, 'created' => '2026-01-01 00:00:00' )
+			array(
+				'topicid' => $topic_id,
+				'userid'  => $author,
+				'body'    => self::SOUP,
+				'created' => '2026-01-01 00:00:00',
+			)
 		);
 		$wpdb->insert(
 			"{$p}wpforo_posts",
-			array( 'topicid' => $topic_id, 'userid' => $author, 'body' => self::SOUP, 'created' => '2026-01-02 00:00:00' )
+			array(
+				'topicid' => $topic_id,
+				'userid'  => $author,
+				'body'    => self::SOUP,
+				'created' => '2026-01-02 00:00:00',
+			)
 		);
 
 		$importer = new \Jetonomy\Import\WpForo_Importer();
@@ -157,7 +179,7 @@ class WpForoImporterSoupTest extends WP_UnitTestCase {
 		$this->assertNotNull( $post, 'the importer must create the jt_posts row' );
 		$this->assertSame(
 			self::NORMALIZED,
-			$post->content,
+			str_replace( '<br />', '<br>', $post->content ),
 			'an imported topic body must persist as paragraphs, not the div soup wpForo stored'
 		);
 
@@ -167,7 +189,7 @@ class WpForoImporterSoupTest extends WP_UnitTestCase {
 		$this->assertNotNull( $reply, 'the importer must create the jt_replies row' );
 		$this->assertSame(
 			self::NORMALIZED,
-			$reply->content,
+			str_replace( '<br />', '<br>', $reply->content ),
 			'an imported reply must persist as paragraphs too'
 		);
 

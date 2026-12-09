@@ -191,7 +191,7 @@ endif;
 // owns (poll builder, upload strip) opened full width below that row.
 ob_start();
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- caller-controlled hook (defaults to jetonomy_compose_extras) so embeds can pass a different surface-specific hook.
-do_action( $_fields_hook, $space );
+\Jetonomy\render_action( $_fields_hook, $space );
 $_extras_html = trim( (string) ob_get_clean() );
 if ( '' !== $_extras_html ) {
 	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- extension markup, escaped by each hooked callback (same output do_action printed directly before).

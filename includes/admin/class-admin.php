@@ -495,14 +495,7 @@ class Admin {
 	 * @return string Unescaped.
 	 */
 	public static function brand_name(): string {
-		/**
-		 * Filters the product name shown in wp-admin headings and help text.
-		 *
-		 * @since 2.0.2
-		 *
-		 * @param string $name Product name. Default "Jetonomy".
-		 */
-		return (string) apply_filters( 'jetonomy_brand_name', __( 'Jetonomy', 'jetonomy' ) );
+		return \Jetonomy\brand_name();
 	}
 
 	/**

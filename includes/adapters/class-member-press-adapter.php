@@ -67,23 +67,7 @@ class MemberPress_Adapter implements Membership_Adapter {
 	 * @return string
 	 */
 	public function get_level_url( string $level_id ): string {
-		if ( ! str_starts_with( $level_id, 'mepr_' ) ) {
-			return '';
-		}
-
-		$product_id = (int) str_replace( 'mepr_', '', $level_id );
-		if ( $product_id <= 0 ) {
-			return '';
-		}
-
-		$product = get_post( $product_id );
-		if ( ! $product || 'publish' !== $product->post_status ) {
-			return '';
-		}
-
-		$url = get_permalink( $product_id );
-
-		return is_string( $url ) ? $url : '';
+		return Adapter_Url::post_permalink( $level_id, 'mepr_' );
 	}
 
 	public function get_level_label( string $level_id ): string {

@@ -558,7 +558,7 @@ $role_labels = \Jetonomy\space_role_labels();
 						 * @param object $member The space membership row (user_id, role, joined_at).
 						 * @param object $space  The space being viewed.
 						 */
-						do_action( 'jetonomy_member_card_after', $member, $space );
+						\Jetonomy\render_action( 'jetonomy_member_card_after', $member, $space );
 						?>
 					<?php endforeach; ?>
 				</div>

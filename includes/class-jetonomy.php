@@ -514,7 +514,13 @@ final class Jetonomy {
 			}
 		}
 
-		if ( $missing ) {
+		// The version pass also repairs COLUMNS. A column the schema defines can be missing from a table that exists (a
+		// db_version stamped by a dev build before the column was added, a restore from an older backup), and the table
+		// sentinel above cannot see it. dbDelta() is idempotent and adds missing columns and keys, so the once-per-version
+		// pass runs it; the daily admin recheck stays the cheap table sentinel.
+		$version_pass = get_option( 'jetonomy_schema_checked' ) !== JETONOMY_VERSION;
+
+		if ( $missing || $version_pass ) {
 			if ( in_array( 'jt_attachments', $missing, true ) ) {
 				require_once JETONOMY_DIR . 'includes/db/migrations/class-migration_1_7_1.php';
 				( new DB\Migrations\Migration_1_7_1() )->up();
@@ -570,19 +576,7 @@ final class Jetonomy {
 		add_action(
 			'init',
 			static function () {
-				if ( ! class_exists( '\\Jetonomy\\API\\OEmbed_Controller' ) ) {
-					$file = JETONOMY_DIR . 'includes/api/class-base-controller.php';
-					if ( file_exists( $file ) ) {
-						require_once $file;
-					}
-					$file = JETONOMY_DIR . 'includes/api/class-oembed-controller.php';
-					if ( file_exists( $file ) ) {
-						require_once $file;
-					}
-				}
-				if ( class_exists( '\\Jetonomy\\API\\OEmbed_Controller' ) ) {
-					\Jetonomy\API\OEmbed_Controller::register_provider();
-				}
+				\Jetonomy\API\OEmbed_Controller::register_provider();
 			}
 		);
 

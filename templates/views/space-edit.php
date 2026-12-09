@@ -259,7 +259,7 @@ $prefixes_on    = ! empty( $space_settings['enable_prefixes'] );
 			 *
 			 * @param object $space The space being edited.
 			 */
-			do_action( 'jetonomy_space_edit_fields', $space );
+			\Jetonomy\render_action( 'jetonomy_space_edit_fields', $space );
 			?>
 
 			<div class="jt-form-actions">

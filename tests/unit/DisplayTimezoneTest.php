@@ -71,8 +71,6 @@ class DisplayTimezoneTest extends WP_UnitTestCase {
 	public function test_the_rss_dates_are_utc_whatever_the_site_timezone(): void {
 		$rss  = new \ReflectionMethod( Feed::class, 'rss_date' );
 		$http = new \ReflectionMethod( Feed::class, 'http_date' );
-		$rss->setAccessible( true );
-		$http->setAccessible( true );
 
 		$this->assertSame( 'Tue, 24 Nov 2026 22:00:00 +0000', $rss->invoke( null, '2026-11-24 22:00:00' ), 'Labelled with the site offset (+0530) before.' );
 		$this->assertSame( 'Tue, 24 Nov 2026 22:00:00 GMT', $http->invoke( null, '2026-11-24 22:00:00' ) );

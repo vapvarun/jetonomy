@@ -411,18 +411,21 @@ class Demo_Seeder {
 
 		$demo['flags'] = self::seed_flags( $demo['posts'], $member_ids );
 
-		// ── Badges ─────────────────────────────────────────────────────────────
+		// ── Extension data (Pro badges, polls, reactions, DM threads) ──────────
 
-		// Demo members only: awarding the site admin re-awarded the same badges on every import.
-		$demo['badges'] = self::seed_badges( $member_ids, $by_login, $now );
+		/**
+		 * Seed an extension's own demo rows and return the manifest keys they add.
+		 *
+		 * @since 2.2.0
+		 *
+		 * @param array  $delta      Manifest delta so far (empty).
+		 * @param int    $admin_id   Administrator user id.
+		 * @param array  $u          login => id map of the demo members.
+		 * @param array  $demo       Manifest built so far (posts and replies are in it).
+		 * @param string $now        Current UTC datetime.
+		 */
+		$demo = array_merge( $demo, (array) apply_filters( 'jetonomy_demo_seed_extra', array(), $admin_id, $u, $demo, $now ) );
 		self::checkpoint( $demo );
-
-		// ── Pro data ───────────────────────────────────────────────────────────
-
-		if ( defined( 'JETONOMY_PRO_VERSION' ) ) {
-			$pro  = self::seed_pro( $admin_id, $u, $demo, $now );
-			$demo = array_merge( $demo, $pro );
-		}
 
 		// ── Recount ────────────────────────────────────────────────────────────
 		// Rebuild every denormalized counter from the canonical tables so the
@@ -491,270 +494,18 @@ class Demo_Seeder {
 			self::truncate( table( $suffix ) );
 		}
 
-		// Pro + badge tables (prefixed names, truncated only when present).
-		$prefixed_tables = array(
-			'jt_pro_reactions',
-			'jt_pro_polls',
-			'jt_pro_poll_options',
-			'jt_pro_poll_votes',
-			'jt_pro_conversations',
-			'jt_pro_conversation_participants',
-			'jt_pro_messages',
-			'jt_user_badges',
-			'jt_badges',
-		);
-		foreach ( $prefixed_tables as $table_suffix ) {
+		/**
+		 * Extra tables (full names without the site prefix) to empty on a full reset.
+		 *
+		 * @since 2.2.0
+		 *
+		 * @param string[] $tables Table names such as 'jt_ext_things'.
+		 */
+		foreach ( (array) apply_filters( 'jetonomy_demo_reset_tables', array() ) as $table_suffix ) {
 			self::truncate( $wpdb->prefix . $table_suffix );
 		}
 
 		return true;
-	}
-
-	// ── Pro-specific seeding ───────────────────────────────────────────────────
-
-	/**
-	 * Seed reactions, polls, and DM threads if the Pro tables exist.
-	 *
-	 * @param int    $admin_id Administrator user ID.
-	 * @param array  $u        login → id map of demo members.
-	 * @param array  $demo     Manifest built so far (posts/replies available).
-	 * @param string $now      Current UTC datetime.
-	 * @return array Pro manifest delta (polls, threads).
-	 */
-	private static function seed_pro( int $admin_id, array $u, array $demo, string $now ): array {
-		global $wpdb;
-
-		$member_ids = array_values( $u );
-		$all_ids    = array_merge( array( $admin_id ), $member_ids );
-		$pro        = array(
-			'polls'   => array(),
-			'threads' => array(),
-		);
-
-		// ── Reactions on a handful of popular posts + replies ──────────────────
-
-		$reactions_t = $wpdb->prefix . 'jt_pro_reactions';
-		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $reactions_t ) ) === $reactions_t ) {
-			$emojis        = array( 'thumbsup', 'heart', 'hooray', 'rocket', 'eyes' );
-			$popular_posts = array_slice( $demo['posts'], 0, 12 );
-			foreach ( $popular_posts as $pid ) {
-				foreach ( self::sample( $all_ids, wp_rand( 2, 6 ) ) as $uid ) {
-					$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-						$reactions_t,
-						array(
-							'user_id'     => $uid,
-							'object_type' => 'post',
-							'object_id'   => $pid,
-							'emoji'       => $emojis[ array_rand( $emojis ) ],
-							'created_at'  => $now,
-						)
-					);
-				}
-			}
-			$popular_replies = array_slice( $demo['replies'], 0, 10 );
-			foreach ( $popular_replies as $rid ) {
-				foreach ( self::sample( $member_ids, wp_rand( 1, 4 ) ) as $uid ) {
-					$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-						$reactions_t,
-						array(
-							'user_id'     => $uid,
-							'object_type' => 'reply',
-							'object_id'   => $rid,
-							'emoji'       => $emojis[ array_rand( $emojis ) ],
-							'created_at'  => $now,
-						)
-					);
-				}
-			}
-		}
-
-		// ── Polls (2–3) on popular discussion posts ────────────────────────────
-
-		$polls_t   = $wpdb->prefix . 'jt_pro_polls';
-		$options_t = $wpdb->prefix . 'jt_pro_poll_options';
-		$pvotes_t  = $wpdb->prefix . 'jt_pro_poll_votes';
-
-		$have_polls = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $polls_t ) ) === $polls_t
-			&& $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $options_t ) ) === $options_t
-			&& $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $pvotes_t ) ) === $pvotes_t;
-
-		if ( $have_polls && count( $demo['posts'] ) >= 3 ) {
-			$poll_defs = array(
-				array(
-					'question' => 'How important is dark mode to you?',
-					'options'  => array(
-						"Critical — I can't use apps without it",
-						'Nice to have — would use it often',
-						'Indifferent — I follow system settings',
-						'Not needed — light mode is fine',
-					),
-				),
-				array(
-					'question' => 'Which feature should we build next?',
-					'options'  => array(
-						'Weekly digest email',
-						'Bookmarks / saved posts',
-						'Scheduled posts',
-						'Bulk member import',
-					),
-				),
-				array(
-					'question' => 'How large is your community?',
-					'options'  => array(
-						'Under 100 members',
-						'100 to 1,000 members',
-						'1,000 to 10,000 members',
-						'Over 10,000 members',
-					),
-				),
-			);
-
-			$post_targets = self::sample( $demo['posts'], count( $poll_defs ) );
-			foreach ( $poll_defs as $i => $def ) {
-				$target_post = $post_targets[ $i ] ?? $demo['posts'][0];
-				$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-					$polls_t,
-					array(
-						'post_id'     => $target_post,
-						'question'    => $def['question'],
-						'type'        => 'single',
-						'allow_other' => 0,
-						'created_by'  => self::pick( $member_ids ),
-						'created_at'  => $now,
-					)
-				);
-				$poll_id        = (int) $wpdb->insert_id;
-				$pro['polls'][] = $poll_id;
-
-				$option_ids = array();
-				foreach ( $def['options'] as $sort => $label ) {
-					$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-						$options_t,
-						array(
-							'poll_id'    => $poll_id,
-							'label'      => $label,
-							'sort_order' => $sort,
-							'vote_count' => 0,
-						)
-					);
-					$option_ids[] = (int) $wpdb->insert_id;
-				}
-
-				// Spread votes across the option set for a realistic chart.
-				$counts = array();
-				foreach ( self::sample( $all_ids, wp_rand( 6, 14 ) ) as $voter ) {
-					$opt_id            = $option_ids[ array_rand( $option_ids ) ];
-					$counts[ $opt_id ] = ( $counts[ $opt_id ] ?? 0 ) + 1;
-					$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-						$pvotes_t,
-						array(
-							'poll_id'    => $poll_id,
-							'option_id'  => $opt_id,
-							'user_id'    => $voter,
-							'created_at' => $now,
-						)
-					);
-				}
-				foreach ( $counts as $opt_id => $count ) {
-					// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
-					$wpdb->query( $wpdb->prepare( "UPDATE {$options_t} SET vote_count = vote_count + %d WHERE id = %d", $count, $opt_id ) );
-				}
-			}
-		}
-
-		// ── DM threads (a couple) when the messaging tables exist ──────────────
-
-		$conv_t  = $wpdb->prefix . 'jt_pro_conversations';
-		$part_t  = $wpdb->prefix . 'jt_pro_conversation_participants';
-		$msg_t   = $wpdb->prefix . 'jt_pro_messages';
-		$have_dm = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $msg_t ) ) === $msg_t
-			&& $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $conv_t ) ) === $conv_t
-			&& $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $part_t ) ) === $part_t;
-
-		if ( $have_dm && count( $member_ids ) >= 4 ) {
-			$dm_scripts = array(
-				array(
-					'a'    => $member_ids[0],
-					'b'    => $member_ids[2],
-					'msgs' => array(
-						array(
-							'from' => 'a',
-							'body' => 'Hey, loved your migration write-up. Mind if I link it from our Knowledge Base?',
-						),
-						array(
-							'from' => 'b',
-							'body' => 'Of course, go for it! Happy it was useful.',
-						),
-						array(
-							'from' => 'a',
-							'body' => 'Thanks! Will credit you. The dry-run tip alone saved me hours.',
-						),
-					),
-				),
-				array(
-					'a'    => $member_ids[1],
-					'b'    => $member_ids[3],
-					'msgs' => array(
-						array(
-							'from' => 'a',
-							'body' => 'Are you going to the AMA next week? I have a webhook question I keep forgetting to ask.',
-						),
-						array(
-							'from' => 'b',
-							'body' => 'Planning to. Drop it in Events & Office Hours too so others can see the answer.',
-						),
-					),
-				),
-			);
-
-			foreach ( $dm_scripts as $script ) {
-				$last_body = $script['msgs'][ count( $script['msgs'] ) - 1 ]['body'];
-				$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-					$conv_t,
-					array(
-						'type'                 => 'direct',
-						'created_by'           => $script['a'],
-						'last_message_at'      => $now,
-						'last_message_preview' => mb_substr( $last_body, 0, 255 ),
-						'message_count'        => count( $script['msgs'] ),
-						'created_at'           => $now,
-					)
-				);
-				$conv_id = (int) $wpdb->insert_id;
-				if ( ! $conv_id ) {
-					continue;
-				}
-				$pro['threads'][] = $conv_id;
-
-				foreach ( array( $script['a'], $script['b'] ) as $participant ) {
-					$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-						$part_t,
-						array(
-							'conversation_id' => $conv_id,
-							'user_id'         => $participant,
-							'last_read_at'    => $now,
-							'joined_at'       => $now,
-						)
-					);
-				}
-
-				foreach ( $script['msgs'] as $m ) {
-					$sender = 'a' === $m['from'] ? $script['a'] : $script['b'];
-					$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-						$msg_t,
-						array(
-							'conversation_id' => $conv_id,
-							'sender_id'       => $sender,
-							'content'         => $m['body'],
-							'content_plain'   => \jetonomy_content_to_plain( $m['body'] ),
-							'created_at'      => $now,
-						)
-					);
-				}
-			}
-		}
-
-		return $pro;
 	}
 
 	// ── Cleanup ────────────────────────────────────────────────────────────────
@@ -768,76 +519,16 @@ class Demo_Seeder {
 	public static function cleanup( array $manifest ): void {
 		global $wpdb;
 
-		$post_ids   = array_filter( array_map( 'absint', $manifest['posts'] ?? array() ) );
-		$reply_ids  = array_filter( array_map( 'absint', $manifest['replies'] ?? array() ) );
-		$user_ids   = array_filter( array_map( 'absint', $manifest['users'] ?? array() ) );
-		$poll_ids   = array_filter( array_map( 'absint', $manifest['polls'] ?? array() ) );
-		$badge_ids  = array_filter( array_map( 'absint', $manifest['badges'] ?? array() ) );
-		$thread_ids = array_filter( array_map( 'absint', $manifest['threads'] ?? array() ) );
+		$user_ids = array_filter( array_map( 'absint', $manifest['users'] ?? array() ) );
 
-		// --- Pro: DM threads ---
-
-		$conv_t = $wpdb->prefix . 'jt_pro_conversations';
-		$part_t = $wpdb->prefix . 'jt_pro_conversation_participants';
-		$msg_t  = $wpdb->prefix . 'jt_pro_messages';
-
-		if ( $thread_ids ) {
-			if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $msg_t ) ) === $msg_t ) {
-				self::delete_in( $msg_t, 'conversation_id', $thread_ids );
-			}
-			if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $part_t ) ) === $part_t ) {
-				self::delete_in( $part_t, 'conversation_id', $thread_ids );
-			}
-			if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $conv_t ) ) === $conv_t ) {
-				self::delete_in( $conv_t, 'id', $thread_ids );
-			}
-		}
-
-		// --- Pro: Reactions ---
-
-		$reactions_t = $wpdb->prefix . 'jt_pro_reactions';
-		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $reactions_t ) ) === $reactions_t ) {
-			self::delete_in( $reactions_t, 'object_id', $post_ids, "AND object_type = 'post'" );
-			self::delete_in( $reactions_t, 'object_id', $reply_ids, "AND object_type = 'reply'" );
-		}
-
-		// --- Pro: Polls ---
-
-		$polls_t   = $wpdb->prefix . 'jt_pro_polls';
-		$options_t = $wpdb->prefix . 'jt_pro_poll_options';
-		$pvotes_t  = $wpdb->prefix . 'jt_pro_poll_votes';
-
-		if ( $poll_ids ) {
-			if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $pvotes_t ) ) === $pvotes_t ) {
-				self::delete_in( $pvotes_t, 'poll_id', $poll_ids );
-			}
-			if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $options_t ) ) === $options_t ) {
-				self::delete_in( $options_t, 'poll_id', $poll_ids );
-			}
-			if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $polls_t ) ) === $polls_t ) {
-				self::delete_in( $polls_t, 'id', $poll_ids );
-			}
-		}
-
-		// --- Badges (Pro custom-badges tables) ---
-		// Awards are removed by demo user_id (so awards of any reused Pro-default
-		// badge to non-demo members are left intact). Badge definitions are
-		// removed only for ids this seeder actually inserted, never Pro defaults.
-
-		$badges_table      = $wpdb->prefix . 'jt_pro_badges';
-		$user_badges_table = $wpdb->prefix . 'jt_pro_user_badges';
-
-		if ( $user_ids && $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $user_badges_table ) ) === $user_badges_table ) {
-			self::delete_in( $user_badges_table, 'user_id', $user_ids );
-		}
-		// Awards of the badges deleted below, whoever holds them (older seeds
-		// awarded the site admin too), or they are left pointing at nothing.
-		if ( $badge_ids && $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $user_badges_table ) ) === $user_badges_table ) {
-			self::delete_in( $user_badges_table, 'badge_id', $badge_ids );
-		}
-		if ( $badge_ids && $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $badges_table ) ) === $badges_table ) {
-			self::delete_in( $badges_table, 'id', $badge_ids );
-		}
+		/**
+		 * Remove the rows an extension's demo seed created, before the content they hang off is deleted.
+		 *
+		 * @since 2.2.0
+		 *
+		 * @param array $manifest What seed() returned (the extension's own keys are in it).
+		 */
+		do_action( 'jetonomy_demo_cleanup', $manifest );
 
 		// --- Spaces and everything in them ---
 		// Space_Purge is the one complete delete: topics, replies, votes, flags,
@@ -1037,156 +728,6 @@ class Demo_Seeder {
 	}
 
 	/**
-	 * Define and award the badge set. Returns the created badge ids.
-	 *
-	 * @param array  $member_ids Demo member ids (never the site admin).
-	 * @param array  $by_login   login → id map (admin addressable; only member logins are awarded).
-	 * @param string $now      Current datetime.
-	 * @return array<int, int> Badge ids.
-	 */
-	private static function seed_badges( array $member_ids, array $by_login, string $now ): array {
-		global $wpdb;
-
-		// Badges live in the Pro custom-badges tables. The schema carries a
-		// UNIQUE slug, a category enum, and a JSON criteria column; awards key
-		// on earned_at. Skip cleanly when Pro / its tables are absent.
-		$badges_table      = $wpdb->prefix . 'jt_pro_badges';
-		$user_badges_table = $wpdb->prefix . 'jt_pro_user_badges';
-		$badge_ids     = array(); // All resolved ids (created + reused) for awarding.
-		$created_ids   = array(); // Only ids this seeder inserted — cleanup deletes these.
-
-		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $badges_table ) ) !== $badges_table ) {
-			return $created_ids;
-		}
-
-		// name, slug, description, icon, tier, category, criteria_type, criteria_value, reputation_bonus.
-		$badge_defs = array(
-			array( 'First Post', 'first-post', 'Created your first post in the community.', 'pencil', 'bronze', 'participation', 'post_count', 1, 5 ),
-			array( 'Conversation Starter', 'conversation-starter', 'Started 10 discussions that got replies.', 'message-square', 'silver', 'participation', 'post_count', 10, 25 ),
-			array( 'Helpful Member', 'helpful-member', 'Posted 25 replies that helped fellow members.', 'heart', 'bronze', 'quality', 'reply_count', 25, 25 ),
-			array( 'Community Pillar', 'community-pillar', 'Reached 100 reputation points through quality contributions.', 'star', 'gold', 'community', 'reputation', 100, 50 ),
-			array( 'Rising Star', 'rising-star', 'Earned Trust Level 2 through consistent participation.', 'rocket', 'silver', 'participation', 'trust_level', 2, 20 ),
-			array( 'Veteran', 'veteran', 'Active member for over 30 days.', 'shield', 'bronze', 'community', 'days_active', 30, 15 ),
-			array( 'Top Contributor', 'top-contributor', 'Reached 500 reputation — a true community leader.', 'trophy', 'gold', 'quality', 'reputation', 500, 100 ),
-			array( 'Early Adopter', 'early-adopter', 'Joined during the community launch period.', 'flag', 'silver', 'special', 'manual', 0, 10 ),
-		);
-
-		foreach ( $badge_defs as $b ) {
-			// The Pro custom-badges extension pre-seeds its own defaults on
-			// activation, several sharing these slugs. Reuse an existing badge
-			// rather than colliding on the UNIQUE slug; only insert new ones.
-			$existing = (int) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-				$wpdb->prepare( "SELECT id FROM {$badges_table} WHERE slug = %s", $b[1] ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			);
-			if ( $existing > 0 ) {
-				$badge_ids[] = $existing;
-				continue;
-			}
-
-			$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-				$badges_table,
-				array(
-					'name'             => $b[0],
-					'slug'             => $b[1],
-					'description'      => $b[2],
-					'icon'             => $b[3],
-					'tier'             => $b[4],
-					'category'         => $b[5],
-					// Pro's criteria shape (threshold conditions); a {type, value}
-					// pair is not read by Pro, so those badges were never awarded.
-					'criteria'         => wp_json_encode(
-						'manual' === $b[6]
-							? array(
-								'type'       => 'manual',
-								'conditions' => array(),
-								'match'      => 'all',
-							)
-							: array(
-								'type'       => 'threshold',
-								'conditions' => array(
-									array(
-										'metric'   => $b[6],
-										'operator' => '>=',
-										'value'    => $b[7],
-									),
-								),
-								'match'      => 'all',
-							)
-					),
-					'reputation_bonus' => $b[8],
-					'is_repeatable'    => 0,
-					'is_active'        => 1,
-					'created_at'       => $now,
-				)
-			);
-			$new_id        = (int) $wpdb->insert_id;
-			$badge_ids[]   = $new_id;
-			$created_ids[] = $new_id;
-		}
-
-		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $user_badges_table ) ) !== $user_badges_table ) {
-			return $created_ids;
-		}
-
-		// Awards already held, loaded once: a reused Pro badge may already be held,
-		// and a non-repeatable badge must never be awarded twice.
-		$ids_in    = implode( ',', array_fill( 0, count( $badge_ids ), '%d' ) );
-		$badge_ids = array_map( 'absint', $badge_ids );
-		$held      = array();
-		$repeating = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$badges_table} WHERE is_repeatable = 1 AND id IN ({$ids_in})", $badge_ids ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- ids are absint'd.
-		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT user_id, badge_id FROM {$user_badges_table} WHERE badge_id IN ({$ids_in})", $badge_ids ) ) as $row ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- ids are absint'd.
-			$held[ (int) $row->user_id . ':' . (int) $row->badge_id ] = true;
-		}
-
-		$award = static function ( int $uid, int $badge_id ) use ( $wpdb, $user_badges_table, $now, &$held, $repeating ) {
-			$key = $uid . ':' . $badge_id;
-			if ( isset( $held[ $key ] ) && ! in_array( $badge_id, $repeating, true ) ) {
-				return;
-			}
-			$held[ $key ] = true;
-			$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-				$user_badges_table,
-				array(
-					'user_id'   => $uid,
-					'badge_id'  => $badge_id,
-					'earned_at' => $now,
-				)
-			);
-		};
-
-		$badge_early  = end( $badge_ids );   // Early Adopter.
-		$badge_first  = $badge_ids[0];        // First Post.
-		$badge_helper = $badge_ids[2];        // Helpful Member.
-		$badge_pillar = $badge_ids[3];        // Community Pillar.
-		$badge_rising = $badge_ids[4];        // Rising Star.
-		$badge_top    = $badge_ids[6];        // Top Contributor.
-
-		// Every demo member gets Early Adopter + First Post.
-		foreach ( $member_ids as $uid ) {
-			$award( $uid, $badge_early );
-			$award( $uid, $badge_first );
-		}
-
-		// Higher achievements to the moderators + top members.
-		foreach ( array( 'maya', 'theo', 'alice', 'bob' ) as $login ) {
-			if ( isset( $by_login[ $login ] ) ) {
-				$award( $by_login[ $login ], $badge_helper );
-				$award( $by_login[ $login ], $badge_pillar );
-			}
-		}
-		foreach ( array( 'maya', 'theo' ) as $login ) {
-			if ( isset( $by_login[ $login ] ) ) {
-				$award( $by_login[ $login ], $badge_top );
-			}
-		}
-		if ( isset( $by_login['priya'] ) ) {
-			$award( $by_login['priya'], $badge_rising );
-		}
-
-		return $created_ids;
-	}
-
-	/**
 	 * Save what has been seeded so far, so a run that dies part way still
 	 * shows Remove demo data and can be cleaned up.
 	 *
@@ -1291,7 +832,8 @@ class Demo_Seeder {
 	 * @param array  $ids       Integer ids.
 	 * @param string $extra_sql Optional trailing predicate.
 	 */
-	private static function delete_in( string $table, string $col, array $ids, string $extra_sql = '' ): void {
+	/** @internal Shared with Jetonomy Pro's demo seeder. */
+	public static function delete_in( string $table, string $col, array $ids, string $extra_sql = '' ): void {
 		if ( empty( $ids ) ) {
 			return;
 		}
@@ -1325,7 +867,8 @@ class Demo_Seeder {
 	 * @param array $items Candidates.
 	 * @return mixed One element, or 0 if empty.
 	 */
-	private static function pick( array $items ) {
+	/** @internal Shared with Jetonomy Pro's demo seeder. */
+	public static function pick( array $items ) {
 		if ( empty( $items ) ) {
 			return 0;
 		}
@@ -1339,7 +882,8 @@ class Demo_Seeder {
 	 * @param int   $n     How many.
 	 * @return array Subset (order randomized).
 	 */
-	private static function sample( array $items, int $n ): array {
+	/** @internal Shared with Jetonomy Pro's demo seeder. */
+	public static function sample( array $items, int $n ): array {
 		$items = array_values( $items );
 		$count = count( $items );
 		if ( 0 === $count ) {

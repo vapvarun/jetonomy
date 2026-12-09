@@ -335,7 +335,7 @@ $crumbs = array(
 				 * @param array  $args   Active date, author, tag and sort filters.
 				 */
 				?>
-				<?php do_action( 'jetonomy_search_filters', $q, $filter, compact( 'date_from', 'date_to', 'author_id', 'tag_slug', 'sort' ) ); ?>
+				<?php \Jetonomy\render_action( 'jetonomy_search_filters', $q, $filter, compact( 'date_from', 'date_to', 'author_id', 'tag_slug', 'sort' ) ); ?>
 
 				<?php if ( 0 === $total ) : ?>
 					<?php

@@ -245,7 +245,7 @@ if ( ! $cancel_url ) {
 			 * @since 2.0.3
 			 * @param int $user_id The member editing their profile.
 			 */
-			do_action( 'jetonomy_profile_notification_fields', $current_user->ID );
+			\Jetonomy\render_action( 'jetonomy_profile_notification_fields', $current_user->ID );
 			?>
 		</div>
 
@@ -336,7 +336,7 @@ if ( ! $cancel_url ) {
 		 *
 		 * @param int $user_id The user ID being edited.
 		 */
-		do_action( 'jetonomy_profile_edit_fields', $current_user->ID );
+		\Jetonomy\render_action( 'jetonomy_profile_edit_fields', $current_user->ID );
 		?>
 
 		<div class="jt-form-actions">

@@ -632,7 +632,7 @@ class Blocks {
 		$avatar  = get_avatar( $user_id, 48, '', user_display_name( $user ), array( 'class' => 'jt-userpanel-avatar' ) );
 
 		// Trust level (cheap read from user_profiles).
-		$profile     = class_exists( \Jetonomy\Models\UserProfile::class ) ? \Jetonomy\Models\UserProfile::find_by_user( $user_id ) : null;
+		$profile     = \Jetonomy\Models\UserProfile::find_by_user( $user_id );
 		$trust_level = $profile ? (int) ( $profile->trust_level ?? 0 ) : 0;
 
 		// Unread notifications count — through the model, not raw SQL. The
@@ -640,9 +640,7 @@ class Blocks {
 		// applies, so this badge and the header badge could disagree for any
 		// viewer with blocks. One implementation, one
 		// future cache/bust point.
-		$unread = class_exists( \Jetonomy\Models\Notification::class )
-			? \Jetonomy\Models\Notification::unread_count( $user_id )
-			: 0;
+		$unread = \Jetonomy\Models\Notification::unread_count( $user_id );
 
 		$profile_url   = \Jetonomy\get_profile_url( $user_id );
 		$edit_url      = \Jetonomy\get_profile_action_url( 'edit', (int) $user->ID );

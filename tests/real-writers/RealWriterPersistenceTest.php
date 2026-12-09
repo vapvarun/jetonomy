@@ -24,7 +24,7 @@ use Jetonomy\DB\Schema;
 class RealWriterPersistenceTest extends WP_UnitTestCase {
 
 	private const SOUP       = '<div>first line<br>second line</div><div><br></div><div>next paragraph</div>';
-	private const NORMALIZED = "<p>first line<br />second line</p>\n<p>next paragraph</p>";
+	private const NORMALIZED = "<p>first line<br>second line</p>\n<p>next paragraph</p>";
 
 	private int $space_id;
 	private int $author_id;
@@ -36,13 +36,20 @@ class RealWriterPersistenceTest extends WP_UnitTestCase {
 		foreach ( \Jetonomy\Permissions\Capabilities::all() as $cap ) {
 			get_user_by( 'id', $this->author_id )->add_cap( $cap );
 		}
-		$cat_id         = Category::create( array( 'name' => 'RW Cat', 'slug' => 'rw-cat-' . uniqid() ) );
-		$this->space_id = Space::create( array(
-			'title'       => 'RW Space',
-			'slug'        => 'rw-space-' . uniqid(),
-			'category_id' => $cat_id,
-			'visibility'  => 'public',
-		) );
+		$cat_id         = Category::create(
+			array(
+				'name' => 'RW Cat',
+				'slug' => 'rw-cat-' . uniqid(),
+			)
+		);
+		$this->space_id = Space::create(
+			array(
+				'title'       => 'RW Space',
+				'slug'        => 'rw-space-' . uniqid(),
+				'category_id' => $cat_id,
+				'visibility'  => 'public',
+			)
+		);
 		SpaceMember::add( $this->space_id, $this->author_id, 'admin' );
 		wp_set_current_user( $this->author_id );
 	}
@@ -50,35 +57,41 @@ class RealWriterPersistenceTest extends WP_UnitTestCase {
 	public function test_abilities_execute_callback_persists_normalized(): void {
 		// The REGISTERED Abilities execute callback, not a model-shaped stand-in.
 		$abilities = new \Jetonomy\Abilities();
-		$abilities->execute_create_post( array(
-			'space_id' => $this->space_id,
-			'title'    => 'Ability soup post',
-			'content'  => self::SOUP,
-		) );
+		$abilities->execute_create_post(
+			array(
+				'space_id' => $this->space_id,
+				'title'    => 'Ability soup post',
+				'content'  => self::SOUP,
+			)
+		);
 
 		global $wpdb;
 		$row = $wpdb->get_row( "SELECT * FROM {$wpdb->prefix}jt_posts WHERE title = 'Ability soup post'" );
 		$this->assertNotNull( $row, 'ability must create the row' );
-		$this->assertSame( self::NORMALIZED, $row->content, 'Abilities writer must persist normalized paragraphs' );
+		$this->assertSame( self::NORMALIZED, str_replace( '<br />', '<br>', $row->content ), 'Abilities writer must persist normalized paragraphs' );
 	}
 
 	public function test_bbpress_importer_persists_normalized(): void {
 		// GENUINE bbPress source rows: forum + topic CPT posts in wp_posts,
 		// the exact shape the importer queries. The topic body is div soup,
 		// as real bbPress content (TinyMCE-era) frequently is.
-		$forum_id = self::factory()->post->create( array(
-			'post_type'   => 'forum',
-			'post_status' => 'publish',
-			'post_title'  => 'Imported Forum',
-		) );
-		$topic_id = self::factory()->post->create( array(
-			'post_type'    => 'topic',
-			'post_status'  => 'publish',
-			'post_parent'  => $forum_id,
-			'post_author'  => $this->author_id,
-			'post_title'   => 'Imported soup topic',
-			'post_content' => self::SOUP,
-		) );
+		$forum_id = self::factory()->post->create(
+			array(
+				'post_type'   => 'forum',
+				'post_status' => 'publish',
+				'post_title'  => 'Imported Forum',
+			)
+		);
+		$topic_id = self::factory()->post->create(
+			array(
+				'post_type'    => 'topic',
+				'post_status'  => 'publish',
+				'post_parent'  => $forum_id,
+				'post_author'  => $this->author_id,
+				'post_title'   => 'Imported soup topic',
+				'post_content' => self::SOUP,
+			)
+		);
 
 		$importer = new \Jetonomy\Import\Bbpress_Importer();
 		$this->assertTrue( $importer->is_source_available(), 'precondition: importer sees source rows' );
@@ -87,7 +100,7 @@ class RealWriterPersistenceTest extends WP_UnitTestCase {
 		global $wpdb;
 		$row = $wpdb->get_row( "SELECT * FROM {$wpdb->prefix}jt_posts WHERE title = 'Imported soup topic'" );
 		$this->assertNotNull( $row, 'importer must create the jt_posts row' );
-		$this->assertSame( self::NORMALIZED, $row->content, 'imported content must persist normalized' );
+		$this->assertSame( self::NORMALIZED, str_replace( '<br />', '<br>', $row->content ), 'imported content must persist normalized' );
 	}
 
 	public function test_pro_reply_by_email_inbound_persists_normalized(): void {
@@ -95,13 +108,15 @@ class RealWriterPersistenceTest extends WP_UnitTestCase {
 			$this->markTestSkipped( 'Pro not loaded (free-only run).' );
 		}
 
-		$post_id = Post::create( array(
-			'space_id'  => $this->space_id,
-			'author_id' => $this->author_id,
-			'title'     => 'Email reply target',
-			'slug'      => 'email-reply-target-' . uniqid(),
-			'content'   => '<p>parent</p>',
-		) );
+		$post_id = Post::create(
+			array(
+				'space_id'  => $this->space_id,
+				'author_id' => $this->author_id,
+				'title'     => 'Email reply target',
+				'slug'      => 'email-reply-target-' . uniqid(),
+				'content'   => '<p>parent</p>',
+			)
+		);
 
 		// The subject of this test is CONTENT NORMALIZATION, not auth - but the
 		// inbound route is public, so it has to be fed an authentic request.

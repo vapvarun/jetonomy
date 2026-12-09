@@ -42,4 +42,4 @@ defined( 'ABSPATH' ) || exit;
  * @param object      $post  Post row.
  * @param object|null $space Space row, if loaded.
  */
-do_action( 'jetonomy_post_card_after_badges', $post, $space ?? null );
+\Jetonomy\render_action( 'jetonomy_post_card_after_badges', $post, $space ?? null );

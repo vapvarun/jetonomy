@@ -173,8 +173,7 @@ add_filter(
 // admin notice instead — licensing only gates updates, never features, so the
 // community keeps working. Mirrors BuddyNext (the portfolio reference for this
 // SDK's loading) and Learnomy 1.9.1.
-if ( file_exists( JETONOMY_DIR . 'libs/edd-sl-sdk/edd-sl-sdk.php' )
-	&& file_exists( JETONOMY_DIR . 'libs/edd-sl-sdk/src/Versions.php' ) ) {
+if ( \Jetonomy\edd_sdk_complete() ) {
 	require_once JETONOMY_DIR . 'libs/edd-sl-sdk/edd-sl-sdk.php';
 } elseif ( is_admin() ) {
 	add_action(

@@ -121,7 +121,6 @@ class REST_Auth {
 			if (
 				empty( $opts['allow_banned'] )
 				&& $current_uid > 0
-				&& class_exists( '\\Jetonomy\\Models\\Restriction' )
 				&& \Jetonomy\Models\Restriction::is_banned( $current_uid )
 			) {
 				return new WP_Error(
@@ -185,7 +184,7 @@ class REST_Auth {
 					// Falls back to `false` (deny) if the post can't be found,
 					// matching WP's `edit_post` behavior on missing IDs.
 					$is_author = false;
-					if ( $post_id > 0 && class_exists( '\\Jetonomy\\Models\\Post' ) ) {
+					if ( $post_id > 0 ) {
 						$post = \Jetonomy\Models\Post::find( $post_id );
 						if ( $post && (int) $post->author_id === (int) get_current_user_id() ) {
 							$is_author = true;

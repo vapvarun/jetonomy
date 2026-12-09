@@ -373,7 +373,7 @@ $jt_reply_permalink = \Jetonomy\reply_permalink(
 			 *
 			 * @param object $reply Reply row.
 			 */
-			do_action( 'jetonomy_reply_actions', $reply );
+			\Jetonomy\render_action( 'jetonomy_reply_actions', $reply );
 		}
 		?>
 	</div>

@@ -61,7 +61,7 @@ $_context = array(
 		 * @param int $post_id  Post the reply belongs to.
 		 * @param int $reply_to Parent reply ID (0 for a top-level reply).
 		 */
-		do_action( 'jetonomy_composer_toolbar', $_post_id, $_reply_to );
+		\Jetonomy\render_action( 'jetonomy_composer_toolbar', $_post_id, $_reply_to );
 		?>
 	</div>
 	<div class="jt-editor-body"

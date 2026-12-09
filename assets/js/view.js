@@ -1218,19 +1218,16 @@ function jtInlineEditorEmpty( editable ) {
  * Light the arrows for the vote the member really has, when the response says (user_vote: 1, -1 or 0).
  *
  * Two requests from one member can cross (up in one tab, down in another): the loser's own click says which arrow it
- * pressed, but the stored vote is the other one. Returns false when the response carries no stored vote, so the
- * caller falls back to what the click implies.
+ * pressed, but the stored vote is the other one. Every vote response carries `user_vote`, so the response alone decides.
  *
  * @param {Object}      data   REST vote response.
  * @param {HTMLElement} upEl   The upvote button, or null.
  * @param {HTMLElement} downEl The downvote button, or null.
- * @return {boolean} Whether the stored vote was applied.
  */
 function jetonomyShowStoredVote( data, upEl, downEl ) {
-    if ( ! data || typeof data.user_vote !== 'number' ) return false;
-    jetonomySetVoted( upEl, data.user_vote > 0 );
-    jetonomySetVoted( downEl, data.user_vote < 0 );
-    return true;
+    const vote = data && typeof data.user_vote === 'number' ? data.user_vote : 0;
+    jetonomySetVoted( upEl, vote > 0 );
+    jetonomySetVoted( downEl, vote < 0 );
 }
 
 function jetonomySetVoted( el, on ) {
@@ -2161,14 +2158,8 @@ const { state, actions } = store( 'jetonomy', {
                     if ( data && data.score !== undefined ) {
                         state.postScores[ postId ] = data.score;
                     }
-                    if ( jetonomyShowStoredVote( data, btnEl, downSibling ) ) {
-                        // The member's stored vote decides the arrows.
-                    } else if ( data && data.action === 'removed' ) {
-                        jetonomySetVoted( btnEl, false );
-                    } else {
-                        jetonomySetVoted( btnEl, true );
-                        jetonomySetVoted( downSibling, false );
-                    }
+                    // The server always answers with the member's stored vote; it decides the arrows.
+                    jetonomyShowStoredVote( data, btnEl, downSibling );
                     jetonomyVoteToast( data );
                 },
                 revert: ( snap ) => {
@@ -2217,14 +2208,8 @@ const { state, actions } = store( 'jetonomy', {
                     if ( data && data.score !== undefined ) {
                         state.postScores[ postId ] = data.score;
                     }
-                    if ( jetonomyShowStoredVote( data, upSibling, btnEl ) ) {
-                        // The member's stored vote decides the arrows.
-                    } else if ( data && data.action === 'removed' ) {
-                        jetonomySetVoted( btnEl, false );
-                    } else {
-                        jetonomySetVoted( btnEl, true );
-                        jetonomySetVoted( upSibling, false );
-                    }
+                    // The server always answers with the member's stored vote; it decides the arrows.
+                    jetonomyShowStoredVote( data, upSibling, btnEl );
                     jetonomyVoteToast( data );
                 },
                 revert: ( snap ) => {
@@ -2274,14 +2259,8 @@ const { state, actions } = store( 'jetonomy', {
                         state.replyScores[ replyId ] = data.score;
                         if ( scoreEl ) scoreEl.textContent = String( data.score );
                     }
-                    if ( jetonomyShowStoredVote( data, btnEl, downSibling ) ) {
-                        // The member's stored vote decides the arrows.
-                    } else if ( data && data.action === 'removed' ) {
-                        jetonomySetVoted( btnEl, false );
-                    } else {
-                        jetonomySetVoted( btnEl, true );
-                        jetonomySetVoted( downSibling, false );
-                    }
+                    // The server always answers with the member's stored vote; it decides the arrows.
+                    jetonomyShowStoredVote( data, btnEl, downSibling );
                     jetonomyVoteToast( data );
                 },
                 revert: ( snap ) => {
@@ -2335,14 +2314,8 @@ const { state, actions } = store( 'jetonomy', {
                         state.replyScores[ replyId ] = data.score;
                         if ( scoreEl ) scoreEl.textContent = String( data.score );
                     }
-                    if ( jetonomyShowStoredVote( data, upSibling, btnEl ) ) {
-                        // The member's stored vote decides the arrows.
-                    } else if ( data && data.action === 'removed' ) {
-                        jetonomySetVoted( btnEl, false );
-                    } else {
-                        jetonomySetVoted( btnEl, true );
-                        jetonomySetVoted( upSibling, false );
-                    }
+                    // The server always answers with the member's stored vote; it decides the arrows.
+                    jetonomyShowStoredVote( data, upSibling, btnEl );
                     jetonomyVoteToast( data );
                 },
                 revert: ( snap ) => {
