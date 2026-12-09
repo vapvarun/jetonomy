@@ -132,6 +132,12 @@ if ( ! is_user_logged_in() ) :
 				$jt_spaces_by_cat = $jt_tree['spaces'];
 				$jt_children      = \Jetonomy\Models\Category::children_by_parent();
 				?>
+				<?php
+				// One IN-query for every category's follow state, so the buttons below cost nothing each.
+				if ( get_current_user_id() ) {
+					\Jetonomy\Models\Subscription::warm_viewer_subscriptions( get_current_user_id(), 'category', array_map( static fn( $c ) => (int) $c->id, $categories ) );
+				}
+				?>
 				<?php foreach ( $categories as $category ) : ?>
 					<?php
 					$spaces    = $jt_spaces_by_cat[ (int) $category->id ] ?? array();
@@ -153,6 +159,7 @@ if ( ! is_user_logged_in() ) :
 									<a href="<?php echo esc_url( \Jetonomy\route_url( 'category', $category->slug ) ); ?>"><?php echo esc_html( $category->name ); ?></a>
 								</h2>
 							<?php endif; ?>
+							<?php \Jetonomy\Template_Loader::partial( 'category-follow-button', array( 'category' => $category ) ); ?>
 							<?php if ( ! empty( $category->description ) ) : ?>
 								<?php // No hardcoded dash prefix: it dangled as a heading fragment when the duplicate category name above is suppressed (self-audit 2026-07-30), and customer copy carries no em-dashes. Separation comes from the header gap. ?>
 								<span class="jt-cat-desc"><?php echo esc_html( $category->description ); ?></span>

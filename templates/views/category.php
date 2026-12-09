@@ -83,6 +83,7 @@ $jt_tree     = $jt_children ? \Jetonomy\Models\Space::top_by_category( \Jetonomy
 						<p class="jt-cat-page-desc"><?php echo esc_html( $category->description ); ?></p>
 					<?php endif; ?>
 				</div>
+				<?php \Jetonomy\Template_Loader::partial( 'category-follow-button', array( 'category' => $category ) ); ?>
 			</div>
 
 			<?php

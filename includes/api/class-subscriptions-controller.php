@@ -121,7 +121,7 @@ class Subscriptions_Controller extends Base_Controller {
 		$object_type = sanitize_key( (string) $request->get_param( 'object_type' ) );
 		$object_id   = absint( $request->get_param( 'object_id' ) );
 		if ( '' !== $object_type || $object_id ) {
-			$row    = in_array( $object_type, array( 'space', 'post' ), true ) && $object_id
+			$row    = in_array( $object_type, array( 'space', 'post', 'category' ), true ) && $object_id
 				? Subscription::find_for( $user_id, $object_type, $object_id )
 				: null;
 			$rows   = $row ? array( $row ) : array();
@@ -167,7 +167,7 @@ class Subscriptions_Controller extends Base_Controller {
 	}
 
 	/**
-	 * POST /subscriptions — Subscribe to a space or post.
+	 * POST /subscriptions — Subscribe to a space, topic or category.
 	 */
 	public function create_item( $request ) {
 		$user_id = $this->require_auth();
@@ -178,9 +178,9 @@ class Subscriptions_Controller extends Base_Controller {
 		$object_type = sanitize_key( (string) $request->get_param( 'object_type' ) );
 		$object_id   = absint( $request->get_param( 'object_id' ) );
 
-		if ( ! in_array( $object_type, array( 'space', 'post' ), true ) ) {
+		if ( ! in_array( $object_type, array( 'space', 'post', 'category' ), true ) ) {
 			// jt-terms-ok: literal object_type parameter values for API callers.
-			return $this->validation_error( __( 'object_type must be "space" or "post".', 'jetonomy' ) );
+			return $this->validation_error( __( 'object_type must be "space", "post" or "category".', 'jetonomy' ) );
 		}
 
 		if ( ! $object_id ) {
@@ -196,6 +196,11 @@ class Subscriptions_Controller extends Base_Controller {
 			$live = \Jetonomy\Permissions\Content_Gate::target_is_live( 'post', $object_id, $user_id );
 			if ( is_wp_error( $live ) ) {
 				return $live;
+			}
+		} elseif ( 'category' === $object_type ) {
+			// Same answer for a missing category and one concealed from this member.
+			if ( ! \Jetonomy\Models\Category::find_visible( $object_id, $user_id ) ) {
+				return $this->not_found( 'Category' );
 			}
 		} elseif ( ! Space::find( $object_id ) || ! \Jetonomy\Permissions\Permission_Engine::can( $user_id, 'read', $object_id ) ) {
 			// Same answer for a missing space and one this member may not read.
@@ -282,7 +287,7 @@ class Subscriptions_Controller extends Base_Controller {
 			'object_type' => array(
 				'type'     => 'string',
 				'required' => true,
-				'enum'     => array( 'space', 'post' ),
+				'enum'     => array( 'space', 'post', 'category' ),
 			),
 			'object_id'   => array(
 				'type'     => 'integer',

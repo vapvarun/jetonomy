@@ -2579,8 +2579,15 @@ const { state, actions } = store( 'jetonomy', {
                             else gone = true;
                         }
                     } catch { /* fall through */ }
-                    // Already unfollowed elsewhere (another tab): show the real state.
-                    if ( gone ) applyFollowingUI( false );
+                    // No row of its own: unfollowed elsewhere (another tab), or followed only through its category.
+                    if ( gone ) {
+                        const sp = yield window.jetonomyRest.restFetch( `/spaces/${ spaceId }` );
+                        if ( sp.ok && sp.data && sp.data.is_subscribed ) {
+                            if ( window.bnToast ) window.bnToast( state.i18n?.followedViaCategory || 'You follow this through its category. Unfollow the category to stop.' );
+                        } else {
+                            applyFollowingUI( false );
+                        }
+                    }
                     if ( ! subscriptionId ) return;
                 }
 
@@ -2602,6 +2609,67 @@ const { state, actions } = store( 'jetonomy', {
                             window.bnToast( wasFollowing
                                 ? ( state.i18n?.unfollowedSpace || 'Unfollowed space' )
                                 : ( state.i18n?.followingSpace || 'Following space' )
+                            );
+                        }
+                    },
+                    revert: ( snap ) => { applyFollowingUI( snap.wasFollowing ); },
+                    toastOnError: true,
+                    errorFallback: state.i18n?.failedSave || 'Failed to save.',
+                } );
+            } finally {
+                jtFollowBusy.delete( busyKey );
+            }
+        },
+
+        // ── Follow category ──
+        // One subscription row per category; its spaces (including ones added later) are derived
+        // server-side, so unfollowing never touches a space the member follows directly.
+        *followCategory() {
+            const btnEl = getElement().ref;
+            const catId = btnEl.dataset.categoryId;
+            const wasFollowing = btnEl.dataset.following === '1';
+            if ( ! catId ) return;
+            const busyKey = `category:${ catId }`;
+            if ( jtFollowBusy.has( busyKey ) ) return;
+            jtFollowBusy.add( busyKey );
+            try {
+                const labelEl = btnEl.querySelector( '.jt-follow-label' ) || btnEl;
+                const applyFollowingUI = ( following ) => {
+                    const named = following ? btnEl.dataset.labelOn : btnEl.dataset.labelOff;
+                    if ( named ) btnEl.setAttribute( 'aria-label', named );
+                    btnEl.dataset.following = following ? '1' : '0';
+                    labelEl.textContent = following ? ( state.i18n?.following || 'Following' ) : ( state.i18n?.follow || 'Follow' );
+                    btnEl.classList.toggle( 'jt-btn-fill', following );
+                    btnEl.classList.toggle( 'jt-following', following );
+                    btnEl.classList.toggle( 'jt-btn-ghost', ! following );
+                };
+
+                let subscriptionId = null;
+                if ( wasFollowing ) {
+                    const res = yield window.jetonomyRest.restFetch( `/subscriptions?object_type=category&object_id=${ catId }` );
+                    const subs = ( res.ok && res.data && res.data.data ) || [];
+                    if ( subs.length > 0 ) subscriptionId = subs[ 0 ].id;
+                    // Already unfollowed elsewhere (another tab): show the real state.
+                    else if ( res.ok ) applyFollowingUI( false );
+                    if ( ! subscriptionId ) return;
+                }
+
+                yield window.jetonomyOptimistic.gen( {
+                    apply: () => {
+                        applyFollowingUI( ! wasFollowing );
+                        return { wasFollowing };
+                    },
+                    fetch: () => wasFollowing
+                        ? window.jetonomyRest.restFetch( `/subscriptions/${ subscriptionId }`, { method: 'DELETE' } )
+                        : window.jetonomyRest.restFetch( '/subscriptions', {
+                            method: 'POST',
+                            body: { object_type: 'category', object_id: parseInt( catId, 10 ), via: 'both' },
+                        } ),
+                    onSuccess: () => {
+                        if ( window.bnToast ) {
+                            window.bnToast( wasFollowing
+                                ? ( state.i18n?.unfollowedCategory || 'Unfollowed' )
+                                : ( state.i18n?.followingCategory || 'Following' )
                             );
                         }
                     },

@@ -94,6 +94,15 @@ class Categories_Controller extends Base_Controller {
 	public function list_items( WP_REST_Request $request ): WP_REST_Response {
 		$children = Category::children_by_parent();
 		$tree     = Space::top_by_category( (int) $request->get_param( 'per_category' ) );
+		$top      = Category::list_top_level();
+		if ( get_current_user_id() ) {
+			// One IN-query for every category's is_subscribed, not one per row.
+			$cat_ids = array_map( static fn( $c ) => (int) $c->id, $top );
+			foreach ( $children as $kids ) {
+				$cat_ids = array_merge( $cat_ids, array_map( static fn( $k ) => (int) $k->id, $kids ) );
+			}
+			\Jetonomy\Models\Subscription::warm_viewer_subscriptions( get_current_user_id(), 'category', $cat_ids );
+		}
 
 		$node = function ( object $category ) use ( $tree ): array {
 			$item           = $this->prepare_category( $category );
@@ -107,7 +116,7 @@ class Categories_Controller extends Base_Controller {
 		};
 
 		$items = array();
-		foreach ( Category::list_top_level() as $category ) {
+		foreach ( $top as $category ) {
 			$item             = $node( $category );
 			$item['children'] = array_map( $node, $children[ (int) $category->id ] ?? array() );
 			$items[]          = $item;
@@ -273,17 +282,19 @@ class Categories_Controller extends Base_Controller {
 	 */
 	private function prepare_category( object $category ): array {
 		return array(
-			'id'          => (int) $category->id,
-			'name'        => $category->name,
-			'slug'        => $category->slug,
-			'description' => $category->description ?? '',
-			'parent_id'   => $category->parent_id ? (int) $category->parent_id : null,
-			'icon'        => $category->icon ?? '',
-			'color'       => $category->color ?? '',
-			'visibility'  => $category->visibility ?? 'public',
-			'sort_order'  => (int) ( $category->sort_order ?? 0 ),
-			'space_count' => (int) ( $category->space_count ?? 0 ),
-			'created_at'  => $category->created_at ?? null,
+			'id'            => (int) $category->id,
+			'name'          => $category->name,
+			'slug'          => $category->slug,
+			'description'   => $category->description ?? '',
+			'parent_id'     => $category->parent_id ? (int) $category->parent_id : null,
+			'icon'          => $category->icon ?? '',
+			'color'         => $category->color ?? '',
+			'visibility'    => $category->visibility ?? 'public',
+			'sort_order'    => (int) ( $category->sort_order ?? 0 ),
+			'space_count'   => (int) ( $category->space_count ?? 0 ),
+			// Whether the viewer follows this category (and so every space in it).
+			'is_subscribed' => get_current_user_id() ? \Jetonomy\Models\Subscription::is_subscribed( get_current_user_id(), 'category', (int) $category->id ) : false,
+			'created_at'    => $category->created_at ?? null,
 		);
 	}
 

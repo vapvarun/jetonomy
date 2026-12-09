@@ -1910,6 +1910,10 @@ class Template_Loader {
 			'followingSpace'        => sprintf( __( 'Following %s', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
 			/* translators: %s: the unfollowed space or topic title. */
 			'unfollowedSpace'       => sprintf( __( 'Unfollowed %s', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
+			'followingCategory'     => __( 'Following', 'jetonomy' ),
+			'unfollowedCategory'    => __( 'Unfollowed', 'jetonomy' ),
+			/* translators: 1: the singular category label, lowercase. */
+			'followedViaCategory'   => sprintf( __( 'You follow this through its %1$s. Unfollow the %1$s to stop.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'category', false, true ) ),
 			// Leave-space confirm (actions.leaveSpace).
 			/* translators: %s: the singular space label the site owner configured (e.g. space, group). */
 			'leaveSpace'            => sprintf( __( 'Leave %s', 'jetonomy' ), \Jetonomy\space_label() ),

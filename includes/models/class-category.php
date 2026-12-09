@@ -202,6 +202,15 @@ class Category extends Model {
 		}
 
 		$deleted = parent::delete( $id );
+		// Members who followed this category keep no row pointing at nothing.
+		static::db()->delete(
+			\Jetonomy\table( 'subscriptions' ),
+			array(
+				'object_type' => 'category',
+				'object_id'   => $id,
+			)
+		); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		Subscription::reset_memo();
 		Space::bump_tree_generation();
 		return $deleted;
 	}

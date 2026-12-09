@@ -586,11 +586,11 @@
         ],
         "handler": "Subscriptions_Controller::list_items,create_item",
         "permission": "REST_Auth::auth_mutation (closure)",
-        "purpose": "List or create subscription",
+        "purpose": "List or create subscription (object_type space, post or category; 2.2.0 adds category)",
         "auth": "login_required",
         "capability": null,
         "ownership_check": null,
-        "audit_notes": "List/create subscriptions"
+        "audit_notes": "List/create subscriptions. 2.2.0: object_type=category is ONE row (no per-space rows, no provenance column); spaces are derived in Subscription::subscriber_where / via_category_sql. Category must pass Category::find_visible (404 when concealed)."
       },
       {
         "route": "/subscriptions/follow-all-spaces",
@@ -1866,7 +1866,7 @@
     },
     {
       "name": "{prefix}jt_subscriptions",
-      "purpose": "Subscriptions"
+      "purpose": "Subscriptions (object_type space, post or category; a category follow is one row, its spaces are derived)"
     },
     {
       "name": "{prefix}jt_read_status",

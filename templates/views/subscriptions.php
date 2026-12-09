@@ -1,6 +1,6 @@
 <?php
 /**
- * My Subscriptions view — every space + topic the viewer follows, with
+ * My Subscriptions view — every space, topic and category the viewer follows, with
  * one-click unfollow. Closes the three-entry-points gap: the subscriptions
  * store had REST + per-object toggles but no manage surface.
  *
@@ -37,6 +37,7 @@ $jt_items = \Jetonomy\Models\Subscription::attach_delivery(
 
 $jt_spaces_subs = array_values( array_filter( $jt_items, static fn( $i ) => 'space' === $i['object_type'] ) );
 $jt_topic_subs  = array_values( array_filter( $jt_items, static fn( $i ) => 'post' === $i['object_type'] ) );
+$jt_cat_subs    = array_values( array_filter( $jt_items, static fn( $i ) => 'category' === $i['object_type'] ) );
 
 $jt_via_labels = array(
 	'web'   => __( 'Web', 'jetonomy' ),
@@ -49,7 +50,7 @@ $jt_via_labels = array(
  * Render one subscription group as a list.
  *
  * @param array  $items      Resolved subscription items.
- * @param string $type       'space'|'post'.
+ * @param string $type       'space'|'post'|'category'.
  * @param string $base       Community base URL.
  * @param array  $via_labels Channel labels.
  */
@@ -60,7 +61,7 @@ $jt_render_group = static function ( array $items, string $type, string $base, a
 			<li class="jt-subs-row">
 				<div class="jt-subs-main">
 					<?php if ( $item['exists'] && '' !== $item['title'] ) : ?>
-						<a class="jt-subs-title" href="<?php echo esc_url( 'space' === $type ? \Jetonomy\route_url( 'space', $item['slug'] ) : \Jetonomy\route_url( 'post', ( $item['space_slug'] ?? '' ), $item['slug'] ) ); ?>">
+						<a class="jt-subs-title" href="<?php echo esc_url( 'post' === $type ? \Jetonomy\route_url( 'post', ( $item['space_slug'] ?? '' ), $item['slug'] ) : \Jetonomy\route_url( $type, $item['slug'] ) ); ?>">
 							<?php echo esc_html( $item['title'] ); ?>
 						</a>
 					<?php else : ?>
@@ -124,6 +125,12 @@ $jt_render_group = static function ( array $items, string $type, string $base, a
 					<?php /* translators: %s: the plural label of the item (the configured noun). */ ?>
 					<h2 class="jt-subs-heading"><?php echo esc_html( sprintf( __( '%s you follow', 'jetonomy' ), \Jetonomy\space_label( true ) ) ); ?></h2>
 					<?php $jt_render_group( $jt_spaces_subs, 'space', $jt_base, $jt_via_labels ); ?>
+				<?php endif; ?>
+
+				<?php if ( ! empty( $jt_cat_subs ) ) : ?>
+					<?php /* translators: %s: the plural label of the item (the configured noun). */ ?>
+					<h2 class="jt-subs-heading"><?php echo esc_html( sprintf( __( '%s you follow', 'jetonomy' ), \Jetonomy\jetonomy_label( 'category', true ) ) ); ?></h2>
+					<?php $jt_render_group( $jt_cat_subs, 'category', $jt_base, $jt_via_labels ); ?>
 				<?php endif; ?>
 
 				<?php if ( ! empty( $jt_topic_subs ) ) : ?>

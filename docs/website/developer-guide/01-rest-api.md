@@ -322,14 +322,16 @@ const data = await res.json();
 
 ## Subscriptions
 
-Subscriptions track which Spaces or Posts a user follows for new-content notifications.
+Subscriptions track which Spaces, Posts or Categories a user follows for new-content notifications.
 
 | Method | Route | Auth | Description |
 |--------|-------|------|-------------|
 | GET | `/subscriptions` | Logged in | List current user's subscriptions |
-| POST | `/subscriptions` | Logged in | Create a subscription to a space or post |
+| POST | `/subscriptions` | Logged in | Create a subscription to a space, post or category (`object_type` = `space`, `post` or `category`; a category that does not exist or is concealed from the caller answers 404) |
 | DELETE | `/subscriptions/{id}` | Logged in | Remove a subscription |
 | POST | `/subscriptions/follow-all-spaces` | Logged in | Follow every space you can read (2.2.0). Optional `category_id` limits it to one category. Answers `202 { queued: true }` at once; a background job follows the spaces in slices of 200, skips ones you already follow, and sends no notifications. It does not follow spaces created later. |
+
+**Following a category (2.2.0).** A category follow is one row (`object_type=category`). Every space in that category, in its sub-categories, and any space added later counts as followed: `is_subscribed` on a space is true, and new topics notify the member with the same followed-space notice, once even if they also follow the space directly. Unfollowing the category (`DELETE /subscriptions/{id}`) never touches a space followed directly. A category follower is only notified about spaces they can read. `GET /categories` and `GET /categories/{id}` carry `is_subscribed` for the caller.
 
 **Target fields on each row (added in 1.8.0)**
 
@@ -337,7 +339,7 @@ Subscriptions track which Spaces or Posts a user follows for new-content notific
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `title` | string | The post or space title (empty string when the target is gone) |
+| `title` | string | The post or space title, or the category name (empty string when the target is gone) |
 | `slug` | string | The target's slug |
 | `exists` | boolean | `false` when the target no longer exists - a hard-deleted post/space, or a post that has been trashed or marked spam. A pending or draft post the caller is subscribed to still returns `exists=true` |
 

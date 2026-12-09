@@ -2213,7 +2213,9 @@
   }
 
   /* ── Category page header ── */
-  .jt-cat-page-row { display: flex; align-items: center; gap: var(--jt-space-3); margin-bottom: var(--jt-space-4); }
+  .jt-cat-page-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jt-space-3); margin-bottom: var(--jt-space-4); }
+  .jt-cat-page-row > div { flex: 1 1 12rem; min-width: 0; }
+  .jt-follow-category-btn { flex-shrink: 0; margin-inline-start: auto; }
   .jt-cat-page-emoji { font-size: 1.75em; }
   .jt-cat-page-desc { color: var(--jt-text-secondary); margin-top: 4px; }
 

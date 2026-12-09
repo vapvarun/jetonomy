@@ -137,12 +137,16 @@ class Subscription extends Model {
 	private static function target_readable_sql( int $user_id ): array {
 		[ $space_sql, $space_vals ] = Space::readable_with_rules_sql( $user_id, 's' );
 		[ $post_sql, $post_vals ]   = Post::readable_sql( $user_id, 'p', 's' );
+		[ $cat_sql, $cat_vals ]     = Category::viewer_visibility_sql( $user_id, 'c' );
 		$spaces                     = table( 'spaces' );
 		$posts                      = table( 'posts' );
+		$cats                       = table( 'categories' );
+		// A category follow is listed only while the member can still see the category (concealed ones are dropped).
 		return array(
 			" AND ( ( sub.object_type = 'space' AND EXISTS ( SELECT 1 FROM {$spaces} s WHERE s.id = sub.object_id AND {$space_sql} ) )"
-				. " OR ( sub.object_type = 'post' AND EXISTS ( SELECT 1 FROM {$posts} p JOIN {$spaces} s ON s.id = p.space_id WHERE p.id = sub.object_id AND {$post_sql} ) ) )",
-			array_merge( $space_vals, $post_vals ),
+				. " OR ( sub.object_type = 'post' AND EXISTS ( SELECT 1 FROM {$posts} p JOIN {$spaces} s ON s.id = p.space_id WHERE p.id = sub.object_id AND {$post_sql} ) )"
+				. " OR ( sub.object_type = 'category' AND EXISTS ( SELECT 1 FROM {$cats} c WHERE c.id = sub.object_id AND {$cat_sql} ) ) )",
+			array_merge( $space_vals, $post_vals, $cat_vals ),
 		);
 	}
 
@@ -187,11 +191,14 @@ class Subscription extends Model {
 	public static function attach_targets( array $items ): array {
 		$post_ids  = array();
 		$space_ids = array();
+		$cat_ids   = array();
 		foreach ( $items as $item ) {
 			if ( 'post' === ( $item['object_type'] ?? '' ) ) {
 				$post_ids[] = (int) $item['object_id'];
 			} elseif ( 'space' === ( $item['object_type'] ?? '' ) ) {
 				$space_ids[] = (int) $item['object_id'];
+			} elseif ( 'category' === ( $item['object_type'] ?? '' ) ) {
+				$cat_ids[] = (int) $item['object_id'];
 			}
 		}
 
@@ -226,6 +233,19 @@ class Subscription extends Model {
 			}
 		}
 
+		if ( $cat_ids ) {
+			$cats_tbl = table( 'categories' );
+			$ph       = implode( ',', array_fill( 0, count( $cat_ids ), '%d' ) );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+			$rows = $wpdb->get_results( $wpdb->prepare( "SELECT id, name, slug FROM {$cats_tbl} WHERE id IN ({$ph})", ...$cat_ids ) ) ?: array();
+			foreach ( $rows as $row ) {
+				$titles[ 'category:' . (int) $row->id ] = array(
+					'title' => $row->name ?? '',
+					'slug'  => $row->slug ?? '',
+				);
+			}
+		}
+
 		foreach ( $items as &$item ) {
 			$key            = ( $item['object_type'] ?? '' ) . ':' . (int) ( $item['object_id'] ?? 0 );
 			$target         = $titles[ $key ] ?? null;
@@ -246,8 +266,10 @@ class Subscription extends Model {
 	 * (see Notifier::fanout_post_subscribers / fanout_reply_subscribers).
 	 */
 	const NOTIFICATION_TYPES = array(
-		'space' => 'new_post_in_sub',
-		'post'  => 'reply_to_post',
+		'space'    => 'new_post_in_sub',
+		'post'     => 'reply_to_post',
+		// A category follow delivers the followed-space notice for each space inside it.
+		'category' => 'new_post_in_sub',
 	);
 
 	/**
@@ -386,13 +408,15 @@ class Subscription extends Model {
 		}
 
 		$placeholders = implode( ',', array_fill( 0, count( $object_ids ), '%d' ) );
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$subscribed = static::db()->get_col(
-			static::db()->prepare(
-				'SELECT object_id FROM ' . static::table() . " WHERE user_id = %d AND notify_via <> 'none' AND object_type = %s AND object_id IN ({$placeholders})",
-				array_merge( array( $user_id, $object_type ), $object_ids )
-			)
-		) ?: array();
+		$sql          = 'SELECT object_id FROM ' . static::table() . " WHERE user_id = %d AND notify_via <> 'none' AND object_type = %s AND object_id IN ({$placeholders})";
+		$args         = array_merge( array( $user_id, $object_type ), $object_ids );
+		// A space also counts as followed through its category: UNION the derived ids so the page stays ONE query.
+		if ( 'space' === $object_type ) {
+			$sql .= ' UNION ' . self::via_category_sql() . " AND s.id IN ({$placeholders})";
+			$args = array_merge( $args, array( $user_id ), $object_ids );
+		}
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sql is literals, the trusted table names and %d/%s placeholders.
+		$subscribed = static::db()->get_col( static::db()->prepare( $sql, ...$args ) ) ?: array();
 
 		$hit = array_fill_keys( array_map( 'intval', $subscribed ), true );
 		foreach ( $object_ids as $oid ) {
@@ -441,6 +465,10 @@ class Subscription extends Model {
 			)
 		);
 
+		if ( null === $row && 'space' === $object_type ) {
+			$row = static::db()->get_var( static::db()->prepare( self::via_category_sql() . ' AND s.id = %d LIMIT 1', $user_id, $object_id ) );
+		}
+
 		self::$memo[ $key ] = null !== $row;
 		return self::$memo[ $key ];
 	}
@@ -456,13 +484,10 @@ class Subscription extends Model {
 	 * @return int
 	 */
 	public static function count_subscribers( string $object_type, int $object_id ): int {
+		[ $where, $args ] = self::subscriber_where( $object_type, $object_id );
 		return (int) static::db()->get_var(
-			static::db()->prepare(
-				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-				'SELECT COUNT(*) FROM ' . static::table() . " WHERE object_type = %s AND object_id = %d AND notify_via <> 'none'",
-				$object_type,
-				$object_id
-			)
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $where is built from literals and %d/%s placeholders.
+			static::db()->prepare( 'SELECT COUNT(DISTINCT user_id) FROM ' . static::table() . " WHERE notify_via <> 'none' AND {$where}", ...$args )
 		);
 	}
 
@@ -473,15 +498,21 @@ class Subscription extends Model {
 	 * to thousands of subscribers can walk them in bounded steps (index
 	 * object_user covers the WHERE and the ORDER BY).
 	 *
-	 * @param string $object_type   'space' or 'post'.
+	 * For a space this is the single follower source: members subscribed to the
+	 * space plus members subscribed to its category (or its parent category),
+	 * each once. A category follow is one row, so a 2000-space category costs
+	 * the same here as an empty one.
+	 *
+	 * @param string $object_type   'space', 'post' or 'category'.
 	 * @param int    $object_id     Object id.
 	 * @param int    $after_user_id Return only ids above this one.
 	 * @param int    $limit         Batch size; 0 returns every subscriber.
 	 * @return int[]
 	 */
 	public static function get_subscribers( string $object_type, int $object_id, int $after_user_id = 0, int $limit = 0 ): array {
-		$sql  = 'SELECT user_id FROM ' . static::table() . " WHERE object_type = %s AND object_id = %d AND user_id > %d AND notify_via <> 'none' ORDER BY user_id ASC";
-		$args = array( $object_type, $object_id, $after_user_id );
+		[ $where, $args ] = self::subscriber_where( $object_type, $object_id );
+		$sql              = 'SELECT DISTINCT user_id FROM ' . static::table() . " WHERE notify_via <> 'none' AND user_id > %d AND {$where} ORDER BY user_id ASC";
+		$args             = array_merge( array( $after_user_id ), $args );
 		if ( $limit > 0 ) {
 			$sql   .= ' LIMIT %d';
 			$args[] = $limit;
@@ -491,6 +522,68 @@ class Subscription extends Model {
 		return array_map( 'intval', static::db()->get_col( static::db()->prepare( $sql, ...$args ) ) ?: array() );
 	}
 
+	/**
+	 * Space ids a member follows, directly or through a followed category.
+	 * For digests and exports; unbounded by design (one member's follows), so
+	 * do not use it per page view.
+	 *
+	 * @param int $user_id Member.
+	 * @return int[]
+	 */
+	public static function followed_space_ids( int $user_id ): array {
+		$direct = static::db()->get_col(
+			static::db()->prepare( 'SELECT object_id FROM ' . static::table() . " WHERE user_id = %d AND notify_via <> 'none' AND object_type = 'space'", $user_id )
+		) ?: array();
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- literal SQL from via_category_sql().
+		$via = static::db()->get_col( static::db()->prepare( self::via_category_sql(), $user_id ) ) ?: array();
+		return array_values( array_unique( array_map( 'intval', array_merge( $direct, $via ) ) ) );
+	}
+
+	/**
+	 * WHERE fragment (and params) for the members following one object.
+	 * A space is followed directly or through its category / parent category.
+	 *
+	 * @param string $object_type 'space', 'post' or 'category'.
+	 * @param int    $object_id   Object id.
+	 * @return array{0:string,1:array}
+	 */
+	private static function subscriber_where( string $object_type, int $object_id ): array {
+		$cats = 'space' === $object_type ? self::category_chain( $object_id ) : array();
+		if ( ! $cats ) {
+			return array( 'object_type = %s AND object_id = %d', array( $object_type, $object_id ) );
+		}
+		$ph = implode( ',', array_fill( 0, count( $cats ), '%d' ) );
+		return array(
+			"( ( object_type = 'space' AND object_id = %d ) OR ( object_type = 'category' AND object_id IN ({$ph}) ) )",
+			array_merge( array( $object_id ), $cats ),
+		);
+	}
+
+	/**
+	 * The category a space sits in plus that category's parent (categories nest two levels).
+	 *
+	 * @param int $space_id Space.
+	 * @return int[] Empty for an uncategorised space.
+	 */
+	private static function category_chain( int $space_id ): array {
+		$row = static::db()->get_row(
+			static::db()->prepare(
+				'SELECT s.category_id, c.parent_id FROM ' . table( 'spaces' ) . ' s LEFT JOIN ' . table( 'categories' ) . ' c ON c.id = s.category_id WHERE s.id = %d',
+				$space_id
+			)
+		);
+		return $row ? array_values( array_filter( array( (int) $row->category_id, (int) $row->parent_id ) ) ) : array();
+	}
+
+	/**
+	 * SELECT of the space ids a member (first %d) follows through a category follow,
+	 * ending in a WHERE so callers can append " AND s.id ...". No per-space rows exist.
+	 */
+	private static function via_category_sql(): string {
+		return 'SELECT s.id FROM ' . table( 'spaces' ) . ' s LEFT JOIN ' . table( 'categories' ) . ' c ON c.id = s.category_id'
+			. ' INNER JOIN ' . static::table() . " sub ON sub.object_type = 'category' AND sub.notify_via <> 'none' AND ( sub.object_id = s.category_id OR sub.object_id = c.parent_id )"
+			. ' WHERE sub.user_id = %d';
+	}
 
 	/**
 	 * Published topics a member follows, most recently followed first.

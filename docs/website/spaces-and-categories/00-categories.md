@@ -100,3 +100,7 @@ The dropdown in the table toolbar controls how many categories appear per page (
 Now that your categories are set up, create the spaces members will actually post in.
 
 [Creating Spaces →](01-creating-spaces.md)
+
+## Following a category
+
+Signed-in members get a **Follow** button on the category page and beside each category heading on the community home. Following a category notifies the member about new topics in every space inside it, sub-categories included, and in spaces you add later, with no extra step. Unfollowing leaves any space they followed themselves alone. Members manage these under **My Subscriptions**.
