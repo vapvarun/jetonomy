@@ -2253,6 +2253,9 @@
   .jt-invite-label { font-size: var(--jt-text-xs); font-weight: 600; color: var(--jt-text-secondary); }
   .jt-invite-input { min-height: var(--jt-tap); padding: var(--jt-space-2) var(--jt-space-3); border: 1px solid var(--jt-border-strong); border-radius: var(--jt-radius); background: var(--jt-bg); color: var(--jt-text); font-family: var(--jt-font); font-size: var(--jt-text-sm); }
   .jt-invite-input:focus-visible { outline: 2px solid var(--jt-focus-ring); outline-offset: 1px; }
+  /* A theme's `input:not(...)` border rule (BuddyX: 0,5,1) outweighs a class selector and left these fields on a 1.23:1
+     hairline. Same !important .jt-input already carries, so the boundary holds on every host theme. */
+  .jt-invite-input { border-color: var(--jt-border-strong) !important; }
   .jt-invite-error { margin: var(--jt-space-3) 0 0; color: var(--jt-danger); font-size: var(--jt-text-xs); }
   .jt-invite-list { list-style: none; margin: var(--jt-space-4) 0 0; padding: 0; }
   .jt-invite-item { display: flex; align-items: center; gap: var(--jt-space-3); padding: var(--jt-space-3) 0; border-top: 1px solid var(--jt-border); }
@@ -3273,6 +3276,9 @@ button.jt-mobile-tab { background: none; border: 0; font: inherit; font-size: 0.
 .jt-modal-picker-search { margin-bottom: 10px; }
 .jt-modal-picker-input { width: 100%; padding: 8px 12px; font-size: 0.9375rem; border: 1px solid var(--jt-border-strong); border-radius: var(--jt-radius); background: var(--jt-bg); color: var(--jt-text); transition: border-color 0.15s, box-shadow 0.15s; box-sizing: border-box; }
 .jt-modal-picker-input:focus { outline: none; border-color: var(--jt-accent-ink); box-shadow: 0 0 0 3px var(--jt-accent-light, rgba(59, 130, 246, 0.18)); }
+/* Theme-proof boundary, as .jt-input: a host's `input:not(...)` border rule must not thin these fields. */
+.jt-modal-picker-input, .jt-mobile-tab-menu__search input { border-color: var(--jt-border-strong) !important; }
+.jt-modal-picker-input:focus { border-color: var(--jt-accent-ink) !important; }
 .jt-modal-picker-results { max-height: 320px; min-height: 80px; overflow-y: auto; border: 1px solid var(--jt-border); border-radius: var(--jt-radius); background: var(--jt-bg); margin-bottom: 16px; }
 .jt-modal-picker-results.is-loading { opacity: 0.7; }
 .jt-modal-picker-hint { margin: 0; padding: 14px 14px; font-size: 0.8125rem; color: var(--jt-text-tertiary); text-align: center; }

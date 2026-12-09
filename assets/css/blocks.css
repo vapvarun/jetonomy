@@ -385,6 +385,11 @@ details.jt-nav-category[open] > summary.jt-nav-category-title::after {
 	box-shadow: 0 0 0 3px var(--jt-accent-muted);
 }
 .jt-login-label > input::placeholder { color: var(--jt-text-secondary); }
+/* A host theme's `input:not(...)` border rule (BuddyX: specificity 0,5,1) outweighs the selector above and left the
+   login fields on a 1.23:1 hairline. !important on the colour only, as .jt-input does; focus still wins below. */
+.jt-login-form .jt-login-label > input { border-color: var(--jt-border-strong) !important; }
+.jt-login-form .jt-login-label > input:focus,
+.jt-login-form .jt-login-label > input:focus-visible { border-color: var(--jt-accent-ink) !important; }
 /* The <label> wraps the checkbox, so the whole row is the hit area — which is
    why it, not the 15px box, has to carry the tap target. Measured 20.9px at
    390px before this. */
