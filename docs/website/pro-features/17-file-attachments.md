@@ -78,7 +78,9 @@ location ~ ^/wp-content/uploads/jetonomy/([0-9a-f]+)/ {
 }
 ```
 
-Without that rule, a private file is still protected by its long random folder name, as before.
+nginx uses the first regular-expression `location` that matches, so put this block above any `location ~* \.(jpg|png|pdf)$` rule that serves static files, or that rule answers first and the private file is served. Check it from a logged-out browser or with `curl -I` on a private file's direct address (the one under `wp-content/uploads/jetonomy/`): it must answer 403, while the download link shown to a member who may read the topic keeps working. Apache and LiteSpeed need nothing extra.
+
+Without that rule, a private file is still protected by its long random folder name, as before. Jetonomy cannot add the rule for you: it lives in your server configuration, which a plugin does not write.
 
 Locking runs in batches in the background, so on a large site it can take a few minutes after an update. To lock every existing private-space file at once yourself, run `wp jetonomy-pro attachments lock-private` (add `--dry-run` first to see the counts). It works in batches, is safe to run again, and never moves or deletes a file. Switching the Attachments extension off, or deactivating Pro, removes Pro's `.htaccess` files so the free plugin can keep showing every attachment.
 

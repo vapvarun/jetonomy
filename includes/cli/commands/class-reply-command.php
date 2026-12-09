@@ -75,7 +75,7 @@ final class Reply_Command extends Base_Command {
 	 * ## OPTIONS
 	 *
 	 * <id>
-	 * : Reply ID.
+	 * : Reply ID. Whole number, 1 or more.
 	 *
 	 * [--format=<format>]
 	 * : Output format.

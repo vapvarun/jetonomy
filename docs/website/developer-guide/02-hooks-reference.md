@@ -34,6 +34,7 @@ add_action( 'jetonomy_loaded', function ( \Jetonomy\Jetonomy $jetonomy ) {
 | `jetonomy_after_delete_post`<br>_action_ | Fires after a post is deleted. | - | `includes/api/class-posts-controller.php` |
 | `jetonomy_after_post_article`<br>_action_ | Named `_article` (not `_content`) to avoid collision with the existing `jetonomy_after_post_content` FILTER that injects HTML inside the… | `post_id` | `templates/views/single-post.php` |
 | `jetonomy_after_post_content`<br>_filter_ | - | `post_id, content` | `templates/views/single-post.php` |
+| `jetonomy_draft_saved`<br>_action_ | Fires after a topic is saved as a draft or scheduled (REST create). The request is passed so an extension can persist its own fields (polls, custom fields, attachments) with the draft. Since 2.2.0. | `post_id, space_id, request` | `includes/api/class-posts-controller.php` |
 | `jetonomy_after_update_post`<br>_action_ | Fires after a post is updated. | - | `includes/api/class-posts-controller.php` |
 | `jetonomy_before_create_post`<br>_filter_ | Filter post data before creation. | `data` | `includes/models/class-post.php` |
 | `jetonomy_before_delete_post`<br>_filter_ | Filter whether a post deletion should proceed. | `post_id` | `includes/models/class-post.php` |
@@ -339,6 +340,7 @@ Owners rename the built-in nouns under Settings > General > Terminology (Space, 
 |---|---|---|---|
 | `jetonomy_external_registration_url`<br>_filter_ | The URL of the site's own registration page, used by the Register link on the login card. Detected from WordPress and User Registration; return `''` to keep Jetonomy's inline form. Since 2.1.0. | `string $url` | `includes/functions.php` |
 | `jetonomy_author_can_reveal`<br>_filter_ | Whether the current viewer may see the real author of an anonymous post/reply. Free always returns `false` - anonymous stays masked for everyone. Pro's Anonymous Posting extension grants an explicit-reveal context to site admins only. Since 1.7.0. | `can_reveal, object, viewer_id` | `includes/class-author.php` |
+| `jetonomy_share_networks`<br>_filter_ | The networks in a topic's Share menu, after Copy link. Each entry is `[ 'id' => 'bluesky', 'label' => 'Bluesky', 'url' => 'https://bsky.app/intent/compose?text={title}%20{url}', 'icon' => 'bluesky' ]`; `{url}` and `{title}` are filled with the encoded topic address and title. Entries without an id, a label or an `https://` URL are dropped. `icon` is x, facebook, linkedin or bluesky; anything else shows the link glyph. Defaults: X, Facebook, LinkedIn, Bluesky. Since 2.2.0. | `networks` | `includes/functions.php` |
 | `jetonomy_composer_toolbar`<br>_action_ | Fires inside the composer toolbar, after the built-in formatting buttons. | - | `templates/partials/composer.php` |
 | `jetonomy_cron_batch_size`<br>_filter_ | - | - | `includes/class-cron.php` |
 | `jetonomy_erase_batch_size`<br>_filter_ ·_Pro_ | Filter the batch size used by the GDPR personal-data eraser (default 1000). | - | `includes/class-privacy.php` |
@@ -366,6 +368,20 @@ Owners rename the built-in nouns under Settings > General > Terminology (Space, 
 | `jetonomy_user_pending_verification`<br>_action_ | - | `user_id` | `includes/api/class-auth-controller.php` |
 | `jetonomy_user_registered`<br>_action_ | - | `user_id` | `includes/api/class-auth-controller.php` |
 | `jetonomy_verification_reminder_sent`<br>_action_ | Fires after a verification reminder email is dispatched. | `user_id, user` | `includes/notifications/class-verification-reminder.php` |
+
+## Helpers added in 2.2.0
+
+Functions and classes a theme or add-on can call. All live in the `Jetonomy` namespace and are safe to call on every request.
+
+| Name | What it does |
+|---|---|
+| `Jetonomy\Notifications\Message_Composer::compose( $row )` | Rebuilds a notification sentence from the stored row in the reader's language. Rows it cannot rebuild keep their stored message. An add-on notification type is composed through the `jetonomy_notification_message` filter. `apply( $rows )` does a whole page. |
+| `Jetonomy\in_user_locale( $user_id, $fn )` | Runs a callback in a member's own language and restores the previous language afterwards, even if the callback throws. Use it for any text addressed to one member (an email, a push body, a digest). |
+| `Jetonomy\upper_first( $text )` | Upper-cases the first letter of a phrase in any alphabet, for owner-renamed labels and translations. Plain `ucfirst()` does nothing for "élite". |
+| `Jetonomy\day_bounds_utc( $ymd )` | The start and end of a calendar day in the site's display timezone, as UTC datetimes ready for a `WHERE created_at BETWEEN` clause. Blank means today. |
+| `Jetonomy\display_time_sql( $column )` | An SQL expression for the display-timezone calendar day of a UTC column, for `GROUP BY` day buckets. It uses one offset for the whole range, so rows within an hour of midnight in a week with a daylight-saving change can land on the neighbouring day. |
+| `Jetonomy\Follow_All_Spaces::start( $user_id, $category_id )` | Queues the follow-all-spaces job for a member. The same job runs behind the Subscriptions page button, the Users screen row action, `POST /subscriptions/follow-all-spaces` and `wp jetonomy follow-all-spaces`. |
+
 
 ## Pro
 

@@ -93,7 +93,7 @@ The acceptance is never locked in. As the asker you stay in control:
 
 ## Editing Your Own Replies
 
-Click the **...** menu on any reply you authored and select **Edit**. The reply text becomes an inline editor - you make changes and click **Save**. No page reload.
+Click the **...** menu on any reply you authored and select **Edit**. The reply text becomes an inline editor with the same toolbar as a new reply (Bold, Italic, Code, Link, Blockquote, Image and Emoji) - make your changes and click **Save**, or **Cancel** to keep the original.
 
 Edits are tracked as revisions internally. Moderators can view reply revision history from the moderation panel.
 

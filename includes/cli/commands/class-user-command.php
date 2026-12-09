@@ -81,7 +81,7 @@ final class User_Command extends Base_Command {
 	 * ## OPTIONS
 	 *
 	 * <user_id>
-	 * : Target user ID.
+	 * : Target user ID. Whole number, 1 or more.
 	 *
 	 * --level=<0-5>
 	 * : Trust level (0–5).
@@ -114,7 +114,7 @@ final class User_Command extends Base_Command {
 	 * ## OPTIONS
 	 *
 	 * <user_id>
-	 * : Target user ID.
+	 * : Target user ID. Whole number, 1 or more.
 	 *
 	 * [--format=<format>]
 	 * : Output format.
@@ -141,7 +141,7 @@ final class User_Command extends Base_Command {
 	 * ## OPTIONS
 	 *
 	 * <user_id>
-	 * : Target user ID.
+	 * : Target user ID. Whole number, 1 or more.
 	 *
 	 * [--display-name=<name>]
 	 * : New display name.
@@ -189,7 +189,7 @@ final class User_Command extends Base_Command {
 	 * ## OPTIONS
 	 *
 	 * <user_id>
-	 * : Target user ID.
+	 * : Target user ID. Whole number, 1 or more.
 	 *
 	 * --delta=<int>
 	 * : Reputation delta (use negative to subtract).
@@ -223,7 +223,7 @@ final class User_Command extends Base_Command {
 	 * ## OPTIONS
 	 *
 	 * <user_id>
-	 * : Target user ID.
+	 * : Target user ID. Whole number, 1 or more.
 	 *
 	 * [--format=<format>]
 	 * : Output format.
@@ -250,7 +250,7 @@ final class User_Command extends Base_Command {
 	 * ## OPTIONS
 	 *
 	 * [--limit=<n>]
-	 * : Max rows to return. Default: 20.
+	 * : Max rows to return. Default: 20. Whole number, 1 or more.
 	 * ---
 	 * default: 20
 	 * ---
@@ -286,7 +286,7 @@ final class User_Command extends Base_Command {
 	 * ## OPTIONS
 	 *
 	 * <user_id>
-	 * : Target user ID.
+	 * : Target user ID. Whole number, 1 or more.
 	 *
 	 * --issuer=<id>
 	 * : Issuing moderator/admin user ID.

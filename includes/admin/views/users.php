@@ -38,6 +38,15 @@ $restriction_labels = array(
 <div class="wrap jetonomy-admin">
 	<h1><?php esc_html_e( 'Users', 'jetonomy' ); ?></h1>
 
+	<?php // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only flag set by the admin-post redirect. ?>
+	<?php if ( isset( $_GET['jt_followall'] ) ) : ?>
+		<?php if ( '1' === sanitize_text_field( wp_unslash( $_GET['jt_followall'] ) ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
+			<div class="notice notice-success is-dismissible"><p><?php /* translators: %s: the plural Space label, lowercase. jt-terms-ok: translator note, not shown */ echo esc_html( sprintf( __( 'Queued: this member will follow every %s they can read. It runs in the background and sends no notifications.', 'jetonomy' ), \Jetonomy\space_label( true, true ) ) ); ?></p></div>
+		<?php else : ?>
+			<div class="notice notice-error is-dismissible"><p><?php esc_html_e( 'Could not queue the job. Please try again.', 'jetonomy' ); ?></p></div>
+		<?php endif; ?>
+	<?php endif; ?>
+
 	<?php // Role-clarity explainer: the #1 new-owner question is "how does someone become a Jetonomy user?". Collapsible so it costs experienced owners one line. ?>
 	<details class="jt-roles-explainer">
 		<summary><?php esc_html_e( 'How users, roles, and trust levels fit together', 'jetonomy' ); ?></summary>
@@ -181,6 +190,10 @@ $restriction_labels = array(
 						?>
 						<div class="row-actions">
 							<span class="edit"><a href="<?php echo esc_url( get_edit_user_link( $u->user_id ) ); ?>"><?php esc_html_e( 'View Profile', 'jetonomy' ); ?></a> | </span>
+							<?php if ( current_user_can( 'manage_options' ) ) : ?>
+								<?php /* translators: %s: space label, plural, lowercase (e.g. "spaces"). */ ?>
+								<span class="follow-all"><a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=jetonomy_follow_all_spaces&user_id=' . absint( $u->user_id ) ), 'jetonomy_follow_all_spaces_' . absint( $u->user_id ) ) ); ?>"><?php echo esc_html( sprintf( __( 'Follow all %s', 'jetonomy' ), \Jetonomy\space_label( true, true ) ) ); ?></a> | </span>
+							<?php endif; ?>
 							<span class="trust"><a href="#" class="jetonomy-change-trust-trigger" data-user-id="<?php echo absint( $u->user_id ); ?>" data-current="<?php echo absint( $u->trust_level ); ?>"><?php esc_html_e( 'Change Trust Level', 'jetonomy' ); ?></a><?php echo $jt_may_restrict ? ' | ' : ''; ?></span>
 							<?php if ( $jt_may_restrict ) : ?>
 								<?php if ( $jt_restriction ) : ?>

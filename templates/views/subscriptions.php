@@ -100,6 +100,11 @@ $jt_render_group = static function ( array $items, string $type, string $base, a
 			<?php \Jetonomy\Template_Loader::breadcrumb_in_main(); ?>
 			<div class="jt-flex jt-items-center jt-justify-between jt-mb-20">
 				<h1 class="jt-page-title"><?php esc_html_e( 'My Subscriptions', 'jetonomy' ); ?></h1>
+				<?php // One click follows every space the member can read; a queued job, no notifications (REST: POST /subscriptions/follow-all-spaces). ?>
+				<button type="button" class="jt-btn jt-btn-ghost jt-btn-sm" data-wp-on--click="actions.followAllSpaces">
+					<?php jetonomy_echo_icon( 'bell', 14 ); ?>
+					<?php /* translators: %s: space label, plural (e.g. "Spaces"). */ echo esc_html( sprintf( __( 'Follow all %s', 'jetonomy' ), \Jetonomy\space_label( true ) ) ); ?>
+				</button>
 			</div>
 
 			<?php if ( empty( $jt_items ) ) : ?>

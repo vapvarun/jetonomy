@@ -18,7 +18,7 @@ Jetonomy ships with a built-in catalog of six companions. Each card shows a stat
 Points, badges, and leaderboards for posts, replies, and community activity. Adds gamified recognition directly into your community alongside trust levels.
 
 **MediaVerse**
-A social media layer with photo and video feeds alongside your community discussions. Members can post media alongside their text topics.
+A social media layer with photo and video feeds that runs next to your community discussions. It is a separate feed, not part of Jetonomy topics: to let members attach files and images inside topics and replies, use the File Attachments extension in Jetonomy Pro.
 
 **BuddyNext**
 Community engine that adds profiles, activity feeds, and member spaces. Pairs with Jetonomy to give members a social home next to their discussion spaces.

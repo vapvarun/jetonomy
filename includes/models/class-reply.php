@@ -108,6 +108,12 @@ class Reply extends Model {
 			}
 		}
 
+		// An answer to a private reply is private too: it is part of the same conversation, and a public child would quote or
+		// answer text the visitor cannot read.
+		if ( isset( $parent ) && ! empty( $parent->is_private ) ) {
+			$data['is_private'] = 1;
+		}
+
 		// Not a column: a reply written on someone's behalf (the opening post a
 		// merge carries over) must not join its author to the space.
 		$auto_join = empty( $data['skip_auto_join'] );
@@ -220,6 +226,22 @@ class Reply extends Model {
 			}
 		}
 
+		$private_cascade = false;
+		if ( array_key_exists( 'is_private', $data ) ) {
+			$current = self::find( $id );
+			if ( $current ) {
+				$wants = ! empty( $data['is_private'] );
+				if ( ! $wants && $current->parent_id && self::is_private_row( (int) $current->parent_id ) ) {
+					return new \WP_Error(
+						'jetonomy_reply_private_child',
+						sprintf( /* translators: %s: the singular Reply label, lowercase. */ __( 'This %s answers a private one, so it stays private. Make the one above it public first.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply', false, true ) ),
+						array( 'status' => 400 )
+					);
+				}
+				$private_cascade = $wants && empty( $current->is_private );
+			}
+		}
+
 		// Resolve the parent BEFORE the write: a split can move a reply to a
 		// different post, and then only the pre-write value identifies the
 		// thread this edit is leaving.
@@ -242,6 +264,12 @@ class Reply extends Model {
 		}
 
 		$result = parent::update( $id, $data );
+
+		if ( $private_cascade && $result ) {
+			// A reply made private takes its answers with it. Making it public later leaves them private (their authors
+			// and the topic author keep them; each is opened on its own).
+			self::make_children_private( $id );
+		}
 
 		if ( 0 !== $delta && $reply ) {
 			if ( ! empty( $reply->post_id ) ) {
@@ -1069,16 +1097,25 @@ class Reply extends Model {
 	 * @param int[]       $blocked_ids Authors this viewer has blocked.
 	 * @param object|null $parent_post Parent post, or null when it is gone.
 	 * @param int         $viewer_id   Current viewer.
+	 * @param int[]       $above       Authors of the private replies above these nodes.
 	 */
-	private static function scrub_tree( array &$nodes, array $blocked_ids, ?object $parent_post, int $viewer_id ): void {
+	private static function scrub_tree( array &$nodes, array $blocked_ids, ?object $parent_post, int $viewer_id, array $above = array() ): void {
 		foreach ( $nodes as $node ) {
+			// Answers to a private reply are private even when an old row was never flagged (before 2.2.0): treated so at
+			// render, until the backfill has written the flag. The authors above are handed down, so a tree costs no
+			// extra query.
+			if ( $above && $node instanceof \stdClass ) {
+				$node->is_private               = 1;
+				$node->private_ancestor_authors = $above;
+			}
 			if ( $parent_post instanceof \stdClass && $node instanceof \stdClass ) {
 				self::apply_private_tombstone( $node, $parent_post, $viewer_id );
 			}
 			self::apply_block_tombstone( $node, $blocked_ids );
 
 			if ( ! empty( $node->children ) && is_array( $node->children ) ) {
-				self::scrub_tree( $node->children, $blocked_ids, $parent_post, $viewer_id );
+				$below = ! empty( $node->is_private ) ? array_merge( array( (int) ( $node->author_id ?? 0 ) ), $above ) : array();
+				self::scrub_tree( $node->children, $blocked_ids, $parent_post, $viewer_id, $below );
 			}
 		}
 	}
@@ -1455,6 +1492,94 @@ class Reply extends Model {
 		$reply->is_private_hidden = true;
 		$reply->content           = '';
 		$reply->content_plain     = '';
+	}
+
+	/**
+	 * Whether a reply row is private (one primary-key read).
+	 *
+	 * @param int $id Reply ID.
+	 */
+	private static function is_private_row( int $id ): bool {
+		return ! empty( self::find( $id )->is_private );
+	}
+
+	/**
+	 * Make every answer under a reply private, level by level, through update() so each copy refreshes.
+	 *
+	 * @param int $id Reply that just became private.
+	 */
+	private static function make_children_private( int $id ): void {
+		$ids = static::db()->get_col(
+			static::db()->prepare(
+				'SELECT id FROM ' . static::table() . ' WHERE parent_id = %d AND is_private = 0 LIMIT 500',
+				$id
+			)
+		);
+		foreach ( $ids as $child ) {
+			self::update( (int) $child, array( 'is_private' => 1 ) );
+		}
+	}
+
+	/**
+	 * Flag the answers under private replies for the next slice of topics (Private_Reply_Backfill).
+	 *
+	 * @param int $after_post Last topic id handled.
+	 * @param int $topics     Topics to take.
+	 * @return int|null Last topic id handled, or null when no topic is left.
+	 */
+	public static function flag_private_answers_after( int $after_post, int $topics ): ?int {
+		$db       = static::db();
+		$post_ids = array_map(
+			'intval',
+			$db->get_col(
+				$db->prepare(
+					'SELECT DISTINCT post_id FROM ' . static::table() . ' WHERE is_private = 1 AND post_id > %d ORDER BY post_id LIMIT %d',
+					$after_post,
+					$topics
+				)
+			)
+		);
+		if ( ! $post_ids ) {
+			return null;
+		}
+		foreach ( $post_ids as $post_id ) {
+			// Level by level: the private ids of the topic, then their unflagged answers, until none is left.
+			$level = array_map( 'intval', $db->get_col( $db->prepare( 'SELECT id FROM ' . static::table() . ' WHERE post_id = %d AND is_private = 1', $post_id ) ) );
+			for ( $guard = 0; $level && $guard < 50; ++$guard ) {
+				$in    = implode( ',', $level );
+				$level = array_map( 'intval', $db->get_col( $db->prepare( 'SELECT id FROM ' . static::table() . " WHERE post_id = %d AND is_private = 0 AND parent_id IN ({$in})", $post_id ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- ids are cast to int.
+				foreach ( $level as $id ) {
+					self::update( $id, array( 'is_private' => 1 ) );
+				}
+			}
+		}
+		return (int) end( $post_ids );
+	}
+
+	/**
+	 * Authors of the private replies a reply descends from, nearest first.
+	 *
+	 * Their conversation continues under their own reply, so they may read the answers to it even though the
+	 * answers are private. Memoised per request; bounded depth.
+	 *
+	 * @param object $reply Reply row (needs parent_id).
+	 * @return int[]
+	 */
+	public static function private_ancestor_authors( object $reply ): array {
+		if ( isset( $reply->private_ancestor_authors ) && is_array( $reply->private_ancestor_authors ) ) {
+			return $reply->private_ancestor_authors; // Handed down by scrub_tree(): no query at all.
+		}
+		$authors = array();
+		$parent  = (int) ( $reply->parent_id ?? 0 );
+		for ( $depth = 0; $parent > 0 && $depth < 20; ++$depth ) {
+			$row = self::find( $parent );
+			if ( ! $row || empty( $row->is_private ) ) {
+				break;
+			}
+			$authors[] = (int) ( $row->author_id ?? 0 );
+			$parent    = (int) ( $row->parent_id ?? 0 );
+		}
+		return $authors;
 	}
 
 	/**

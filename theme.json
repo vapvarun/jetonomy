@@ -54,49 +54,5 @@
 				{ "slug": "70", "size": "4rem", "name": "7" }
 			]
 		}
-	},
-	"styles": {
-		"typography": {
-			"fontSize": "1rem",
-			"lineHeight": "1.65",
-			"fontFamily": "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
-		},
-		"elements": {
-			"heading": {
-				"typography": {
-					"fontWeight": "700",
-					"lineHeight": "1.25",
-					"letterSpacing": "-0.02em"
-				}
-			},
-			"h1": {
-				"typography": {
-					"fontSize": "var(--wp--preset--font-size--xx-large)"
-				}
-			},
-			"h2": {
-				"typography": {
-					"fontSize": "var(--wp--preset--font-size--x-large)"
-				}
-			},
-			"h3": {
-				"typography": {
-					"fontSize": "var(--wp--preset--font-size--large)"
-				}
-			},
-			"link": {
-				"color": {
-					"text": "inherit"
-				},
-				":hover": {
-					"color": {
-						"text": "var(--wp--preset--color--primary)"
-					}
-				}
-			}
-		},
-		"spacing": {
-			"blockGap": "1.5rem"
-		}
 	}
 }

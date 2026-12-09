@@ -288,6 +288,8 @@ class Template_Loader {
 				'submitError'    => '',
 				'msgComposeOpen' => false,
 				'i18n'           => self::app_i18n(),
+				// Topic Share menu rows (filter: jetonomy_share_networks).
+				'shareNetworks'  => \Jetonomy\share_networks(),
 				// The app's own translations (all plural forms of the site language)
 				// for wp.i18n._n() in view.js; null when no translation is installed.
 				'localeData'     => self::app_locale_data(),
@@ -682,6 +684,14 @@ class Template_Loader {
 		do_action( 'jetonomy_after_content', $data );
 
 		echo '</div>'; // #jetonomy-app
+
+		// The inline topic/reply editors clone this toolbar (view.js editPost/editReply),
+		// so Edit offers the same Bold, Italic, Link, Image and Emoji as a new post.
+		if ( is_user_logged_in() ) {
+			echo '<template id="jt-editor-bar-template">';
+			self::partial( 'editor-toolbar' );
+			echo '</template>';
+		}
 
 		if ( 2 === count( $theme_wrap ) ) {
 			do_action( (string) $theme_wrap[1] ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- the theme's own hook.
@@ -1987,6 +1997,11 @@ class Template_Loader {
 			/* translators: %s: the reply label the site owner renamed; used only when it was renamed (built-in wording comes from view.js). */
 			'newRepliesRenamed'     => sprintf( __( 'New %s. Click to refresh.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply', true, true ) ),
 			'linkCopied'            => __( 'Link copied', 'jetonomy' ),
+			/* translators: %s: the plural Space label, lowercase. jt-terms-ok: translator note, not shown */
+			'followAllConfirm'      => sprintf( __( 'Follow every %s you can read? You will get notifications for new topics in each. You can unfollow any of them later.', 'jetonomy' ), \Jetonomy\space_label( true, true ) ),
+			/* translators: %s: the plural Space label, lowercase. jt-terms-ok: translator note, not shown */
+			'followAllQueued'       => sprintf( __( 'Following your %s. This takes a moment; reload to see the list.', 'jetonomy' ), \Jetonomy\space_label( true, true ) ),
+			'followAllFailed'       => __( 'Could not follow them. Please try again.', 'jetonomy' ),
 			'linkCopyFailed'        => __( 'Could not copy the link. Copy it from the address bar.', 'jetonomy' ),
 			/* translators: %s: the singular topic label the site owner configured. */
 			'titleRequired'         => sprintf( __( 'Please enter a title for your %s.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', false, true ) ),

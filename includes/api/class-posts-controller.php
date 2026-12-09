@@ -398,6 +398,9 @@ class Posts_Controller extends Base_Controller {
 		return new WP_REST_Response( $this->prepare_post( $post ), 200 );
 	}
 
+	/** View beacons one visitor (IP) may send per minute, across all topics. */
+	const VIEW_LIMIT_PER_MINUTE = 120;
+
 	/** Seconds one IP's view of one topic is counted once for. */
 	const VIEW_WINDOW = 30 * MINUTE_IN_SECONDS;
 
@@ -418,6 +421,12 @@ class Posts_Controller extends Base_Controller {
 	 * topics. The window keys on IP alone, so guests and members count alike.
 	 */
 	public function record_view( $request ) {
+		// One visitor (IP) may send 120 beacons a minute across all topics: the shared
+		// per-IP limiter, so a botnet-style loop cannot flood the counter or the cache.
+		if ( ! self::check_rate_limit( 'view', self::VIEW_LIMIT_PER_MINUTE ) ) {
+			return new \WP_Error( 'jetonomy_rate_limited', __( 'Too many requests. Please slow down.', 'jetonomy' ), array( 'status' => 429 ) );
+		}
+
 		$id   = absint( $request->get_param( 'id' ) );
 		$post = Post::find( $id );
 

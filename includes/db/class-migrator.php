@@ -97,6 +97,7 @@ class Migrator {
 			// a 2.0.7 site still runs both once, and internal sites already stamped
 			// 2.0.8.1 skip them. Do not renumber.
 			'2.0.8'   => '2_0_8',
+			'2.2.0'   => '2_2_0',
 			'2.0.8.1' => '2_0_8_1',
 		);
 	}

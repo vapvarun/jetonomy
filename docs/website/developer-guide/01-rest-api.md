@@ -32,7 +32,7 @@ Manage the top-level taxonomy that groups Spaces.
 
 | Method | Route | Auth | Description |
 |--------|-------|------|-------------|
-| GET | `/categories` | Public | List all categories |
+| GET | `/categories` | Public | List all categories, each with its `spaces` and `children`. `per_category` (2.2.0, optional, 1 to 200, default 200) caps how many spaces are listed under each category; `space_count` stays the full total, so compare it with the list to see that it was capped. |
 | POST | `/categories` | `manage_options` | Create a category |
 | GET | `/categories/{id}` | Public | Get a single category |
 | PATCH | `/categories/{id}` | `manage_options` | Update a category |
@@ -329,6 +329,7 @@ Subscriptions track which Spaces or Posts a user follows for new-content notific
 | GET | `/subscriptions` | Logged in | List current user's subscriptions |
 | POST | `/subscriptions` | Logged in | Create a subscription to a space or post |
 | DELETE | `/subscriptions/{id}` | Logged in | Remove a subscription |
+| POST | `/subscriptions/follow-all-spaces` | Logged in | Follow every space you can read (2.2.0). Optional `category_id` limits it to one category. Answers `202 { queued: true }` at once; a background job follows the spaces in slices of 200, skips ones you already follow, and sends no notifications. It does not follow spaces created later. |
 
 **Target fields on each row (added in 1.8.0)**
 

@@ -1008,6 +1008,26 @@ class Space extends Model {
 	}
 
 	/**
+	 * The next page of space ids a member may read, by id (a cursor, not an offset): non-archived spaces after
+	 * `$after_id`, optionally in one category. Feeds the follow-all-spaces job.
+	 *
+	 * @param int $user_id     Member.
+	 * @param int $after_id    Cursor: only ids above this.
+	 * @param int $category_id 0 for every category.
+	 * @param int $limit       Page size.
+	 * @return int[]
+	 */
+	public static function readable_ids_after( int $user_id, int $after_id, int $category_id, int $limit ): array {
+		[ $read_sql, $read_vals ] = self::readable_with_rules_sql( $user_id, 's' );
+		$spaces                   = static::table();
+		$cat_sql                  = $category_id > 0 ? ' AND s.category_id = %d' : '';
+		$vals                     = array_merge( array( max( 0, $after_id ) ), $category_id > 0 ? array( $category_id ) : array(), $read_vals, array( max( 1, $limit ) ) );
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- $read_sql's placeholders are spread through $vals.
+		return array_map( 'intval', static::db()->get_col( static::db()->prepare( "SELECT s.id FROM {$spaces} s WHERE s.id > %d{$cat_sql} AND s.status <> 'archived' AND {$read_sql} ORDER BY s.id ASC LIMIT %d", ...$vals ) ) );
+	}
+
+	/**
 	 * Canonical LISTING-visibility predicate — "should this space appear in a directory."
 	 *
 	 * Deliberately BROADER than {@see self::content_visibility_sql()}: a

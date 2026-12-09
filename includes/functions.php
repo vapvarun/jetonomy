@@ -2093,6 +2093,72 @@ function absolute_url( string $raw ): ?string {
 }
 
 /**
+ * The networks in a topic's Share menu, after the "Copy link" row.
+ *
+ * Each entry is `[ 'id' => slug, 'label' => text, 'url' => https template, 'icon' => glyph slug ]`.
+ * The template carries `{url}` and `{title}`, which the browser fills with the
+ * encoded topic address and title. `icon` names a glyph the app ships (x,
+ * facebook, linkedin, bluesky); anything else shows the link glyph.
+ *
+ * @return array<int, array{id: string, label: string, url: string, icon: string}>
+ */
+function share_networks(): array {
+	$networks = array(
+		array(
+			'id'    => 'x',
+			'label' => 'Twitter / X',
+			'url'   => 'https://twitter.com/intent/tweet?url={url}&text={title}',
+			'icon'  => 'x',
+		),
+		array(
+			'id'    => 'facebook',
+			'label' => 'Facebook',
+			'url'   => 'https://www.facebook.com/sharer/sharer.php?u={url}',
+			'icon'  => 'facebook',
+		),
+		array(
+			'id'    => 'linkedin',
+			'label' => 'LinkedIn',
+			'url'   => 'https://www.linkedin.com/sharing/share-offsite/?url={url}',
+			'icon'  => 'linkedin',
+		),
+		array(
+			'id'    => 'bluesky',
+			'label' => 'Bluesky',
+			'url'   => 'https://bsky.app/intent/compose?text={title}%20{url}',
+			'icon'  => 'bluesky',
+		),
+	);
+
+	/**
+	 * Filters the networks offered in the topic Share menu.
+	 *
+	 * Add, remove or reorder entries. Entries without an id, a label or an
+	 * https:// URL template are dropped.
+	 *
+	 * @param array $networks Each `[ id, label, url, icon ]`.
+	 */
+	$networks = apply_filters( 'jetonomy_share_networks', $networks );
+
+	$clean = array();
+	foreach ( (array) $networks as $network ) {
+		if ( ! is_array( $network ) || empty( $network['id'] ) || empty( $network['label'] ) || empty( $network['url'] ) ) {
+			continue;
+		}
+		if ( ! preg_match( '#^https://#i', (string) $network['url'] ) ) {
+			continue;
+		}
+		$clean[] = array(
+			'id'    => sanitize_key( (string) $network['id'] ),
+			'label' => wp_strip_all_tags( (string) $network['label'] ),
+			'url'   => (string) $network['url'],
+			'icon'  => sanitize_key( (string) ( $network['icon'] ?? '' ) ),
+		);
+	}
+	return $clean;
+}
+
+/**
  * The image a share card shows: the page's own image when it resolves to a
  * full address, else the Default share image, the site logo, then the site icon.
  * One chain for Free's head and Pro's SEO extension, so the two cannot drift.

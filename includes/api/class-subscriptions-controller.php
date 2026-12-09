@@ -56,6 +56,50 @@ class Subscriptions_Controller extends Base_Controller {
 				'permission_callback' => REST_Auth::auth_mutation( 'read' ),
 			)
 		);
+
+		// Follow every readable space (optionally one category) as a background job.
+		register_rest_route(
+			$ns,
+			'/subscriptions/follow-all-spaces',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'follow_all_spaces' ),
+				'permission_callback' => REST_Auth::auth_mutation( 'read' ),
+				'args'                => array(
+					'category_id' => array(
+						'type'        => 'integer',
+						'required'    => false,
+						'minimum'     => 0,
+						'default'     => 0,
+						/* translators: 1: the plural Space label, lowercase, 2: the singular Category label, lowercase, 3: the singular Space label, lowercase. */
+						'description' => sprintf( __( 'Follow only the %1$s in this %2$s. 0 follows every %3$s you can read.', 'jetonomy' ), \Jetonomy\space_label( true, true ), \Jetonomy\jetonomy_label( 'category', false, true ), \Jetonomy\space_label( false, true ) ),
+					),
+				),
+			)
+		);
+	}
+
+	/**
+	 * POST /subscriptions/follow-all-spaces - queue the follow-all-spaces job for the current member.
+	 *
+	 * Answers 202 at once; the job follows the spaces in bounded slices and sends no notification.
+	 */
+	public function follow_all_spaces( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+		$user_id = $this->require_auth();
+		if ( is_wp_error( $user_id ) ) {
+			return $user_id;
+		}
+
+		$category_id = absint( $request->get_param( 'category_id' ) );
+		if ( $category_id && ! \Jetonomy\Models\Category::find( $category_id ) ) {
+			return $this->not_found( 'Category' );
+		}
+
+		if ( ! \Jetonomy\Follow_All_Spaces::start( $user_id, $category_id ) ) {
+			return new WP_Error( 'jetonomy_not_queued', __( 'Could not queue the job. Please try again.', 'jetonomy' ), array( 'status' => 500 ) );
+		}
+
+		return new WP_REST_Response( array( 'queued' => true ), 202 );
 	}
 
 	/**

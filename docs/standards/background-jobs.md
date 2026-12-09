@@ -348,6 +348,8 @@ queued args cannot be converted (2.1.0: the per-device push until 2.1.1, the fie
 | `jetonomy_fanout_post_subscribers`, `jetonomy_fanout_reply_subscribers` | Free | a post or reply with more than 25 subscribers | object ids + last user id | 1 per 250 subscribers (reads one row ahead, so no empty last run): 20 for a 5,000-member space |
 | `jetonomy_space_purge_batch` | Free | a space is deleted | `space_id`, `attempt` | 1 per batch; at most 3 retries |
 | `jetonomy_erase_user` | Free | a member's account is deleted, or the member is removed from a site (multisite) | user id, blog id, page | 1 per slice of at most `jetonomy_erase_batch_size` rows per table (1,000); queued once per member and site |
+| `jetonomy_private_reply_backfill_batch` | Free | the 2.2.0 upgrade (once) | none; cursor is a topic id in `jetonomy_private_reply_backfill` | 1 per slice of 25 topics that have a private reply |
+| `jetonomy_follow_all_spaces_batch` | Free | a member (or an admin, REST or WP-CLI for them) asks to follow every space they can read | user id, last space id, category id (0 = all) | 1 per slice of 200 spaces; one INSERT IGNORE per slice, no notifications |
 | `jetonomy_sweep_space_roster` | Free | an access rule of a space is removed | space id | 1 per space change |
 | `jetonomy_gravatar_check` | Free | a member without a cached avatar check | user id | 1 per member, once |
 | `jetonomy_recount_backfill_batch` | Free | the counter backfill after an update | none (cursor in an option) | 1 per batch, once |

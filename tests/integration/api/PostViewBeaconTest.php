@@ -35,13 +35,13 @@ class PostViewBeaconTest extends WP_UnitTestCase {
 		$this->server = $wp_rest_server = new WP_REST_Server();
 		do_action( 'rest_api_init' );
 
-		$this->cat_id    = Category::create(
+		$this->cat_id           = Category::create(
 			array(
 				'name' => 'View Cat',
 				'slug' => 'view-cat-' . uniqid(),
 			)
 		);
-		$this->author_id = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		$this->author_id        = self::factory()->user->create( array( 'role' => 'subscriber' ) );
 		$_SERVER['REMOTE_ADDR'] = '203.0.113.7';
 		wp_set_current_user( 0 );
 	}
@@ -82,6 +82,24 @@ class PostViewBeaconTest extends WP_UnitTestCase {
 
 	private function beacon( int $id ) {
 		return $this->server->dispatch( new WP_REST_Request( 'POST', "/jetonomy/v1/posts/{$id}/view" ) );
+	}
+
+	/**
+	 * Basecamp 10375555862: the beacon had no limit of its own, so one address could send an unlimited number
+	 * of them. 120 a minute per visitor (the shared per-IP limiter), across all topics; another visitor is unaffected.
+	 */
+	public function test_one_visitor_is_limited_to_120_beacons_a_minute(): void {
+		$id = $this->topic();
+
+		for ( $i = 1; $i <= 120; $i++ ) {
+			$this->assertSame( 200, $this->beacon( $id )->get_status(), "beacon {$i}" );
+		}
+		$over = $this->beacon( $id );
+		$this->assertSame( 429, $over->get_status() );
+		$this->assertSame( 'jetonomy_rate_limited', $over->as_error()->get_error_code() );
+
+		$_SERVER['REMOTE_ADDR'] = '203.0.113.8';
+		$this->assertSame( 200, $this->beacon( $id )->get_status(), 'another visitor is not limited' );
 	}
 
 	public function test_burst_counts_once_per_ip_window(): void {

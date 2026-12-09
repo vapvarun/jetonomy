@@ -68,6 +68,42 @@ class Subscription extends Model {
 	}
 
 	/**
+	 * Subscribe a user to many objects of one type with one INSERT IGNORE. Rows that exist are left as they are.
+	 * Used by the follow-all-spaces job, one bounded slice at a time.
+	 *
+	 * @param int    $user_id     Follower.
+	 * @param string $object_type 'space' or 'post'.
+	 * @param int[]  $object_ids  Target ids (keep each call to a few hundred).
+	 * @param string $via         Stored in notify_via for back-compat only (see subscribe()).
+	 * @return int Rows inserted.
+	 */
+	public static function subscribe_many( int $user_id, string $object_type, array $object_ids, string $via = 'both' ): int {
+		$object_ids = array_values( array_unique( array_filter( array_map( 'intval', $object_ids ) ) ) );
+		if ( ! $object_ids ) {
+			return 0;
+		}
+		$tbl    = static::table();
+		$now    = now();
+		$rows   = array();
+		$values = array();
+		foreach ( $object_ids as $object_id ) {
+			$rows[]   = '(%d, %s, %d, %s, %s)';
+			$values[] = $user_id;
+			$values[] = $object_type;
+			$values[] = $object_id;
+			$values[] = $via;
+			$values[] = $now;
+		}
+		static::db()->query(
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- one placeholder group per row, values spread below.
+			static::db()->prepare( "INSERT IGNORE INTO {$tbl} (user_id, object_type, object_id, notify_via, created_at) VALUES " . implode( ', ', $rows ), ...$values )
+		);
+		$inserted = (int) static::db()->rows_affected;
+		self::reset_memo();
+		return $inserted;
+	}
+
+	/**
 	 * List a user's subscriptions, newest first, paginated.
 	 *
 	 * @param int $user_id User ID.

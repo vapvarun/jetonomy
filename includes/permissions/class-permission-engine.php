@@ -681,6 +681,10 @@ class Permission_Engine {
 		if ( user_can( $user_id, 'manage_options' ) ) {
 			return true;
 		}
+		// An answer to my private reply: my conversation continues under it.
+		if ( ! empty( $reply->parent_id ) && in_array( $user_id, \Jetonomy\Models\Reply::private_ancestor_authors( $reply ), true ) ) {
+			return true;
+		}
 		return self::is_space_privileged( $user_id, (int) $post->space_id );
 	}
 

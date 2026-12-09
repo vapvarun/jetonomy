@@ -102,7 +102,7 @@ final class Space_Command extends Base_Command {
 	 * ## OPTIONS
 	 *
 	 * <id>
-	 * : Space ID.
+	 * : Space ID. Whole number, 1 or more.
 	 *
 	 * [--title=<title>]
 	 * : New title.
@@ -175,7 +175,7 @@ final class Space_Command extends Base_Command {
 	 * ## OPTIONS
 	 *
 	 * <id>
-	 * : Space ID.
+	 * : Space ID. Whole number, 1 or more.
 	 *
 	 * [--mode=<mode>]
 	 * : What to do with the space. `transfer` hands it to its successor and
@@ -230,7 +230,7 @@ final class Space_Command extends Base_Command {
 	 * ## OPTIONS
 	 *
 	 * <id>
-	 * : Space ID.
+	 * : Space ID. Whole number, 1 or more.
 	 *
 	 * [--format=<format>]
 	 * : Output format.
@@ -257,7 +257,7 @@ final class Space_Command extends Base_Command {
 	 * ## OPTIONS
 	 *
 	 * <id>
-	 * : Space ID.
+	 * : Space ID. Whole number, 1 or more.
 	 *
 	 * --policy=<policy>
 	 * : New join policy.
@@ -295,7 +295,7 @@ final class Space_Command extends Base_Command {
 	 * ## OPTIONS
 	 *
 	 * <id>
-	 * : Space ID.
+	 * : Space ID. Whole number, 1 or more.
 	 *
 	 * --visibility=<vis>
 	 * : New visibility.

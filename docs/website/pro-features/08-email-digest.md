@@ -53,14 +53,13 @@ Each member controls their own digest frequency from **Profile → Notification 
 
 | Option | What it means |
 |--------|---------------|
-| **Instant** | Individual emails per event (free behavior) |
+| **No digest** | No digest email. Single notification emails still go out as usual |
 | **Daily digest** | One email per day summarizing activity |
 | **Weekly digest** | One email per week summarizing activity |
-| **None** | No community emails |
 
-Members who select **Daily** or **Weekly** stop receiving per-event notification emails. The digest replaces them - they are not sent in addition to them.
+Members who select **Daily** or **Weekly** stop receiving the single emails for replies to topics they follow and new topics in spaces they follow. The digest replaces those; it is not sent in addition to them. A member who has not chosen keeps those single emails.
 
-New members default to **Daily** digest. You can change this default in the Email Digest settings.
+The **Default frequency** in the Email Digest settings is **Weekly** out of the box. It is the choice a member sees pre-selected on their profile until they pick one; a member's own choice always wins. Changing it does not email anyone by itself.
 
 ## Admin Test Send
 

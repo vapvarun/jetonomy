@@ -1239,4 +1239,60 @@ class CLI {
 		Handles::start_repair();
 		\WP_CLI::success( 'Repair queued; it runs in the background in slices.' );
 	}
+
+	/**
+	 * Follow every space a member can read (optionally one category), as a background job.
+	 *
+	 * Follows only; nothing is unfollowed and no notification is sent. Runs in bounded slices, so it is safe on a
+	 * site with thousands of spaces. The member's own Subscriptions page and POST /subscriptions/follow-all-spaces
+	 * start the same job.
+	 *
+	 * ## OPTIONS
+	 *
+	 * --member=<member>
+	 * : User ID, login or email of the member who follows. (`--user` is a WP-CLI global, so this is `--member`.)
+	 *
+	 * [--category=<id>]
+	 * : Follow only the spaces in this category ID.
+	 *
+	 * [--dry-run]
+	 * : Count what would be followed and change nothing.
+	 *
+	 * ## EXAMPLES
+	 *     wp jetonomy follow-all-spaces --member=4 --dry-run
+	 *     wp jetonomy follow-all-spaces --member=jane@example.com --category=2
+	 *
+	 * @subcommand follow-all-spaces
+	 */
+	public function follow_all_spaces( $args, $assoc_args ): void {
+		$ref  = (string) ( $assoc_args['member'] ?? '' );
+		$user = \Jetonomy\is_digits( $ref ) ? get_user_by( 'id', (int) $ref ) : ( get_user_by( 'login', $ref ) ?: get_user_by( 'email', $ref ) );
+		if ( ! $user ) {
+			\WP_CLI::error( sprintf( 'No member found for "%s".', $ref ) );
+		}
+		$category = 0;
+		if ( isset( $assoc_args['category'] ) ) {
+			$category = \Jetonomy\strict_int( $assoc_args['category'] );
+			if ( null === $category || $category < 1 || ! \Jetonomy\Models\Category::find( $category ) ) {
+				\WP_CLI::error( sprintf( 'No category with ID "%s".', (string) $assoc_args['category'] ) );
+			}
+		}
+
+		if ( Base_Command::flag_arg( $assoc_args, 'dry-run' ) ) {
+			$after = 0;
+			$total = 0;
+			do {
+				$slice = Follow_All_Spaces::follow_slice( (int) $user->ID, $after, $category, false );
+				$total = $total + count( $slice['ids'] );
+				$after = (int) $slice['next'];
+			} while ( null !== $slice['next'] );
+			\WP_CLI::success( sprintf( '%d space(s) would be followed (those already followed stay as they are).', $total ) );
+			return;
+		}
+
+		if ( ! Follow_All_Spaces::start( (int) $user->ID, $category ) ) {
+			\WP_CLI::error( 'Could not queue the job.' );
+		}
+		\WP_CLI::success( 'Queued; the member follows the spaces in the background, in slices, with no notifications.' );
+	}
 }

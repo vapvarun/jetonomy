@@ -96,6 +96,12 @@ Not every space allows private topics. If you do not see the toggle, the space o
 
 See [Private Topics and Topic Prefixes](07-private-and-prefixes.md) for the full guide.
 
+## Editing Your Topic
+
+Open the **...** menu on your topic and choose **Edit**. The topic text turns into an editor with the same toolbar as the new post form: Bold, Italic, Code, Code block, Link, Blockquote, Image (if you may upload) and Emoji. Existing formatting, links and images are kept. Click **Save** to publish the change or **Cancel** to leave the topic as it was.
+
+Edits are tracked as revisions. If someone else saved the topic after you opened the editor, Jetonomy refuses your save rather than overwriting their change; reload the topic and edit again.
+
 ## Post Type Is Derived Automatically
 
 You do not select the post type - Jetonomy determines it from the space type:

@@ -316,7 +316,7 @@ final class Member_Command extends Base_Command {
 	 * ## OPTIONS
 	 *
 	 * <request_id>
-	 * : Join request row ID.
+	 * : Join request row ID. Whole number, 1 or more.
 	 *
 	 * --reviewer=<user_id>
 	 * : Reviewing user ID (moderator or admin).
@@ -350,7 +350,7 @@ final class Member_Command extends Base_Command {
 	 * ## OPTIONS
 	 *
 	 * <request_id>
-	 * : Join request row ID.
+	 * : Join request row ID. Whole number, 1 or more.
 	 *
 	 * --reviewer=<user_id>
 	 * : Reviewing user ID (moderator or admin).
