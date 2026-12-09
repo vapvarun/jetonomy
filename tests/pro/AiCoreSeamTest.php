@@ -194,4 +194,25 @@ class AiCoreSeamTest extends WP_UnitTestCase {
 		$this->assertSame( 'ai_disabled', $c->status()['reason'] );
 		$this->assertFalse( $c->status()['core_usable'] );
 	}
+
+	/** The admin "Test connection" route answers ok with provider and model from the live path, and says why when it cannot. */
+	public function test_test_connection_route_reports_the_live_path(): void {
+		require_once JETONOMY_PRO_DIR . 'includes/extensions/ai/class-extension.php';
+		$ext = ( new \ReflectionClass( \Jetonomy_Pro\Extensions\Ai\Extension::class ) )->newInstanceWithoutConstructor();
+		$set = static function ( $client ) use ( $ext ): void {
+			$p = new \ReflectionProperty( \Jetonomy_Pro\Extensions\Ai\Extension::class, 'client' );
+			$p->setValue( $ext, $client );
+		};
+
+		$set( $this->client( array( 'usable' => true, 'reason' => 'ok' ) ) );
+		$ok = $ext->rest_test_connection()->get_data();
+		$this->assertTrue( $ok['ok'] );
+		$this->assertSame( 'connector-x', $ok['provider'] );
+		$this->assertSame( 'm1', $ok['model'] );
+
+		$set( $this->client( array( 'usable' => false, 'reason' => 'no_connector' ) ) );
+		$no = $ext->rest_test_connection()->get_data();
+		$this->assertFalse( $no['ok'] );
+		$this->assertNotSame( '', $no['message'] );
+	}
 }

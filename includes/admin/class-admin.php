@@ -641,7 +641,8 @@ class Admin {
 	 * /community/ silently served the homepage.
 	 */
 	public function render_permalink_notice(): void {
-		if ( '' !== (string) get_option( 'permalink_structure' ) || ! current_user_can( 'manage_options' ) ) {
+		// BuddyNext prints the same warning with a one-click fix; one message is enough (a host that owns setup says so too).
+		if ( '' !== (string) get_option( 'permalink_structure' ) || ! current_user_can( 'manage_options' ) || \Jetonomy\buddynext_active() || \Jetonomy\host_owns( 'setup' ) ) {
 			return;
 		}
 		$screen = get_current_screen();
