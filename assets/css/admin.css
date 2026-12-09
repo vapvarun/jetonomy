@@ -4830,3 +4830,10 @@ tr.jetonomy-moderated td {
 	white-space: nowrap;
 	vertical-align: bottom;
 }
+
+/* Settings tables: the row label and its inputs share one vertical centre line. */
+.jetonomy-admin table.jt-settings-matrix tbody th,
+.jetonomy-admin table.jt-settings-matrix tbody td {
+	vertical-align: middle;
+}
+

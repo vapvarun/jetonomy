@@ -524,10 +524,11 @@ body.jt-setup-body {
 	/* The live URL preview is one unbroken string (site URL + slug) - it
 	   must wrap, not push the card sideways. */
 	.jt-url-preview {
-		flex-wrap: wrap;
 		min-width: 0;
+		align-items: flex-start;
 	}
 	.jt-url-preview__url {
+		flex: 1 1 0;
 		overflow-wrap: anywhere;
 		min-width: 0;
 	}
