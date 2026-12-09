@@ -520,14 +520,15 @@ class Replies_Controller extends Base_Controller {
 			return $this->validation_error( __( 'No fields provided for update.', 'jetonomy' ) );
 		}
 
-		Reply::update( $id, $update_data );
+		$written = Reply::update( $id, $update_data );
+		if ( is_wp_error( $written ) ) {
+			return $written;
+		}
 
 		// Keep parent's last_reply_at consistent when we backdated.
 		if ( isset( $update_data['created_at'] ) ) {
 			Post::update( (int) $post->id, array( 'last_reply_at' => $update_data['created_at'] ) );
 		}
-
-		do_action( 'jetonomy_reply_updated', $id, $space_id, $user_id );
 
 		$updated = Reply::find( $id );
 

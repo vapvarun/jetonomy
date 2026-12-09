@@ -248,6 +248,22 @@ class Notifier {
 	 * @param string $token   Plain (un-hashed) verification token; goes into the link.
 	 */
 	public static function send_verification_email( int $user_id, string $token ): void {
+		// Subject, intro and layout in the new member's language, not the site's or the admin's who triggered a resend.
+		\Jetonomy\in_user_locale(
+			$user_id,
+			static function () use ( $user_id, $token ): void {
+				self::send_verification_email_in_locale( $user_id, $token );
+			}
+		);
+	}
+
+	/**
+	 * The body of send_verification_email(), run inside the recipient's locale.
+	 *
+	 * @param int    $user_id Newly-created user.
+	 * @param string $token   Plain verification token.
+	 */
+	private static function send_verification_email_in_locale( int $user_id, string $token ): void {
 		$user = get_userdata( $user_id );
 		if ( ! $user || empty( $user->user_email ) ) {
 			return;
@@ -1256,7 +1272,28 @@ class Notifier {
 			return;
 		}
 
-		self::send_email_notification( $user_id, $type, $message, $object_type, $object_id, $url, $extra + self::email_context( $actor_id, $object_type, $object_id, $actor_anonymous, $reply, $post ) );
+		// Everything the email says is composed in the RECIPIENT's language: the sentence is rebuilt from the row
+		// (the caller's $message was written in the actor's request language), and the placeholders below are
+		// resolved after the switch. A type Message_Composer cannot rebuild keeps the caller's sentence.
+		\Jetonomy\in_user_locale(
+			$user_id,
+			static function () use ( $user_id, $actor_id, $type, $object_type, $object_id, $message, $url, $extra, $actor_anonymous, $reply, $post ): void {
+				$row = (object) array(
+					'user_id'         => $user_id,
+					'actor_id'        => $actor_id,
+					'actor_anonymous' => $actor_anonymous ? 1 : 0,
+					'type'            => $type,
+					'object_type'     => $object_type,
+					'object_id'       => $object_id,
+					'message'         => $message,
+				);
+				// Votes and reactions never name the voter; the callers' "Someone" was translated in their language.
+				if ( in_array( $type, array( 'vote_on_post', 'reaction' ), true ) ) {
+					$extra['actor_display_name'] = __( 'Someone', 'jetonomy' );
+				}
+				self::send_email_notification( $user_id, $type, Message_Composer::compose( $row ), $object_type, $object_id, $url, $extra + self::email_context( $actor_id, $object_type, $object_id, $actor_anonymous, $reply, $post ) );
+			}
+		);
 	}
 
 	/**
@@ -1647,15 +1684,13 @@ class Notifier {
 	 */
 	public static function send_email_notification( int $user_id, string $type, string $message, string $object_type = '', int $object_id = 0, string $url = '', array $extra = array() ): void {
 		// Subject, template defaults and layout strings in the recipient's language, not the actor's or the site's.
-		// Limit: $message was composed when the notification was created, in that request's language.
-		$switched = switch_to_user_locale( $user_id );
-		try {
-			self::send_email_in_locale( $user_id, $type, $message, $object_type, $object_id, $url, $extra );
-		} finally {
-			if ( $switched ) {
-				restore_previous_locale();
+		// $message is the caller's: create_and_maybe_email() rebuilds it with Message_Composer before it gets here.
+		\Jetonomy\in_user_locale(
+			$user_id,
+			static function () use ( $user_id, $type, $message, $object_type, $object_id, $url, $extra ): void {
+				self::send_email_in_locale( $user_id, $type, $message, $object_type, $object_id, $url, $extra );
 			}
-		}
+		);
 	}
 
 	/**

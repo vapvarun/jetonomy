@@ -2215,6 +2215,19 @@
       "audit_notes": "2.0.1: also fires at approval of held (pending) or spam content, only when the content was never announced (no created_post row in jt_activity_log), so hold-then-approve of live content does not re-announce. Fires at creation for pending/spam too, so every announcing listener (Notifier, Mentions::notify_for, Activity_Tracker, BuddyPress/FluentCommunity, Pro webhooks) gates on status = publish."
     },
     {
+      "name": "jetonomy_draft_saved",
+      "type": "action",
+      "args_count": 3,
+      "args_signature": [
+        "int $post_id",
+        "int $space_id",
+        "WP_REST_Request $request"
+      ],
+      "where": "includes/api/class-posts-controller.php (REST create, status draft or scheduled)",
+      "consumed_by": "jetonomy-pro",
+      "audit_notes": "2.2.0: the create request for a DRAFT, so the draft's own data (Pro poll, custom-field values, attachment links) persists with no public side effect; jetonomy_after_create_post stays silent for a draft and fires with a null request at publish."
+    },
+    {
       "name": "jetonomy_after_create_reply",
       "type": "action",
       "args_count": 3,
@@ -3124,6 +3137,15 @@
       "audit_notes": "1.8.0: BOTH fire sites now go through Notifier::emit_notification_created(), which does NOT fire this action when the recipient has blocked the actor (Notifier::recipient_blocked_actor). Consumers mirror a notification OUT of the app, so the gate belongs above the hook, not in each listener - Pro's web-push subscribed to the raw hook and fired 12 lines ABOVE the block check that correctly suppressed the matching EMAIL, so the same event produced a suppressed email and a delivered push. The signature is unchanged (7 args) and carries no actor_id, so a listener could not have made this decision itself. The notification ROW is still written; only the outbound mirror is withheld, and unblocking restores history without re-sending. 2.0.1: an 8th argument was added - the community notification contract payload array (Community_Notification_Contract::payload()), built for every existing notification type. Existing listeners (Pro web-push, 7 accepted_args) never receive it, so this is additive."
     },
     {
+      "name": "jetonomy_notification_message",
+      "type": "filter",
+      "args_count": 2,
+      "args": "text, row",
+      "where": "includes/notifications/class-message-composer.php",
+      "consumed_by": "jetonomy-pro",
+      "audit_notes": "2.2.0: Message_Composer::compose() rebuilds a notification sentence at read time inside the recipient's locale (Notification::list_for_user / list_for_user_with_targets / same_push_after, REST prepare_notification, instant email). This filter lets an add-on rebuild its own type (Pro: announcement); null keeps the stored message. Types left on the stored message: badge_earned, moderation, join_request_result, message."
+    },
+    {
       "name": "jetonomy_notification_deep_link",
       "type": "filter",
       "args_count": 3,
@@ -3938,6 +3960,78 @@
       "notes": "Action Scheduler continuation hook; re-enqueued until the space drains."
     },
     {
+      "name": "jetonomy_category_updated",
+      "type": "action",
+      "args": "$id (int), $from (string), $to (string)",
+      "where": "includes/models/class-category.php (Category::update)",
+      "consumed_by": null,
+      "notes": "2.2.0. Fires when a category's visibility really changed; a hidden category conceals its spaces with no space write."
+    },
+    {
+      "name": "jetonomy_access_rule_changed",
+      "type": "action",
+      "args": "$space_id (int), $rule_id (int), $change (created|updated|deleted)",
+      "where": "includes/models/class-access-rule.php (AccessRule::announce)",
+      "consumed_by": null,
+      "notes": "2.2.0. Fired by every access-rule writer (create, update_grants, delete); rules gate a space with no write to the space row."
+    },
+    {
+      "name": "jetonomy_before_update_post",
+      "type": "filter",
+      "args": "$proceed (true|WP_Error), $id, $data",
+      "where": "includes/models/class-post.php (Post::update)",
+      "consumed_by": null,
+      "notes": "2.2.0. Veto: return a WP_Error to refuse an edit. Not run for counter or timestamp writes."
+    },
+    {
+      "name": "jetonomy_before_update_reply",
+      "type": "filter",
+      "args": "$proceed (true|WP_Error), $id, $data",
+      "where": "includes/models/class-reply.php (Reply::update)",
+      "consumed_by": null,
+      "notes": "2.2.0. Veto: return a WP_Error to refuse an edit. Not run for counter or accepted-flag writes."
+    },
+    {
+      "name": "jetonomy_erase_user_pass",
+      "type": "filter",
+      "args": "$work (int), $uid (int), $batch (int), $page (int)",
+      "where": "includes/class-privacy.php (Privacy::erase_pass)",
+      "consumed_by": "jetonomy-pro",
+      "notes": "2.2.0. An extension (Pro) erases one bounded slice of a departing member's rows and adds the rows touched to $work."
+    },
+    {
+      "name": "jetonomy_host_owns",
+      "type": "filter",
+      "args": "$owns (bool, default false), $surface (auth|notification_prefs|digest_prefs|setup)",
+      "where": "includes/functions.php (host_owns)",
+      "consumed_by": null,
+      "notes": "2.2.0. A host (BuddyNext) answers true for a surface it owns; Jetonomy yields."
+    },
+    {
+      "name": "jetonomy_setup_steps",
+      "type": "filter",
+      "args": "$steps (string[], default basics, space)",
+      "where": "includes/admin/views/setup-wizard.php",
+      "consumed_by": null,
+      "notes": "2.2.0. Which wizard steps show; Done is always last."
+    },
+    {
+      "name": "jetonomy_space_updated",
+      "type": "action",
+      "args": "$id (int), $changes (array column => from, to)",
+      "where": "includes/models/class-space.php (Space::update)",
+      "consumed_by": null,
+      "notes": "2.2.0. Fires once when visibility, status, join_policy or parent_id really changed."
+    },
+    {
+      "name": "jetonomy_user_erased",
+      "type": "action",
+      "args": "$uid (int)",
+      "where": "includes/class-privacy.php (Privacy::finish_erase)",
+      "consumed_by": null,
+      "notes": "2.2.0. Fires once after a departing member's community data was erased on this site."
+    },
+    {
       "name": "jetonomy_space_purged",
       "type": "action",
       "args": "$space_id (int), $removed (array<string,int> rows removed per table.column:ref)",
@@ -4375,6 +4469,13 @@
       "purpose": "Evaluate the next 500 members who could move up a trust level; cursor in jetonomy_trust_eval_cursor",
       "handler": "Cron::evaluate_trust_batch",
       "keep_on_deactivate": false
+    },
+    {
+      "hook": "jetonomy_erase_user",
+      "schedule": "async, when a member's account is deleted or the member is removed from a site; one job per slice (user id, blog id, page)",
+      "purpose": "2.2.0: erase the departing member's community data (Free tables, plus Pro's through jetonomy_erase_user_pass) in bounded slices",
+      "handler": "Privacy::run_erase_job",
+      "keep_on_deactivate": true
     },
     {
       "hook": "jetonomy_space_purge_batch",

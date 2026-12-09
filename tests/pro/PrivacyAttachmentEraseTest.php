@@ -26,9 +26,27 @@ class PrivacyAttachmentEraseTest extends WP_UnitTestCase {
 	/** @return array{0:int,1:int,2:int,3:int} user, post, linked media, unlinked media */
 	private function seed(): array {
 		$user  = self::factory()->user->create( array( 'user_email' => 'erase-' . uniqid() . '@example.test' ) );
-		$cat   = Category::create( array( 'name' => 'G', 'slug' => 'g-' . uniqid() ) );
-		$space = Space::create( array( 'title' => 'S', 'slug' => 's-' . uniqid(), 'category_id' => $cat ) );
-		$post  = Post::create( array( 'space_id' => $space, 'author_id' => $user, 'title' => 'T', 'content' => 'c' ) );
+		$cat   = Category::create(
+			array(
+				'name' => 'G',
+				'slug' => 'g-' . uniqid(),
+			)
+		);
+		$space = Space::create(
+			array(
+				'title'       => 'S',
+				'slug'        => 's-' . uniqid(),
+				'category_id' => $cat,
+			)
+		);
+		$post  = Post::create(
+			array(
+				'space_id'  => $space,
+				'author_id' => $user,
+				'title'     => 'T',
+				'content'   => 'c',
+			)
+		);
 		$media = self::factory()->attachment->create( array( 'post_author' => $user ) );
 		$other = self::factory()->attachment->create( array( 'post_author' => $user ) );
 		Attachment::link( 'post', $post, $media );
@@ -57,6 +75,10 @@ class PrivacyAttachmentEraseTest extends WP_UnitTestCase {
 		list( $user, $post, $media ) = $this->seed();
 
 		wp_delete_user( $user );
+		// The account-delete erase runs as a queued job (2.2.0); drive it as the scheduler would.
+		for ( $page = 1; $page <= 30; $page++ ) {
+			do_action( \Jetonomy\Privacy::ERASE_HOOK, $user, get_current_blog_id(), $page );
+		}
 
 		$this->assertNotNull( get_post( $media ), 'Deleting the account deleted a file that its kept topic still shows.' );
 		$this->assertSame( 0, (int) get_post_field( 'post_author', $media ) );

@@ -93,7 +93,7 @@ class Ollama_AI_Adapter implements AI_Adapter {
 		);
 
 		if ( empty( $response['embedding'] ) ) {
-			throw new \RuntimeException( 'Ollama returned no embedding data.' );
+			throw new \RuntimeException( esc_html__( 'Ollama returned no embedding data.', 'jetonomy' ) );
 		}
 
 		return array(
@@ -172,20 +172,25 @@ class Ollama_AI_Adapter implements AI_Adapter {
 		);
 
 		if ( is_wp_error( $response ) ) {
-			throw new \RuntimeException( 'Ollama request failed: ' . esc_html( $response->get_error_message() ) );
+			throw new \RuntimeException( sprintf( /* translators: %s: the provider's error message. */ esc_html__( 'Ollama request failed: %s', 'jetonomy' ), esc_html( $response->get_error_message() ) ) );
 		}
 
 		$code = wp_remote_retrieve_response_code( $response );
 		if ( $code >= 400 ) {
 			$error_body = wp_remote_retrieve_body( $response );
 			throw new \RuntimeException(
-				'Ollama returned HTTP ' . esc_html( (string) $code ) . ': ' . esc_html( $error_body )
+				sprintf(
+					/* translators: 1: HTTP status code, 2: the response body. */
+					esc_html__( 'Ollama returned HTTP %1$s: %2$s', 'jetonomy' ),
+					esc_html( (string) $code ),
+					esc_html( $error_body )
+				)
 			);
 		}
 
 		$decoded = json_decode( wp_remote_retrieve_body( $response ), true );
 		if ( null === $decoded ) {
-			throw new \RuntimeException( 'Ollama returned invalid JSON.' );
+			throw new \RuntimeException( esc_html__( 'Ollama returned invalid JSON.', 'jetonomy' ) );
 		}
 
 		return $decoded;

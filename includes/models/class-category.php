@@ -151,10 +151,24 @@ class Category extends Model {
 			$data   = self::normalize_color( $data, $parent );
 		}
 
+		$before  = array_key_exists( 'visibility', $data ) ? (string) ( static::find( $id )->visibility ?? '' ) : null;
 		$updated = parent::update( $id, $data );
 		// The cached space tree is grouped by category and filtered by its
 		// visibility, so a rename, move or visibility change must retire it.
 		Space::bump_tree_generation();
+		if ( true === $updated && null !== $before && (string) $data['visibility'] !== $before ) {
+			/**
+			 * Fires when a category's visibility really changed. A hidden category conceals
+			 * every space filed under it, though no space row was written.
+			 *
+			 * @since 2.2.0
+			 *
+			 * @param int    $id   Category ID.
+			 * @param string $from Previous visibility.
+			 * @param string $to   New visibility.
+			 */
+			do_action( 'jetonomy_category_updated', $id, $before, (string) $data['visibility'] );
+		}
 		return $updated;
 	}
 

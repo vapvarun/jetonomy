@@ -282,7 +282,8 @@ final class Jetonomy {
 			update_option( 'jetonomy_license_key', 'wbcomfreec7e2a9b45d8f1c3e6a0b9d2f7c4e8a11' );
 		}
 
-		$this->maybe_redirect_to_setup();
+		// admin_init, not here: a host answers jetonomy_host_owns( 'setup' ) from its own plugins_loaded or init hooks.
+		add_action( 'admin_init', array( $this, 'maybe_redirect_to_setup' ) );
 		$this->check_db_version();
 		$this->load_dependencies();
 		$this->maybe_backfill_activity();
@@ -378,7 +379,7 @@ final class Jetonomy {
 		update_option( 'jetonomy_verification_reminder_seeded', true );
 	}
 
-	private function maybe_redirect_to_setup(): void {
+	public function maybe_redirect_to_setup(): void {
 		// init() runs on plugins_loaded, which fires for every request — admin
 		// AND frontend. Without this guard a logged-out visitor, bot, or asset
 		// request hitting the site first both gets wrongly bounced into wp-admin
@@ -389,6 +390,12 @@ final class Jetonomy {
 			return;
 		}
 		if ( ! get_transient( 'jetonomy_activation_redirect' ) ) {
+			return;
+		}
+
+		// A host that runs first-run onboarding itself (BuddyNext) says so: the one-shot has no more work here.
+		if ( \Jetonomy\host_owns( 'setup' ) ) {
+			delete_transient( 'jetonomy_activation_redirect' );
 			return;
 		}
 

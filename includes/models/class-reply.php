@@ -24,6 +24,12 @@ class Reply extends Model {
 	private const MAX_ANCESTOR_HOPS = 10;
 
 	/**
+	 * Columns a write may carry without being an edit: counters and flags the plugin keeps itself. Such a write is
+	 * neither vetoed by `jetonomy_before_update_reply` nor announced by `jetonomy_reply_updated`.
+	 */
+	private const BOOKKEEPING_COLUMNS = array( 'vote_score', 'flag_count', 'is_accepted', 'updated_at' );
+
+	/**
 	 * Ordering a topic's replies render in when no ?rsort is supplied.
 	 *
 	 * The page_of() helper computes a reply's page under THIS ordering, so it is a
@@ -189,8 +195,30 @@ class Reply extends Model {
 	 * `publish` adjusts the parent post's reply_count and the author's reply_count
 	 * so every caller (REST, admin AJAX, abilities, CLI) stays counter-consistent.
 	 */
-	public static function update( int $id, array $data ): bool {
+	public static function update( int $id, array $data ): bool|\WP_Error {
 		$data = self::sanitize_content_fields( $data );
+
+		// A write that only moves a counter or a flag the plugin keeps itself is bookkeeping: never vetoed, never announced.
+		$is_edit = (bool) array_diff_key( $data, array_flip( self::BOOKKEEPING_COLUMNS ) );
+		if ( $is_edit ) {
+			/**
+			 * Filter whether a reply write may proceed. Return a WP_Error to refuse it.
+			 *
+			 * Mirror of `jetonomy_before_update_post`: every writer funnels through Reply::update() (REST, wp-admin AJAX,
+			 * WP-CLI, moderation, Pro). Writes that only change counters or the accepted flag do not run it. Inspect
+			 * `$data` and answer `true` for the columns you do not care about.
+			 *
+			 * @since 2.2.0
+			 *
+			 * @param true|\WP_Error      $proceed Default true.
+			 * @param int                 $id      Reply ID.
+			 * @param array<string,mixed> $data    Column data about to be written.
+			 */
+			$proceed = apply_filters( 'jetonomy_before_update_reply', true, $id, $data );
+			if ( is_wp_error( $proceed ) ) {
+				return $proceed;
+			}
+		}
 
 		// Resolve the parent BEFORE the write: a split can move a reply to a
 		// different post, and then only the pre-write value identifies the
@@ -236,6 +264,22 @@ class Reply extends Model {
 		$jt_now_post = (int) ( self::find( $id )->post_id ?? 0 );
 		if ( $jt_now_post !== $jt_prev_post ) {
 			self::bust_thread( $jt_now_post );
+		}
+
+		if ( $result && $is_edit ) {
+			/**
+			 * Fires once after a reply was edited, whoever wrote it (REST, wp-admin, WP-CLI, moderation, Pro).
+			 *
+			 * Not fired for writes that only change counters or the accepted flag.
+			 *
+			 * @since 1.0.0 Fired by the REST and wp-admin edit routes only.
+			 * @since 2.2.0 Fired by Reply::update(), so every writer announces its edit.
+			 *
+			 * @param int $id       Reply ID.
+			 * @param int $space_id Space ID of the parent topic.
+			 * @param int $user_id  Editing user ID (0 outside a request).
+			 */
+			do_action( 'jetonomy_reply_updated', $id, (int) ( Post::find( $jt_now_post )->space_id ?? 0 ), get_current_user_id() );
 		}
 
 		return $result;
@@ -1421,7 +1465,7 @@ class Reply extends Model {
 	 * @return bool
 	 */
 	public static function set_private( int $id, bool $is_private ): bool {
-		return self::update( $id, array( 'is_private' => $is_private ? 1 : 0 ) );
+		return true === self::update( $id, array( 'is_private' => $is_private ? 1 : 0 ) );
 	}
 
 	/**

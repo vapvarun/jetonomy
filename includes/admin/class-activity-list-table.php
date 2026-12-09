@@ -310,7 +310,7 @@ class Activity_List_Table extends \WP_List_Table {
 			/* translators: %s: what was deleted, a lowercase label such as "member", "topic" or "reply". */
 			$deleted = sprintf( __( 'Deleted %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', false, true ) );
 			$who     = $user
-				? sprintf( '<a href="%1$s">%2$s</a>', esc_url( \Jetonomy\community_profile_url( $real_id ) ), esc_html( $user->display_name ?: $user->user_login ) )
+				? sprintf( '<a href="%1$s">%2$s</a>', esc_url( \Jetonomy\get_profile_url( $real_id ) ), esc_html( $user->display_name ?: $user->user_login ) )
 				: esc_html( $deleted );
 			/* translators: %s: the revealed author's name, linked to their profile. */
 			return sprintf( esc_html__( 'Real author: %s', 'jetonomy' ), $who );

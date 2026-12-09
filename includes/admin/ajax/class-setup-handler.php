@@ -49,6 +49,19 @@ class Setup_Handler {
 		}
 		update_option( 'jetonomy_settings', $settings );
 
+		// A host that removed the first-space step (jetonomy_setup_steps) sends no names: save the basics and finish
+		// without inventing a "General" category and a space the host never asked for.
+		if ( ! isset( $_POST['space_name'] ) && ! isset( $_POST['category_name'] ) ) {
+			flush_rewrite_rules();
+			update_option( 'jetonomy_setup_complete', true );
+			wp_send_json_success(
+				array(
+					'category_id' => 0,
+					'space_id'    => 0,
+				)
+			);
+		}
+
 		$cat_name   = sanitize_text_field( wp_unslash( $_POST['category_name'] ?? __( 'General', 'jetonomy' ) ) );
 		$space_name = sanitize_text_field( wp_unslash( $_POST['space_name'] ?? __( 'Community Discussion', 'jetonomy' ) ) );
 		$space_desc = sanitize_textarea_field( wp_unslash( $_POST['space_description'] ?? '' ) );

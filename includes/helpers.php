@@ -667,19 +667,15 @@ if ( ! function_exists( 'jetonomy_render_space_grid' ) ) {
 	 *     @type callable|null $highlight     Turns raw text into escaped HTML (search marks the terms). Default esc_html.
 	 *     @type int           $excerpt_words Trim the description to this many words. Default 0 (CSS clamps it to two lines).
 	 *     @type int           $heading_level Heading level of each card title, 2 to 6. Default 3.
+	 *     @type int           $total         Since 2.2.0. True space count when $spaces is a capped preview; drives "View all N".
 	 * }
 	 */
 	function jetonomy_render_space_grid( array $spaces, string $base, string $view_all_url = '', array $args = array() ): void {
 		unset( $base );
-		$total = count( $spaces );
+		// `total` (2.2.0): the category's true count when $spaces is already the capped preview.
+		$total = max( count( $spaces ), (int) ( $args['total'] ?? 0 ) );
 		if ( '' !== $view_all_url ) {
-			/**
-			 * Filter how many spaces a category preview shows before "View all".
-			 *
-			 * @param int $limit Default 6.
-			 */
-			$limit  = max( 1, (int) apply_filters( 'jetonomy_space_preview_limit', 6 ) );
-			$spaces = array_slice( $spaces, 0, $limit );
+			$spaces = array_slice( $spaces, 0, \Jetonomy\Models\Space::preview_limit() );
 		}
 		if ( empty( $spaces ) ) {
 			/* translators: 1: plural space label; 2: singular category label. */

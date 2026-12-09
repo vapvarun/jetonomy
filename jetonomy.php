@@ -78,6 +78,9 @@ if ( ! defined( 'JETONOMY_SMOKE_TEST' ) ) {
 		add_action(
 			'admin_notices',
 			function () {
+				if ( ! current_user_can( 'activate_plugins' ) ) {
+					return;
+				}
 				echo '<div class="notice notice-error"><p>';
 				// jt-terms-ok: 'reply-by-email' is the feature name.
 				esc_html_e( 'Jetonomy: the bundled Action Scheduler library is missing from libs/action-scheduler/. Background jobs (email digest, badges, AI, reply-by-email, webhooks) are paused until the plugin files are restored. Reinstalling Jetonomy from the original zip fixes this.', 'jetonomy' );
@@ -179,6 +182,9 @@ if ( \Jetonomy\edd_sdk_complete() ) {
 	add_action(
 		'admin_notices',
 		static function () {
+			if ( ! current_user_can( 'activate_plugins' ) ) {
+				return;
+			}
 			echo '<div class="notice notice-warning"><p>'
 				. esc_html__( 'Jetonomy: the bundled licensing and update SDK is incomplete, so automatic updates are turned off. Reinstall the plugin from a complete package to restore them. Every other feature works normally.', 'jetonomy' )
 				. '</p></div>';

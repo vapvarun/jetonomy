@@ -153,6 +153,7 @@ first; without Free it runs the same bounded UPDATE on its own `jetonomy_pro_` r
 | Kept hook | Why it must survive | Recovery if it failed while the plugin was off |
 |---|---|---|
 | `jetonomy_space_purge_batch` | Deletes the rows of a space the owner deleted; the space row is already gone. | Re-queued after the next activation or version change, if it failed within 7 days of Free |
+| `jetonomy_erase_user` | Erases a deleted member's community data a slice at a time (Free, plus Pro's tables through `jetonomy_erase_user_pass`); stopped midway, votes, notifications and profile rows stay behind. | Re-queued after the next activation or version change, if it failed within 7 days of Free |
 | `jetonomy_publish_scheduled` | Publishes topics their authors scheduled. | Re-queued after the next activation or version change, if it failed within 7 days of Free |
 | `jetonomy_fanout_post_subscribers`, `jetonomy_fanout_reply_subscribers` | Write the in-app notifications for content already published; push and email are delivery and may drop, the in-app record may not. | Re-queued after the next activation or version change, if it failed within 7 days of Free |
 | `jetonomy_pro_announce_post` | Notifies members of an announcement the owner published. | Re-queued after the next activation or version change, if it failed within 7 days of Pro |
@@ -161,7 +162,7 @@ first; without Free it runs the same bounded UPDATE on its own `jetonomy_pro_` r
 | `jetonomy_pro_deliver_webhook` | Delivers an event that already happened; its body lives only in the job args. | Re-queued after the next activation or version change, if it failed within 7 days of Pro, or the Webhooks extension switched back on |
 | `jetonomy_pro_attachments_lock` | Locks the files of a space made private, page by page; stopped midway, files of a private space stay reachable by URL. | Re-queued after the next activation or version change, if it failed within 7 days of Pro, or the Attachments extension switched back on |
 
-Member erasure and moderation cascades run inside the request (no job), so none is listed. While the plugin stays
+The personal-data eraser and moderation cascades run inside the request (no job), so none is listed. While the plugin stays
 off, Action Scheduler loaded by another plugin runs a kept row with no listener and marks it FAILED ("no callbacks
 are registered") on its next run, about a minute. A flag (`Queue::flag_recovery()`, a one-week transient) is set by
 Free's and Pro's activation, by every version change (Free's migration path and Pro's `run_upgrade()`), by
@@ -346,6 +347,7 @@ queued args cannot be converted (2.1.0: the per-device push until 2.1.1, the fie
 | `jetonomy_publish_scheduled` | Free | single, at the earliest scheduled topic | none, or `attempt` (1-3) on a retry | 1 per schedule; at most 3 retries, 1, 2 and 4 minutes apart, then one run (attempt 3) at the next schedule or a day later, whichever is first |
 | `jetonomy_fanout_post_subscribers`, `jetonomy_fanout_reply_subscribers` | Free | a post or reply with more than 25 subscribers | object ids + last user id | 1 per 250 subscribers (reads one row ahead, so no empty last run): 20 for a 5,000-member space |
 | `jetonomy_space_purge_batch` | Free | a space is deleted | `space_id`, `attempt` | 1 per batch; at most 3 retries |
+| `jetonomy_erase_user` | Free | a member's account is deleted, or the member is removed from a site (multisite) | user id, blog id, page | 1 per slice of at most `jetonomy_erase_batch_size` rows per table (1,000); queued once per member and site |
 | `jetonomy_sweep_space_roster` | Free | an access rule of a space is removed | space id | 1 per space change |
 | `jetonomy_gravatar_check` | Free | a member without a cached avatar check | user id | 1 per member, once |
 | `jetonomy_recount_backfill_batch` | Free | the counter backfill after an update | none (cursor in an option) | 1 per batch, once |

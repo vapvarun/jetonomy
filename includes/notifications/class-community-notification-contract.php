@@ -10,6 +10,12 @@
  * email are unaffected — this class never sends anything, it only describes
  * what already happened.
  *
+ * Language (2.2.0): the payload `message` is the sentence in the language of the request that fired the event
+ * (the actor's), exactly as before - no key changed. A host that wants it in the READER's language calls
+ * Message_Composer::compose( Notification::find( $payload['notification_id'] ) ) when it renders (it switches to
+ * the row's recipient locale itself, and returns the stored message when the topic, reply or member is gone or
+ * the type cannot be rebuilt from the row), or filters `jetonomy_notification_message`.
+ *
  * @package Jetonomy
  * @since   2.0.1
  */
@@ -185,19 +191,19 @@ class Community_Notification_Contract {
 		$defs    = array(
 			'new_post_in_sub'     => array(
 				/* translators: 1: plural topic label, 2: plural space label. */
-				'label'       => ucfirst( sprintf( __( 'New %1$s in %2$s you follow', 'jetonomy' ), $topics, $spaces ) ),
+				'label'       => \Jetonomy\upper_first( sprintf( __( 'New %1$s in %2$s you follow', 'jetonomy' ), $topics, $spaces ) ),
 				/* translators: 1: singular topic label, 2: plural space label. */
 				'description' => sprintf( __( 'A new %1$s was posted in one of the %2$s you subscribed to.', 'jetonomy' ), $topic, $spaces ),
 			),
 			'reply_to_post'       => array(
 				/* translators: 1: reply label (e.g. "Reply"). 2: the item replied to, lowercase (e.g. "topic" or "reply"). */
-				'label'       => ucfirst( sprintf( __( '%1$s to your %2$s', 'jetonomy' ), $replies, $topics ) ),
+				'label'       => \Jetonomy\upper_first( sprintf( __( '%1$s to your %2$s', 'jetonomy' ), $replies, $topics ) ),
 				/* translators: 1: singular reply label, 2: plural topic label. */
 				'description' => sprintf( __( 'Someone added a new %1$s to one of the %2$s you started.', 'jetonomy' ), $reply, $topics ),
 			),
 			'reply_to_reply'      => array(
 				/* translators: 1: reply label (e.g. "Reply"). 2: the item replied to, lowercase (e.g. "topic" or "reply"). */
-				'label'       => ucfirst( sprintf( __( '%1$s to your %2$s', 'jetonomy' ), $replies, $replies ) ),
+				'label'       => \Jetonomy\upper_first( sprintf( __( '%1$s to your %2$s', 'jetonomy' ), $replies, $replies ) ),
 				/* translators: %s: singular reply label. */
 				'description' => sprintf( __( 'Someone responded to your %s.', 'jetonomy' ), $reply ),
 			),

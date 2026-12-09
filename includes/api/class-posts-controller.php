@@ -666,6 +666,25 @@ class Posts_Controller extends Base_Controller {
 		// Skip for draft posts — they are not visible yet.
 		if ( 'draft' !== $post_data['status'] ) {
 			do_action( 'jetonomy_after_create_post', $post_id, $space_id, $request );
+		} else {
+			/**
+			 * Fires when a topic is saved as a draft (or scheduled), with the create request.
+			 *
+			 * The create hook above is deliberately skipped for a draft (no
+			 * notifications, activity or mentions for something nobody can see),
+			 * but the request also carries data that belongs to the draft itself:
+			 * a poll, custom-field values, attachments. Persist those here, with
+			 * NO public side effect. Publishing later fires
+			 * jetonomy_after_create_post with a null request, so a listener that
+			 * persists here must not rely on that second call.
+			 *
+			 * @since 2.2.0
+			 *
+			 * @param int             $post_id  The draft's id.
+			 * @param int             $space_id The space id.
+			 * @param \WP_REST_Request $request  The create request.
+			 */
+			do_action( 'jetonomy_draft_saved', $post_id, $space_id, $request );
 		}
 
 		// Note: UserProfile::increment_post_count is handled inside Post::create() for published
@@ -883,7 +902,10 @@ class Posts_Controller extends Base_Controller {
 		// May be empty when the request carries only extension-owned data; the
 		// hooks below still have to fire so the extension can persist it.
 		if ( ! empty( $update_data ) ) {
-			Post::update( $id, $update_data );
+			$written = Post::update( $id, $update_data );
+			if ( is_wp_error( $written ) ) {
+				return $written;
+			}
 		}
 
 		// Auto-flag on edit when a rule asked to flag (mirrors the create path):
@@ -892,7 +914,10 @@ class Posts_Controller extends Base_Controller {
 			Moderation_Service::auto_flag( 'post', (int) $id );
 		}
 
-		do_action( 'jetonomy_post_updated', $id, $space_id, $user_id );
+		// Post::update() announced the edit; an extension-only request wrote no topic column, so announce it here.
+		if ( empty( $update_data ) ) {
+			do_action( 'jetonomy_post_updated', $id, $space_id, $user_id );
+		}
 
 		$updated = Post::find( $id );
 

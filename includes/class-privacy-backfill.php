@@ -50,8 +50,8 @@ defined( 'ABSPATH' ) || exit;
  *
  * So there is no second list. Discovery derives its columns FROM the live
  * purge lists ({@see Privacy::orphan_columns()}), and remediation fires
- * `jetonomy_purge_orphan_user`, which free's and Pro's existing
- * `on_user_delete()` bodies already listen to. The backfill IS the forward
+ * `jetonomy_purge_orphan_user`, which Free's existing
+ * `on_user_delete()` body (Pro joins through `jetonomy_erase_user_pass`) already listens to. The backfill IS the forward
  * fix, replayed against the users it never got to run for — counter recompute,
  * cache busting and all. A table added to PURGE_TABLES tomorrow is swept by
  * this code automatically, with no edit here.
@@ -255,9 +255,9 @@ final class Privacy_Backfill {
 				/**
 				 * Purge every trace of a user id that no longer exists.
 				 *
-				 * Free's and Pro's `Privacy::on_user_delete()` both listen, so
-				 * this reuses the real delete path rather than reimplementing
-				 * it. Third-party code storing per-user rows can listen too.
+				 * Free's `Privacy::on_user_delete()` listens (Pro's tables join
+				 * through `jetonomy_erase_user_pass`), so this reuses the real
+				 * delete path rather than reimplementing it. Third-party code storing per-user rows can listen too.
 				 *
 				 * @param int $user_id The orphaned (already-deleted) user id.
 				 */

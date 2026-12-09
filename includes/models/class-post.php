@@ -24,6 +24,12 @@ class Post extends Model {
 	public const TITLE_MAX_LENGTH = 255;
 
 	/**
+	 * Columns a write may carry without being an edit: counters and timestamps the plugin keeps itself. Such a write is
+	 * neither vetoed by `jetonomy_before_update_post` nor announced by `jetonomy_post_updated`.
+	 */
+	private const BOOKKEEPING_COLUMNS = array( 'reply_count', 'view_count', 'vote_score', 'flag_count', 'last_reply_at', 'last_reply_by', 'accepted_reply_id', 'is_resolved', 'updated_at' );
+
+	/**
 	 * Refuse a title the column cannot hold, before anything is written.
 	 *
 	 * Every create and update path calls this (REST, admin AJAX, Abilities,
@@ -304,8 +310,31 @@ class Post extends Model {
 	 *   non-publish → publish     : +1 space.post_count, +1 user.post_count
 	 *   everything else           : no-op
 	 */
-	public static function update( int $id, array $data ): bool {
+	public static function update( int $id, array $data ): bool|\WP_Error {
 		$data = self::sanitize_content_fields( $data );
+
+		// A write that only moves a counter or a timestamp is bookkeeping: it is never vetoed and never announced.
+		$is_edit = (bool) array_diff_key( $data, array_flip( self::BOOKKEEPING_COLUMNS ) );
+		if ( $is_edit ) {
+			/**
+			 * Filter whether a topic write may proceed. Return a WP_Error to refuse it.
+			 *
+			 * Every writer funnels through Post::update() (REST, wp-admin AJAX, WP-CLI, importers, Pro), so this is the one
+			 * place a plugin that owns forum rules (banned words, a host's moderation) can refuse an edit. Same shape as
+			 * `jetonomy_before_update_space` and `jetonomy_before_delete_post`. Writes that only change counters or
+			 * timestamps do not run it. Inspect `$data` and answer `true` for the columns you do not care about.
+			 *
+			 * @since 2.2.0
+			 *
+			 * @param true|\WP_Error      $proceed Default true.
+			 * @param int                 $id      Topic ID.
+			 * @param array<string,mixed> $data    Column data about to be written.
+			 */
+			$proceed = apply_filters( 'jetonomy_before_update_post', true, $id, $data );
+			if ( is_wp_error( $proceed ) ) {
+				return $proceed;
+			}
+		}
 
 		$delta       = 0;
 		$post        = null;
@@ -374,6 +403,22 @@ class Post extends Model {
 		// clears it moves the next publish time.
 		if ( array_key_exists( 'published_at', $data ) ) {
 			\Jetonomy\Cron::arm_scheduled_publish();
+		}
+
+		if ( $result && $is_edit ) {
+			/**
+			 * Fires once after a topic was edited, whoever wrote it (REST, wp-admin, WP-CLI, importers, Pro).
+			 *
+			 * Not fired for writes that only change counters or timestamps.
+			 *
+			 * @since 1.0.0 Fired by the REST and wp-admin edit routes only.
+			 * @since 2.2.0 Fired by Post::update(), so every writer announces its edit.
+			 *
+			 * @param int $id       Topic ID.
+			 * @param int $space_id Space ID.
+			 * @param int $user_id  Editing user ID (0 outside a request).
+			 */
+			do_action( 'jetonomy_post_updated', $id, (int) ( self::find( $id )->space_id ?? 0 ), get_current_user_id() );
 		}
 
 		return $result;
@@ -1909,7 +1954,7 @@ class Post extends Model {
 	 * @return bool
 	 */
 	public static function close( int $id ): bool {
-		return static::update( $id, array( 'is_closed' => 1 ) );
+		return true === static::update( $id, array( 'is_closed' => 1 ) );
 	}
 
 	/**
@@ -1919,7 +1964,7 @@ class Post extends Model {
 	 * @return bool
 	 */
 	public static function pin( int $id ): bool {
-		return static::update( $id, array( 'is_sticky' => 1 ) );
+		return true === static::update( $id, array( 'is_sticky' => 1 ) );
 	}
 
 	/**
@@ -1949,7 +1994,7 @@ class Post extends Model {
 	 * @return bool
 	 */
 	public static function accept_reply( int $id, int $reply_id ): bool {
-		return static::update(
+		return true === static::update(
 			$id,
 			array(
 				'accepted_reply_id' => $reply_id,
@@ -1965,7 +2010,7 @@ class Post extends Model {
 	 * @return bool
 	 */
 	public static function clear_accepted_reply( int $id ): bool {
-		return static::update(
+		return true === static::update(
 			$id,
 			array(
 				'accepted_reply_id' => null,

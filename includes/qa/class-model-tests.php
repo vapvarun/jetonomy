@@ -2525,8 +2525,8 @@ class Model_Tests {
 
 		// SS4: listed once. The tree groups by category, so a duplicate would
 		// show up as the same id twice in the same bucket.
-		$tree   = Space::visible_by_category( 0 );
-		$bucket = array_map( 'intval', array_column( $tree[ $cat_id ] ?? array(), 'id' ) );
+		$tree   = Space::top_by_category( 50, 0 );
+		$bucket = array_map( 'intval', array_column( $tree['spaces'][ $cat_id ] ?? array(), 'id' ) );
 		$this->check(
 			'SS4: the child is listed exactly once, not also nested',
 			1 === count( array_keys( $bucket, $child_id, true ) ),

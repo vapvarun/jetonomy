@@ -420,17 +420,23 @@
 				$btn.prop('disabled', true);
 				self.showSpinner($btn);
 
-				self.ajax('jetonomy_update_category', {
+				var payload = {
 					id: id,
 					edit_token: $('#edit-cat-id').data('edit-token') || '',
 					name: name,
 					slug: $('#edit-cat-slug').val(),
 					description: $('#edit-cat-description').val(),
 					parent_id: $('#edit-cat-parent').val(),
-					icon: ($('input[name="icon"]', '#jetonomy-edit-category-modal').filter(':checked').val() || ''),
 					color: $('#edit-cat-color').val(),
 					visibility: $('#edit-cat-visibility').val()
-				}).done(function(res) {
+				};
+				// No chosen icon = leave the stored one alone (it may be outside the picker's set).
+				var pickedIcon = $('input[name="icon"]', '#jetonomy-edit-category-modal').filter(':checked').val();
+				if (pickedIcon) {
+					payload.icon = pickedIcon;
+				}
+
+				self.ajax('jetonomy_update_category', payload).done(function(res) {
 					if (res.success) {
 						self.reloadWithToast(res.data.message);
 					} else {

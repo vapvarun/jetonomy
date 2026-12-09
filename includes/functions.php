@@ -1225,7 +1225,7 @@ function get_profile_url( int $user_id ): string {
  * route, say, notification settings to its own screen while leaving the rest on
  * Jetonomy - per action, not all-or-nothing.
  *
- * @param string $action  One of: profile, edit, notification-settings, badges, digest.
+ * @param string $action  One of: profile, edit, notification-settings, my-topics, badges, digest.
  * @param int    $user_id The user ID.
  * @return string The URL, or '' when the user does not exist.
  */
@@ -1240,6 +1240,7 @@ function get_profile_action_url( string $action, int $user_id ): string {
 		'profile'               => $base,
 		'edit'                  => $edit,
 		'notification-settings' => $edit . '#notification-preferences',
+		'my-topics'             => trailingslashit( $base ) . 'posts/',
 		'badges'                => $base . '#jt-badges',
 		'digest'                => $edit . '#digest-preferences',
 	);
@@ -1255,7 +1256,7 @@ function get_profile_action_url( string $action, int $user_id ): string {
 	 *
 	 * @since 1.9.4
 	 * @param string $url     Default Jetonomy-owned action URL.
-	 * @param string $action  Action key (profile|edit|notification-settings|badges|digest).
+	 * @param string $action  Action key (profile|edit|notification-settings|my-topics|badges|digest; my-topics added in 2.2.0).
 	 * @param int    $user_id The user ID.
 	 */
 	return (string) apply_filters( 'jetonomy_profile_action_url', $url, $action, $user_id );
@@ -1515,6 +1516,47 @@ function display_time_sql( string $column ): string {
  */
 function lower( string $text ): string {
 	return function_exists( 'mb_strtolower' ) ? mb_strtolower( $text ) : strtolower( $text );
+}
+
+/**
+ * Upper-case the first character of a translated or owner-labelled phrase, in any alphabet.
+ *
+ * The PHP function ucfirst() works on bytes: it does nothing for "élite" or "über" and is wrong for any phrase a translator or the
+ * site owner started with a lowercase word. Without mbstring it falls back to ucfirst().
+ *
+ * @since 2.2.0
+ * @param string $text Phrase.
+ * @return string
+ */
+function upper_first( string $text ): string {
+	if ( ! function_exists( 'mb_strtoupper' ) ) {
+		return ucfirst( $text );
+	}
+	return mb_strtoupper( mb_substr( $text, 0, 1 ) ) . mb_substr( $text, 1 );
+}
+
+/**
+ * Run a callback in a member's own language and put the language back afterwards.
+ *
+ * The one place that decides "this text is for that member": notification sentences, instant emails, digests and
+ * push bodies all go through it, so a row written while the site (or the actor) was in one language reads in the
+ * recipient's. A member with no language of their own, or one that is not installed, gets the current language.
+ *
+ * @since 2.2.0
+ * @param int      $user_id Member whose language to use (0 = leave the language alone).
+ * @param callable $fn      Callback; its return value is returned.
+ * @return mixed
+ */
+function in_user_locale( int $user_id, callable $fn ) {
+	// switch_to_user_locale() returns false when nothing changed, and then pushes nothing to restore.
+	$switched = $user_id > 0 && switch_to_user_locale( $user_id );
+	try {
+		return $fn();
+	} finally {
+		if ( $switched ) {
+			restore_previous_locale();
+		}
+	}
 }
 
 /**
@@ -2086,6 +2128,46 @@ function invalid_url_error( string $label ): \WP_Error {
 		sprintf( __( '%s must be a full address starting with http:// or https://.', 'jetonomy' ), $label ),
 		array( 'status' => 400 )
 	);
+}
+
+/**
+ * Whether a host plugin (BuddyNext) has taken over a surface Jetonomy would otherwise run itself.
+ *
+ * Jetonomy works alone and is fully wired when a host is active, and never depends on it: the host answers this
+ * filter, Jetonomy yields. Surfaces:
+ *
+ * - `auth`: sign-in, sign-up, lost password and email verification. Jetonomy's `/auth/*` account routes are not
+ *   registered and its login block links to the host's pages (`wp_login_url()`, `wp_registration_url()`).
+ * - `notification_prefs`: the Web and Email notification choices. The member's profile shows one link to the host's
+ *   settings in place of Jetonomy's matrix; the digest choice stays when the host has none.
+ * - `digest_prefs`: the email digest choice, for a host that carries it too. Off by default: the digest row stays on the
+ *   member's settings while only Web and Email are the host's.
+ * - `setup`: first-run onboarding. The activation redirect does not send the owner to Jetonomy's setup wizard.
+ *
+ * @since 2.2.0
+ *
+ * @param string $surface auth|notification_prefs|digest_prefs|setup.
+ */
+function host_owns( string $surface ): bool {
+	/**
+	 * Filter whether a host plugin owns a Jetonomy surface.
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param bool   $owns    Default false: Jetonomy runs the surface itself.
+	 * @param string $surface auth|notification_prefs|digest_prefs|setup.
+	 */
+	return (bool) apply_filters( 'jetonomy_host_owns', false, $surface );
+}
+
+/**
+ * Whether BuddyNext is running next to Jetonomy. For presentation only (a link, a note, a hint): never gate behaviour
+ * on it, ask `host_owns()` instead so any host can answer the same way.
+ *
+ * @since 2.2.0
+ */
+function buddynext_active(): bool {
+	return defined( 'BUDDYNEXT_VERSION' );
 }
 
 /**

@@ -126,9 +126,10 @@ if ( ! is_user_logged_in() ) :
 				?>
 			<?php else : ?>
 				<?php
-				// One grouped query (the tree cache) for every
-				// category section instead of one query per category.
-				$jt_spaces_by_cat = \Jetonomy\Models\Space::visible_by_category();
+				// First N spaces + true count per category (bounded rows, tree-cached),
+				// instead of every visible space or one query per category.
+				$jt_tree          = \Jetonomy\Models\Space::top_by_category( \Jetonomy\Models\Space::preview_limit() );
+				$jt_spaces_by_cat = $jt_tree['spaces'];
 				$jt_children      = \Jetonomy\Models\Category::children_by_parent();
 				?>
 				<?php foreach ( $categories as $category ) : ?>
@@ -163,11 +164,12 @@ if ( ! is_user_logged_in() ) :
 							array(
 								'children'      => $jt_children[ (int) $category->id ] ?? array(),
 								'spaces_by_cat' => $jt_spaces_by_cat,
+								'counts'        => $jt_tree['counts'],
 							)
 						);
 						?>
 						<?php if ( ! empty( $spaces ) || empty( $jt_children[ (int) $category->id ] ) ) : ?>
-							<?php jetonomy_render_space_grid( $spaces, $base, \Jetonomy\route_url( 'category', $category->slug ) ); ?>
+							<?php jetonomy_render_space_grid( $spaces, $base, \Jetonomy\route_url( 'category', $category->slug ), array( 'total' => $jt_tree['counts'][ (int) $category->id ] ?? 0 ) ); ?>
 						<?php endif; ?>
 					</section>
 				<?php endforeach; ?>

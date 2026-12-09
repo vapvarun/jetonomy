@@ -354,7 +354,8 @@ class Notifications_Controller extends Base_Controller {
 			// Additive UTC ISO-8601 (`Z`) instant for app clients; column is already UTC.
 			'created_at_gmt' => \Jetonomy\to_iso8601_z( $notification->created_at ?? null ),
 			// Enriched actor data (for app clients + JS rendering)
-			'message'        => $notification->message ?? '',
+			// Rebuilt in the reader's language; a row loaded through a list is already composed (compose() is idempotent).
+			'message'        => \Jetonomy\Notifications\Message_Composer::compose( $notification ),
 			'actor_name'     => $is_actor_anonymous ? __( 'Anonymous', 'jetonomy' ) : ( $actor ? \Jetonomy\user_display_name( $actor ) : __( 'System', 'jetonomy' ) ),
 			'actor_avatar'   => $actor ? \Jetonomy\Avatar::display_url( $actor_id, 64 ) : '',
 			'actor_login'    => $actor ? \Jetonomy\user_handle( $actor ) : '',

@@ -11,6 +11,25 @@ $base_slug = \Jetonomy\base_slug();
 $site_url  = trailingslashit( home_url() );
 $nonce     = wp_create_nonce( 'jetonomy_setup' );
 $ajax_url  = admin_url( 'admin-ajax.php' );
+
+/**
+ * Filter which setup steps the wizard shows, in order. The closing "Done" step is always last.
+ *
+ * Known ids: `basics` (community URL slug and default type) and `space` (first category and space). A host that
+ * already owns one of them (BuddyNext owns the community slug; its own onboarding creates spaces) removes that id; an
+ * unknown id is ignored and the order is fixed. A step the host removes is neither shown nor saved, and the settings
+ * it would have written stay as they are.
+ *
+ * @since 2.2.0
+ *
+ * @param string[] $steps Step ids, default array( 'basics', 'space' ).
+ */
+$jt_steps      = (array) apply_filters( 'jetonomy_setup_steps', array( 'basics', 'space' ) );
+$jt_steps      = array_values( array_intersect( array( 'basics', 'space' ), $jt_steps ) );
+$jt_has_basics = in_array( 'basics', $jt_steps, true );
+$jt_has_space  = in_array( 'space', $jt_steps, true );
+// The step dots show the steps in order, Done last.
+$jt_dots = array_merge( $jt_steps, array( 'done' ) );
 ?>
 <!DOCTYPE html>
 <html <?php language_attributes(); ?>>
@@ -78,23 +97,28 @@ wp_head();
 
 	<!-- Progress indicator -->
 	<div class="jt-setup-progress" id="jt-progress">
-		<div class="jt-setup-step-dot jt-setup-step-dot--active" data-step="1">
-			<div class="jt-setup-step-dot__circle">1</div>
-			<div class="jt-setup-step-dot__label"><?php esc_html_e( 'Basics', 'jetonomy' ); ?></div>
-		</div>
-		<div class="jt-setup-step-connector" id="jt-conn-1"></div>
-		<div class="jt-setup-step-dot" data-step="2">
-			<div class="jt-setup-step-dot__circle">2</div>
-			<?php /* translators: %s: singular space label. */ ?>
-			<div class="jt-setup-step-dot__label"><?php echo esc_html( sprintf( __( 'First %s', 'jetonomy' ), \Jetonomy\space_label() ) ); ?></div>
-		</div>
-		<div class="jt-setup-step-connector" id="jt-conn-2"></div>
-		<div class="jt-setup-step-dot" data-step="3">
-			<div class="jt-setup-step-dot__circle">3</div>
-			<div class="jt-setup-step-dot__label"><?php esc_html_e( 'Done!', 'jetonomy' ); ?></div>
-		</div>
+		<?php foreach ( $jt_dots as $jt_i => $jt_id ) : ?>
+			<?php
+			if ( 'basics' === $jt_id ) {
+				$jt_label = __( 'Basics', 'jetonomy' );
+			} elseif ( 'space' === $jt_id ) {
+				/* translators: %s: singular space label. */
+				$jt_label = sprintf( __( 'First %s', 'jetonomy' ), \Jetonomy\space_label() );
+			} else {
+				$jt_label = __( 'Done!', 'jetonomy' );
+			}
+			?>
+			<?php if ( $jt_i > 0 ) : ?>
+				<div class="jt-setup-step-connector"></div>
+			<?php endif; ?>
+			<div class="jt-setup-step-dot<?php echo 0 === $jt_i ? ' jt-setup-step-dot--active' : ''; ?>" data-step="<?php echo esc_attr( (string) ( $jt_i + 1 ) ); ?>">
+				<div class="jt-setup-step-dot__circle"><?php echo esc_html( (string) ( $jt_i + 1 ) ); ?></div>
+				<div class="jt-setup-step-dot__label"><?php echo esc_html( $jt_label ); ?></div>
+			</div>
+		<?php endforeach; ?>
 	</div>
 
+	<?php if ( $jt_has_basics ) : ?>
 	<!-- Step 1: Welcome + Basics -->
 	<div class="jt-setup-card jt-step jt-step--active" id="jt-step-1">
 		<h2><?php /* translators: %s: the community name or, in wp-admin, the product name. */ echo esc_html( sprintf( __( 'Welcome to %s', 'jetonomy' ), \Jetonomy\Admin\Admin::brand_name() ) ); ?></h2>
@@ -154,14 +178,16 @@ wp_head();
 		<div class="jt-btn-row">
 			<button type="button" class="jt-btn jt-btn--primary" id="jt-next-1">
 				<?php /* translators: %s: the singular space label the site owner configured (e.g. space, group). */ ?>
-				<?php echo esc_html( sprintf( __( 'Next: First %s', 'jetonomy' ), \Jetonomy\space_label() ) ); ?>
+				<?php echo esc_html( $jt_has_space ? sprintf( __( 'Next: First %s', 'jetonomy' ), \Jetonomy\space_label() ) : __( 'Finish', 'jetonomy' ) ); ?>
 				<span class="jt-spinner"></span>
 			</button>
 		</div>
 	</div>
+	<?php endif; ?>
 
+	<?php if ( $jt_has_space ) : ?>
 	<!-- Step 2: Create First Space -->
-	<div class="jt-setup-card jt-step" id="jt-step-2">
+	<div class="jt-setup-card jt-step<?php echo $jt_has_basics ? '' : ' jt-step--active'; ?>" id="jt-step-2">
 		<?php /* translators: %s: the singular space label the site owner configured (e.g. space, group). */ ?>
 		<h2><?php echo esc_html( sprintf( __( 'Create Your First %s', 'jetonomy' ), \Jetonomy\space_label() ) ); ?></h2>
 		<?php /* translators: 1: singular space label, 2: plural space label. */ ?>
@@ -197,7 +223,9 @@ wp_head();
 		</button>
 
 		<div class="jt-btn-row">
+			<?php if ( $jt_has_basics ) : ?>
 			<button type="button" class="jt-btn jt-btn--secondary" id="jt-back-2"><?php esc_html_e( 'Back', 'jetonomy' ); ?></button>
+			<?php endif; ?>
 			<button type="button" class="jt-btn jt-btn--primary" id="jt-next-2">
 				<?php /* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */ ?>
 				<?php echo esc_html( sprintf( __( 'Create %s', 'jetonomy' ), \Jetonomy\space_label() ) ); ?>
@@ -206,8 +234,10 @@ wp_head();
 		</div>
 	</div>
 
-	<!-- Step 3: Done! -->
-	<div class="jt-setup-card jt-step" id="jt-step-3">
+	<?php endif; ?>
+
+	<!-- Last step: Done! -->
+	<div class="jt-setup-card jt-step<?php echo $jt_steps ? '' : ' jt-step--active'; ?>" id="jt-step-3">
 		<div class="jt-success-icon">
 			<?php jetonomy_echo_icon( 'check-circle', 48 ); ?>
 		</div>
