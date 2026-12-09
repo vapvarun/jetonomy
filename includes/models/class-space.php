@@ -123,6 +123,14 @@ class Space extends Model {
 			return $invalid;
 		}
 
+		if ( array_key_exists( 'slug', $data ) ) {
+			$slug = self::slug_for_update( $id, $data );
+			if ( is_wp_error( $slug ) ) {
+				return $slug;
+			}
+			$data['slug'] = $slug;
+		}
+
 		/**
 		 * Filter whether a space update may be written. Return a WP_Error to refuse it.
 		 *
@@ -737,10 +745,26 @@ class Space extends Model {
 			$data['join_policy'] = 'approval';
 		}
 
-		$id = static::insert( $data );
+		// Every writer (wp-admin, REST, setup wizard, importers, BuddyPress sync, Pro provisioner, CLI)
+		// gets a free slug here, so none of them keeps its own copy. Same rule as Category::create()
+		// and wp_unique_post_slug(): suffix, never refuse.
+		$data['slug'] = self::unique_slug( (string) ( $data['slug'] ?? '' ) ?: (string) ( $data['title'] ?? '' ) );
+
+		// Two creates can both see a slug free and race to the UNIQUE key; the loser
+		// takes the next free one once, and only then reports failure.
+		$id = static::insert_quiet( $data );
+		if ( $id <= 0 ) {
+			$data['slug'] = self::unique_slug( $data['slug'] );
+			$id           = static::insert( $data );
+		}
 
 		if ( $id <= 0 ) {
-			return 0;
+			return new \WP_Error(
+				'jetonomy_space_not_created',
+				/* translators: %s: the singular Space label, lowercase. */
+				sprintf( __( 'The %s could not be saved. Please try again.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
+				array( 'status' => 500 )
+			);
 		}
 
 		// find_by_slug() caches the slug->id mapping INCLUDING the id=0 miss.
@@ -799,26 +823,73 @@ class Space extends Model {
 	}
 
 	/**
-	 * A slug guaranteed unique among spaces — appends -1, -2, … until free.
+	 * A slug no other space uses: `$base`, then `$base-1`, `$base-2`...
 	 *
-	 * The single source of truth for slug uniqueness. The `slug` column has a
-	 * UNIQUE key, so any caller that inserts a space MUST route its slug through
-	 * here first; inserting a colliding slug silently fails the INSERT (returns
-	 * 0). Used by the REST create path and the Pro course→space provisioner so
-	 * neither can drift.
+	 * The one rule for space slugs. The `slug` column has a UNIQUE key, so every
+	 * writer reaches this through Space::create() / Space::update(); callers do
+	 * not run their own copy. A title that sanitizes to nothing (symbols, an
+	 * emoji) falls back to "space".
 	 *
-	 * @param string $base_slug Sanitized starting slug (e.g. sanitize_title($title)).
-	 * @return string A slug with no existing space.
+	 * @param string $base       Requested slug or title; sanitized here.
+	 * @param int    $exclude_id Space being updated (0 on create).
+	 * @return string
 	 */
-	public static function unique_slug( string $base_slug ): string {
-		$slug    = $base_slug;
-		$counter = 1;
-
-		while ( self::find_by_slug( $slug ) ) {
-			$slug = $base_slug . '-' . $counter;
-			++$counter;
+	public static function unique_slug( string $base, int $exclude_id = 0 ): string {
+		$base = sanitize_title( $base );
+		if ( '' === $base ) {
+			$base = 'space';
 		}
 
+		$slug = $base;
+		$n    = 1;
+		while ( self::slug_taken( $slug, $exclude_id ) ) {
+			$slug = $base . '-' . $n;
+			++$n;
+		}
+
+		return $slug;
+	}
+
+	/**
+	 * Whether another space already uses `$slug`.
+	 *
+	 * A direct read, not find_by_slug(): that one caches the miss, so a probe
+	 * for a slug a parallel request has just taken would still say "free".
+	 *
+	 * @param string $slug       Slug.
+	 * @param int    $exclude_id Space being updated (0 on create).
+	 * @return bool
+	 */
+	private static function slug_taken( string $slug, int $exclude_id ): bool {
+		$table = static::table();
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from the model.
+		return (bool) static::db()->get_var( static::db()->prepare( "SELECT id FROM {$table} WHERE slug = %s AND id <> %d LIMIT 1", $slug, $exclude_id ) );
+	}
+
+	/**
+	 * The slug an update writes: derived when cleared, refused when another space has it.
+	 *
+	 * An explicit slug is the owner's choice and is already in shared links, so it
+	 * is never renamed behind their back: they are told why (wp_update_term() rule,
+	 * and what Category::update() does). Clearing the field means "derive it again".
+	 *
+	 * @param int                 $id   Space being updated.
+	 * @param array<string,mixed> $data Column data of the update.
+	 * @return string|\WP_Error
+	 */
+	private static function slug_for_update( int $id, array $data ): string|\WP_Error {
+		$slug = sanitize_title( (string) $data['slug'] );
+		if ( '' === $slug ) {
+			return self::unique_slug( (string) ( $data['title'] ?? static::find( $id )->title ?? '' ), $id );
+		}
+		if ( self::slug_taken( $slug, $id ) ) {
+			return new \WP_Error(
+				'jetonomy_slug_taken',
+				/* translators: 1: the slug the owner typed, 2: the singular Space label, lowercase. */
+				sprintf( __( 'The slug "%1$s" is already used by another %2$s.', 'jetonomy' ), $slug, \Jetonomy\space_label( false, true ) ),
+				array( 'status' => 409 )
+			);
+		}
 		return $slug;
 	}
 

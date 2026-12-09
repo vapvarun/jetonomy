@@ -139,7 +139,6 @@
 			this.initColorPickers();
 			this.initCodeEditor();
 			this.initMediaUploaders();
-			this.bindSlugGeneration();
 		},
 
 		// ── List page context ──
@@ -229,30 +228,6 @@
 
 		hideSpinner: function($el) {
 			$el.closest('.submit, p, .jetonomy-modal__actions').find('.spinner').removeClass('is-active');
-		},
-
-		// ── Slug Auto-generation ──
-
-		bindSlugGeneration: function() {
-			$(document).on('blur', '#cat-name', function() {
-				var $slug = $('#cat-slug');
-				if (!$slug.val()) {
-					$slug.val(Jetonomy.slugify($(this).val()));
-				}
-			});
-			$(document).on('blur', '#space-title', function() {
-				var $slug = $('#space-slug');
-				if (!$slug.val()) {
-					$slug.val(Jetonomy.slugify($(this).val()));
-				}
-			});
-		},
-
-		slugify: function(text) {
-			return text.toString().toLowerCase().trim()
-				.replace(/[^\w\s-]/g, '')
-				.replace(/[\s_]+/g, '-')
-				.replace(/^-+|-+$/g, '');
 		},
 
 		// ── Color Pickers ──

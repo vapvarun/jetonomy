@@ -74,7 +74,6 @@ class Setup_Handler {
 				'author_id'   => get_current_user_id(),
 				'type'        => $settings['default_space_type'],
 				'title'       => $space_name,
-				'slug'        => Space::unique_slug( sanitize_title( $space_name ) ),
 				'description' => $space_desc,
 				'visibility'  => 'public',
 				'join_policy' => 'open',

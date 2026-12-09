@@ -785,7 +785,7 @@ class BBPress_Importer extends Importer {
 		// structure survives import.
 		$parent_space_id = (int) $this->get_mapped_id( 'forum', (int) $forum->post_parent );
 
-		return (int) Space::create(
+		$space_id = Space::create(
 			array(
 				'category_id' => $cat_id,
 				'parent_id'   => $parent_space_id,
@@ -801,7 +801,7 @@ class BBPress_Importer extends Importer {
 				 * own spaces imports alongside it as "<slug>-1" instead of
 				 * merging into it or erroring out.
 				 */
-				'slug'        => Space::unique_slug( self::clean_slug( $forum->post_name ?: $forum->post_title ) ?: 'forum-' . (int) $forum->ID ),
+				'slug'        => self::clean_slug( $forum->post_name ?: $forum->post_title ) ?: 'forum-' . (int) $forum->ID,
 				'description' => self::plain_text( $forum->post_content ),
 				// Carry the source forum's privacy across, with a join policy
 				// the model accepts. See map_access().
@@ -809,6 +809,9 @@ class BBPress_Importer extends Importer {
 				'join_policy' => $access['join_policy'],
 			)
 		);
+
+		// (int) of a WP_Error is 1, which would map the forum onto space 1.
+		return is_wp_error( $space_id ) ? 0 : (int) $space_id;
 	}
 
 	/**

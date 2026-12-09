@@ -652,7 +652,7 @@ class WPForo_Importer extends Importer {
 					'title'       => self::plain_text( $forum->title ),
 					// Identity lives in jt_import_map, so a slug the owner already
 					// uses imports beside it as "<slug>-1" instead of failing.
-					'slug'        => Space::unique_slug( self::clean_slug( self::forum_slug( $forum ) ) ?: 'forum-' . $forum->forumid ),
+					'slug'        => self::clean_slug( self::forum_slug( $forum ) ) ?: 'forum-' . $forum->forumid,
 					'description' => self::plain_text( $forum->description ?? '' ),
 					'visibility'  => $access['visibility'],
 					'join_policy' => $access['join_policy'],
@@ -660,7 +660,7 @@ class WPForo_Importer extends Importer {
 				)
 			);
 
-			if ( $space_id ) {
+			if ( $space_id && ! is_wp_error( $space_id ) ) {
 				$this->map_id( 'forum', $forum->forumid, $space_id );
 				$this->remember( 'space', $sid, (int) $space_id );
 				++$this->imported;

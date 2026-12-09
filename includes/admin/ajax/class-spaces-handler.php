@@ -101,7 +101,7 @@ class Spaces_Handler {
 		}
 
 		$title       = sanitize_text_field( wp_unslash( $_POST['title'] ?? '' ) );
-		$slug        = sanitize_title( wp_unslash( $_POST['slug'] ?? $title ) );
+		$slug        = sanitize_text_field( wp_unslash( $_POST['slug'] ?? '' ) ); // Space::create() sanitizes it, derives it from the title when empty, and suffixes a taken one.
 		$description = wp_kses_post( wp_unslash( $_POST['description'] ?? '' ) );
 		$category_id = absint( $_POST['category_id'] ?? 0 );
 		$type        = sanitize_text_field( wp_unslash( $_POST['type'] ?? 'forum' ) );
@@ -167,8 +167,8 @@ class Spaces_Handler {
 		wp_send_json_success(
 			array(
 				'id'      => $id,
-				/* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */
-				'message' => sprintf( __( '%s created.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'space' ) ),
+				/* translators: 1: the owner-configured noun (space, topic, reply, member or category), 2: the space address (URL) as saved. */
+				'message' => sprintf( __( '%1$s created. Its address is %2$s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'space' ), \Jetonomy\space_permalink( (string) ( Space::find( (int) $id )->slug ?? '' ) ) ),
 			)
 		);
 	}
@@ -210,7 +210,7 @@ class Spaces_Handler {
 		}
 
 		if ( isset( $_POST['slug'] ) ) {
-			$data['slug'] = sanitize_title( wp_unslash( $_POST['slug'] ) );
+			$data['slug'] = sanitize_text_field( wp_unslash( $_POST['slug'] ) ); // Space::update() sanitizes, derives or refuses it.
 		}
 		if ( isset( $_POST['category_id'] ) ) {
 			$data['category_id'] = absint( $_POST['category_id'] );

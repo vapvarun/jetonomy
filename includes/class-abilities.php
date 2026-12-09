@@ -1546,7 +1546,6 @@ class Abilities {
 
 	public function execute_create_space( $input ) {
 		$title = sanitize_text_field( $input['title'] );
-		$slug  = sanitize_title( $title );
 
 		// 'social' was advertised by an earlier schema, but the spaces table
 		// ENUM only knows 'feed'. Map it so a legacy caller does not silently
@@ -1558,7 +1557,6 @@ class Abilities {
 
 		$data = array(
 			'title'       => $title,
-			'slug'        => $slug,
 			'description' => wp_kses_post( $input['description'] ?? '' ),
 			'type'        => $type,
 			'visibility'  => sanitize_text_field( $input['visibility'] ?? 'public' ),
@@ -1582,7 +1580,7 @@ class Abilities {
 		return array(
 			'id'    => $space_id,
 			'title' => $title,
-			'slug'  => $slug,
+			'slug'  => (string) ( Space::find( (int) $space_id )->slug ?? '' ),
 		);
 	}
 

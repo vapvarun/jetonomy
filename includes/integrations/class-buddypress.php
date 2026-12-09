@@ -605,14 +605,14 @@ class BuddyPress {
 		$space_id = Space::create(
 			array(
 				'title'       => $group->name ?? '',
-				'slug'        => sanitize_title( $group->name ?? 'bp-group-' . $group_id ),
+				'slug'        => $group->name ?? 'bp-group-' . $group_id,
 				'description' => $group->description,
 				'visibility'  => $visibility,
 				'author_id'   => $creator_id,
 			)
 		);
 
-		if ( $space_id ) {
+		if ( $space_id && ! is_wp_error( $space_id ) ) {
 			groups_update_groupmeta( $group_id, self::META_KEY, $space_id );
 
 			// Add group creator as space admin.
@@ -1235,14 +1235,14 @@ class BuddyPress {
 			$space_id       = Space::create(
 				array(
 					'title'       => $group->name ?? __( 'Group Forum', 'jetonomy' ),
-					'slug'        => sanitize_title( ( $group->name ?? 'group' ) . '-forum' ),
+					'slug'        => ( $group->name ?? 'group' ) . '-forum',
 					'description' => $group->description,
 					'visibility'  => $visibility_map[ $bp_status ] ?? 'public',
 					'author_id'   => (int) $group->creator_id ?: get_current_user_id(),
 				)
 			);
 
-			if ( $space_id ) {
+			if ( $space_id && ! is_wp_error( $space_id ) ) {
 				self::link_group_to_space( $group_id, $space_id );
 				$creator = (int) ( (int) $group->creator_id ?: get_current_user_id() );
 				if ( $creator ) {
