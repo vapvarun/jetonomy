@@ -1183,7 +1183,7 @@
         ],
         "handler": "Admin_Controller::get_settings / update_settings",
         "permission": "REST_Auth::auth_mutation (closure)",
-        "purpose": "Read (secrets masked) and change jetonomy_settings through Settings::write(): only Settings::schema() keys, the form sanitizer, at most 50 keys; the same writer as wp jetonomy config set",
+        "purpose": "Read (secrets masked) and change jetonomy_settings through Settings::write(): only Settings::schema() keys, the form sanitizer, at most 50 keys; the same writer as wp jetonomy config set. Role capabilities are deliberately not reachable here (an app token must not edit who holds moderate or manage caps): reset them with the Permissions tab button or wp jetonomy config reset-role-caps (Capabilities::reset_to_defaults, 2.2.0)",
         "auth": "login_required",
         "capability": "manage_options",
         "ownership_check": "not_applicable",
@@ -4093,6 +4093,37 @@
       "where": "includes/functions.php:294"
     },
     {
+      "name": "jetonomy_restriction_issued",
+      "type": "action",
+      "args_count": 6,
+      "args_signature": ["int $id", "int $user_id", "string $type", "int|null $space_id", "int $issued_by", "string|null $expires_at"],
+      "args": "$id, $user_id, $type, $space_id, $issued_by, $expires_at",
+      "where": "includes/models/class-restriction.php",
+      "consumed_by": []
+    },
+    {
+      "name": "jetonomy_restriction_lifted",
+      "type": "action",
+      "args_count": 5,
+      "args_signature": ["int $id", "int $user_id", "string $type", "int|null $space_id", "int $actor"],
+      "args": "$id, $user_id, $type, $space_id, $actor",
+      "where": "includes/models/class-restriction.php",
+      "consumed_by": []
+    },
+    {
+      "name": "jetonomy_default_handle",
+      "type": "filter",
+      "args_count": 3,
+      "args_signature": [
+        "string $handle",
+        "string $display_name",
+        "int $exclude_id"
+      ],
+      "args": "$handle, $display_name, $exclude_id",
+      "where": "includes/class-handles.php",
+      "consumed_by": []
+    },
+    {
       "name": "jetonomy_user_handle",
       "type": "filter",
       "args_count": 2,
@@ -4514,6 +4545,7 @@
       "subcommands": [
         "recount",
         "trust-evaluate",
+        "repair-handles",
         "import",
         "flush-rules",
         "backfill-activity",

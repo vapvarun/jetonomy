@@ -683,6 +683,7 @@ final class Jetonomy {
 		// listener has to be registered for that sweep to reach free's tables.
 		Space_Purge::register();
 		Recount_Backfill::register();
+		Handles::register(); // Non-email default handle for new accounts; the repair job listener.
 
 		new SEO\Sitemap();
 		new SEO\Schema_Markup();

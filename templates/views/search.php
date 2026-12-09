@@ -33,12 +33,12 @@ $author_id            = isset( $_GET['author_id'] ) ? absint( $_GET['author_id']
 // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 $author_name = isset( $_GET['author'] ) ? sanitize_text_field( wp_unslash( $_GET['author'] ) ) : '';
 if ( ! $author_id && '' !== $author_name ) {
-	$jt_author_user = get_user_by( 'login', $author_name );
+	$jt_author_user = get_user_by( 'slug', sanitize_title( $author_name ) );
 	if ( ! $jt_author_user ) {
 		$jt_author_matches = get_users(
 			array(
 				'search'         => '*' . $author_name . '*',
-				'search_columns' => array( 'display_name', 'user_login', 'user_nicename' ),
+				'search_columns' => array( 'display_name', 'user_nicename' ),
 				'number'         => 1,
 				'fields'         => array( 'ID', 'display_name' ),
 			)

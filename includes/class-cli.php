@@ -1197,4 +1197,46 @@ class CLI {
 			\WP_CLI::log( sprintf( '  %-15s %s', $label, number_format( $count ) ) );
 		}
 	}
+
+	/**
+	 * Replace email-shaped public handles (user_nicename) with non-email ones.
+	 *
+	 * On an email-as-username site the profile URL and @handle are the email in a
+	 * slug. Nicename is site-wide (author archives, SEO, other plugins), so this
+	 * runs only when you ask. Always dry-run first. Network-wide on multisite.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--dry-run]
+	 * : List what would change and change nothing.
+	 *
+	 * [--yes]
+	 * : Skip the confirmation.
+	 *
+	 * ## EXAMPLES
+	 *     wp jetonomy repair-handles --dry-run
+	 *     wp jetonomy repair-handles --yes
+	 *
+	 * @subcommand repair-handles
+	 */
+	public function repair_handles( $args, $assoc_args ): void {
+		if ( Base_Command::flag_arg( $assoc_args, 'dry-run' ) ) {
+			$offset = 0;
+			$total  = 0;
+			do {
+				$slice = Handles::repair_slice( $offset, false );
+				foreach ( $slice['changed'] as $row ) {
+					\WP_CLI::log( sprintf( '#%d  %s -> %s', $row['id'], $row['from'], $row['to'] ) );
+					++$total;
+				}
+				$offset = (int) $slice['next'];
+			} while ( null !== $slice['next'] );
+			\WP_CLI::success( sprintf( '%d handle(s) would change. Run without --dry-run to queue the repair.', $total ) );
+			return;
+		}
+
+		\WP_CLI::confirm( 'Change every email-shaped handle to a non-email one? Old profile links and @mentions of them stop resolving.', $assoc_args );
+		Handles::start_repair();
+		\WP_CLI::success( 'Repair queued; it runs in the background in slices.' );
+	}
 }

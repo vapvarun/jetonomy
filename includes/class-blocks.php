@@ -688,7 +688,7 @@ class Blocks {
 				<div class="jt-userpanel-heading">
 					<h2 class="jt-userpanel-title"><?php echo esc_html( $title ); ?></h2>
 					<div class="jt-userpanel-meta">
-						<span class="jt-userpanel-username">@<?php echo esc_html( $user->user_login ); ?></span>
+						<span class="jt-userpanel-username">@<?php echo esc_html( \Jetonomy\user_handle( $user ) ); ?></span>
 						<?php if ( $trust_level > 0 ) : ?>
 							<span class="jt-userpanel-tl" data-jt-tl="<?php echo (int) $trust_level; ?>" title="<?php echo esc_attr( sprintf( /* translators: %d: trust level number (0-5). */ __( 'Trust Level %d', 'jetonomy' ), $trust_level ) ); ?>">
 								<?php

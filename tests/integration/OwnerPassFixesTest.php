@@ -128,7 +128,8 @@ class OwnerPassFixesTest extends WP_UnitTestCase {
 		// WP_MatchesMapRegex urlencodes the match, parse_str decodes it once: the slug that arrives.
 		parse_str( 'slug=' . urlencode( rtrim( basename( $url ), '/' ) ), $q );
 		$this->assertSame( $id, \Jetonomy\profile_user( $q['slug'] )->ID ?? 0, 'the link opens the profile' );
-		$this->assertSame( $id, \Jetonomy\profile_user( 'lee@example.test' )->ID ?? 0, 'links shared with the login still open' );
+		// 2.2.0: an email-shaped slug is never looked up as a login (it would confirm that an address is a member).
+		$this->assertNull( \Jetonomy\profile_user( 'lee@example.test' ), 'an email is not a profile address' );
 		$this->assertNull( \Jetonomy\profile_user( 'nobody-' . uniqid() ) );
 		$this->assertStringNotContainsString( '@example.test', \Jetonomy\user_handle( $user ), 'the public handle is not the email' );
 	}
@@ -404,5 +405,4 @@ class OwnerPassFixesTest extends WP_UnitTestCase {
 		add_filter( 'jetonomy_brand_name', static fn() => 'Acme Hub' );
 		$this->assertSame( 'Acme Hub', \Jetonomy\Admin\Admin::brand_name() );
 	}
-
 }

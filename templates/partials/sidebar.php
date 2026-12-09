@@ -163,7 +163,7 @@ $bn_active = did_action( 'buddynext_loaded' );
 			 * costs one indexed query, then nothing for 60s. Same visibility as
 			 * the About card above.
 			 */
-			if ( class_exists( '\\Jetonomy\\Models\\SpaceMember' ) && isset( $space->id ) ) {
+			if ( class_exists( '\\Jetonomy\\Models\\SpaceMember' ) && isset( $space->id ) && ! \Jetonomy\Models\Space::concealed_from_viewer( $space, get_current_user_id() ) ) {
 				$members = \Jetonomy\Models\SpaceMember::list_privileged( (int) $space->id );
 				include __DIR__ . '/managed-by-card.php';
 				unset( $members );

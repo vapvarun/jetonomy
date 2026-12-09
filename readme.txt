@@ -127,7 +127,7 @@ The trust level system is your best spam defense. New accounts can post, but the
 **Developer Tools**
 - 85 REST routes (117 method-endpoints) at `/wp-json/jetonomy/v1/`
 - 19 abilities registered with the WordPress Abilities API (WP 6.9+)
-- 280 action hooks and filters for customization (122 actions, 153 filters)
+- 283 action hooks and filters for customization (122 actions, 154 filters)
 - WP-CLI commands for trust level management and imports
 - Template overrides: drop files in `your-theme/jetonomy/` to override any view
 - RTL stylesheet included
@@ -256,7 +256,7 @@ Jetonomy sends email using WordPress's built-in `wp_mail()` function, so any SMT
 
 = Can developers extend Jetonomy? =
 
-Absolutely. Jetonomy has 85 REST routes / 117 method-endpoints (144 routes across the pair with Pro), 19 WordPress Abilities (WP 6.9+), 280 action hooks and filters, WP-CLI commands, and full template override support. The adapter pattern makes it straightforward to integrate external services. See the [Hooks Reference](https://store.wbcomdesigns.com/jetonomy/docs/) for the full list.
+Absolutely. Jetonomy has 85 REST routes / 117 method-endpoints (144 routes across the pair with Pro), 19 WordPress Abilities (WP 6.9+), 283 action hooks and filters, WP-CLI commands, and full template override support. The adapter pattern makes it straightforward to integrate external services. See the [Hooks Reference](https://store.wbcomdesigns.com/jetonomy/docs/) for the full list.
 
 = Does it support WordPress Multisite? =
 
@@ -321,12 +321,12 @@ Space cards with Follow, a sidebar you arrange, a phone bottom bar, and a contra
 * Fix      - The Me menu in the phone bottom bar scrolls on a short screen instead of running off the top.
 * Fix      - Space RSS feed dates are in UTC, so feeds are correct on sites outside UTC.
 * Fix      - A change to a space that a plugin refuses is reported as refused by the CLI and the access rule, not as done.
-* Fix      - Import history shows times in UTC; entries saved before this update show shifted by the site timezone until the next import.
+* Fix      - Import history shows the finish time in your site timezone. An entry saved before 2.1.0 can show hours off, by your site's UTC offset, until that source is imported again; existing entries are not rewritten.
 * Dev      - Every REST response for a missing space now uses the error code jetonomy_space_not_found (was jetonomy_not_found or space_not_found); update any client that matched the old codes.
 * Dev      - New jetonomy_loaded action fires once when Jetonomy has finished booting, with the main plugin object.
 * Dev      - New jetonomy_held_item_notes filter and jetonomy_space_members_purged action.
 * Dev      - New jetonomy_before_update_space filter lets a plugin that owns a space's visibility, join policy or status refuse a change from any entry point.
-* Dev      - Times Jetonomy shows go through display_timezone() and date_label(); the jetonomy_display_timezone filter shows each member their own timezone.
+* Dev      - Times Jetonomy shows go through display_timezone() and date_label(), and report days through day_bounds_utc() and display_time_sql(); the jetonomy_display_timezone filter shows each member their own timezone.
 * Dev      - \Jetonomy\Queue is the one scheduler for Jetonomy and Jetonomy Pro, and recurring jobs register through the jetonomy_recurring_jobs filter.
 * Dev      - Settings are written through \Jetonomy\Settings, so the settings form, the REST settings route and wp jetonomy config set share one sanitizer.
 * Dev      - WP-CLI refuses bad numbers and flags, and every whole-number argument states its minimum.

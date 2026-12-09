@@ -671,7 +671,7 @@ function messaging_active(): bool {
  * @param \WP_User $member The member being viewed.
  */
 function member_message_url( \WP_User $member ): string {
-	$url = messaging_active() ? route_url( 'messages' ) . '?to=' . rawurlencode( $member->user_login ) : '';
+	$url = messaging_active() ? route_url( 'messages' ) . '?to=' . rawurlencode( user_handle( $member ) ) : '';
 
 	/**
 	 * Filter the link behind a profile's Message button ('' hides it).
@@ -1160,7 +1160,9 @@ function community_profile_url( int $user_id ): string {
  * The member a /u/{slug}/ route names, or null.
  *
  * Profile links carry the nicename; links shared before 2.0.2 carried the
- * login, so that still resolves.
+ * login, so that still resolves - except an email-shaped slug, which is never
+ * looked up as a login: on an email-as-username site that would let anyone
+ * confirm an address belongs to a member.
  *
  * @param string $slug The route slug.
  * @return \WP_User|null
@@ -1169,7 +1171,11 @@ function profile_user( string $slug ): ?\WP_User {
 	if ( '' === $slug ) {
 		return null;
 	}
-	$user = get_user_by( 'slug', $slug ) ?: get_user_by( 'login', rawurldecode( $slug ) );
+	$user = get_user_by( 'slug', $slug );
+	if ( ! $user ) {
+		$login = rawurldecode( $slug );
+		$user  = is_email( $login ) ? false : get_user_by( 'login', $login );
+	}
 	return $user ?: null;
 }
 
@@ -1456,6 +1462,48 @@ function date_label( $utc, string $fallback = '', ?string $format = null, int $u
  */
 function datetime_local_input( ?string $utc ): string {
 	return date_label( (string) $utc, '', 'Y-m-d\TH:i' );
+}
+
+/**
+ * UTC datetime bounds of one calendar day in display_timezone().
+ *
+ * "The 5th" starts and ends at the display timezone's midnight, not at 00:00 UTC. Rows stay stored in UTC.
+ *
+ * @since 2.2.0
+ *
+ * @param string $ymd Calendar day (YYYY-MM-DD) in display_timezone(); today when blank.
+ * @return array{0:string,1:string} UTC start and end (Y-m-d H:i:s).
+ */
+function day_bounds_utc( string $ymd = '' ): array {
+	$utc = new \DateTimeZone( 'UTC' );
+	$ymd = '' === $ymd ? date_label( time(), '', 'Y-m-d' ) : $ymd;
+	try {
+		$start = new \DateTimeImmutable( $ymd . ' 00:00:00', display_timezone() );
+	} catch ( \Exception $e ) {
+		return array( '1970-01-01 00:00:00', '1970-01-01 00:00:00' ); // An unreadable day matches nothing.
+	}
+	return array(
+		$start->setTimezone( $utc )->format( 'Y-m-d H:i:s' ),
+		$start->modify( '+1 day' )->modify( '-1 second' )->setTimezone( $utc )->format( 'Y-m-d H:i:s' ),
+	);
+}
+
+/**
+ * SQL expression for the display_timezone() calendar day of a UTC datetime column, for DATE() / GROUP BY buckets.
+ *
+ * The offset is an integer, so the fragment is safe to interpolate; $column is trusted, never user input.
+ *
+ * ponytail: one offset (today's) for the whole range, so rows within an hour of midnight in a week with a DST change can
+ * land on the neighbouring day; group in PHP with date_label() where a report needs exact days.
+ *
+ * @since 2.2.0
+ *
+ * @param string $column Column name.
+ * @return string
+ */
+function display_time_sql( string $column ): string {
+	$offset = (int) display_timezone()->getOffset( new \DateTimeImmutable( 'now' ) );
+	return 0 === $offset ? "DATE({$column})" : "DATE(DATE_ADD({$column}, INTERVAL {$offset} SECOND))";
 }
 
 /**

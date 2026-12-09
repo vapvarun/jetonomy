@@ -121,16 +121,16 @@ class Search_Controller extends Base_Controller {
 		$date_to   = $request->get_param( 'date_to' ) ? sanitize_text_field( $request->get_param( 'date_to' ) ) : null;
 		$author_id = $request->get_param( 'author_id' ) ? absint( $request->get_param( 'author_id' ) ) : null;
 		// Headless parity with the search UI: accept an author name/username and
-		// resolve it to an id (exact login, then display-name/nicename match).
+		// resolve it to an id (exact handle, then display-name/nicename match).
 		// `author_id` wins if both are sent.
 		$author_name = $request->get_param( 'author' ) ? sanitize_text_field( $request->get_param( 'author' ) ) : '';
 		if ( ! $author_id && '' !== $author_name ) {
-			$author_user = get_user_by( 'login', $author_name );
+			$author_user = get_user_by( 'slug', sanitize_title( $author_name ) );
 			if ( ! $author_user ) {
 				$author_matches = get_users(
 					array(
 						'search'         => '*' . $author_name . '*',
-						'search_columns' => array( 'display_name', 'user_login', 'user_nicename' ),
+						'search_columns' => array( 'display_name', 'user_nicename' ),
 						'number'         => 1,
 						'fields'         => array( 'ID' ),
 					)

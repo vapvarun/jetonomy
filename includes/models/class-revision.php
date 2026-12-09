@@ -159,13 +159,13 @@ class Revision extends Model {
 		$from = isset( $filters['date_from'] ) ? (string) $filters['date_from'] : '';
 		if ( '' !== $from ) {
 			$clauses[] = 'created_at >= %s';
-			$args[]    = $from . ' 00:00:00';
+			$args[]    = \Jetonomy\day_bounds_utc( $from )[0];
 		}
 
 		$to = isset( $filters['date_to'] ) ? (string) $filters['date_to'] : '';
 		if ( '' !== $to ) {
 			$clauses[] = 'created_at <= %s';
-			$args[]    = $to . ' 23:59:59';
+			$args[]    = \Jetonomy\day_bounds_utc( $to )[1];
 		}
 
 		return array(

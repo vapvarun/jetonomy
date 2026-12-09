@@ -92,7 +92,8 @@ class Blocks_Controller extends Base_Controller {
 
 				return array(
 					'user_id'      => $blocked_id,
-					'user_login'   => $wp_user->user_login ?? '',
+					// Key kept for API clients; the value is the public handle, never user_login.
+					'user_login'   => $wp_user ? \Jetonomy\user_handle( $wp_user ) : '',
 					'display_name' => $wp_user ? \Jetonomy\user_display_name( $wp_user ) : '',
 					'avatar_url'   => \Jetonomy\Avatar::display_url( $blocked_id, 64 ),
 					'created_at'   => $row->created_at ?? null,

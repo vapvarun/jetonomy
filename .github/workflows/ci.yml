@@ -56,6 +56,10 @@ jobs:
       - name: Never-fatal gate
         run: bash bin/test-check-never-fatal.sh && php bin/check-never-fatal.php
 
+      # Times are shown through date_label() only (docs/standards/time.md). The self-test proves the gate can fail.
+      - name: Time standard gate
+        run: bash bin/test-check-time-standard.sh && php bin/time-standard-check.php
+
   # ── PHPUnit matrix: PHP 8.1/8.2/8.3/8.4 × WP 6.7/6.8/6.9 ─────────────
   phpunit:
     runs-on: ubuntu-latest

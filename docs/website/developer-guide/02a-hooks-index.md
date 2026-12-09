@@ -285,6 +285,9 @@ Plugin version: 2.1.0 - 122 actions, 153 filters.
 | `jetonomy_upload_max_size` | $bytes | includes/api/class-media-controller.php (Media_Controller::validate_upload) |
 | `jetonomy_use_frontend_space_edit` | use_frontend | includes/admin/ |
 | `jetonomy_user_display_name` | string $name, WP_User $user | includes/functions.php:294 |
+| `jetonomy_restriction_issued` | int $id, int $user_id, string $type, int|null $space_id, int $issued_by, string|null $expires_at | includes/models/class-restriction.php |
+| `jetonomy_restriction_lifted` | int $id, int $user_id, string $type, int|null $space_id, int $actor | includes/models/class-restriction.php |
+| `jetonomy_default_handle` | string $handle, string $display_name, int $exclude_id | includes/class-handles.php |
 | `jetonomy_user_handle` | string $handle, WP_User $user | includes/functions.php:359 |
 | `jetonomy_user_is_silenced` | bool $silenced, int $user_id | includes/models/class-restriction.php (Restriction::is_silenced) |
 | `jetonomy_users_query_args` |  | includes/api/class-leaderboards-controller.php |
