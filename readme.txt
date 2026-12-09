@@ -3,7 +3,7 @@ Contributors: wbcomdesigns, vapvarun
 Tags: forum, community, discussion, Q&A, bbpress alternative
 Requires at least: 6.7
 Tested up to: 7.1
-Stable tag: 2.1.0
+Stable tag: 2.2.0
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -263,6 +263,35 @@ Absolutely. Jetonomy has 86 REST routes / 118 method-endpoints (145 routes acros
 Each site in a Multisite network gets its own independent community. Network activation works. Tables are created per-site with the standard table prefix. There is no cross-site feed functionality in the free version.
 
 == Changelog ==
+
+= 2.2.0 - December 2026 =
+
+Follow a whole category, find categories in search, a New pill that works, and an option to erase a deleted member's topics and replies.
+
+* New      - Follow a category once and get every space in it, including spaces added later.
+* New      - Categories and sub-categories are found by name in search, shown as Parent > Child.
+* New      - The New pill on topic cards shows when someone else replied after your last visit.
+* New      - Settings > General > Deleted members: also delete a deleted member's topics and replies, off by default; the personal-data eraser follows the same choice.
+* New      - Reset to defaults for the role capabilities, on the Permissions tab and as wp jetonomy config reset-role-caps.
+* New      - wp jetonomy repair-handles gives members whose public handle was an email login a safe one.
+* Improve  - A member's public handle is their nicename, never their login, on the leaderboard, blocked list, message links and author search.
+* Improve  - Notifications and emails are written in the reader's language when they are read or sent.
+* Improve  - Deleting an account erases the member's community data in the background, in slices, so a large account does not hold a request.
+* Improve  - Every way of creating a space handles a taken or empty slug the same way, and renaming to another space's slug is refused.
+* Improve  - An answer to a private reply stays private.
+* Improve  - Phones: one tap size for buttons and menu rows, wrapped role matrix cells, centred button labels, long titles that wrap, and a search placeholder that fits.
+* Improve  - The Activity Log and settings tables fit the screen, and the setup wizard keeps the URL icon beside the URL.
+* Fix      - A negative or junk page number shows page 1 on every admin and member list.
+* Fix      - The @mention list stays open while you scroll it.
+* Fix      - Invite, member picker, login and mobile search fields keep their border on themes such as BuddyX.
+* Fix      - Saving a topic's search text no longer counts as an edit, so it cannot fire the updated action twice or be vetoed.
+* Fix      - Follow all spaces says every space, and an unknown space answers not found in abilities.
+* Fix      - Vote and bookmark buttons keep one accessible name; the pressed state is announced separately.
+* Dev      - New jetonomy_before_update_post and jetonomy_before_update_reply filters can veto an edit; the updated actions fire once per write.
+* Dev      - New jetonomy_space_updated, jetonomy_category_updated, jetonomy_access_rule_changed, jetonomy_restriction_issued and jetonomy_restriction_lifted actions fire on real changes only.
+* Dev      - jetonomy_host_owns() lets a host plugin take over sign-in routes, notification preferences and setup; jetonomy_default_handle filters a new member's handle.
+* Dev      - jetonomy_erase_user_pass lets an extension erase a bounded slice of a departing member's data; GET /categories takes per_category; /search takes type=category.
+* Compat   - Aligned with Jetonomy Pro 2.2.0. Install both updates together.
 
 = 2.1.0 - November 2026 =
 
