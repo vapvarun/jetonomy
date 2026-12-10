@@ -70,11 +70,13 @@ class CategoryIconKeptTest extends WP_Ajax_UnitTestCase {
 		$this->assertSame( '#445566', $cat->color );
 	}
 
+	/** @covers-existing */
 	public function test_missing_icon_keeps_the_stored_one(): void {
 		$this->update( array( 'name' => 'Renamed' ) );
 		$this->assertSame( 'gamepad-2', Category::find( $this->cat )->icon );
 	}
 
+	/** @covers-existing */
 	public function test_a_chosen_icon_still_replaces_it(): void {
 		$this->update(
 			array(

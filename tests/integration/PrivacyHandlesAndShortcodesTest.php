@@ -68,6 +68,7 @@ class PrivacyHandlesAndShortcodesTest extends WP_UnitTestCase {
 		$this->assertSame( $user->user_nicename, $user->display_name, 'the email is not the shown name either' );
 	}
 
+	/** @covers-existing */
 	public function test_a_nicename_the_caller_chose_and_non_email_logins_are_left_alone(): void {
 		$chosen = wp_insert_user(
 			array(
@@ -82,6 +83,7 @@ class PrivacyHandlesAndShortcodesTest extends WP_UnitTestCase {
 		$this->assertSame( 'plainjane', get_userdata( $plain )->user_nicename );
 	}
 
+	/** @covers-existing */
 	public function test_an_update_never_rewrites_the_nicename(): void {
 		$user = $this->email_member();
 		global $wpdb;

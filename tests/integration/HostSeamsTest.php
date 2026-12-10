@@ -255,6 +255,7 @@ class HostSeamsTest extends WP_UnitTestCase {
 		remove_all_actions( 'jetonomy_post_updated' );
 	}
 
+	/** @covers-existing */
 	public function test_a_derived_reply_write_is_not_an_edit(): void {
 		$post  = $this->topic();
 		$reply = Reply::create(
@@ -385,6 +386,7 @@ class HostSeamsTest extends WP_UnitTestCase {
 		return array_keys( $wp_rest_server->get_routes() );
 	}
 
+	/** @covers-existing */
 	public function test_auth_routes_register_when_no_host_owns_auth(): void {
 		$routes = $this->routes();
 		foreach ( array( 'login', 'register', 'lost-password', 'verify-email', 'resend-verification' ) as $leaf ) {

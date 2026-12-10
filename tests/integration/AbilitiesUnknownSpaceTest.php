@@ -25,6 +25,7 @@ class AbilitiesUnknownSpaceTest extends WP_UnitTestCase {
 		}
 	}
 
+	/** @covers-existing */
 	public function test_a_huge_id_does_not_wrap_to_a_real_space(): void {
 		$cat  = \Jetonomy\Models\Category::create(
 			array(

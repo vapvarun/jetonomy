@@ -22,6 +22,7 @@ class AdapterUrlTest extends WP_UnitTestCase {
 		$this->assertSame( '', Adapter_Url::post_permalink( 'other_' . $live, 'mepr_' ) );
 	}
 
+	/** @covers-existing */
 	public function test_memberpress_adapter_uses_the_helper(): void {
 		$live    = self::factory()->post->create( array( 'post_status' => 'publish' ) );
 		$adapter = new MemberPress_Adapter();

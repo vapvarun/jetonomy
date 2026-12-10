@@ -78,6 +78,7 @@ class RoleCapsResetTest extends WP_UnitTestCase {
 		$this->assertTrue( get_role( 'subscriber' )->has_cap( 'jetonomy_create_posts' ) );
 	}
 
+	/** @covers-existing */
 	public function test_a_non_admin_cannot_reset(): void {
 		$mgr = self::factory()->user->create( array( 'role' => 'subscriber' ) );
 		get_user_by( 'id', $mgr )->add_cap( 'jetonomy_manage_settings' );

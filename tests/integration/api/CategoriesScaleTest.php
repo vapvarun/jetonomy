@@ -98,6 +98,7 @@ class CategoriesScaleTest extends WP_UnitTestCase {
 		}
 	}
 
+	/** @covers-existing */
 	public function test_rest_default_keeps_existing_shape_for_small_categories(): void {
 		$request = new WP_REST_Request( 'GET', '/jetonomy/v1/categories' );
 		$data    = rest_get_server()->dispatch( $request )->get_data();

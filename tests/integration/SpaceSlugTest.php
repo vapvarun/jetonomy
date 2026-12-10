@@ -76,6 +76,7 @@ class SpaceSlugTest extends WP_UnitTestCase {
 		$this->assertSame( 'alpha', Space::find( $a )->slug );
 	}
 
+	/** @covers-existing */
 	public function test_update_keeping_its_own_slug_is_not_a_conflict(): void {
 		$a = $this->make( array( 'slug' => 'alpha' ) );
 

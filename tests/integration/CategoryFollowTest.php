@@ -80,6 +80,7 @@ class CategoryFollowTest extends WP_UnitTestCase {
 		$this->assertFalse( Subscription::is_subscribed( $this->member, 'space', $in_parent ) );
 	}
 
+	/** @covers-existing */
 	public function test_unfollowing_the_category_keeps_a_manual_space_follow(): void {
 		$manual = $this->space( $this->cat );
 		$other  = $this->space( $this->cat );

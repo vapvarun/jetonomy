@@ -42,6 +42,7 @@ class SchemaColumnRepairTest extends WP_UnitTestCase {
 		$this->assertSame( JETONOMY_VERSION, get_option( 'jetonomy_schema_checked' ) );
 	}
 
+	/** @covers-existing */
 	public function test_the_steady_state_does_not_run_dbdelta(): void {
 		global $wpdb;
 		update_option( 'jetonomy_schema_checked', JETONOMY_VERSION );

@@ -215,6 +215,7 @@ class MessageComposerTest extends WP_UnitTestCase {
 		$this->assertSame( 'Cmp_replier replied in "Thread title"', Notification::find( (int) $row->id )->message );
 	}
 
+	/** @covers-existing */
 	public function test_the_language_is_put_back_after_reading(): void {
 		$this->allow_german();
 		[ $post, $reply, , $replier ] = $this->thread();

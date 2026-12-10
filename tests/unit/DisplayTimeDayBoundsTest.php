@@ -36,6 +36,7 @@ class DisplayTimeDayBoundsTest extends WP_UnitTestCase {
 		$this->assertSame( '2026-03-09 04:00:00', day_bounds_utc( '2026-03-09' )[0] );
 	}
 
+	/** @covers-existing */
 	public function test_a_day_key_is_the_display_day_not_the_utc_day(): void {
 		update_option( 'timezone_string', 'Asia/Kolkata' );
 		$late_utc = strtotime( '2026-11-04 20:00:00 UTC' ); // 01:30 on the 5th in Kolkata.

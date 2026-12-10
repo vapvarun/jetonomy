@@ -85,6 +85,7 @@ class VoteResponseContractTest extends WP_UnitTestCase {
 		$this->assertSame( 0, $data['user_vote'] );
 	}
 
+	/** @covers-existing */
 	public function test_vote_then_unvote_both_report_user_vote(): void {
 		$up = $this->call( 'POST', array( 'value' => 1 ) );
 		$this->assertSame( 1, $up['user_vote'] );

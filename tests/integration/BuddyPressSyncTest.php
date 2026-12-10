@@ -72,6 +72,7 @@ class BuddyPressSyncTest extends WP_UnitTestCase {
 		return $space;
 	}
 
+	/** @covers-existing */
 	public function test_joining_the_group_cannot_enter_an_archived_or_locked_space(): void {
 		foreach ( array( 'archived', 'locked' ) as $status ) {
 			$space = $this->linked_space( $status );
@@ -83,6 +84,7 @@ class BuddyPressSyncTest extends WP_UnitTestCase {
 		}
 	}
 
+	/** @covers-existing */
 	public function test_promoting_or_demoting_in_the_group_cannot_enter_a_closed_space(): void {
 		$space = $this->linked_space( 'locked' );
 
@@ -93,6 +95,7 @@ class BuddyPressSyncTest extends WP_UnitTestCase {
 		$this->assertFalse( SpaceMember::is_member( $space, $this->member ), 'demote' );
 	}
 
+	/** @covers-existing */
 	public function test_the_same_group_events_do_sync_an_open_space(): void {
 		$space = $this->linked_space( 'active' );
 
