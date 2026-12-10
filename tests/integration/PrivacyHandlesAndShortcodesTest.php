@@ -153,7 +153,7 @@ class PrivacyHandlesAndShortcodesTest extends WP_UnitTestCase {
 		$viewer = self::factory()->user->create();
 		\Jetonomy\Models\BlockedUser::block( $viewer, $user->ID );
 		wp_set_current_user( $viewer );
-		$res = rest_do_request( new \WP_REST_Request( 'GET', '/jetonomy/v1/users/me/blocked' ) );
+		$res = rest_do_request( new \WP_REST_Request( 'GET', '/jetonomy/v1/users/me/blocks' ) );
 		$this->assertStringNotContainsString( $user->user_login, (string) wp_json_encode( $res->get_data() ) );
 
 		add_filter( 'jetonomy_template_map', static fn( $m ) => $m + array( 'messages' => 'x' ) );
