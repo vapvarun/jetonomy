@@ -1078,6 +1078,7 @@ class CLI {
 		// its counters exactly as it found them.
 		// WB Gamification rows are reported as a note, not a failure: that plugin awards on its own schedule
 		// (and from other members' activity during the run), so its counts are not ours to hold still.
+		self::settle_erase_jobs();
 		$footprint_after = self::qa_footprint();
 		$drift           = array();
 		$gam_drift       = array();
@@ -1118,6 +1119,28 @@ class CLI {
 			\WP_CLI::error( sprintf( '%d test(s) failed -- ACTION TESTS FAILED', $total_fail ) );
 		} else {
 			\WP_CLI::success( sprintf( 'All %d action tests passed. Full stack verified.', $total_pass ) );
+		}
+	}
+
+
+	/**
+	 * Finish the erasure jobs that deleting a fixture account queued, so the footprint compares settled data.
+	 *
+	 * An account delete erases the member's community data in the background (Privacy::ERASE_HOOK), by design; the
+	 * fixtures delete accounts, so without this their profile, roster and restriction rows would still be there
+	 * when the footprint is taken.
+	 */
+	private static function settle_erase_jobs(): void {
+		$hook = \Jetonomy\Privacy::ERASE_HOOK;
+		for ( $round = 0; $round < 200; $round++ ) {
+			$pending = \Jetonomy\Queue::pending_args( $hook );
+			if ( ! $pending ) {
+				return;
+			}
+			foreach ( $pending as $args ) {
+				\Jetonomy\Queue::cancel( $hook, $args );
+				do_action_ref_array( $hook, $args ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- the hook is Privacy::ERASE_HOOK, a jetonomy_ constant.
+			}
 		}
 	}
 

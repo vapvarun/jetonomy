@@ -128,6 +128,7 @@ class PackagingAndSupportFixesTest extends WP_UnitTestCase {
 				}
 			}
 		}
-		$this->assertGreaterThan( 50, $checked );
+		// Free alone carries about 29 of these; Pro's commands add the rest when its repo sits beside this one.
+		$this->assertGreaterThan( is_dir( dirname( JETONOMY_DIR ) . '/jetonomy-pro/includes/cli/commands' ) ? 50 : 20, $checked );
 	}
 }

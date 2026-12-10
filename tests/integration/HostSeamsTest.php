@@ -223,9 +223,9 @@ class HostSeamsTest extends WP_UnitTestCase {
 	public function test_a_re_index_inside_an_edit_is_not_a_second_edit(): void {
 		// Pro Custom Fields rewrites content_plain from a post_updated listener. That derived write must neither run the
 		// veto filter nor announce a second edit.
-		$id      = $this->topic();
-		$log     = $this->spy( 'jetonomy_post_updated' );
-		$vetoes  = new \ArrayObject();
+		$id     = $this->topic();
+		$log    = $this->spy( 'jetonomy_post_updated' );
+		$vetoes = new \ArrayObject();
 		add_filter(
 			'jetonomy_before_update_post',
 			static function ( $proceed, $post_id, $data ) use ( $vetoes ) {
@@ -551,7 +551,8 @@ class HostSeamsTest extends WP_UnitTestCase {
 	}
 
 	public function test_setup_wizard_steps_come_from_the_filter(): void {
-		$this->setExpectedIncorrectUsage( 'WP_Scripts::add' ); // The view prints wp_head() without the front-end scripts registered.
+		// The view prints wp_head() without the front-end scripts registered; whether core flags that depends on the WordPress version.
+		add_filter( 'doing_it_wrong_trigger_error', '__return_false' );
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		$render = static function (): string {
 			ob_start();
