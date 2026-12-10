@@ -551,8 +551,9 @@ class HostSeamsTest extends WP_UnitTestCase {
 	}
 
 	public function test_setup_wizard_steps_come_from_the_filter(): void {
-		// The view prints wp_head() without the front-end scripts registered; whether core flags that depends on the WordPress version.
-		add_filter( 'doing_it_wrong_trigger_error', '__return_false' );
+		// The view prints wp_head(); a header script an earlier test left queued would name a dependency this page never registers.
+		wp_dequeue_script( 'jetonomy-header' );
+		wp_deregister_script( 'jetonomy-header' );
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		$render = static function (): string {
 			ob_start();
