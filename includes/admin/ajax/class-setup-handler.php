@@ -66,6 +66,18 @@ class Setup_Handler {
 		$space_name = sanitize_text_field( wp_unslash( $_POST['space_name'] ?? __( 'Community Discussion', 'jetonomy' ) ) );
 		$space_desc = sanitize_textarea_field( wp_unslash( $_POST['space_description'] ?? '' ) );
 
+		// The wizard form checks this too; a direct request must not create a nameless category and space.
+		if ( '' === trim( $cat_name ) || '' === trim( $space_name ) ) {
+			wp_send_json_error(
+				sprintf(
+					/* translators: 1: the owner-configured noun for a category (lowercase), 2: the owner-configured noun for a space (lowercase). */
+					__( 'Please fill in the %1$s and %2$s name.', 'jetonomy' ),
+					\Jetonomy\jetonomy_label( 'category', false, true ),
+					\Jetonomy\space_label( false, true )
+				)
+			);
+		}
+
 		// Running the wizard again with names that already exist reuses those
 		// rows; it used to add a second "General" and a second space silently.
 		$existing_cat = Category::find_top_level_by_name( $cat_name );
