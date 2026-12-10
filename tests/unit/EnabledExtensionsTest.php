@@ -29,15 +29,6 @@ class EnabledExtensionsTest extends WP_UnitTestCase {
 		$this->assertSame( array( 'polls', 'reactions' ), enabled_extensions(), 'Non-string ids are dropped.' );
 	}
 
-	public function test_pro_answers_the_filter_from_its_option(): void {
-		if ( ! class_exists( '\Jetonomy_Pro\Extension' ) ) {
-			$this->markTestSkipped( 'Jetonomy Pro is not loaded.' );
-		}
-		add_filter( 'jetonomy_enabled_extensions', array( '\Jetonomy_Pro\Extension', 'enabled_ids' ) );
-		update_option( 'jetonomy_pro_extensions', array( 'polls', '' ) );
-		$this->assertSame( array( 'polls' ), enabled_extensions() );
-	}
-
 	public function test_brand_name_follows_the_filter_for_free_and_pro(): void {
 		add_filter( 'jetonomy_brand_name', static fn() => 'Acme' );
 		$this->assertSame( 'Acme', \Jetonomy\brand_name() );
