@@ -881,7 +881,12 @@ class REST_Tests {
 				continue;
 			}
 			$r = $this->rest( 'GET', '/users/by-login/' . rawurlencode( $ul1_login ), array(), $this->admin_id );
-			$this->check( "UN1: by-login resolves '{$ul1_login}'", 200 === $r->get_status() && (int) ( $r->get_data()['id'] ?? 0 ) === $ul1_id, "HTTP {$r->get_status()}" );
+			if ( is_email( $ul1_login ) ) {
+				// An email address must never be an identifier anyone can look a member up by (privacy handles, 2.2.0): only the profile slug resolves.
+				$this->check( "UN1: by-login refuses the email-address login '{$ul1_login}'", 404 === $r->get_status(), "HTTP {$r->get_status()}" );
+			} else {
+				$this->check( "UN1: by-login resolves '{$ul1_login}'", 200 === $r->get_status() && (int) ( $r->get_data()['id'] ?? 0 ) === $ul1_id, "HTTP {$r->get_status()}" );
+			}
 			// UN2: the header hover card passes the /u/{nicename} slug instead.
 			$nicename = (string) get_userdata( $ul1_id )->user_nicename;
 			$r        = $this->rest( 'GET', '/users/by-login/' . rawurlencode( $nicename ), array(), $this->admin_id );
@@ -2095,6 +2100,20 @@ class REST_Tests {
 		$this->check( 'K4: DELETE /users/me → 200', 200 === $r->get_status(), "HTTP {$r->get_status()}" );
 		$this->check( 'K4: response confirms deletion', ! empty( $data['deleted'] ), 'deleted flag not set' );
 		$this->check( 'K4: content_policy = anonymized (default)', 'anonymized' === ( $data['content_policy'] ?? '' ), 'content_policy=' . ( $data['content_policy'] ?? '' ) );
+
+		// The erase is a queued job, and Action Scheduler's own runner only fires after this request ends (or WP-Cron
+		// holds it): run this member's slices now, so K6-K9 read the finished erase on every site.
+		$erase_hook = \Jetonomy\Privacy::ERASE_HOOK;
+		$erase_args = array( $uid, get_current_blog_id(), 1 );
+		for ( $slice = 0; $slice < 50; $slice++ ) {
+			\Jetonomy\Queue::cancel( $erase_hook, $erase_args );
+			do_action_ref_array( $erase_hook, $erase_args );
+			$next = array_values( array_filter( \Jetonomy\Queue::pending_args( $erase_hook ), static fn( $a ) => (int) ( $a[0] ?? 0 ) === $uid ) );
+			if ( ! $next ) {
+				break;
+			}
+			$erase_args = $next[0];
+		}
 
 		// K5: the WP account is gone. Checked against the DB row directly, not
 		// just get_userdata() — core's wp_delete_user() does not check the
