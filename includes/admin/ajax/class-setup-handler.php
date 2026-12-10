@@ -70,7 +70,7 @@ class Setup_Handler {
 		if ( '' === trim( $cat_name ) || '' === trim( $space_name ) ) {
 			wp_send_json_error(
 				sprintf(
-					/* translators: 1: the owner-configured noun for a category (lowercase), 2: the owner-configured noun for a space (lowercase). */
+					/* translators: 1: category label, lowercase (e.g. "category"). 2: the singular space label the site owner configured (e.g. space, group). */
 					__( 'Please fill in the %1$s and %2$s name.', 'jetonomy' ),
 					\Jetonomy\jetonomy_label( 'category', false, true ),
 					\Jetonomy\space_label( false, true )
