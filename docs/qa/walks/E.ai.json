@@ -1,124 +1,109 @@
 {
   "journey": "E.ai",
-  "free": "9af111d9",
-  "pro": "ba34f60",
-  "walked_at": "2026-11-10T10:26:59.066921Z",
-  "walker": "release 2.0.7 combo walk wave 6 (Sonnet) + wave 8 combo (Sonnet)",
+  "free": "9e7c0f76",
+  "pro": "1384326",
+  "walked_at": "2026-12-10T03:52:59Z",
+  "walker": "W4 (Claude)",
   "env": {
-    "mode": "combo (Free+Pro, 17 extensions)",
-    "site": "http://localhost:8911",
+    "mode": "combo",
+    "site": "http://localhost:8898 (Docker smoke-b1)",
     "themes": [
-      "reign-theme"
+      "default"
     ],
     "viewports": [
-      1440,
-      390
+      1280
     ],
     "schemes": [
-      "light",
-      "dark"
+      "light"
     ],
-    "browser": "Chromium via Playwright MCP",
+    "browser": "none (curl + wp-cli + REST)",
     "locale": "en_US"
   },
   "checks": {
     "e-ai.1": {
       "result": "pass",
-      "evidence": "Settings > AI Integration (admin): OpenAI key typed and saved -> field returns '***encrypted***' (key stored encrypted), a 'clear api key' checkbox appears; ticking it and saving removed the key (list-providers api_key_set no). Ollama provider pointed at the walkstub URL, model walkstub.",
-      "screenshot": "qa-artifacts/walk-207/combo/ai1.png"
+      "evidence": "Posted the Settings > AI Integration form (nonce _jt_ai_nonce) with custom provider enabled + api_key: saved (302 settings-updated), stored encrypted (not plaintext), re-rendered input value is '***encrypted***' with placeholder 'Enter API key' (runbook says a 'Leave blank to keep' style placeholder - wording differs, masking works); posting clear_api_key=1 stored api_key ''; wp jetonomy-pro ai provider-status custom shows api_key_set 1/blank accordingly. Provider used: a fake OpenAI-compatible server on 127.0.0.1:9999 (custom provider) run inside the Docker containers, since no real key exists; model output is scripted, so this proves the plugin's handling, not real model quality."
     },
     "e-ai.2": {
       "result": "pass",
-      "evidence": "grace (trust 1) posted 'Make $5000 a week from home...' (published); after the batch review run (hook jetonomy_pro_ai_batch_review, stub verdict spam 0.95 >= auto-spam 0.8) it became status spam; a second grace topic at confidence 0.6 (>= hold 0.5, < 0.8) became pending (held)."
+      "evidence": "grace (trust 1) posted 'Make $5000 a week from home, click here, limited slots': published at once (async design), then the batch review (run by do_action jetonomy_pro_ai_batch_review, the 5-minute sweep) set status spam at confidence 0.92 (>= 0.8) and pending (held) at 0.6 (>= 0.5, id 281); a policy verdict action=flag at 0.6 created a flag 'Flagged by AI review: policy (confidence 0.60)' on post 282. First sweep only baselines the watermark (never sweeps history). Provider used: a fake OpenAI-compatible server on 127.0.0.1:9999 (custom provider) run inside the Docker containers, since no real key exists; model output is scripted, so this proves the plugin's handling, not real model quality."
     },
     "e-ai.3": {
       "result": "pass",
-      "evidence": "bob's genuine SMTP certificate question stayed published after the batch (stub verdict not spam)."
+      "evidence": "bob (trust 4, never sent to the model) posted a long genuine SMTP question in Help Desk (ids 276, 278, 280): stayed publish after sweeps; classifier log shows the sweep batch contained no false hold."
     },
     "e-ai.4": {
       "result": "pass",
-      "evidence": "Auto-spam Threshold 0.3 (below Hold 0.5): 'Auto-spam Threshold must be at least the Hold Threshold. The previous thresholds were kept.' and the old 0.8 stays; 1.5 is clamped to 1 with only the generic 'AI settings saved.' (no specific clamp message)."
+      "evidence": "Threshold 0.3 with hold 0.5 -> not saved, thresholds kept (0.8/0.5) with notice 'Auto-spam Threshold must be at least the Hold Threshold. The previous thresholds were kept.'; threshold 1.5 -> clamped to 1.0 server side, and the input has min=0 max=1 step=0.05 so the browser blocks it first; the clamp itself shows only the generic 'AI settings saved.'"
     },
     "e-ai.5": {
       "result": "pass",
-      "evidence": "GET /ai/usage -> 200 rows per day/provider/feature (ollama spam_detection 9 requests today); /ai/usage/summary -> totals (66 requests, 26,000 prompt / 13,000 completion tokens, cost 0.08) and by_provider rows; bob GET /ai/usage -> 403. Rows also include earlier walks' data, so exact add-up was not re-derived."
+      "evidence": "GET /ai/usage rows: custom/spam_detection 2 requests 2000+2000 tokens cost 0.04, custom/content_moderation 3 requests cost 0.06, one error row; GET /ai/usage/summary total_requests 5, tokens 5000/5000, total_cost 0.10, total_errors 1. With cost_per_1k 0.01 each 1000+1000 token call costs 0.02 so 5 calls = 0.10, matches the daily rows and jt_pro_ai_usage."
     },
     "e-ai.6": {
       "result": "pass",
-      "evidence": "daily_budget 0.01 (already exceeded by recorded cost): a grace spam-looking topic was published unchecked, an admin suggest-reply call fails with 502 'AI request failed. Please try again later.' and wp-admin shows 'Jetonomy AI is not reaching any provider. Last failure ... AI moderation and spam detection are letting content through unchecked until a provider...'. Budget reset to 0 afterwards."
+      "evidence": "daily_budget 0.01 with 0.10 already spent: batch sweep made 0 provider calls (fake log unchanged), grace's new topic stayed publish with 201 (members see no error), debug.log 'Batch review failed, will retry next cycle: Daily AI budget exceeded ($0.1000 / $0.0100).', and the admin screens show the 'Jetonomy AI is not reaching any provider.' notice (generic outage wording, not budget-specific)."
     },
     "e-ai.7": {
       "result": "pass",
-      "evidence": "no provider configured: bob's composer has no AI button, POST topic 201 publish in 146 ms, nothing in debug.log; CLI list-providers 'No rows.', spam-check/summarize 'No AI provider configured...' as plain errors."
+      "evidence": "Before any provider was configured: bob POST topic with spam-like text -> 201 publish, no delay, no AI row; debug.log gained no plugin lines; /community/s/help-desk/new/ HTML has no AI button element (jt-ai-suggest-btn is only printed when a provider and the feature are on); wp jetonomy-pro ai status prints plain output."
     },
     "e-ai.8": {
       "result": "pass",
-      "evidence": "Ollama base URL pointed at a dead path: suggest-reply 502, notice 'Jetonomy AI is not reaching any provider. Last failure 1 second ago (suggestion)...' in wp-admin, bob's new topic still 201 publish; after restoring the URL a successful suggest-reply made the notice disappear."
-    },
-    "e-ai.9": {
-      "result": "pass",
-      "evidence": "Q&A topic in Help Desk, after the suggestion job ran (jetonomy_pro_ai_generate_suggestions): 'AI Suggested Answers' block with a 'Use as reply' button; clicking it put the suggestion text into the composer and posted nothing.",
-      "screenshot": "qa-artifacts/walk-207/combo/ai9.png"
-    },
-    "e-ai.10": {
-      "result": "pass",
-      "evidence": "Configured Ollama provider (walkstub URL) + thread summaries in Settings > AI Integration (min words field enforces >=100). As bob on Feature Requests topic 249 (66 replies) the AI Summary card (.jt-ai-summary: heading, AI badge, text, 3 key points) rendered after the queued generation ran; posting a new reply (4155) deleted the cached summary row and the card was gone on reload; short topic 402 shows no card.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/w8-combo/e-ai-10-card.png"
-    },
-    "e-ai.11": {
-      "result": "pass",
-      "evidence": "bob POST /ai/suggest-reply post_id 99999999 and post 403 (Customer Advisory Board) -> both 404 'Topic not found.'."
-    },
-    "e-ai.12": {
-      "result": "pass",
-      "evidence": "bob's 1st-5th successful suggest-reply 200, 6th -> 429 'You have reached the hourly limit for AI requests. Please try again later.'; admin 7 calls in a row all 200."
-    },
-    "e-ai.13": {
-      "result": "pass",
-      "evidence": "min trust level 3: grace (TL1) POST /ai/suggest-reply -> 403 'You need trust level 3 or higher to use AI features.'; no AI button in her composer or topic page. Reset to 0."
-    },
-    "e-ai.14": {
-      "result": "pass",
-      "evidence": "guest POST /ai/suggest-reply and GET /ai/usage -> 401; bob GET /ai/usage -> 403."
+      "evidence": "Provider made unreachable (fake returns 500 / down): grace's topic still 201 publish; after a sweep the admin Jetonomy screens show 'Jetonomy AI is not reaching any provider. Last failure 1 second ago (batch_review). AI moderation and spam detection are letting content through unchecked until a provider responds...'; after the provider came back and another sweep ran the option jetonomy_pro_ai_outage was removed and the notice was gone. Broke the provider by taking the fake server down rather than editing the key or URL."
     },
     "e-ai.15": {
       "result": "pass",
-      "evidence": "Only an Ollama-shaped stub can answer, so the second provider was a dead Custom endpoint instead of OpenAI/Anthropic: default Custom with order 'custom, ollama' -> spam-check went to ollama after custom logged error_count 1 (next provider in order used); then per-feature override spam_detection=ollama with default Custom -> the call went straight to ollama and custom's error count stayed at 1 (override honoured). Provider names differ from the line, the routing behaviour is as described."
+      "evidence": "Settings: default custom, fallback_chain ollama,custom, spam_detection provider override ollama (second fake provider on 127.0.0.1:9998 speaking Ollama /api/chat). wp jetonomy-pro ai spam-check went to /api/chat (ollama); with the ollama server stopped the same call went to /chat/completions (custom, next in chain). Observation: the post-publish batch sweep uses the content_moderation feature's provider setting when that feature is enabled (code comment in class-batch-reviewer.php says the spam override only applies when spam detection runs alone), so with both features on the spam override is not used there; the runbook text does not say this."
+    },
+    "e-ai.9": {
+      "result": "blocked",
+      "evidence": "NEEDS BROWSER: 'Use as reply' fills the composer without posting needs a browser (click). Server part: unanswered question in Help Desk (qa space, reply_count 0): first view queues async generation, after action-scheduler run the page shows 'AI Suggested Answers' with two answers and two 'Use as reply' buttons for the logged-in member. Only qa spaces, unanswered threads, per the code."
+    },
+    "e-ai.10": {
+      "result": "pass",
+      "evidence": "Thread summary on a long Feature Requests thread (post 78, 40 replies in this seed, runbook says 45): first view queues, after a run the page carries a TL;DR card; posting a new reply removed it until regenerated; a short thread (walk topic) shows none (below min words). Provider used: a fake OpenAI-compatible server on 127.0.0.1:9999 (custom provider) run inside the Docker containers, since no real key exists; model output is scripted, so this proves the plugin's handling, not real model quality."
+    },
+    "e-ai.11": {
+      "result": "pass",
+      "evidence": "bob POST /ai/suggest-reply {post_id:999999} -> 404 'Topic not found.'; same call with post 234 in Customer Advisory Board (bob not a member) -> identical 404 'Topic not found.' (not 403)."
+    },
+    "e-ai.12": {
+      "result": "pass",
+      "evidence": "bob made 5 successful suggest-reply calls (remaining 4,3,2,1,0), the 6th and 7th -> 429 'You have reached the hourly limit for AI requests. Please try again later.'; admin made 7 in a row, all 200. Earlier failing calls (404 and a 502 from a bad fake reply) were not counted."
+    },
+    "e-ai.13": {
+      "result": "pass",
+      "evidence": "min_trust_level 3: grace (trust 1) POST /ai/suggest-reply -> 403 'You need trust level 3 or higher to use AI features.'; topic page HTML has the jt-ai-suggest-btn button for bob (trust 4) and none for grace; resetting to 0 shows it for grace."
+    },
+    "e-ai.14": {
+      "result": "pass",
+      "evidence": "Logged-out POST /ai/suggest-reply -> 401 rest_not_logged_in; logged-out GET /ai/usage -> 401 rest_forbidden; bob GET /ai/usage -> 403 jetonomy_forbidden."
     },
     "e-ai.16": {
       "result": "pass",
-      "evidence": "Insiders Beta (private) topic 216 with a cached summary: guest page 404 'Page not available' with no .jt-ai-summary element or summary text; guest REST GET /posts/216 and /replies 404; test_subscriber and bob POST /ai/suggest-reply on private/missing topics -> 404 'Topic not found.' and the stub call log did not grow (4 -> 4)."
+      "evidence": "Guest GET of the topic in Customer Advisory Board -> 404 'Page not available' page with no summary text; guest POST /ai/suggest-reply -> 401; the web container's fake provider log stayed at 0 requests during the guest and admin views of that topic; jt_pro_ai_cache has 0 rows for it. A summary for the private topic was never generated (2 replies under min words), so the 'summary exists but must not show to guests' case was not exercised."
     },
     "e-ai.17": {
-      "result": "pass",
-      "evidence": "Arabic topic (omar, 180 words, 3 replies) summarised: AI Summary card paragraph and key points dir=auto resolve rtl, wrap inside the card at 1440 (right 961) and 390 (right 358 of 390), no horizontal scroll; the moderation flag 'Flagged by AI review: <Arabic reason>' shows in Moderation > Flags (starts Latin so it reads LTR with the Arabic run embedded). The 159-char General Discussion topic summary card wraps at 390 (right 358, no scroll).",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/w8-combo/e-ai-17-ar-390.png"
+      "result": "blocked",
+      "evidence": "NEEDS BROWSER: Arabic rendering direction and 390px wrapping need a browser. Not run."
     },
     "e-ai.18": {
       "result": "pass",
-      "evidence": "wp jetonomy-pro ai status, list-providers, provider-status ollama, test-provider ollama, spam-check --content, summarize --content, batch-review-status all answer in plain output with and without a provider (without: 'Unknown provider id' / 'No AI provider configured' errors); no jetonomy notices in debug.log."
+      "evidence": "wp jetonomy-pro ai status, list-providers, provider-status custom, test-provider custom, spam-check --content (verdict spam / pass), summarize --content, batch-review-status all print plain output with a provider; with every provider disabled they print plain 'Error: No AI provider configured. Run `wp jetonomy-pro ai list-providers` to see status.' (spam-check, summarize) or 'Provider \"custom\" is not active' (test-provider) with no PHP notices in debug.log. Minor: status reports provider_count 2 while all are disabled (counts configured ones)."
     },
     "e-ai.19": {
       "result": "pass",
-      "evidence": "Batch reviewer (hook jetonomy_pro_ai_batch_review, reply shape {items:[{key,spam,confidence,action}]}): flagged a past post (watermark reset) with a pending flag; with the stub returning 500 the run published content unchanged and kept the watermark at 15856, after clearing the 500 the next cycle marked post 15857 spam and advanced to 15857; with a  daily budget and  spent no model call was made (calls 11 -> 11), the new post stayed published and the log reads 'Batch review failed, will retry next cycle: Daily AI budget exceeded'."
+      "evidence": "Sweep with provider down: watermark stayed at 287 and the spam topic stayed publish; after the provider returned the next sweep advanced the watermark to 288 and set the topic to spam (retry next cycle); budget honoured (check 6); flag verdicts create flags (check 2)."
     },
     "e-ai.20": {
       "result": "pass",
-      "evidence": "Set the site timezone to Pacific/Kiritimati (UTC+14, site date 2026-11-11 while UTC date 2026-11-10): an AI call wrote the usage row under date 2026-11-11, and yesterday's $5 row no longer counted against the budget (batch review ran). Timezone and budget restored afterwards."
+      "evidence": "timezone_string Pacific/Pago_Pago (UTC-11, 2026-12-09 16:52 local vs 2026-12-10 03:52 UTC): a new AI call wrote a jt_pro_ai_usage row dated 2026-12-09 and GET /ai/usage returned end 2026-12-09, i.e. site-local buckets. Timezone restored to empty."
     },
     "e-ai.21": {
       "result": "pass",
-      "evidence": "saving with a rejected threshold shows 'Auto-spam Threshold must be at least the Hold Threshold. The previous thresholds were kept.' followed by 'Your other changes were saved.' (not 'AI settings saved.')."
+      "evidence": "Saving a rejected threshold (0.3 below hold 0.5) rendered only the single 'Auto-spam Threshold must be at least the Hold Threshold...' notice; a normal save rendered only 'AI settings saved.'"
     }
   },
-  "proposed_checks": [],
-  "runbook_fixes": [
-    {
-      "check": "e-ai.21",
-      "now": "the threshold-kept notice is followed by Your other changes were saved. instead of AI settings saved."
-    }
-  ],
-  "walk_notes": [
-    "wave 8 combo walk 2026-11-10T10:26:59.066921Z: re-walked non-pass checks e-ai.10,e-ai.15,e-ai.16,e-ai.17,e-ai.19,e-ai.20"
-  ]
+  "proposed_checks": []
 }

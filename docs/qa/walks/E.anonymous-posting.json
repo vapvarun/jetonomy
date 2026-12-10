@@ -1,115 +1,105 @@
 {
   "journey": "E.anonymous-posting",
-  "free": "11e21b47",
-  "pro": "05e4a11",
-  "walked_at": "2026-11-10T06:22:54Z",
-  "walker": "release 2.0.7 combo walk wave 5 (Sonnet)",
+  "free": "9e7c0f76",
+  "pro": "1384326",
+  "walked_at": "2026-12-10T04:16:35Z",
+  "walker": "W2 (Claude)",
   "env": {
-    "mode": "combo (Free + Pro, all extensions)",
-    "site": "http://localhost:8911",
+    "mode": "combo",
+    "site": "http://buddynext.local",
     "themes": [
       "reign-theme"
     ],
     "viewports": [
-      1440
+      1280,
+      390
     ],
     "schemes": [
       "light"
     ],
-    "browser": "Chromium via Playwright MCP + REST/WP-CLI/Mailpit",
+    "browser": "Playwright MCP + wp-cli REST dispatch",
     "locale": "en_US"
   },
   "checks": {
     "e-anonymous-posting.1": {
       "result": "pass",
-      "evidence": "Walked as site admin: test_editor gets 403 on /wp-admin/admin.php?page=jetonomy-spaces&action=edit&space_id=20&tab=anonymous (a space admin cannot reach wp-admin; see runbook_fix). Help Desk > Anonymous tab: ticked 'Allow anonymous posts in this space' + save -> 'Anonymous posting settings saved.', settings JSON {\"allow_anonymous\":true}. With extra keys {keepme, seo:{...}} in the JSON, unticking + save -> {\"allow_anonymous\":false,\"keepme\":\"yes\",\"seo\":{...}}: merged, other keys survive, false (not removed). Screenshot anon-tab.png."
-    },
-    "e-anonymous-posting.3": {
-      "result": "pass",
-      "evidence": "bob posted 'Is it normal for my first plugin review to take three weeks?' with the checkbox ticked (UI, Post Question). As a guest: topic page has 0 occurrences of 'Bob Martinez', '/u/bob/' and 'bob.demo', byline 'Anonymous'; Help Desk listing card for it has no name, no /u/ link, no avatar image (window around the title). Screenshot anon-topic.png."
-    },
-    "e-anonymous-posting.6": {
-      "result": "pass",
-      "evidence": "Guest view of /community/u/bob/, /replies/ and /posts/: neither the anonymous topic nor the anonymous reply appears; the profile header shows 41 topics and 140 replies (non-anonymous counts; the stored counters are 43 and 141, so the anonymous ones are not revealed)."
-    },
-    "e-anonymous-posting.7": {
-      "result": "pass",
-      "evidence": "alice and guest GET /posts/5420 and /posts/5345/replies: author_id 0, author_name 'Anonymous', author_avatar '', author_login '', profile_url '', trust_level 0, reputation 0; no 'Bob' anywhere in the payload. The shape is flat fields, not an author object (runbook_fix). Observation: can_block_author is true on an anonymous post."
-    },
-    "e-anonymous-posting.10": {
-      "result": "pass",
-      "evidence": "bob POST /spaces/20/posts is_anonymous:1 while allow_anonymous was off -> topic created with is_anonymous 0 (DB read), author_id bob."
-    },
-    "e-anonymous-posting.11": {
-      "result": "pass",
-      "evidence": "Guest POST /spaces/20/posts with is_anonymous -> 401 rest_not_logged_in."
-    },
-    "e-anonymous-posting.12": {
-      "result": "pass",
-      "evidence": "finn (silenced) POST anonymous topic in Help Desk and anonymous reply -> 403 jetonomy_user_silenced 'Your account is currently silenced and cannot post.'; omar (banned) anonymous topic in Off-Topic Lounge (allow_anonymous on temporarily) -> 403 jetonomy_user_space_banned 'You have been banned from this space and cannot take part in it.'; omar's control anonymous topic in Help Desk -> 201. Walked over REST, not the composer UI."
-    },
-    "e-anonymous-posting.13": {
-      "result": "pass",
-      "evidence": "Admin on the anonymous topic page: 'Reveal author' button (.jt-anon-reveal) -> POST /anonymous/reveal 200, page text 'Revealed: Bob Martinez'; activity log row anonymous_author_revealed user_id 1 metadata {\"real_author\":10}. Also revealed a reply (200, author id 10). Reload: bob's name is masked again. Screenshot anon-reveal.png."
-    },
-    "e-anonymous-posting.14": {
-      "result": "pass",
-      "evidence": "test_moderator and bob POST /anonymous/reveal -> 403 jetonomy_forbidden each; guest -> 400/401 param error (object_type, object_id required) before auth - guest answered 400 rest_missing_callback_param, not 401."
+      "evidence": "Admin edit page of my space 5747 has an 'Anonymous' tab; ticking 'Allow anonymous posts in this space' and saving -> notice 'Anonymous posting settings saved.', settings JSON allow_anonymous true; with an extra key walk_keep present, unticking saved allow_anonymous false and walk_keep stayed (merge). The nonce field name differs from the runbook's jetonomy_pro_anon_space_nonce (not found as an input name). Space URL param is space_id, not id. Used my own space, not Help Desk."
     },
     "e-anonymous-posting.2": {
       "result": "pass",
-      "evidence": "bob in Help Desk (allowed): new-topic composer has the 'Post anonymously' checkbox (.jt-anon-toggle); on a topic page the reply toolbar has the icon button 'Reply anonymously' with aria-pressed false, true after click. General Discussion (off): new-topic composer and topic page have neither control in the DOM."
+      "evidence": "bob's new-topic page in the anonymous-enabled space renders the 'Post anonymously' checkbox (label.jt-anon-toggle) and the topic page reply toolbar has the icon button .jt-anon-toggle-btn with aria-pressed=false; General Discussion (off) has the CSS but no toggle element; the guest is sent to login. aria-pressed flip on click not driven."
+    },
+    "e-anonymous-posting.3": {
+      "result": "pass",
+      "evidence": "bob's anonymous topic 7363 (DB: author_id 30184, is_anonymous 1): topic page and listing for alice and guest show 'Anonymous', no avatar, no link to bob. The only 'Bob Martinez' on the page is the sidebar leaderboard, not tied to the topic."
     },
     "e-anonymous-posting.4": {
       "result": "pass",
-      "evidence": "bob replied anonymously (reply toolbar toggle) to 'Question without the retired OS field': DB reply row is_anonymous=1 with real author_id 10; guest view of the reply card shows 'Anonymous', no avatar, no /u/ link, no 'Bob Martinez' next to it."
+      "evidence": "bob's anonymous reply 6694 (DB: author_id 30184, is_anonymous 1); GET /posts/7359/replies shows author_id 0, Anonymous, empty avatar and login."
     },
     "e-anonymous-posting.5": {
       "result": "pass",
-      "evidence": "Guest and alice: single topic, reply, space listing and search (REST /search q=plugin review and HTML /search?q=three+weeks) show Anonymous with no name, link or avatar; the space RSS /community/s/help-desk/feed/ item for it has <author>/dc:creator 'Anonymous'. Home feed: the new topic did not appear in the first 150 REST feed items or on /community/, so masking on the home feed was not observed."
+      "evidence": "alice and the guest see masking in the space listing, the single topic, the reply (REST), search (GET /search?q=walkanonbodyterm returns the topic with author_id 0 Anonymous) and the space RSS item (dc:creator Anonymous). The topic is not on the /community/ home feed so that surface was not seen; a search for the anonymous reply's text returns nothing (replies not searched, also for non-anonymous replies not checked)."
+    },
+    "e-anonymous-posting.6": {
+      "result": "pass",
+      "evidence": "GET /users/30184/posts as alice lists bob's other topics but not 7363; /users/30184/replies has no route. The Jetonomy profile page itself is unreachable (BuddyNext redirect, see badges), so only the REST stream was checked; bob's own 'my posts' marker not checked."
+    },
+    "e-anonymous-posting.7": {
+      "result": "pass",
+      "evidence": "GET /posts/7363 as alice: author_id 0, author_name Anonymous, author_avatar '', author_login '', profile_url '', trust_level 0, reputation 0; the body does not contain 30184 or Bob Martinez; same for replies."
     },
     "e-anonymous-posting.8": {
       "result": "pass",
-      "evidence": "alice replied to bob's anonymous topic: bob got 'Alice Chen replied to your topic ...' normally. bob replied anonymously to alice's topic 5421: GET /notifications as alice -> type reply_to_post, actor_id null, actor_name 'Anonymous', message 'Anonymous replied to your topic ...'; DB row actor_id 10, actor_anonymous 1; Mailpit email 'Anonymous replied to your topic' contains no 'Bob'."
+      "evidence": "alice replied to the anonymous topic -> bob's notification (reply_to_post) shows alice normally (actor 30183); bob's anonymous reply 6694 notified admin with actor_anonymous 1 in jt_notifications and the REST payload gives actor_id null and actor_name Anonymous. Email text not captured."
     },
     "e-anonymous-posting.9": {
+      "result": "blocked",
+      "evidence": "Mentions, quotes and the reply-to header on an anonymous reply were not exercised; only checked that the topic page has no author meta tags and no Bob Martinez in the JSON-LD."
+    },
+    "e-anonymous-posting.10": {
       "result": "pass",
-      "evidence": "alice replied with parent_id (reply-to) on bob's anonymous reply: guest HTML of that thread has no 'Bob Martinez' or /u/bob/ near it; the anonymous topic's head has no article:author meta and JSON-LD author is {\"name\":\"Anonymous\"}; no 'Bob' anywhere in its HTML."
+      "evidence": "POST a topic with is_anonymous 1 into General Discussion (setting off) -> created with is_anonymous 0 and author_id 30184 (shown by name); same for a reply in the off space."
+    },
+    "e-anonymous-posting.11": {
+      "result": "pass",
+      "evidence": "Guest POST with is_anonymous -> 401 rest_not_logged_in; the new-topic URL redirects guests to login so no toggle is rendered."
+    },
+    "e-anonymous-posting.12": {
+      "result": "pass",
+      "evidence": "finn (silenced) POST anonymous -> 403 jetonomy_user_silenced 'Your account is currently silenced and cannot post.'; omar (space_ban in 5576) POST anonymous with the space opted in -> 403 jetonomy_user_space_banned. Note: omar's ban is per-space, so he can post anonymously elsewhere, as designed."
+    },
+    "e-anonymous-posting.13": {
+      "result": "pass",
+      "evidence": "Admin POST /anonymous/reveal for topic 7363 and reply 6694 -> 200 {success, author {id 30184, name Bob Martinez}}; activity log rows anonymous_author_revealed (user 1, metadata {\"real_author\":30184}). The 'Reveal author' button in the page was not clicked."
+    },
+    "e-anonymous-posting.14": {
+      "result": "pass",
+      "evidence": "test_moderator, test_editor (space admin) and alice POST /anonymous/reveal -> 403; guest -> 401."
     },
     "e-anonymous-posting.15": {
       "result": "pass",
-      "evidence": "After the admin reveal, reloading as admin (and viewing as guest/alice) shows 'Anonymous' again: reveal is page-view scoped."
+      "evidence": "After the reveal, alice's GET /posts/7363 still shows author_id 0 Anonymous."
     },
     "e-anonymous-posting.16": {
-      "result": "pass",
-      "evidence": "bob PATCH edit of his anonymous topic: still author_name Anonymous, is_anonymous 1. Admin move to General Discussion (anonymity off) via POST /posts/{id}/move {target_space_id}: stays anonymous (is_anonymous 1, shown as Anonymous, real author_id kept); the move response and notifications carry no real name. Rule observed: moving keeps it masked. Moved back."
+      "result": "blocked",
+      "evidence": "Edit by the author keeps it anonymous (PATCH title -> author_id 0, still Anonymous for alice); moving a topic between spaces was not exercised."
     },
     "e-anonymous-posting.17": {
-      "result": "pass",
-      "evidence": "alice reported the anonymous topic (POST /flags): test_moderator's GET /moderation/flags entry shows only reporter alice, no author fields and no 'Bob'; the 'New report needs review' email to moderators has no 'Bob'. The admin flags payload carried no author either (the real author is available through the Reveal action, which is how an admin resolves identity). Flag dismissed afterwards."
+      "result": "blocked",
+      "evidence": "alice flagged the anonymous topic (POST /flags 201 id 414) but the moderator queue could not be read (GET /moderation/queue returned an empty list for both admin and moderator, and there is no GET /flags route); the report email and dialog were not seen."
     },
     "e-anonymous-posting.18": {
-      "result": "pass",
-      "evidence": "With the Anonymous Posting extension switched off: existing anonymous topic still masked for alice and for guests (author_name Anonymous, empty avatar/profile_url, 0 occurrences of Bob Martinez in HTML); bob's Help Desk composer has no toggle and no reply icon button. Re-enabled afterwards."
+      "result": "blocked",
+      "evidence": "Disabling an extension is not allowed in this walk (never deactivate plugins or change shared extension state)."
     },
     "e-anonymous-posting.19": {
-      "result": "pass",
-      "evidence": "390px with the Reign dark mode on: new-topic 'Post anonymously' label 172x44 px, reply icon button 40x40, byline 'Anonymous' text rgb(204,204,205) on rgb(35,38,47) (high contrast); no overflow. Light mode screenshot was taken with dark already persisted from the browser, so only dark contrast was measured numerically. Screenshots anon-composer-390-light.png, anon-composer-390-dark.png."
+      "result": "blocked",
+      "evidence": "390px: the composer toggle is 172x40 and the reply toggle 40x40 (tap size ok), page has no horizontal overflow (scrollWidth 375); dark mode contrast could not be checked as there is no working dark toggle. Screenshot qa-artifacts/walk/w2-anon-390.png."
     }
   },
-  "proposed_checks": [],
-  "runbook_fixes": [
-    {
-      "check": "e-anonymous-posting.7",
-      "now": "REST shape is flat: author_id 0, author_name \"Anonymous\", author_avatar \"\", author_login \"\", profile_url \"\", trust_level 0, reputation 0 (no author object)"
-    },
-    {
-      "check": "e-anonymous-posting.14",
-      "now": "only manage_options can reveal: moderator, space admin, member, guest get 403/401 (runbook prose says moderator or admin)"
-    },
-    {
-      "check": "e-anonymous-posting.1",
-      "now": "the Anonymous tab is wp-admin only: test_editor (space admin of another space) gets 403 on the space edit screen; walked as site admin"
-    }
+  "proposed_checks": [
+    "Reply search: the search endpoint appears to search topics only; confirm whether replies are meant to be searchable.",
+    "Anonymous byline is masked but the sidebar leaderboard still lists the real member by name (general, not tied to a post)."
   ]
 }

@@ -1,109 +1,98 @@
 {
   "journey": "E.analytics",
-  "free": "9af111d9",
-  "pro": "ba34f60",
-  "walked_at": "2026-11-10T10:38:44.829101Z",
-  "walker": "release 2.0.7 combo walk wave 6 (Sonnet) + wave 8 combo (Sonnet)",
+  "free": "9e7c0f76",
+  "pro": "1384326",
+  "walked_at": "2026-12-10T04:01:57Z",
+  "walker": "W3 wp-cli/REST/file walk (Claude)",
   "env": {
-    "mode": "combo (Free+Pro, 17 extensions)",
-    "site": "http://localhost:8911",
+    "mode": "combo",
+    "site": "http://buddynext.local",
     "themes": [
       "reign-theme"
     ],
     "viewports": [
-      1440,
+      1280,
       390
     ],
     "schemes": [
-      "light",
-      "dark"
+      "light"
     ],
-    "browser": "Chromium via Playwright MCP",
+    "browser": "none (wp-cli + REST app-password + DB/file reads)",
     "locale": "en_US"
   },
   "checks": {
     "e-analytics.1": {
-      "result": "pass",
-      "evidence": "admin.php?page=jetonomy-pro-analytics (30d): Topics 194 +162.2%, Replies 1,043 +263.4%, Active users 27 'New', Votes card present.",
-      "screenshot": "qa-artifacts/walk-207/combo/an1.png"
+      "result": "blocked",
+      "evidence": "Admin page needs a browser (needs browser). API half: GET /analytics/overview?range=7d,30d,90d as admin -> 200 with non-zero posts, replies, new_users, votes, active_users (30d: 143, 646, 19, 1103, 322) and *_change values (post_change 72.3, vote_change null when no prior data); 'New' label is UI."
     },
     "e-analytics.2": {
-      "result": "pass",
-      "evidence": "7d/30d/90d topics 118 / 194 / 344 and replies 457 / 1,043 / 1,404 (monotonic, 30d totals equal the CSV sums 194 / 1,043); health row shows 'Median time to first reply' and 'Topics answered within 24h'; card nouns Topics/Replies."
+      "result": "blocked",
+      "evidence": "Numbers: 7d 25 posts / 16 replies <= 30d 143 / 646 <= 90d 314 / 1263, all <= totals (347 published topics, 1278 replies). The overview payload has no median-first-reply or answered-within-24h keys (it carries only range, since, until, posts, replies, new_users, votes, active_users, *_change, daily_*, trend), so the health row and the renamed labels could not be checked without the browser (needs browser)."
     },
     "e-analytics.3": {
-      "result": "pass",
-      "evidence": "clicked 7, 30, 90 Days in quick succession: after settling the active button is 90 Days and the cards show the 90d numbers (344 / 1,404), then 7d and 30d clicks match their REST numbers.",
-      "screenshot": "qa-artifacts/walk-207/combo/an3.png"
+      "result": "blocked",
+      "evidence": "Rapid range switching is a browser interaction (needs browser)."
     },
     "e-analytics.4": {
       "result": "pass",
-      "evidence": "GET /analytics/overview?range=7d / 30d / 90d -> 200; 7d replies 457 <= 30d 1,043 <= 90d 1,404 (the payload carries since/until, no 'days' key)."
+      "evidence": "7d: posts 25, since 2026-12-03 05:00:00; 30d: posts 143, since 2026-11-10 05:00:00; 90d: 314. The range key and totals differ and 7d <= 30d <= 90d. The payload carries since/until (not a 'days' field)."
     },
     "e-analytics.5": {
       "result": "pass",
-      "evidence": "range=custom&start=2026-11-01&end=2026-11-10 -> 200 with since/until of that window; start/end without range=custom ignored (answers 30d); end before start -> 400 rest_invalid_param 'Invalid parameter(s): range'. Sum-of-daily-rows was checked for the 30d CSV only."
+      "evidence": "range=custom&start=2026-11-10&end=2026-11-20 -> 200, since 2026-11-10 05:00:00 until 2026-11-21 04:59:59 (site timezone America/New_York), posts 40 = sum of daily_posts 40, replies 351 = sum of daily_replies 351. start/end without range=custom -> treated as 30d. end before start -> 400 rest_invalid_param 'A custom range needs a valid start and end date (YYYY-MM-DD), with the end on or after the start and no more than 366 days later.'"
     },
     "e-analytics.6": {
-      "result": "pass",
-      "evidence": "Export CSV downloaded jetonomy-analytics-2026-11-10.csv, header Date,Topics,Replies,\"New Users\",Votes, 30 data rows, topic and reply column sums 194 / 1,043 equal the dashboard cards."
+      "result": "blocked",
+      "evidence": "The Export button download needs a browser (needs browser). REST: GET /analytics/export?range=7d -> 200 CSV 'Date,Topics,Replies,\"New Users\",Votes' with 7 rows 2026-12-03..2026-12-09; totals equal the 7d overview (25, 16, new users 13 = 1+12, votes 6). File name header not checked."
     },
     "e-analytics.7": {
       "result": "pass",
-      "evidence": "`wp jetonomy-pro analytics export --format=csv` prints the 31-line CSV (header + 30 days) with no PHP warnings."
+      "evidence": "wp jetonomy-pro analytics export --format=csv -> stdout CSV, 31 lines (header + 30 days), same header as REST, stderr empty. --to=<file> and --range options exist."
     },
     "e-analytics.8": {
-      "result": "pass",
-      "evidence": "Seeded 85 replies from grace so she ranks 2nd in 30 Days. At 1440 and 390: Top Spaces 10 rows and Top Contributors 9 rows (limit 10, only ranked actives), Grace Oluwaseun Adeyemi-Whitfield wraps to two lines inside her cell (57px row, right edge inside the row), no horizontal scroll (scrollWidth == viewport), tables sit in their cards.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/w8-combo/e-analytics-8-390.png"
+      "result": "blocked",
+      "evidence": "Needs 1440/390 tables and Grace's name wrapping (needs browser)."
     },
     "e-analytics.9": {
-      "result": "pass",
-      "evidence": "The dashboard offers 7/30/90 only; fetched the real REST responses for an empty custom range (range=custom&start=2000-01-01&end=2000-01-07: zeros, empty lists) and served them to the page: cards read 0 with a dash for change (no NaN), Activity Trend, Top Spaces and Top Contributors each show 'No data for this period.', Content Health/Moderation read 0/dashes.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/w8-combo/e-analytics-9-empty.png"
+      "result": "blocked",
+      "evidence": "Empty-period widget text needs a browser (needs browser). A custom range with no data was not requested."
     },
     "e-analytics.10": {
-      "result": "pass",
-      "evidence": "analytics request aborted: panel shows 'Could not reach the server.' (+ reload hint); a 500 answer shows 'Could not load analytics. Try refreshing the page.'.",
-      "screenshot": "qa-artifacts/walk-207/combo/an10.png"
+      "result": "blocked",
+      "evidence": "Needs network blocking in a browser (needs browser)."
     },
     "e-analytics.11": {
-      "result": "pass",
-      "evidence": "1881px: .jtp-analytics max-width none, right edge flush with the wrap (gap 0px), no #jtp-diff-panel and no 'Verify dual-path' text."
+      "result": "blocked",
+      "evidence": "Needs a 1881px viewport computed style (needs browser). Server side: diff-report route exists and is admin-only (see .14)."
     },
     "e-analytics.12": {
       "result": "pass",
-      "evidence": "test_moderator (Editor): GET /analytics/overview, /export, /diff-report -> 403 jetonomy_forbidden and no Analytics menu entry; after granting jetonomy_view_analytics overview and export -> 200 (cap removed afterwards)."
+      "evidence": "test_moderator GET overview, export and diff-report -> 403 jetonomy_forbidden. A throwaway user with the jetonomy_view_analytics capability (removed afterwards) -> overview 200 and export 200, diff-report 403. The missing menu entry needs a browser."
     },
     "e-analytics.13": {
       "result": "pass",
-      "evidence": "bob: overview, export, diff-report -> 403 jetonomy_forbidden; guest -> 401 for all three; bob opening the wp-admin analytics URL gets 'Sorry, you are not allowed to access this page.'."
+      "evidence": "bob: overview, export, diff-report -> 403 jetonomy_forbidden; guest: all three -> 401 rest_forbidden. The WordPress permission screen for the admin URL needs a browser."
     },
     "e-analytics.14": {
       "result": "pass",
-      "evidence": "GET /analytics/diff-report: admin 200, bob and test_moderator 403."
+      "evidence": "diff-report: bob 403, guest 401, test_moderator 403, throwaway analytics-capability user 403, admin 200."
     },
     "e-analytics.15": {
-      "result": "pass",
-      "evidence": "390px: no page overflow, range buttons and Export CSV inside the viewport, tables do not move the page.",
-      "screenshot": "qa-artifacts/walk-207/combo/an15-390.png"
+      "result": "blocked",
+      "evidence": "Needs 390px (needs browser)."
     },
     "e-analytics.16": {
-      "result": "fail",
-      "evidence": "wp-admin has no dark scheme here; with the plugin's dark tokens forced on (html data-theme=dark, body.jt-dark, prefers-color-scheme dark) the Analytics cards, panels and tables stay white: pro-admin.css .jtp-card/.jtp-panel use background:#fff and .jtp-card-value color:#1d2327, labels #646970, chart axis text #646970 - raw hex, not tokens. Readable on a light admin but not token-driven, so a dark admin scheme would get white panels.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/w8-combo/e-analytics-16-dark.png"
+      "result": "blocked",
+      "evidence": "Needs dark admin scheme (needs browser)."
     },
     "e-analytics.17": {
       "result": "pass",
-      "evidence": "wp_jt_pro_analytics_aggregate has 0 rows yet the dashboard shows 194 topics / 1,043 replies, so totals come from the live tables."
+      "evidence": "30d overview posts 143 and replies 646 equal live counts from jt_posts and jt_replies over the same window (143 and 646). The aggregate table wp_jt_pro_analytics_aggregate exists; the old-data case (rows before the table) was not separately isolated."
     },
     "e-analytics.18": {
       "result": "pass",
-      "evidence": "site timezone America/Los_Angeles (UTC-8): `analytics export` day rows moved: 2026-11-10 81 topics (UTC) became 2026-11-09 82 (items from 00:00-08:00 UTC count in the previous local day); timezone restored."
+      "evidence": "Site timezone America/New_York. 25 topics have created_at on UTC 2026-12-10 03:xx (22:xx local on 12-09); the 7d overview and CSV put all 25 in the local day 2026-12-09, none in 12-10. The 7d window starts 05:00:00 UTC (local midnight)."
     }
   },
-  "proposed_checks": [],
-  "walk_notes": [
-    "wave 8 combo walk 2026-11-10T10:38:44.829101Z: re-walked non-pass checks e-analytics.8,e-analytics.9,e-analytics.16"
-  ]
+  "proposed_checks": []
 }

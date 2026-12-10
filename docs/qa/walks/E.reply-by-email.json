@@ -1,99 +1,90 @@
 {
   "journey": "E.reply-by-email",
-  "free": "11e21b47",
-  "pro": "05e4a11",
-  "walked_at": "2026-11-10T05:23:28Z",
-  "walker": "release 2.0.7 combo walk wave 5 (Sonnet)",
+  "free": "9e7c0f76",
+  "pro": "1384326",
+  "walked_at": "2026-12-10T03:45:24Z",
+  "walker": "W3 wp-cli/REST/file walk (Claude)",
   "env": {
-    "mode": "combo (Free + Pro, all extensions)",
-    "site": "http://localhost:8911",
+    "mode": "combo",
+    "site": "http://buddynext.local",
     "themes": [
       "reign-theme"
     ],
     "viewports": [
-      1440
+      1280,
+      390
     ],
     "schemes": [
       "light"
     ],
-    "browser": "Chromium via Playwright MCP + REST/WP-CLI/Mailpit",
+    "browser": "none (wp-cli + REST app-password + DB/file reads)",
     "locale": "en_US"
   },
   "checks": {
-    "e-reply-by-email.3": {
-      "result": "pass",
-      "evidence": "Signed (HMAC-SHA256 of timestamp+token with the saved secret) POST /reply-by-email/inbound with a CLI-generated reply token for bob/post 249 and body 'Thanks, restarting the queue worker fixed it for me.' -> 200 {success:true}; reply stored with author bob. (Reply by Email was set to webhook mode with domain reply.example.test for this walk and restored to its original options afterwards.)"
-    },
-    "e-reply-by-email.4": {
-      "result": "pass",
-      "evidence": "Same inbound with a '> On Tuesday, Alice wrote:' quoted block and '-- ' signature -> stored reply content_plain is only 'Thanks, restarting the queue worker fixed it for me.' (reply deleted afterwards)."
-    },
-    "e-reply-by-email.5": {
-      "result": "pass",
-      "evidence": "Inbound with To reply+garbage@... -> 400 jetonomy_reply_token_invalid 'Invalid token structure.'; a token with a tampered body -> 400 'Malformed token.'"
-    },
-    "e-reply-by-email.7": {
-      "result": "pass",
-      "evidence": "Unsigned inbound -> 403 jetonomy_webhook_missing_signature 'Webhook request is not signed.'; wrong signature -> 403 jetonomy_webhook_signature_invalid 'Webhook signature mismatch.'"
-    },
-    "e-reply-by-email.9": {
-      "result": "pass",
-      "evidence": "Signed payload without To -> 400 'No To address found in payload.'; To without a reply token -> 400 'No reply token found in To address.'"
-    },
-    "e-reply-by-email.8": {
-      "result": "pass",
-      "evidence": "Extension removed from jetonomy_pro_extensions -> POST inbound 404 rest_no_route; re-enabled. IMAP chosen + fully configured and webhook called -> 400 jetonomy_inbound_method_disabled 'Inbound webhook method is not enabled.' (the 503 'not set up yet' appears when IMAP is chosen but not configured: seen in wave 1). Behaviour sensible; runbook line text is stale about which code fires when IMAP is configured."
-    },
-    "e-reply-by-email.6": {
-      "result": "pass",
-      "evidence": "Genuine cross-post replay: decoded bob's valid token for post 5342, rewrote p to 5343 (and re-encoded), POST inbound -> 400 jetonomy_reply_token_invalid 'Token signature mismatch.'; no reply created on 5343. Tampered expiry (e+999999) and tampered user id (u=1) -> both 400 'Token signature mismatch.'."
-    },
     "e-reply-by-email.1": {
-      "result": "pass",
-      "evidence": "Admin autologin, Settings > Reply by Email (admin.php?page=jetonomy-settings&tab=reply-by-email). Chose Inbound Webhook, domain reply.walk.test, Save -> notice 'Reply by Email settings saved.'. Signing secret is auto-generated and shown read-only on the tab (webhook URL + Secret). Then chose IMAP, host/user/password, saved, reloaded: IMAP Password placeholder 'Leave blank to keep the current password', value empty. Screenshot qa-artifacts/walk-207/combo/rbe1.png. Note: there is no editable signing-secret field; it is generated on activation."
+      "result": "blocked",
+      "evidence": "Needs Settings > Reply by Email in a browser (toast text, IMAP password hint) (needs browser). Setting side done through the option: provider webhook with domain and secret works (see .3); config now shows provider imap, ready empty (default)."
     },
     "e-reply-by-email.2": {
       "result": "pass",
-      "evidence": "alice replied to bob's topics 5346 and 5345 (bob digest freq set to off so instant email goes out; restored to weekly). Mailpit emails to bob carry Reply-To reply+<token>@reply.walk.test. Decoded tokens: u=10,p=5345 h=f5aea0.. vs u=10,p=5346 h=f5f531..; earlier mail to alice carried u=9,p=3264. Token differs per user and per post."
+      "evidence": "Filter jetonomy_email_headers (the one the mailer uses) for a reply_to_post notification: bob gets 'Reply-To: reply+<token>@buddynext.local' with token {u:30184,p:7323,t:reply,e,h}, alice gets a different token {u:30183,p:7323,...}; token embeds user and post so it differs per both. Captured at the filter, not from a delivered mail. Webhook provider was switched on temporarily (the imap default with no host adds no Reply-To)."
+    },
+    "e-reply-by-email.3": {
+      "result": "pass",
+      "evidence": "Provider set to webhook with secret via option (restored afterwards). Signed Mailgun-style form POST (timestamp+token+HMAC-SHA256) /wp-json/jetonomy/v1/reply-by-email/inbound To reply+<bob token>@domain body 'Thanks, restarting the queue worker fixed it for me.' -> 200 {success:true}; reply 6667 on topic 7323 author_id 30184 (bob), status publish. Note the route is under jetonomy/v1 (not jetonomy-pro/v1). Mention/notification created for alice in .15."
+    },
+    "e-reply-by-email.4": {
+      "result": "pass",
+      "evidence": "Body with two paragraphs, '> quoted' lines and '-- ' signature -> reply 6668 content '<p>Thanks, that works.</p><p>Second paragraph here.</p>' only."
+    },
+    "e-reply-by-email.5": {
+      "result": "pass",
+      "evidence": "Valid-shaped bad tokens -> 400: 'reply+a@' -> jetonomy_reply_token_invalid 'Malformed token.'; base64 of {\"a\":1} -> 'Invalid token structure.'; changed user id with old hash -> 'Token signature mismatch.'; correctly signed token with expiry in the past -> 400 jetonomy_reply_token_expired 'Reply token has expired.' No reply rows created for any of them."
+    },
+    "e-reply-by-email.6": {
+      "result": "pass",
+      "evidence": "Token with user id changed to alice but bob's hash -> 400 Token signature mismatch; token with expiry changed -> signature mismatch; bob's valid hash with post id changed to 6050 (replayed against another post) -> signature mismatch, no reply on 6050."
+    },
+    "e-reply-by-email.7": {
+      "result": "pass",
+      "evidence": "Unsigned -> 403 jetonomy_webhook_missing_signature 'Webhook request is not signed.'; wrong signature or wrong secret -> 403 jetonomy_webhook_signature_invalid 'Webhook signature mismatch.'; timestamp one hour old -> 403 'Webhook timestamp is outside the accepted window.'; empty secret -> 403 jetonomy_webhook_not_configured 'Inbound webhook is not configured with a signing secret.'"
+    },
+    "e-reply-by-email.8": {
+      "result": "pass",
+      "evidence": "Extension disabled via `extension disable reply-by-email` -> POST inbound 404 rest_no_route (enabled again -> 200); provider imap with host/user/pass set -> 400 jetonomy_inbound_method_disabled 'Inbound webhook method is not enabled.'; imap with nothing configured -> 503 jetonomy_extension_disabled 'Reply by Email is not set up yet.'. Original option restored exactly (only webhook_secret key; provider imap)."
+    },
+    "e-reply-by-email.9": {
+      "result": "pass",
+      "evidence": "Signed payload without To -> 400 jetonomy_inbound_recipient_missing 'No To address found in payload.'; To 'someone@domain' -> 400 jetonomy_reply_token_missing 'No reply token found in To address.'; empty body -> 400 jetonomy_reply_empty 'Email body is empty.'."
     },
     "e-reply-by-email.10": {
       "result": "pass",
-      "evidence": "Reset jt_rbe_rl_10, sent 12 signed inbound replies for bob: 1-10 -> 200, 11 and 12 -> 429 jetonomy_rate_limited 'Rate limit exceeded or content empty.'. alice's inbound reply in the same minute -> 200 and reply created."
+      "evidence": "After deleting transient jt_rbe_rl_30184, 12 signed inbound replies as bob: first 10 -> 200, 11th and 12th -> 429; alice's token right after -> 200 (other members unaffected). Body of the 429 was jetonomy_rate_limited 'Rate limit exceeded or content empty.'."
     },
     "e-reply-by-email.11": {
       "result": "pass",
-      "evidence": "Valid token for finn (id 25) on topic 5346 -> REST 200 success:true, no reply row created (count unchanged). Mailpit: finn gets 'Your emailed reply was not posted' (reason: account silenced), i.e. the sender IS told, unlike the runbook line which says no bounce. Behaviour is arguably better; recorded as runbook_fix."
+      "evidence": "Throwaway user walk-sil with a silence restriction (lifted afterwards): signed inbound with a valid token -> 200 {success:true} and no reply row; do_action('jetonomy_create_reply_from_email') with a pre_wp_mail capture sent 'Your emailed reply was not posted' to the user: 'Your reply sent by email was not posted. Your account is currently silenced and cannot post.'. Persona finn had no silence row on this site, so the walk user was used."
     },
     "e-reply-by-email.12": {
       "result": "pass",
-      "evidence": "omar (id 23) tokens: Off-Topic Lounge topic 139, closed topic 250, archived 2025 Hackathon topic 3243 -> each 200 success:true with zero new replies and a 'not posted' email to omar. Control: omar on Help Desk topic 5346 (not banned) created a reply, so the refusals are the ban/closed/archived gates."
+      "evidence": "Signed inbound, valid tokens, all returned 200 success:true and created no reply: omar (space_ban on Off-Topic Lounge 5079) on topic 6051; bob on the closed Announcements topic 5963 (reply count stayed 1); bob on topic 6063 in archived space 5111 (the 2025 Hackathon space 5102 has no topic, so another archived space was used)."
     },
     "e-reply-by-email.13": {
       "result": "pass",
-      "evidence": "bob valid token on Partner Program thread 3264: control reply created. Removed bob from space 41 (restored afterwards), same token -> 200 success:true (identical to a success, no leak), zero new replies; bob's 'not posted' email says 'You cannot post in this space.' and links only to /community/ (no topic name)."
+      "evidence": "bob (not a member) token for topic 6050 in private Customer Advisory Board (5104) -> 200 {success:true}, no reply created (0 rows), response says nothing about the topic."
     },
     "e-reply-by-email.14": {
-      "result": "pass",
-      "evidence": "Help Desk (space 20) require_approval=1 (reverted): emailed reply by bob -> row 3882 status=pending, present in GET /moderation/queue. Created global keyword rule action=flag (deleted after): emailed reply containing the keyword -> reply 3883 published and a jt_flags row (reporter 0, 'Flagged automatically by a moderation rule.') created; moderators got 'New report needs review' emails."
+      "result": "blocked",
+      "evidence": "Needs a space with 'require approval' on and a moderation rule that flags; those settings are changed in the admin UI on the shared site, and the queue is read in a browser. Not set up."
     },
     "e-reply-by-email.15": {
-      "result": "pass",
-      "evidence": "alice follows Help Desk space and the topic (subscription both). bob's emailed reply 'Good catch @alice ...' -> alice has exactly one notification (type mention, reply 3884) and exactly one email 'You were mentioned by Bob Martinez'; no duplicate reply_to_post notice for her. Topic author got one reply_to_post."
+      "result": "blocked",
+      "evidence": "Notice half passes: a reply by email from bob '@alice' created exactly one mention notification for alice (id 60775, reply 6669), no duplicate reply_to_post for alice. The email half (one mail, followers not mailed twice) was not captured, so the check is incomplete."
     },
     "e-reply-by-email.16": {
-      "result": "pass",
-      "evidence": "Webhook path: Arabic body 'شكرا لكم ...' stored intact in <p> (UTF-8, no mojibake); 5001-char body stored in full (5008 chars with markup). Caveat: webhook providers deliver already-decoded body-plain; the quoted-printable/base64 decode branch lives only in the IMAP path, and the stack has no PHP imap extension (function_exists imap_open false), so that branch was not executed here."
+      "result": "blocked",
+      "evidence": "Webhook path half passes: Arabic body 'مرحبا، شكرا على المساعدة' stored intact (reply 6681) and a 5,000-character body stored whole (reply 6682, length 5001 incl. <p>). Quoted-printable and base64 decoding belong to the IMAP path, which needs a real mailbox and the PHP imap extension; not run."
     }
   },
-  "proposed_checks": [],
-  "runbook_fixes": [
-    {
-      "check": "e-reply-by-email.8",
-      "now": "IMAP chosen and fully configured: webhook call -> 400 jetonomy_inbound_method_disabled \"Inbound webhook method is not enabled.\"; IMAP chosen but not configured -> 503 \"Reply by Email is not set up yet.\""
-    },
-    {
-      "check": "e-reply-by-email.11",
-      "now": "finn gets no reply but the sender IS told: a \"Your emailed reply was not posted\" email (reason: account silenced); REST still answers success:true"
-    }
-  ]
+  "proposed_checks": []
 }

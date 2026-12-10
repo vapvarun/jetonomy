@@ -1,59 +1,53 @@
 {
   "journey": "C.gating.read-on-public",
-  "free": "0ab0fa5e",
-  "pro": "0496dc4",
-  "walked_at": "2026-11-12T11:08:00Z",
-  "walker": "claude self-qa",
+  "free": "9e7c0f76",
+  "pro": "1384326",
+  "walked_at": "2026-12-10T03:22:59Z",
+  "walker": "W2 (Claude)",
   "env": {
-    "mode": "Free+Pro combo (Pro: 16 extensions), Local by Flywheel",
-    "site": "http://forums.local",
+    "mode": "combo",
+    "site": "http://buddynext.local",
     "themes": [
-      "buddyx-pro (active)",
-      "buddyx",
-      "twentytwentyfive",
-      "reign-theme (temporary symlink)"
+      "reign-theme"
     ],
     "viewports": [
-      1440,
-      1024,
+      1280,
       390
     ],
     "schemes": [
-      "light",
-      "dark (BuddyX Pro / Reign toggle, prefers-color-scheme emulation for wp-admin)"
+      "light"
     ],
-    "browser": "Chromium via Playwright MCP",
-    "locale": "en_US (ar temporarily for RTL checks)"
+    "browser": "Playwright MCP + wp-cli REST dispatch",
+    "locale": "en_US"
   },
   "checks": {
     "c-gating-read-on-public.1": {
       "result": "pass",
-      "evidence": "Walk Pub (id 6581, public/open). REST POST /spaces/6581/access-rules {logged_in|everyone, read} -> 201 no_effect:true, message 'Access rule added, but it changes nothing. This space is Public with an Open join policy ... set Who Can Post and Who Can Reply to Members Only on the General tab.'; admin UI Add Rule (Logged In + Read) reloads with toast of that exact text (captured from jetonomyAdminToast) and a standing .jt-access-warning 'An Everyone or Logged In rule here changes nothing.' on the Access Rules tab. PATCH to Participate gives 'Access rule updated, but it changes nothing...'.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-retag/walk-retag-gating-read-on-public-toast.png"
+      "evidence": "REST as admin POST /spaces/5624/access-rules logged_in+read on public/open walk-public-read -> 201, no_effect true, message 'Access rule added, but it changes nothing. ... set Who Can Post and Who Can Reply to Members Only on the General tab.' Same toast text seen in the admin UI on space 5575 (names Who Can Post and Who Can Reply)."
     },
     "c-gating-read-on-public.2": {
       "result": "pass",
-      "evidence": "With the Read rule present, subscriber walkrule (not on roster) used the New Topic form on /community/s/walk-pub/new/ and posted 'What is the best phone for testing?' -> redirected to its topic page."
+      "evidence": "walk-sub4 (fresh subscriber) POST topic 'What is the best phone for testing?' with the Read rule present -> 201 id 7175 (composer UI post path proven in rule-never-locks-out.1)."
     },
     "c-gating-read-on-public.3": {
       "result": "pass",
-      "evidence": "walkrule on bob's topic with the rule present: Vote up -> POST /posts/13384/vote 200; Post Reply -> POST /posts/13384/replies 201."
+      "evidence": "walk-sub3 reply 201 (6537) and vote 200 (score 1) with Read rule present."
     },
     "c-gating-read-on-public.4": {
       "result": "pass",
-      "evidence": "Roster member bob with the rule present: REST POST topic 201, reply 201 (vote on his own topic refused 400 jetonomy_self_vote, the normal own-content rule)."
+      "evidence": "walk-sub4 (roster member via earlier post) replies 201 (6538) with the Read rule present."
     },
     "c-gating-read-on-public.5": {
       "result": "pass",
-      "evidence": "Guest (user 0) GET /spaces/6581/posts -> 200 list while the Read rule exists; guest POST /posts/13384/replies -> 401 rest_not_logged_in. (Note: an earlier 404 for guests came from my fixture pointing at a non-existent category id 1, not from the rule; fixed to a real category.)"
+      "evidence": "Guest GET /spaces/5624/posts 200; guest POST /posts/7174/replies 401 rest_not_logged_in."
     },
     "c-gating-read-on-public.6": {
       "result": "pass",
-      "evidence": "Admin Access Rules tab: Delete -> confirm -> toast 'Access rule deleted.'; walkrule then POST topic 201 (still posts)."
+      "evidence": "Admin DELETE rule 484 -> 200 deleted; walk-sub3 then POST topic 201 (7176). Admin UI delete on space 5575 showed toast 'Access rule deleted.' (confirm modal first)."
     },
     "c-gating-read-on-public.7": {
       "result": "pass",
-      "evidence": "walkrule POST /spaces/6581/access-rules -> 403 jetonomy_forbidden 'Only site administrators can manage access rules for this space.'; GET rules afterwards {data:[]} (nothing stored)."
+      "evidence": "walk-sub4 POST /spaces/5624/access-rules -> 403 jetonomy_forbidden; no rule stored."
     }
   },
   "proposed_checks": []

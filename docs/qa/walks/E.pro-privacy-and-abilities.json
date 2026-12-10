@@ -1,79 +1,74 @@
 {
   "journey": "E.pro-privacy-and-abilities",
-  "free": "11e21b47",
-  "pro": "05e4a11",
-  "walked_at": "2026-11-10T06:01:57Z",
-  "walker": "release 2.0.7 combo walk wave 5 (Sonnet)",
+  "free": "9e7c0f76",
+  "pro": "1384326",
+  "walked_at": "2026-12-10T03:41:33Z",
+  "walker": "W3 wp-cli/REST/file walk (Claude)",
   "env": {
-    "mode": "combo (Free + Pro, all extensions)",
-    "site": "http://localhost:8911",
+    "mode": "combo",
+    "site": "http://buddynext.local",
     "themes": [
       "reign-theme"
     ],
     "viewports": [
-      1440
+      1280,
+      390
     ],
     "schemes": [
       "light"
     ],
-    "browser": "Chromium via Playwright MCP + REST/WP-CLI/Mailpit",
+    "browser": "none (wp-cli + REST app-password + DB/file reads)",
     "locale": "en_US"
   },
   "checks": {
     "e-pro-privacy-and-abilities.1": {
-      "result": "pass",
-      "evidence": "Seeded maya with a push subscription and two user custom-field values (she already had DMs, reactions, poll votes, badges). Tools > Export Personal Data > Download personal data (UI) ran and produced a zip; its report lists Jetonomy Pro: Private Messages (7), Reactions (10), Custom Fields (2), Badges (11), Poll Votes (3), Push Devices (Browser subscription) each with real values (e.g. Emoji=thumbsup On=Reply #3812; Badge=Early Adopter Tier=silver; Timezone/Location=Lagos, Nigeria). Screenshot priv-export.png."
-    },
-    "e-pro-privacy-and-abilities.9": {
-      "result": "pass",
-      "evidence": "Now re-walked: wp_get_abilities lists 39 jetonomy abilities (Free 19 + Pro 20): Pro includes send-message, list-conversations, get-conversation, get-analytics, export-analytics, create-poll, vote-poll, get-poll-results, list-badges, get-user-badges, award-badge, list-webhooks, create-webhook, delete-webhook, add-reaction, get-reactions, list-custom-fields, set-custom-field, list-moderation-rules, create-moderation-rule (the earlier fail expected reactions and custom-fields abilities: they exist). Polls off -> 0 poll abilities (39 -> 36); WPMediaVerse active -> 3 messaging abilities gone (36); licence lapsed past grace -> 0 Pro abilities. Restored."
-    },
-    "e-pro-privacy-and-abilities.4": {
-      "result": "pass",
-      "evidence": "Tools > Erase Personal Data for Jamal (demo member, confirmed request, UI button): final text 'All of the personal data found for this user was erased. Jetonomy: Topics and replies anonymized. Personal data deleted. Jetonomy Pro: Messages anonymized. Reactions, custom fields, badges, poll votes, and push subscriptions/devices deleted.' Afterwards Jamal has 0 reactions, 0 poll votes, 0 badges, 0 push rows, 0 field values, 0 messages as sender. Screenshot priv-erase.png."
+      "result": "blocked",
+      "evidence": "Needs Tools > Export Personal Data in a browser, and the seed has no data for maya: she has 2 badges and 3 poll votes only; 0 DMs, 0 reactions, 0 custom field values, 0 push subscriptions (SQL). Equivalent run with a throwaway user walk-priv (1 each of DM, reaction, field value, badge, poll vote, push subscription), calling the registered exporter callbacks wp_privacy_personal_data_exporters: all six groups appear with real values: 'Jetonomy Pro: Private Messages' (Conversation ID 10, content, date), 'Reactions' (Emoji heart), 'Custom Fields' (walk-w3 field = walk-w3 value), 'Badges' (Contributor), 'Poll Votes' (Poll ID 75), 'Push Devices' ('Browser subscription' = endpoint URL)."
     },
     "e-pro-privacy-and-abilities.2": {
-      "result": "pass",
-      "evidence": "Exporter run for walknone (no Pro data): no Jetonomy Pro groups, no output, no notices. A member with 1,698 reactions: the Reactions exporter paged 100 rows per page over 17 pages (16 x 100 then 98) with done:false until the last page, no duplicates or gaps."
+      "result": "blocked",
+      "evidence": "Half run via exporter callbacks: maya (has only badges and poll votes) exports only those two groups, no empty headings, no PHP notice. Walk user with 5,000 reactions pages 100 per page: 50 pages done:false then page 51 items 0 done:true, total 5000 in 0.27s. Literal check is the Tools UI (needs browser)."
     },
     "e-pro-privacy-and-abilities.3": {
       "result": "pass",
-      "evidence": "The Private Messages group in maya's report holds only messages she sent (7 rows, conversation id, content, date) - no other participant's content or email. Only maya.demo@jetonomy.local appears as an email in the whole export; bob's email is absent."
+      "evidence": "Exporter export_messages for walk-priv (conversation 10 with bob, 2 messages) returned only message msg-11 (walker's own, with conversation id and date); bob's reply 'walk-w3 reply from bob' and bob's email were not in the data. Done via the registered exporter callback, not the Tools screen."
+    },
+    "e-pro-privacy-and-abilities.4": {
+      "result": "blocked",
+      "evidence": "Needs Tools > Erase Personal Data in a browser and a request confirmation; Jamal is not erased on the shared site. Equivalent on throwaway walk-priv via the registered 'jetonomy-pro' eraser callback paged like WordPress: page 1 removed=6 done=false; page 2 done=true with message 'Jetonomy Pro: Messages anonymized. Reactions, custom fields, badges, poll votes, and push subscriptions/devices deleted.' (exact text matches); afterwards reactions, poll votes (poll 75 total 6 -> 5), badges, push subscriptions, field values and participant rows for the user are 0, the user's message row now has sender_id 0, bob's message and participant row untouched. Page 1 alone returned no message."
     },
     "e-pro-privacy-and-abilities.5": {
-      "result": "pass",
-      "evidence": "After the Jamal erasure bob's conversation 12 shows his message 'Thanks Jamal, I will take a look...' and Jamal's old messages as sender 'Deleted User' (sender_id 0); thread title 'Deleted User'; bob's reactions (15) and poll vote (1) unchanged; poll 1 total 12 -> 11 and poll 3 total 9 -> 8, i.e. exactly Jamal's one vote in each. (Check line names maya; the erased member was Jamal.)"
+      "result": "blocked",
+      "evidence": "Needs bob's inbox in a browser to read 'Deleted User' (needs browser). DB side after erase: conversation 10 kept bob's message (sender 30184) and the erased user's message with sender_id 0; poll 75 vote total dropped by exactly 1."
     },
     "e-pro-privacy-and-abilities.6": {
       "result": "pass",
-      "evidence": "Test member with a reaction x2, a poll vote, a badge, a push subscription and a user field value: wp user delete --reassign=1 -> counts 2/1/1/1/1 became 0/0/0/0/0 and orphan checks on jt_pro_reactions, poll_votes, user_badges, push_subscriptions found 0 orphan rows."
+      "evidence": "Throwaway user 1024143 with 1 reaction, poll vote, badge and push subscription: `wp user delete 1024143 --reassign=1` -> rows still present right after (erase is queued as Action Scheduler job jetonomy_erase_user 637800), then `wp action-scheduler run --hooks=jetonomy_erase_user` -> all four tables 0 rows for the user and no orphan check hits for it. Delete clears Pro rows asynchronously, not instantly."
     },
     "e-pro-privacy-and-abilities.7": {
       "result": "pass",
-      "evidence": "Seeded 7,115 reactions (5,000+) for walkbig plus badges, field values and a push row; Tools > Erase Personal Data: the UI paged through 11 AJAX calls in about 1.2 seconds, finished with the full result text, 0 reactions/field values/push/badges left, no timeout."
+      "evidence": "Throwaway user with 5,000 reactions: eraser callback took 6 pages (1,000 per page, 5 x removed=1000 done=false, last page done=true with the message), whole run 1.6s wall time; 0 rows left."
     },
     "e-pro-privacy-and-abilities.8": {
+      "result": "blocked",
+      "evidence": "Needs an anonymous post and an attachment authored by a throwaway user, created through the UI/composer; not built. Dev to walk."
+    },
+    "e-pro-privacy-and-abilities.9": {
       "result": "pass",
-      "evidence": "Anonymous topic and a named topic by one member, then erased: both rows now author_id 0 (anonymous kept is_anonymous=1), real id gone, activity-log rows for that user deleted (0). Attachment test: media 59 uploaded by an author and linked to a topic; after erasure the attachment post_author is 0 and the topic author 0, link row kept. The Pro eraser has no attachment-specific code; this relies on Free/core anonymising authorship."
+      "evidence": "WordPress 7.2: abilities list contains 17 jetonomy-pro/* abilities (add-reaction, award-badge, create-moderation-rule, create-poll, create-webhook, delete-webhook, export-analytics, get-analytics, get-poll-results, get-reactions, get-user-badges, list-badges, list-custom-fields, list-moderation-rules, list-webhooks, set-custom-field, vote-poll) and no messaging ability (WPMediaVerse active, messaging extension off). `extension disable polls` -> 14 abilities (create-poll, get-poll-results, vote-poll gone); enable -> 17 again."
     },
     "e-pro-privacy-and-abilities.10": {
       "result": "pass",
-      "evidence": "GET /wp-abilities/v1/abilities/<name>/run (read-only abilities need GET with input[]): bob get-analytics -> 403 rest_ability_cannot_execute; bob export-analytics -> 403; guest get-analytics and list-conversations -> 401; bob get-conversation for conversation 3 he is not in -> 404 'Conversation not found.'; conversation he is in -> 200; admin get-analytics -> 200."
+      "evidence": "bob GET jetonomy-pro/get-analytics and export-analytics -> 403 rest_ability_cannot_execute; guest -> 401 same code; admin get-analytics returns metrics. 'Get Conversation Messages' ability is not registered on this site (messaging dormant under WPMediaVerse), so that sub-case could not be run."
     },
     "e-pro-privacy-and-abilities.11": {
-      "result": "pass",
-      "evidence": "finn (silenced) POST send-message ability (recipient_ids [10]) -> 403 jetonomy_user_silenced 'Your account is currently silenced and cannot post.', the same code and text as POST /conversations; bob's control send via the ability -> 200 message_id 157."
+      "result": "blocked",
+      "evidence": "No Send Private Message ability exists on this site (messaging extension off while WPMediaVerse is active), and persona finn had no silence row at walk time. Dev to run with messaging on in a stack without MediaVerse."
     },
     "e-pro-privacy-and-abilities.12": {
-      "result": "pass",
-      "evidence": "Tools > Export Personal Data and Erase Personal Data at 390px: scrollWidth 390, form, list and per-row buttons usable (screenshots priv-export-390.png, priv-erase-390.png). The Pro groups show in the downloaded report and the erase result line, not on the 390px screen itself."
+      "result": "blocked",
+      "evidence": "Needs a browser at 390px (needs browser)."
     }
   },
-  "proposed_checks": [],
-  "runbook_fixes": [
-    {
-      "check": "e-pro-privacy-and-abilities.5",
-      "now": "the check names maya; the erased member is Jamal (poll totals drop by Jamal votes)"
-    }
-  ]
+  "proposed_checks": []
 }

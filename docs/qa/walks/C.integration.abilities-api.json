@@ -1,115 +1,110 @@
 {
   "journey": "C.integration.abilities-api",
-  "free": "7470786c",
-  "pro": "1bb3e93",
-  "checks": {
-    "c-integration-abilities-api.1": {
-      "result": "pass",
-      "evidence": "WordPress 7.1.4, admin (application password) GET /wp-json/wp-abilities/v1/abilities?per_page=100 -> 22 abilities, 19 of them jetonomy/*: create-post, get-post, list-posts, create-reply, list-replies, vote, list-spaces, get-space, join-space, list-space-members, create-space, get-user-profile, list-notifications, mark-notifications-read, get-activity, flag-content, moderate-content, list-flags, search."
-    },
-    "c-integration-abilities-api.2": {
-      "result": "pass",
-      "evidence": "bob ran jetonomy/create-post into Feature Requests (space 12) -> 200 {id 2446, title, is_private, url}; bob's POST /spaces/12/posts gave the same stored shape (status publish, type idea from the space default, author 10, score 0); the ability topic is 200 for a guest and listed on /community/s/feature-requests/. Note: the ability's type enum is topic, question, discussion, announcement ('idea' is rejected with 400 ability_invalid_input), so omit type in an Ideas space."
-    },
-    "c-integration-abilities-api.3": {
-      "result": "pass",
-      "evidence": "alice ran jetonomy/create-reply on 2446 -> reply 3763 stored; jetonomy/vote object_type post value 1 -> vote_score 1 user_vote 1; GET /posts/2446 shows vote_score 1, reply_count 1."
-    },
-    "c-integration-abilities-api.4": {
-      "result": "pass",
-      "evidence": "bob jetonomy/search query 'dark mode' returns post ids [84, 8, 75, 315, 249, 132, 107]; GET /jetonomy/v1/search?q=dark mode returns the same ids in the same order."
-    },
-    "c-integration-abilities-api.5": {
-      "result": "pass",
-      "evidence": "alice (member_b) jetonomy/flag-content on bob's reply 1296 (reason spam) -> flag_id 26; repeating it -> 409 jetonomy_already_flagged 'You have already reported this content.'"
-    },
-    "c-integration-abilities-api.6": {
-      "result": "pass",
-      "evidence": "test_moderator (moderator of Bug Reports, space 11): alice flagged a Bug Reports topic (flag 27); jetonomy/list-flags status pending -> 200, 13 flags including 27; jetonomy/moderate-content action trash over DELETE (input as query string) -> 200 {success:true,new_status:trash}, topic status trash."
-    },
-    "c-integration-abilities-api.7": {
-      "result": "pass",
-      "evidence": "Guest jetonomy/create-post -> 401 rest_ability_cannot_execute; no topic row with that title exists afterwards."
-    },
-    "c-integration-abilities-api.8": {
-      "result": "pass",
-      "evidence": "bob: moderate-content over DELETE -> 403 rest_ability_cannot_execute (target topic still publish); over POST -> 405 rest_ability_invalid_method 'Abilities that perform destructive actions require DELETE method.'; list-flags status=pending -> 403 rest_ability_cannot_execute."
-    },
-    "c-integration-abilities-api.9": {
-      "result": "pass",
-      "evidence": "finn (silenced): jetonomy/create-post -> 403 rest_ability_cannot_execute; jetonomy/vote -> 403 rest_ability_cannot_execute; nothing created. The route POST /spaces/12/posts as finn gives 403 jetonomy_user_silenced."
-    },
-    "c-integration-abilities-api.10": {
-      "result": "pass",
-      "evidence": "Closed Announcements topic 252: bob create-reply -> 403 jetonomy_post_closed 'This topic is closed and cannot receive new replies.'; test_moderator create-reply -> reply 3764 stored."
-    },
-    "c-integration-abilities-api.11": {
-      "result": "pass",
-      "evidence": "bob create-post into the archived 2025 Hackathon (space 40) -> 403 jetonomy_space_restricted 'This space is archived or locked and no longer accepts new content.'"
-    },
-    "c-integration-abilities-api.12": {
-      "result": "pass",
-      "evidence": "Customer Advisory Board (42): bob IS a member in the seed (get-space and list-posts answer 200 for him, which is correct); grace (non-member) get-space 42 and list-posts 42 -> 403 rest_ability_cannot_execute, byte-identical to a nonexistent space id 99999 (403, same body). Nothing leaks."
-    },
-    "c-integration-abilities-api.13": {
-      "result": "pass",
-      "evidence": "grace jetonomy/join-space Feature Requests (12, open) -> {status: joined}; Insiders / Beta (24) and Partner Program (41) -> {status: pending_approval}; repeating the open join stays joined."
-    },
-    "c-integration-abilities-api.14": {
-      "result": "pass",
-      "evidence": "Disposable WordPress 6.8.3 (core downloaded into a scratch dir, own database wp68 on the free stack's db container, dropped afterwards; the walk site was not touched), Jetonomy 2.0.7 mounted read-only, WP_DEBUG and WP_DEBUG_LOG on: plugin activated ('Plugin jetonomy activated'), wp_register_ability does not exist, GET /wp-abilities/v1/abilities -> 404 rest_no_route (no abilities registered), Jetonomy's own REST /jetonomy/v1/spaces -> 200, wp jetonomy works, debug.log empty (0 lines, 0 Jetonomy lines) after activation and requests."
-    },
-    "c-integration-abilities-api.15": {
-      "result": "pass",
-      "evidence": "Space 96 padded to 2,100 published topics. limit=100 is refused by the input schema: 400 ability_invalid_input 'input[limit] must be between 1 (inclusive) and 50 (inclusive)' (schema maximum is 50), so measured limit=50 as bob: 200, 50 posts, total 2100, has_more true, 0.024 s and 0.023 s on two calls. The line's 100 is out of date: the maximum page is 50."
-    },
-    "c-integration-abilities-api.16": {
-      "result": "pass",
-      "evidence": "bob on his own topic 2446, value 1 and -1, through jetonomy/vote and through POST /posts/2446/vote: all four 400 jetonomy_self_vote 'You cannot vote on your own content.'; score unchanged at 1."
-    },
-    "c-integration-abilities-api.17": {
-      "result": "pass",
-      "evidence": "alice jetonomy/flag-content reason 'off-topic' -> flag 28 stored as off_topic; reason 'inappropriate' -> flag 29 stored as offensive; /community/mod/ as admin lists 'OFF-TOPIC REPLY ... Reported by Alice Chen' and 'OFFENSIVE REPLY ... Reported by Alice Chen'.",
-      "screenshot": "abilities-flag-queue.png"
-    },
-    "c-integration-abilities-api.18": {
-      "result": "pass",
-      "evidence": "Ability and POST /flags answer identically: alice flagging her own reply 3763 -> 400 jetonomy_flag_self; grace flagging Customer Advisory Board reply 1226 she cannot read -> 404 jetonomy_flag_target_missing; alice re-flagging 1296 -> 409 jetonomy_already_flagged."
-    },
-    "c-integration-abilities-api.20": {
-      "result": "pass",
-      "evidence": "admin jetonomy/list-flags status pending, limit 50 -> 16 flags, each with user_id (distinct reporters 8, 9, 10, 20, 22, 24), none 0."
-    },
-    "c-integration-abilities-api.21": {
-      "result": "pass",
-      "evidence": "Guest jetonomy/search filter=tags: query 'partner-pricing' (tag only on a private-space topic) -> tags [], total 0; query 'webhooks' (public tag also used in private spaces: 35 uses total, 31 public) -> tag returned with post_count 31."
-    },
-    "c-integration-abilities-api.22": {
-      "result": "pass",
-      "evidence": "Both input schemas describe after as an offset ('Offset: how many posts/replies to skip. For the next page pass the previous after plus the number of items returned...'). bob paged list-posts of Feature Requests (17 topics) with limit 5, after = previous after + items returned: pages of 5, 5, 5, 2 (after 0, 5, 10, 15), has_more true, true, true, false; 17 unique ids and the concatenation equals the single limit=50 list in the same order. list-replies of topic 84 (29 replies): 6 pages 5,5,5,5,5,4, has_more false on the last, 29 unique ids equal to the single-page list."
-    }
-  },
-  "proposed_checks": [],
-  "walked_at": "2026-11-10T05:16:50.843904Z",
-  "walker": "release 2.0.7 free walk wave 4 (Sonnet)",
+  "free": "9e7c0f76",
+  "pro": "1384326",
+  "walked_at": "2026-12-10T03:28:41Z",
+  "walker": "W3 wp-cli/REST/file walk (Claude)",
   "env": {
-    "mode": "free via application passwords + disposable WP 6.8.3",
-    "site": "http://localhost:8912",
-    "browser": "Chromium via Playwright MCP",
+    "mode": "combo",
+    "site": "http://buddynext.local",
     "themes": [
       "reign-theme"
     ],
-    "locale": "en_US",
-    "viewports": []
+    "viewports": [
+      1280,
+      390
+    ],
+    "schemes": [
+      "light"
+    ],
+    "browser": "none (wp-cli + REST app-password + DB/file reads)",
+    "locale": "en_US"
   },
-  "runbook_fixes": [
-    {
-      "check": "c-integration-abilities-api.12",
-      "now": "as a non-member (for example grace); bob is a Customer Advisory Board member in the seed"
+  "checks": {
+    "c-integration-abilities-api.1": {
+      "result": "pass",
+      "evidence": "GET /wp-json/wp-abilities/v1/abilities (WP 7.2, admin app password, 4 pages of 100) lists 19 jetonomy/* abilities: create-post, get-post, list-posts, create-reply, list-replies, vote, list-spaces, get-space, join-space, list-space-members, create-space, get-user-profile, list-notifications, mark-notifications-read, get-activity, flag-content, moderate-content (destructive:true), list-flags, search."
     },
-    {
-      "check": "c-integration-abilities-api.15",
-      "now": "limit=50 (the input schema maximum) on a 2000-topic space"
+    "c-integration-abilities-api.2": {
+      "result": "pass",
+      "evidence": "bob ran jetonomy/create-post into Feature Requests (5074): 200 {id:7180,title,url}; GET /jetonomy/v1/posts/7180 returns the same topic (author 30184, status publish). Deleted afterwards."
+    },
+    "c-integration-abilities-api.3": {
+      "result": "pass",
+      "evidence": "bob create-reply on 7180 -> reply 6541 stored; alice create-reply -> 6542; bob jetonomy/vote reply 6542 value 1 -> {vote_score:1,user_vote:1}, DB vote_score 0 -> 1."
+    },
+    "c-integration-abilities-api.4": {
+      "result": "pass",
+      "evidence": "bob jetonomy/search query='dark mode' returned post ids [5797,5721,5788,6646,5962,5845,5820], identical ids and order to GET /jetonomy/v1/search?q=dark%20mode. Runbook text says q=, but the ability input property is `query` (q= gives ability_invalid_input)."
+    },
+    "c-integration-abilities-api.5": {
+      "result": "pass",
+      "evidence": "alice flag-content spam on bob's reply 6541 -> {flag_id:402}; repeat -> 409 jetonomy_already_flagged."
+    },
+    "c-integration-abilities-api.6": {
+      "result": "pass",
+      "evidence": "test_moderator (site moderator role, no space row) list-flags (GET) returned flags 404,403,402 with user_id 30183; moderate-content via DELETE on my reply 6544 action=trash -> {success:true,new_status:trash}, DB status trash."
+    },
+    "c-integration-abilities-api.7": {
+      "result": "pass",
+      "evidence": "Logged-out POST create-post/run -> 401 rest_ability_cannot_execute; no 'walk-w3 guest' topic."
+    },
+    "c-integration-abilities-api.8": {
+      "result": "pass",
+      "evidence": "bob DELETE moderate-content -> 403 rest_ability_cannot_execute; bob GET list-flags -> 403 rest_ability_cannot_execute; bob POST moderate-content -> 405 rest_ability_invalid_method 'require DELETE method'."
+    },
+    "c-integration-abilities-api.9": {
+      "result": "pass",
+      "evidence": "Persona finn (25855) had NO row in jt_restrictions at walk time, so a throwaway walk-sil user was silenced via `mod ban --type=silence`: create-post and vote abilities -> 403 rest_ability_cannot_execute; REST POST /spaces/5074/posts as same user -> jetonomy_user_silenced. Silence lifted, user deleted at the end."
+    },
+    "c-integration-abilities-api.10": {
+      "result": "pass",
+      "evidence": "bob create-reply on closed Announcements topic 5965 -> 403 jetonomy_post_closed; test_moderator create-reply on 5965 -> 200 (reply 6545, then deleted)."
+    },
+    "c-integration-abilities-api.11": {
+      "result": "pass",
+      "evidence": "bob create-post into 2025 Hackathon (5102) -> 403 jetonomy_space_restricted."
+    },
+    "c-integration-abilities-api.12": {
+      "result": "pass",
+      "evidence": "grace (not a member of 5104): get-space 5104, list-posts 5104 and get-space 99999 all return 403 rest_ability_cannot_execute with identical body. Seed note: bob is also NOT a member of Customer Advisory Board here (jt_space_members count 0), runbook says he is; bob get-space 5104 -> same 403."
+    },
+    "c-integration-abilities-api.13": {
+      "result": "pass",
+      "evidence": "Throwaway user walk-sil: join-space 5074 (open) -> {status:joined}; 5086 Insiders / Beta -> pending_approval; 5103 Partner Program -> pending_approval."
+    },
+    "c-integration-abilities-api.14": {
+      "result": "blocked",
+      "evidence": "Site runs WordPress 7.2; verifying <6.9 needs a WP downgrade or a throwaway stack and plugin activation, which is not allowed on the shared site."
+    },
+    "c-integration-abilities-api.15": {
+      "result": "blocked",
+      "evidence": "Needs a 2000-topic space (bin/seed-scale.php); bulk seed not allowed on the shared site. Schema check done: limit max 50 default 20; paging works on a 45-topic space (see .22)."
+    },
+    "c-integration-abilities-api.16": {
+      "result": "pass",
+      "evidence": "bob vote on own topic 7180 value 1 and -1 -> 400 jetonomy_self_vote 'You cannot vote on your own content.', identical to POST /posts/7180/vote; topic vote_score stayed 0."
+    },
+    "c-integration-abilities-api.17": {
+      "result": "pass",
+      "evidence": "alice flag-content reason off-topic on reply 6543 -> flag 403 stored reason off_topic; reason inappropriate on 6544 -> flag 404 stored reason offensive; both in moderator queue GET /moderation/flags as test_moderator with reporter display name 'Jordan Ellis' (alice)."
+    },
+    "c-integration-abilities-api.18": {
+      "result": "pass",
+      "evidence": "alice flag-content on own reply 6542 -> 400 jetonomy_flag_self; repeat on already-flagged 6543 -> 409 jetonomy_already_flagged; reply 6094 in private Customer Advisory Board -> 404 jetonomy_flag_target_missing. POST /jetonomy/v1/flags returns the same codes for own and unreadable content."
+    },
+    "c-integration-abilities-api.20": {
+      "result": "pass",
+      "evidence": "admin list-flags (GET) items 404/403/402 each carry user_id 30183 (non-zero)."
+    },
+    "c-integration-abilities-api.21": {
+      "result": "pass",
+      "evidence": "Guest search filter=tags query 'partner-pricing' (tag used only in a private space, id 269) -> tags [] ; query 'performance' (public count 21, one private use) -> tags [{id 266, post_count 21}] public count only. REST /search guest partner-pricing -> empty."
+    },
+    "c-integration-abilities-api.22": {
+      "result": "pass",
+      "evidence": "bob list-posts space 5077 limit 5, after = previous after + items returned: 9 pages (after 0,5,...,40), 45 topics, 45 unique ids, has_more true until page 9 then false; schema describes `after` as Offset."
     }
-  ]
+  },
+  "proposed_checks": []
 }

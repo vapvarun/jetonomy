@@ -1,80 +1,73 @@
 {
   "journey": "C.admin.uninstall",
-  "free": "9af111d9",
-  "pro": "ba34f60",
-  "checks": {
-    "c-admin-uninstall.1": {
-      "result": "pass",
-      "evidence": "ENV note: the Plugins screen cannot delete Jetonomy here (Delete link replaced by 'You cannot delete this plugin as other plugins require it' because Jetonomy Pro is installed, and the plugin dir is a read-only bind mount), so I ran WordPress's own path: deactivated in the UI, then included uninstall.php with WP_UNINSTALL_PLUGIN defined (what Delete does). Setting 'Remove all community data' off: before == after (43 jt_ tables, 78 jetonomy options, 259 topics, 45 spaces, 65 jetonomy_ caps). Reactivated: /community/ 200 lists General Discussion, a topic URL 200 - forum restored with every space and topic."
-    },
-    "c-admin-uninstall.2": {
-      "result": "pass",
-      "evidence": "Setting ticked in Settings > General (UI, 'Remove all community data when Jetonomy is deleted'), uninstall.php run: wp db query \"SHOW TABLES LIKE '%jt_%'\" returns no rows (Free tables 23 -> 0). Caveat: the jt_pro_ tables had already been dropped earlier in the session by an accidental Pro Delete confirm in the Plugins screen, so Pro tables were not part of this observation."
-    },
-    "c-admin-uninstall.3": {
-      "result": "pass",
-      "evidence": "wp option list --search='jetonomy*' returns nothing (78 options, including jetonomy_settings, jetonomy_db_version, jetonomy_demo_data, license and widget_jetonomy_* , -> 0)."
-    },
-    "c-admin-uninstall.4": {
-      "result": "pass",
-      "evidence": "Roles scanned after uninstall: 0 capabilities beginning jetonomy_ on any role (65 before)."
-    },
-    "c-admin-uninstall.5": {
-      "result": "pass",
-      "evidence": "wp cron event list has no jetonomy hook; Action Scheduler: 266 Free jetonomy_ rows before, 0 after; the only remaining jetonomy row is Pro's jetonomy_pro_license_check (left to Pro); no orphan actionscheduler_logs rows.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/free/uninstall-after-plugins.png"
-    },
-    "c-admin-uninstall.6": {
-      "result": "pass",
-      "evidence": "After uninstall: / 200 (no community), /community/ and /community/s/general-discussion/ HTTP 404 normal theme 404 page, /wp-admin/ and Plugins screen load with no fatal/warning text; Jetonomy row offers Activate.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/free/uninstall-after-plugins.png"
-    },
-    "c-admin-uninstall.7": {
-      "result": "pass",
-      "evidence": "Wave 7 (free 0991f3be, pro f684443), free stack. The plugin folders are read-only bind mounts, so the delete ran on a byte-identical copy of Free ('jetonomy-copy' in the container's plugins dir) with the real Free deactivated: Settings 'remove data on uninstall' on, copy active as Free with Pro active and /community/ 200; then 'wp plugin deactivate' + 'wp plugin uninstall jetonomy-copy' (runs uninstall.php and deletes the files). Result: Free jt_ tables 23 -> 0 and Free options 18 -> 0; Pro stays active without fatal (/ 200, /wp-admin/ loads, plugins screen shows only 'Jetonomy Pro requires the Jetonomy plugin to be installed and activated.', /community/ is a normal 404 page); Pro's 20 jt_pro_ tables are untouched and its Action Scheduler job jetonomy_pro_license_check is still pending (Free left Pro's job to Pro); debug.log shows no fatal. DB restored afterwards from a snapshot and real Free reactivated.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/free/w7-uninst-free-deleted-pro-active.png"
-    },
-    "c-admin-uninstall.8": {
-      "result": "pass",
-      "evidence": "Same copy method for Pro ('jetonomy-pro-copy', inactive) with Free's 'remove data on uninstall' on and real Free active: 'wp plugin uninstall jetonomy-pro-copy' -> Pro tables 20 -> 0, Pro options 13 -> 0 (jetonomy_pro_extensions, _db_version, _vapid_keys, ...); Free data stays: 23 jt_ tables, 18 Free options, 45 spaces. (Note: 'wp plugin delete' alone does not run uninstall.php; 'wp plugin uninstall' and the wp-admin Delete link do.) DB restored from a snapshot afterwards."
-    },
-    "c-admin-uninstall.9": {
-      "result": "pass",
-      "evidence": "bob GET /wp-admin/plugins.php -> HTTP 403 'Sorry, you are not allowed to access this page.'; GET plugins.php?action=delete-selected&checked[]=jetonomy/jetonomy.php -> 403."
-    },
-    "c-admin-uninstall.10": {
-      "result": "pass",
-      "evidence": "Seeded 2,053 published topics, 3,699 replies and 533 WordPress users (seed-scale + 700 copied topics + 450 generated users) then ran uninstall.php with removal on: finished in 0.05 s, all tables, options, caps and Free Action Scheduler rows gone; debug.log unchanged."
-    },
-    "c-admin-uninstall.11": {
-      "result": "pass",
-      "evidence": "Plugins screen as admin: 1440 and 390 no horizontal overflow (scrollWidth == viewport); Jetonomy row actions (Deactivate 65x15 / 81x28, Manage License) and Pro row actions (Activate, Delete 55x28 at 390) are reachable; Delete on the Pro row triggers a confirmation dialog (the browser tool auto-handled it, text not read). Jetonomy's own Delete is not offered while Pro requires it.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/free/uninstall-plugins-390.png"
-    },
-    "c-admin-uninstall.12": {
-      "result": "pass",
-      "evidence": "docker exec -w /var/www/html/wp-content/plugins/jetonomy 0ad01e8eade89ec2ddb390564830b29c-tests-cli-1 vendor/bin/phpunit --filter UninstallKeepsDataTest -> PHPUnit 9.6.34, 2/2 tests, 36 assertions, 'OK (2 tests, 36 assertions)'. Output saved at ~/work-artifacts/scratch/jt-walk-207/w7/phpunit.txt."
-    }
-  },
-  "proposed_checks": [],
-  "walked_at": "2026-11-10T07:31:06.785945+00:00",
-  "walker": "release 2.0.7 wave 6 free-stack walk (Sonnet)",
+  "free": "9e7c0f76",
+  "pro": "1384326",
+  "walked_at": "2026-12-10T04:00:30Z",
+  "walker": "W4 (Claude)",
   "env": {
-    "mode": "free stack, Pro inactive (phase 1); uninstall.php run directly",
-    "site": "http://localhost:8912",
+    "mode": "combo",
+    "site": "http://localhost:8898 (Docker smoke-b1)",
     "themes": [
-      "reign-theme"
+      "default"
     ],
     "viewports": [
-      1440,
-      390
+      1280
     ],
     "schemes": [
       "light"
     ],
-    "browser": "Chromium via Playwright MCP",
+    "browser": "none (curl + wp-cli + REST)",
     "locale": "en_US"
   },
-  "wave7_walked_at": "2026-11-10T09:01:49Z",
-  "wave7_note": "NONPASS journey: only .7, .8, .12 were walked in wave 7; all other checks keep their wave 6 passes at free 9af111d9 / pro ba34f60"
+  "checks": {
+    "c-admin-uninstall.1": {
+      "result": "pass",
+      "evidence": "Docker stack (41 spaces, 2292 topics, 2141 replies, 530 users). remove_data_on_uninstall off: deactivated Free+Pro and ran wp plugin uninstall jetonomy (runs uninstall.php exactly as the Plugins screen Delete does; the Plugins screen itself was not clicked). Result: 43 jt_ tables, spaces/posts/replies counts and 22 admin jetonomy_ caps all unchanged, jetonomy_settings and jetonomy_db_version kept (options 28 -> 26, only transients and runtime rows went). Re-copied the Free tree, activated Free+Pro: /community/ 200, Help Desk space and topics present with the same counts. Note: wp plugin delete (without uninstall) does not run uninstall.php in WP-CLI."
+    },
+    "c-admin-uninstall.2": {
+      "result": "pass",
+      "evidence": "Setting on, Free uninstalled then Pro uninstalled: SHOW TABLES LIKE '%jt\\_%' via $wpdb returned 0 tables (43 before). wp db query is unusable in this stack (no mysql client, 'TLS/SSL error: SSL is required'), so SQL ran through wp eval."
+    },
+    "c-admin-uninstall.3": {
+      "result": "pass",
+      "evidence": "After both uninstalls: wp option list --search='jetonomy*' and --search='*jetonomy*' and --search='widget_jetonomy*' each print an empty list (jetonomy_settings, jetonomy_db_version, jetonomy_demo_data, licence keys, widget options all gone). While Pro was still installed the Pro options (jetonomy_pro_*) correctly stayed until Pro was removed."
+    },
+    "c-admin-uninstall.4": {
+      "result": "pass",
+      "evidence": "After deletion every role (administrator, editor, author, contributor, subscriber) has 0 capabilities starting jetonomy_ (before: administrator 22, editor 16, author/contributor/subscriber 9)."
+    },
+    "c-admin-uninstall.5": {
+      "result": "pass",
+      "evidence": "wp cron event list shows no jetonomy hook after both uninstalls (the edd_sl_sdk_weekly_license_check_jetonomy-pro hook goes with Pro); Action Scheduler tables hold 0 rows and 0 log rows with hook LIKE 'jetonomy%'. With Pro still installed after Free's uninstall: Free rows 0, Pro rows (2) and Pro's weekly licence cron left in place."
+    },
+    "c-admin-uninstall.6": {
+      "result": "pass",
+      "evidence": "After deletion: / 200, /wp-admin/ 200, /wp-admin/plugins.php 200, none contain 'Fatal error' or 'Uncaught'; /community/ and /community/s/help-desk/ return the theme's normal 404 'Page not found'. debug.log has no fatal from the plugin."
+    },
+    "c-admin-uninstall.7": {
+      "result": "pass",
+      "evidence": "Free deactivated then uninstalled while Pro stayed active: /, /wp-admin/, plugins.php, /community/ all loaded with no fatal; Free's 23 tables, options and caps gone, Pro's 20 tables, jetonomy_pro_* options, 2 Pro Action Scheduler rows and Pro's licence cron untouched."
+    },
+    "c-admin-uninstall.8": {
+      "result": "pass",
+      "evidence": "Free installed and active, flag on: wp plugin uninstall jetonomy-pro -> Pro tables 20 -> 0, jetonomy_pro_* options 13 -> 0, Free keeps 23 tables and 41/2292/2141 spaces/posts/replies. Pro has no setting of its own: it follows Free's remove_data_on_uninstall (with the flag off, deleting Pro kept all Pro tables and options)."
+    },
+    "c-admin-uninstall.9": {
+      "result": "pass",
+      "evidence": "bob (via ?autologin=bob) GET /wp-admin/plugins.php -> 403 WordPress error page; admin-ajax action=delete-plugin as bob -> 403; GET plugins.php?action=delete-selected as bob -> 403; plugin still active afterwards."
+    },
+    "c-admin-uninstall.10": {
+      "result": "pass",
+      "evidence": "Seeded 500 extra users and 2000 extra topics (total 530 users, 2292 topics, 2141 replies) then ran Free's uninstall with remove data on: finished in a few seconds with no timeout or error (wall time not measured precisely; CLI has no web timeout, a web-request timeout was not exercised)."
+    },
+    "c-admin-uninstall.11": {
+      "result": "blocked",
+      "evidence": "NEEDS BROWSER: Plugins screen Delete confirmation and row actions at 390px/1440px need a browser. Not run."
+    },
+    "c-admin-uninstall.12": {
+      "result": "blocked",
+      "evidence": "No wp-env tests-cli container, phpunit or composer in this Docker stack and the staged tree has no tests/ directory; tests/integration/UninstallKeepsDataTest.php exists in the repo but was not run (running it against the main site's DB was out of bounds). Checks 2 to 5 were proven here by direct CLI evidence instead."
+    }
+  },
+  "proposed_checks": []
 }

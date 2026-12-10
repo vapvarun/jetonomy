@@ -1,39 +1,50 @@
 {
-  "journey": "A2",
-  "free": "11e21b47",
-  "pro": "05e4a11",
-  "walked_at": "2026-11-06T14:19:13.288345Z",
-  "walker": "release 2.0.7 free walk (Sonnet)",
-  "env": {
-    "mode": "free-only",
-    "site": "http://localhost:8912",
-    "browser": "Chromium via Playwright MCP"
+ "journey": "A2 - Database schema is in place",
+ "free": "9e7c0f76",
+ "pro": "1384326",
+ "walked_at": "2026-12-10T03:19:39Z",
+ "walker": "Developer session (Claude)",
+ "env": {
+  "mode": "combo",
+  "site": "http://localhost:8899 (Docker, Free+Pro 2.2.0 seeded with bin/seed-demo-community.php)",
+  "themes": [
+   "reign-theme"
+  ],
+  "viewports": [
+   1280,
+   390
+  ],
+  "schemes": [
+   "light"
+  ],
+  "browser": "wp-cli + curl of rendered admin HTML (no browser), Docker stack",
+  "locale": "en_US"
+ },
+ "checks": {
+  "a2.1": {
+   "result": "pass",
+   "evidence": "wp db tables --all-tables-with-prefix: 43 wp_jt_* tables = 23 Free (access_rules, activity_log, attachments, blocked_users, bookmarks, categories, flags, import_map, invite_links, join_requests, notifications, post_tags, posts, read_status, replies, restrictions, revisions, space_members, spaces, subscriptions ... = 23, matching the 23 CREATE TABLE definitions in includes/db/class-schema.php and CLAUDE.md) + 20 Pro. None missing."
   },
-  "checks": {
-    "a2.1": {
-      "result": "pass",
-      "evidence": "SHOW TABLES LIKE '%jt\\_%' = 23 tables; schema class defines 23 CREATE TABLE (jt_categories..jt_import_map)"
-    },
-    "a2.2": {
-      "result": "pass",
-      "evidence": "option jetonomy_db_version=2.0.7, JETONOMY_DB_VERSION=2.0.7"
-    },
-    "a2.3": {
-      "result": "pass",
-      "evidence": "SHOW INDEX: posts has space_sticky_reply, space_votes, author_created, status_created...; replies post_created/post_parent/post_votes; votes user_object/object_created; subscriptions user_object; flags status_created/object/reporter"
-    },
-    "a2.4": {
-      "result": "pass",
-      "evidence": "set jetonomy_db_version=2.0.6, requested /community/ with autologin as admin; option returned to 2.0.7, 23 tables, debug.log gained no line"
-    },
-    "a2.5": {
-      "result": "pass",
-      "evidence": "Schema::create_tables() run twice via wp eval; counts spaces/posts/replies and table count unchanged"
-    },
-    "a2.6": {
-      "result": "pass",
-      "evidence": "Dashboard (admin.php?page=jetonomy) SYSTEM INFO panel shows Plugin Version 2.0.7 / DB Version 2.0.7; no update-required notice (no .notice elements). No separate Tools page exists."
-    }
+  "a2.2": {
+   "result": "pass",
+   "evidence": "wp option get jetonomy_db_version = 2.2.0; wp eval 'echo JETONOMY_DB_VERSION;' = 2.2.0."
   },
-  "proposed_checks": []
+  "a2.3": {
+   "result": "pass",
+   "evidence": "SHOW INDEX via wpdb: posts PRIMARY, space_sticky_reply(space_id,is_sticky,last_reply_at), status_created, author_created, ft_title_content, slug, sitemap_status_id ...; replies post_created(post_id,created_at), post_parent, ft_content ...; votes user_object(user_id,object_type,object_id), object_created; subscriptions user_object, object_user; flags status_created, object, reporter. These are the keys class-schema.php defines. Runbook text names published_at on posts, which the 2.2.0 schema does not index: stale example wording, not a defect."
+  },
+  "a2.4": {
+   "result": "pass",
+   "evidence": "Set jetonomy_db_version to 2.1.0, truncated debug.log, requested /wp-admin/admin.php?page=jetonomy as admin (HTTP 200): the option was back at 2.2.0 and debug.log had 0 lines matching duplicate/already exists/Fatal."
+  },
+  "a2.5": {
+   "result": "pass",
+   "evidence": "Called \\Jetonomy\\DB\\Schema::create_tables() twice: no error; counts unchanged spaces=41 posts=246 replies=1281 votes=1212 categories=7; table count still 43."
+  },
+  "a2.6": {
+   "result": "pass",
+   "evidence": "Fetched the Jetonomy dashboard as admin (HTTP 200, rendered HTML, not a screenshot): the System box shows Plugin Version 2.2.0 and DB Version 2.2.0, and the page has no 'update required' text."
+  }
+ },
+ "proposed_checks": []
 }

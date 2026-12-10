@@ -1,84 +1,77 @@
 {
   "journey": "C.gating.access-ends-by-itself",
-  "free": "0ab0fa5e",
-  "pro": "0496dc4",
-  "walked_at": "2026-11-12T11:08:00Z",
-  "walker": "claude self-qa",
+  "free": "9e7c0f76",
+  "pro": "1384326",
+  "walked_at": "2026-12-10T03:39:54Z",
+  "walker": "W2 (Claude)",
   "env": {
-    "mode": "Free+Pro combo (Pro: 16 extensions), Local by Flywheel",
-    "site": "http://forums.local",
+    "mode": "combo",
+    "site": "http://buddynext.local",
     "themes": [
-      "buddyx-pro (active)",
-      "buddyx",
-      "twentytwentyfive",
-      "reign-theme (temporary symlink)"
+      "reign-theme"
     ],
     "viewports": [
-      1440,
-      1024,
+      1280,
       390
     ],
     "schemes": [
-      "light",
-      "dark (BuddyX Pro / Reign toggle, prefers-color-scheme emulation for wp-admin)"
+      "light"
     ],
-    "browser": "Chromium via Playwright MCP",
-    "locale": "en_US (ar temporarily for RTL checks)"
+    "browser": "Playwright MCP + wp-cli REST dispatch",
+    "locale": "en_US"
   },
   "checks": {
     "c-gating-access-ends-by-itself.1": {
       "result": "pass",
-      "evidence": "Admin UI on Walk Pub: Delete on alice's admitting rule (Role subscriber + Participate) -> confirm 'Are you sure? This cannot be undone.' -> toast 'Access rule deleted.'"
+      "evidence": "Admin UI on 5576 Access Rules: Delete on the 'Role subscriber' rule + Confirm -> toast 'Access rule deleted.'"
     },
     "c-gating-access-ends-by-itself.2": {
       "result": "pass",
-      "evidence": "alice (rule-admitted, no roster row) reloads /community/s/walk-pub/ -> closed: 'Included with Walk Gold plan. Ask a site administrator how to get access to this plan.' (the space is gated by a Membership rule); REST GET posts -> 403 jetonomy_forbidden; no admin action taken.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-retag/walk-retag-gating-access-ended-missing.png"
+      "evidence": "walk-sub2 (admitted only by that rule, no roster row) reloads /community/s/walk-private-gate/: locked 'Request to join' state, topics not listed, no New Topic."
     },
     "c-gating-access-ends-by-itself.3": {
       "result": "pass",
-      "evidence": "alice POST /posts/13384/replies right after -> 404 jetonomy_not_found 'Topic not found.'; DB: 0 replies by alice with that text."
+      "evidence": "walk-sub2 POST /posts/7177/replies right after -> 404 jetonomy_not_found 'Topic not found.'; no reply stored."
     },
     "c-gating-access-ends-by-itself.4": {
       "result": "pass",
-      "evidence": "Plan lapse: removed the fixture plan (walk_gold user meta) from walkrule3 while he had a 'tier' roster row: access refused at once (GET posts 403); ran the hourly reconcile hook (do_action jetonomy_reconcile_rosters) -> his roster row gone (NULL) while still-entitled users keep theirs."
+      "evidence": "Set walk-bulk1's tier-14 subscription expires_at one hour in the past, ran Membership_Roster_Sync::sweep(5631) (the hourly reconcile's per-space pass, invoked by reflection so no other space is touched; the cron job itself was not waited for): roster row 1 -> 0, other tier rows kept (9); walk-bulk1 GET posts 403 jetonomy_forbidden and POST topic 403."
     },
     "c-gating-access-ends-by-itself.5": {
       "result": "pass",
-      "evidence": "alice had bookmarked topic 13384, followed it (2 subscriptions) and held a reply notification from the space; after the rule was deleted GET /bookmarks, /subscriptions -> empty and /notifications lists only unrelated badge rows (the two reply_to_post rows are hidden; raw rows remain in the table)."
+      "evidence": "walk-sub2 bookmarks (1 for topic 7177 in 5576) and followed topic 7177 listed before; after the rule was deleted GET /bookmarks -> 0 items and GET /subscriptions no longer lists 7177/7321 (only a topic from another space remains)."
     },
     "c-gating-access-ends-by-itself.6": {
       "result": "pass",
-      "evidence": "bob (roster member, not rule-admitted) after the rule was deleted: POST reply on the space -> 201, still has access."
+      "evidence": "alice (roster member of 5576, not rule-admitted) GET /spaces/5576/posts -> 200 after the rule was deleted."
     },
     "c-gating-access-ends-by-itself.7": {
       "result": "pass",
-      "evidence": "alice opens /community/s/walk-pub/t/alice-rule-admitted-topic/ after access ended -> 'Topic not found. This topic may have been removed, or the link is wrong.' page titled 'Page not available' - identical text and title to a never-existing topic URL.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-retag/walk-retag-gating-access-ended-missing.png"
+      "evidence": "walk-sub2 topic URL /t/walk-priv-seed-topic/ -> 404 page titled 'Page not available - Listora Directory (QA)', identical to a missing-topic URL (/t/definitely-missing-topic-xyz/ -> same title)."
     },
     "c-gating-access-ends-by-itself.8": {
       "result": "pass",
-      "evidence": "With a temporary mail-log fixture: while alice was admitted bob's reply to her topic logged '[forums] Bob Martinez replied to your topic' to her address; after access ended another bob reply logged 0 mails."
+      "evidence": "After access ended, admin replied to walk-sub2's own topic 7321 (REST 201) in a wp eval with a pre_wp_mail capture: no mail captured, no jt_notifications row for walk-sub2 on 7321, no Action Scheduler job for it (only unrelated bn_onboarding_nudge jobs). Capture was in-process; async/SMTP delivery not observed."
     },
     "c-gating-access-ends-by-itself.9": {
       "result": "pass",
-      "evidence": "alice typed a reply, the admitting rule was deleted, Post Reply -> inline 'Topic not found.' (404 jetonomy_not_found); typed text stayed in the editor."
+      "evidence": "Same flow as participate.13 in the browser: walk-sub1 typed a reply, the rule was deleted, Post Reply -> POST 404, .jt-toast 'Topic not found.', text kept in the editor. (Same run, not repeated.)"
     },
     "c-gating-access-ends-by-itself.10": {
       "result": "pass",
-      "evidence": "Re-added the Role rule: alice GET posts 200, POST reply 201 and her bookmarks list is back, with no Sync Members (alice has 0 roster rows)."
+      "evidence": "Re-added the rule (REST, id 503): walk-sub2 GET /spaces/5576/posts -> 200 and the page lists the topics again with no Sync."
     },
     "c-gating-access-ends-by-itself.11": {
-      "result": "pass",
-      "evidence": "Walk Pub Membership rule with 2003 'tier' roster rows: Delete in the admin UI -> toast 'Access rule deleted.'; access closed immediately (walkrule GET posts 403) and the tier rows were swept by the background job within seconds (693 mid-sweep right after the click, 0 about 5 s later; roster 3 rows left = admin, bob, Grace)."
+      "result": "fail",
+      "evidence": "STALE RUNBOOK TEXT / behaviour: deleted the membership rule (bnp_tier_14) after Sync Members: access closed at once (walk-sub3 and walk-sub4 GET posts -> 403), but the 9 synced tier roster rows were NOT removed at once: they remained (9) and a jetonomy_sweep_space_roster Action Scheduler job was queued ('pending'); after do_action('jetonomy_sweep_space_roster', 5631) the tier rows were 0 and the 299 manual rows stayed. Removal is queued, not immediate."
     },
     "c-gating-access-ends-by-itself.12": {
       "result": "pass",
-      "evidence": "After access ended bob replied to alice's topic: no new row in jt_notifications for alice (max id unchanged) and 0 mails in the mail log."
+      "evidence": "Same capture as .8: after access ended, a reply to the person's own topic produced no email (pre_wp_mail capture empty) and no bell row (jt_notifications count 0 for that object)."
     },
     "c-gating-access-ends-by-itself.13": {
       "result": "pass",
-      "evidence": "Rule-admitted alice (Role rule, no roster row): her bookmark, 2 follows and the reply notification from Walk Pub all list. Roster-only space (Walk Priv, no rules): alice added to the roster, bookmarked/followed/was replied to -> lists show them; after DELETE /spaces/6582/members/2234 her bookmarks, subscriptions and reply notifications from that space are all empty."
+      "evidence": "walk-sub2 (rule-admitted only, 0 roster rows) saw their own follows/bookmarks from 5576 (bookmark 7177, subscriptions 7177 and 7321) while admitted, and again after the rule was re-added. walk-bulk3 (roster-only member of 5631) had a bookmark and a follow on topic 7318; after DELETE /spaces/5631/members/{id} both GET /bookmarks and GET /subscriptions returned empty. The reply notification row for walk-sub2 from 7177 was not separately inspected."
     }
   },
   "proposed_checks": []

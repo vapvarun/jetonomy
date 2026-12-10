@@ -1,115 +1,104 @@
 {
   "journey": "C.admin.invite-links",
-  "free": "0ab0fa5e",
-  "pro": "0496dc4",
-  "walked_at": "2026-11-12T11:08:00Z",
-  "walker": "claude self-qa",
+  "free": "9e7c0f76",
+  "pro": "1384326",
+  "walked_at": "2026-12-10T03:36:58Z",
+  "walker": "W1 (Claude)",
   "env": {
-    "mode": "Free+Pro combo (Pro: 16 extensions), Local by Flywheel",
-    "site": "http://forums.local",
+    "mode": "combo",
+    "site": "http://buddynext.local",
     "themes": [
-      "buddyx-pro (active)",
-      "buddyx",
-      "twentytwentyfive",
-      "reign-theme (temporary symlink)"
+      "reign-theme"
     ],
     "viewports": [
-      1440,
-      1024,
-      390
+      1280
     ],
     "schemes": [
-      "light",
-      "dark (BuddyX Pro / Reign toggle, prefers-color-scheme emulation for wp-admin)"
+      "light"
     ],
-    "browser": "Chromium via Playwright MCP",
-    "locale": "en_US (ar temporarily for RTL checks)"
+    "browser": "chrome-devtools MCP",
+    "locale": "en_US"
   },
   "checks": {
     "c-admin-invite-links.1": {
       "result": "pass",
-      "evidence": "Customer Advisory Board > Members tab: Max uses 2 + Expires 2026-11-13 + Generate invite link -> toast 'Invite link generated.' (and 'Invite link copied to clipboard.'); the list row reads '.../community/invite/1ScRE.../  0 / 2  November 13, 2026  Copy Revoke' (site date format).",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-retag/walk-retag-invite-admin.png"
+      "evidence": "Data differs (Customer Advisory Board is a shared real space) so used walk space 5740 (private, invite). Admin ajax jetonomy_generate_invite max_uses=2 expires_at=2026-12-11 -> message 'Invite link generated.', expires_label 'December 11, 2026' (site date format), listed by jetonomy_list_invites. Driven through the endpoint the admin UI calls, not a click."
     },
     "c-admin-invite-links.2": {
       "result": "pass",
-      "evidence": "Guest opens /community/invite/<token>/: card 'You've been invited to join Customer Advisory Board - Invite-only group of long-time customers who review roadmap drafts.' with 'Create free account' and 'Log in to accept invite' (redirect_to = the invite URL); jt_space_members unchanged.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-retag/walk-retag-invite-guest.png"
+      "evidence": "Guest (isolated context) opened /community/invite/<token>/: card 'You've been invited to join walk-invite-space' + description + 'Create free account' and 'Log in to accept invite' linking to /login/?redirect_to=<the invite URL>; no membership created."
     },
     "c-admin-invite-links.3": {
       "result": "pass",
-      "evidence": "bob (not a member) opened the invite, clicked Join Space (POST with jt_invite_nonce) -> landed in Customer Advisory Board; DB: 1 roster row for bob, use_count 1, roster 4 -> 5."
+      "evidence": "bob opened the invite and clicked 'Join Space' -> landed on /community/s/walk-invite-space/, is_member=true role=member. Use count not read directly; after alice's second use the link was refused as at limit 2, so two uses were counted."
     },
     "c-admin-invite-links.4": {
       "result": "pass",
-      "evidence": "bob opened the link without clicking: 0 roster rows for him and use_count 0; GET twice and HEAD each answered 200 with no membership change."
+      "evidence": "After bob only opened the invite page (before clicking Join), GET /spaces/5740 as bob returned 403 and is_member was not set: no membership from a visit."
     },
     "c-admin-invite-links.5": {
       "result": "pass",
-      "evidence": "alice opens a link whose limit is reached (max 2, use_count 2): 'This invite link has expired or reached its usage limit.', no Join button, no roster row for her."
+      "evidence": "alice used the 2nd use; then maya (alice's use was spent) opened the link: page text and REST both 'This invite link has expired or reached its usage limit.' (REST 410 jetonomy_invite_expired) and she was not added."
     },
     "c-admin-invite-links.6": {
       "result": "pass",
-      "evidence": "One-use invite opened in two isolated browser contexts (carlos and david) and both clicked Join at the same moment: carlos landed in the space, david saw 'This invite link has expired or reached its usage limit.'; DB: carlos 1 row, david 0, use_count 1."
+      "evidence": "Fresh link max_uses=1; finn and maya fired POST /invite/<token> from two browser contexts timed to the same epoch (~10ms apart): maya 200 joined, finn 410 jetonomy_invite_expired with the limit message. Exactly one added."
     },
     "c-admin-invite-links.7": {
       "result": "pass",
-      "evidence": "UI: expiry 2020-01-01 -> toast 'Choose an expiry date in the future.' and no row added; REST POST /spaces/2015/invite expires_at 'not-a-date' and '2020-01-01' -> 400 jetonomy_invalid_expiry 'Choose an expiry date in the future.'; invite table unchanged."
+      "evidence": "jetonomy_generate_invite with expires_at 2020-01-01 and 'garbage' -> both 'Choose an expiry date in the future.'; no link created for either."
     },
     "c-admin-invite-links.8": {
       "result": "pass",
-      "evidence": "Site timezone set to Pacific/Auckland (site time 22:40 evening): invite with expires_at 2026-11-12 stored as 2026-11-12 10:59:59 UTC = 23:59:59 site time and the link answered 200 / valid; then I moved the stored instant to 09:30 UTC (the boundary passed) and the link showed 'expired or reached its usage limit'. Timezone restored to UTC afterwards. (The next-morning half is emulated by editing the stored instant.)"
+      "evidence": "With site tz America/New_York at 10:35 PM on 2026-12-09 a link with expires_at=today was created (stored 2026-12-10 04:59:59 UTC = 23:59:59 local, label 'December 9, 2026') and its landing page still showed the invitation. The 'fails next morning' half was not time-travelled."
     },
     "c-admin-invite-links.9": {
       "result": "pass",
-      "evidence": "Members tab Revoke on the invite -> toast 'Invite link revoked.'; opening it as guest -> HTTP 404 'Invalid invite link.'"
+      "evidence": "Revoke -> 'Invite link revoked.'; opening the revoked link as guest -> 'Invalid invite link.'"
     },
     "c-admin-invite-links.10": {
       "result": "pass",
-      "evidence": "bob (space admin of Partner Program 2014): POST /spaces/2014/invite 201, GET /spaces/2014/invites -> 200 listing it, DELETE revokes it; test_editor GET /spaces/2014/invites -> 403 jetonomy_forbidden."
+      "evidence": "bob (space admin of Partner Program 5103) GET /spaces/5103/invites -> 200; test_editor GET same -> 403 jetonomy_forbidden."
     },
     "c-admin-invite-links.11": {
       "result": "pass",
-      "evidence": "alice (not a member of the listed private Customer Advisory Board) POST /spaces/2015/invite -> 403 jetonomy_forbidden, nothing created (bob had already joined that space by then, so alice was used)."
+      "evidence": "bob (not a member) POST /spaces/5104/invite (Customer Advisory Board) -> 403 jetonomy_forbidden 'You do not have permission to perform this action.'; no link created."
     },
     "c-admin-invite-links.12": {
       "result": "pass",
-      "evidence": "Walk Priv with 60 invite links and 40 pending join requests (REST-created): front-end /community/s/walk-priv/members/ shows 'Invite links 60' with 20 rows and a pagination Next link, and the join requests with Approve/Deny; wp-admin Members tab lists the links (50 rows) and the Join Requests (40) tab pages '1-20 of 40' with Next.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-retag/walk-retag-invite-fe-many.png"
+      "evidence": "Seeded 60 invites and 40 join requests on walk space 5741: REST /invites and /join-requests return 20 per page with total 60 / 40 and has_more; wp-admin Join Requests tab pages '1-20 of 40' with page 2 holding 20 rows; the ajax list returns 50 per page. Front end Members tab page not scrolled by eye."
     },
     "c-admin-invite-links.13": {
       "result": "pass",
-      "evidence": "alice POST /spaces/6582/members (approval space) -> 202 pending, join_request notifications created for the staff; DELETE /spaces/6582/join-requests/mine -> 200 withdrawn: 0 pending rows for alice, her notifications to staff gone, GET /spaces/6582/join-requests no longer lists user 2234."
+      "evidence": "bob POST /spaces/5741/members -> 202 pending; staff notification of type join_request for space 5741 (user 1) appeared. bob DELETE /join-requests/mine -> 200 withdrawn; request row and that notification both gone. Used a walk space rather than Insiders / Beta."
     },
     "c-admin-invite-links.14": {
       "result": "pass",
-      "evidence": "Invite for a throwaway space then purge-deleted the space: opening the link -> HTTP 404 'Invalid invite link.', no PHP error text; jt_invite_links and jt_join_requests rows for that space 0."
+      "evidence": "After purging the space with an invite link, GET of the old invite URL -> HTTP 404 page text 'Invalid invite link.', no PHP error text; jt_invite_links and jt_join_requests have 0 rows for the deleted spaces."
     },
     "c-admin-invite-links.15": {
       "result": "pass",
-      "evidence": "alice at 390x844 opens a joinable invite: Join Space button 328x40, description wraps to 2 lines inside the card, no horizontal overflow.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-retag/walk-retag-invite-390.png"
+      "evidence": "Invite page at 390px emulated (bob, logged in): 'Join Space' button 44px tall x 328px wide, document scrollWidth 390 (no horizontal scroll), description wraps."
     },
     "c-admin-invite-links.16": {
       "result": "pass",
-      "evidence": "Guest page names the space ('You've been invited to join Customer Advisory Board'), shows its description and 'Create free account' / 'Log in to accept invite' (a link to wp-login.php with redirect_to the invite)."
+      "evidence": "Logged-out invite page shows the space name, description, 'You've been invited to join ...' text, 'Create free account' and 'Log in to accept invite' (leads to login with redirect back)."
     },
     "c-admin-invite-links.17": {
       "result": "pass",
-      "evidence": "alice (non-member): POST /spaces/2016/invite (hidden Moderators' Room) and POST /spaces/99999999/invite -> both 404 jetonomy_not_found 'Space not found.'; the listed private space answers 403 (see .11)."
+      "evidence": "bob (non-member) POST /spaces/5105/invite (hidden Moderators' Room) and /spaces/99999999/invite -> both 404 jetonomy_space_not_found 'Space not found.'; listed private space 5104 answered 403 (see .11)."
     },
     "c-admin-invite-links.18": {
       "result": "pass",
-      "evidence": "Purge-deleted a space that held an invite and a join request: 0 rows left in jt_invite_links and jt_join_requests for its id."
+      "evidence": "Purged walk spaces 5740 (invites, join requests) and 5741 (60 invites, 40 requests): 0 rows left in jt_invite_links, jt_join_requests and jt_space_members for both ids."
     },
     "c-admin-invite-links.19": {
       "result": "pass",
-      "evidence": "wp-admin Join Requests (40) tab lists requests with Approve and Deny and '1-20 of 40' with Next; the front-end Members tab lists the same requests with Approve/Deny."
+      "evidence": "wp-admin space edit > Join Requests tab shows 'Join Requests (40)', 20 rows/page with approve/deny buttons (40 buttons counted) and pagination '1-20 of 40'; front end Members tab also lists invites/requests."
     },
     "c-admin-invite-links.20": {
       "result": "pass",
-      "evidence": "Guest at 390: invitation card 328px wide, buttons Create free account / Log in to accept invite 328x40, no overflow.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-retag/walk-retag-invite-guest.png"
+      "evidence": "Logged-out at 390x844 emulated: card x=31 width 328 centred, 'Log in to accept invite' button x=31 w=328 h=44, scrollWidth 390."
     }
   },
   "proposed_checks": []

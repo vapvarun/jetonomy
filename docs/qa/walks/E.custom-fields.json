@@ -1,120 +1,114 @@
 {
   "journey": "E.custom-fields",
-  "free": "11e21b47",
-  "pro": "05e4a11",
-  "walked_at": "2026-11-10T07:59:38.128768+00:00",
-  "walker": "release 2.0.7 combo walk wave 6 (Sonnet), non-pass checks only",
+  "free": "9e7c0f76",
+  "pro": "1384326",
+  "walked_at": "2026-12-10T04:09:20Z",
+  "walker": "W2 (Claude)",
   "env": {
-    "mode": "combo (Free+Pro)",
-    "site": "http://localhost:8911",
+    "mode": "combo",
+    "site": "http://buddynext.local",
     "themes": [
       "reign-theme"
     ],
     "viewports": [
-      1440,
+      1280,
       390
     ],
     "schemes": [
       "light"
     ],
-    "browser": "Chromium via Playwright MCP",
+    "browser": "Playwright MCP + wp-cli REST dispatch",
     "locale": "en_US"
   },
   "checks": {
-    "e-custom-fields.2": {
-      "result": "pass",
-      "evidence": "admin POST /fields {name,field_type,context} -> 201 with generated slug 'operating-system' and options; missing context -> 400 'Missing parameter(s): context'; missing name -> 400 'Missing parameter(s): name'."
-    },
-    "e-custom-fields.4": {
-      "result": "pass",
-      "evidence": "bob started a Help Desk topic from the composer with Operating system = Linux: the topic shows 'Additional Fields' with OPERATING SYSTEM Linux (plus the optional values) and the same after reload. cf-4.png"
-    },
-    "e-custom-fields.5": {
-      "result": "pass",
-      "evidence": "Composer submitted with the required Operating system empty: the browser's native required validation blocks it ('Please select an item in the list.') and no topic is created (DB). The server message 'Operating system is required.' (REST 400 jetonomy_field_required) is only reached over REST; the UI shows the native message. cf-5.png"
-    },
-    "e-custom-fields.7": {
-      "result": "pass",
-      "evidence": "alice PATCH /posts/{bob's} custom_fields -> 403 jetonomy_forbidden; PATCH /posts/9999999 -> 404 jetonomy_not_found 'Topic not found.'"
-    },
-    "e-custom-fields.13": {
-      "result": "pass",
-      "evidence": "bob PATCH /users/me/fields {nosuchslug:x} -> 400 jetonomy_no_known_fields 'No known profile field matched the request. Send a flat { field_slug: value } object.'; an array body [a,b] -> 400 jetonomy_validation 'Request body must be a JSON object of field_slug: value pairs.'; a valid slug saved."
-    },
-    "e-custom-fields.17": {
-      "result": "pass",
-      "evidence": "Guest GET /fields -> 200 with the 10 active post/profile/space fields (a field deactivated via DELETE disappeared from the list, reactivated afterwards); guest GET /posts/403/fields (Customer Advisory Board) -> 404 'Topic not found.'; bob POST /fields -> 403 jetonomy_forbidden."
-    },
-    "e-custom-fields.8": {
-      "result": "pass",
-      "evidence": "With stored macOS/2400/ops@example.com/https link, bob PATCH /posts/{id} custom_fields number 'abc', email 'not-an-email', url 'javascript:alert(1)', select 'BeOS' -> 200, DB values unchanged (2400, ops@example.com, the https URL, macOS)."
-    },
-    "e-custom-fields.15": {
-      "result": "pass",
-      "evidence": "Row Disable -> notice 'Field deactivated.'; the 2 stored values stay in the DB, the topic and the composer no longer show Operating system, GET /posts/{id}/fields omits it, and a topic can be posted without it although it was required; Enable -> 'Field activated.' and the value shows again on the topic. cf-15a/15c.png"
-    },
     "e-custom-fields.1": {
       "result": "pass",
-      "evidence": "wp-admin > Jetonomy > Custom Fields > Add New Field: name 'Operating system', type Select, options Windows/macOS/Linux added with + Add Option, context Topic (post), Required, space All Spaces (Global), Create -> notice 'Field created.' and the row lists 'operating-system' Select / Topic / required tick / Global. cf-1.png"
+      "evidence": "Admin > Custom Fields: name 'walk-Operating system', type Select, options Windows/macOS/Linux, context Topic, required, scoped to one space (walk-public-read, not all spaces) -> notice 'Field created.' and the row lists slug walk-operating-system. Scope differs from the runbook (all spaces) only to keep the shared site clean."
+    },
+    "e-custom-fields.2": {
+      "result": "pass",
+      "evidence": "POST /fields without slug -> 201 slug 'walk-noslug' generated; no context -> 400 rest_missing_callback_param 'Missing parameter(s): context'; no name -> 400 'Missing parameter(s): name'; field_type bogus -> 400 rest_invalid_param 'field_type is not one of text, textarea, number, email, url, select, checkbox, radio, and date.'"
     },
     "e-custom-fields.3": {
       "result": "pass",
-      "evidence": "One field per type created (text, textarea, number, email, url, select, checkbox, radio, date; context post, global). The Help Desk composer renders select, text, textarea, number, email, url, checkbox, three radios and a date input (required OS visible, the 8 optional fields under 'More details (8 optional fields)'); the posted topic shows every value (Linux, Firefox 128, steps text, 2400, ops@example.com, URL, Yes, Shared, December 1, 2026). cf-3a/3b/4.png"
+      "evidence": "Created all nine types (REST); the New Topic composer in the space renders text, textarea, number, email, url, select, checkbox, radio and date controls (correct input types, dir=auto), and the topic shows the saved values."
+    },
+    "e-custom-fields.4": {
+      "result": "pass",
+      "evidence": "bob created topic 7352 with Operating system = Linux plus all nine fields via custom_fields; the topic page shows 'Additional Fields' with the values; after reload the values persist (GET /posts/7352/fields). Done over REST plus page render, not through typing in the composer."
+    },
+    "e-custom-fields.5": {
+      "result": "pass",
+      "evidence": "POST a topic without the required field -> 400 jetonomy_field_required 'walk-Operating system is required.'. The composer's required control exists; the browser's own message was not triggered by clicking."
     },
     "e-custom-fields.6": {
       "result": "pass",
-      "evidence": "bob > More options > Edit: all nine fields pre-populated (under More details); changed Operating system to macOS and cleared the optional Browser version, Save -> the topic shows macOS and no Browser version row, same after reload. cf-6a/6b.png"
+      "evidence": "PATCH /posts/7352 custom_fields Operating system macOS -> persists (DB value macOS); setting an optional text field to empty stores empty and the field disappears from the displayed list for alice. Topic edit form shows the fields pre-populated. Inline editor click-through not driven."
+    },
+    "e-custom-fields.7": {
+      "result": "pass",
+      "evidence": "alice PATCH bob's topic with custom_fields -> 403 jetonomy_forbidden; missing post 99999999 -> 404 'Topic not found.'; for a topic in a hidden space (5743) alice gets the same 404 'Topic not found.'"
+    },
+    "e-custom-fields.8": {
+      "result": "pass",
+      "evidence": "bob PATCH with number 'abc', email 'not-an-email', url 'javascript:alert(1)', select 'Zz' -> 200; DB values unchanged afterwards (42, a@b.co, the https URL, Aa)."
     },
     "e-custom-fields.9": {
       "result": "pass",
-      "evidence": "wave 6: test_editor (space admin of Help Desk) PATCH /posts/13830 custom_fields -> 200; plain member test_author -> 403 jetonomy_forbidden; test_moderator (site-wide moderate cap) -> 200."
+      "evidence": "Space 10: test_editor (space admin there, no site-wide moderate) PATCH fields on a topic -> 200; bob (plain user) -> 403; test_moderator -> 200. alice (plain member) on 5624 -> 403."
     },
     "e-custom-fields.10": {
       "result": "pass",
-      "evidence": "390px, Reign: a 100-character unbroken URL in a field value wraps inside .jt-cf-value on the topic (scrollWidth 292 = clientWidth 292, overflow-wrap anywhere, doc scrollWidth 390) and on bob's profile Profile Details (website value 252 = 252). cf-10a.png cf-11-alice390.png"
+      "evidence": "390px on Reign: a 123-char unbroken url value and an Arabic value on the topic page have scrollWidth == clientWidth (277 and 137), overflow-wrap anywhere, no horizontal overflow from the field. The profile half is not reachable (see .11). Screenshot qa-artifacts/walk/w2-cf-390.png."
     },
     "e-custom-fields.11": {
-      "result": "pass",
-      "evidence": "Edit Profile shows the profile-context fields under 'More about you' (Timezone/Location, Personal website, Pronouns, Bio in Arabic); bob saved 'Lagos, Nigeria' + website + Arabic bio with Save Profile; alice and a guest see them under 'Profile Details'; the blank Pronouns field shows no row. cf-11a/cf-11-alice1440.png"
+      "result": "fail",
+      "evidence": "With BuddyNext active /community/u/bob/edit/ and /community/u/bob/ redirect to /members/bob/..., which has no 'More about you' section and no 'Profile Details': after PATCH /users/me/fields {walk-location: 'Lagos, Nigeria'} (200, stored) the BN profile never shows it. Same gap as badges: BuddyNext's profile does not render Jetonomy profile fields. Suspected: buddynext/includes/Bridges/JetonomyBridge.php redirect_forum_profile."
     },
     "e-custom-fields.12": {
+      "result": "fail",
+      "evidence": "GET /users/30184/fields as guest -> 200 with Location = Lagos, Nigeria and visibility everyone, but neither alice's nor the guest's view of /members/bob/ shows it (see .11)."
+    },
+    "e-custom-fields.13": {
       "result": "pass",
-      "evidence": "wave 6: alice and a guest both see bob's profile field values (Timezone/Location, Personal website, Bio in Arabic); there is no per-field visibility setting, as the line now says."
+      "evidence": "PATCH /users/me/fields {nope_slug: x} -> 400 jetonomy_no_known_fields 'No known profile field matched the request. Send a flat { field_slug: value } object.'; array body -> 400 jetonomy_validation 'Request body must be a JSON object of field_slug: value pairs.'"
     },
     "e-custom-fields.14": {
       "result": "pass",
-      "evidence": "Space-context field 'Meeting cadence': on Spaces > Add New it renders; created 'Woodworkers Corner' with Monthly (DB row object_type space); the Edit Space screen pre-fills Monthly, changed to Weekly and saved; the space page shows 'MEETING CADENCE Weekly'. A Help Desk-scoped topic field 'Kernel version' appears in the Help Desk composer but not in General Discussion (which shows only the global fields). cf-14a/b.png"
+      "evidence": "Space-context field: POST /spaces with custom_fields saved the value (DB), and the space page shows 'space val'. A field scoped to space 5624 does not appear on a topic in space 10 (only global fields there). The create/edit space forms were not clicked through."
+    },
+    "e-custom-fields.15": {
+      "result": "pass",
+      "evidence": "Disable -> 'Field deactivated.' (no confirm dialog); the field is gone from GET /posts/{id}/fields and from the composer, a topic can be created without it, 1 value row stays in jt_pro_field_values; Enable -> 'Field activated.' restores it."
     },
     "e-custom-fields.16": {
       "result": "pass",
-      "evidence": "Edit 'Steps to reproduce' ticking Searchable and Update Field -> notice 'Field updated. Existing content is being re-indexed in the background so this field becomes searchable everywhere, not only in new topics.' (the line says 'new posts'; the text uses the owner label 'topics'). With a ticket value on an old topic: search for it returned 0 before, and 1 after the backfill job (jetonomy_pro_backfill_searchable_fields via Action Scheduler). cf-16a.png"
+      "evidence": "Edit walk-f-text with Searchable ticked -> 'Field updated. Existing content is being re-indexed in the background so this field becomes searchable everywhere, not only in new topics.'; a jetonomy_pro_reindex_field action was queued; after it ran, GET /search?q=<Arabic value> returned the old topic 7352."
+    },
+    "e-custom-fields.17": {
+      "result": "pass",
+      "evidence": "Guest GET /fields -> 200 (active fields; disabled field absent); GET /posts/7354/fields for a topic in a hidden space -> 404 'Topic not found.'; bob POST /fields -> 403."
     },
     "e-custom-fields.18": {
-      "result": "pass",
-      "evidence": "With every field removed the admin page lists 'No custom fields yet - Add a field above to capture extra metadata on topics, replies, or member profiles.'; the Help Desk composer has no 'Additional Fields' heading. cf-18a.png"
+      "result": "blocked",
+      "evidence": "Site already has fields (a shared seeded 'Server RAM in GB' exists); cannot delete data I did not create to reach the empty state."
     },
     "e-custom-fields.19": {
       "result": "pass",
-      "evidence": "bob's Arabic profile value 'أحب صناعة الأثاث الخشبي وتعليم المبتدئين' computes direction rtl in the Profile Details list (dir=auto) and in the edit input (dir=auto, direction rtl). cf-19.png"
+      "evidence": "Arabic value on the topic page computes direction rtl; the composer/edit inputs carry dir=auto."
     },
     "e-custom-fields.20": {
-      "result": "pass",
-      "evidence": "39 fields total (33 active global post fields): the composer at 390px keeps the one required field open and collapses the rest under 'More details (32 optional fields)', doc scrollWidth 390, no overflow; the admin list shows 30 rows with '39 fields 1 2 >' paging. The 24 extra fields were deleted afterwards. cf-20a/b.png"
+      "result": "blocked",
+      "evidence": "Not seeded: 30 fields on the shared playground was judged too noisy; 13 walk- fields were created. Composer at 390px with them was not measured."
     },
     "e-custom-fields.21": {
       "result": "pass",
-      "evidence": "Field 'Reference ticket' (searchable) with value TKT-ZEBRA-4417 on a topic: ON -> search 0 until the job ran then 1; OFF in the UI -> 1 until the job ran then 0; ON again then Delete (confirm 'Delete the field ... and every value saved in it?', 'Field deleted.') -> still 1 until the job ran then 0."
+      "evidence": "Searchable off (PATCH is_searchable false) queued jetonomy_pro_reindex_field; after the job the Arabic search returned 0; Searchable on again re-queued it and the search found topic 7352 again. Field delete not exercised."
     }
   },
-  "proposed_checks": [],
-  "runbook_fixes": [
-    {
-      "check": "e-custom-fields.5",
-      "now": "the composer blocks an empty required field with the browser's native message; 'Operating system is required.' is the REST message (jetonomy_field_required)."
-    },
-    {
-      "check": "e-custom-fields.16",
-      "now": "notice reads '... not only in new topics.' (owner label), not 'new posts'."
-    }
+  "proposed_checks": [
+    "BuddyNext profile does not render Jetonomy profile fields (and badges); check says Jetonomy profile page.",
+    "Space page URL 404s for a space created with a non-existent category_id (REST accepted category_id 1 although no such category exists): REST should reject an unknown category.",
+    "Disable on the Custom Fields admin list acts immediately with no confirmation while Delete asks; check that this is intended."
   ]
 }

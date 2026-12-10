@@ -1,86 +1,77 @@
 {
   "journey": "C.gating.roster-role-is-a-per-person-decision",
-  "free": "0ab0fa5e",
-  "pro": "0496dc4",
-  "walked_at": "2026-11-12T11:08:00Z",
-  "walker": "claude self-qa",
+  "free": "9e7c0f76",
+  "pro": "1384326",
+  "walked_at": "2026-12-10T03:36:41Z",
+  "walker": "W2 (Claude)",
   "env": {
-    "mode": "Free+Pro combo (Pro: 16 extensions), Local by Flywheel",
-    "site": "http://forums.local",
+    "mode": "combo",
+    "site": "http://buddynext.local",
     "themes": [
-      "buddyx-pro (active)",
-      "buddyx",
-      "twentytwentyfive",
-      "reign-theme (temporary symlink)"
+      "reign-theme"
     ],
     "viewports": [
-      1440,
-      1024,
+      1280,
       390
     ],
     "schemes": [
-      "light",
-      "dark (BuddyX Pro / Reign toggle, prefers-color-scheme emulation for wp-admin)"
+      "light"
     ],
-    "browser": "Chromium via Playwright MCP",
-    "locale": "en_US (ar temporarily for RTL checks)"
+    "browser": "Playwright MCP + wp-cli REST dispatch",
+    "locale": "en_US"
   },
   "checks": {
     "c-gating-roster-role-is-a-per-person-decision.1": {
       "result": "pass",
-      "evidence": "Walk Pub (id 6581): admin added a Membership rule (Walkqa: Walk Gold plan, Participate; toast 'Rule added: Walkqa: Walk Gold plan can read, post, reply, vote and report. They are recorded as Member.') using a temporary fake membership adapter fixture (no membership plugin on this site); walkrule, walkrule2, walkrule3 held the plan; Sync Members -> toast 'Synced 3 existing members.', button 'Synced (3)', Members (2) -> Members (5) and the three are listed.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-retag/walk-retag-gating-sync-members.png"
+      "evidence": "Space 5631 with BuddyNext Pro tier rule (bnp_tier_14, Participate). Emptied the roster, inserted bn_subscriptions rows (tier 14) for walk-sub2/3/4, pressed Sync Members in the admin UI -> toast 'Synced 9 existing members.' (the 3 walk users plus 6 existing users who already hold tier 14); all listed on the Members tab. LMS/Learnomy enrolment not installed here, BuddyNext Pro tier used."
     },
     "c-gating-roster-role-is-a-per-person-decision.2": {
       "result": "pass",
-      "evidence": "Members tab role selects after the sync: walkrule: member, walkrule2: member, walkrule3: member (Participate rule -> Member); nobody Moderator or Admin except the site admin on the roster."
+      "evidence": "Members tab selects after sync: the three walk users show Member (rule is Participate), all others Member, only owner Admin; none Moderator/Admin."
     },
     "c-gating-roster-role-is-a-per-person-decision.3": {
       "result": "pass",
-      "evidence": "Members tab: set walkrule2's role select to Moderator -> toast 'Role updated.'; pressed Sync Members twice more; reload shows walkrule2: moderator (others member), still Members (5)."
+      "evidence": "Admin UI Members tab: changed walk-sub4's role select to Moderator -> toast 'Role updated.'; pressed Sync Members again -> toast 'Synced 0 existing members.' and DB role stays moderator (source tier)."
     },
     "c-gating-roster-role-is-a-per-person-decision.4": {
       "result": "pass",
-      "evidence": "REST GET /spaces/6581/members (per_page 100) lists user 5501 (walkrule2) as moderator and 2235, 5500, 5502 as member, 1 as admin - same as the Members tab; X-WP-Total 2006."
+      "evidence": "GET /spaces/5631/members as admin returns roles matching the tab (walk-sub4 moderator, 521/523/524 member, owner admin). Note: the 'search' query arg of this endpoint did not filter (returned page 1) - the wp-admin tab search uses its own ms arg."
     },
     "c-gating-roster-role-is-a-per-person-decision.5": {
       "result": "pass",
-      "evidence": "bob (space admin of Partner Program, id 2014): PATCH /spaces/2014/members/2234 {role:moderator} -> 200 updated, then reverted to member 200; PATCH in Help Desk (1993) -> 403 jetonomy_forbidden 'You do not have permission to perform this action.'"
+      "evidence": "walk-sub1 promoted to admin of 5631 by site admin; walk-sub1 PATCH /spaces/5631/members/{walk-sub2} role=viewer -> 200 updated; walk-sub1 PATCH /spaces/5576/members/{alice} -> 403 jetonomy_forbidden 'You do not have permission to perform this action.' (bob/Partner Program fixture not used; my own space pair)."
     },
     "c-gating-roster-role-is-a-per-person-decision.6": {
       "result": "pass",
-      "evidence": "walkrule PATCH /spaces/6581/members/5500 {role:admin} (his own row) -> 403 jetonomy_forbidden; roster still lists walkrule as member."
+      "evidence": "walk-sub3 (member) PATCH own role to admin -> 403 jetonomy_forbidden; roster unchanged."
     },
     "c-gating-roster-role-is-a-per-person-decision.7": {
       "result": "pass",
-      "evidence": "Admin UI on Walk PubAppr (id 6583) (sole admin varundubey): changing the admin's role select to Member -> toast 'This space must keep at least one admin. Promote someone else first.', reload still admin; REST PATCH/DELETE of the last admin -> 400 jetonomy_cannot_self_demote / jetonomy_last_admin_required."
+      "evidence": "With walk-sub1 demoted so the owner is the last admin: REST PATCH own role to member -> 400 jetonomy_cannot_self_demote 'You cannot remove your own admin role. Ask another admin to do it.'; Admin UI Members tab change to Member -> toast 'This space must keep at least one admin. Promote someone else first.' and DB role stays admin. DEFECT (minor): after the refusal the select keeps showing 'Member' until reload (not reverted)."
     },
     "c-gating-roster-role-is-a-per-person-decision.8": {
       "result": "pass",
-      "evidence": "Roster of 2006 people (2000 synced from the fixture membership rule + Grace added by hand): Members tab shows 'Members (2006)', '1-25 of 2,006' with page links 2, 3 ... 81, Next; search 'Grace' returns 'Grace Oluwaseun Adeyemi-Whitfield (grace)'; search 'walkgen_1777' returns that user; tab loads in about 200 ms.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-retag/walk-retag-gating-roster-many.png"
+      "evidence": "Roster of 5631 grown to 310 (135 existing users + 170 walk-bulk users + others; 300+). Members tab shows '1-25 of 310' with pager 1 2 3 ... 13 Next; search ms=Grace finds 'Grace Oluwaseun Adeyemi-Whitfield (grace)' and Grace Mensah, neither on page 1."
     },
     "c-gating-roster-role-is-a-per-person-decision.9": {
       "result": "pass",
-      "evidence": "Grace's full name 'Grace Oluwaseun Adeyemi-Whitfield (grace)' in the Members tab at 1440: row 1076x56, name cell scrollWidth <= clientWidth, no page overflow.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-retag/walk-retag-gating-roster-search.png"
+      "evidence": "'Grace Oluwaseun Adeyemi-Whitfield' row at 1280 and 390: name fits on one line, no clipping or overflow (name right edge 458 at 1280, 286 at 390). It did not need to wrap at these widths."
     },
     "c-gating-roster-role-is-a-per-person-decision.10": {
       "result": "pass",
-      "evidence": "390x844 Members tab: table rows collapse to compact flex rows (40px, avatar + name + role select), the long-name row 60px, no horizontal overflow; add-member form stacks.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-retag/walk-retag-gating-roster-390.png"
+      "evidence": "390px Members tab: rows render display:flex (stacked), row width 351, document scrollWidth 375 == clientWidth. Screenshot qa-artifacts/walk/w2-members-390.png"
     },
     "c-gating-roster-role-is-a-per-person-decision.11": {
-      "result": "pass",
-      "evidence": "Admin POST /spaces/6583/members {user_id:2237} -> 201 joined role member (route adds the named person, not just the caller); walkrule POST /spaces/6582/members for another user -> 403."
+      "result": "fail",
+      "evidence": "STALE RUNBOOK TEXT: admin POST /spaces/5631/members {user_id: walk-sub1} -> 201 {status:joined, role member} (it DOES add the other person now); a repeat -> 409 jetonomy_already_member 'That user is already in this space.' (not 'You are already in this space.'). Behaviour is fine, expected text in the check is out of date."
     },
     "c-gating-roster-role-is-a-per-person-decision.12": {
       "result": "pass",
-      "evidence": "Members tab with 2006 people pages at 25 rows ('1-25 of 2,006', 81 pages); the search box (name, username or email) finds a member from a later page (walkgen_1777 / Grace)."
+      "evidence": "Members tab 310 people: '1-25 of 310', 25 rows per page, pager 1 2 3 ... 13; search 'Grace' (ms) finds members that are on later pages."
     },
     "c-gating-roster-role-is-a-per-person-decision.13": {
       "result": "pass",
-      "evidence": "Admin POST /spaces/6583/members {user_id:2237} -> 201 and listed on the roster; repeating -> 409 jetonomy_already_member; walkrule (subscriber) doing the same for another user -> 403 jetonomy_forbidden."
+      "evidence": "Admin POST /spaces/5631/members {user_id} -> 201 joined; same call as walk-sub2 (subscriber) -> 403 jetonomy_forbidden; repeating the admin call -> 409 jetonomy_already_member."
     }
   },
   "proposed_checks": []

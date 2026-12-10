@@ -1,101 +1,101 @@
 {
   "journey": "E.attachments",
-  "free": "11e21b47",
-  "pro": "05e4a11",
-  "walked_at": "2026-11-10T10:51:22.753375Z",
-  "walker": "release 2.0.7 combo walk wave 5 (Sonnet) + wave 8 combo (Sonnet)",
+  "free": "9e7c0f76",
+  "pro": "1384326",
+  "walked_at": "2026-12-10T04:21:18Z",
+  "walker": "W2 (Claude)",
   "env": {
-    "mode": "combo (Free + Pro, all extensions)",
-    "site": "http://localhost:8911",
+    "mode": "combo",
+    "site": "http://buddynext.local",
     "themes": [
       "reign-theme"
     ],
     "viewports": [
-      1440
+      1280,
+      390
     ],
     "schemes": [
       "light"
     ],
-    "browser": "Chromium via Playwright MCP + REST/WP-CLI/Mailpit",
+    "browser": "Playwright MCP + wp-cli REST dispatch",
     "locale": "en_US"
   },
   "checks": {
-    "e-attachments.2": {
-      "result": "pass",
-      "evidence": "Raw POST of the settings form with jt_attach_types[] svg, svgz, exe appended and csv removed (to prove the request was processed): option became [...txt] without csv and with no svg/svgz/exe. Observation: re-posting a type already in the form (csv twice) stored a duplicate 'csv' in allowed_types (no de-duplication); fixed by saving the form again."
-    },
-    "e-attachments.6": {
-      "result": "pass",
-      "evidence": "bob POST /jetonomy-pro/v1/attachments with alice's media id -> 403 jetonomy_attach_forbidden 'You can only attach your own uploads.'; after removing txt from allowed types, linking an existing txt upload -> 400 with 'This file type is not allowed. Allowed types: ...'; on a post that already has 5 attachments a sixth -> 400 jetonomy_attach_limit 'You can attach at most 5 files.'. Settings restored."
-    },
-    "e-attachments.9": {
-      "result": "pass",
-      "evidence": "Guest POST /jetonomy/v1/media and POST /jetonomy-pro/v1/attachments -> 401 rest_not_logged_in; the guest page for a topic with attachments has no attach button (0 data-jt-attach); guest GET /attachments/{link}/download for a public topic's links -> 200 (image/png, text/plain)."
-    },
     "e-attachments.1": {
       "result": "pass",
-      "evidence": "Settings > Attachments (tab=attachments): all 12 types ticked, size 8 MB + files 5 saved: notice 'Maximum file size was set to 2 MB, not 8 MB: this server does...' (wp_max_upload_size is 2 MB here) and 'Attachment settings saved.'; stored max_size_bytes 2097152. Clamps: size 0 -> 1 MB, 9999 -> 2 MB (server limit); files 0 -> 1, 99 -> 20. Screenshot att-settings.png."
+      "evidence": "Settings > Attachments tab shows 12 type checkboxes, max MB and max files. Raw saves: max MB 0 -> 1, 9999 -> 300 (the server upload limit, 314572800 bytes), max files 99 -> 20 and 0 -> 1; the original values (12 types, 10 MB, 5) were restored afterwards. Saved through the page's own form POST, not by clicking the Save button."
+    },
+    "e-attachments.2": {
+      "result": "pass",
+      "evidence": "The UI has no svg box. A POST with types pdf, png, svg, exe saved only png and pdf; svg and exe were dropped. Checked in the form after saving rather than with wp option get."
     },
     "e-attachments.3": {
       "result": "pass",
-      "evidence": "bob in Help Desk composer: attached 'Dashboard layout.png' (1.2 MB) and 'Community guidelines v3.pdf' (UI, Attach files button), Post Question -> topic shows the image as a thumbnail whose link opens in a new tab (target _blank) and the PDF card 'Community-guidelines-v3.pdf - 3 pages - 1 KB - Open viewer'. Observation: the strip element has no role attribute. Screenshot att-topic.png."
+      "evidence": "bob attached walk-image.png and walk-guide.pdf in the composer (file chooser), posted topic 7365; the page shows a strip with 2 items: the image as .jt-attach-img (lightbox link) and the PDF card '1 page \u00b7 200 B Open viewer'. The strip has no role=list as the runbook says. A first upload attempt via a leftover file dialog uploaded the pair twice; I removed the duplicate chips, so that was my tooling, not a defect."
     },
     "e-attachments.4": {
       "result": "pass",
-      "evidence": "Initial page load requested only the PDF thumbnail; no pdf-viewer.js or pdf.min.mjs. Clicking the PDF card then requested pdf-viewer.js, pdfjs/pdf.min.mjs, pdf.worker.min.mjs and the PDF; a role=dialog aria-modal=true box opened with 1 rendered canvas and focus on the box; 8 Tab presses stayed inside the dialog; Escape closed it and focus returned to the PDF card. Overlay-click close not exercised. Screenshot att-pdf-modal.png."
+      "evidence": "On the initial load pdf-viewer.js, pdf.min.mjs and pdf.worker.min.mjs are not requested; after clicking the PDF card all three load; the dialog has role=dialog and aria-modal=true with focus inside .jt-modal-box; Escape closes it and focus returns to .jt-attach-pdf. Overlay click and Tab trap not tested."
     },
     "e-attachments.5": {
+      "result": "fail",
+      "evidence": "POST /jetonomy/v1/media: walk-setup.exe and walk-notes.svg -> 400 jetonomy_upload_type 'This file type is not allowed.'; a 12 MB pdf -> 400 jetonomy_upload_size 'File is too large. Maximum size is 10 MB.'; via the composer nothing was uploaded or linked. The type message does NOT name the allowed types as the runbook states (the link endpoint's jetonomy_attach_type message does), and the composer's on-screen message was not captured (transient). File: jetonomy/includes/api (media controller) upload type error text."
+    },
+    "e-attachments.6": {
       "result": "pass",
-      "evidence": "Composer attach: setup.exe -> modal 'That file type is not allowed. Allowed types: JPG, JPEG, PNG, GIF, WEBP, PDF, DOCX, XLSX, PPTX, ODT, TXT, and CSV.'; notes.svg -> same message; a 20 MB PDF -> 'That file is too large. The limit is 2 MB per file.' No chip was created and nothing linked (attachment link rows unchanged). Screenshot att-refuse-exe.png."
+      "evidence": "bob linking alice's media -> 403 jetonomy_attach_forbidden 'You can only attach your own uploads.'; a media id with an exe mime -> 400 jetonomy_attach_type 'That file type is not allowed. Allowed types: JPG, JPEG, ...'; a sixth file on a post -> 400 jetonomy_attach_limit 'You can attach at most 5 files.'"
     },
     "e-attachments.7": {
       "result": "pass",
-      "evidence": "Created a post with inline attachment_ids=<id>: 1 row in jt_attachments; then the explicit POST /attachments for the same pair -> 200 and the count stayed 1. Linking the same pair twice via REST also returned 200 both times with one row."
+      "evidence": "Linking (post 7365, media 100847) twice returned 200 both times with the same link_id 4; one row in jt_attachments."
     },
     "e-attachments.8": {
       "result": "pass",
-      "evidence": "Attached the PDF to a reply (id 3967) of the 52-reply topic 'Dark mode for the community on phones' in Feature Requests: on 'Load More' (page 2 of replies) a .jt-attach-strip renders on that reply with the PDF card. NOT measured: whether attachments load in a batch without one query per row (no query log access on this stack)."
+      "evidence": "A reply created with attachment_ids=100853 (inline CSV) linked as a reply row and the topic page renders a strip on the reply as well as on the topic (2 strips). The 45-reply topic and the per-row query count were not measured."
+    },
+    "e-attachments.9": {
+      "result": "pass",
+      "evidence": "Guest POST /jetonomy/v1/media and POST /jetonomy-pro/v1/attachments -> 401; the guest can fetch a public topic's attachment (200 image/png); the new-topic page redirects guests to login so no attach button."
     },
     "e-attachments.10": {
       "result": "pass",
-      "evidence": "Admin attached a file to the Customer Advisory Board topic 3262: bob, test_moderator and a guest GET .../attachments/7/download -> 404; priya (member of that space) -> 200 with the content; GET /posts/3262 as bob -> 404 jetonomy_not_found, for priya the post lists the attachment with a download-route URL. SECURITY NOTE: the file's direct URL returned by the upload (.../wp-content/uploads/jetonomy/<16-hex dir>/cab.txt) returns 200 to a guest, i.e. protection depends on that directory name staying secret; the PDF viewer also loads the file from that direct uploads URL. Cleaned up."
+      "evidence": "Attachment on a topic in a private space (5575): the link URL is the protected /attachments/{id}/download route; a guest and finn get 404, the same as a nonexistent id (999999). The attachment list GET was not found as a route."
     },
     "e-attachments.11": {
       "result": "pass",
-      "evidence": "bob DELETE of his post (id 5424 with a linked file) -> status trash, 1 link row and the media post remain. Admin DELETE ?force=true -> deleted permanent, link rows 0, media post still present (left for the media sweep). (?permanent=true is not the parameter; the first attempt returned 409 'moderator can restore it or delete it permanently'.)"
+      "evidence": "bob DELETE of his topic -> status trash, jt_attachments link row and media remain; admin DELETE with force=true removes the link row at once and leaves the media file (the runbook does not mention the force param; without it the admin gets 409 jetonomy_already_trashed)."
     },
     "e-attachments.12": {
-      "result": "pass",
-      "evidence": "Seeded unlinked media: own upload tagged _jetonomy_media_origin=upload aged 48 h, own upload aged 2 h, a subscriber-authored attachment tagged only _jetonomy_media aged 48 h, plus a link row pointing at attachment 999999. Ran the jetonomy_cleanup_media action: the 48 h own upload was deleted, the 2 h one survived, the foreign-tagged one survived, the orphan link row was removed. Seeds removed."
+      "result": "blocked",
+      "evidence": "jetonomy_cleanup_media is a site-wide sweep that deletes other people's old unlinked uploads; not run on the shared playground."
     },
     "e-attachments.13": {
       "result": "pass",
-      "evidence": "390px: 'Quarterly community engagement report - final draft v7 (reviewed by moderators).pdf' chip wraps onto 3 lines (not two) with the .pdf extension visible, scrollWidth 390, no overflow; an Arabic-named file 'تقرير المجتمع الشهري.pdf' shows the Arabic name with .pdf (the chip itself stays direction ltr with unicode-bidi isolate). Screenshot att-long-390.png."
+      "evidence": "390px composer: the long file name chip wraps onto several lines (72px high) with .pdf visible and no horizontal overflow (scrollWidth 375); the Arabic-named chip shows. The name element is direction ltr (no dir=auto), so the Arabic name is not set right-to-left as a block. Screenshot qa-artifacts/walk/w2-attach-chips-390.png."
     },
     "e-attachments.14": {
       "result": "pass",
-      "evidence": "Topic with 5 attachments (image, PDF, 3 text) at 390px: the strip stacks the five cards at full column width (32-358 px), scrollWidth 390, no overflow (att-five-390.png). The sixth is refused by the API with 400 jetonomy_attach_limit 'You can attach at most 5 files.' (UI refusal message for a sixth not exercised)."
+      "evidence": "Five attachments on one post at 390px: strip has 5 items, right edge 343 of 390, no overflow (scrollWidth 375); the sixth is refused with jetonomy_attach_limit. Mixed types: images only plus the pdf. Screenshot w2-attach-390.png."
     },
     "e-attachments.15": {
-      "result": "pass",
-      "evidence": "Network set offline then attaching notes.txt: the compose chip becomes 'notes.txt: Upload failed  Retry  x' (class is-failed), no modal, no link row created; the composer remains usable. Screenshot att-offline.png. (Retry after reconnect and sending the post without it were not exercised.)"
+      "result": "blocked",
+      "evidence": "Dropping the network mid-upload could not be timed through the file-chooser tool."
     },
     "e-attachments.16": {
       "result": "pass",
-      "evidence": "finn (silenced): POST /jetonomy/v1/media and POST /jetonomy-pro/v1/attachments -> 403 jetonomy_user_silenced 'Your account is currently silenced and cannot post.'; no attachment posts by finn were created. REST only, not the composer."
+      "evidence": "finn (silenced) POST /jetonomy/v1/media -> 403 jetonomy_user_silenced 'Your account is currently silenced and cannot post.'; nothing uploaded."
     },
     "e-attachments.17": {
-      "result": "pass",
-      "evidence": "Topic with attachments at 390px with Reign dark mode: text colour rgb(229,229,229) on body rgb(35,38,47), chip background a dark token (rgb(52,55,63)), borders translucent light; card heights 135/102/65 px full width (well above 40 px tap size). Screenshot att-dark-390.png."
+      "result": "blocked",
+      "evidence": "No working dark-mode toggle on this stack."
     },
     "e-attachments.18": {
       "result": "fail",
-      "evidence": "Still no Attachments admin list: Settings > Attachments is only the settings form (allowed types, size, max files), no list/search of attachments by post and no remove action in the Jetonomy admin menu, Content screen or REST routes (no /attachments route in the namespace listing). Filed for 2.0.8 (owner exception).",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/w8-combo/e-att-18.png"
+      "evidence": "The Attachments admin is only the settings tab; there is no list/search of attachments by post or a remove action in wp-admin. A REST route /attachments/files exists but no UI for it was found. Runbook text or feature mismatch."
     }
   },
-  "proposed_checks": [],
-  "walk_notes": [
-    "wave 8 combo walk 2026-11-10T10:51:22.753375Z: re-walked non-pass checks e-attachments.18"
+  "proposed_checks": [
+    "Composer attach chip names are direction ltr; set dir=auto for Arabic names.",
+    "Pass criteria: the upload refusal message for type should list the allowed types like the link endpoint does."
   ]
 }

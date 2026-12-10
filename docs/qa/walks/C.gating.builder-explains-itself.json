@@ -1,93 +1,85 @@
 {
   "journey": "C.gating.builder-explains-itself",
-  "free": "0ab0fa5e",
-  "pro": "0496dc4",
-  "walked_at": "2026-11-12T11:08:00Z",
-  "walker": "claude self-qa",
+  "free": "9e7c0f76",
+  "pro": "1384326",
+  "walked_at": "2026-12-10T03:43:18Z",
+  "walker": "W2 (Claude)",
   "env": {
-    "mode": "Free+Pro combo (Pro: 16 extensions), Local by Flywheel",
-    "site": "http://forums.local",
+    "mode": "combo",
+    "site": "http://buddynext.local",
     "themes": [
-      "buddyx-pro (active)",
-      "buddyx",
-      "twentytwentyfive",
-      "reign-theme (temporary symlink)"
+      "reign-theme"
     ],
     "viewports": [
-      1440,
-      1024,
+      1280,
       390
     ],
     "schemes": [
-      "light",
-      "dark (BuddyX Pro / Reign toggle, prefers-color-scheme emulation for wp-admin)"
+      "light"
     ],
-    "browser": "Chromium via Playwright MCP",
-    "locale": "en_US (ar temporarily for RTL checks)"
+    "browser": "Playwright MCP + wp-cli REST dispatch",
+    "locale": "en_US"
   },
   "checks": {
     "c-gating-builder-explains-itself.1": {
       "result": "pass",
-      "evidence": "Walk Pub Access Rules tab (empty): preview line 'Choose who this rule lets in. Nothing changes until you add the rule.'; empty state 'No access rules - Only this space's visibility and join policy decide who gets in. Add a rule to let more people in by role, capability, trust level or membership.'; 'How access rules work' panel present."
+      "evidence": "Access Rules tab of an empty space: intro 'Choose who this rule lets in. Nothing changes until you add the rule.'; empty state 'No access rules. Only this space's visibility and join policy decide who gets in. Add a rule to let more people in by role, capability, trust level or membership.' Wording differs from the runbook ('only lets more people in') but says it."
     },
     "c-gating-builder-explains-itself.2": {
       "result": "pass",
-      "evidence": "Stepped Everyone, Logged In, Role, Capability, Trust Level and Membership: each shows a second sentence under the live preview and an example placeholder (Everyone 'Matches everyone. A visitor who is not signed in is still asked to log in first...'; Logged In 'Matches anyone with an account on this site...'; Role 'Matches anyone holding this WordPress role...' placeholder 'subscriber'; Capability '...carries this capability...' placeholder 'edit_posts'; Trust Level 'Matches members at or above this trust level, 1 to 5...' placeholder '2'; Membership 'Matches members who hold the Walkqa level you pick below.' with a search box placeholder 'Walkqa...'). No membership plugin is installed here, so the Membership entry was exercised with a temporary mu-plugin fixture registering a fake adapter (removed after the walk)."
+      "evidence": "Stepped #rule-type options Everyone, Logged In, WP Role, Capability, Trust Level, Learnomy, BuddyNext Pro Tier: each shows a second sentence under the preview ('Matches everyone...', 'Matches anyone with an account...', 'Matches anyone holding this WordPress role...', 'Matches anyone whose WordPress role carries this capability...', 'Matches members at or above this trust level, 1 to 5...', 'Matches members who hold the ... level you pick below'); value box placeholders: role 'subscriber', capability 'edit_posts', trust level '2'. Membership types use a level picker rather than a value box. Rule type labels are 'WP Role' and 'BuddyNext Pro Tier', not the runbook names."
     },
     "c-gating-builder-explains-itself.3": {
       "result": "pass",
-      "evidence": "Everyone and Logged In: #rule-value computed display none; only type, grants and Add Rule show."
+      "evidence": "Everyone and Logged In: #rule-value hidden (offsetParent null); also hidden for the two membership types."
     },
     "c-gating-builder-explains-itself.4": {
       "result": "pass",
-      "evidence": "UI: Trust Level 0 and 9 + Add Rule -> toast 'Choose a trust level from 1 to 5.' each, no rule created; empty level leaves Add Rule disabled (client-side). REST level '' / 0 / 9 -> 400 jetonomy_invalid_rule_value same text."
+      "evidence": "Admin UI: trust level empty -> Add Rule disabled (cannot submit); 0 and 9 -> 'Choose a trust level from 1 to 5.'"
     },
     "c-gating-builder-explains-itself.5": {
       "result": "pass",
-      "evidence": "UI: Role 'ghost_role' + Add Rule -> toast 'Choose a role that exists on this site.'; REST same 400; GET rules afterwards {data:[]}."
+      "evidence": "Admin UI: role 'ghost_role' -> 'Choose a role that exists on this site.'"
     },
     "c-gating-builder-explains-itself.6": {
       "result": "pass",
-      "evidence": "UI: empty Capability leaves Add Rule disabled (blocked before submit); REST capability '' and membership '' -> 400 'Enter a value for this rule.'; no rule created."
+      "evidence": "Admin UI: capability empty and membership with no level -> Add Rule button stays disabled, so no rule can be created (the 'Enter a value for this rule.' text is not reachable in the UI, only via REST, see .7). Runbook text to update: UI blocks rather than shows the message."
     },
     "c-gating-builder-explains-itself.7": {
       "result": "pass",
-      "evidence": "Admin REST POST /spaces/6581/access-rules with trust_level ''/0/9, role ghost_role, capability '', membership '' -> 400 jetonomy_invalid_rule_value with the same messages; GET /spaces/6581/access-rules -> {data:[]}."
+      "evidence": "POST /spaces/5624/access-rules as admin: trust_level '' / 0 / 9 -> 400 jetonomy_invalid_rule_value 'Choose a trust level from 1 to 5.'; role ghost_role -> 400 'Choose a role that exists on this site.'; capability '' and membership '' -> 400 'Enter a value for this rule.'; GET lists none of them."
     },
     "c-gating-builder-explains-itself.8": {
       "result": "pass",
-      "evidence": "test_editor opened /wp-admin/admin.php?page=jetonomy-spaces&action=edit&space_id=1993&tab=access: page titled 'Access Rules' reads 'Only site administrators can manage access rules for this space.' with 'Back to Help Desk' link; no builder."
+      "evidence": "test_editor opens the Access Rules tab for space 10 (the space test_editor administers; its title is 'QA Private Discussion Test', not 'Help Desk'): 403 page 'Only site administrators can manage access rules for this space.' with link 'Back to QA Private Discussion Test'; no #jetonomy-add-rule. Runbook text to update: space name."
     },
     "c-gating-builder-explains-itself.9": {
       "result": "pass",
-      "evidence": "walkrule2 (subscriber) POST /spaces/6581/access-rules -> 403 jetonomy_forbidden 'Only site administrators can manage access rules for this space.'; no rule listed afterwards."
+      "evidence": "walk-sub2 (subscriber) POST /spaces/5624/access-rules -> 403 jetonomy_forbidden 'Only site administrators can manage access rules for this space.'"
     },
     "c-gating-builder-explains-itself.10": {
       "result": "pass",
-      "evidence": "390x844: select 245x42, grants 124x42, Add Rule 94x40, preview 318px wide, all stacked vertically (tops 248/298/348/402); scrollWidth 390 = innerWidth.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-retag/walk-retag-builder-390.png"
+      "evidence": "390px: type 36/567 (h42), value 36/617 (h40), grants 36/665, Add Rule 35/715 h40 (stacked, each on its own row), preview sentences below; scrollWidth == clientWidth (375). Screenshot qa-artifacts/walk/w2-builder-390.png."
     },
     "c-gating-builder-explains-itself.11": {
       "result": "pass",
-      "evidence": "prefers-color-scheme dark emulation: builder preview text rgb(85,96,110) on rgb(255,255,255) (about 6.4:1, readable); Jetonomy admin has no dark scheme of its own, panel stays light."
+      "evidence": "wp-admin does not switch to a dark palette under prefers-color-scheme: dark (color-scheme normal); the builder keeps dark slate text rgb(71,85,105) on white, readable (about 7:1). Nothing dark-specific to verify beyond that."
     },
     "c-gating-builder-explains-itself.12": {
       "result": "pass",
-      "evidence": "Site language ar installed and set (WPLANG=ar): html dir=rtl, body.rtl, rule value input direction rtl, placeholder 'subscriber'; select left edge 1135 vs Add Rule button left 553 at 1440 (mirrored). Strings stay English. Locale restored afterwards.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-retag/walk-retag-builder-rtl.png"
+      "evidence": "Arabic not installed on this site (available de_DE, fr_FR, he_IL, ja); used Hebrew (he_IL, RTL) on the admin user temporarily and restored it: html dir=rtl, body.rtl, the Matches sentence direction rtl, value box direction rtl; its example placeholder stays 'subscriber' (a code value). Screenshot w2-builder-rtl.png."
     },
     "c-gating-builder-explains-itself.13": {
       "result": "pass",
-      "evidence": "Previews for Everyone, Logged In, Role, Capability, Trust Level with Participate all read '...They are recorded as Member.'. REST POST logged_in grants=full space_role=admin on Walk Pub -> 201 stored grants participate, space_role member; table row shows Logged in / Participate / Member. Membership entry (fake adapter fixture) with Participate also reads '...They are recorded as Member.'"
+      "evidence": "Preview for Participate on Logged In/Role/Capability/Trust Level/tier says 'They are recorded as Member.' (Read says Viewer); rule 506 shows space_role member in the DB and the Space Role column; POST grants=full, space_role=admin on 5624 -> 201 stored grants participate, space_role member. (Membership plan preview shown for BuddyNext Pro Tier.)"
     },
     "c-gating-builder-explains-itself.14": {
       "result": "pass",
-      "evidence": "Walk Pub (public, open): UI Add Rule Logged In+Read -> reload toast 'Access rule added, but it changes nothing. This space is Public with an Open join policy ... Who Can Post and Who Can Reply...' and standing warning '.jt-access-warning' ('An Everyone or Logged In rule here changes nothing.') on the tab; switching the rule's grant select to Participate -> toast 'Access rule updated, but it changes nothing. ...' (same naming of Who Can Post / Who Can Reply).",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-retag/walk-retag-gating-read-on-public-toast.png"
+      "evidence": "Public open space 5624: Logged In + Read -> toast 'Access rule added, but it changes nothing. This space is Public with an Open join policy... set Who Can Post and Who Can Reply to Members Only on the General tab.' and the same text as a standing warning on the tab; switching to Participate in the row dropdown -> toast 'Access rule updated, but it changes nothing...' with the warning still shown."
     },
     "c-gating-builder-explains-itself.15": {
       "result": "pass",
-      "evidence": "REST: Logged In+Participate on Walk PubAppr (public, Requires Approval) -> 201 no_effect:false message 'Access rule added.'; Logged In+Read on Walk Priv (private) -> 201 no_effect:false 'Access rule added.'. Admin Access Rules tab of both: .jt-access-warning count 0, rule listed (Logged in/Member and Logged in/Viewer)."
+      "evidence": "Public space with join policy Requires Approval: Logged In + Participate -> plain toast 'Rule added: Logged In can read, post, reply, vote and report. They are recorded as Member.' and no warning. Private space 5631: Logged In + Read opens a confirm modal 'Logged In will be let in to this private space and can take part right away. Continue?' (the wording says 'take part right away' even for a Read grant - minor wording inaccuracy), Add rule -> toast 'Rule added: Logged In can read and report posts and replies. They are recorded as Viewer.' and no warning."
     }
   },
   "proposed_checks": []

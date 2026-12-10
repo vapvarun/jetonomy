@@ -1,96 +1,94 @@
 {
   "journey": "E.web-push",
-  "free": "11e21b47",
-  "pro": "05e4a11",
-  "walked_at": "2026-11-10T10:51:22.713045Z",
-  "walker": "release 2.0.7 combo walk wave 5 (Sonnet) + wave 8 combo (Sonnet)",
+  "free": "9e7c0f76",
+  "pro": "1384326",
+  "walked_at": "2026-12-10T03:50:52Z",
+  "walker": "W3 wp-cli/REST/file walk (Claude)",
   "env": {
-    "mode": "combo (Free + Pro, all extensions)",
-    "site": "http://localhost:8911",
+    "mode": "combo",
+    "site": "http://buddynext.local",
     "themes": [
       "reign-theme"
     ],
     "viewports": [
-      1440
+      1280,
+      390
     ],
     "schemes": [
       "light"
     ],
-    "browser": "Chromium via Playwright MCP + REST/WP-CLI/Mailpit",
+    "browser": "none (wp-cli + REST app-password + DB/file reads)",
     "locale": "en_US"
   },
   "checks": {
+    "e-web-push.1": {
+      "result": "blocked",
+      "evidence": "Needs Settings > Web Push in a browser (needs browser). The VAPID public key exists and is stable: /push/vapid-key and `web-push vapid-key` both return BErxNoGC... and is_configured 1."
+    },
     "e-web-push.2": {
       "result": "pass",
-      "evidence": "Guest GET /push/vapid-key -> 200 {public_key: BG2SYa...} only; GET /push/service-worker.js -> 200 (content-type header not read)."
+      "evidence": "Guest GET /jetonomy/v1/push/vapid-key -> 200 JSON {public_key:BErxNoGC...} (no 'private' in body); GET /push/service-worker.js -> 200, Content-Type application/javascript, header Service-Worker-Allowed: /."
+    },
+    "e-web-push.3": {
+      "result": "blocked",
+      "evidence": "Needs an HTTPS site and a real browser permission prompt; site is http (needs browser)."
     },
     "e-web-push.4": {
       "result": "pass",
-      "evidence": "bob POST /push/subscribe endpoint https://fcm.googleapis.com/fcm/send/walk-207-bob with p256dh+auth -> 201 {subscribed:true, created:true}; again -> 201 created:false. Subscription row removed afterwards."
+      "evidence": "bob POST /push/subscribe {endpoint,p256dh,auth} (flat fields, not a nested keys object: nested form -> 400 missing p256dh, auth) -> 201 {subscribed:true,created:true}; same endpoint again -> 201 created:false, 1 row only; DELETE /push/subscribe {endpoint} -> {unsubscribed:true}, row gone. Receiving no more pushes after unsubscribe not observable here."
     },
     "e-web-push.5": {
       "result": "pass",
-      "evidence": "endpoint 'not a url' -> 400 jetonomy_push_endpoint_invalid 'Invalid push endpoint URL.'; logged-out subscribe -> 400/401 param error (missing params); required params are endpoint, p256dh, auth (not nested keys)."
+      "evidence": "endpoint 'not a url' -> 400 jetonomy_push_endpoint_invalid 'Invalid push endpoint URL.'; logged-out POST -> 401 rest_not_logged_in."
+    },
+    "e-web-push.6": {
+      "result": "blocked",
+      "evidence": "Needs a real browser subscription to receive a push (needs browser); the CLI send path only reports queued targets."
+    },
+    "e-web-push.7": {
+      "result": "blocked",
+      "evidence": "Needs a real browser going offline (needs browser)."
+    },
+    "e-web-push.8": {
+      "result": "blocked",
+      "evidence": "Tried: two subscriptions for a throwaway user, 410 mocked via pre_http_request around `web-push send`; the command reported sent:2 failed:0 (it counts queued targets) and no row was deleted, so the 410 prune (do_send_push, extensions/web-push/class-extension.php:839) was not reached and not proven. Needs a real or stubbed push-service endpoint run through the batch job."
+    },
+    "e-web-push.9": {
+      "result": "blocked",
+      "evidence": "Needs a real browser push receipt and a user removed from a private space (needs browser)."
+    },
+    "e-web-push.10": {
+      "result": "blocked",
+      "evidence": "Needs a real browser push receipt and an anonymous reply (needs browser)."
+    },
+    "e-web-push.11": {
+      "result": "blocked",
+      "evidence": "Needs a real browser push receipt and messaging, which is off on this site while WPMediaVerse is active (needs browser)."
+    },
+    "e-web-push.12": {
+      "result": "blocked",
+      "evidence": "Needs a real browser push receipt (needs browser)."
     },
     "e-web-push.13": {
       "result": "pass",
-      "evidence": "bob POST /push/register-device {expo_push_token:'ExponentPushToken[abc123def]', platform:ios} -> 201 registered; 'bogus' -> 400 jetonomy_invalid_expo_token 'Invalid Expo push token.' (DELETE leg not run; the runbook's `token` key is wrong - the route requires expo_push_token and platform)."
-    },
-    "e-web-push.15": {
-      "result": "pass",
-      "evidence": "`wp jetonomy-pro web-push vapid-key` -> public_key, is_configured: 1; `count` -> 1 after the subscribe; `subscriptions --for=10` lists the row."
-    },
-    "e-web-push.3": {
-      "result": "untested",
-      "evidence": "ENV: the permission prompt and a real browser subscription need HTTPS and a browser push service; the stack is http://localhost. REST subscribe/unsubscribe were walked in wave 1 (check 4)."
-    },
-    "e-web-push.1": {
-      "result": "pass",
-      "evidence": "Admin, Settings > Web Push tab: VAPID Public Key shown read-only (BG2SYab...), 'Auto-generated'. Set Default Notification Title 'Northwind Alerts' and Notification Icon URL, Save -> 'Web Push settings saved.'; option jetonomy_pro_web_push stores both; VAPID key identical before/after the save and equal to GET /push/vapid-key. Screenshot qa-artifacts/walk-207/combo/wp1.png. (Title/icon cleared again afterwards.)"
-    },
-    "e-web-push.6": {
-      "result": "untested",
-      "evidence": "ENV: real delivery to a browser cannot be observed. What was observed: alice replied to bob's topic with bob subscribed -> an Action Scheduler job jetonomy_pro_send_push was queued for bob's endpoint only, payload title 'Northwind Makers Community', body 'Alice Chen replied to your topic \"Billing sync stuck after plugin update\"', url .../t/billing-sync-stuck-after-plugin-update/#reply-3888. bob's reply to alice's topic (alice not subscribed) queued nothing."
-    },
-    "e-web-push.7": {
-      "result": "untested",
-      "evidence": "ENV: delivery on reconnect within the TTL is the push service's job and cannot be observed here. Observed: the send is queued asynchronously, the REST reply returned 201 immediately, and the job ran and finished without any effect on the post even though the push service did not accept the fake endpoint (post unaffected). The request carries a TTL: 86400 header (code, not observed on the wire)."
-    },
-    "e-web-push.8": {
-      "result": "pass",
-      "evidence": "Two bob subscriptions (walkbob1, walkbob2). do_send_push run for both via the registered jetonomy_pro_send_push hook in WP-CLI with pre_http_request faking the push service (410 for walkbob1, 201 for walkbob2; both URLs were requested): walkbob1 row deleted, walkbob2 row kept. The push service itself is faked because a real one is ENV."
-    },
-    "e-web-push.9": {
-      "result": "pass",
-      "evidence": "Removed bob from Partner Program (private space 41, restored after); alice replied to bob's reply in that thread twice: no notification row for bob and no push job queued, so the topic title never left. Control: alice mentioning @bob in a readable Help Desk topic queued a push 'Alice Chen mentioned you in \"Question without the retired OS field\"'."
-    },
-    "e-web-push.10": {
-      "result": "pass",
-      "evidence": "Help Desk temporarily allow_anonymous; alice replied anonymously to bob's topic: queued push body 'Anonymous replied to your topic \"Billing sync stuck after plugin update\"' - no real name. Setting restored."
-    },
-    "e-web-push.11": {
-      "result": "pass",
-      "evidence": "alice messaged bob in conversation 1 (after bob had read it, one notice per unread burst): queued push body 'New message from Alice Chen', url /community/messages/1/; the secret message text never appears. bob muted the conversation, read it, alice sent again: no notification and no push queued. Unmuted afterwards."
-    },
-    "e-web-push.12": {
-      "result": "pass",
-      "evidence": "finn (silenced) POST a topic -> 403 'Your account is currently silenced and cannot post.'; finn subscribed to push (201); test_moderator removed his reply 1211: finn got notification 'Your reply was removed by a moderator' and Action Scheduler job 1330 jetonomy_pro_send_push was queued for finn's endpoint with that body and URL /community/notifications/ (a moderation notice about his own content is pushed like any other, as the line now says). Browser UI not involved (REST/queue observation)."
+      "evidence": "bob POST /push/register-device {expo_push_token:'ExponentPushToken[...]',platform:'ios'} -> 201 {registered:true,created:true}; token 'bad-token' -> 400 jetonomy_invalid_expo_token 'Invalid Expo push token.'; DELETE -> {unregistered:true}, row gone. The call to the Expo API and the deep link payload were not exercised. Note the body field is `expo_push_token`."
     },
     "e-web-push.14": {
       "result": "pass",
-      "evidence": "bob subscribed endpoint .../walkshared1 (row user 10, created:true); alice subscribed the same endpoint -> created:false and the row moved to alice (user 9) with fresh keys. Later pushes: alice's topic reply queued a push for that endpoint; alice's reply on bob's topic queued none for it. So the subscription moves and bob stops receiving on that browser; per the model docblock this is intended (pushes follow whoever subscribed last)."
+      "evidence": "bob subscribed endpoint E, then alice POST /push/subscribe with the same endpoint -> 201 created:false; the single row for E now has user_id 30183 (alice): the subscription moves to the second account and bob no longer has it. Cleaned up."
+    },
+    "e-web-push.15": {
+      "result": "pass",
+      "evidence": "`web-push vapid-key` -> public_key + is_configured 1; `count` -> 0 then 2 after two walk subscriptions (matches SQL 2); `subscriptions --for=1023865` lists both rows; `send --to=1023865 --title --body` -> subscriptions_targeted 2, sent 2, failed 0 (queued dispatch, not delivery). vapid-key is not listed in `wp help jetonomy-pro web-push` but works."
     },
     "e-web-push.16": {
       "result": "pass",
-      "evidence": "Removed web-push from the enabled extensions: GET /push/service-worker.js -> 404 and /push/vapid-key -> 404 rest_no_route; bob replied on alice's topic: no push job queued; subscription rows still present (3). Re-enabled -> service worker 200 again."
+      "evidence": "`extension disable web-push` -> GET /push/service-worker.js and /push/vapid-key both 404; subscription rows kept (2 before, 2 while off); enable -> service worker 200 again. Sends stopping was not separately exercised."
     },
     "e-web-push.17": {
       "result": "pass",
-      "evidence": "wp jetonomy qa-actions on the combo stack: EB1 (Web Push tab never saved -> off), EB2 (Digest on), EB3 (box ticked keeps Web Push on), EB4, EB5 all PASS. Other lines of that run are unrelated: A1 etc fail because a required 'Operating system' post field is active on the stack (see report)."
+      "evidence": "qa-actions Pro phase on this site printed EB1 (tab never saved switches Web Push off), EB2 (Email Digest stays on), EB3 (box ticked keeps Web Push on), EB4, EB5 all PASS (4th run, after the harness commit)."
     }
   },
-  "proposed_checks": [],
-  "walk_notes": [
-    "wave 8 combo walk 2026-11-10T10:51:22.713045Z: re-walked non-pass checks e-web-push.12"
-  ]
+  "proposed_checks": []
 }
