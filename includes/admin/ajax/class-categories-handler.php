@@ -114,8 +114,12 @@ class Categories_Handler {
 		if ( isset( $_POST['parent_id'] ) ) {
 			$data['parent_id'] = absint( $_POST['parent_id'] );
 		}
-		if ( isset( $_POST['icon'] ) ) {
-			$data['icon'] = sanitize_text_field( wp_unslash( $_POST['icon'] ) ) ?: null;
+		// An empty icon means "the form did not choose one", not "remove it": the picker
+		// offers a fixed set, so a stored icon outside it (gamepad-2, martini) arrives
+		// unselected and was wiped by every unrelated save. The picker has no "none".
+		$icon = isset( $_POST['icon'] ) ? sanitize_text_field( wp_unslash( $_POST['icon'] ) ) : '';
+		if ( '' !== $icon ) {
+			$data['icon'] = $icon;
 		}
 		if ( isset( $_POST['color'] ) ) {
 			$data['color'] = sanitize_hex_color( $_POST['color'] ) ?: null;
@@ -211,7 +215,7 @@ class Categories_Handler {
 		// Sub-categories always render in full under their parent, so their
 		// batch is the whole group and starts at 0.
 		$offset = $parent_id ? 0 : jetonomy_reorder_offset(
-			absint( $_POST['paged'] ?? 1 ),
+			\Jetonomy\page_number( $_POST['paged'] ?? 1 ),
 			absint( $_POST['per_page'] ?? 20 )
 		);
 

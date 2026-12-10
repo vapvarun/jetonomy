@@ -1,107 +1,103 @@
 {
   "journey": "C.admin.setup-wizard",
-  "free": "11e21b47",
-  "walked_at": "2026-11-07T20:25:17Z",
-  "walker": "release 2.0.7 free wave-2 walk (Sonnet)",
+  "free": "9e7c0f76",
+  "pro": "1384326",
+  "walked_at": "2026-12-10T04:03:53Z",
+  "walker": "W4 (Claude)",
   "env": {
+    "mode": "combo",
+    "site": "http://localhost:8898 (Docker smoke-b1)",
     "themes": [
-      "reign"
+      "default"
     ],
     "viewports": [
-      1440,
-      390
+      1280
     ],
     "schemes": [
       "light"
     ],
-    "mode": "free stack (Pro inactive)",
-    "site": "http://localhost:8912",
-    "browser": "Chromium via Playwright MCP"
+    "browser": "none (curl + wp-cli + REST)",
+    "locale": "en_US"
   },
   "checks": {
     "c-admin-setup-wizard.1": {
       "result": "pass",
-      "evidence": "wp-admin/admin.php?page=jetonomy-setup (stack not a fresh install, wizard still opens): 'Welcome to Jetonomy' with Community URL Slug field (community), Default Community Type radios Forum (checked), Q&A, Ideas, Feed and button 'Next: First Space'; screenshot wizard-1.png."
+      "evidence": "Fresh install: wizard page (admin, 200) markup reads 'Welcome to Jetonomy', 'Configure the basics for your community...', Community URL Slug field (value community, URL preview http://localhost:8898/community/), Default Community Type choices Forum / Q&A / Ideas / Feed and a 'Next: First Space' button. Read from server-rendered HTML, not rendered visually."
     },
     "c-admin-setup-wizard.2": {
-      "result": "pass",
-      "evidence": "Step 2 (Category Name and Space Name are prefilled with General / Community Discussion): clearing the category name and clicking Create Space shows 'Please fill in the category and space name.', the wizard stays on 'Create Your First Space', categories 8 and spaces 46 unchanged."
+      "result": "blocked",
+      "evidence": "NEEDS BROWSER: The 'Please fill in the category and space name.' message is client-side (assets/js/setup-wizard.js:156 shows it before any request; string registered in setup-wizard.php) and needs a browser. DEFECT on the server path: a direct admin-ajax jetonomy_setup_save with category_name='' created a category with an empty name (slug 'category') and, with space_name='', a space with an empty title; Setup_Handler::ajax_setup_save only checks the nonce and manage_options. Records were removed afterwards."
     },
     "c-admin-setup-wizard.3": {
-      "result": "pass",
-      "evidence": "Category 'Product Questions' + space 'Getting Started' (with a description) -> 'Your community is ready!' with 'Visit Community' (/community/) and 'Go to Dashboard' (admin.php?page=jetonomy); DB has category 32 and space 98 getting-started-1."
+      "result": "blocked",
+      "evidence": "NEEDS BROWSER: Final-screen text and buttons need a browser. Server part: jetonomy_setup_save category 'Product Questions' + space 'Getting Started' -> success {category_id 1, space_id 1, reused false}, jetonomy_setup_complete set, caller added as space admin; the wizard page markup contains 'Your community is ready!', 'Visit Community' and 'Go to Dashboard' links."
     },
     "c-admin-setup-wizard.4": {
       "result": "pass",
-      "evidence": "Visit Community opens /community/ in a new tab: the member view lists 'Product Questions' and 'Getting Started'; a separate logged-out context lists 'Product Questions > Getting Started - Forum - Start here if you are new... 0 topics 1 member'."
+      "evidence": "After the save, guest GET /community/ -> 200 and lists both 'Product Questions' and 'Getting Started' (logged-out request); /community/s/getting-started/ -> 200. The Visit Community click itself was not performed."
     },
     "c-admin-setup-wizard.5": {
-      "result": "pass",
-      "evidence": "Wizard step 2 > 'Import the demo community instead': after about a second the screen shows 'Your community is ready!' (no toast on the wizard itself); the same import from the Dashboard 'Import Demo Data' card (confirm dialog 'Add sample members, categories, spaces and topics...') shows the toast 'Demo data imported.' and a separate logged-out context moves from '5,010 members 1 topic' to '5,029 members 210 topics' on the next load. The demo members (19, e.g. sofia) have WP bios ('Developer advocate. I write the docs you wish you had read first.') and render with initials avatars (no photo URLs) - a fully empty avatar_url."
+      "result": "blocked",
+      "evidence": "NEEDS BROWSER: The final 'Your community is ready!' screen and visual avatars need a browser. Server part: jetonomy_setup_create_sample -> success 'Sample community created with realistic multi-user content.' (4 categories, 20 spaces, 220 topics, 1,206 replies in ~2s); guest /community/ immediately shows '20 members', '209 topics'; all 19 demo users have a bio (WordPress description meta). Observation: the demo seeder sets no avatar, so demo members show the Gravatar default (mystery person) or the initials fallback, which a browser check should judge against 'have avatars'."
     },
     "c-admin-setup-wizard.6": {
       "result": "pass",
-      "evidence": "Dashboard 'Remove All Demo Data' (confirm 'Delete all sample categories, spaces, topics, replies and sample members? ... Your own content is not affected.') -> notice 'All demo data has been removed.'; against the saved manifest 0 of the 220 demo topics, 1120 replies, 20 spaces, 19 members and their post_tags remain, votes went 1216 -> 0, bookmarks 0, subscriptions unchanged (3 real), notifications 16 -> 9."
+      "evidence": "After the demo import (plus a real bookmark, subscription, vote and reply by walkbulk1 on a demo topic): DELETE /admin/demo-data confirm=true -> 200 'All demo data has been removed.'; categories, spaces, posts, replies, votes, bookmarks, subscriptions, notifications, flags, tags and reactions all 0; the 19 demo users were deleted (users 530 -> 511)."
     },
     "c-admin-setup-wizard.7": {
       "result": "pass",
-      "evidence": "Site with real content (a real member's topic, 1,032 imported replies, 5,000 real members, real spaces): demo import then Remove All Demo Data (twice): real rows are unchanged - published topics 221 -> 1 (only the real one left), replies 2196 -> 1032 (the 1032 real replies untouched), users 5030 -> 5011 (the 19 demo members), spaces 57 -> 37 (the 20 demo spaces)."
+      "evidence": "A real category/space with 2 real topics (alice and admin) existed, then demo import with force=true, then remove: after removal categories 1, spaces 1, posts 2 (the two real topics, same ids 441 and 442), counts unchanged from before the import. Without force the import is refused for a community with its own content."
     },
     "c-admin-setup-wizard.8": {
       "result": "pass",
-      "evidence": "bob POST admin-ajax jetonomy_setup_save and jetonomy_setup_create_sample -> 403 '-1' each, nothing created (base_slug unchanged); bob opening admin.php?page=jetonomy-setup -> 'Sorry, you are not allowed to access this page.' (403)."
+      "evidence": "bob (valid cookie, admin's nonce) POST admin-ajax jetonomy_setup_save and jetonomy_setup_create_sample -> -1 HTTP 403 each, categories/spaces/base_slug unchanged; bob GET /wp-admin/admin.php?page=jetonomy-setup -> 403. bob's own valid nonce could not be minted outside a session, so the manage_options branch itself was read in code, not exercised."
     },
     "c-admin-setup-wizard.9": {
       "result": "pass",
-      "evidence": "Logged out POST jetonomy_setup_save and jetonomy_setup_create_sample -> admin-ajax returns 400 '0', nothing changed."
+      "evidence": "Logged-out POST jetonomy_setup_save and jetonomy_setup_create_sample -> '0' HTTP 400 (no nopriv handler); nothing created, base_slug unchanged."
     },
     "c-admin-setup-wizard.10": {
       "result": "pass",
-      "evidence": "admin POST jetonomy_setup_save with a bad nonce -> 403 '-1'; base_slug option unchanged."
+      "evidence": "Admin cookie with nonce=deadbeef and with no nonce -> '-1' HTTP 403; no category, space or option changed."
     },
     "c-admin-setup-wizard.11": {
-      "result": "pass",
-      "evidence": "390x844: steps 1 and 2: scrollWidth 390 = viewport; 'Next: First Space' 44px tall, 'Back' 44px, 'Create Space' 44px, 'Import the demo community instead' 61px; screenshots wizard-390-1.png, wizard-390-2.png."
+      "result": "blocked",
+      "evidence": "NEEDS BROWSER: 390px layout and button heights need a browser. Not run."
     },
     "c-admin-setup-wizard.12": {
-      "result": "pass",
-      "evidence": "150-character category name ('Plan for onboarding new members ... and beyond') saved with char_length 150, and a 288-character space description saved with char_length 288 (a trailing space in an earlier 127-char try was trimmed); final screen has no horizontal overflow (scrollWidth 1440)."
+      "result": "blocked",
+      "evidence": "NEEDS BROWSER: Final-screen wrapping needs a browser. Server part: category name of 150 characters saved in full (stored length 150, column is varchar 255) and a 288-character space description saved as 287 (trailing space trimmed by sanitize_textarea_field)."
     },
     "c-admin-setup-wizard.13": {
-      "result": "pass",
-      "evidence": "Context offline, Create Space: dialog 'Network error. Please try again.', Create Space button re-enabled, still on step 2; after going online one click created the category 'Release Planning Questions' and space 'Ask The Team' exactly once (count 1 each)."
+      "result": "blocked",
+      "evidence": "NEEDS BROWSER: Offline/error/button re-enable needs a browser (client catch handler exists at assets/js/setup-wizard.js:138). Server part of 'retrying creates once': see check 17."
     },
     "c-admin-setup-wizard.14": {
-      "result": "pass",
-      "evidence": "Arabic site language (Jetonomy has no ar translation, strings stay English): wizard body direction rtl, progress steps run right to left (1 Basics at the right, 2 First Space, 3 Done at the left), cards mirrored; screenshot rtl-wizard.png."
+      "result": "blocked",
+      "evidence": "NEEDS BROWSER: RTL mirroring needs a browser. Not run."
     },
     "c-admin-setup-wizard.15": {
-      "result": "pass",
-      "evidence": "prefers-color-scheme dark emulated: wp-admin has no dark scheme and the wizard stays on its light page; all 13 distinct text styles on step 2 keep contrast >= 5.17:1 (labels, inputs, buttons); screenshot wizard-dark.png."
+      "result": "blocked",
+      "evidence": "NEEDS BROWSER: Dark admin scheme contrast needs a browser. Not run."
     },
     "c-admin-setup-wizard.16": {
-      "result": "pass",
-      "evidence": "Arabic admin: the URL preview under the slug field reads 'http://localhost:8912/community/' left to right with the slash at the end (screenshot rtl-wizard.png)."
+      "result": "blocked",
+      "evidence": "NEEDS BROWSER: Rendering in the Arabic admin needs a browser. Markup check only: the slug input and .jt-url-preview__url both carry dir=\"ltr\" with a comment explaining it."
     },
     "c-admin-setup-wizard.17": {
       "result": "pass",
-      "evidence": "Ran the wizard a second time with 'Product Questions' / 'Getting Started': it reaches 'Your community is ready!' without error and does not add a duplicate: still exactly one category 'Product Questions' (id 32) and the two Getting Started spaces (seeded id 8 and id 98), no getting-started-2."
+      "evidence": "Ran jetonomy_setup_save twice with 'Product Questions' / 'Getting Started': second call returned reused {category:true, space:true} with the same ids; categories and spaces stayed at 1 and 1 (no duplicate)."
     },
     "c-admin-setup-wizard.18": {
-      "result": "pass",
-      "evidence": "Free build: no floating Messages button exists (Messages is Pro) - no position:fixed element on the wizard at 390, Create Space / Next are fully clickable."
+      "result": "blocked",
+      "evidence": "NEEDS BROWSER: Floating Messages button overlap at 390px needs a browser. Not run."
     },
     "c-admin-setup-wizard.19": {
       "result": "pass",
-      "evidence": "Created real member carol_real with a bio and a published topic and a legacy demo-email user without the marker. Demo import, then marker removed from the demo user yuki.demo@jetonomy.local and the real member's ID added to the saved manifest (as a 2.0.6 seed wrote it), then Remove All Demo Data: carol_real, her bio ('Operations lead who moderates a regional makers group.') and her topic are kept; the unmarked demo-email user yuki is deleted (users 5030 -> 5011). A bystander demo-email user that was never in the manifest was left alone."
+      "evidence": "Real member alice (bio 'walk real bio of alice', topic 441) existed, demo imported (the seeder created a separate user alice-demo, alice.demo@jetonomy.local, and left alice alone), demo removed: alice, her bio and topic 441 kept, alice-demo gone. A demo user whose marker meta was deleted (maya, maya.demo@jetonomy.local) was still removed by the demo-email fallback. A user walklegacy.demo@jetonomy.local that is not in the demo set was NOT removed (not part of the demo's login list)."
     }
   },
-  "pro": "05e4a11",
-  "proposed_checks": [],
-  "runbook_fixes": [
-    {
-      "check": "c-admin-setup-wizard.5",
-      "now": "the wizard's 'Import the demo community instead' goes straight to 'Your community is ready!'; the toast 'Demo data imported.' appears when demo data is loaded from the Dashboard 'Import Demo Data' card"
-    }
+  "proposed_checks": [
+    "Direct jetonomy_setup_save with an empty category_name or space_name is refused server-side with the same message and creates nothing (client-side guard only today)."
   ]
 }

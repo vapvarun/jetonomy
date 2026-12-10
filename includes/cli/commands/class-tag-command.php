@@ -51,7 +51,7 @@ final class Tag_Command extends Base_Command {
 	 * ## OPTIONS
 	 *
 	 * <id>
-	 * : Tag ID.
+	 * : Tag ID. Whole number, 1 or more.
 	 *
 	 * [--format=<format>]
 	 * : Output format.
@@ -200,7 +200,7 @@ final class Tag_Command extends Base_Command {
 	 * ## OPTIONS
 	 *
 	 * [--limit=<n>]
-	 * : Maximum number of tags to return. Default: 20.
+	 * : Maximum number of tags to return. Default: 20. Whole number, 1 or more.
 	 *
 	 * [--format=<format>]
 	 * : Output format. Default: table.
@@ -237,7 +237,7 @@ final class Tag_Command extends Base_Command {
 	 * : Non-empty search string.
 	 *
 	 * [--limit=<n>]
-	 * : Maximum number of results. Default: 10.
+	 * : Maximum number of results. Default: 10. Whole number, 1 or more.
 	 *
 	 * [--format=<format>]
 	 * : Output format. Default: table.

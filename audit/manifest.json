@@ -3,7 +3,7 @@
   "plugin": {
     "slug": "jetonomy",
     "name": "Jetonomy",
-    "version": "2.1.0",
+    "version": "2.2.0",
     "namespace": "Jetonomy",
     "main_file": "jetonomy.php",
     "text_domain": "jetonomy",
@@ -13,9 +13,9 @@
   },
   "rest": {
     "namespace": "jetonomy/v1",
-    "route_count": 85,
-    "method_endpoints": 117,
-    "counted_by": "Live REST index at /wp-json/jetonomy/v1 with Pro deactivated, 2026-10-31 for 2.0.7, 115 pairs after PATCH /access-rules/{rule_id}; 2.1.0 adds GET+POST /admin/settings (85 routes, 117 pairs) (first derived 2026-10-06 from rest_get_server() filtered to free controller classes). route_count INCLUDES the /jetonomy/v1 index route itself (82 without it); method_endpoints counts route+method pairs. Do NOT cite the length of the endpoints array as a route count: it holds 88 entries covering 82 unique paths, because 5 paths (/users/me, /tags, /tags/{id}, /notifications/{id}, /spaces/{id}/access-rules) are listed once per method. Quoting 86 as 'routes' is the error this field exists to prevent. Pro is counted from code rather than live, because several Pro routes only register when an integration is installed.",
+    "route_count": 86,
+    "method_endpoints": 118,
+    "counted_by": "Live REST index at /wp-json/jetonomy/v1 with Pro deactivated, 2026-10-31 for 2.0.7, 115 pairs after PATCH /access-rules/{rule_id}; 2.1.0 adds GET+POST /admin/settings (85 routes, 117 pairs); 2.2.0 adds POST /subscriptions/follow-all-spaces (86 routes, 118 pairs) (first derived 2026-10-06 from rest_get_server() filtered to free controller classes). route_count INCLUDES the /jetonomy/v1 index route itself (82 without it); method_endpoints counts route+method pairs. Do NOT cite the length of the endpoints array as a route count: it holds 88 entries covering 82 unique paths, because 5 paths (/users/me, /tags, /tags/{id}, /notifications/{id}, /spaces/{id}/access-rules) are listed once per method. Quoting 86 as 'routes' is the error this field exists to prevent. Pro is counted from code rather than live, because several Pro routes only register when an integration is installed.",
     "endpoints": [
       {
         "route": "/app/config",
@@ -586,11 +586,24 @@
         ],
         "handler": "Subscriptions_Controller::list_items,create_item",
         "permission": "REST_Auth::auth_mutation (closure)",
-        "purpose": "List or create subscription",
+        "purpose": "List or create subscription (object_type space, post or category; 2.2.0 adds category)",
         "auth": "login_required",
         "capability": null,
         "ownership_check": null,
-        "audit_notes": "List/create subscriptions"
+        "audit_notes": "List/create subscriptions. 2.2.0: object_type=category is ONE row (no per-space rows, no provenance column); spaces are derived in Subscription::subscriber_where / via_category_sql. Category must pass Category::find_visible (404 when concealed)."
+      },
+      {
+        "route": "/subscriptions/follow-all-spaces",
+        "methods": [
+          "POST"
+        ],
+        "handler": "Subscriptions_Controller::follow_all_spaces",
+        "permission": "REST_Auth::auth_mutation (closure)",
+        "purpose": "Follow every space the member can read (optional category_id) as a queued job",
+        "auth": "login_required",
+        "capability": null,
+        "ownership_check": "own subscriptions only",
+        "audit_notes": "2.2.0. 202 { queued }; Follow_All_Spaces cursor job, 200 spaces per slice, no notifications."
       },
       {
         "route": "/subscriptions/(?P<id>\\d+)",
@@ -1183,7 +1196,7 @@
         ],
         "handler": "Admin_Controller::get_settings / update_settings",
         "permission": "REST_Auth::auth_mutation (closure)",
-        "purpose": "Read (secrets masked) and change jetonomy_settings through Settings::write(): only Settings::schema() keys, the form sanitizer, at most 50 keys; the same writer as wp jetonomy config set",
+        "purpose": "Read (secrets masked) and change jetonomy_settings through Settings::write(): only Settings::schema() keys, the form sanitizer, at most 50 keys; the same writer as wp jetonomy config set. Role capabilities are deliberately not reachable here (an app token must not edit who holds moderate or manage caps): reset them with the Permissions tab button or wp jetonomy config reset-role-caps (Capabilities::reset_to_defaults, 2.2.0)",
         "auth": "login_required",
         "capability": "manage_options",
         "ownership_check": "not_applicable",
@@ -1853,7 +1866,7 @@
     },
     {
       "name": "{prefix}jt_subscriptions",
-      "purpose": "Subscriptions"
+      "purpose": "Subscriptions (object_type space, post or category; a category follow is one row, its spaces are derived)"
     },
     {
       "name": "{prefix}jt_read_status",
@@ -2213,6 +2226,19 @@
       "where": "includes/api/class-posts-controller.php (REST create); includes/models/class-post.php Post::publish_draft() (publish-now and cron-published scheduled post, $request null); includes/class-abilities.php (programmatic create, $request null); includes/moderation/class-moderation-service.php apply_object_status() (pending/spam -> publish approval of never-announced content, $request null)",
       "consumed_by": "jetonomy-pro",
       "audit_notes": "2.0.1: also fires at approval of held (pending) or spam content, only when the content was never announced (no created_post row in jt_activity_log), so hold-then-approve of live content does not re-announce. Fires at creation for pending/spam too, so every announcing listener (Notifier, Mentions::notify_for, Activity_Tracker, BuddyPress/FluentCommunity, Pro webhooks) gates on status = publish."
+    },
+    {
+      "name": "jetonomy_draft_saved",
+      "type": "action",
+      "args_count": 3,
+      "args_signature": [
+        "int $post_id",
+        "int $space_id",
+        "WP_REST_Request $request"
+      ],
+      "where": "includes/api/class-posts-controller.php (REST create, status draft or scheduled)",
+      "consumed_by": "jetonomy-pro",
+      "audit_notes": "2.2.0: the create request for a DRAFT, so the draft's own data (Pro poll, custom-field values, attachment links) persists with no public side effect; jetonomy_after_create_post stays silent for a draft and fires with a null request at publish."
     },
     {
       "name": "jetonomy_after_create_reply",
@@ -2599,6 +2625,27 @@
       "audit_notes": "2.0.1: internal door (Jetonomy Pro only, not a general extension point) over Notifier::create_and_maybe_email(). Pro DMs (type message) gain preferences, block gate, push/host contract and email; Pro calls it only for the first unread message per conversation until the recipient reads it (the Messages unread count/thread still show every message), and falls back to a bare Notification::create() when has_action() is false (older free). Deep link always resolved via notification_deep_link(). Email default for message is ON at read time via Notifier::default_email(); no migration."
     },
     {
+      "name": "jetonomy_demo_cleanup",
+      "type": "action",
+      "args": "manifest",
+      "where": "includes/admin/ajax/class-demo-seeder.php",
+      "consumed_by": "jetonomy-pro"
+    },
+    {
+      "name": "jetonomy_demo_reset_tables",
+      "type": "filter",
+      "args": "string[]",
+      "where": "includes/admin/ajax/class-demo-seeder.php",
+      "consumed_by": "jetonomy-pro"
+    },
+    {
+      "name": "jetonomy_demo_seed_extra",
+      "type": "filter",
+      "args": "delta, admin_id, u, demo, now",
+      "where": "includes/admin/ajax/class-demo-seeder.php",
+      "consumed_by": "jetonomy-pro"
+    },
+    {
       "name": "jetonomy_display_name_choices",
       "type": "filter",
       "args_count": 2,
@@ -2705,6 +2752,13 @@
       "args": "user_id",
       "where": "includes/api/class-auth-controller.php",
       "consumed_by": null
+    },
+    {
+      "name": "jetonomy_enabled_extensions",
+      "type": "filter",
+      "args": "string[]",
+      "where": "includes/functions.php",
+      "consumed_by": "jetonomy-pro"
     },
     {
       "name": "jetonomy_erase_batch_size",
@@ -2956,6 +3010,14 @@
       "consumed_by": null
     },
     {
+      "name": "jetonomy_loaded",
+      "type": "action",
+      "args": "Jetonomy\\Jetonomy $jetonomy (the main object, same as jetonomy())",
+      "where": "includes/class-jetonomy.php (end of Jetonomy::init(), plugins_loaded priority 10)",
+      "consumed_by": null,
+      "notes": "Since 2.1.0. Fires once per request after boot; not when Jetonomy is paused on PHP < 8.1. Detection stays defined( JETONOMY_VERSION ) / function_exists( jetonomy )."
+    },
+    {
       "name": "jetonomy_max_space_pins",
       "type": "filter",
       "where": "includes/api/class-posts-controller.php:905",
@@ -3086,6 +3148,15 @@
       "where": "includes/notifications/class-notifier.php, includes/class-mentions.php",
       "consumed_by": "jetonomy-pro",
       "audit_notes": "1.8.0: BOTH fire sites now go through Notifier::emit_notification_created(), which does NOT fire this action when the recipient has blocked the actor (Notifier::recipient_blocked_actor). Consumers mirror a notification OUT of the app, so the gate belongs above the hook, not in each listener - Pro's web-push subscribed to the raw hook and fired 12 lines ABOVE the block check that correctly suppressed the matching EMAIL, so the same event produced a suppressed email and a delivered push. The signature is unchanged (7 args) and carries no actor_id, so a listener could not have made this decision itself. The notification ROW is still written; only the outbound mirror is withheld, and unblocking restores history without re-sending. 2.0.1: an 8th argument was added - the community notification contract payload array (Community_Notification_Contract::payload()), built for every existing notification type. Existing listeners (Pro web-push, 7 accepted_args) never receive it, so this is additive."
+    },
+    {
+      "name": "jetonomy_notification_message",
+      "type": "filter",
+      "args_count": 2,
+      "args": "text, row",
+      "where": "includes/notifications/class-message-composer.php",
+      "consumed_by": "jetonomy-pro",
+      "audit_notes": "2.2.0: Message_Composer::compose() rebuilds a notification sentence at read time inside the recipient's locale (Notification::list_for_user / list_for_user_with_targets / same_push_after, REST prepare_notification, instant email). This filter lets an add-on rebuild its own type (Pro: announcement); null keeps the stored message. Types left on the stored message: badge_earned, moderation, join_request_result, message."
     },
     {
       "name": "jetonomy_notification_deep_link",
@@ -3381,6 +3452,13 @@
       "audit_notes": "2.1.0: the one registry of recurring jobs for Free and Pro. Pro extensions register through Queue::recurring(); Pro keeps no scheduler of its own."
     },
     {
+      "name": "jetonomy_render_action_failed",
+      "type": "action",
+      "args": "hook, Throwable",
+      "where": "includes/functions.php",
+      "consumed_by": null
+    },
+    {
       "name": "jetonomy_replies_query_args",
       "type": "filter",
       "args": "",
@@ -3595,6 +3673,20 @@
       "consumed_by": []
     },
     {
+      "name": "jetonomy_settings_schema",
+      "type": "filter",
+      "args": "array $schema",
+      "where": "includes/class-settings.php",
+      "consumed_by": null
+    },
+    {
+      "name": "jetonomy_settings_updated",
+      "type": "action",
+      "args": "string[] $changed, string $source (form|rest|cli)",
+      "where": "includes/class-settings.php",
+      "consumed_by": null
+    },
+    {
       "name": "jetonomy_show_community_nav",
       "type": "filter",
       "args": "show",
@@ -3726,6 +3818,14 @@
       "type": "action",
       "where": "templates/partials/sidebar.php (widget loop, owner order since 2.1.0)",
       "consumed_by": []
+    },
+    {
+      "name": "jetonomy_sidebar_widgets",
+      "type": "filter",
+      "args": "array $widgets",
+      "where": "includes/helpers.php",
+      "consumed_by": null,
+      "since": "2.1.0"
     },
     {
       "name": "jetonomy_sitemap_changefreq",
@@ -3871,6 +3971,86 @@
       ],
       "where": "includes/class-space-purge.php:58",
       "notes": "Action Scheduler continuation hook; re-enqueued until the space drains."
+    },
+    {
+      "name": "jetonomy_category_updated",
+      "type": "action",
+      "args": "$id (int), $from (string), $to (string)",
+      "where": "includes/models/class-category.php (Category::update)",
+      "consumed_by": null,
+      "notes": "2.2.0. Fires when a category's visibility really changed; a hidden category conceals its spaces with no space write."
+    },
+    {
+      "name": "jetonomy_access_rule_changed",
+      "type": "action",
+      "args": "$space_id (int), $rule_id (int), $change (created|updated|deleted)",
+      "where": "includes/models/class-access-rule.php (AccessRule::announce)",
+      "consumed_by": null,
+      "notes": "2.2.0. Fired by every access-rule writer (create, update_grants, delete); rules gate a space with no write to the space row."
+    },
+    {
+      "name": "jetonomy_before_update_post",
+      "type": "filter",
+      "args": "$proceed (true|WP_Error), $id, $data",
+      "where": "includes/models/class-post.php (Post::update)",
+      "consumed_by": null,
+      "notes": "2.2.0. Veto: return a WP_Error to refuse an edit. Not run for counter or timestamp writes."
+    },
+    {
+      "name": "jetonomy_before_update_reply",
+      "type": "filter",
+      "args": "$proceed (true|WP_Error), $id, $data",
+      "where": "includes/models/class-reply.php (Reply::update)",
+      "consumed_by": null,
+      "notes": "2.2.0. Veto: return a WP_Error to refuse an edit. Not run for counter or accepted-flag writes."
+    },
+    {
+      "name": "jetonomy_erase_user_pass",
+      "type": "filter",
+      "args": "$work (int), $uid (int), $batch (int), $page (int)",
+      "where": "includes/class-privacy.php (Privacy::erase_pass)",
+      "consumed_by": "jetonomy-pro",
+      "notes": "2.2.0. An extension (Pro) erases one bounded slice of a departing member's rows and adds the rows touched to $work."
+    },
+    {
+      "name": "jetonomy_host_owns",
+      "type": "filter",
+      "args": "$owns (bool, default false), $surface (auth|notification_prefs|digest_prefs|setup)",
+      "where": "includes/functions.php (host_owns)",
+      "consumed_by": null,
+      "notes": "2.2.0. A host (BuddyNext) answers true for a surface it owns; Jetonomy yields."
+    },
+    {
+      "name": "jetonomy_setup_steps",
+      "type": "filter",
+      "args": "$steps (string[], default basics, space)",
+      "where": "includes/admin/views/setup-wizard.php",
+      "consumed_by": null,
+      "notes": "2.2.0. Which wizard steps show; Done is always last."
+    },
+    {
+      "name": "jetonomy_space_updated",
+      "type": "action",
+      "args": "$id (int), $changes (array column => from, to)",
+      "where": "includes/models/class-space.php (Space::update)",
+      "consumed_by": null,
+      "notes": "2.2.0. Fires once when visibility, status, join_policy or parent_id really changed."
+    },
+    {
+      "name": "jetonomy_share_networks",
+      "type": "filter",
+      "args": "$networks (array of id, label, url template with {url} and {title}, icon)",
+      "where": "includes/functions.php (Jetonomy\\share_networks)",
+      "consumed_by": null,
+      "notes": "2.2.0. The topic Share menu rows after Copy link; defaults X, Facebook, LinkedIn, Bluesky. Entries without id, label or an https URL are dropped. view.js reads state.shareNetworks."
+    },
+    {
+      "name": "jetonomy_user_erased",
+      "type": "action",
+      "args": "$uid (int)",
+      "where": "includes/class-privacy.php (Privacy::finish_erase)",
+      "consumed_by": null,
+      "notes": "2.2.0. Fires once after a departing member's community data was erased on this site."
     },
     {
       "name": "jetonomy_space_purged",
@@ -4028,6 +4208,37 @@
       "where": "includes/functions.php:294"
     },
     {
+      "name": "jetonomy_restriction_issued",
+      "type": "action",
+      "args_count": 6,
+      "args_signature": ["int $id", "int $user_id", "string $type", "int|null $space_id", "int $issued_by", "string|null $expires_at"],
+      "args": "$id, $user_id, $type, $space_id, $issued_by, $expires_at",
+      "where": "includes/models/class-restriction.php",
+      "consumed_by": []
+    },
+    {
+      "name": "jetonomy_restriction_lifted",
+      "type": "action",
+      "args_count": 5,
+      "args_signature": ["int $id", "int $user_id", "string $type", "int|null $space_id", "int $actor"],
+      "args": "$id, $user_id, $type, $space_id, $actor",
+      "where": "includes/models/class-restriction.php",
+      "consumed_by": []
+    },
+    {
+      "name": "jetonomy_default_handle",
+      "type": "filter",
+      "args_count": 3,
+      "args_signature": [
+        "string $handle",
+        "string $display_name",
+        "int $exclude_id"
+      ],
+      "args": "$handle, $display_name, $exclude_id",
+      "where": "includes/class-handles.php",
+      "consumed_by": []
+    },
+    {
       "name": "jetonomy_user_handle",
       "type": "filter",
       "args_count": 2,
@@ -4123,36 +4334,6 @@
       "args": "",
       "where": "includes/models/class-vote.php",
       "consumed_by": []
-    },
-    {
-      "name": "jetonomy_settings_schema",
-      "type": "filter",
-      "args": "array $schema",
-      "where": "includes/class-settings.php",
-      "consumed_by": null
-    },
-    {
-      "name": "jetonomy_settings_updated",
-      "type": "action",
-      "args": "string[] $changed, string $source (form|rest|cli)",
-      "where": "includes/class-settings.php",
-      "consumed_by": null
-    },
-    {
-      "name": "jetonomy_sidebar_widgets",
-      "type": "filter",
-      "args": "array $widgets",
-      "where": "includes/helpers.php",
-      "consumed_by": null,
-      "since": "2.1.0"
-    },
-    {
-      "name": "jetonomy_loaded",
-      "type": "action",
-      "args": "Jetonomy\\Jetonomy $jetonomy (the main object, same as jetonomy())",
-      "where": "includes/class-jetonomy.php (end of Jetonomy::init(), plugins_loaded priority 10)",
-      "consumed_by": null,
-      "notes": "Since 2.1.0. Fires once per request after boot; not when Jetonomy is paused on PHP < 8.1. Detection stays defined( JETONOMY_VERSION ) / function_exists( jetonomy )."
     }
   ],
   "buddypress_integration": {
@@ -4308,6 +4489,27 @@
       "schedule": "async cursor continuation of the trust sweep",
       "purpose": "Evaluate the next 500 members who could move up a trust level; cursor in jetonomy_trust_eval_cursor",
       "handler": "Cron::evaluate_trust_batch",
+      "keep_on_deactivate": false
+    },
+    {
+      "hook": "jetonomy_erase_user",
+      "schedule": "async, when a member's account is deleted or the member is removed from a site; one job per slice (user id, blog id, page)",
+      "purpose": "2.2.0: erase the departing member's community data (Free tables, plus Pro's through jetonomy_erase_user_pass) in bounded slices",
+      "handler": "Privacy::run_erase_job",
+      "keep_on_deactivate": true
+    },
+    {
+      "hook": "jetonomy_private_reply_backfill_batch",
+      "schedule": "async cursor continuation after a 2.2.0 upgrade; 25 topics with a private reply per slice, cursor in jetonomy_private_reply_backfill",
+      "purpose": "2.2.0: flag the answers written before the upgrade under private replies as private; the reply tree already hides them while it runs",
+      "handler": "Private_Reply_Backfill::run_batch",
+      "keep_on_deactivate": false
+    },
+    {
+      "hook": "jetonomy_follow_all_spaces_batch",
+      "schedule": "async cursor continuation; one slice of 200 spaces per run, cursor = last space id",
+      "purpose": "2.2.0: follow every space a member can read (optionally one category), one INSERT IGNORE per slice, no notifications; started by the Subscriptions page, POST /subscriptions/follow-all-spaces, the Users screen row action or wp jetonomy follow-all-spaces",
+      "handler": "Follow_All_Spaces::run_batch",
       "keep_on_deactivate": false
     },
     {
@@ -4479,6 +4681,8 @@
       "subcommands": [
         "recount",
         "trust-evaluate",
+        "repair-handles",
+        "follow-all-spaces",
         "import",
         "flush-rules",
         "backfill-activity",

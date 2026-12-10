@@ -32,8 +32,7 @@ class JoinRequest extends Model {
 		}
 		// Two parallel requests from one member both pass the "not pending yet" check and both insert; the unique key lets
 		// one through. The duplicate is expected, so it is not logged as a database error: 0 tells the caller it lost.
-		$errors = self::db()->suppress_errors( true );
-		$id     = self::insert(
+		return self::insert_quiet(
 			array(
 				'space_id'   => $space_id,
 				'user_id'    => $user_id,
@@ -42,8 +41,6 @@ class JoinRequest extends Model {
 				'created_at' => now(),
 			)
 		);
-		self::db()->suppress_errors( $errors );
-		return $id;
 	}
 
 	/**

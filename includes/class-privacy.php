@@ -11,32 +11,33 @@ defined( 'ABSPATH' ) || exit;
 
 class Privacy {
 
+	/** Cursor job that erases one departing member's community data a bounded slice at a time. Args: user id, blog id, page. */
+	public const ERASE_HOOK = 'jetonomy_erase_user';
+
 	public function __construct() {
 		add_filter( 'wp_privacy_personal_data_exporters', array( $this, 'register_exporters' ) );
 		add_filter( 'wp_privacy_personal_data_erasers', array( $this, 'register_erasers' ) );
-		add_action( 'delete_user', array( $this, 'on_user_delete' ) );
+		add_action( 'delete_user', array( $this, 'queue_user_erase' ) );
 
-		// Multisite: `wp_delete_user()` removes the account from the ENTIRE
-		// network, but a network admin more commonly just removes a member
-		// from ONE site (`remove_user_from_blog()`) or, on WP's own "delete
-		// from all sites" flow, `wpmu_delete_user()` — NEITHER of which fires
-		// `delete_user`. Without these, every Jetonomy table on this site is
-		// left dirty (orphan author_id / actor_id / etc. pointers) whenever a
-		// multisite admin removes a user through core's own UI. Hooked with
-		// the default $accepted_args = 1 so only $user_id reaches
-		// on_user_delete() — its signature already matches every one of these
-		// three hooks. `remove_user_from_blog()` fires from inside a
-		// switch_to_blog() call, so $wpdb->prefix is already this site's when
-		// this listener runs.
-		add_action( 'remove_user_from_blog', array( $this, 'on_user_delete' ) );
-		add_action( 'wpmu_delete_user', array( $this, 'on_user_delete' ) );
+		// Multisite: `wp_delete_user()` removes the account from the ENTIRE network, but a site admin removes a member from
+		// ONE site with `remove_user_from_blog()`, and a network admin's "delete" runs `wpmu_delete_user()` - which itself
+		// calls `remove_user_from_blog()` once per site the user belongs to, each inside switch_to_blog(). Neither fires
+		// `delete_user`, so all three are hooked. Jetonomy's tables are per site, so each site queues its own erase and
+		// the job carries the blog id (a job queued inside switch_to_blog() may run on another site's request). A user
+		// who stays on other sites keeps their data there. The hooks pass more arguments; only the user id is read, and
+		// the current blog is the one being left.
+		add_action( 'remove_user_from_blog', array( $this, 'queue_user_erase' ) );
+		add_action( 'wpmu_delete_user', array( $this, 'queue_user_erase' ) );
+		add_action( self::ERASE_HOOK, array( $this, 'run_erase_job' ), 10, 3 );
 
-		// Remediation for accounts deleted BEFORE the above listeners existed.
-		// Those three hooks only help users deleted from now on; every account
-		// removed while the gap was open left its rows behind, and they are
-		// still in the database. Privacy_Backfill finds those orphans and fires
-		// this action per id, routing them into the very same body a live
-		// deletion runs — so the cleanup can never drift from the fix.
+		// The core Delete Users screen says what happens to community data before the admin confirms.
+		add_action( 'delete_user_form', array( $this, 'render_delete_screen_note' ), 10, 2 );
+
+		// Remediation for accounts deleted BEFORE the above listeners existed. Those hooks only help users deleted from
+		// now on; every account removed while the gap was open left its rows behind, and they are still in the
+		// database. Privacy_Backfill finds those orphans and fires this action per id, routing them into the very same
+		// erase body a live deletion runs (inline here: the CLI sweep has no request to protect) - so the cleanup can
+		// never drift from the fix.
 		add_action( 'jetonomy_purge_orphan_user', array( $this, 'on_user_delete' ) );
 
 		add_action( 'admin_init', array( $this, 'add_privacy_policy_content' ) );
@@ -643,78 +644,19 @@ class Privacy {
 		}
 
 		$uid = $user->ID;
-		/**
-		 * Filters the number of rows the personal-data eraser removes per request.
-		 *
-		 * @since 1.6.0
-		 *
-		 * @param int $batch_size Rows per batch. Default 1000.
-		 * @return int Rows per batch.
-		 */
-		$batch     = max( 1, (int) apply_filters( 'jetonomy_erase_batch_size', 1000 ) );
-		$state_key = 'jetonomy_erase_' . $uid;
-		$work      = 0; // Rows touched (anonymized or deleted) this page.
-		$removed   = 0;
-
-		// Page 1: capture the recompute targets BEFORE any vote / membership row
-		// is deleted, and stash them for the final page (the deletes below drain
-		// those tables over several pages, so "capture then recompute" can no
-		// longer happen in a single call).
 		if ( 1 === $page ) {
 			// Spaces go to their successor first, the same rule as account
 			// deletion, or the erase strands them with no admin.
 			$this->transfer_spaces_to_site_admin( $uid );
-
-			// Durable option (not a transient): a transient can be evicted by an
-			// object cache under memory pressure or expire during a long
-			// multi-page erase, which would silently skip the counter recompute
-			// and leave vote_score / member_count drifted. Cleared on completion.
-			update_option(
-				$state_key,
-				array(
-					'votes'  => $this->collect_vote_objects( $uid ),
-					'spaces' => $this->collect_member_spaces( $uid ),
-				),
-				false
-			);
 		}
 
-		// Anonymize authored content (kept — preserves community threads and the
-		// denormalized counters since the rows still exist), bounded per table.
-		foreach ( self::ANON_TABLES as $authored ) {
-			if ( 'spaces' === $authored ) {
-				continue; // Ownership is handed over above, never blanked.
-			}
-			$work += $this->batch_anonymize_author( $authored, $uid, $batch );
-		}
-		// The files on that content follow it: kept, uploader cleared.
-		$work += Models\Attachment::anonymize_uploader( $uid, $batch );
+		$pass    = $this->erase_pass( $uid, $page, false );
+		$removed = $pass['removed'];
 
-		// Delete personal data, bounded per table (shared list — see PURGE_TABLES).
-		foreach ( self::PURGE_TABLES as [ $table_key, $user_col ] ) {
-			$n        = $this->batch_delete( $table_key, $user_col, $uid, $batch );
-			$work    += $n;
-			$removed += $n;
-		}
-
-		// Nullify stale creator/actor pointers (shared list — see NULLIFY_TABLES).
-		// Not counted in $removed — these are updates, not deletions.
-		foreach ( self::NULLIFY_TABLES as [ $table_key, $col ] ) {
-			$work += $this->batch_nullify( $table_key, $col, $uid, $batch );
-		}
-
-		// Drained once a full pass touched nothing. Recompute the denormalized
-		// counters exactly once, on that final page, from the page-1 capture.
-		$done = ( 0 === $work );
+		// Drained once a full pass touched nothing.
+		$done = ( 0 === $pass['work'] );
 		if ( $done ) {
-			$state = get_option( $state_key );
-			if ( is_array( $state ) ) {
-				$this->recompute_counters_after_purge(
-					(array) ( $state['votes'] ?? array() ),
-					(array) ( $state['spaces'] ?? array() )
-				);
-			}
-			delete_option( $state_key );
+			$this->finish_erase( $uid, false );
 		}
 
 		return array(
@@ -723,6 +665,11 @@ class Privacy {
 			'messages'       => $done ? array( sprintf( /* translators: 1: the plural Topic label, 2: the plural Reply label, lowercase. */ __( 'Jetonomy: %1$s and %2$s anonymized. Personal data deleted.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', true ), \Jetonomy\jetonomy_label( 'reply', true, true ) ) ) : array(),
 			'done'           => $done,
 		);
+	}
+
+	/** The owner's choice (Settings > General): erase a deleted member's topics and replies instead of anonymising them. */
+	private static function deletes_content(): bool {
+		return ! empty( get_option( 'jetonomy_settings', array() )['erase_content_on_delete'] );
 	}
 
 	/** Anonymize up to $limit authored rows in one table; returns rows affected. */
@@ -850,65 +797,256 @@ class Privacy {
 	}
 
 	/**
-	 * Clean up when a WP user is deleted.
+	 * One bounded slice of a member's erase, shared by the GDPR eraser and the account-delete job so the two never drift.
+	 *
+	 * Page 1 captures the vote and membership targets for the counter recompute (a durable option: a transient can be
+	 * evicted under memory pressure and silently skip the recompute); each page then anonymizes authored content,
+	 * deletes personal rows and nullifies actor pointers, at most `jetonomy_erase_batch_size` rows per table.
+	 * `$account_deleted` also runs the extension slice (`jetonomy_erase_user_pass`): Free never names a Pro table.
+	 *
+	 * @param int  $uid             The member.
+	 * @param int  $page            1-based page; 1 captures the recompute state.
+	 * @param bool $account_deleted True from the account-delete job, false from the GDPR eraser.
+	 * @return array{work:int,removed:int} Rows touched, and rows deleted; work 0 means drained.
 	 */
-	public function on_user_delete( int $user_id ): void {
-		global $wpdb;
+	private function erase_pass( int $uid, int $page, bool $account_deleted ): array {
+		/**
+		 * Filters the number of rows the personal-data eraser removes per request.
+		 *
+		 * @since 1.6.0
+		 *
+		 * @param int $batch_size Rows per batch. Default 1000.
+		 * @return int Rows per batch.
+		 */
+		$batch   = max( 1, (int) apply_filters( 'jetonomy_erase_batch_size', 1000 ) );
+		$work    = 0;
+		$removed = 0;
 
-		// Hand any space this user owned to the site admin BEFORE anything
-		// else. A space must never be left ownerless, and the anonymize step
-		// below would otherwise tombstone its author_id to 0 while the purge
-		// deleted the owner's space_members admin row - leaving the space
-		// running with content and members intact and nobody except a
-		// manage_options admin able to change a setting.
-		//
+		if ( 1 === $page ) {
+			update_option(
+				'jetonomy_erase_' . $uid,
+				array(
+					'votes'  => $this->collect_vote_objects( $uid ),
+					'spaces' => $this->collect_member_spaces( $uid ),
+				),
+				false
+			);
+		}
+
+		// The owner's opt-in (Settings > General): delete the topics and replies instead of keeping them anonymised.
+		// Through the models, so counters, dependents and jetonomy_after_delete_* run; bounded like every other table.
+		// A topic goes with the replies under it (the existing topic-delete rule), then the member's remaining replies.
+		$deleting = self::deletes_content();
+		if ( $deleting ) {
+			foreach ( Models\Post::ids_by_author( $uid, $batch, true ) as $id ) {
+				$gone     = true === Models\Post::delete( $id ) ? 1 : 0;
+				$work    += $gone;
+				$removed += $gone;
+			}
+			foreach ( Models\Reply::ids_by_author( $uid, $batch, true ) as $id ) {
+				$gone     = true === Models\Reply::delete( $id ) ? 1 : 0;
+				$work    += $gone;
+				$removed += $gone;
+			}
+		}
+
+		// Anonymize authored content (kept: threads and the denormalized counters stay intact), bounded per table.
+		foreach ( self::ANON_TABLES as $authored ) {
+			if ( $deleting && in_array( $authored, array( 'posts', 'replies' ), true ) ) {
+				continue; // Deleted above: anonymising first would strand the rest as [deleted] rows no later slice finds.
+			}
+			if ( 'spaces' === $authored ) {
+				continue; // Ownership is handed over, never blanked: any still owned found no successor.
+			}
+			$work += $this->batch_anonymize_author( $authored, $uid, $batch );
+		}
+		// The files on that content follow it: kept, uploader cleared.
+		$work += Models\Attachment::anonymize_uploader( $uid, $batch );
+
+		// Delete personal data, bounded per table (shared list - see PURGE_TABLES).
+		foreach ( self::PURGE_TABLES as [ $table_key, $user_col ] ) {
+			$n        = $this->batch_delete( $table_key, $user_col, $uid, $batch );
+			$work    += $n;
+			$removed += $n;
+		}
+
+		// blocked_users also has a `blocked_id` axis: other members' blocks pointing AT this account.
+		if ( $account_deleted ) {
+			$n        = $this->batch_delete( 'blocked_users', 'blocked_id', $uid, $batch );
+			$work    += $n;
+			$removed += $n;
+		}
+
+		// Nullify stale creator/actor pointers (shared list - see NULLIFY_TABLES). Updates, not deletions.
+		foreach ( self::NULLIFY_TABLES as [ $table_key, $col ] ) {
+			$work += $this->batch_nullify( $table_key, $col, $uid, $batch );
+		}
+
+		if ( $account_deleted ) {
+			/**
+			 * Filter the rows an extension erased for a departing member in this slice.
+			 *
+			 * Free names none of Pro's tables: Jetonomy Pro and any add-on holding member data erase a bounded slice
+			 * (at most `$batch` rows per table) and add the rows they touched to `$work`. The job repeats until a whole
+			 * slice touches nothing, so a member with a million reactions is erased over many short runs, not one request.
+			 * Page 1 is the place to capture anything a final recompute needs; `jetonomy_user_erased` fires once at the end.
+			 *
+			 * @since 2.2.0
+			 *
+			 * @param int $work  Rows touched so far in this slice.
+			 * @param int $uid   The departing member.
+			 * @param int $batch Row cap per table for this slice.
+			 * @param int $page  1-based slice number.
+			 */
+			$work = (int) apply_filters( 'jetonomy_erase_user_pass', $work, $uid, $batch, $page );
+		}
+
+		return array(
+			'work'    => $work,
+			'removed' => $removed,
+		);
+	}
+
+	/**
+	 * Close an erase: recompute the counters the deleted votes and memberships touched, once, from the page-1 capture.
+	 *
+	 * @param int  $uid             The member.
+	 * @param bool $account_deleted Whether the account is going away (also clears the cached user row and tells extensions).
+	 */
+	private function finish_erase( int $uid, bool $account_deleted ): void {
+		$state_key = 'jetonomy_erase_' . $uid;
+		$state     = get_option( $state_key );
+		if ( is_array( $state ) ) {
+			$this->recompute_counters_after_purge( (array) ( $state['votes'] ?? array() ), (array) ( $state['spaces'] ?? array() ) );
+		}
+		delete_option( $state_key );
+
+		if ( $account_deleted ) {
+			// Base_Controller::batch_load_users() caches the wp_users row for 300s under this key.
+			Cache::delete( "user:{$uid}" );
+
+			/**
+			 * Fires once after a departing member's community data was erased on this site.
+			 *
+			 * @since 2.2.0
+			 *
+			 * @param int $uid The member (the account may already be gone).
+			 */
+			do_action( 'jetonomy_user_erased', $uid );
+		}
+	}
+
+	/**
+	 * Hook target for delete_user, remove_user_from_blog and wpmu_delete_user: hand the erase to a cursor job.
+	 *
+	 * Spaces the member owned change hands now (bounded by spaces owned, and they must have an owner the moment the
+	 * account goes). Everything else is a Queue job keyed on the user id and blog id, one slice per run, so a member with
+	 * a hundred thousand rows never holds a request. Queued once per user and site even when core fires two of the hooks
+	 * for one removal. If no scheduler accepts the job the erase runs here, as it did before the job existed.
+	 *
+	 * @param int $user_id The departing user.
+	 */
+	public function queue_user_erase( int $user_id ): void {
+		if ( $user_id <= 0 ) {
+			return;
+		}
 		$this->transfer_spaces_to_site_admin( $user_id );
 
-		// Anonymize content (rows kept so threads + denormalized counters stay
-		// intact), using the same shared list as erase_data(). Spaces are
-		// skipped: any still owned by this user found no successor, and their
-		// author_id is what lets the backfill hand them over later.
-		foreach ( self::ANON_TABLES as $t ) {
-			if ( 'spaces' === $t ) {
-				continue;
-			}
-			$wpdb->update( table( $t ), array( 'author_id' => 0 ), array( 'author_id' => $user_id ) );
-		}
-		// Same for the files on that content. Runs before core deletes the
-		// account's posts, so they stay with the topics instead of breaking them.
-		while ( Models\Attachment::anonymize_uploader( $user_id, 1000 ) > 0 ) {
+		// Must happen before core runs on: wp_delete_user() fires `delete_user` first and then deletes the member's
+		// media-library posts, so a file still shown on a kept topic has to lose its uploader NOW, not in the job.
+		$guard = 200;
+		while ( $guard-- > 0 && Models\Attachment::anonymize_uploader( $user_id, 500 ) > 0 ) {
 			continue;
 		}
 
-		// Capture vote/membership targets before deleting so the denormalized
-		// counters can be recomputed afterwards (same as erase_data()).
-		$vote_objects  = $this->collect_vote_objects( $user_id );
-		$member_spaces = $this->collect_member_spaces( $user_id );
+		$args = array( $user_id, get_current_blog_id(), 1 );
+		if ( Queue::async_once( self::ERASE_HOOK, $args ) ) {
+			return;
+		}
+		$this->purge_now( $user_id );
+	}
 
-		// Delete user-specific data (shared PURGE_TABLES list — flags is keyed by
-		// reporter_id in that list, so this stays in sync with the eraser).
-		foreach ( self::PURGE_TABLES as [ $table_key, $user_col ] ) {
-			$wpdb->delete( table( $table_key ), array( $user_col => $user_id ) );
+	/**
+	 * Run one slice of a departing member's erase and queue the next while rows remain.
+	 *
+	 * @param int $user_id The departing user.
+	 * @param int $blog_id Site the member left (a job queued inside switch_to_blog() may run on another site's request).
+	 * @param int $page    1-based slice number.
+	 */
+	public function run_erase_job( int $user_id, int $blog_id = 0, int $page = 1 ): void {
+		$switched = is_multisite() && $blog_id > 0 && get_current_blog_id() !== $blog_id;
+		if ( $switched ) {
+			switch_to_blog( $blog_id );
 		}
 
-		// blocked_users is deleted above by blocker_id (this user's own block
-		// list), but the composite PK also has a `blocked_id` axis — other
-		// users' blocks pointing AT this now-deleted account. KEY blocked_id
-		// exists specifically for this cleanup; without it every other
-		// member's block list accumulates a permanently-dangling row.
-		$wpdb->delete( table( 'blocked_users' ), array( 'blocked_id' => $user_id ) );
-
-		// Nullify stale creator/actor pointers (shared list — see NULLIFY_TABLES).
-		foreach ( self::NULLIFY_TABLES as [ $table_key, $col ] ) {
-			$wpdb->update( table( $table_key ), array( $col => 0 ), array( $col => $user_id ) );
+		try {
+			$pass = $this->erase_pass( $user_id, max( 1, $page ), true );
+			if ( $pass['work'] > 0 ) {
+				// A copy of this slice that is running now does not block the next one (Queue::at() unique rule).
+				Queue::async( self::ERASE_HOOK, array( $user_id, get_current_blog_id(), max( 1, $page ) + 1 ) );
+			} else {
+				$this->finish_erase( $user_id, true );
+			}
+		} finally {
+			if ( $switched ) {
+				restore_current_blog();
+			}
 		}
+	}
 
-		$this->recompute_counters_after_purge( $vote_objects, $member_spaces );
+	/**
+	 * The whole erase in this request: every slice, then the close. For the CLI orphan sweep and for a site where no
+	 * scheduler accepts the job.
+	 *
+	 * @param int $user_id The departing user.
+	 */
+	private function purge_now( int $user_id ): void {
+		// A hundred thousand rows at a thousand a slice is a hundred slices; the cap only stops a runaway loop.
+		for ( $page = 1; $page <= 10000; $page++ ) {
+			if ( 0 === $this->erase_pass( $user_id, $page, true )['work'] ) {
+				break;
+			}
+		}
+		$this->finish_erase( $user_id, true );
+	}
 
-		// Base_Controller::batch_load_users() caches the wp_users row for
-		// 300s under this key — without invalidation a deleted user's
-		// display_name would keep serving from cache for up to 5 minutes
-		// after the account (and its author_id pointers) are gone.
-		Cache::delete( "user:{$user_id}" );
+	/**
+	 * Erase a departing member's community data now, in this request (Privacy_Backfill's per-orphan action).
+	 *
+	 * @param int $user_id The user.
+	 */
+	public function on_user_delete( int $user_id ): void {
+		$this->transfer_spaces_to_site_admin( $user_id );
+		$this->purge_now( $user_id );
+	}
+
+	/**
+	 * Tell the admin, on core's Delete Users screen, what happens to community data.
+	 *
+	 * @param \WP_User   $current_user The admin.
+	 * @param int[]|null $user_ids     The users being deleted.
+	 */
+	public function render_delete_screen_note( $current_user, $user_ids = null ): void {
+		unset( $current_user, $user_ids );
+		?>
+		<div class="jetonomy-delete-note">
+			<p><strong><?php esc_html_e( 'Jetonomy community data', 'jetonomy' ); ?></strong></p>
+			<p>
+				<?php
+				$keep = ! self::deletes_content();
+				echo esc_html(
+					sprintf(
+						/* translators: 1: plural Topic label, lowercase. 2: plural Reply label, lowercase. 3: plural Space label, lowercase. 4: singular Topic label, lowercase. */
+						$keep ? __( 'Their %1$s and %2$s stay and show as [deleted]. Votes, follows, bookmarks, notifications, memberships and profile are erased in the background, so a large account may take a few minutes. A %3$s they own passes to another admin and is archived if nobody is left to run it.', 'jetonomy' ) : __( 'Their %1$s and %2$s are deleted, with the %2$s under a deleted %4$s, and so are their votes, follows, bookmarks, notifications, memberships and profile, in the background, so a large account may take a few minutes. A %3$s they own passes to another admin and is archived if nobody is left to run it.', 'jetonomy' ),
+						\Jetonomy\jetonomy_label( 'topic', true, true ),
+						\Jetonomy\jetonomy_label( 'reply', true, true ),
+						\Jetonomy\space_label( false, true ),
+						\Jetonomy\jetonomy_label( 'topic', false, true )
+					)
+				);
+				?>
+			</p>
+		</div>
+		<?php
 	}
 }

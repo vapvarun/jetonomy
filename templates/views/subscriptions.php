@@ -1,6 +1,6 @@
 <?php
 /**
- * My Subscriptions view — every space + topic the viewer follows, with
+ * My Subscriptions view — every space, topic and category the viewer follows, with
  * one-click unfollow. Closes the three-entry-points gap: the subscriptions
  * store had REST + per-object toggles but no manage surface.
  *
@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
 
 $jt_user_id  = get_current_user_id();
 $jt_per_page = 50;
-$jt_page     = isset( $_GET['pg'] ) ? max( 1, absint( $_GET['pg'] ) ) : 1;
+$jt_page     = isset( $_GET['pg'] ) ? \Jetonomy\page_number( $_GET['pg'] ) : 1;
 $jt_offset   = jetonomy_page_offset( $jt_page, $jt_per_page );
 $jt_total    = \Jetonomy\Models\Subscription::count_for_user( $jt_user_id );
 $jt_rows     = \Jetonomy\Models\Subscription::list_for_user( $jt_user_id, $jt_per_page, $jt_offset );
@@ -37,6 +37,7 @@ $jt_items = \Jetonomy\Models\Subscription::attach_delivery(
 
 $jt_spaces_subs = array_values( array_filter( $jt_items, static fn( $i ) => 'space' === $i['object_type'] ) );
 $jt_topic_subs  = array_values( array_filter( $jt_items, static fn( $i ) => 'post' === $i['object_type'] ) );
+$jt_cat_subs    = array_values( array_filter( $jt_items, static fn( $i ) => 'category' === $i['object_type'] ) );
 
 $jt_via_labels = array(
 	'web'   => __( 'Web', 'jetonomy' ),
@@ -49,7 +50,7 @@ $jt_via_labels = array(
  * Render one subscription group as a list.
  *
  * @param array  $items      Resolved subscription items.
- * @param string $type       'space'|'post'.
+ * @param string $type       'space'|'post'|'category'.
  * @param string $base       Community base URL.
  * @param array  $via_labels Channel labels.
  */
@@ -60,7 +61,7 @@ $jt_render_group = static function ( array $items, string $type, string $base, a
 			<li class="jt-subs-row">
 				<div class="jt-subs-main">
 					<?php if ( $item['exists'] && '' !== $item['title'] ) : ?>
-						<a class="jt-subs-title" href="<?php echo esc_url( 'space' === $type ? \Jetonomy\route_url( 'space', $item['slug'] ) : \Jetonomy\route_url( 'post', ( $item['space_slug'] ?? '' ), $item['slug'] ) ); ?>">
+						<a class="jt-subs-title" href="<?php echo esc_url( 'post' === $type ? \Jetonomy\route_url( 'post', ( $item['space_slug'] ?? '' ), $item['slug'] ) : \Jetonomy\route_url( $type, $item['slug'] ) ); ?>">
 							<?php echo esc_html( $item['title'] ); ?>
 						</a>
 					<?php else : ?>
@@ -100,6 +101,11 @@ $jt_render_group = static function ( array $items, string $type, string $base, a
 			<?php \Jetonomy\Template_Loader::breadcrumb_in_main(); ?>
 			<div class="jt-flex jt-items-center jt-justify-between jt-mb-20">
 				<h1 class="jt-page-title"><?php esc_html_e( 'My Subscriptions', 'jetonomy' ); ?></h1>
+				<?php // One click follows every space the member can read; a queued job, no notifications (REST: POST /subscriptions/follow-all-spaces). ?>
+				<button type="button" class="jt-btn jt-btn-ghost jt-btn-sm" data-wp-on--click="actions.followAllSpaces">
+					<?php jetonomy_echo_icon( 'bell', 14 ); ?>
+					<?php /* translators: %s: the plural space label. */ echo esc_html( sprintf( __( 'Follow all %s', 'jetonomy' ), \Jetonomy\space_label( true ) ) ); ?>
+				</button>
 			</div>
 
 			<?php if ( empty( $jt_items ) ) : ?>
@@ -119,6 +125,12 @@ $jt_render_group = static function ( array $items, string $type, string $base, a
 					<?php /* translators: %s: the plural label of the item (the configured noun). */ ?>
 					<h2 class="jt-subs-heading"><?php echo esc_html( sprintf( __( '%s you follow', 'jetonomy' ), \Jetonomy\space_label( true ) ) ); ?></h2>
 					<?php $jt_render_group( $jt_spaces_subs, 'space', $jt_base, $jt_via_labels ); ?>
+				<?php endif; ?>
+
+				<?php if ( ! empty( $jt_cat_subs ) ) : ?>
+					<?php /* translators: %s: the plural label of the item (the configured noun). */ ?>
+					<h2 class="jt-subs-heading"><?php echo esc_html( sprintf( __( '%s you follow', 'jetonomy' ), \Jetonomy\jetonomy_label( 'category', true ) ) ); ?></h2>
+					<?php $jt_render_group( $jt_cat_subs, 'category', $jt_base, $jt_via_labels ); ?>
 				<?php endif; ?>
 
 				<?php if ( ! empty( $jt_topic_subs ) ) : ?>

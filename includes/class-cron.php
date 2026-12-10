@@ -142,7 +142,7 @@ class Cron {
 			array_merge(
 				array_keys( self::RECURRING ),
 				self::RETIRED_HOOKS,
-				array( self::DUE_HOOK, 'jetonomy_trust_evaluation_batch', Avatar::CHECK_HOOK, self::PUBLISH_HOOK, Membership_Roster_Sync::SWEEP_HOOK, 'jetonomy_fanout_post_subscribers', 'jetonomy_fanout_reply_subscribers', Space_Purge::BATCH_HOOK, Recount_Backfill::BATCH_HOOK )
+				array( self::DUE_HOOK, 'jetonomy_trust_evaluation_batch', Avatar::CHECK_HOOK, self::PUBLISH_HOOK, Membership_Roster_Sync::SWEEP_HOOK, 'jetonomy_fanout_post_subscribers', 'jetonomy_fanout_reply_subscribers', Space_Purge::BATCH_HOOK, Recount_Backfill::BATCH_HOOK, Private_Reply_Backfill::BATCH_HOOK, Handles::BATCH_HOOK, Follow_All_Spaces::BATCH_HOOK )
 			)
 		);
 		delete_option( self::TRUST_CURSOR_OPTION );

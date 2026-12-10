@@ -104,19 +104,11 @@ class Content_Handler {
 		$data['edited_at'] = current_time( 'mysql', true );
 		$data['edited_by'] = get_current_user_id();
 
-		Post::update( $id, $data );
-		// Same signal as a REST edit, so webhooks, search indexes and other
-		// listeners see edits made in wp-admin too.
-		/**
-		 * Fires after an admin edits a post.
-		 *
-		 * @since 1.0.0
-		 *
-		 * @param int $post_id  Post ID.
-		 * @param int $space_id Space ID.
-		 * @param int $user_id  Editing user ID.
-		 */
-		do_action( 'jetonomy_post_updated', $id, (int) ( Post::find( $id )->space_id ?? 0 ), get_current_user_id() );
+		// Post::update() announces the edit (jetonomy_post_updated) for every writer, wp-admin included.
+		$written = Post::update( $id, $data );
+		if ( is_wp_error( $written ) ) {
+			wp_send_json_error( $written->get_error_message(), 400 );
+		}
 		wp_send_json_success( array( 'message' => sprintf( /* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */ __( '%s updated.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic' ) ) ) );
 	}
 
@@ -177,18 +169,11 @@ class Content_Handler {
 		$data['edited_at'] = current_time( 'mysql', true );
 		$data['edited_by'] = get_current_user_id();
 
-		Reply::update( $id, $data );
-		$jt_reply = Reply::find( $id );
-		/**
-		 * Fires after an admin edits a reply.
-		 *
-		 * @since 1.0.0
-		 *
-		 * @param int $reply_id Reply ID.
-		 * @param int $space_id Space ID of the parent post.
-		 * @param int $user_id  Editing user ID.
-		 */
-		do_action( 'jetonomy_reply_updated', $id, (int) ( $jt_reply ? ( Post::find( (int) $jt_reply->post_id )->space_id ?? 0 ) : 0 ), get_current_user_id() );
+		// Reply::update() announces the edit (jetonomy_reply_updated) for every writer, wp-admin included.
+		$written = Reply::update( $id, $data );
+		if ( is_wp_error( $written ) ) {
+			wp_send_json_error( $written->get_error_message(), 400 );
+		}
 		wp_send_json_success(
 			array(
 				/* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */

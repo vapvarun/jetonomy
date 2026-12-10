@@ -301,6 +301,21 @@
    "severity": "error"
   },
   {
+   "id": "hook-consumed-never-fired:jetonomy_follow_all_spaces_batch",
+   "reason": "Cursor job fired by Action Scheduler, not by our code: Follow_All_Spaces queues it with Queue::async() and Queue::async_once() passing self::BATCH_HOOK, and AS invokes the hook. The scanner does not treat Queue or as_enqueue_async_action() as a fire site. A do_action here would run the batch synchronously, which the batching exists to avoid. Covered by the Follow all spaces tests.",
+   "severity": "error"
+  },
+  {
+   "id": "hook-consumed-never-fired:jetonomy_private_reply_backfill_batch",
+   "reason": "Cursor job fired by Action Scheduler: Private_Reply_Backfill queues it with Queue::async_once() passing self::BATCH_HOOK. Same false positive as jetonomy_space_purge_batch; a direct do_action would defeat the batching.",
+   "severity": "error"
+  },
+  {
+   "id": "hook-consumed-never-fired:jetonomy_repair_handles_batch",
+   "reason": "Cursor job fired by Action Scheduler: Handles queues the next slice with Queue::async() passing self::BATCH_HOOK, and wp jetonomy repair-handles starts it. Same false positive as jetonomy_space_purge_batch.",
+   "severity": "error"
+  },
+  {
    "id": "hook-consumed-never-fired:jetonomy_community_notification_types",
    "reason": "Host-fired filter of the community notification contract (docs/standards/integration.md): BuddyNext or another host community applies it and Jetonomy hooks it to declare its notification types and visibility. Out of scope by design, not dead.",
    "severity": "error"

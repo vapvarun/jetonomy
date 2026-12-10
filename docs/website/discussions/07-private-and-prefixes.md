@@ -52,6 +52,14 @@ A moderator can reply to a private topic, mark it resolved, or escalate it to a 
 
 > **Note:** Private topics are different from private spaces. A private space gates all of its content behind membership - a person either has access to everything in it or nothing at all. A private topic is a one-off exception inside an otherwise public space. Pick private spaces for ongoing confidential work (staff lounges, paying customer lounges) and private topics for one-off sensitive conversations.
 
+## Private Replies
+
+A private reply is visible to its author, the topic author and moderators. Everyone else sees a placeholder where it would be.
+
+An answer to a private reply is private too. It stays inside the same conversation, so it cannot be made public on its own, and the author of the private reply it answers can read it. If you make a reply private, the answers under it become private with it. Making the reply public again does not reopen those answers; each one is opened on its own, from the top down.
+
+Replies written before Jetonomy 2.2.0 under a private reply are hidden as soon as you update, and are marked private in the background within a few minutes. Emails already sent about them cannot be recalled.
+
 ## Topic Prefixes
 
 Prefixes are colored labels that appear in front of topic titles in the space listing. They let members classify topics at a glance - `Bug`, `Question`, `Solved`, `Announcement`, `Discussion`, and so on.

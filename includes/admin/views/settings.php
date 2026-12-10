@@ -470,9 +470,19 @@ $jetonomy_schema = \Jetonomy\Settings::schema();
 			<div class="jt-settings-card">
 				<div class="jt-settings-card__head">
 					<p class="jt-settings-card__title"><?php esc_html_e( 'Data', 'jetonomy' ); ?></p>
-					<p class="jt-settings-card__desc"><?php esc_html_e( 'What happens to your community when the plugin is deleted.', 'jetonomy' ); ?></p>
+					<p class="jt-settings-card__desc"><?php esc_html_e( 'What happens to community data when someone leaves or the plugin is deleted.', 'jetonomy' ); ?></p>
 				</div>
 				<table class="form-table"><!-- jetonomy-audit-table-ok: core .form-table; wp-admin stacks label/field rows below 782px -->
+					<tr>
+						<th scope="row"><?php /* translators: %s: the singular Member label, lowercase. */ echo esc_html( sprintf( __( 'When a %s is deleted', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', false, true ) ) ); ?></th>
+						<td>
+							<label>
+								<input type="checkbox" name="jetonomy_settings[erase_content_on_delete]" value="1" <?php checked( ! empty( $settings['erase_content_on_delete'] ) ); ?> <?php disabled( ! current_user_can( 'delete_users' ) ); ?>>
+								<?php /* translators: 1: topic label, plural, lowercase. 2: reply label, plural, lowercase. 3: member label, singular, lowercase. */ echo esc_html( sprintf( __( 'Also delete their %1$s and %2$s when a %3$s\'s account is deleted', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', true, true ), \Jetonomy\jetonomy_label( 'reply', true, true ), \Jetonomy\jetonomy_label( 'member', false, true ) ) ); ?>
+							</label>
+							<p class="description"><?php /* translators: 1: topic label, plural, lowercase. 2: reply label, plural, lowercase. 3: topic label, singular, lowercase. */ echo esc_html( sprintf( __( 'Off by default: their %1$s and %2$s stay and show as [deleted], so conversations stay readable. When on, they are removed with the account, including the %2$s others wrote under a deleted %3$s, and the WordPress personal-data eraser does the same. Use it when you must honour erasure requests. This cannot be undone.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', true, true ), \Jetonomy\jetonomy_label( 'reply', true, true ), \Jetonomy\jetonomy_label( 'topic', false, true ) ) ); ?></p>
+						</td>
+					</tr>
 					<tr>
 						<th scope="row"><?php esc_html_e( 'On delete', 'jetonomy' ); ?></th>
 						<td>
@@ -739,12 +749,12 @@ $jetonomy_schema = \Jetonomy\Settings::schema();
 								<th scope="row"><strong title="<?php echo esc_attr( $jt_cap ); ?>"><?php echo esc_html( $jt_cap_label ); ?></strong></th>
 								<?php foreach ( $jt_map_roles as $jt_role_slug => $jt_role_label ) : ?>
 									<td data-colname="<?php echo esc_attr( $jt_role_label ); ?>">
-										<input type="checkbox"
+										<label class="jt-matrix-cell"><input type="checkbox"
 											name="jetonomy_settings[role_caps][<?php echo esc_attr( $jt_role_slug ); ?>][]"
 											value="<?php echo esc_attr( $jt_cap ); ?>"
 											aria-label="<?php echo esc_attr( sprintf( /* translators: 1: capability label, 2: role name */ __( '%1$s for %2$s', 'jetonomy' ), $jt_cap_label, $jt_role_label ) ); ?>"
 											<?php checked( in_array( $jt_cap, $jt_effective[ $jt_role_slug ] ?? array(), true ) ); ?>
-											<?php disabled( isset( $jt_no_read[ $jt_role_slug ] ) && 'jetonomy_read' !== $jt_cap ); ?>>
+											<?php disabled( isset( $jt_no_read[ $jt_role_slug ] ) && 'jetonomy_read' !== $jt_cap ); ?>></label>
 									</td>
 								<?php endforeach; ?>
 							</tr>
@@ -752,6 +762,13 @@ $jetonomy_schema = \Jetonomy\Settings::schema();
 					</tbody>
 				</table>
 				</div><!-- /.jt-matrix-scroll -->
+				<p class="jt-role-caps-reset">
+					<button type="submit" class="button" name="jetonomy_settings[role_caps_reset_all]" value="1"
+						data-jt-confirm="<?php /* translators: %s: product name shown in wp-admin (default "Jetonomy"). */ echo esc_attr( sprintf( __( 'Put every role back to the %s defaults? Unsaved ticks on this tab are discarded.', 'jetonomy' ), \Jetonomy\brand_name() ) ); ?>">
+						<?php esc_html_e( 'Reset to defaults', 'jetonomy' ); ?>
+					</button>
+					<span class="description"><?php esc_html_e( 'Restores the original capabilities of every role.', 'jetonomy' ); ?></span>
+				</p>
 				<?php endif; ?>
 			</div>
 
@@ -927,18 +944,18 @@ $jetonomy_schema = \Jetonomy\Settings::schema();
 							<tr>
 								<th scope="row"><?php echo esc_html( $label ); ?></th>
 								<td data-colname="<?php esc_attr_e( 'Web', 'jetonomy' ); ?>">
-									<input type="checkbox"
+									<label class="jt-matrix-cell"><input type="checkbox"
 										aria-label="<?php echo esc_attr( sprintf( /* translators: %s: notification type */ __( 'Web notification for %s', 'jetonomy' ), $label ) ); ?>"
 										name="jetonomy_settings[notification_defaults][<?php echo esc_attr( $type ); ?>][web]"
 										value="1"
-										<?php checked( $web_on ); ?>>
+										<?php checked( $web_on ); ?>></label>
 								</td>
 								<td data-colname="<?php esc_attr_e( 'Email', 'jetonomy' ); ?>">
-									<input type="checkbox"
+									<label class="jt-matrix-cell"><input type="checkbox"
 										aria-label="<?php echo esc_attr( sprintf( /* translators: %s: notification type */ __( 'Email notification for %s', 'jetonomy' ), $label ) ); ?>"
 										name="jetonomy_settings[notification_defaults][<?php echo esc_attr( $type ); ?>][email]"
 										value="1"
-										<?php checked( $email_on ); ?>>
+										<?php checked( $email_on ); ?>></label>
 								</td>
 							</tr>
 						<?php endforeach; ?>

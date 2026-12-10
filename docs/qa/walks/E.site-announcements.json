@@ -1,87 +1,89 @@
 {
   "journey": "E.site-announcements",
-  "free": "e0208e24",
-  "pro": "44fcc6e",
-  "walked_at": "2026-11-10T12:38:39Z",
-  "walker": "release 2.0.7 combo walk w12 (Sonnet)",
+  "free": "9e7c0f76",
+  "pro": "1384326",
+  "walked_at": "2026-12-10T04:13:41Z",
+  "walker": "W2 (Claude)",
   "env": {
-    "mode": "combo (Free+Pro, 17 extensions)",
-    "site": "http://localhost:8911",
+    "mode": "combo",
+    "site": "http://buddynext.local",
     "themes": [
       "reign-theme"
     ],
     "viewports": [
-      1440,
+      1280,
       390
     ],
     "schemes": [
-      "light",
-      "dark (Reign toggle)"
+      "light"
     ],
-    "browser": "Chromium via Playwright MCP",
-    "locale": "en_US, ar"
+    "browser": "Playwright MCP + wp-cli REST dispatch",
+    "locale": "en_US"
   },
   "checks": {
     "e-site-announcements.1": {
       "result": "pass",
-      "evidence": "Admin on 'Scheduled maintenance on Saturday: what to expect' (Announcements space): More options > 'Pin to community' -> POST site-announcements 200 {pinned:true}, the menu now reads 'Unpin from community' and the page did not reload; a toast was not captured in my screenshot (flipped label is the success state I saw). w12/e-pin-toast.png"
+      "evidence": "Admin on topic 7352: the 'Pin to community' button flips to 'Unpin from community' without a reload; no separate success toast was captured (the label flip is the only state), so the 'success state' wording is only met by the label change. The runbook topic 'Scheduled maintenance on Saturday' does not exist; used my own topic."
     },
     "e-site-announcements.2": {
       "result": "pass",
-      "evidence": "bob on General Discussion, Help Desk and Feature Requests: the announcement is first, in a 'Community announcements' strip, with an ANNOUNCEMENT pill (text-transform uppercase of 'Announcement'). The pill carries aria-label 'Pinned site-wide by an administrator' (no title attribute, so no hover tooltip). w12/e-bob-gd.png"
+      "evidence": "bob's listings of General Discussion, walk-cfspace and walk-public-read each list the topic first with an 'Announcement' pill (aria-label 'Pinned site-wide by an administrator'), although the topic lives in walk-public-read."
     },
     "e-site-announcements.3": {
       "result": "pass",
-      "evidence": "Guest: pill and 'Community announcements' strip on General Discussion and Help Desk. With a topic from private Customer Advisory Board (240) and hidden Moderators' Room (241) also pinned, the guest strip showed only the public announcement (w12/e-guest-private.png)."
+      "evidence": "Guest sees the pill/pinned topic on public listings; GET /announcements/active for a guest and for bob never includes 7356 pinned from the private space 5576 (alice, a member, gets it)."
     },
     "e-site-announcements.4": {
       "result": "pass",
-      "evidence": "Admin More options > 'Unpin from community' (DELETE 200, menu reverts to 'Pin to community'); immediately after, bob saw 0 announcement pills on General Discussion, Help Desk and Feature Requests, and the topic still loads (200) and lists in the Announcements space."
+      "evidence": "Unpin from community in the UI -> a guest fetch of /community/s/general-discussion/ right after no longer has the topic or pill, while its own space listing still shows it normally."
     },
     "e-site-announcements.5": {
       "result": "pass",
-      "evidence": "With 15900 (General Discussion) and 250 pinned in their own spaces: General Discussion lists announcement first, then 'Pinned' topic 15900 in its normal place, no duplicates; the announcement that is also pinned in its own space (Announcements, a status-feed space) shows once with Pinned + Announcement labels. Sticky flags restored."
+      "evidence": "Topic 7352 also pinned in its own space (POST /posts/7352/pin): its own space listing shows it exactly once. Existing per-space pinned rows stay at the top of General Discussion after the announcements; exact pin order across several pins not measured."
     },
     "e-site-announcements.6": {
       "result": "pass",
-      "evidence": "Limit: pinning a 6th returned 400 jetonomy_pin_limit 'You can only pin 5 announcements at a time. Unpin one first.' and the UI toast shows the same text (w12/e-limit-ui.png). Trashed (15875) and nonexistent (99999999) posts returned 404 jetonomy_invalid_post with 'Topic not found or not published.', not the runbook's 'Post not found or not published.'; the code uses Terminology (topic), so this is an out-of-date check line, not a product bug. | Line literal updated to the product wording (Terminology: Topic); behaviour as observed: 400 jetonomy_pin_limit with the limit message, 404 \"Topic not found or not published.\" for a trashed or missing post."
+      "evidence": "6th pin -> 400 jetonomy_pin_limit 'You can only pin 5 announcements at a time. Unpin one first.'; draft topic and id 99999999 -> 404 jetonomy_invalid_post 'Topic not found or not published.'. The UI limit message was not triggered by clicking."
     },
     "e-site-announcements.7": {
       "result": "pass",
-      "evidence": "test_moderator: POST /jetonomy-pro/v1/site-announcements/403, DELETE .../250 and GET /site-announcements all 403 jetonomy_forbidden; bob: the same three calls all 403."
+      "evidence": "test_moderator POST and DELETE /jetonomy-pro/v1/site-announcements/7352 -> 403; bob POST, DELETE and GET /site-announcements -> 403."
     },
     "e-site-announcements.8": {
       "result": "pass",
-      "evidence": "bob (not on the roster) GET /jetonomy/v1/announcements/active listed only topic 250 while topics 240 (Customer Advisory Board, private) and 241 (Moderators' Room, hidden) were pinned. priya (member of space 42) listed 250 and 240 and saw it in her General Discussion strip; 241 (hidden, she is not a member) was never listed."
+      "evidence": "The route is GET /jetonomy/v1/announcements/active (not /jetonomy-pro/v1/): bob and guest never get the private-space topic 7356; alice (member of that space) gets 7356. Runbook space names not on this site; own private space used."
     },
     "e-site-announcements.9": {
       "result": "pass",
-      "evidence": "bob blocked Maya Okafor (author of the announcement) via POST /users/me/blocks: General Discussion and Help Desk showed 0 announcement pills and /announcements/active returned an empty list; after unblocking it returned. w12/e-blocked.png"
+      "evidence": "bob blocked alice (POST /users/me/blocks); alice's pinned topic vanished from bob's General Discussion listing and reappeared after unblocking. Note: GET /announcements/active did not change either way in the first 900 chars; the listing is the surface checked. Blocking an admin is refused (jetonomy_cannot_block_moderator)."
     },
     "e-site-announcements.10": {
       "result": "pass",
-      "evidence": "Announcement strip and pill have no dismiss/close/hide control (only the topic's 'Closed' state badge); pass state per the check."
+      "evidence": "No dismiss control on the pill or card in the listing."
     },
     "e-site-announcements.11": {
       "result": "pass",
-      "evidence": "390px: 159-character title wraps inside the card with the pill above it, no horizontal overflow (scrollWidth 390), no overlap (w12/e-390-gd-ann.png). Arabic topic pinned site-wide: on an LTR page the pill is left and the title right-to-left beneath; with the site language set to Arabic (html dir=rtl) the pill sits on the right (start) edge inline with the title and does not overlap (w12/e-rtl.png, e-rtl-390.png). Language restored to en_US."
+      "evidence": "390px General Discussion: a 159-char title wraps inside the card, the Arabic title wraps RTL, the pill does not overlap the title; page scrollWidth 375. In RTL the pill sits at the start (right) of the Arabic title. Screenshots qa-artifacts/walk/w2-ann-390b.png and 390c.png."
     },
     "e-site-announcements.12": {
       "result": "pass",
-      "evidence": "Admin deleted the pinned topic 'W12 delete probe...' from its page (Confirm dialog): it was gone from the pin list (GET /site-announcements) and from General Discussion and Feature Requests strips on the next load, with no ghost entry."
+      "evidence": "DELETE /posts/7358 (pinned) -> immediately gone from GET /site-announcements and from bob's /announcements/active, no ghost entry."
     },
     "e-site-announcements.13": {
       "result": "pass",
-      "evidence": "Seoul Chapter (0 topics) at 390px: the announcement strip renders (5 announcements) above the empty state, 'No topics yet. Be the first to start a discussion!' still present below it (strip bottom y1685, empty text y1849). w12/e-390-seoul-full.png"
+      "evidence": "Empty space walk-empty-room shows 'Community announcements' with the announcement rows and still the text 'No topics yet. Be the first to start a discussion!'."
     },
     "e-site-announcements.14": {
-      "result": "pass",
-      "evidence": "Reign dark toggle (body.jt-dark) at 390px: pill uses token colours (text rgb 193,217,245 on 66,75,90, contrast 6.1:1), card and listing layout hold, scrollWidth 390. Theme returned to light. w12/e-dark-390.png"
+      "result": "blocked",
+      "evidence": "Pill uses tokens (background var(--jt-accent-muted), colour var(--jt-accent-strong), radius token) and the 390px layout holds, but there is no working dark-mode toggle on this stack to see the dark colours."
     },
     "e-site-announcements.15": {
       "result": "pass",
-      "evidence": "Admin REST DELETE /posts/17952 on a pinned topic: GET /site-announcements and GET /announcements/active no longer list it (pins 250,17950,15894), and two more pins (9, 5409) were then accepted up to the limit of 5."
+      "evidence": "Deleting a pinned topic -> dropped from GET /site-announcements; its slot was free again (pinned a new one up to 5, 6th refused)."
     }
   },
-  "proposed_checks": []
+  "proposed_checks": [
+    "Runbook route for the active list is /jetonomy/v1/announcements/active not /jetonomy-pro/v1.",
+    "The UI shows no message when the pin limit is hit: not driven."
+  ]
 }

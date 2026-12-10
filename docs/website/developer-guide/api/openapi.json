@@ -6817,6 +6817,7 @@
                 "post",
                 "reply",
                 "space",
+                "category",
                 "tag",
                 "all"
               ],
@@ -12410,6 +12411,10 @@
             "description": "Settings section: general."
           },
           "remove_data_on_uninstall": {
+            "type": "boolean",
+            "description": "Settings section: general."
+          },
+          "erase_content_on_delete": {
             "type": "boolean",
             "description": "Settings section: general."
           },

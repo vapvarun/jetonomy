@@ -23,6 +23,19 @@ class Auth_Controller extends Base_Controller {
 	protected $rest_base = 'auth';
 
 	public function register_routes() {
+		// One door per site: when a host (BuddyNext) owns sign-in and sign-up, its routes serve every client and
+		// Jetonomy's account routes do not exist, as with app-connect below. Standalone, or with a host that leaves
+		// auth alone, they register as before, so the native-app sign-in keeps working.
+		if ( ! \Jetonomy\host_owns( 'auth' ) ) {
+			$this->register_account_routes();
+		}
+		$this->register_session_routes();
+	}
+
+	/**
+	 * Login, register, lost-password, verify-email and resend-verification: the routes a host that owns auth replaces.
+	 */
+	private function register_account_routes(): void {
 		register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base . '/login',
@@ -198,7 +211,12 @@ class Auth_Controller extends Base_Controller {
 				),
 			)
 		);
+	}
 
+	/**
+	 * App-connect mint and the nonce refresh: they serve a signed-in session, so they stay whoever owns sign-in.
+	 */
+	private function register_session_routes(): void {
 		// Connect-app bridge mint (Wbcom App Auth standard, phase J3). Only
 		// registered when BuddyNext is ABSENT: one door per site — with BN
 		// active, BN's bridge and BN's mint endpoint serve every app
@@ -660,6 +678,21 @@ class Auth_Controller extends Base_Controller {
 			return new WP_Error(
 				'jetonomy_captcha_failed',
 				__( 'CAPTCHA verification failed. Please try again.', 'jetonomy' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		// The same hand-off core's register_new_user() gives every sign-up: anti-spam, domain allow-lists and terms
+		// plugins refuse a registration through `registration_errors`. wp_create_user() alone skips it.
+		$refusals = new WP_Error();
+		/** This action is documented in wp-login.php */
+		do_action( 'register_post', $username, $email, $refusals ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core hook.
+		/** This filter is documented in wp-login.php */
+		$refusals = apply_filters( 'registration_errors', $refusals, $username, $email ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core hook.
+		if ( is_wp_error( $refusals ) && $refusals->has_errors() ) {
+			return new WP_Error(
+				'jetonomy_registration_refused',
+				wp_strip_all_tags( $refusals->get_error_message() ),
 				array( 'status' => 400 )
 			);
 		}

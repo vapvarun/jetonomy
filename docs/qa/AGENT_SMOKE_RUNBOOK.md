@@ -273,7 +273,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 - `c-anon-home.19` @guest #ui +empty: after all topics are deleted, the home welcome pulse updates immediately (here it still said 2,316 topics / 5,000 members after jt_posts=0).
 
 ### C.anon.category
-**Covers:** templates/views/category.php, includes/models/class-category.php, includes/api/class-categories-controller.php, templates/partials/breadcrumb.php, templates/partials/category-chips.php
+**Covers:** templates/views/category.php, includes/models/class-category.php, includes/api/class-categories-controller.php, templates/partials/breadcrumb.php, templates/partials/category-chips.php, templates/partials/category-follow-button.php
 **Verified:** 9af111d9 pro:ba34f60
 **What to verify:** a category page renders its child spaces, with working links into each space. Each space card shows a Private badge and how to join. A category the visitor cannot see (it holds only hidden or unreadable spaces) is not revealed through breadcrumbs or counts.
 
@@ -477,7 +477,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 - `c-anon-invite-landing.18` @member #ui: as an existing member open an invite to a space he is in -> decide the contract: either a visible 'You are already a member' page with a link (what check 4 says) or the silent redirect (what the code does); fix whichever is wrong.
 
 ### C.member.post-create
-**Covers:** templates/views/new-post.php, templates/partials/composer.php, templates/partials/compose-fields.php, assets/js/composer.js, includes/api/class-posts-controller.php, includes/api/class-media-controller.php, includes/api/class-rest-auth.php, assets/js/jetonomy-rest.js, includes/class-attachments.php, includes/class-media-library.php, includes/models/class-attachment.php, includes/models/class-model.php, includes/permissions/class-rate-limiter.php, templates/partials/compose-topic-embed.php, pro:includes/extensions/polls/*.php, pro:assets/js/polls-frontend.js, pro:includes/extensions/advanced-moderation/*.php, pro:includes/extensions/ai/*.php, pro:includes/extensions/webhooks/*.php
+**Covers:** templates/views/new-post.php, templates/partials/composer.php, templates/partials/compose-fields.php, assets/js/composer.js, includes/api/class-posts-controller.php, includes/api/class-media-controller.php, includes/api/class-rest-auth.php, assets/js/jetonomy-rest.js, includes/class-attachments.php, includes/class-media-library.php, includes/models/class-attachment.php, includes/models/class-model.php, includes/permissions/class-rate-limiter.php, templates/partials/compose-topic-embed.php, pro:includes/extensions/polls/*.php, pro:assets/js/polls-frontend.js, pro:includes/extensions/advanced-moderation/*.php, pro:includes/extensions/ai/*.php, pro:includes/extensions/webhooks/*.php, templates/partials/editor-toolbar.php
 **Verified:** e06d58be pro:69d28a8
 **What to verify:** a logged-in member can compose a new post with title + content, pick a visibility / schedule / tags, submit, and land on the new topic. The post is persisted, appears in the space listing, and fires any expected notifications (subscribers notified, activity log updated). The image button, paste and drop of images appear and work only for a member who holds the Upload media permission; otherwise they are hidden and a paste or drop shows "You do not have permission to upload images". An archived or locked space refuses new topics with a message, and its /s/<slug>/new/ page shows that notice with "Back to <Space>" instead of a form.
 
@@ -754,7 +754,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 - `c-member-accept-answer.17` @silenced #ui !refuse card:10469967795: a silenced topic author in a Q&A space sees neither Accept nor Unaccept on the replies; once unsilenced both come back (qa-actions AC1-AC4).
 
 ### C.member.profile-edit
-**Covers:** templates/views/edit-profile.php, includes/api/class-users-controller.php, includes/models/class-user-profile.php, includes/class-avatar.php, pro:includes/extensions/custom-fields/*.php, pro:assets/js/admin-custom-fields.js
+**Covers:** templates/views/edit-profile.php, includes/api/class-users-controller.php, includes/models/class-user-profile.php, includes/class-avatar.php, pro:includes/extensions/custom-fields/*.php, pro:assets/js/admin-custom-fields.js, includes/class-handles.php
 **Verified:** 8478fd19 pro:81befa5
 **What to verify:** a member can edit their display name, bio, avatar, and notification preferences; changes save, reload cleanly, and reflect across the site. The bio is the WordPress Biographical Info field, so wp-admin and the community profile always match. A display name that is a reserved word (such as admin) saves. The avatar upload controls appear only for a member with the Upload media permission; others see "Your Gravatar is used as your photo." The notification preferences list "Answer to my request to join a space" (email on by default).
 
@@ -1001,7 +1001,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 - `c-admin-plugin-pages.27` @admin @member #admin #ui !refuse +old-data card:10483588613: Permissions with a custom role that has no WordPress read (e.g. `add_role('x','X',[])`) -> its column ticks only Read the community and every other box is disabled, a note above the table names the role; save the tab untouched -> the role stays unmapped; store Create topics for it anyway (option or an older save) -> the grid still shows it unticked and a member with that role gets no New Topic, Join or composer (qa-actions RM4-RM5).
 
 ### C.admin.category-and-space-crud
-**Covers:** includes/admin/ajax/class-categories-handler.php, includes/admin/ajax/class-spaces-handler.php, includes/admin/views/categories.php, includes/admin/views/spaces.php, includes/models/class-space.php, includes/models/class-category.php, includes/api/class-categories-controller.php, includes/class-space-purge.php, includes/models/class-model.php, pro:includes/class-space-relations.php
+**Covers:** includes/admin/ajax/class-categories-handler.php, includes/admin/ajax/class-spaces-handler.php, includes/admin/views/categories.php, includes/admin/views/spaces.php, includes/models/class-space.php, includes/models/class-category.php, includes/api/class-categories-controller.php, includes/class-space-purge.php, includes/models/class-model.php, pro:includes/class-space-relations.php, includes/adapters/class-adapter-url.php
 **Verified:** 0ab0fa5e pro:0496dc4
 **What to verify:** an admin can create, edit, reorder, and delete categories and spaces. Deleting a non-empty category handles its spaces per contract (cascade or refuse). Space settings edits persist and MERGE with existing settings (editing one key does not drop others - this is a hard contract). The space form keeps visibility and join policy consistent: choosing Hidden forces Invite only, choosing Private turns Open into Approval required, each with a note. The last admin of a space cannot be removed or demoted from wp-admin. Deleting a space with more than 500 topics locks it and finishes in the background, and the screen says so; a database error stops the delete with the space intact. Archive and hand-over moves ownership to a valid heir, and the former owner stays as a moderator.
 
@@ -1172,7 +1172,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 - `c-notifications.28` @member_b #rest !refuse: PATCH a notification id that belongs to someone else and a nonexistent id -> the same 404, never a 403 for the existing one.
 
 ### C.notifications.email
-**Covers:** includes/adapters/class-wp-mail-adapter.php, templates/emails/*.php, includes/notifications/class-notifier.php, includes/notifications/class-verification-reminder.php, pro:includes/extensions/email-digest/*.php, pro:includes/extensions/reply-by-email/*.php, pro:includes/extensions/email-digest/class-extension.php
+**Covers:** includes/adapters/class-wp-mail-adapter.php, templates/emails/*.php, includes/notifications/class-notifier.php, includes/notifications/class-verification-reminder.php, pro:includes/extensions/email-digest/*.php, pro:includes/extensions/reply-by-email/*.php, pro:includes/extensions/email-digest/class-extension.php, includes/notifications/class-message-composer.php
 **Verified:** 9af111d9 pro:ba34f60
 **What to verify:** notifications that should email (per user preferences) actually arrive in Mailpit / configured trap. Respect the user's digest/instant preference. Unsubscribe links in email work. A member is emailed the answer to a join request (approved or declined), headed "Your join request was answered" (the Settings > Emails name), never "Join Request Result". Mention emails use the owner's saved subject and body. When a moderator removes or approves a member's content, the member's email names it with the owner's terminology ("Your topic was removed by a moderator") and its button reads "Open the Community", never "Review in Mod Queue" (staff flag emails keep that button). The confirmation email's subject and intro follow Settings > Emails, with the link always added.
 
@@ -1228,7 +1228,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 - `c-search.20` @member #ui +many: the "N results" header equals the sum of the REST /search?type=all `totals` (posts + spaces + tags) on every page.
 
 ### C.cron
-**Covers:** includes/class-cron.php, includes/class-queue.php
+**Covers:** includes/class-cron.php, includes/class-queue.php, includes/class-follow-all-spaces.php, includes/class-private-reply-backfill.php, includes/db/class-lock.php
 **Verified:** 9af111d9 pro:ba34f60
 **What to verify:** after plugin activation, every expected cron event (digest, reminders, reputation recalc, etc.) is scheduled; none are orphaned after deactivation; cron actually executes when triggered manually.
 
@@ -2129,7 +2129,7 @@ Every active Pro extension gets a check here. Each contract covers the customer-
 **Depth note:** the runbook says "auto-delete"; the extension has no delete action (flag, hold, block, spam), so "Block (reject)" is the check for that outcome.
 
 ### E.ai
-**Covers:** includes/adapters/interface-ai-adapter.php, includes/adapters/class-ollama-ai-adapter.php, pro:includes/extensions/ai/*.php, pro:includes/adapters/class-anthropic-ai-adapter.php, pro:includes/adapters/class-openai-ai-adapter.php, pro:includes/adapters/class-custom-ai-adapter.php
+**Covers:** includes/adapters/interface-ai-adapter.php, includes/adapters/class-ollama-ai-adapter.php, pro:includes/extensions/ai/*.php, pro:includes/adapters/class-anthropic-ai-adapter.php, pro:includes/adapters/class-openai-ai-adapter.php, pro:includes/adapters/class-custom-ai-adapter.php, pro:assets/js/admin-ai.js
 **Verified:** 9af111d9 pro:ba34f60
 **What to verify:** with an AI provider configured, obviously spammy content is correctly flagged; AI usage endpoint reports consistent numbers. With no provider configured, the extension silently no-ops (no fatals, no false positives).
 
@@ -2371,7 +2371,7 @@ wp eval 'echo "free:" . JETONOMY_VERSION . " pro:" . JETONOMY_PRO_VERSION;'
 - `e-extensions-manager.12` @admin #admin +concurrent: two admins toggle different extensions at the same moment -> both changes persist (one does not overwrite the other's option write).
 
 ### E.pro-privacy-and-abilities
-**Covers:** pro:includes/class-privacy.php, pro:includes/class-abilities.php
+**Covers:** pro:includes/class-privacy.php, pro:includes/class-abilities.php, pro:includes/class-demo-seeder.php
 **Verified:** 11e21b47 pro:05e4a11
 **What to verify:** As admin, run Tools > Export Personal Data for a member who has DMs, reactions, poll votes, badges, custom field values and a push subscription, and confirm each appears. Run Erase Personal Data and confirm those Pro rows are removed or anonymised and other members' data is untouched. On WP 6.9+, the Pro abilities list only for enabled and licensed extensions, and an ability call respects the caller's capabilities. Check admin screens at 1440 and 390 widths.
 

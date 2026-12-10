@@ -698,7 +698,24 @@ fi
 
 # --- 8. zip it ------------------------------------------------------------
 echo "==> zipping $ZIP_NAME"
-( cd "$STAGE_PARENT" && zip -rq "$ZIP_NAME" "$PLUGIN_SLUG/" )
+# Python zipfile with ZIP_DEFLATED: the zip CLI stores tiny files (index.php
+# "Silence is golden") uncompressed, which the store upload firewall blocks as
+# readable PHP (Basecamp 10549179085). Every entry is deflated here.
+( cd "$STAGE_PARENT" && python3 -I - "$ZIP_NAME" "$PLUGIN_SLUG" <<'PYZIP'
+import os, sys, zipfile
+out, root = sys.argv[1], sys.argv[2]
+with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+    for d, dirs, files in os.walk(root):
+        dirs.sort()
+        for f in sorted(files):
+            p = os.path.join(d, f)
+            z.write(p, p, compress_type=zipfile.ZIP_DEFLATED)
+PYZIP
+)
+if [ "$(LC_ALL=C grep -a -c '<?php' "$STAGE_PARENT/$ZIP_NAME")" != "0" ]; then
+	echo "FAIL: readable PHP found inside $ZIP_NAME (an entry is stored uncompressed)." >&2
+	exit 40
+fi
 SIZE="$(du -h "$STAGE_PARENT/$ZIP_NAME" | awk '{print $1}')"
 SHA256="$(shasum -a 256 "$STAGE_PARENT/$ZIP_NAME" | awk '{print $1}')"
 echo "    $STAGE_PARENT/$ZIP_NAME ($SIZE, sha256=$SHA256)"

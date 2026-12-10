@@ -32,7 +32,7 @@ Manage the top-level taxonomy that groups Spaces.
 
 | Method | Route | Auth | Description |
 |--------|-------|------|-------------|
-| GET | `/categories` | Public | List all categories |
+| GET | `/categories` | Public | List all categories, each with its `spaces` and `children`. `per_category` (2.2.0, optional, 1 to 200, default 200) caps how many spaces are listed under each category; `space_count` stays the full total, so compare it with the list to see that it was capped. |
 | POST | `/categories` | `manage_options` | Create a category |
 | GET | `/categories/{id}` | Public | Get a single category |
 | PATCH | `/categories/{id}` | `manage_options` | Update a category |
@@ -259,7 +259,7 @@ Full-text search across Posts, Replies, Spaces, and Tags. Uses MySQL `FULLTEXT` 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | `q` | string | Yes | - | Query string (min 2 chars) |
-| `type` | string | - | `post` | `post`, `reply`, `space`, `tag`, `all` |
+| `type` | string | - | `post` | `post`, `reply`, `space`, `category`, `tag`, `all` |
 | `space_id` | int | - | - | Restrict to a specific space |
 | `date_from` | string | - | - | ISO date `YYYY-MM-DD` |
 | `date_to` | string | - | - | ISO date `YYYY-MM-DD` |
@@ -267,7 +267,7 @@ Full-text search across Posts, Replies, Spaces, and Tags. Uses MySQL `FULLTEXT` 
 | `tag` | string | - | - | Filter by tag slug |
 | `sort` | string | - | `relevance` | `relevance`, `newest`, `votes` |
 
-Using `type=all` returns a grouped response with `posts`, `spaces`, and `tags` keys.
+Using `type=all` returns a grouped response with `posts`, `spaces`, `categories`, and `tags` keys. A category row carries `parent_name` for sub-categories, and categories a member may not see (hidden, or with no space they can read) are left out.
 
 ```javascript
 const params = new URLSearchParams({
@@ -322,13 +322,16 @@ const data = await res.json();
 
 ## Subscriptions
 
-Subscriptions track which Spaces or Posts a user follows for new-content notifications.
+Subscriptions track which Spaces, Posts or Categories a user follows for new-content notifications.
 
 | Method | Route | Auth | Description |
 |--------|-------|------|-------------|
 | GET | `/subscriptions` | Logged in | List current user's subscriptions |
-| POST | `/subscriptions` | Logged in | Create a subscription to a space or post |
+| POST | `/subscriptions` | Logged in | Create a subscription to a space, post or category (`object_type` = `space`, `post` or `category`; a category that does not exist or is concealed from the caller answers 404) |
 | DELETE | `/subscriptions/{id}` | Logged in | Remove a subscription |
+| POST | `/subscriptions/follow-all-spaces` | Logged in | Follow every space you can read (2.2.0). Optional `category_id` limits it to one category. Answers `202 { queued: true }` at once; a background job follows the spaces in slices of 200, skips ones you already follow, and sends no notifications. It does not follow spaces created later. |
+
+**Following a category (2.2.0).** A category follow is one row (`object_type=category`). Every space in that category, in its sub-categories, and any space added later counts as followed: `is_subscribed` on a space is true, and new topics notify the member with the same followed-space notice, once even if they also follow the space directly. Unfollowing the category (`DELETE /subscriptions/{id}`) never touches a space followed directly. A category follower is only notified about spaces they can read. `GET /categories` and `GET /categories/{id}` carry `is_subscribed` for the caller.
 
 **Target fields on each row (added in 1.8.0)**
 
@@ -336,7 +339,7 @@ Subscriptions track which Spaces or Posts a user follows for new-content notific
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `title` | string | The post or space title (empty string when the target is gone) |
+| `title` | string | The post or space title, or the category name (empty string when the target is gone) |
 | `slug` | string | The target's slug |
 | `exists` | boolean | `false` when the target no longer exists - a hard-deleted post/space, or a post that has been trashed or marked spam. A pending or draft post the caller is subscribed to still returns `exists=true` |
 

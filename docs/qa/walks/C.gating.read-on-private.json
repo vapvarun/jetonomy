@@ -1,79 +1,69 @@
 {
   "journey": "C.gating.read-on-private",
-  "free": "0ab0fa5e",
-  "pro": "0496dc4",
-  "walked_at": "2026-11-12T11:08:00Z",
-  "walker": "claude self-qa",
+  "free": "9e7c0f76",
+  "pro": "1384326",
+  "walked_at": "2026-12-10T03:24:43Z",
+  "walker": "W2 (Claude)",
   "env": {
-    "mode": "Free+Pro combo (Pro: 16 extensions), Local by Flywheel",
-    "site": "http://forums.local",
+    "mode": "combo",
+    "site": "http://buddynext.local",
     "themes": [
-      "buddyx-pro (active)",
-      "buddyx",
-      "twentytwentyfive",
-      "reign-theme (temporary symlink)"
+      "reign-theme"
     ],
     "viewports": [
-      1440,
-      1024,
+      1280,
       390
     ],
     "schemes": [
-      "light",
-      "dark (BuddyX Pro / Reign toggle, prefers-color-scheme emulation for wp-admin)"
+      "light"
     ],
-    "browser": "Chromium via Playwright MCP",
-    "locale": "en_US (ar temporarily for RTL checks)"
+    "browser": "Playwright MCP + wp-cli REST dispatch",
+    "locale": "en_US"
   },
   "checks": {
     "c-gating-read-on-private.1": {
       "result": "pass",
-      "evidence": "Walk Priv (id 6582, private/approval), no rules: walkrule (subscriber, not roster) opens /community/s/walk-priv/ -> 'Walk Priv is private. Request to join and an admin will review it.' with Request to join, no topics; REST GET posts 403 jetonomy_forbidden.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-retag/walk-retag-gating-read-private-locked.png"
+      "evidence": "walk-sub1 on private/approval space 5576 (own fixture) before any rule: space page shows locked state 'Request to join and an admin will review it.' with no topics; topic URL /t/walk-priv-seed-topic/ -> 404 'Page not available'; REST GET space and posts 403 jetonomy_forbidden."
     },
     "c-gating-read-on-private.2": {
       "result": "pass",
-      "evidence": "Admin UI Add Rule WP Role 'subscriber' + Read on Walk Priv -> toast 'Rule added: WP Role: subscriber can read and report posts and replies. They are recorded as Viewer.'"
+      "evidence": "Admin UI: WP Role=subscriber + Read -> toast exactly 'Rule added: WP Role: subscriber can read and report posts and replies. They are recorded as Viewer.'"
     },
     "c-gating-read-on-private.3": {
       "result": "pass",
-      "evidence": "walkrule reloads /community/s/walk-priv/ -> both topics (long-title topic and 'Bob private topic two') listed; opens the topic page.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-retag/walk-retag-gating-read-private-list.png"
+      "evidence": "walk-sub1 page fetch (logged-in cookie): space page lists 'walk-priv seed topic' + the long-title topic; topic page 200."
     },
     "c-gating-read-on-private.4": {
       "result": "pass",
-      "evidence": "walkrule on the topic page: no reply editor, no New Topic link on the list, the vote control reads 'Score 0. Voting is not available to you here.' (no Vote up/down buttons); Follow, Share, Bookmark and Report remain.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-retag/walk-retag-gating-read-private-topic.png"
+      "evidence": "Topic page HTML as walk-sub1: no .jt-reply-composer (0), no 'Vote up' button (0), no New Topic link on the space page; vote cluster is inert; Report controls present. REST vote 403 (see .5)."
     },
     "c-gating-read-on-private.5": {
       "result": "pass",
-      "evidence": "walkrule REST: POST topic 403 'You cannot post in this space.', POST reply 403 'You cannot post in this space.', POST /posts/13392/vote 403 'You do not have permission to perform this action.' (all jetonomy_forbidden); DB: 0 posts by walkrule in space 6582, 0 votes on those topics."
+      "evidence": "walk-sub1 REST: POST topic 403 jetonomy_forbidden 'You cannot post in this space.'; POST reply 403 same text; POST vote 403 jetonomy_forbidden 'You do not have permission to perform this action.'; no rows added (space post count stayed 2)."
     },
     "c-gating-read-on-private.6": {
       "result": "pass",
-      "evidence": "walkrule POST /posts/13392/vote -> 403 jetonomy_forbidden; POST /flags {object_type:post, object_id:13392, reason:spam} -> 201 created:true, row stored in jt_flags (reporter walkrule, status pending)."
+      "evidence": "walk-sub1 vote 403 jetonomy_forbidden; POST /flags {post,7177,spam} -> 201 {created:true,id:400}; jt_flags row 400 status pending, reporter 1023856."
     },
     "c-gating-read-on-private.7": {
       "result": "pass",
-      "evidence": "Guest GET /spaces/6582/posts with the Read rule present -> 403 jetonomy_forbidden (not readable); the role rule did not apply to guests."
+      "evidence": "Guest: page 200 with document title 'Community - Listora Directory (QA)' (no space name); REST GET /spaces/5576 403 jetonomy_forbidden; the subscriber Read rule did not apply to guests."
     },
     "c-gating-read-on-private.8": {
       "result": "pass",
-      "evidence": "Admin deleted the rule (DELETE /access-rules/384 -> deleted:true); next walkrule GET /spaces/6582/posts -> 403 jetonomy_forbidden and GET /posts/13392 -> 404 Topic not found."
+      "evidence": "DELETE /access-rules/485 -> 200; walk-sub1 then GET /spaces/5576/posts 403 and the space page shows 'Request to join' with no topics."
     },
     "c-gating-read-on-private.9": {
       "result": "pass",
-      "evidence": "walkrule reads the 157-character-title topic (rule present): h1 is 686px wide, 90px tall (wraps to multiple lines), scrollWidth = clientWidth, no page overflow.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-retag/walk-retag-gating-read-private-long.png"
+      "evidence": "Topic with a 159-char title in space 5576 read as walk-sub1: title link wraps (4 lines at 1280, 9 lines in a 183px column at 390), parent no horizontal overflow, link right edge 275<390."
     },
     "c-gating-read-on-private.10": {
       "result": "pass",
-      "evidence": "390x844 /community/s/walk-priv/ as walkrule: scrollWidth 390 = innerWidth, layout stacks.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-retag/walk-retag-gating-read-private-390.png"
+      "evidence": "390px: space page single column, header card, tabs, list rows stack; document scrollWidth 375 == clientWidth. Screenshot qa-artifacts/walk/w2-private-read-390.png"
     },
     "c-gating-read-on-private.11": {
       "result": "pass",
-      "evidence": "Pro Reactions active: bob reacted thumbsup on the topic (POST /posts/13392/reactions 200); walkrule (Read rule) sees the static count chip (.jt-reaction-chip.is-static, count 1) and no .jt-reaction-trigger React button; POST /posts/13392/reactions as walkrule -> 403 jetonomy_forbidden and 0 rows in jt_pro_reactions for walkrule."
+      "evidence": "With Pro Reactions on and admin's thumbsup on post 7177: walk-sub1 sees static chip (.jt-reaction-chip.is-static, 'Like: 1', count 1) and no React button/picker; POST /jetonomy/v1/posts/7177/reactions {emoji:thumbsup} -> 403 jetonomy_forbidden; jt_pro_reactions rows for the walk-sub1 user: 0. (Route is /jetonomy/v1/posts/{id}/reactions, slug thumbsup.)"
     }
   },
   "proposed_checks": []

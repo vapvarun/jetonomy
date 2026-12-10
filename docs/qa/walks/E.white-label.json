@@ -1,92 +1,78 @@
 {
   "journey": "E.white-label",
-  "free": "11e21b47",
-  "pro": "05e4a11",
-  "walked_at": "2026-11-10T10:51:22.647977Z",
-  "walker": "release 2.0.7 combo walk wave 4 (Sonnet) + wave 8 combo (Sonnet)",
+  "free": "9e7c0f76",
+  "pro": "1384326",
+  "walked_at": "2026-12-10T04:02:41Z",
+  "walker": "W3 wp-cli/REST/file walk (Claude)",
   "env": {
-    "mode": "combo (Free+Pro)",
-    "site": "http://localhost:8911",
+    "mode": "combo",
+    "site": "http://buddynext.local",
     "themes": [
       "reign-theme"
     ],
     "viewports": [
-      1440,
+      1280,
       390
     ],
     "schemes": [
       "light"
     ],
-    "browser": "Chromium via Playwright MCP",
+    "browser": "none (wp-cli + REST app-password + DB/file reads)",
     "locale": "en_US"
   },
   "checks": {
     "e-white-label.1": {
-      "result": "pass",
-      "evidence": "Settings > Branding: community name 'Hearthside Community', admin label 'Hearthside', icon dashicons-groups, footer 'Built with care by the Hearthside team', Save Branding Settings -> notice 'Branding settings saved.' and all four fields keep their values; sidebar menu 'Hearthside' with dashicons-groups. wl-1.png"
+      "result": "blocked",
+      "evidence": "The Settings > Branding form and its 'Branding settings saved.' notice need a browser (needs browser). The same four fields saved via PATCH /settings/white-label (community_name 'Hearthside Community', admin_label 'Hearthside', admin_icon dashicons-groups, footer_text 'Built with care by the Hearthside team') -> 200 success:true and GET returns them."
     },
     "e-white-label.2": {
-      "result": "pass",
-      "evidence": "After saving: admin sidebar label 'Hearthside' with dashicons-groups icon, Dashboard h1 'Hearthside Community Dashboard', 0 occurrences of 'Jetonomy' in the Jetonomy dashboard body.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/combo/whitelabel-admin.png"
+      "result": "blocked",
+      "evidence": "Sidebar label, headings and Plugins page need a browser (needs browser)."
     },
     "e-white-label.3": {
-      "result": "pass",
-      "evidence": "Admin footer on the Jetonomy screen reads the custom footer text."
+      "result": "blocked",
+      "evidence": "Footer text on a Jetonomy admin screen needs a browser (needs browser)."
     },
     "e-white-label.4": {
-      "result": "pass",
-      "evidence": "Footer text 'Built with care by the Hearthside team & Bob's Q&A' rendered once-escaped as 'Bob's Q&A' (no &amp;amp;)."
+      "result": "blocked",
+      "evidence": "Rendering needs a browser. Stored value check: footer 'Bob's Q&A' is saved raw (apostrophe and ampersand unchanged, no &amp;amp; in storage), so escaping is done at render time; the once-escaped output was not seen."
+    },
+    "e-white-label.5": {
+      "result": "blocked",
+      "evidence": "Needs the Settings sidebar in a browser (needs browser)."
     },
     "e-white-label.6": {
       "result": "pass",
-      "evidence": "Frontend /community/ unchanged with the rebrand on: title 'Community – Northwind Makers Community' and no 'Hearthside' text."
+      "evidence": "With the rebrand set, guest GET /community/ -> 200, 0 occurrences of 'Hearthside', page title unchanged ('Community - Listora Directory (QA)'). Emails not checked."
+    },
+    "e-white-label.7": {
+      "result": "blocked",
+      "evidence": "Needs Settings > Email test send and a notification (needs browser)."
     },
     "e-white-label.8": {
       "result": "pass",
-      "evidence": "admin GET /settings/white-label returns community_name, footer_text, admin_label, admin_icon; PATCH community_name '<b>Hearth</b>' stored 'Hearth' (tags stripped)."
+      "evidence": "GET /settings/white-label -> 200 with the four fields (community_name, footer_text, admin_label, admin_icon). PATCH community_name '<b>Hearth</b>' -> stored 'Hearth' (tags stripped)."
     },
     "e-white-label.9": {
       "result": "pass",
-      "evidence": "bob GET and test_moderator PATCH /settings/white-label -> 403 jetonomy_forbidden; guest GET -> 401 rest_forbidden."
-    },
-    "e-white-label.12": {
-      "result": "pass",
-      "evidence": "wp jetonomy-pro white-label get printed the same four values as GET /settings/white-label and the Branding form (checked after a 120-char save and after an update); update --community-name --admin-label --footer-text --admin-icon changed all four and updated_keys listed them (flags are hyphenated; the line says 'all three'). Reset restores defaults."
-    },
-    "e-white-label.5": {
-      "result": "pass",
-      "evidence": "With the brand on, Dashboard/Settings/Extensions h1 read 'Hearthside Community ...'; General, Permissions, Email, Appearance and License settings tabs (Settings sidebar, Data card, trust-level hint) contain 0 occurrences of 'Jetonomy' and several 'Hearthside'; Plugins page lists 'Hearthside Community'. Remaining 'Jetonomy' text: Integrations tab product copy (3 mentions: 'Jetonomy is part of the Wbcom community stack', 'With Jetonomy Pro', 'Jetonomy detects each one'), the Branding tab's own help, and the Extensions card description 'Rename the Jetonomy admin menu...'. wl-2plugins.png"
-    },
-    "e-white-label.7": {
-      "result": "pass",
-      "evidence": "With Branding > Community name set to 'Makers Guild' (cleared afterwards): Settings > Email > Send Test Email delivered to admin@example.test with subject 'Makers Guild Test Email' and From name 'Northwind Makers Community' (the site's own setting); a real notification (bob replied to alice's topic 15864) arrived with subject '[Northwind Makers Community] Bob Martinez replied to your topic', From 'Northwind Makers Community', footer 'Northwind Makers Community' and no 'Makers Guild' anywhere in the body."
+      "evidence": "test_moderator and bob GET and PATCH /settings/white-label -> 403 jetonomy_forbidden; guest -> 401 rest_forbidden."
     },
     "e-white-label.10": {
-      "result": "pass",
-      "evidence": "120-char community name and admin label: menu label wraps over 198px inside the 160px sidebar (no overflow), h1 wraps (73px high at 1440, 162px at 390), document scrollWidth equals viewport at 1440 and 390, no element past the right edge. wl-10-1440.png wl-10-390.png"
+      "result": "blocked",
+      "evidence": "Needs 1440 and 390 layout with a 120-character name (needs browser). A 120-character community_name was accepted by PATCH (stored, no length error); no maximum length is enforced server side."
     },
     "e-white-label.11": {
       "result": "pass",
-      "evidence": "Cleared all four fields and saved (and wp jetonomy-pro white-label reset): menu label 'Jetonomy' with the default SVG icon, h1 'Jetonomy Dashboard', footer 'Thank you for building your community with Jetonomy.'. Also seen: footer blank + name set -> 'Thank you for building your community with Hearthside Community.'; footer \"Bob's Q&A\" renders as Bob's Q&amp;A once in the HTML. wl-11.png wl-3a.png"
+      "evidence": "PATCH all four fields to empty strings -> 200, option back to four empty strings, and the Jetonomy menu label filter returns 'Jetonomy'. The admin menu and icon visuals need a browser."
+    },
+    "e-white-label.12": {
+      "result": "pass",
+      "evidence": "wp jetonomy-pro white-label get prints the four values matching GET /settings/white-label; white-label update --community-name --admin-label --footer-text --admin-icon changed them (get and REST show the new values: CLI Name, CLI Lbl, CLI foot, dashicons-admin-users). Original state (all empty) restored afterwards."
     },
     "e-white-label.13": {
       "result": "pass",
-      "evidence": "admin_icon set to a full image URL -> menu icon renders as an <img src=...> (36px wrapper); an invalid string 'not a valid icon!!' is refused with notice 'Admin menu icon was not changed: it must be a full address starting with http:// or https://, a Dashicon class (dashicons-...) ...' and REST PATCH returns 400 rest_invalid_param, so the previously valid icon stays (default when none) rather than the invalid value falling back. wl-13a/b.png"
+      "evidence": "PATCH admin_icon 'not an icon!!' -> 400 rest_invalid_param 'Admin menu icon must be a full address starting with http:// or https://, a Dashicon class (dashicons-...), or an SVG data URI.' and the old icon kept; a full http image URL -> 200 stored. The menu image render and the admin-notice wording 'Admin menu icon was not changed...' need a browser."
     }
   },
-  "proposed_checks": [],
-  "runbook_fixes": [
-    {
-      "check": "e-white-label.12",
-      "now": "update takes --community-name, --admin-label, --footer-text and --admin-icon (four fields, hyphenated flags)."
-    },
-    {
-      "check": "e-white-label.13",
-      "now": "an invalid admin_icon is rejected (admin notice 'Admin menu icon was not changed...', REST 400) and the existing or default icon is kept."
-    }
-  ],
-  "walk_notes": [
-    "wave 8 combo walk 2026-11-10T10:51:22.647977Z: re-walked non-pass checks e-white-label.7"
-  ]
+  "proposed_checks": []
 }

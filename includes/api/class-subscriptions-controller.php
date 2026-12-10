@@ -56,6 +56,50 @@ class Subscriptions_Controller extends Base_Controller {
 				'permission_callback' => REST_Auth::auth_mutation( 'read' ),
 			)
 		);
+
+		// Follow every readable space (optionally one category) as a background job.
+		register_rest_route(
+			$ns,
+			'/subscriptions/follow-all-spaces',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'follow_all_spaces' ),
+				'permission_callback' => REST_Auth::auth_mutation( 'read' ),
+				'args'                => array(
+					'category_id' => array(
+						'type'        => 'integer',
+						'required'    => false,
+						'minimum'     => 0,
+						'default'     => 0,
+						/* translators: 1: the plural Space label, lowercase, 2: the singular Category label, lowercase, 3: the singular Space label, lowercase. */
+						'description' => sprintf( __( 'Follow only the %1$s in this %2$s. 0 follows every %3$s you can read.', 'jetonomy' ), \Jetonomy\space_label( true, true ), \Jetonomy\jetonomy_label( 'category', false, true ), \Jetonomy\space_label( false, true ) ),
+					),
+				),
+			)
+		);
+	}
+
+	/**
+	 * POST /subscriptions/follow-all-spaces - queue the follow-all-spaces job for the current member.
+	 *
+	 * Answers 202 at once; the job follows the spaces in bounded slices and sends no notification.
+	 */
+	public function follow_all_spaces( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+		$user_id = $this->require_auth();
+		if ( is_wp_error( $user_id ) ) {
+			return $user_id;
+		}
+
+		$category_id = absint( $request->get_param( 'category_id' ) );
+		if ( $category_id && ! \Jetonomy\Models\Category::find( $category_id ) ) {
+			return $this->not_found( 'Category' );
+		}
+
+		if ( ! \Jetonomy\Follow_All_Spaces::start( $user_id, $category_id ) ) {
+			return new WP_Error( 'jetonomy_not_queued', __( 'Could not queue the job. Please try again.', 'jetonomy' ), array( 'status' => 500 ) );
+		}
+
+		return new WP_REST_Response( array( 'queued' => true ), 202 );
 	}
 
 	/**
@@ -77,7 +121,7 @@ class Subscriptions_Controller extends Base_Controller {
 		$object_type = sanitize_key( (string) $request->get_param( 'object_type' ) );
 		$object_id   = absint( $request->get_param( 'object_id' ) );
 		if ( '' !== $object_type || $object_id ) {
-			$row    = in_array( $object_type, array( 'space', 'post' ), true ) && $object_id
+			$row    = in_array( $object_type, array( 'space', 'post', 'category' ), true ) && $object_id
 				? Subscription::find_for( $user_id, $object_type, $object_id )
 				: null;
 			$rows   = $row ? array( $row ) : array();
@@ -123,7 +167,7 @@ class Subscriptions_Controller extends Base_Controller {
 	}
 
 	/**
-	 * POST /subscriptions — Subscribe to a space or post.
+	 * POST /subscriptions — Subscribe to a space, topic or category.
 	 */
 	public function create_item( $request ) {
 		$user_id = $this->require_auth();
@@ -134,9 +178,9 @@ class Subscriptions_Controller extends Base_Controller {
 		$object_type = sanitize_key( (string) $request->get_param( 'object_type' ) );
 		$object_id   = absint( $request->get_param( 'object_id' ) );
 
-		if ( ! in_array( $object_type, array( 'space', 'post' ), true ) ) {
+		if ( ! in_array( $object_type, array( 'space', 'post', 'category' ), true ) ) {
 			// jt-terms-ok: literal object_type parameter values for API callers.
-			return $this->validation_error( __( 'object_type must be "space" or "post".', 'jetonomy' ) );
+			return $this->validation_error( __( 'object_type must be "space", "post" or "category".', 'jetonomy' ) );
 		}
 
 		if ( ! $object_id ) {
@@ -152,6 +196,11 @@ class Subscriptions_Controller extends Base_Controller {
 			$live = \Jetonomy\Permissions\Content_Gate::target_is_live( 'post', $object_id, $user_id );
 			if ( is_wp_error( $live ) ) {
 				return $live;
+			}
+		} elseif ( 'category' === $object_type ) {
+			// Same answer for a missing category and one concealed from this member.
+			if ( ! \Jetonomy\Models\Category::find_visible( $object_id, $user_id ) ) {
+				return $this->not_found( 'Category' );
 			}
 		} elseif ( ! Space::find( $object_id ) || ! \Jetonomy\Permissions\Permission_Engine::can( $user_id, 'read', $object_id ) ) {
 			// Same answer for a missing space and one this member may not read.
@@ -238,7 +287,7 @@ class Subscriptions_Controller extends Base_Controller {
 			'object_type' => array(
 				'type'     => 'string',
 				'required' => true,
-				'enum'     => array( 'space', 'post' ),
+				'enum'     => array( 'space', 'post', 'category' ),
 			),
 			'object_id'   => array(
 				'type'     => 'integer',

@@ -201,7 +201,7 @@
   .jt-space-head__actions .jt-btn svg { flex-shrink: 0; }
   .jt-follow-space-btn, .jt-membership-trigger { display: inline-flex; align-items: center; gap: var(--jt-space-1); }
   /* Every header action is one height, the --jt-tap target the Joined menu trigger already used (QA J37:
-     Follow was 34px beside a 40px Joined). The phone rule below raises --jt-tap to 44px. */
+     Follow was 34px beside a 40px Joined). --jt-tap is 44px on touch (jetonomy-tokens.css). */
   .jt-space-head__actions .jt-btn { min-height: var(--jt-tap); }
   /* Description, custom fields and the edit / queue links: one row below. */
   .jt-space-head__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jt-space-2); flex: 1 1 100%; }
@@ -382,7 +382,7 @@
   a.jt-row { text-decoration: none; color: inherit; display: grid; grid-template-columns: 48px minmax(0, 1fr) 96px 104px; gap: 12px; align-items: center; }
   a.jt-row:hover { color: inherit; }
   .jt-row-main { min-width: 0; }
-  .jt-row-title { font-weight: 600; font-size: 1rem; line-height: 1.4; color: var(--jt-text); }
+  .jt-row-title { font-weight: 600; font-size: 1rem; line-height: 1.4; color: var(--jt-text); overflow-wrap: anywhere; }
   /* 1.4.0 C.4: stretched-link pattern. Title <a> is the row's only navigation
      anchor; a ::before pseudo covers the whole row so the row stays clickable
      while child <a> elements (tags) keep their own click target. */
@@ -427,7 +427,7 @@
     /* Direct children only: a composite control inside the row (the
        .jt-publish-mode split button) sizes its own halves. A descendant
        selector stretched its chevron to 100% and crushed the submit label. */
-    .jt-form-actions > .jt-btn { width: 100%; text-align: center; }
+    .jt-form-actions > .jt-btn { width: 100%; justify-content: center; text-align: center; }
   }
 
   /* 1.4.0 G5/G6: cover-image uploader + Lucide icon picker on the
@@ -459,7 +459,7 @@
   .jt-icon-option-svg svg { width: 22px; height: 22px; }
   /* min-height 40px: this button measured 23px tall in the icon picker on admin
      screens - below the touch-target floor. */
-  .jt-icon-picker-more { align-self: flex-start; font-size: 0.875rem; min-height: 40px; }
+  .jt-icon-picker-more { align-self: flex-start; font-size: 0.875rem; min-height: var(--jt-tap); }
   .jt-icon-picker-empty { color: var(--jt-text-secondary); font-size: 0.875rem; padding: 8px 4px; grid-column: 1 / -1; margin: 0; }
 
   /* Posts-per-page narrow input + prefix editor (G5 settings). */
@@ -509,6 +509,8 @@
   .jt-space-card-action { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: var(--jt-radius-full); background: var(--jt-bg); border: 1px solid var(--jt-border-strong); color: var(--jt-text); font-size: 0.8125rem; font-weight: 500; text-decoration: none; transition: border-color 0.1s ease, color 0.1s ease, background 0.1s ease; }
   .jt-space-card-action:hover { border-color: var(--jt-accent-ink); color: var(--jt-accent-strong); background: var(--jt-accent-muted); }
   .jt-space-card-action svg { flex-shrink: 0; }
+  /* A button a view passes in after the CTA row (Withdraw request) is spaced like the row's own buttons. */
+  .jt-empty-cta + .jt-btn { margin-block-start: var(--jt-space-2); }
   .jt-empty-cta { margin-block-start: 16px; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--jt-space-2); }
   @media ( max-width: 640px ) {
     .jt-space-list { grid-template-columns: 1fr; }
@@ -619,7 +621,7 @@
      24px in a post and 16px in a reply. They were 20/24/28 and 16/18/32. */
   .jt-post-head { display: flex; flex-direction: column; gap: var(--jt-space-4); padding: var(--jt-space-5) var(--jt-space-6); border-bottom: 1px solid var(--jt-border); position: relative; }
   .jt-post-title-row { display: flex; align-items: center; gap: var(--jt-space-4); }
-  .jt-post-title-row > h1 { flex: 1 1 auto; min-width: 0; }
+  .jt-post-title-row > h1 { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
   .jt-post-title-row > .jt-btn-sm { flex: 0 0 auto; }
   /* When the post is untitled (feed-space) the Follow button lives on the
      meta row instead of a dedicated title row. Push it to the trailing
@@ -703,8 +705,8 @@
            justify-content matters here too: widening a flex box whose default
            is flex-start would park the icon on the left with dead space beside
            it rather than centring it in the new target. */
-        min-block-size: 44px;
-        min-inline-size: 44px;
+        min-block-size: var(--jt-tap);
+        min-inline-size: var(--jt-tap);
         justify-content: center;
         padding-inline: var(--jt-space-4);
       }
@@ -1008,7 +1010,7 @@
   .jt-d4 { animation-delay: 0.16s; }
 
   /* Mobile hamburger */
-  .jt-mobile-toggle { display: none; width: 40px; height: 40px; border-radius: 50%; align-items: center; justify-content: center; color: var(--jt-text-secondary); border: none; background: none; cursor: pointer; }
+  .jt-mobile-toggle { display: none; width: var(--jt-tap); height: var(--jt-tap); border-radius: 50%; align-items: center; justify-content: center; color: var(--jt-text-secondary); border: none; background: none; cursor: pointer; }
 
   @media (max-width: 900px) {
     .jt-two-col { grid-template-columns: 1fr; }
@@ -1026,7 +1028,7 @@
     .jt-nav.open { display: flex; }
     .jt-nav.open a { font-size: 1.125rem; padding: 12px 24px; }
     .jt-search { display: none; }
-    .jt-nav.open .jt-mobile-close { position: absolute; top: 16px; left: 16px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: var(--jt-text-secondary); background: none; border: none; cursor: pointer; }
+    .jt-nav.open .jt-mobile-close { position: absolute; top: 16px; left: 16px; width: var(--jt-tap); height: var(--jt-tap); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: var(--jt-text-secondary); background: none; border: none; cursor: pointer; }
   }
   /* ═══════════════════════════════════════════════════════════════════
      RESPONSIVE OVERRIDES — see docs/DESIGN-SYSTEM.md for rules.
@@ -1194,9 +1196,9 @@
     .jt-post-foot,
     .jt-reply-foot { flex-wrap: wrap; gap: 2px; padding: var(--jt-space-2); align-items: center; justify-content: flex-start; }
     .jt-post-foot .jt-act,
-    .jt-reply-foot .jt-act { padding: 6px 8px; min-height: 44px; gap: 3px; font-size: var(--jt-text-xs); }
+    .jt-reply-foot .jt-act { padding: 6px 8px; min-height: var(--jt-tap); gap: 3px; font-size: var(--jt-text-xs); }
     .jt-post-foot .jt-more-trigger,
-    .jt-reply-foot .jt-more-trigger { min-width: 44px; min-height: 44px; padding: 6px; }
+    .jt-reply-foot .jt-more-trigger { min-width: var(--jt-tap); min-height: var(--jt-tap); padding: 6px; }
     .jt-post-foot .jt-view-count,
     .jt-reply-foot .jt-view-count { padding: 0 4px; font-size: var(--jt-text-xs); }
     .jt-post-foot .jt-reactions,
@@ -1260,8 +1262,6 @@
     .jt-space-head { padding: var(--jt-space-3); gap: var(--jt-space-2) var(--jt-space-3); }
     .jt-space-head__identity { flex-basis: 100%; }
     .jt-space-head__actions { margin-inline-start: 0; }
-    /* 44px like the other header and row controls on phones (QA J37: Follow / Joined were 40px). */
-    .jt-space-head__actions .jt-btn { --jt-tap: 44px; }
     .jt-space-emoji { width: 40px; height: 40px; }
     .jt-space-emoji svg { width: 20px; height: 20px; }
 
@@ -1320,14 +1320,14 @@
   .jt-cat-chips { display: flex; flex-wrap: wrap; gap: var(--jt-space-2); list-style: none; margin: 0; padding: 0; }
   /* Chips then a grid inside one section: the same 12px step as heading->content. */
   .jt-cat-chips + * { margin-top: var(--jt-space-3); }
-  .jt-app .jt-cat-chip { display: inline-flex; align-items: center; gap: var(--jt-space-2); min-height: 40px; padding: 0 var(--jt-space-4); border: 1px solid var(--jt-border-strong); border-radius: var(--jt-radius-full); background: var(--jt-bg); color: var(--jt-text); font-size: 0.9375rem; font-weight: 500; text-decoration: none; transition: border-color var(--jt-dur) var(--jt-ease), background var(--jt-dur) var(--jt-ease); }
+  .jt-app .jt-cat-chip { display: inline-flex; align-items: center; gap: var(--jt-space-2); min-height: var(--jt-tap); padding: 0 var(--jt-space-4); border: 1px solid var(--jt-border-strong); border-radius: var(--jt-radius-full); background: var(--jt-bg); color: var(--jt-text); font-size: 0.9375rem; font-weight: 500; text-decoration: none; transition: border-color var(--jt-dur) var(--jt-ease), background var(--jt-dur) var(--jt-ease); }
   .jt-app .jt-cat-chip:hover { border-color: var(--jt-accent-ink); background: var(--jt-bg-hover); color: var(--jt-text); }
   .jt-app .jt-cat-chip:focus-visible { outline: 2px solid var(--jt-focus-ring); outline-offset: 2px; }
   .jt-cat-chip-count { font-size: 0.8125rem; font-weight: 600; color: var(--jt-text-secondary); background: var(--jt-bg-muted); border-radius: var(--jt-radius-full); padding: 0 var(--jt-space-2); }
   /* Sub-category chip + chevron read as one pill; the chevron shows that sub-category's spaces inline. Every property is set here so a theme styling bare `button` cannot restyle it. */
   .jt-cat-chip-group { display: inline-flex; align-items: stretch; }
   .jt-app .jt-cat-chip-group .jt-cat-chip { border-start-end-radius: 0; border-end-end-radius: 0; border-inline-end: 0; }
-  .jt-app .jt-cat-chip-toggle { appearance: none; display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; margin: 0; padding: 0 var(--jt-space-2); border: 1px solid var(--jt-border-strong); border-start-start-radius: 0; border-end-start-radius: 0; border-start-end-radius: var(--jt-radius-full); border-end-end-radius: var(--jt-radius-full); font: inherit; line-height: 1; text-transform: none; box-shadow: none; cursor: pointer; transition: border-color var(--jt-dur) var(--jt-ease), background var(--jt-dur) var(--jt-ease), color var(--jt-dur) var(--jt-ease); }
+  .jt-app .jt-cat-chip-toggle { appearance: none; display: inline-flex; align-items: center; justify-content: center; min-width: var(--jt-tap); min-height: var(--jt-tap); margin: 0; padding: 0 var(--jt-space-2); border: 1px solid var(--jt-border-strong); border-start-start-radius: 0; border-end-start-radius: 0; border-start-end-radius: var(--jt-radius-full); border-end-end-radius: var(--jt-radius-full); font: inherit; line-height: 1; text-transform: none; box-shadow: none; cursor: pointer; transition: border-color var(--jt-dur) var(--jt-ease), background var(--jt-dur) var(--jt-ease), color var(--jt-dur) var(--jt-ease); }
   .jt-app .jt-cat-chip-toggle:focus-visible { outline: 2px solid var(--jt-focus-ring); outline-offset: 2px; }
   .jt-app .jt-cat-chip-toggle svg { transition: transform var(--jt-dur) var(--jt-ease); }
   .jt-app .jt-cat-chip-toggle[aria-expanded="true"] svg { transform: rotate(-180deg); }
@@ -1369,8 +1369,8 @@
   .jt-app .jt-space-grid > .jt-space-card:has(.jt-follow-space-btn:focus-visible) { outline: none; }
   /* Above the stretched link, so they stay their own targets. */
   .jt-app .jt-space-grid .jt-space-card :is(button, a:not(.jt-space-card-link), input, select, textarea, label) { position: relative; z-index: 1; }
-  /* A 44px target at every width; the bell keeps its size inside it. */
-  .jt-app .jt-space-grid .jt-follow-space-btn { --jt-tap: 44px; flex: none; margin-inline-start: auto; min-inline-size: var(--jt-tap); min-block-size: var(--jt-tap); justify-content: center; }
+  /* The tap target at every width; the bell keeps its size inside it. */
+  .jt-app .jt-space-grid .jt-follow-space-btn { flex: none; margin-inline-start: auto; min-inline-size: var(--jt-tap); min-block-size: var(--jt-tap); justify-content: center; }
   .jt-app .jt-space-grid .jt-space-card-cover[hidden] { display: none; }
   .jt-app .jt-space-grid .jt-space-card-badges,
   .jt-app .jt-space-grid .jt-space-card-stats,
@@ -2142,8 +2142,8 @@
        line 2, full-width select so the truncation stops squeezing. */
     .jt-member-role-select { flex-basis: 100%; max-width: 100%; width: 100%; margin-top: var(--jt-space-1); }
     .jt-pending-actions { flex-basis: 100%; margin-top: var(--jt-space-1); }
-    /* Ban and Lift ban are destructive single taps: the full 44px touch target. */
-    .jt-app :is(.jt-member-ban-btn, .jt-member-lift-btn) { --jt-tap: 44px; min-block-size: var(--jt-tap); }
+    /* Ban and Lift ban are destructive single taps: the full touch target. */
+    .jt-app :is(.jt-member-ban-btn, .jt-member-lift-btn) { min-block-size: var(--jt-tap); }
   }
 
   /* ── Search ── */
@@ -2211,7 +2211,9 @@
   }
 
   /* ── Category page header ── */
-  .jt-cat-page-row { display: flex; align-items: center; gap: var(--jt-space-3); margin-bottom: var(--jt-space-4); }
+  .jt-cat-page-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--jt-space-3); margin-bottom: var(--jt-space-4); }
+  .jt-cat-page-row > div { flex: 1 1 12rem; min-width: 0; }
+  .jt-follow-category-btn { flex-shrink: 0; margin-inline-start: auto; }
   .jt-cat-page-emoji { font-size: 1.75em; }
   .jt-cat-page-desc { color: var(--jt-text-secondary); margin-top: 4px; }
 
@@ -2249,6 +2251,9 @@
   .jt-invite-label { font-size: var(--jt-text-xs); font-weight: 600; color: var(--jt-text-secondary); }
   .jt-invite-input { min-height: var(--jt-tap); padding: var(--jt-space-2) var(--jt-space-3); border: 1px solid var(--jt-border-strong); border-radius: var(--jt-radius); background: var(--jt-bg); color: var(--jt-text); font-family: var(--jt-font); font-size: var(--jt-text-sm); }
   .jt-invite-input:focus-visible { outline: 2px solid var(--jt-focus-ring); outline-offset: 1px; }
+  /* A theme's `input:not(...)` border rule (BuddyX: 0,5,1) outweighs a class selector and left these fields on a 1.23:1
+     hairline. Same !important .jt-input already carries, so the boundary holds on every host theme. */
+  .jt-invite-input { border-color: var(--jt-border-strong) !important; }
   .jt-invite-error { margin: var(--jt-space-3) 0 0; color: var(--jt-danger); font-size: var(--jt-text-xs); }
   .jt-invite-list { list-style: none; margin: var(--jt-space-4) 0 0; padding: 0; }
   .jt-invite-item { display: flex; align-items: center; gap: var(--jt-space-3); padding: var(--jt-space-3) 0; border-top: 1px solid var(--jt-border); }
@@ -2479,7 +2484,7 @@
   @media (max-width: 640px) {
     .jt-form-actions { flex-wrap: wrap; }
     .jt-publish-mode { width: 100%; }
-    .jt-publish-mode__submit { flex: 1; }
+    .jt-publish-mode__submit { flex: 1; justify-content: center; text-align: center; }
     .jt-publish-mode__menu { min-width: unset; }
   }
 
@@ -3093,9 +3098,8 @@
    fixing the report (last-reply More menu clipped). We keep
    z-index/border/background here; everything else is JS-controlled. */
 .jt-more-dropdown { background: var(--jt-bg); border: 1px solid var(--jt-border); border-radius: var(--jt-radius); box-shadow: 0 4px 16px rgba(0,0,0,0.1); z-index: 100; min-width: 10rem; padding: 0.25rem 0; }
-.jt-more-item { display: flex; align-items: center; gap: 6px; width: 100%; min-block-size: 40px; box-sizing: border-box; text-align: start; padding: 0.5rem 0.75rem; border: none; background: none; color: var(--jt-text); font-size: 0.875rem; cursor: pointer; white-space: nowrap; font-family: var(--jt-font); text-decoration: none; }
+.jt-more-item { display: flex; align-items: center; gap: 6px; width: 100%; min-block-size: var(--jt-tap); box-sizing: border-box; text-align: start; padding: 0.5rem 0.75rem; border: none; background: none; color: var(--jt-text); font-size: 0.875rem; cursor: pointer; white-space: nowrap; font-family: var(--jt-font); text-decoration: none; }
 .jt-more-item:hover { background: var(--jt-bg-hover); color: var(--jt-text); }
-@media (max-width: 1024px) { .jt-more-item { min-block-size: max(var(--jt-tap), 44px); } } /* touch: rows at 44px, the usual touch target (were 40px) */
 .jt-more-item--danger { color: var(--jt-danger-strong); }
 .jt-more-item--danger:hover { background: var(--jt-danger-light); color: var(--jt-danger-strong); }
 
@@ -3167,14 +3171,14 @@ button.jt-mobile-tab { background: none; border: 0; font: inherit; font-size: 0.
      scroll it into view. Capped to the screen and scrollable; dvh follows the phone's collapsing browser bars. */
   max-block-size: 60vh; max-block-size: 60dvh; overflow-y: auto; overscroll-behavior: contain;
 }
-.jt-mobile-tab-menu .jt-more-item { min-height: max(var(--jt-tap), 44px); padding-inline: var(--jt-space-4); font-size: 0.9375rem; }
+.jt-mobile-tab-menu .jt-more-item { min-height: var(--jt-tap); padding-inline: var(--jt-space-4); font-size: 0.9375rem; }
 .jt-mobile-tab-menu .jt-more-item svg { flex-shrink: 0; width: 18px; height: 18px; color: var(--jt-text-secondary); }
 /* "Start a topic in..." (New outside a space): full width above the bar, long space names end in an ellipsis. */
 .jt-mobile-tab-menu--wide { inset-inline: var(--jt-space-2); }
 .jt-mobile-tab-menu--wide .jt-more-item span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .jt-mobile-tab-menu__title { padding: var(--jt-space-2) var(--jt-space-4) var(--jt-space-1); font-size: var(--jt-text-xs); font-weight: 600; color: var(--jt-text-secondary); }
 .jt-mobile-tab-menu__search { display: block; padding: var(--jt-space-1) var(--jt-space-4) var(--jt-space-2); }
-.jt-mobile-tab-menu__search input { inline-size: 100%; min-block-size: max(var(--jt-tap), 44px); padding-inline: var(--jt-space-3); font-size: 1rem; color: var(--jt-text); background: var(--jt-bg); border: 1px solid var(--jt-border-strong); border-radius: var(--jt-radius); box-sizing: border-box; }
+.jt-mobile-tab-menu__search input { inline-size: 100%; min-block-size: var(--jt-tap); padding-inline: var(--jt-space-3); font-size: 1rem; color: var(--jt-text); background: var(--jt-bg); border: 1px solid var(--jt-border-strong); border-radius: var(--jt-radius); box-sizing: border-box; }
 .jt-mobile-tab-menu .jt-more-item[hidden] { display: none; }
 .jt-mobile-tab-menu__note { margin: 0; padding: var(--jt-space-1) var(--jt-space-4) var(--jt-space-2); font-size: var(--jt-text-sm); color: var(--jt-text); white-space: normal; }
 
@@ -3251,7 +3255,7 @@ button.jt-mobile-tab { background: none; border: 0; font: inherit; font-size: 0.
 	/* Full-width stack on a phone, and 40px tall - the padding alone leaves the
 	   confirm button at 34px, under the minimum touch target. This is the last
 	   tap before an irreversible delete; it does not get to be the smallest. */
-	.jt-modal-actions .jt-btn { min-width: 0; width: 100%; min-height: 40px; }
+	.jt-modal-actions .jt-btn { min-width: 0; width: 100%; min-height: var(--jt-tap); justify-content: center; }
 }
 
 /*
@@ -3269,6 +3273,9 @@ button.jt-mobile-tab { background: none; border: 0; font: inherit; font-size: 0.
 .jt-modal-picker-search { margin-bottom: 10px; }
 .jt-modal-picker-input { width: 100%; padding: 8px 12px; font-size: 0.9375rem; border: 1px solid var(--jt-border-strong); border-radius: var(--jt-radius); background: var(--jt-bg); color: var(--jt-text); transition: border-color 0.15s, box-shadow 0.15s; box-sizing: border-box; }
 .jt-modal-picker-input:focus { outline: none; border-color: var(--jt-accent-ink); box-shadow: 0 0 0 3px var(--jt-accent-light, rgba(59, 130, 246, 0.18)); }
+/* Theme-proof boundary, as .jt-input: a host's `input:not(...)` border rule must not thin these fields. */
+.jt-modal-picker-input, .jt-mobile-tab-menu__search input { border-color: var(--jt-border-strong) !important; }
+.jt-modal-picker-input:focus { border-color: var(--jt-accent-ink) !important; }
 .jt-modal-picker-results { max-height: 320px; min-height: 80px; overflow-y: auto; border: 1px solid var(--jt-border); border-radius: var(--jt-radius); background: var(--jt-bg); margin-bottom: 16px; }
 .jt-modal-picker-results.is-loading { opacity: 0.7; }
 .jt-modal-picker-hint { margin: 0; padding: 14px 14px; font-size: 0.8125rem; color: var(--jt-text-tertiary); text-align: center; }
@@ -3585,7 +3592,12 @@ button.jt-mobile-tab { background: none; border: 0; font: inherit; font-size: 0.
 	font-size: 0.8125rem;
 	color: var(--jt-text-secondary);
 	flex: 1;
-	min-width: 140px;
+	min-width: 120px;
+}
+/* The Author field's placeholder ("Name or username") is the longest text in the row. */
+.jt-filter-row label:has(input[name="author"]) {
+	flex: 1.6;
+	min-width: 160px;
 }
 .jt-filter-actions {
 	display: flex;
@@ -3918,16 +3930,16 @@ details.jt-nav-category[open] > summary.jt-nav-category-title::after {
 @media screen and (max-width: 782px) {
 	.jt-editor-bar button,
 	.jt-editor-bar .jt-editor-bar-btn {
-		min-width: 44px;
-		min-height: 44px;
+		min-width: var(--jt-tap);
+		min-height: var(--jt-tap);
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
 		box-sizing: border-box;
 	}
 	.jt-emoji-picker .jt-emoji-option {
-		min-width: 44px;
-		min-height: 44px;
+		min-width: var(--jt-tap);
+		min-height: var(--jt-tap);
 	}
 }
 .jt-emoji-picker .jt-emoji-option:focus-visible {
@@ -4023,9 +4035,8 @@ details.jt-nav-category[open] > summary.jt-nav-category-title::after {
   /* Tags sit 5px apart, so each one's hit layer overlapped its neighbours and every chip lost part of it (about 33px). */
   /* Chips are ~27px tall; their invisible hit layer is --jt-tap. Tags use the 44px touch target (the layer also widens a
      narrow chip to 44px) and the 18px row gap keeps neighbouring layers from overlapping (27 + 18 = 45 >= 44). */
-  .jt-app a.jt-tag { --jt-tap: 44px; }
   .jt-app .jt-tags { row-gap: 1.125rem; }
-  .jt-app :is(.jt-pill, .jt-act, .jt-reaction-trigger, .jt-reaction-chip, .jt-community-nav-notif, .jt-notif-item__menu-trigger, .jt-editor-bar button, .jt-member-role-select, .jt-mod-flag-actions .jt-btn, .jt-btn, .jt-managed-by-link, .jt-mod-flag-action) {
+  .jt-app :is(.jt-pill, button.jt-idea-status-btn, .jt-act, .jt-reaction-trigger, .jt-reaction-chip, .jt-community-nav-notif, .jt-notif-item__menu-trigger, .jt-editor-bar button, .jt-member-role-select, .jt-mod-flag-actions .jt-btn, .jt-btn, .jt-managed-by-link, .jt-mod-flag-action) {
     min-block-size: var(--jt-tap);
   }
   .jt-app :is(.jt-act, .jt-reaction-trigger, .jt-community-nav-notif, .jt-notif-item__menu-trigger, .jt-editor-bar button) {
@@ -4041,4 +4052,12 @@ details.jt-nav-category[open] > summary.jt-nav-category-title::after {
     inset-block: min(0px, calc((100% - var(--jt-tap)) / 2));
     inset-inline: min(0px, calc((100% - var(--jt-tap)) / 2));
   }
+}
+
+/* Tag page header: the heading, the topic count and the "Start a discussion" button wrap
+   instead of pushing the button past the edge of a phone. */
+.jt-tag-head { flex-wrap: wrap; }
+.jt-tag-head .jt-btn { max-inline-size: 100%; white-space: normal; text-align: center; justify-content: center; }
+@media (max-width: 640px) {
+	.jt-tag-head .jt-btn { margin-inline-start: 0; flex: 1 1 100%; }
 }

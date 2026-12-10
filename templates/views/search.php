@@ -11,12 +11,12 @@ defined( 'ABSPATH' ) || exit;
 $q = isset( $_GET['q'] ) ? sanitize_text_field( wp_unslash( $_GET['q'] ) ) : '';
 // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 $filter = isset( $_GET['filter'] ) ? sanitize_key( $_GET['filter'] ) : 'all';
-if ( ! in_array( $filter, array( 'all', 'posts', 'spaces', 'tags' ), true ) ) {
+if ( ! in_array( $filter, array( 'all', 'posts', 'spaces', 'categories', 'tags' ), true ) ) {
 	$filter = 'all';
 }
 
 // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-$page     = max( 1, absint( wp_unslash( $_GET['pg'] ?? 1 ) ) );
+$page     = \Jetonomy\page_number( $_GET['pg'] ?? 1 );
 $per_page = 20;
 $offset   = jetonomy_page_offset( $page, $per_page );
 
@@ -33,12 +33,12 @@ $author_id            = isset( $_GET['author_id'] ) ? absint( $_GET['author_id']
 // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 $author_name = isset( $_GET['author'] ) ? sanitize_text_field( wp_unslash( $_GET['author'] ) ) : '';
 if ( ! $author_id && '' !== $author_name ) {
-	$jt_author_user = get_user_by( 'login', $author_name );
+	$jt_author_user = get_user_by( 'slug', sanitize_title( $author_name ) );
 	if ( ! $jt_author_user ) {
 		$jt_author_matches = get_users(
 			array(
 				'search'         => '*' . $author_name . '*',
-				'search_columns' => array( 'display_name', 'user_login', 'user_nicename' ),
+				'search_columns' => array( 'display_name', 'user_nicename' ),
 				'number'         => 1,
 				'fields'         => array( 'ID', 'display_name' ),
 			)
@@ -68,9 +68,10 @@ if ( ! in_array( $sort, array( 'relevance', 'newest', 'votes' ), true ) ) {
 	$sort = 'relevance';
 }
 
-$posts  = array();
-$spaces = array();
-$tags   = array();
+$posts      = array();
+$spaces     = array();
+$categories = array();
+$tags       = array();
 
 // Has the viewer asked for ANYTHING - a keyword, or a filter on its own?
 //
@@ -82,9 +83,10 @@ $jt_has_filters = ( $date_from || $date_to || $author_id || '' !== $author_name 
 $jt_has_query   = ( '' !== $q && strlen( $q ) >= 2 );
 $jt_searching   = ( $jt_has_query || $jt_has_filters );
 
-$jt_posts_total  = 0;
-$jt_spaces_total = 0;
-$jt_tags_total   = 0;
+$jt_posts_total      = 0;
+$jt_spaces_total     = 0;
+$jt_categories_total = 0;
+$jt_tags_total       = 0;
 if ( $jt_searching && ! $jt_author_unresolved ) {
 	// Same search, same rules as REST /search and the app: one adapter call per
 	// group instead of this view's own SQL. Post rows
@@ -127,6 +129,18 @@ if ( $jt_searching && ! $jt_author_unresolved ) {
 		$jt_spaces_total = $jt_found_spaces['total'];
 	}
 
+	if ( $jt_side_search && in_array( $filter, array( 'all', 'categories' ), true ) ) {
+		$jt_found_cats       = $search_adapter->query(
+			array(
+				'type'  => 'category',
+				'q'     => $q,
+				'limit' => 10,
+			)
+		);
+		$categories          = $jt_found_cats['items'];
+		$jt_categories_total = $jt_found_cats['total'];
+	}
+
 	if ( $jt_side_search && in_array( $filter, array( 'all', 'tags' ), true ) ) {
 		$jt_found_tags = $search_adapter->query(
 			array(
@@ -140,9 +154,9 @@ if ( $jt_searching && ! $jt_author_unresolved ) {
 	}
 }
 
-$total = count( $posts ) + count( $spaces ) + count( $tags );
+$total = count( $posts ) + count( $spaces ) + count( $categories ) + count( $tags );
 // The header counts every match, not the rows on this page (posts are paged).
-$jt_result_total = $jt_posts_total + $jt_spaces_total + $jt_tags_total;
+$jt_result_total = $jt_posts_total + $jt_spaces_total + $jt_categories_total + $jt_tags_total;
 
 // Words of the query, folded the way the table collation compares them
 // (case- and accent-insensitive), for marking matches in the results.
@@ -235,8 +249,7 @@ $crumbs = array(
 					<span class="jt-search-page-icon" aria-hidden="true"><?php jetonomy_echo_icon( 'search', 20 ); ?></span>
 					<input type="text" name="q" dir="auto"
 						value="<?php echo esc_attr( $q ); ?>"
-						<?php /* translators: %s: the plural space label the site owner configured (e.g. spaces, groups). */ ?>
-						placeholder="<?php echo esc_attr( sprintf( __( 'Search discussions, %s, tags…', 'jetonomy' ), \Jetonomy\space_label( true, true ) ) ); ?>"
+						placeholder="<?php esc_attr_e( 'Search the community', 'jetonomy' ); ?>"
 						autofocus>
 				</div>
 				<input type="hidden" name="filter" value="<?php echo esc_attr( $filter ); ?>">
@@ -294,10 +307,11 @@ $crumbs = array(
 					<div class="jt-pills">
 						<?php
 						$filters = array(
-							'all'    => __( 'All', 'jetonomy' ),
-							'posts'  => \Jetonomy\jetonomy_label( 'topic', true ),
-							'spaces' => \Jetonomy\space_label( true ),
-							'tags'   => __( 'Tags', 'jetonomy' ),
+							'all'        => __( 'All', 'jetonomy' ),
+							'posts'      => \Jetonomy\jetonomy_label( 'topic', true ),
+							'spaces'     => \Jetonomy\space_label( true ),
+							'categories' => \Jetonomy\jetonomy_label( 'category', true ),
+							'tags'       => __( 'Tags', 'jetonomy' ),
 						);
 						foreach ( $filters as $key => $label ) :
 							$f_url = add_query_arg(
@@ -335,7 +349,7 @@ $crumbs = array(
 				 * @param array  $args   Active date, author, tag and sort filters.
 				 */
 				?>
-				<?php do_action( 'jetonomy_search_filters', $q, $filter, compact( 'date_from', 'date_to', 'author_id', 'tag_slug', 'sort' ) ); ?>
+				<?php \Jetonomy\render_action( 'jetonomy_search_filters', $q, $filter, compact( 'date_from', 'date_to', 'author_id', 'tag_slug', 'sort' ) ); ?>
 
 				<?php if ( 0 === $total ) : ?>
 					<?php
@@ -418,6 +432,27 @@ $crumbs = array(
 								)
 							);
 							?>
+						</div>
+					<?php endif; ?>
+
+					<?php if ( ! empty( $categories ) ) : ?>
+						<h2 class="jt-section-label">
+							<?php echo esc_html( \Jetonomy\jetonomy_label( 'category', true ) ); ?>
+						</h2>
+						<div class="jt-tags jt-mb-lg">
+							<?php foreach ( $categories as $jt_cat ) : ?>
+								<a href="<?php echo esc_url( \Jetonomy\route_url( 'category', $jt_cat->slug ) ); ?>" class="jt-tag">
+									<bdi>
+									<?php
+									if ( ! empty( $jt_cat->parent_name ) ) {
+										echo esc_html( $jt_cat->parent_name . ' › ' );
+									}
+									echo $jt_highlight( (string) $jt_cat->name ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $jt_highlight escapes every segment.
+									?>
+									</bdi>
+									<span class="jt-tag-count"><?php echo (int) $jt_cat->space_count; ?></span>
+								</a>
+							<?php endforeach; ?>
 						</div>
 					<?php endif; ?>
 

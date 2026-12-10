@@ -18,6 +18,21 @@ class Users_Handler {
 		add_action( 'wp_ajax_jetonomy_unban_user', array( $this, 'ajax_unban_user' ) );
 		add_action( 'wp_ajax_jetonomy_change_trust_level', array( $this, 'ajax_change_trust_level' ) );
 		add_action( 'wp_ajax_jetonomy_search_users', array( $this, 'ajax_search_users' ) );
+		add_action( 'admin_post_jetonomy_follow_all_spaces', array( $this, 'follow_all_spaces' ) );
+	}
+
+	/**
+	 * Row action on the Users screen: queue the follow-all-spaces job for one member, then return to the list.
+	 */
+	public function follow_all_spaces(): void {
+		$user_id = absint( $_GET['user_id'] ?? 0 );
+		check_admin_referer( 'jetonomy_follow_all_spaces_' . $user_id );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Permission denied.', 'jetonomy' ), '', array( 'response' => 403 ) );
+		}
+		$queued = \Jetonomy\Follow_All_Spaces::start( $user_id );
+		wp_safe_redirect( add_query_arg( 'jt_followall', $queued ? '1' : '0', admin_url( 'admin.php?page=jetonomy-users' ) ) );
+		exit;
 	}
 
 	public function ajax_ban_user(): void {

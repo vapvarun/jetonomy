@@ -2166,6 +2166,14 @@ tr.jetonomy-moderated td {
 		flex-direction: column;
 	}
 
+	/* In a column the primary cell keeps core's `flex: 1 1 0`, a basis of 0 on the
+	   vertical axis. With core's overflow:hidden on an expanded cell that collapses
+	   it to its padding and clips the content (the invite link, long titles). Size
+	   it to its content instead. */
+	.jetonomy-admin .wp-list-table tr.is-expanded td.column-primary {
+		flex: 0 0 auto;
+	}
+
 	/* Expanded-row details: settings-sheet presentation. Core renders plain
 	   bold label + value; upgrade to muted uppercase label left, value right,
 	   hairline dividers between rows. display:flex must out-rank core's
@@ -4323,6 +4331,12 @@ tr.jetonomy-moderated td {
 		align-items: center;
 	}
 
+	/* WP core's mobile rule (.form-table td select, display: block) out-specifies the
+	   rule above under 783px and would leave the icon outside the box. Same value, same weight. */
+	.jetonomy-admin .form-table td select {
+		display: inline-flex;
+	}
+
 	.jetonomy-admin select::picker-icon {
 		position: absolute;
 		inset-inline-end: 10px;
@@ -4782,3 +4796,52 @@ tr.jetonomy-moderated td {
 	float: none;
 	margin: 0 0 var(--jt-space-4, 16px);
 }
+
+/* Role matrix and notification defaults: every checkbox sits in a label, so the
+   cell is the hit area on touch while the visible box keeps its size. */
+.jt-matrix-cell {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+@media (max-width: 782px), (pointer: coarse) {
+	.jt-matrix-cell {
+		min-inline-size: 44px;
+		min-block-size: 44px;
+		cursor: pointer;
+	}
+}
+
+/* Filter forms that rely on core .tablenav spacing: one flex row with a gap, wrapping on phones. */
+.jetonomy-user-filters {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+.jetonomy-user-filters > * {
+	margin: 0;
+}
+
+/* A help line that closes a card (it sits under a table, outside any padded body). */
+.jt-settings-card > p.description {
+	margin: 0;
+	padding: 12px 20px 16px;
+}
+
+/* One-line clip for long table text; the full text sits in the title attribute. */
+.jetonomy-admin .jt-clip {
+	display: inline-block;
+	max-inline-size: 24ch;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	vertical-align: bottom;
+}
+
+/* Settings tables: the row label and its inputs share one vertical centre line. */
+.jetonomy-admin table.jt-settings-matrix tbody th,
+.jetonomy-admin table.jt-settings-matrix tbody td {
+	vertical-align: middle;
+}
+

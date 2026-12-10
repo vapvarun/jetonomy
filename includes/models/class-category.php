@@ -138,7 +138,7 @@ class Category extends Model {
 				// so say why instead of quietly renaming it - wp_update_term() rule.
 				return new \WP_Error(
 					'jetonomy_slug_taken',
-					/* translators: 1: the slug the owner typed, 2: the singular Category label, lowercase. */
+					/* translators: 1: the slug the owner typed, 2: the singular Space or Category label, lowercase. */
 					sprintf( __( 'The slug "%1$s" is already used by another %2$s.', 'jetonomy' ), $slug, \Jetonomy\jetonomy_label( 'category', false, true ) ),
 					array( 'status' => 409 )
 				);
@@ -151,10 +151,24 @@ class Category extends Model {
 			$data   = self::normalize_color( $data, $parent );
 		}
 
+		$before  = array_key_exists( 'visibility', $data ) ? (string) ( static::find( $id )->visibility ?? '' ) : null;
 		$updated = parent::update( $id, $data );
 		// The cached space tree is grouped by category and filtered by its
 		// visibility, so a rename, move or visibility change must retire it.
 		Space::bump_tree_generation();
+		if ( true === $updated && null !== $before && (string) $data['visibility'] !== $before ) {
+			/**
+			 * Fires when a category's visibility really changed. A hidden category conceals
+			 * every space filed under it, though no space row was written.
+			 *
+			 * @since 2.2.0
+			 *
+			 * @param int    $id   Category ID.
+			 * @param string $from Previous visibility.
+			 * @param string $to   New visibility.
+			 */
+			do_action( 'jetonomy_category_updated', $id, $before, (string) $data['visibility'] );
+		}
 		return $updated;
 	}
 
@@ -188,6 +202,15 @@ class Category extends Model {
 		}
 
 		$deleted = parent::delete( $id );
+		// Members who followed this category keep no row pointing at nothing.
+		static::db()->delete(
+			\Jetonomy\table( 'subscriptions' ),
+			array(
+				'object_type' => 'category',
+				'object_id'   => $id,
+			)
+		); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		Subscription::reset_memo();
 		Space::bump_tree_generation();
 		return $deleted;
 	}

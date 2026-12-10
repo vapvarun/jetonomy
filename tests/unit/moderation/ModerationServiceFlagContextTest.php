@@ -36,36 +36,37 @@ class ModerationServiceFlagContextTest extends WP_UnitTestCase {
 
 		$this->slug_suffix = uniqid( 'msfc_', true );
 		$cat               = (int) Category::create(
-			[
+			array(
 				'name' => 'Flag context test',
 				'slug' => 'cat-' . $this->slug_suffix,
-			]
+			)
 		);
 
 		$this->space_id = (int) Space::create(
-			[
+			array(
 				'category_id' => $cat,
 				'title'       => 'Context Space',
 				'slug'        => 's-' . $this->slug_suffix,
 				'visibility'  => 'public',
-			],
+			),
 			0
 		);
 
-		$this->author_id = self::factory()->user->create( [ 'role' => 'subscriber' ] );
+		$this->author_id = self::factory()->user->create( array( 'role' => 'subscriber' ) );
 	}
 
 	public function test_resolves_a_flagged_post_with_its_space_and_permalink(): void {
 		$post = $this->seed_post( 'Flagged topic' );
 		$flag = $this->seed_flag( 'post', $post );
 
-		$ctx = Moderation_Service::flag_context( [ $flag ], 'https://example.test/c' );
+		$ctx = Moderation_Service::flag_context( array( $flag ), 'https://example.test/c' );
 
 		$this->assertArrayHasKey( 'post:' . $post, $ctx );
 		$entry = $ctx[ 'post:' . $post ];
 		$this->assertSame( $post, (int) $entry->object->id );
 		$this->assertSame( $this->space_id, (int) $entry->space->id );
-		$this->assertStringContainsString( '/s/s-' . $this->slug_suffix . '/t/', $entry->permalink );
+		// The model sanitizes the slug it stores, so read it back rather than rebuild it.
+		$this->assertStringContainsString( '/s/' . Space::find( $this->space_id )->slug . '/t/', $entry->permalink );
 	}
 
 	public function test_a_flagged_reply_resolves_the_space_of_its_parent_post(): void {
@@ -74,16 +75,16 @@ class ModerationServiceFlagContextTest extends WP_UnitTestCase {
 		// wrong here silently drops every reply row from the queue.
 		$post  = $this->seed_post( 'Parent topic' );
 		$reply = (int) Reply::create(
-			[
+			array(
 				'post_id'   => $post,
 				'author_id' => $this->author_id,
 				'content'   => '<p>Reported reply.</p>',
 				'status'    => 'publish',
-			]
+			)
 		);
 		$flag  = $this->seed_flag( 'reply', $reply );
 
-		$ctx = Moderation_Service::flag_context( [ $flag ], 'https://example.test/c' );
+		$ctx = Moderation_Service::flag_context( array( $flag ), 'https://example.test/c' );
 
 		$this->assertArrayHasKey( 'reply:' . $reply, $ctx );
 		$entry = $ctx[ 'reply:' . $reply ];
@@ -121,7 +122,7 @@ class ModerationServiceFlagContextTest extends WP_UnitTestCase {
 		$flag = $this->seed_flag( 'post', $post );
 		Post::delete( $post );
 
-		$ctx = Moderation_Service::flag_context( [ $flag ], 'https://example.test/c' );
+		$ctx = Moderation_Service::flag_context( array( $flag ), 'https://example.test/c' );
 
 		// Absent, not a null-shaped entry: the templates skip missing keys, so
 		// a half-built row would render a card pointing at nothing.
@@ -132,7 +133,7 @@ class ModerationServiceFlagContextTest extends WP_UnitTestCase {
 		global $wpdb;
 
 		$before = $wpdb->num_queries;
-		$this->assertSame( [], Moderation_Service::flag_context( [], 'https://example.test/c' ) );
+		$this->assertSame( array(), Moderation_Service::flag_context( array(), 'https://example.test/c' ) );
 		$this->assertSame( $before, $wpdb->num_queries );
 	}
 
@@ -141,7 +142,7 @@ class ModerationServiceFlagContextTest extends WP_UnitTestCase {
 	 * @return object[]
 	 */
 	private function seed_flags( int $count ): array {
-		$flags = [];
+		$flags = array();
 		for ( $i = 0; $i < $count; $i++ ) {
 			$post    = $this->seed_post( 'Topic ' . $i . ' ' . uniqid() );
 			$flags[] = $this->seed_flag( 'post', $post );
@@ -152,13 +153,13 @@ class ModerationServiceFlagContextTest extends WP_UnitTestCase {
 
 	private function seed_post( string $title ): int {
 		return (int) Post::create(
-			[
+			array(
 				'space_id'  => $this->space_id,
 				'author_id' => $this->author_id,
 				'title'     => $title,
 				'content'   => '<p>Body.</p>',
 				'status'    => 'publish',
-			]
+			)
 		);
 	}
 
@@ -166,14 +167,14 @@ class ModerationServiceFlagContextTest extends WP_UnitTestCase {
 		// A distinct reporter per flag, so the batched user prime is exercised
 		// rather than trivially satisfied by one repeated id.
 		$id = (int) Flag::create(
-			[
+			array(
 				'object_type' => $type,
 				'object_id'   => $object_id,
-				'reporter_id' => self::factory()->user->create( [ 'role' => 'subscriber' ] ),
+				'reporter_id' => self::factory()->user->create( array( 'role' => 'subscriber' ) ),
 				'reason'      => 'spam',
 				'description' => 'Test flag.',
 				'status'      => 'pending',
-			]
+			)
 		);
 
 		return Flag::find( $id );

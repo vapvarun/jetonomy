@@ -206,6 +206,15 @@ else
     FAILED_GATES+=("never-fatal")
 fi
 
+step "Time standard (free + pro)"
+# Every shown time goes through date_label(); raw wp_date()/date_i18n()/mysql2date() fail here (docs/standards/time.md).
+if php bin/time-standard-check.php . ${PRO:+"$PRO"}; then
+    ok "no raw time formatter outside the helpers"
+else
+    fail "time-standard gate (php bin/time-standard-check.php . <pro>)"
+    FAILED_GATES+=("time-standard")
+fi
+
 step "Terminology nouns (free)"
 if php bin/check-terminology.php >/dev/null; then
     ok "every user-facing noun follows Settings -> Terminology"
@@ -242,6 +251,8 @@ fi
 
 step "Journey depth: every journey has a checklist, every stamp a complete walk (report; blocks at release)"
 bash bin/test-check-journey-depth.sh >/dev/null 2>&1 || { fail "bin/check-journey-depth.php no longer fails when its rules are broken: bash bin/test-check-journey-depth.sh"; FAILED_GATES+=("journey-depth-selftest"); }
+bash bin/test-check-never-fatal.sh >/dev/null 2>&1 || { fail "bin/check-never-fatal.php no longer fails when its rules are broken: bash bin/test-check-never-fatal.sh"; FAILED_GATES+=("never-fatal-selftest"); }
+bash bin/test-check-time-standard.sh >/dev/null 2>&1 || { fail "bin/time-standard-check.php no longer fails when its rules are broken: bash bin/test-check-time-standard.sh"; FAILED_GATES+=("time-standard-selftest"); }
 bash bin/test-check-runbook-fresh.sh >/dev/null 2>&1 || { fail "bin/check-runbook-fresh.php no longer behaves: bash bin/test-check-runbook-fresh.sh"; FAILED_GATES+=("runbook-fresh-selftest"); }
 # Structure (ids, roles, refusals, escapes) blocks now; only walk records wait for release.
 if ! php bin/check-journey-depth.php --structure >/dev/null 2>&1; then

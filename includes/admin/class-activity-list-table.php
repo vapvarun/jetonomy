@@ -299,7 +299,9 @@ class Activity_List_Table extends \WP_List_Table {
 	}
 
 	public function column_object( $item ): string {
-		return self::object_html( $item, $this->context );
+		$html = self::object_html( $item, $this->context );
+		// Clipped to one line (full text in the tooltip) like Details, so a long title cannot widen the table.
+		return '<span class="jt-clip" title="' . esc_attr( wp_strip_all_tags( $html ) ) . '">' . $html . '</span>';
 	}
 
 	public function column_snippet( $item ): string {
@@ -310,13 +312,14 @@ class Activity_List_Table extends \WP_List_Table {
 			/* translators: %s: what was deleted, a lowercase label such as "member", "topic" or "reply". */
 			$deleted = sprintf( __( 'Deleted %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', false, true ) );
 			$who     = $user
-				? sprintf( '<a href="%1$s">%2$s</a>', esc_url( \Jetonomy\community_profile_url( $real_id ) ), esc_html( $user->display_name ?: $user->user_login ) )
+				? sprintf( '<a href="%1$s">%2$s</a>', esc_url( \Jetonomy\get_profile_url( $real_id ) ), esc_html( $user->display_name ?: $user->user_login ) )
 				: esc_html( $deleted );
 			/* translators: %s: the revealed author's name, linked to their profile. */
 			return sprintf( esc_html__( 'Real author: %s', 'jetonomy' ), $who );
 		}
 		$text = self::details_text( $item, $this->context );
-		return '' === $text ? '&mdash;' : esc_html( $text );
+		// Clipped to one line (full text in the tooltip) so a long detail cannot push the table past the screen.
+		return '' === $text ? '&mdash;' : '<span class="jt-clip" title="' . esc_attr( $text ) . '">' . esc_html( $text ) . '</span>';
 	}
 
 	/**

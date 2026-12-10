@@ -1,88 +1,87 @@
 {
   "journey": "C.anon.category",
-  "free": "9af111d9",
-  "pro": "ba34f60",
-  "checks": {
-    "c-anon-category.1": {
-      "result": "pass",
-      "evidence": "Guest /community/category/local-chapters/: 14 city cards, each a link to /community/s/<slug>/."
-    },
-    "c-anon-category.2": {
-      "result": "pass",
-      "evidence": "Teasers on, guest, /category/product-engineering/: Partner Program card shows 'Private' and 'Approval required' with the description 'Request to join and the partner team reviews it'."
-    },
-    "c-anon-category.3": {
-      "result": "pass",
-      "evidence": "Guest, /category/community/: Customer Advisory Board card shows 'Private' and 'Invite only'; no Join control inside or beside the card."
-    },
-    "c-anon-category.4": {
-      "result": "pass",
-      "evidence": "Guest /community/category/staff/ (only hidden Release Planning): HTTP 404 'Page not available', 'Home / Not found - Category not found. Browse spaces'; no Staff/Release Planning text. Same page as /category/does-not-exist/."
-    },
-    "c-anon-category.5": {
-      "result": "pass",
-      "evidence": "Guest GET /categories/7 -> 404 jetonomy_not_found 'Category not found.'; GET /categories?per_page=100 lists ids 3,4,2,1 only (no 7) with space_count 7,5,6,5."
-    },
-    "c-anon-category.6": {
-      "result": "pass",
-      "evidence": "Guest /category/help-support/ (contains hidden Moderators' Room): 5 cards (Help Desk, Troubleshooting, Billing & Accounts, Knowledge Base, Insiders / Beta) and REST space_count 5, not 6."
-    },
-    "c-anon-category.7": {
-      "result": "pass",
-      "evidence": "local-chapters page: the last five city cards read '0 topics', no error text."
-    },
-    "c-anon-category.8": {
-      "result": "pass",
-      "evidence": "/community/category/does-not-exist/ -> HTTP 404, 'Category not found.' with Browse spaces / Search links back to the community."
-    },
-    "c-anon-category.9": {
-      "result": "pass",
-      "evidence": "Labs category: 2025 Hackathon card carries 'Archived'; the space opens with 'This space is archived. New topics and replies are no longer accepted.', no composer, no Join."
-    },
-    "c-anon-category.10": {
-      "result": "pass",
-      "evidence": "390px local-chapters: scrollWidth 390, one card per row (left 31)."
-    },
-    "c-anon-category.11": {
-      "result": "pass",
-      "evidence": "390px help-support: Help Desk card 31-359, description box 100-342 clamped to 2 lines (39px), no overflow."
-    },
-    "c-anon-category.12": {
-      "result": "pass",
-      "evidence": "Dark: Private, Archived, Invite only badges 6.84:1 and Approval required 5.38:1 against their backgrounds (computed), all visible.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/free/cat-dark.png"
-    },
-    "c-anon-category.13": {
-      "result": "pass",
-      "evidence": "bob (Partner Program admin) category card links to /community/s/partner-program/ and shows role marker 'Admin'; hana (not a member) sees 'Approval required' on the same card (request path, opens the locked space)."
-    },
-    "c-anon-category.14": {
-      "result": "pass",
-      "evidence": "maya on /category/help-support/: Moderators' Room card listed ('Hidden Forum Admin'); bob on the same category: no Moderators' Room card."
-    },
-    "c-anon-category.15": {
-      "result": "pass",
-      "evidence": "As a member of Partner Program bob's card shows a role marker ('Admin'); other joined spaces show 'Member'; 'Request to join' wording absent."
-    }
-  },
-  "proposed_checks": [],
-  "walked_at": "2026-11-10T06:57:24.808808+00:00",
-  "walker": "release 2.0.7 wave 6 free-stack walk (Sonnet)",
+  "free": "9e7c0f76",
+  "pro": "1384326",
+  "walked_at": "2026-12-10T03:23:28Z",
+  "walker": "QA lead agent (Opus), Jetonomy 2.2.0 release walk",
   "env": {
-    "mode": "free stack, Pro inactive",
-    "site": "http://localhost:8912",
+    "mode": "combo",
+    "site": "http://buddynext.local",
     "themes": [
       "reign-theme"
     ],
     "viewports": [
-      1440,
+      1280,
       390
     ],
     "schemes": [
       "light",
       "dark"
     ],
-    "browser": "Chromium via Playwright MCP",
+    "browser": "headless Chromium via chrome-devtools MCP",
     "locale": "en_US"
-  }
+  },
+  "checks": {
+    "c-anon-category.1": {
+      "result": "pass",
+      "evidence": "8899 guest GET /community/category/local-chapters/ -> 200, 14 space cards (h3 a.jt-space-card-link, hrefs /community/s/<slug>/), amsterdam, london, mexico-city cards checked."
+    },
+    "c-anon-category.2": {
+      "result": "pass",
+      "evidence": "Substituted: buddynext.local fixture category walk-cat with private approval space and private invite space, Settings guest_private_teasers ON (restored to off after). Guest card for the approval space: badge 'Private' (aria 'Private space. Only members can read its topics.') + 'Approval required'; with teasers OFF the card is absent. On 8899 as hana the real Partner Program card reads 'Private Forum Approval required' plus description 'Request to join and the partner team reviews it'. Note: the card has no Join/Request button, the wording is the badge and description."
+    },
+    "c-anon-category.3": {
+      "result": "pass",
+      "evidence": "Fixture invite-only private space, teasers ON, guest: card reads 'Private Forum Invite only', no Join button. 8899 hana/bob: Customer Advisory Board card 'Private Forum Invite only', no join control."
+    },
+    "c-anon-category.4": {
+      "result": "pass",
+      "evidence": "8899 guest, bob and hana GET /community/category/staff/ -> HTTP 404 themed not-found page (cards 0); maya (admin) -> 200 with 1 card. Not diffed word for word against the missing-slug page; both are the themed 404."
+    },
+    "c-anon-category.5": {
+      "result": "pass",
+      "evidence": "8899 guest GET /jetonomy/v1/categories/7 (Staff, hidden) -> 404 jetonomy_not_found 'Category not found.'; /categories?per_page=100 -> 4 top-level categories (community, help-support, product-engineering, start-here), staff absent. Observation: Local Chapters and Labs (child categories, parent_id 3) are only reachable by id, not in the list; that is existing behaviour."
+    },
+    "c-anon-category.6": {
+      "result": "pass",
+      "evidence": "8899 Help & Support: guest sees 4 cards and REST space_count 4 (Moderators' Room hidden, a private space not shown); bob 5 cards, maya 6 cards. Observation (not failing this guest check): REST space_count stays 4 for bob and maya, while their page shows 5 and 6."
+    },
+    "c-anon-category.7": {
+      "result": "pass",
+      "evidence": "8899 guest local-chapters: Amsterdam Chapter card '0 topics 3 members' (also Mexico City 0 topics), page 200, no error text."
+    },
+    "c-anon-category.8": {
+      "result": "pass",
+      "evidence": "8899 guest GET /community/category/does-not-exist/ -> 404 themed page containing a link to /community/."
+    },
+    "c-anon-category.9": {
+      "result": "pass",
+      "evidence": "8899 /community/category/labs/ guest: card '2025 Hackathon Archived Forum ... Read-only'. Opened /community/s/2025-hackathon/ at 390: archived/read-only text present, no New Topic control, 0 rows."
+    },
+    "c-anon-category.10": {
+      "result": "pass",
+      "evidence": "8899 /community/category/help-support/ at 390x844 touch: scrollWidth 390 = innerWidth, 4 cards, single left edge (31px) = one per row."
+    },
+    "c-anon-category.11": {
+      "result": "pass",
+      "evidence": "8899 Reign, 390: Help Desk card 328px wide, its 288-character description wraps (height 39px), scrollWidth <= clientWidth (no overflow)."
+    },
+    "c-anon-category.12": {
+      "result": "pass",
+      "evidence": "8899 Reign dark mode (page bg rgb(35,38,47)): Archived badge contrast 6.81, Forum/Ideas 6.89, Private badge (hana, community category) 6.81, all above 4.5."
+    },
+    "c-anon-category.13": {
+      "result": "pass",
+      "evidence": "8899 Product & Engineering category (Partner Program lives there, not in Community): hana (not a member) card 'Partner Program Private Forum Approval required ... Request to join and the partner team reviews it'; bob card 'Partner Program Follow Private Forum Admin'. Did not click through to the space page in this check."
+    },
+    "c-anon-category.14": {
+      "result": "pass",
+      "evidence": "8899 Help & Support: maya shows 6 cards including 'Moderators' Room Follow Hidden Forum Admin'; bob and hana show 5 without it; guest 4."
+    },
+    "c-anon-category.15": {
+      "result": "pass",
+      "evidence": "8899 bob (Partner Program member): card shows 'Follow ... Admin' marker and no 'Approval required' / request wording. The marker here is the role badge 'Admin' (bob holds an admin role in that space), not a generic 'Member' label; a plain member's marker was not available in the seed."
+    }
+  },
+  "proposed_checks": []
 }

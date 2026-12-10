@@ -179,7 +179,8 @@ class Leaderboards_Controller extends Base_Controller {
 				'rank'             => $rank,
 				'user_id'          => $user_id,
 				'display_name'     => \Jetonomy\user_display_name( $user ),
-				'user_login'       => $user->user_login,
+				// Key kept for API clients; the value is the public handle, never user_login (an email on email-as-username sites).
+				'user_login'       => \Jetonomy\user_handle( $user ),
 				'avatar_url'       => \Jetonomy\Avatar::display_url( $user_id, 64 ),
 				'profile_url'      => \Jetonomy\get_profile_url( $user_id ),
 				'reputation'       => (int) $leader->reputation,

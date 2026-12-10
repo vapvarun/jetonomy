@@ -1,148 +1,133 @@
 {
   "journey": "C.admin.plugin-pages",
-  "free": "d4e4d677",
-  "pro": "0496dc4",
-  "walked_at": "2026-11-12T11:08:00Z",
-  "walker": "claude self-qa",
+  "free": "9e7c0f76",
+  "pro": "1384326",
+  "walked_at": "2026-12-10T03:34:04Z",
+  "walker": "W1 (Claude)",
   "env": {
-    "mode": "Free+Pro combo (Pro: 16 extensions), Local by Flywheel",
-    "site": "http://forums.local",
+    "mode": "combo",
+    "site": "http://buddynext.local",
     "themes": [
-      "buddyx-pro (active)",
-      "buddyx",
-      "twentytwentyfive",
-      "reign-theme (temporary symlink)"
+      "reign-theme"
     ],
     "viewports": [
-      1440,
-      1024,
-      390
+      1280
     ],
     "schemes": [
-      "light",
-      "dark (BuddyX Pro / Reign toggle, prefers-color-scheme emulation for wp-admin)"
+      "light"
     ],
-    "browser": "Chromium via Playwright MCP",
-    "locale": "en_US (ar temporarily for RTL checks)"
+    "browser": "chrome-devtools MCP",
+    "locale": "en_US"
   },
   "checks": {
     "c-admin-plugin-pages.1": {
       "result": "pass",
-      "evidence": "WP_DEBUG on (log, no display). Opened as admin: Dashboard, Categories, Tags, Spaces, Content, Moderation, Activity Log, Revisions, Users, Import, Settings, Extensions, Community Media, Analytics, Badges, Custom Fields, Polls, Conversations - each titled correctly, no Notice/Warning/Fatal/Deprecated text, no 'critical error', no page errors or 4xx; debug.log gained no Jetonomy lines (only warnings from my own wp-cli test harness)."
+      "evidence": "As admin fetched every Jetonomy admin page (Dashboard, Categories, Tags, Spaces, Content, Moderation, Activity Log, Revisions, Users, Import, Settings, Extensions, Community Media, Analytics, Badges, Custom Fields, Polls): all 200 with correct titles and no Notice/Warning/Fatal markup. WP_DEBUG is on; debug.log gained no Jetonomy lines during the walk (only my own wp-cli eval noise). Pages were fetched, not painted in a tab."
     },
     "c-admin-plugin-pages.2": {
       "result": "pass",
-      "evidence": "Clicked every tab: Settings (15: General, Permissions, Email, Appearance, SEO, Anti-Spam, Integrations, License, AI Integration, Attachments, Email Digest, Reactions, Reply by Email, Webhooks, Branding), Moderation (Pending Topics, Pending Replies, Flags, Banned Users, Auto-Rules) and the Content status/sort views: no failed (>=400) request, no error toast."
+      "evidence": "Loaded all 16 Settings tabs, Moderation tabs (pending, replies, flags, banned, rules) and Content status filters (all, publish, pending, trash, spam) by their tab URLs: all 200, none shows the unavailable-tab notice or PHP errors. Not physically clicked and network log not captured."
     },
     "c-admin-plugin-pages.3": {
       "result": "pass",
-      "evidence": "Pro extension pages Analytics, Custom Fields, Conversations (Private Messaging), Badges, Polls and the White Label screen (Settings > Branding) render with the same wp-admin layout, no notices (see .1)."
+      "evidence": "Analytics, Badges, Custom Fields, Polls and the White Label Branding tab render without notices in the same admin layout. Private Messaging has no screen on this site because WPMediaVerse makes it dormant (see .19)."
     },
     "c-admin-plugin-pages.4": {
       "result": "pass",
-      "evidence": "Dashboard 'Review flags' link -> http://forums.local/wp-admin/admin.php?page=jetonomy-moderation&tab=flags, active tab 'Flags (8)'.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-retag/walk-retag-admin-overview-dark.png"
+      "evidence": "Dashboard 'Review flags ->' href is admin.php?page=jetonomy-moderation&tab=flags; that page has 'Flags (14)' as the active tab."
     },
     "c-admin-plugin-pages.5": {
       "result": "pass",
-      "evidence": "Settings sidebar: all 15 rows carry an svg icon; Permissions labels read 'Create topics', 'Create replies', 'Edit own topics and replies', 'Delete others' topics and replies', 'Topics per Day' - 'topics'/'replies', not 'posts'."
+      "evidence": "Settings sidebar has 16 rows, every one carries an icon (svg/dashicon); permission and sidebar labels say topics/replies (Create topics, Create replies, Edit own topics and replies); no 'posts' noun found."
     },
     "c-admin-plugin-pages.6": {
       "result": "pass",
-      "evidence": "Settings > Email lists Reactions ('Reaction on your topic'), 'Your report was reviewed', 'Space join request', 'Your join request was answered' and 'Confirm your email (new accounts)'. Saved subjects for reaction, join_request, join_request_result, verification and verification_reminder through the form: 'Settings saved.' and all five kept after reload (values then reset)."
+      "evidence": "Settings > Email lists Reaction on your topic, Moderator action..., join request, 'Your join request was answered' and 'Confirm your email (new accounts)'. Saved a custom reaction body via the real Save Settings button: 'Settings saved.' and the value was present after reload; restored to empty afterwards."
     },
     "c-admin-plugin-pages.7": {
       "result": "pass",
-      "evidence": "Activity Log shows 'Gained 2 reputation points / They posted a new topic' with titles ('Anon walk topic', 'Rev walk topic'), 'Gained 100 reputation points / They earned a badge'; the retention setting (activity_log_retention_days, 90) is alone in its own 'ACTIVITY LOG' card on Settings > General and the log page links to it ('Entries older than 90 days are deleted automatically. Change how long entries are kept')."
+      "evidence": "Activity Log rows read 'Gained 2 reputation points', 'Gained 1 reputation point', 'Gained 5 reputation points' with plain reasons, titles shown. The retention setting (Keep entries for) sits in its own .jt-settings-card on Settings > General (single input)."
     },
     "c-admin-plugin-pages.8": {
       "result": "pass",
-      "evidence": "390px Settings > Permissions: role table cell has position sticky and stays at left 11px after scrolling the table 200px sideways; trust level name fields are bordered 1px, 2px radius, 12px padding, 44px high like other inputs.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-retag/walk-retag-admin-perm-390.png"
+      "evidence": "Permissions tab in a 500px-wide window (Chrome minimum, not 390): first-column cells are position:sticky left:0 with a white background, scrolled the table container 300px and the first column stayed at x=11; trust level name inputs have 1px border, 2px radius, 44px height."
     },
     "c-admin-plugin-pages.9": {
       "result": "pass",
-      "evidence": "Revisions with an orphan revision fixture (object_id 99999901, topic does not exist): row reads 'Walk orphan revision title (deleted)'. (A hard delete of a real topic removes its revisions, so the label needs the orphan row.)",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-retag/walk-retag-admin-revisions.png"
+      "evidence": "Revisions list shows 'QA-dbl (deleted)', 'QA-seam-x (deleted)', 'QA parent made public (deleted)' etc. for removed content."
     },
     "c-admin-plugin-pages.10": {
       "result": "pass",
-      "evidence": "Anonymous topic 'Anon walk topic' (Walk Empty with allow_anonymous, posted by bob and edited once): admin Content list Author 'Anonymous'; Activity Log rows 'Anonymous - Started a topic' and 'Anonymous - Gained 2 reputation points'; Revisions row 'Anon walk topic Topic 1 ... Anonymous' - the real login never shows."
+      "evidence": "Created walk space with anonymous posting on; bob posted a topic and reply anonymously (author_id 0), then edited the topic. Admin Content list shows author 'Anonymous', Activity Log rows show 'Anonymous', Revisions row shows 'Anonymous' - never bob."
     },
     "c-admin-plugin-pages.11": {
       "result": "pass",
-      "evidence": "Settings > Branding (White Label) Brand Name 'Harbor Community' saved ('Branding settings saved.'): Dashboard heading 'Harbor Community Dashboard', Settings 'Harbor Community Settings', zero 'Jetonomy' words in the Dashboard/Spaces/Settings/Content body text; cleared and saved -> 'Jetonomy Dashboard'."
+      "evidence": "Settings > Branding: set Brand Name 'Harbor Community' via the real form: admin menu label, 'Harbor Community Dashboard', 'Harbor Community Settings' headings; cleared it and headings/menu returned to 'Jetonomy'."
     },
     "c-admin-plugin-pages.12": {
       "result": "pass",
-      "evidence": "Setup wizard (admin.php?page=jetonomy-setup) space types read Forum, Q&A, Ideas, Feed; the word 'Social' does not appear.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-retag/walk-retag-admin-wizard.png"
+      "evidence": "Setup wizard (page=jetonomy-setup) renders only; radio types are Forum, Q&A, Ideas and 'Feed'; no 'Social'. Viewed only, wizard state not changed."
     },
     "c-admin-plugin-pages.13": {
       "result": "pass",
-      "evidence": "test_editor (front-end space admin, subscriber): wp-admin Spaces, Users and Extensions each 'Sorry, you are not allowed to access this page.'; the Jetonomy menu is absent from his wp-admin."
+      "evidence": "test_editor: admin.php?page=jetonomy-spaces, -users, -extensions and jetonomy all return 403 'Sorry, you are not allowed to access this page.'; the Jetonomy menu is absent from #adminmenu."
     },
     "c-admin-plugin-pages.14": {
       "result": "pass",
-      "evidence": "bob opens /wp-admin/admin.php?page=jetonomy -> 'Sorry, you are not allowed to access this page.'"
+      "evidence": "bob fetch of /wp-admin/admin.php?page=jetonomy -> 403 with 'Sorry, you are not allowed to access this page.'"
     },
     "c-admin-plugin-pages.15": {
-      "result": "pass",
-      "evidence": "Content list with 2,094 published topics (1,800 seeded): '1-20 of 2,094', 20 rows, page links up to 105, loads in 257 ms; sorting by Date works (aria-sort ascending, 540 ms).",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-retag/walk-retag-admin-content.png"
+      "result": "blocked",
+      "evidence": "Site has 340 topics, not 2000. Content list does page at 20 per page ('1 2 3 ... 17 Next') and date sort works, but the 2000-topic timing could not be run (no bulk seeding allowed)."
     },
     "c-admin-plugin-pages.16": {
-      "result": "pass",
-      "evidence": "Overview with prefers-color-scheme dark: WordPress admin stays on its light canvas, the stat cards and tables stay white with dark text (readable); no Jetonomy dark admin mode exists; lowest measured text/background pair 2.0:1 is a pale code-chip style element, same false reading as the previous walk.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-retag/walk-retag-admin-overview-dark.png"
+      "result": "blocked",
+      "evidence": "WP admin has no dark colour scheme to switch to. With prefers-color-scheme: dark emulated the Overview stat cards stay rgb(255,255,255) with dark text rgb(60,67,74): readable, but they are white panels."
     },
     "c-admin-plugin-pages.17": {
-      "result": "pass",
-      "evidence": "Settings > General: typed a new Community title, context offline, Save -> chrome-error page (ERR_INTERNET_DISCONNECTED), Back restored the form with the typed value kept; online Save -> 'Settings saved.' and the value stored (then reset to 'Community')."
+      "result": "blocked",
+      "evidence": "Offline form-post failure lands on a browser error page that DevTools script evaluation cannot inspect, and Back-restore cannot be asserted; not run."
     },
     "c-admin-plugin-pages.18": {
       "result": "pass",
-      "evidence": "Settings > Permissions rows: 'Create topics', 'Create replies', 'Edit own topics and replies', 'Delete own topics and replies', 'Edit others' topics and replies', 'Move topics between spaces', 'Close topics', 'Pin topics' - never 'posts'."
+      "evidence": "Settings > Permissions capability labels: Create topics, Create replies, Edit own topics and replies, Delete own topics and replies, Edit others' topics and replies, Move topics between spaces, Pin topics - no 'posts'."
     },
     "c-admin-plugin-pages.19": {
-      "result": "pass",
-      "evidence": "WPMediaVerse (symlinked from the buddynext site) activated temporarily: admin.php?page=jetonomy-pro-conversations shows 'Private Messaging is dormant on this site. WPMediaVerse is active, and its messaging engine handles every direct message...' and the tab title is 'Conversations ‹ forums — WordPress' (not blank). WPMediaVerse deactivated, symlink removed, its options/tables/pages cleaned.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-retag/walk-retag-admin-conversations-mv.png"
+      "result": "fail",
+      "evidence": "With WPMediaVerse active, /wp-admin/admin.php?page=jetonomy-pro-conversations returns HTTP 404 with the core error 'The requested page does not exist.' and tab title 'WordPress > Error'. Expected the dormant notice screen titled 'Conversations'. The Extensions screen does show 'Dormant' for Private Messaging. Hint: jetonomy-pro/includes/extensions/private-messaging/class-admin-page.php register_dormant_notice() (add_submenu_page with empty parent, admin_menu priority 36, called from class-extension.php:164) does not result in a registered page on WP 7.2."
     },
     "c-admin-plugin-pages.20": {
       "result": "pass",
-      "evidence": "Activity Log filtered to Anonymous Author Revealed: Details 'Real author: Bob Martinez' linked to /community/u/bob/, and 'Real author: Deleted member' with no link for a row whose real_author account does not exist (fixture row).",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-retag/walk-retag-admin-reveal.png"
+      "evidence": "After revealing the anonymous topic through POST /anonymous/reveal, Activity Log shows a row 'Anonymous Author Revealed ... Real author: Bob Martinez' with Bob Martinez linked to /members/bob/. The 'Deleted member' variant not exercised."
     },
     "c-admin-plugin-pages.21": {
       "result": "pass",
-      "evidence": "Spaces list (52 spaces): search box, sortable Title, Members and Topics headers, 20 per page ('1-20 of 52'); search 'Chapter' -> '1-14 of 14'."
+      "evidence": "Spaces admin list with 98 spaces: search box present, 20 rows per page, pagination '1 2 3 ... 5 Next', sortable Title, Members, Topics headers."
     },
     "c-admin-plugin-pages.22": {
       "result": "pass",
-      "evidence": "Spaces: Title, Members, Topics headers sort ASC then DESC (title 2025 Hackathon / Wins & Milestones; members Smoke Feed Priv / Help Desk; topics Smoke Feed Priv / Walk PubAppr) with aria-sort set. Content: Title, Replies, Views, Date headers each re-sort (orderby title/reply_count/view_count/created_at) with aria-sort ascending."
+      "evidence": "Spaces: Title/Members/Topics headers have sort links (orderby=title|member_count|post_count); following each returns the list with the header class 'sorted asc'. Content: Title, Replies, Views, Date likewise ('sorted asc')."
     },
     "c-admin-plugin-pages.23": {
       "result": "pass",
-      "evidence": "Re-walked after the fix in includes/api/class-base-controller.php and class-replies-controller.php (edited_by is null when the anonymous author edited their own row). First walk: GET /jetonomy/v1/posts/15201 returned \"edited_by\":2235 (bob) to member walkrule2. After the fix, live REST on forums.local as another member for an anonymous self-edited topic 12265: \"author_id\":0,\"edited_by\":null; a moderator edit still names the moderator. Pinned by tests/unit/AnonymousEditorMaskTest.php (fails on the old code)."
+      "evidence": "As finn (member) with the anonymous topic 7187 present: GET /posts/7187, /spaces/5630/posts and /search show author_id 0 and no bob/Martinez/30184 (outside the slug); topic page shows 'Anonymous'; notifications and replies clean. Bob appears on that page only as a sidebar leaderboard entry, not as an author. The admin CSV export (metadata real_author) was not opened."
     },
     "c-admin-plugin-pages.24": {
-      "result": "pass",
-      "evidence": "Settings with &tab= set to nonexistent-tab -> 'This settings tab is not available. It may belong to an extension that is turned off. Go to General settings' (link to tab=general); webhooks tab with the Webhooks extension switched off -> same notice and no Webhooks row (extension re-enabled after); free-vs-pro with Pro active -> notice; license with Pro deactivated -> notice (Pro re-activated); every real sidebar tab (general, license with Pro, 15 rows) shows no such notice."
+      "result": "blocked",
+      "evidence": "Passed: unknown slug 'zzz' and free-vs-pro (with Pro) show 'This settings tab is not available'; all 16 real sidebar tabs show no such notice. Not run: license without Pro (Pro is active here) and a turned-off extension's tab (cannot deactivate/disable on this shared site)."
     },
     "c-admin-plugin-pages.25": {
-      "result": "pass",
-      "evidence": "wp jetonomy qa-actions: RM1 and RM2 PASS (full run 603/603 passed). Covers the 'same access as the Subscriber role' button copying Subscriber's boxes and an untouched custom role keeping its fallback. (UI not re-walked this pass.)"
+      "result": "blocked",
+      "evidence": "Runs as qa-actions RM1-RM2 and mutates the shared role-to-capability mapping; not run on the shared site (belongs to the qa-actions walk)."
     },
     "c-admin-plugin-pages.26": {
-      "result": "pass",
-      "evidence": "wp jetonomy qa-actions: AU1 (off-site address setting refuses a site-relative path, keeps a full one) and AU2 (relative values saved before 2.0.7 reach neither the app config nor the email header) PASS (603/603)."
+      "result": "blocked",
+      "evidence": "Runs as qa-actions AU1-AU2 and rewrites site settings (terms/privacy/logo); not run on the shared site."
     },
     "c-admin-plugin-pages.27": {
-      "result": "pass",
-      "evidence": "wp jetonomy qa-actions: RM4 (Permissions column for a role without WordPress read ticks only Read) and RM5 (such a role is refused writes the owner ticked, as the write routes refuse them) PASS (603/603); the Permissions tab also shows the note 'No WordPress read capability: QA-RFT noread. Their members can read but cannot post, vote or join, so only Read can be ticked for them.' for an existing seeded role. (UI of the custom-role grid not re-walked.)"
+      "result": "blocked",
+      "evidence": "Needs a custom role without read and a role-mapped settings save (qa-actions RM4-RM5); not run on the shared site."
     }
   },
-  "proposed_checks": [],
-  "note": "Checks .1-.22 and .24-.27 were walked in the browser at Free 0ab0fa5e. The only code change from 0ab0fa5e to d4e4d677 is the edited_by mask in the post and reply REST serializers (d4e4d677); .23 was re-walked at d4e4d677, and the full PHPUnit suite (1825) and wp jetonomy qa-actions (603/603) pass there."
+  "proposed_checks": []
 }

@@ -191,7 +191,20 @@ function leaderboard_empty_state( string $period ): array {
  */
 function list_page(): int {
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only page number.
-	return max( 1, absint( wp_unslash( $_GET['pg'] ?? $_GET['paged'] ?? 1 ) ) );
+	return page_number( $_GET['pg'] ?? $_GET['paged'] ?? 1 );
+}
+
+/**
+ * A page number from a request value: 1 or more, whatever the value.
+ *
+ * Never `max( 1, absint( $v ) )`: absint() drops the sign, so `?paged=-3` opened page 3. A negative, zero,
+ * non-numeric or array value is page 1. Every list that pages from the URL reads it through here.
+ *
+ * @param mixed $raw The raw request value (an unslashed or slashed string, an int, or junk).
+ * @return int 1 or more.
+ */
+function page_number( $raw ): int {
+	return max( 1, is_scalar( $raw ) ? (int) wp_unslash( (string) $raw ) : 1 );
 }
 
 /**
@@ -428,19 +441,45 @@ function label_map(): array {
 }
 
 /**
+ * The request's set of topics with replies the viewer has not seen, filled by
+ * prime_post_cards(). Pass the set to store it; call bare to read it.
+ *
+ * @param array<int,true>|null $set Post ids to store, or null to read.
+ * @return array<int,true>
+ */
+function unread_post_registry( ?array $set = null ): array {
+	static $unread = array();
+	if ( null !== $set ) {
+		$unread = $unread + $set;
+	}
+	return $unread;
+}
+
+/**
+ * Whether the viewer has a reply they have not seen on this topic (the "New" pill).
+ * Needs prime_post_cards() to have run for the list; answers false otherwise.
+ *
+ * @param object $post Topic row.
+ */
+function post_is_unread( object $post ): bool {
+	return isset( unread_post_registry()[ (int) $post->id ] );
+}
+
+/**
  * Batch-load everything a list of topic cards reads, so each card costs no
  * per-row queries: author role labels (per space, since a tag or drafts list
  * mixes spaces), author profiles, tag pills, and the viewer's votes. Every
  * page that renders post-card / feed-card rows calls this once first; the
  * models keep a per-row fallback for theme-overridden partials.
  *
+ * It also records which of the rows carry a reply the viewer has not seen,
+ * for post_is_unread() (the "New" pill). Guests have no read state.
+ *
  * @param object[] $posts Topic rows about to render.
- * @return array<int,int> post_id => the viewer's last-read reply id, for the
- *                        "new replies" pill. Empty for guests.
  */
-function prime_post_cards( array $posts ): array {
+function prime_post_cards( array $posts ): void {
 	if ( ! $posts ) {
-		return array();
+		return;
 	}
 	$ids        = array_map( static fn( $p ) => (int) $p->id, $posts );
 	$author_ids = array_map( static fn( $p ) => (int) $p->author_id, $posts );
@@ -459,13 +498,13 @@ function prime_post_cards( array $posts ): array {
 
 	$viewer = get_current_user_id();
 	if ( $viewer <= 0 ) {
-		return array();
+		return;
 	}
 	// Each card's vote button asks the permission engine, which checks the
 	// viewer's ban in that topic's space.
 	Models\Restriction::prime_space_bans( $viewer, array_keys( $authors ) );
 	Models\Vote::user_votes_map( $viewer, 'post', $ids );
-	return Models\ReadStatus::last_read_for_posts( $viewer, $ids );
+	unread_post_registry( Models\ReadStatus::unread_post_ids( $viewer, $posts ) );
 }
 
 /**
@@ -671,7 +710,7 @@ function messaging_active(): bool {
  * @param \WP_User $member The member being viewed.
  */
 function member_message_url( \WP_User $member ): string {
-	$url = messaging_active() ? route_url( 'messages' ) . '?to=' . rawurlencode( $member->user_login ) : '';
+	$url = messaging_active() ? route_url( 'messages' ) . '?to=' . rawurlencode( user_handle( $member ) ) : '';
 
 	/**
 	 * Filter the link behind a profile's Message button ('' hides it).
@@ -1160,7 +1199,9 @@ function community_profile_url( int $user_id ): string {
  * The member a /u/{slug}/ route names, or null.
  *
  * Profile links carry the nicename; links shared before 2.0.2 carried the
- * login, so that still resolves.
+ * login, so that still resolves - except an email-shaped slug, which is never
+ * looked up as a login: on an email-as-username site that would let anyone
+ * confirm an address belongs to a member.
  *
  * @param string $slug The route slug.
  * @return \WP_User|null
@@ -1169,7 +1210,11 @@ function profile_user( string $slug ): ?\WP_User {
 	if ( '' === $slug ) {
 		return null;
 	}
-	$user = get_user_by( 'slug', $slug ) ?: get_user_by( 'login', rawurldecode( $slug ) );
+	$user = get_user_by( 'slug', $slug );
+	if ( ! $user ) {
+		$login = rawurldecode( $slug );
+		$user  = is_email( $login ) ? false : get_user_by( 'login', $login );
+	}
 	return $user ?: null;
 }
 
@@ -1219,7 +1264,7 @@ function get_profile_url( int $user_id ): string {
  * route, say, notification settings to its own screen while leaving the rest on
  * Jetonomy - per action, not all-or-nothing.
  *
- * @param string $action  One of: profile, edit, notification-settings, badges, digest.
+ * @param string $action  One of: profile, edit, notification-settings, my-topics, badges, digest.
  * @param int    $user_id The user ID.
  * @return string The URL, or '' when the user does not exist.
  */
@@ -1234,6 +1279,7 @@ function get_profile_action_url( string $action, int $user_id ): string {
 		'profile'               => $base,
 		'edit'                  => $edit,
 		'notification-settings' => $edit . '#notification-preferences',
+		'my-topics'             => trailingslashit( $base ) . 'posts/',
 		'badges'                => $base . '#jt-badges',
 		'digest'                => $edit . '#digest-preferences',
 	);
@@ -1249,7 +1295,7 @@ function get_profile_action_url( string $action, int $user_id ): string {
 	 *
 	 * @since 1.9.4
 	 * @param string $url     Default Jetonomy-owned action URL.
-	 * @param string $action  Action key (profile|edit|notification-settings|badges|digest).
+	 * @param string $action  Action key (profile|edit|notification-settings|my-topics|badges|digest; my-topics added in 2.2.0).
 	 * @param int    $user_id The user ID.
 	 */
 	return (string) apply_filters( 'jetonomy_profile_action_url', $url, $action, $user_id );
@@ -1459,6 +1505,48 @@ function datetime_local_input( ?string $utc ): string {
 }
 
 /**
+ * UTC datetime bounds of one calendar day in display_timezone().
+ *
+ * "The 5th" starts and ends at the display timezone's midnight, not at 00:00 UTC. Rows stay stored in UTC.
+ *
+ * @since 2.2.0
+ *
+ * @param string $ymd Calendar day (YYYY-MM-DD) in display_timezone(); today when blank.
+ * @return array{0:string,1:string} UTC start and end (Y-m-d H:i:s).
+ */
+function day_bounds_utc( string $ymd = '' ): array {
+	$utc = new \DateTimeZone( 'UTC' );
+	$ymd = '' === $ymd ? date_label( time(), '', 'Y-m-d' ) : $ymd;
+	try {
+		$start = new \DateTimeImmutable( $ymd . ' 00:00:00', display_timezone() );
+	} catch ( \Exception $e ) {
+		return array( '1970-01-01 00:00:00', '1970-01-01 00:00:00' ); // An unreadable day matches nothing.
+	}
+	return array(
+		$start->setTimezone( $utc )->format( 'Y-m-d H:i:s' ),
+		$start->modify( '+1 day' )->modify( '-1 second' )->setTimezone( $utc )->format( 'Y-m-d H:i:s' ),
+	);
+}
+
+/**
+ * SQL expression for the display_timezone() calendar day of a UTC datetime column, for DATE() / GROUP BY buckets.
+ *
+ * The offset is an integer, so the fragment is safe to interpolate; $column is trusted, never user input.
+ *
+ * ponytail: one offset (today's) for the whole range, so rows within an hour of midnight in a week with a DST change can
+ * land on the neighbouring day; group in PHP with date_label() where a report needs exact days.
+ *
+ * @since 2.2.0
+ *
+ * @param string $column Column name.
+ * @return string
+ */
+function display_time_sql( string $column ): string {
+	$offset = (int) display_timezone()->getOffset( new \DateTimeImmutable( 'now' ) );
+	return 0 === $offset ? "DATE({$column})" : "DATE(DATE_ADD({$column}, INTERVAL {$offset} SECOND))";
+}
+
+/**
  * Lower-case a string without requiring the mbstring extension (a host without it must not fatal a community page).
  * Without mbstring the fallback is strtolower(), which is ASCII-only: "Élite" stays "Élite".
  *
@@ -1467,6 +1555,47 @@ function datetime_local_input( ?string $utc ): string {
  */
 function lower( string $text ): string {
 	return function_exists( 'mb_strtolower' ) ? mb_strtolower( $text ) : strtolower( $text );
+}
+
+/**
+ * Upper-case the first character of a translated or owner-labelled phrase, in any alphabet.
+ *
+ * The PHP function ucfirst() works on bytes: it does nothing for "élite" or "über" and is wrong for any phrase a translator or the
+ * site owner started with a lowercase word. Without mbstring it falls back to ucfirst().
+ *
+ * @since 2.2.0
+ * @param string $text Phrase.
+ * @return string
+ */
+function upper_first( string $text ): string {
+	if ( ! function_exists( 'mb_strtoupper' ) ) {
+		return ucfirst( $text );
+	}
+	return mb_strtoupper( mb_substr( $text, 0, 1 ) ) . mb_substr( $text, 1 );
+}
+
+/**
+ * Run a callback in a member's own language and put the language back afterwards.
+ *
+ * The one place that decides "this text is for that member": notification sentences, instant emails, digests and
+ * push bodies all go through it, so a row written while the site (or the actor) was in one language reads in the
+ * recipient's. A member with no language of their own, or one that is not installed, gets the current language.
+ *
+ * @since 2.2.0
+ * @param int      $user_id Member whose language to use (0 = leave the language alone).
+ * @param callable $fn      Callback; its return value is returned.
+ * @return mixed
+ */
+function in_user_locale( int $user_id, callable $fn ) {
+	// switch_to_user_locale() returns false when nothing changed, and then pushes nothing to restore.
+	$switched = $user_id > 0 && switch_to_user_locale( $user_id );
+	try {
+		return $fn();
+	} finally {
+		if ( $switched ) {
+			restore_previous_locale();
+		}
+	}
 }
 
 /**
@@ -2003,6 +2132,72 @@ function absolute_url( string $raw ): ?string {
 }
 
 /**
+ * The networks in a topic's Share menu, after the "Copy link" row.
+ *
+ * Each entry is `[ 'id' => slug, 'label' => text, 'url' => https template, 'icon' => glyph slug ]`.
+ * The template carries `{url}` and `{title}`, which the browser fills with the
+ * encoded topic address and title. `icon` names a glyph the app ships (x,
+ * facebook, linkedin, bluesky); anything else shows the link glyph.
+ *
+ * @return array<int, array{id: string, label: string, url: string, icon: string}>
+ */
+function share_networks(): array {
+	$networks = array(
+		array(
+			'id'    => 'x',
+			'label' => 'Twitter / X',
+			'url'   => 'https://twitter.com/intent/tweet?url={url}&text={title}',
+			'icon'  => 'x',
+		),
+		array(
+			'id'    => 'facebook',
+			'label' => 'Facebook',
+			'url'   => 'https://www.facebook.com/sharer/sharer.php?u={url}',
+			'icon'  => 'facebook',
+		),
+		array(
+			'id'    => 'linkedin',
+			'label' => 'LinkedIn',
+			'url'   => 'https://www.linkedin.com/sharing/share-offsite/?url={url}',
+			'icon'  => 'linkedin',
+		),
+		array(
+			'id'    => 'bluesky',
+			'label' => 'Bluesky',
+			'url'   => 'https://bsky.app/intent/compose?text={title}%20{url}',
+			'icon'  => 'bluesky',
+		),
+	);
+
+	/**
+	 * Filters the networks offered in the topic Share menu.
+	 *
+	 * Add, remove or reorder entries. Entries without an id, a label or an
+	 * https:// URL template are dropped.
+	 *
+	 * @param array $networks Each `[ id, label, url, icon ]`.
+	 */
+	$networks = apply_filters( 'jetonomy_share_networks', $networks );
+
+	$clean = array();
+	foreach ( (array) $networks as $network ) {
+		if ( ! is_array( $network ) || empty( $network['id'] ) || empty( $network['label'] ) || empty( $network['url'] ) ) {
+			continue;
+		}
+		if ( ! preg_match( '#^https://#i', (string) $network['url'] ) ) {
+			continue;
+		}
+		$clean[] = array(
+			'id'    => sanitize_key( (string) $network['id'] ),
+			'label' => wp_strip_all_tags( (string) $network['label'] ),
+			'url'   => (string) $network['url'],
+			'icon'  => sanitize_key( (string) ( $network['icon'] ?? '' ) ),
+		);
+	}
+	return $clean;
+}
+
+/**
  * The image a share card shows: the page's own image when it resolves to a
  * full address, else the Default share image, the site logo, then the site icon.
  * One chain for Free's head and Pro's SEO extension, so the two cannot drift.
@@ -2038,6 +2233,46 @@ function invalid_url_error( string $label ): \WP_Error {
 		sprintf( __( '%s must be a full address starting with http:// or https://.', 'jetonomy' ), $label ),
 		array( 'status' => 400 )
 	);
+}
+
+/**
+ * Whether a host plugin (BuddyNext) has taken over a surface Jetonomy would otherwise run itself.
+ *
+ * Jetonomy works alone and is fully wired when a host is active, and never depends on it: the host answers this
+ * filter, Jetonomy yields. Surfaces:
+ *
+ * - `auth`: sign-in, sign-up, lost password and email verification. Jetonomy's `/auth/*` account routes are not
+ *   registered and its login block links to the host's pages (`wp_login_url()`, `wp_registration_url()`).
+ * - `notification_prefs`: the Web and Email notification choices. The member's profile shows one link to the host's
+ *   settings in place of Jetonomy's matrix; the digest choice stays when the host has none.
+ * - `digest_prefs`: the email digest choice, for a host that carries it too. Off by default: the digest row stays on the
+ *   member's settings while only Web and Email are the host's.
+ * - `setup`: first-run onboarding. The activation redirect does not send the owner to Jetonomy's setup wizard.
+ *
+ * @since 2.2.0
+ *
+ * @param string $surface auth|notification_prefs|digest_prefs|setup.
+ */
+function host_owns( string $surface ): bool {
+	/**
+	 * Filter whether a host plugin owns a Jetonomy surface.
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param bool   $owns    Default false: Jetonomy runs the surface itself.
+	 * @param string $surface auth|notification_prefs|digest_prefs|setup.
+	 */
+	return (bool) apply_filters( 'jetonomy_host_owns', false, $surface );
+}
+
+/**
+ * Whether BuddyNext is running next to Jetonomy. For presentation only (a link, a note, a hint): never gate behaviour
+ * on it, ask `host_owns()` instead so any host can answer the same way.
+ *
+ * @since 2.2.0
+ */
+function buddynext_active(): bool {
+	return defined( 'BUDDYNEXT_VERSION' );
 }
 
 /**
@@ -2123,4 +2358,123 @@ function strict_int( $raw ): ?int {
 		return (int) $raw;
 	}
 	return null;
+}
+
+/**
+ * Fire a template render action so one extension's failure cannot take the page down.
+ *
+ * Templates fire dozens of `jetonomy_*` actions that other plugins print into
+ * (post actions, sidebar slots, composer toolbar...). A callback that throws
+ * mid-page truncated the whole community page; here the failure stays inside
+ * its own region: that region's partial output is discarded, the error is
+ * logged and `jetonomy_render_action_failed` fires, and the page carries on.
+ * Same arguments and hook name as `do_action()`, so every existing listener
+ * keeps working and `did_action()` still counts it.
+ *
+ * Use it for hooks fired while a template renders. Hooks fired from models,
+ * controllers and background jobs keep plain `do_action()`.
+ *
+ * @since 2.2.0
+ *
+ * @param string $hook    Action name.
+ * @param mixed  ...$args Arguments passed to the listeners.
+ */
+function render_action( string $hook, ...$args ): void {
+	global $wp_current_filter;
+
+	$depth = is_array( $wp_current_filter ) ? count( $wp_current_filter ) : 0;
+	ob_start();
+	try {
+		do_action( $hook, ...$args ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- the caller passes a literal jetonomy_ name.
+		echo ob_get_clean(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- output of the listeners, escaped by each.
+	} catch ( \Throwable $e ) {
+		ob_end_clean();
+		// do_action() pushed its name onto the filter stack and never popped it.
+		if ( is_array( $wp_current_filter ) ) {
+			array_splice( $wp_current_filter, $depth );
+		}
+		error_log( sprintf( 'Jetonomy: a listener on "%s" threw and was skipped: %s in %s:%d', $hook, $e->getMessage(), $e->getFile(), $e->getLine() ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+		/**
+		 * A render-action listener threw. The region was skipped, the page continued.
+		 *
+		 * @since 2.2.0
+		 *
+		 * @param string     $hook The action that was being fired.
+		 * @param \Throwable $e    What the listener threw.
+		 */
+		do_action( 'jetonomy_render_action_failed', $hook, $e );
+	}
+}
+
+/**
+ * Run a callback under a MySQL named lock, so two requests cannot interleave a read-change-write.
+ *
+ * The one lock helper for Free and Pro (slug claims, enabled-extension list, idempotent writes). The name is scoped to
+ * this site's table prefix, so a multisite network or two installs sharing a server never block each other. If the lock
+ * cannot be had within `$wait` seconds the callback still runs, un-serialised: a stuck lock must never lose the
+ * owner's click or a member's post. The lock is always released, even when the callback throws.
+ *
+ * @since 2.2.0
+ *
+ * @param string   $name Short lock name, e.g. 'space_slug'.
+ * @param callable $fn   Work to run while holding the lock; its return value is returned.
+ * @param int      $wait Seconds to wait for the lock.
+ * @return mixed Whatever `$fn` returns.
+ */
+function with_lock( string $name, callable $fn, int $wait = 5 ) {
+	return DB\Lock::run( $name, $fn, $wait );
+}
+
+/**
+ * Is the bundled EDD licensing SDK complete enough to load?
+ *
+ * A partial build or extract that keeps the entry file but drops `src/` would fatal the moment the SDK instantiates one
+ * of its classes. The one check for Free and Pro; both load the SDK only when it answers true.
+ *
+ * @since 2.2.0
+ */
+function edd_sdk_complete(): bool {
+	$dir = JETONOMY_DIR . 'libs/edd-sl-sdk/';
+	return file_exists( $dir . 'edd-sl-sdk.php' ) && file_exists( $dir . 'src/Versions.php' );
+}
+
+/**
+ * Ids of the Pro extensions that are switched on.
+ *
+ * Free never reads Pro's option: Pro answers through the `jetonomy_enabled_extensions` filter, so the storage can change
+ * without touching Free. Empty without Pro.
+ *
+ * @since 2.2.0
+ *
+ * @return string[]
+ */
+function enabled_extensions(): array {
+	/**
+	 * Ids of the enabled extensions. Jetonomy Pro fills this.
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param string[] $ids Extension ids. Default empty.
+	 */
+	return array_values( array_filter( (array) apply_filters( 'jetonomy_enabled_extensions', array() ), 'is_string' ) );
+}
+
+/**
+ * The product name wp-admin shows in headings, banners and help text.
+ *
+ * The one source for Free and Pro: White Label fills `jetonomy_brand_name` from its Brand Name setting.
+ *
+ * @since 2.2.0
+ *
+ * @return string Unescaped.
+ */
+function brand_name(): string {
+	/**
+	 * Filters the product name shown in wp-admin headings and help text.
+	 *
+	 * @since 2.0.2
+	 *
+	 * @param string $name Product name. Default "Jetonomy".
+	 */
+	return (string) apply_filters( 'jetonomy_brand_name', __( 'Jetonomy', 'jetonomy' ) );
 }

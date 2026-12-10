@@ -583,7 +583,7 @@ function jetonomy_render_threaded_reply( $reply, $post, $depth = 0, $space = nul
 						 * header so Pro markers (notably the site-wide
 						 * "Announcement" badge) show here too, not just in listings.
 						 */
-						do_action( 'jetonomy_post_card_after_badges', $post, $space );
+						\Jetonomy\render_action( 'jetonomy_post_card_after_badges', $post, $space );
 						?>
 						<?php if ( $jt_h1_is_sr_only && $jt_show_follow ) : ?>
 							<button class="jt-btn jt-btn-sm jt-meta-follow <?php echo esc_attr( $is_following ? 'jt-btn-fill jt-following' : 'jt-btn-ghost' ); ?>"
@@ -623,7 +623,7 @@ function jetonomy_render_threaded_reply( $reply, $post, $depth = 0, $space = nul
 				 *
 				 * @param object $post The Jetonomy post object.
 				 */
-				do_action( 'jetonomy_post_meta_fields', $post );
+				\Jetonomy\render_action( 'jetonomy_post_meta_fields', $post );
 				?>
 
 				<?php
@@ -730,8 +730,8 @@ function jetonomy_render_threaded_reply( $reply, $post, $depth = 0, $space = nul
 						data-post-id="<?php echo absint( $post->id ); ?>"
 						data-bookmarked="<?php echo esc_attr( $is_bookmarked ? '1' : '0' ); ?>"
 						aria-pressed="<?php echo esc_attr( $is_bookmarked ? 'true' : 'false' ); ?>"
-						title="<?php echo $is_bookmarked ? esc_attr__( 'Remove bookmark', 'jetonomy' ) : esc_attr__( 'Bookmark', 'jetonomy' ); ?>"
-						aria-label="<?php echo $is_bookmarked ? esc_attr__( 'Remove bookmark', 'jetonomy' ) : esc_attr__( 'Bookmark', 'jetonomy' ); ?>"><?php jetonomy_echo_icon( 'bookmark', 16 ); ?></button>
+						title="<?php esc_attr_e( 'Bookmark', 'jetonomy' ); ?>"
+						aria-label="<?php esc_attr_e( 'Bookmark', 'jetonomy' ); ?>"><?php jetonomy_echo_icon( 'bookmark', 16 ); ?></button>
 					<?php if ( (int) $post->author_id !== get_current_user_id() && \Jetonomy\Permissions\Permission_Engine::can( get_current_user_id(), 'flag', (int) $post->space_id ) ) : // The same answer POST /flags gives. ?>
 						<?php
 						// Mark the report button if the current user already filed
@@ -875,7 +875,7 @@ function jetonomy_render_threaded_reply( $reply, $post, $depth = 0, $space = nul
 					 *
 					 * @param object $post Post row.
 					 */
-					do_action( 'jetonomy_post_actions', $post );
+					\Jetonomy\render_action( 'jetonomy_post_actions', $post );
 				}
 				?>
 				</div>
@@ -892,7 +892,7 @@ function jetonomy_render_threaded_reply( $reply, $post, $depth = 0, $space = nul
 			 *
 			 * @param object $post Current post object.
 			 */
-			do_action( 'jetonomy_after_post_article', $post );
+			\Jetonomy\render_action( 'jetonomy_after_post_article', $post );
 			?>
 
 			<!-- Replies -->
@@ -950,7 +950,7 @@ function jetonomy_render_threaded_reply( $reply, $post, $depth = 0, $space = nul
 				 * @param object $post         Current post object.
 				 * @param int    $total_replies Total reply count.
 				 */
-				do_action( 'jetonomy_before_replies', $post, $total_replies );
+				\Jetonomy\render_action( 'jetonomy_before_replies', $post, $total_replies );
 				?>
 
 				<?php
@@ -1043,7 +1043,7 @@ function jetonomy_render_threaded_reply( $reply, $post, $depth = 0, $space = nul
 							 * @param int    $index Zero-based index within the batch.
 							 * @param object $post  Current post object.
 							 */
-							do_action( 'jetonomy_between_replies', $reply, $index, $post );
+							\Jetonomy\render_action( 'jetonomy_between_replies', $reply, $index, $post );
 							?>
 						<?php endforeach; ?>
 					</div>
@@ -1069,7 +1069,7 @@ function jetonomy_render_threaded_reply( $reply, $post, $depth = 0, $space = nul
 				 * @param object $post          Current post object.
 				 * @param int    $total_replies Total reply count.
 				 */
-				do_action( 'jetonomy_after_replies', $post, $total_replies );
+				\Jetonomy\render_action( 'jetonomy_after_replies', $post, $total_replies );
 				?>
 			</div>
 

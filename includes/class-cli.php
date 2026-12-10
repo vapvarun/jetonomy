@@ -681,7 +681,7 @@ class CLI {
 			$record( 'pro_extensions', 'Jetonomy Pro is active', true, 'v' . JETONOMY_PRO_VERSION );
 
 			$ext_dir        = defined( 'JETONOMY_PRO_DIR' ) ? JETONOMY_PRO_DIR . 'includes/extensions/' : '';
-			$enabled_exts   = (array) get_option( 'jetonomy_pro_extensions', array() );
+			$enabled_exts   = \Jetonomy\enabled_extensions();
 			$discovered_ids = array();
 
 			if ( $ext_dir && is_dir( $ext_dir ) ) {
@@ -1078,6 +1078,7 @@ class CLI {
 		// its counters exactly as it found them.
 		// WB Gamification rows are reported as a note, not a failure: that plugin awards on its own schedule
 		// (and from other members' activity during the run), so its counts are not ours to hold still.
+		self::settle_erase_jobs();
 		$footprint_after = self::qa_footprint();
 		$drift           = array();
 		$gam_drift       = array();
@@ -1118,6 +1119,28 @@ class CLI {
 			\WP_CLI::error( sprintf( '%d test(s) failed -- ACTION TESTS FAILED', $total_fail ) );
 		} else {
 			\WP_CLI::success( sprintf( 'All %d action tests passed. Full stack verified.', $total_pass ) );
+		}
+	}
+
+
+	/**
+	 * Finish the erasure jobs that deleting a fixture account queued, so the footprint compares settled data.
+	 *
+	 * An account delete erases the member's community data in the background (Privacy::ERASE_HOOK), by design; the
+	 * fixtures delete accounts, so without this their profile, roster and restriction rows would still be there
+	 * when the footprint is taken.
+	 */
+	private static function settle_erase_jobs(): void {
+		$hook = \Jetonomy\Privacy::ERASE_HOOK;
+		for ( $round = 0; $round < 200; $round++ ) {
+			$pending = \Jetonomy\Queue::pending_args( $hook );
+			if ( ! $pending ) {
+				return;
+			}
+			foreach ( $pending as $args ) {
+				\Jetonomy\Queue::cancel( $hook, $args );
+				do_action_ref_array( $hook, $args ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- the hook is Privacy::ERASE_HOOK, a jetonomy_ constant.
+			}
 		}
 	}
 
@@ -1196,5 +1219,103 @@ class CLI {
 			$count = $count_map[ $label ] ?? 0;
 			\WP_CLI::log( sprintf( '  %-15s %s', $label, number_format( $count ) ) );
 		}
+	}
+
+	/**
+	 * Replace email-shaped public handles (user_nicename) with non-email ones.
+	 *
+	 * On an email-as-username site the profile URL and @handle are the email in a
+	 * slug. Nicename is site-wide (author archives, SEO, other plugins), so this
+	 * runs only when you ask. Always dry-run first. Network-wide on multisite.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--dry-run]
+	 * : List what would change and change nothing.
+	 *
+	 * [--yes]
+	 * : Skip the confirmation.
+	 *
+	 * ## EXAMPLES
+	 *     wp jetonomy repair-handles --dry-run
+	 *     wp jetonomy repair-handles --yes
+	 *
+	 * @subcommand repair-handles
+	 */
+	public function repair_handles( $args, $assoc_args ): void {
+		if ( Base_Command::flag_arg( $assoc_args, 'dry-run' ) ) {
+			$offset = 0;
+			$total  = 0;
+			do {
+				$slice = Handles::repair_slice( $offset, false );
+				foreach ( $slice['changed'] as $row ) {
+					\WP_CLI::log( sprintf( '#%d  %s -> %s', $row['id'], $row['from'], $row['to'] ) );
+					++$total;
+				}
+				$offset = (int) $slice['next'];
+			} while ( null !== $slice['next'] );
+			\WP_CLI::success( sprintf( '%d handle(s) would change. Run without --dry-run to queue the repair.', $total ) );
+			return;
+		}
+
+		\WP_CLI::confirm( 'Change every email-shaped handle to a non-email one? Old profile links and @mentions of them stop resolving.', $assoc_args );
+		Handles::start_repair();
+		\WP_CLI::success( 'Repair queued; it runs in the background in slices.' );
+	}
+
+	/**
+	 * Follow every space a member can read (optionally one category), as a background job.
+	 *
+	 * Follows only; nothing is unfollowed and no notification is sent. Runs in bounded slices, so it is safe on a
+	 * site with thousands of spaces. The member's own Subscriptions page and POST /subscriptions/follow-all-spaces
+	 * start the same job.
+	 *
+	 * ## OPTIONS
+	 *
+	 * --member=<member>
+	 * : User ID, login or email of the member who follows. (`--user` is a WP-CLI global, so this is `--member`.)
+	 *
+	 * [--category=<id>]
+	 * : Follow only the spaces in this category ID.
+	 *
+	 * [--dry-run]
+	 * : Count what would be followed and change nothing.
+	 *
+	 * ## EXAMPLES
+	 *     wp jetonomy follow-all-spaces --member=4 --dry-run
+	 *     wp jetonomy follow-all-spaces --member=jane@example.com --category=2
+	 *
+	 * @subcommand follow-all-spaces
+	 */
+	public function follow_all_spaces( $args, $assoc_args ): void {
+		$ref  = (string) ( $assoc_args['member'] ?? '' );
+		$user = \Jetonomy\is_digits( $ref ) ? get_user_by( 'id', (int) $ref ) : ( get_user_by( 'login', $ref ) ?: get_user_by( 'email', $ref ) );
+		if ( ! $user ) {
+			\WP_CLI::error( sprintf( 'No member found for "%s".', $ref ) );
+		}
+		$category = 0;
+		if ( isset( $assoc_args['category'] ) ) {
+			$category = \Jetonomy\strict_int( $assoc_args['category'] );
+			if ( null === $category || $category < 1 || ! \Jetonomy\Models\Category::find( $category ) ) {
+				\WP_CLI::error( sprintf( 'No category with ID "%s".', (string) $assoc_args['category'] ) );
+			}
+		}
+
+		if ( Base_Command::flag_arg( $assoc_args, 'dry-run' ) ) {
+			$after = 0;
+			$total = 0;
+			do {
+				$slice = Follow_All_Spaces::follow_slice( (int) $user->ID, $after, $category, false );
+				$total = $total + count( $slice['ids'] );
+				$after = (int) $slice['next'];
+			} while ( null !== $slice['next'] );
+			\WP_CLI::success( sprintf( '%d space(s) would be followed (those already followed stay as they are).', $total ) );
+			return;
+		}
+
+		if ( ! Follow_All_Spaces::start( (int) $user->ID, $category ) ) {
+			\WP_CLI::error( 'Could not queue the job.' );
+		}
+		\WP_CLI::success( 'Queued; the member follows the spaces in the background, in slices, with no notifications.' );
 	}
 }

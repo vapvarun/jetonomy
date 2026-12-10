@@ -1,113 +1,101 @@
 {
   "journey": "C.admin.import",
-  "free": "11e21b47",
-  "walked_at": "2026-11-07T20:02:08Z",
-  "walker": "release 2.0.7 free wave-2 walk (Sonnet)",
+  "free": "9e7c0f76",
+  "pro": "1384326",
+  "walked_at": "2026-12-10T04:08:44Z",
+  "walker": "W4 (Claude)",
   "env": {
+    "mode": "combo",
+    "site": "http://localhost:8898 (Docker smoke-b1)",
     "themes": [
-      "reign"
+      "default"
     ],
     "viewports": [
-      1440,
-      390
+      1280
     ],
     "schemes": [
       "light"
     ],
-    "mode": "free stack (Pro inactive)",
-    "site": "http://localhost:8912",
-    "browser": "Chromium via Playwright MCP",
-    "locale": "en_US + ar",
-    "method": "bbPress 2.6 installed from wordpress.org and seeded by script: 3 forums (1 private), 120 topics with 0-4 replies each, a closed topic, an Arabic topic+reply, a title stored as Q&amp;A; wpForo installed and seeded with 2 topics (1 unapproved)"
+    "browser": "none (curl + wp-cli + REST)",
+    "locale": "en_US"
   },
   "checks": {
     "c-admin-import.1": {
       "result": "pass",
-      "evidence": "With data present the screen lists only the detected source ('bbPress Available - 3 FORUMS 122 TOPICS 241 REPLIES', or wpForo Available). With no source data and no history it shows 'No Forum Data Detected - Jetonomy can import from bbPress, wpForo, and Asgaros...' with bbPress, wpForo and Asgaros each 'Not detected' and their Import buttons disabled; screenshot import-empty.png."
+      "evidence": "Before any source existed the Import page (admin, 200) listed bbPress, wpForo and Asgaros each 'Not detected' with a disabled 'Import from ...' button. After installing the plugins (bbPress 2.6.23, Asgaros, wpForo 3.2.6) each card became 'Available' with its counts and a live button. The stack has no PHP browser, so this is markup, not a visual check."
     },
     "c-admin-import.2": {
       "result": "pass",
-      "evidence": "bbPress with 3 forums / 122 topics / 241 replies: Import from bbPress -> the step strip Forums, Members, Topics, Replies, Profiles, Finalize highlights each step in turn (Forums done, Members active ... ), the bar fill moves 0.8% -> 33.6% -> 97.9% -> 100%, messages 'Adding members to private and group spaces...', 'Importing topics...', 'Importing replies...', 'Creating user profiles...', 'Recounting statistics...' and ends 'Import complete!' (captured per AJAX response; the run takes about 2 seconds)."
+      "evidence": "Seeded bbPress: 3 forums (one private), 124 topics (120 in the public forum), 123 replies. Drove admin-ajax jetonomy_import_batch the way the page script does (forums, members, topics, replies, profiles, recount): phases returned in that order, percent 1.2 -> 50 -> 98.4 -> 100, last response message 'Import complete!' done=true, imported 251. The page markup shows 'Forums -> Members -> Topics -> Replies -> Profiles -> Finalize'. The animated bar itself was not watched."
     },
     "c-admin-import.3": {
       "result": "pass",
-      "evidence": "Source 3 forums / 122 topics / 241 replies -> Jetonomy category 'Imported from bbPress' with 3 spaces, 122 topics and 241 replies (SQL counts equal); logged-out home pulse moved to '396 topics' immediately after the import (no wait)."
+      "evidence": "Source 3 forums / 124 topics / 123 replies -> Jetonomy: category 'Imported from bbPress', 3 new spaces, 124 topics (120 + 3 + 1) and 123 replies, 0 orphan replies; guest /community/ reads '123 topics' right after the import (126 total minus the 3 private-space topics a guest cannot see) and the correct member count."
     },
     "c-admin-import.4": {
       "result": "pass",
-      "evidence": "Logged out: /community/s/product-support-lounge/ (120 topics, 20 per page), three imported threads open with their topic, replies and original authors (Alice Chen/Bob Martinez/Priya Nair/David Kim...), reply counts 4/3/2 match the source; topic 'How do I handle scenario 4...' (closed in bbPress) shows 'Closed' and no composer. Seeded source dates are identical, so date ordering could only be checked as equal."
+      "evidence": "Logged-out GET of the closed topic, the entity-title topic and the Arabic topic: all 200; replies render (2 and 1 reply bodies); the closed topic shows the 'Closed' badge; original authors kept (author ids 594/596/594 match the bbPress authors) and created_at kept the source timestamps in source order (2026-01-01 05:00, 07:00, 09:00 ...). Private-space topic as guest -> 404."
     },
     "c-admin-import.5": {
       "result": "pass",
-      "evidence": "Re-Import (confirm dialog 'Re-import? Only content added since the last import is brought over; anything already imported is skipped.') -> 'Import complete!' with '367 items were already imported and were skipped', 0 imported; spaces/topics/replies counts unchanged (122/241)."
+      "evidence": "Ran the same bbPress import again: summary 'Nothing new to import: everything from this source was already brought over. 251 items were already imported and were skipped.', imported 0; categories 2, spaces 4, topics 126, replies 123 and import map 251 all unchanged."
     },
     "c-admin-import.6": {
       "result": "pass",
-      "evidence": "The private bbPress forum 'Staff Planning Room' arrives as a private space (join policy approval); the member who posted there (alice) was added as a member and sees its topic; bob (non-member) sees 'Staff Planning Room is private. Request to join and an admin will review it.' with a Request to join button and no topics."
+      "evidence": "Private bbPress forum 'W4 Private Forum' -> space visibility private; its participants (4 authors) plus the admin are in jt_space_members (5 members); the phase after Forums returns the message 'Adding members to private and group spaces...'. Guest request for its topic -> 404."
     },
     "c-admin-import.7": {
       "result": "pass",
-      "evidence": "bob POST admin-ajax jetonomy_import_batch -> 403 '-1'."
+      "evidence": "New user bob (subscriber, ?autologin=bob) POST jetonomy_import_batch with the admin nonce -> '-1' HTTP 403, with no nonce -> '-1' HTTP 403; guest -> '0' HTTP 400; bob GET the Import page -> 403. Counts unchanged and no jetonomy_import_resume option written. bob cannot obtain a valid jetonomy_admin nonce (the page that prints it is 403), so the capability branch behind a valid nonce was read in code (jetonomy_manage_settings), not exercised."
     },
     "c-admin-import.8": {
       "result": "pass",
-      "evidence": "admin POST jetonomy_import_batch with source=bogus and a valid nonce -> {success:false,data:'Unknown import source.'}; nothing written."
+      "evidence": "Admin posts source=bogus and source='' -> {\"success\":false,\"data\":\"Unknown import source.\"} HTTP 200; categories, spaces, topics, replies and import map counts identical before and after."
     },
     "c-admin-import.9": {
       "result": "pass",
-      "evidence": "Seeded 2,000 bbPress topics (+750 replies) and ran Import from bbPress: 10 AJAX batches of 500, none longer than 448 ms (total about 4 s), the bar moves 0 -> 18.2% -> 36.3% -> 54.4% -> 72.5% -> 100% with no stall, ends 'Import complete!'; Jetonomy has 2000 topics and 750 replies in the new space and 0 topics whose reply_count differs from the real reply rows."
+      "evidence": "Added 2000 topics with 0-3 replies each (about 3000 replies). Import ran as 4 topic batches (0.2-0.6s) and 6 reply batches of 500 (0.1-0.5s) with percent rising 9.6 -> 99.9 -> 100, no timeout; 5000 items imported; afterwards zero topics whose reply_count differs from the real number of replies, 2000 bulk topics present."
     },
     "c-admin-import.10": {
       "result": "pass",
-      "evidence": "Installed wpForo, seeded two topics (status 0 approved, status 1 held): the screen says '1 unapproved reply will be imported as Pending, not published.'; after Import from wpForo, 'Held question awaiting moderation' is wp_jt_posts.status pending (Awaiting approval) and 'Approved question about backups' is publish."
+      "evidence": "Seeded wpForo (3.2.6) directly: 6 topics, 2 with status 1 (held) and 1 reply held. Import: the 2 held topics arrived as status 'pending', the 4 approved as 'publish', the held reply as 'pending'. Guest GET of a held topic redirects to /sign-in/ and shows no body; a published one renders."
     },
     "c-admin-import.11": {
       "result": "pass",
-      "evidence": "Aborted every phase=replies AJAX request (internetdisconnected) mid-run: the strip stalls at Replies active, 33.6%; after reload the screen says 'Import was interrupted at phase: topics (offset: 0). Started: ...'. Re-Import resumed and finished ('18 records imported - 368 already imported'): showcase gallery has 7 topics / 13 replies, no duplicate titles, import map 386."
+      "evidence": "Stopped a run after 3 batches (during topics). Option jetonomy_import_resume held phase topics offset 0; the Import page then showed 'Import was interrupted at phase: topics (offset: 0). Started: ...' with 'Resume Import' and 'Start Over' buttons (data-resume-phase=topics). Resumed with new_run=0: ran topics/replies/profiles/recount to done, 1200 new topics and no duplicate titles, resume option cleared. A real browser connection drop was not performed; the script stopped sending batches, which is the same server state."
     },
     "c-admin-import.12": {
-      "result": "pass",
-      "evidence": "1440 and 390: idle and during a run the Import screen has scrollWidth = viewport; the Re-Import button is 40px tall; at 390 the step strip wraps onto two lines (Forums, Members, Topics / Replies, Profiles, Finalize) and the progress bar and message stay inside the card; screenshots import-390-run.png, import-1440-run.png."
+      "result": "blocked",
+      "evidence": "NEEDS BROWSER: 390px/1440px Import screen layout and horizontal scroll need a browser. Not run."
     },
     "c-admin-import.13": {
-      "result": "pass",
-      "evidence": "Arabic site language: the imported Arabic topic in Showcase Gallery renders with html dir=rtl, post paragraph direction rtl, text-align start, equal 24px gaps; screenshot import-arabic-rtl.png."
+      "result": "blocked",
+      "evidence": "NEEDS BROWSER: Right-to-left rendering of an imported Arabic topic needs a browser. Server markup: the imported Arabic topic page was 200 and its body wrapper carries dir=\"auto\" (see check 17)."
     },
     "c-admin-import.14": {
       "result": "pass",
-      "evidence": "A bbPress topic stored as 'Tips for Q&amp;A and FAQ pages' imports as 'Tips for Q&A and FAQ pages'; no jt_spaces/jt_categories/jt_posts row has '&amp;' (0/0/0)."
+      "evidence": "After importing a forum titled 'Tom &amp; Jerry Talk' and a topic 'W4 bb topic 7 &amp; friends': spaces/categories/topics with '&amp;' or '&#' in the title = 0 / 0 / 0; they were stored as 'Tom & Jerry Talk' and 'W4 bb topic 7 & friends' and render without double encoding (no '&amp;amp;' in the page)."
     },
     "c-admin-import.15": {
       "result": "pass",
-      "evidence": "During the run with the private forum the strip is Forums, Members, Topics, Replies, Profiles, Finalize and the Members step ('Adding members to private and group spaces...') is active between Forums and Topics."
+      "evidence": "Run with a private forum: step sequence forums -> members -> topics (the Members step returned its own message 'Adding members to private and group spaces...'); the page markup also lists 'Forums -> Members -> Topics -> Replies -> Profiles -> Finalize'. A run without private forums goes straight from forums to topics (code at class-bbpress-importer.php:1102)."
     },
     "c-admin-import.16": {
       "result": "pass",
-      "evidence": "After re-imports the card says 'This source has been imported before (368 items)', the run result '368 already imported, skipped' and 'Last imported: November 7, 2026 7:54 pm - 0 records imported - 368 already imported, skipped' - all 368; after adding 6 topics later it showed '1 records imported - 367 already imported' consistent with the map."
+      "evidence": "After the re-import the page says 'Last imported: ... nothing new - 251 already imported, skipped' and 'This source has been imported before (251 items)', and the result summary says '251 items were already imported'. All three equal 251. Observation: after deleting imported spaces, the page showed 'imported before (3 items)' next to a stale 'Last imported ... 5,251 already imported' line, because the first counts live map rows and the second a stored history snapshot (expected, but the two numbers differ)."
     },
     "c-admin-import.17": {
       "result": "pass",
-      "evidence": "On the LTR (en_US) site the imported Arabic topic body and reply have dir=auto (computed rtl, text-align start) and sit right-aligned in their block; screenshot import-arabic-ltr.png."
+      "evidence": "Posted an Arabic topic through REST (alice, id 4213) and loaded it as a guest: 200, `<div class=\"jt-post-body\" dir=\"auto\">` wraps the Arabic body and the heading and breadcrumb carry dir=\"auto\". Right alignment itself is rendered by the browser, not checked."
     },
     "c-admin-import.18": {
       "result": "pass",
-      "evidence": "Category name 'Imported from bbPress', slug imported-bbpress (readable, no timestamp)."
+      "evidence": "After the bbPress import the category row is name 'Imported from bbPress', slug imported-bbpress (no timestamp or suffix); re-running reused it (categories stayed 2)."
     },
     "c-admin-import.19": {
       "result": "pass",
-      "evidence": "`wp jetonomy space delete <id>` defaults to --mode=transfer (archives and keeps content); with --mode=purge --yes on the imported 'Product Support Lounge': removed 240 replies, 121 topics, 10 members, 10 activity rows and the space; 0 topics and 0 orphan replies remain; the wp-admin Delete permanently button (typed name) behaves the same."
+      "evidence": "Space::delete on the imported private space (3 topics, 3 replies, 5 members): returned true and topics, replies, members and import-map rows were all 0 immediately. On the 3320-topic / 4920-reply public space: Space::delete returned true at once and queued Space_Purge; right after, 500 topics/690 replies were already gone and the space row, 2820 topics and 4230 replies remained until Action Scheduler ran (one `action-scheduler run`), after which the space, all topics, replies and map rows were 0 and no orphan replies existed anywhere. The old bug (topics left behind with the space row gone) is fixed."
     }
   },
-  "pro": "05e4a11",
-  "runbook_fixes": [
-    {
-      "check": "c-admin-import.2",
-      "now": "the step list reads Forums, Members, Topics, Replies, Profiles, Finalize; the progress message goes Adding members to private and group spaces... / Importing topics... / Importing replies... / Creating user profiles... / Recounting statistics... / Import complete!"
-    },
-    {
-      "check": "c-admin-import.18",
-      "now": "the imported category is 'Imported from bbPress' with the readable slug imported-bbpress (no timestamp)"
-    }
-  ],
   "proposed_checks": []
 }

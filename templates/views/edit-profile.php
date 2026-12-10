@@ -200,8 +200,28 @@ if ( ! $cancel_url ) {
 		 */
 		$notif_types = (array) apply_filters( 'jetonomy_profile_notification_types', $notif_types );
 		?>
+		<?php
+		// A host that masters Web and Email notifications (BuddyNext) owns the matrix and the email pause: one link
+		// there replaces both, and Jetonomy's own choices that the host does not carry (the digest) stay below.
+		$jt_host_prefs = \Jetonomy\host_owns( 'notification_prefs' );
+		?>
 		<div class="jt-form-group" id="notification-preferences">
 			<label class="jt-label"><?php esc_html_e( 'Notification Preferences', 'jetonomy' ); ?></label>
+			<?php if ( $jt_host_prefs ) : ?>
+				<p class="jt-form-help">
+					<?php
+					$jt_host_name = \Jetonomy\buddynext_active() ? 'BuddyNext' : __( 'your community settings', 'jetonomy' );
+					/* translators: %s: the name of the plugin that manages notifications (BuddyNext). */
+					echo esc_html( sprintf( __( 'Web and email notifications are managed in %s.', 'jetonomy' ), $jt_host_name ) );
+					?>
+					<a href="<?php echo esc_url( \Jetonomy\get_profile_action_url( 'notification-settings', $current_user->ID ) ); ?>">
+					<?php
+					/* translators: %s: the name of the plugin that manages notifications (BuddyNext). */
+					echo esc_html( sprintf( __( 'Managed in %s', 'jetonomy' ), $jt_host_name ) );
+					?>
+					</a>
+				</p>
+			<?php else : ?>
 			<div class="jt-notif-prefs">
 				<div class="jt-notif-row jt-notif-header">
 					<span></span>
@@ -227,25 +247,29 @@ if ( ! $cancel_url ) {
 					</div>
 				<?php endforeach; ?>
 			</div>
-			<?php
-			// Master email kill-switch. Honoured by every outbound email
-			// (verification reminder today, digests later). Persisted as the
-			// jetonomy_email_opt_out user meta the reminder already reads.
-			$jt_email_opt_out = (bool) get_user_meta( $current_user->ID, 'jetonomy_email_opt_out', true );
-			?>
+				<?php
+				// Master email kill-switch. Honoured by every outbound email
+				// (verification reminder today, digests later). Persisted as the
+				// jetonomy_email_opt_out user meta the reminder already reads.
+				$jt_email_opt_out = (bool) get_user_meta( $current_user->ID, 'jetonomy_email_opt_out', true );
+				?>
 			<label class="jt-notif-optout">
 				<input type="checkbox" name="email_opt_out" value="1" <?php checked( $jt_email_opt_out ); ?>>
 				<span><?php esc_html_e( 'Pause all email notifications. You will still see web notifications in the community.', 'jetonomy' ); ?></span>
 			</label>
+			<?php endif; ?>
 			<?php
-			/**
-			 * Fires inside the member's notification settings, below the email
-			 * pause switch. Jetonomy Pro adds the email digest choice here.
-			 *
-			 * @since 2.0.3
-			 * @param int $user_id The member editing their profile.
-			 */
-			do_action( 'jetonomy_profile_notification_fields', $current_user->ID );
+			// The digest row stays unless the host carries the digest too (jetonomy_host_owns( 'digest_prefs' )).
+			if ( ! \Jetonomy\host_owns( 'digest_prefs' ) ) {
+				/**
+				 * Fires inside the member's notification settings, below the email
+				 * pause switch. Jetonomy Pro adds the email digest choice here.
+				 *
+				 * @since 2.0.3
+				 * @param int $user_id The member editing their profile.
+				 */
+				\Jetonomy\render_action( 'jetonomy_profile_notification_fields', $current_user->ID );
+			}
 			?>
 		</div>
 
@@ -336,7 +360,7 @@ if ( ! $cancel_url ) {
 		 *
 		 * @param int $user_id The user ID being edited.
 		 */
-		do_action( 'jetonomy_profile_edit_fields', $current_user->ID );
+		\Jetonomy\render_action( 'jetonomy_profile_edit_fields', $current_user->ID );
 		?>
 
 		<div class="jt-form-actions">

@@ -28,6 +28,10 @@ class DemoBadgeAwardsTest extends WP_UnitTestCase {
 
 	public function set_up(): void {
 		parent::set_up();
+		// Awards are written by Pro's demo seeder (through Free's seed hooks), so Free alone has nothing to prove here.
+		if ( ! class_exists( \Jetonomy_Pro\Extensions\Custom_Badges\Extension::class ) ) {
+			$this->markTestSkipped( 'Needs Jetonomy Pro: the demo badge awards come from its seeder.' );
+		}
 		Schema::create_tables();
 		global $wpdb;
 		$this->badges = $wpdb->prefix . 'jt_pro_badges';

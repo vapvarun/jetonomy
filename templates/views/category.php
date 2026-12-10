@@ -63,6 +63,10 @@ $crumbs[] = array(
 );
 
 $jt_children = \Jetonomy\Models\Category::list_children( (int) $category->id );
+$jt_tree     = $jt_children ? \Jetonomy\Models\Space::top_by_category( \Jetonomy\Models\Space::preview_limit() ) : array(
+	'spaces' => array(),
+	'counts' => array(),
+);
 ?>
 <?php \Jetonomy\Template_Loader::breadcrumb( $crumbs ); ?>
 
@@ -79,6 +83,7 @@ $jt_children = \Jetonomy\Models\Category::list_children( (int) $category->id );
 						<p class="jt-cat-page-desc"><?php echo esc_html( $category->description ); ?></p>
 					<?php endif; ?>
 				</div>
+				<?php \Jetonomy\Template_Loader::partial( 'category-follow-button', array( 'category' => $category ) ); ?>
 			</div>
 
 			<?php
@@ -86,7 +91,8 @@ $jt_children = \Jetonomy\Models\Category::list_children( (int) $category->id );
 				'category-chips',
 				array(
 					'children'      => $jt_children,
-					'spaces_by_cat' => $jt_children ? \Jetonomy\Models\Space::visible_by_category() : array(),
+					'spaces_by_cat' => $jt_tree['spaces'],
+					'counts'        => $jt_tree['counts'],
 					'heading_level' => 2,
 				)
 			);

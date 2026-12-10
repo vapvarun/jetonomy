@@ -1,63 +1,57 @@
 {
   "journey": "C.gating.full-is-not-moderation",
-  "free": "0ab0fa5e",
-  "pro": "0496dc4",
-  "walked_at": "2026-11-12T11:08:00Z",
-  "walker": "claude self-qa",
+  "free": "9e7c0f76",
+  "pro": "1384326",
+  "walked_at": "2026-12-10T03:31:54Z",
+  "walker": "W2 (Claude)",
   "env": {
-    "mode": "Free+Pro combo (Pro: 16 extensions), Local by Flywheel",
-    "site": "http://forums.local",
+    "mode": "combo",
+    "site": "http://buddynext.local",
     "themes": [
-      "buddyx-pro (active)",
-      "buddyx",
-      "twentytwentyfive",
-      "reign-theme (temporary symlink)"
+      "reign-theme"
     ],
     "viewports": [
-      1440,
-      1024,
+      1280,
       390
     ],
     "schemes": [
-      "light",
-      "dark (BuddyX Pro / Reign toggle, prefers-color-scheme emulation for wp-admin)"
+      "light"
     ],
-    "browser": "Chromium via Playwright MCP",
-    "locale": "en_US (ar temporarily for RTL checks)"
+    "browser": "Playwright MCP + wp-cli REST dispatch",
+    "locale": "en_US"
   },
   "checks": {
     "c-gating-full-is-not-moderation.1": {
       "result": "pass",
-      "evidence": "Access Rules tab on Walk Pub/Walk Priv: add-form Grants select options are read:Read and participate:Participate only; a saved rule's grant select (table row) lists Read/Participate only; the 'How access rules work' Grants table has Read and Participate rows, no Full row."
+      "evidence": "Admin UI Access Rules tab space 5576: #rule-grants options = Read, Participate; each existing rule's grant select = Read/Participate; no 'Full' text anywhere on the tab (help lists Read and Participate only)."
     },
     "c-gating-full-is-not-moderation.2": {
       "result": "pass",
-      "evidence": "Admin REST POST /spaces/6582/access-rules {role subscriber, grants:full} -> 201, stored grants 'participate', space_role 'member', message 'Access rule added.'"
+      "evidence": "Admin REST POST /spaces/5576/access-rules {role, author, grants:'full'} -> 201, stored grants 'participate', space_role 'member' (rule 489), message 'Access rule added.'"
     },
     "c-gating-full-is-not-moderation.3": {
       "result": "pass",
-      "evidence": "walkrule3 (matched by that rule, not on roster): POST topic 201, POST reply 201, POST vote 200, POST /flags 201, PATCH own topic 200, DELETE own topic 200."
+      "evidence": "test_author (author role, matched by rule 489, not on roster): POST topic 201 (7186), reply 201, vote 200, POST /flags 201 (405), PATCH own topic 200 (edited)."
     },
     "c-gating-full-is-not-moderation.4": {
       "result": "pass",
-      "evidence": "walkrule3 on bob's topic page: no Edit, Delete, Close, Pin, Lock, Move, Merge or Moderate control; the only More options trigger belongs to his own reply."
+      "evidence": "Page HTML as test_author on another member's topic 7177: the only jt-more menu (Edit/Make Private/Delete) belongs to his own reply; the topic itself has no Edit/Delete/Close/Pin control."
     },
     "c-gating-full-is-not-moderation.5": {
       "result": "pass",
-      "evidence": "walkrule3 REST on bob's topic 13392: PATCH, DELETE, POST /close, POST /pin -> each 403 jetonomy_forbidden; DELETE on another member's reply (28868) also 403; admin GET afterwards shows title unchanged, is_closed false, is_sticky false, status publish."
+      "evidence": "test_author REST: PATCH /posts/7177, DELETE /posts/7177, POST /posts/7177/close, POST /posts/7177/pin -> each 403 jetonomy_forbidden; topic unchanged."
     },
     "c-gating-full-is-not-moderation.6": {
       "result": "pass",
-      "evidence": "walkrule3 opens /community/s/walk-priv/mod/ -> 'You do not have permission to moderate this space.' (no queue); POST /moderation/trash/post/13392 -> 403 jetonomy_forbidden.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-retag/walk-retag-gating-full-mod-denied.png"
+      "evidence": "test_author GET /community/s/walk-private-gate/mod/ -> HTTP 403 page 'You do not have permission to moderate this space.' (no queue); POST /moderation/trash/post/7177 -> 403 jetonomy_forbidden."
     },
     "c-gating-full-is-not-moderation.7": {
       "result": "pass",
-      "evidence": "Inserted a jt_access_rules row with grants='full', space_role='admin' for Walk Priv, ran Jetonomy\\DB\\Migrations\\Migration_2_0_7::up() via wp eval -> row reads grants=participate, space_role=member; admin REST rules list shows it as participate/member. Fixture rows deleted."
+      "evidence": "wp eval: set rule 489 grants='full', space_role='moderator' by SQL, ran Jetonomy\\DB\\Migrations\\Migration_2_0_7::up() -> row reads grants participate, space_role member; all other rule rows unchanged; list_for_space returns participate. (Ran the migration site-wide; it is idempotent and changed no other row.)"
     },
     "c-gating-full-is-not-moderation.8": {
       "result": "pass",
-      "evidence": "test_moderator (editor role, matched by an editor Participate rule so he can read the private space): /community/s/walk-priv/mod/ shows the Moderation queue (flags, Awaiting approval, Trash tabs); REST POST /posts/13392/pin -> 200 (toggled twice, left unpinned) and PATCH -> 200; comes from his WordPress role, not the rule."
+      "evidence": "test_moderator (editor role + site Moderate capability): POST /posts/7174/close on public space 5624 -> 200 (and re-open 200), via WP role not a rule. On the PRIVATE walk space 5576 (not on roster) he is refused (close -> 404 Topic not found, list 403), consistent with no-rule-hands-out-moderation.8 (a site moderator does not reach a private space he cannot read)."
     }
   },
   "proposed_checks": []

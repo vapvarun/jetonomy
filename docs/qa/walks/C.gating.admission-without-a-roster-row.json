@@ -1,71 +1,65 @@
 {
   "journey": "C.gating.admission-without-a-roster-row",
-  "free": "0ab0fa5e",
-  "pro": "0496dc4",
-  "walked_at": "2026-11-12T11:08:00Z",
-  "walker": "claude self-qa",
+  "free": "9e7c0f76",
+  "pro": "1384326",
+  "walked_at": "2026-12-10T03:37:49Z",
+  "walker": "W2 (Claude)",
   "env": {
-    "mode": "Free+Pro combo (Pro: 16 extensions), Local by Flywheel",
-    "site": "http://forums.local",
+    "mode": "combo",
+    "site": "http://buddynext.local",
     "themes": [
-      "buddyx-pro (active)",
-      "buddyx",
-      "twentytwentyfive",
-      "reign-theme (temporary symlink)"
+      "reign-theme"
     ],
     "viewports": [
-      1440,
-      1024,
+      1280,
       390
     ],
     "schemes": [
-      "light",
-      "dark (BuddyX Pro / Reign toggle, prefers-color-scheme emulation for wp-admin)"
+      "light"
     ],
-    "browser": "Chromium via Playwright MCP",
-    "locale": "en_US (ar temporarily for RTL checks)"
+    "browser": "Playwright MCP + wp-cli REST dispatch",
+    "locale": "en_US"
   },
   "checks": {
     "c-gating-admission-without-a-roster-row.1": {
       "result": "pass",
-      "evidence": "Walk Pub (private, Membership rule Walk Gold plan + Participate, added in the admin UI): before any Sync Members the Members tab reads 'Members (2)' and lists only Varun Dubey and Bob Martinez although walkrule/walkrule2/walkrule3 hold the plan and match the rule."
+      "evidence": "Space 5631 (private) membership rule bnp_tier_14 Participate. walk-bulk1 given a tier-14 subscription and removed from the roster; admin Members tab search 'walk-bulk1' total '1-25 of 81' (walk-bulk1 itself absent), roster row count 0."
     },
     "c-gating-admission-without-a-roster-row.2": {
       "result": "pass",
-      "evidence": "walkrule3 (matches the rule, not on roster) in the browser: space page lists topics with a New Topic link and no 'Request to join'; replied to bob's topic (POST /posts/13384/replies 201) and posted 'Membership rule topic from a non-roster member' (POST /spaces/6581/posts 201); roster still showed 2 rows afterwards."
+      "evidence": "walk-bulk1 (no roster row): REST GET /spaces/5631/posts 200 with topics, POST topic 201 (7319); page /community/s/walk-private-two/ as walk-bulk1 shows the topics and a New Topic link."
     },
     "c-gating-admission-without-a-roster-row.3": {
       "result": "pass",
-      "evidence": "Access Rules tab Sync Members -> toast 'Synced 3 existing members.', button 'Synced (3)'; Members (2) -> Members (5) with walkrule, walkrule2, walkrule3 listed as member.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-retag/walk-retag-gating-sync-members.png"
+      "evidence": "Admin UI Sync Members -> toast 'Synced 1 existing member.'; Members tab total went 81 -> 82 for the search and walk-bulk1 now has 1 roster row."
     },
     "c-gating-admission-without-a-roster-row.4": {
       "result": "pass",
-      "evidence": "'How access rules work' panel (membership available) ends: 'Membership rules are live. Access begins the moment a plan becomes active and ends when it lapses. There is nothing to sync or undo by hand. The \"Sync Members\" button on a membership rule below is only for listing those people on the roster as well.'"
+      "evidence": "Access Rules help on the tab reads: 'The \"Sync Members\" button on a membership rule below is only for listing those people on the roster as well.'"
     },
     "c-gating-admission-without-a-roster-row.5": {
       "result": "pass",
-      "evidence": "Guest: REST GET /spaces/6581/posts -> 403 jetonomy_forbidden and POST topic -> 401 rest_not_logged_in; the browser shows 'This space is private. Log in to see it.' with Log In / Register on the private Walk Priv space; no admission without login."
+      "evidence": "Guest on /community/s/walk-private-two/: 'This space is private. Log in to see it.', document title 'Community - Listora Directory (QA)', no topics."
     },
     "c-gating-admission-without-a-roster-row.6": {
       "result": "pass",
-      "evidence": "alice (does not hold the plan, not on roster): POST /spaces/6581/posts -> 403 jetonomy_forbidden 'You cannot post in this space.'; POST /posts/13384/replies -> 404 jetonomy_not_found 'Topic not found.'"
+      "evidence": "test_author (not matching the tier rule): POST topic 403 jetonomy_forbidden 'You cannot post in this space.'; POST reply to topic 7318 -> 404 jetonomy_not_found 'Topic not found.' (alice not used; test_author is the non-matching person)."
     },
     "c-gating-admission-without-a-roster-row.7": {
-      "result": "pass",
-      "evidence": "Fixture of 2000 users holding the plan: Sync Members on Walk Pub -> toast 'Synced 2000 existing members.' in about 1.3 s; DB space_members for the space 2005 rows = 2005 distinct users, member_count column 2005, 2003 'tier' rows (= 2000 + the 3 earlier matches); Members tab pages '1-25 of 2,005'."
+      "result": "blocked",
+      "evidence": "Needs a rule matching 2000 people; only ~140 real accounts exist on this shared site and seeding 2000 tier subscribers is a bulk seed the brief rules out. Sync with 310-row roster ran as a single request ('Synced 9', 'Synced 1')."
     },
     "c-gating-admission-without-a-roster-row.8": {
       "result": "pass",
-      "evidence": "Sync Members pressed three more times (two in quick succession): roster stays 2005 rows / 2005 distinct users, no duplicate roster rows."
+      "evidence": "Fired two Sync Members clicks in the same tick on the admin UI: both toasts 'Synced 0 existing members.'; roster has no duplicate (user_id, space_id) groups (PRIMARY KEY space_id,user_id) and walk-bulk1 has exactly 1 row."
     },
     "c-gating-admission-without-a-roster-row.9": {
-      "result": "pass",
-      "evidence": "Older space (Smoke Feed Priv id 1054, created 2026-09-04, private) given a Membership rule: walkrule (holds the plan, jt_space_members rows for him in that space: 0) GET /spaces/1054/posts -> 200 without a roster row; after the rule was deleted the same call -> 404 Space not found. (No genuine pre-2.0 space exists on this site.)"
+      "result": "blocked",
+      "evidence": "No pre-2.0 space/rule exists on this site (oldest access rules are from Aug 2026). Closest proxy: pre-existing rule 447 (space 5119 Pro Supporters Lounge, bnp_tier_14): walk-bulk2 with a tier-14 subscription and no roster row (count 0) GET /spaces/5119/posts -> 200 with topics. Not a true old-data walk."
     },
     "c-gating-admission-without-a-roster-row.10": {
       "result": "pass",
-      "evidence": "omar (holds the plan so the rule matches him; temporary space_ban on Walk Pub): POST topic and GET posts -> 403 jetonomy_user_space_banned 'You have been banned from this space and cannot take part in it.' - the ban wins."
+      "evidence": "omar is space-banned on my space 5576 (matched by the subscriber Participate rule): POST /spaces/5576/posts -> 403 jetonomy_user_space_banned; GET /spaces/5576/posts -> 403 jetonomy_user_space_banned; page as omar shows 'You have been banned from this space and cannot take part in it.' with no topics, topic URL 404. (GET /spaces/5576 metadata itself returns 200.) Off-Topic Lounge not used: it is public so a rule is irrelevant there."
     }
   },
   "proposed_checks": []

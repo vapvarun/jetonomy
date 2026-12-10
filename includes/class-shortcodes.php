@@ -50,9 +50,19 @@ class Shortcodes {
 			return null;
 		}
 
-		return is_digits( $ref )
+		$space = is_digits( $ref )
 			? Models\Space::find( absint( $ref ) )
 			: Models\Space::find_by_slug( $ref );
+
+		// The PAGE VIEWER decides, never the shortcode author: a hidden space
+		// (or one in a hidden category) answers exactly like a missing one, so
+		// the notice cannot confirm it exists. Private spaces stay resolvable
+		// (discoverable by design); rosters add readable_by_viewer() below.
+		if ( $space && Models\Space::concealed_from_viewer( $space, get_current_user_id() ) ) {
+			return null;
+		}
+
+		return $space;
 	}
 
 	/**
@@ -251,9 +261,9 @@ class Shortcodes {
 			$out   .= '<div class="jt-shortcode-post-meta">';
 			$out   .= esc_html( $author['name'] );
 			$out   .= ' · ' . esc_html( $post->space_title ?? '' );
-			$out .= ' · ' . esc_html( \Jetonomy\time_ago( (string) $post->created_at ) );
-			$out .= '</div>';
-			$out .= '<div class="jt-shortcode-post-stats">';
+			$out   .= ' · ' . esc_html( \Jetonomy\time_ago( (string) $post->created_at ) );
+			$out   .= '</div>';
+			$out   .= '<div class="jt-shortcode-post-stats">';
 			/* translators: %s: number of votes. */
 			$out .= '<span>' . esc_html( sprintf( _n( '%s vote', '%s votes', (int) $post->vote_score, 'jetonomy' ), number_format_i18n( (int) $post->vote_score ) ) ) . '</span>';
 			$out .= '<span>' . esc_html( count_label( (int) $post->reply_count, 'reply' ) ) . '</span>';
@@ -523,9 +533,12 @@ class Shortcodes {
 		$space     = null;
 
 		if ( '' !== $space_ref ) {
-			$space = is_digits( $space_ref )
-				? Models\Space::find( absint( $space_ref ) )
-				: Models\Space::find_by_slug( $space_ref );
+			$space = self::resolve_space_ref( $space_ref );
+
+			// A roster is members-only content: same test as GET /spaces/{id}/members.
+			if ( $space && ! Models\Space::readable_by_viewer( $space, get_current_user_id() ) ) {
+				$space = null;
+			}
 
 			if ( ! $space ) {
 				return self::config_notice(

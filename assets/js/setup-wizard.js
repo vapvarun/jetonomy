@@ -1,7 +1,8 @@
 /**
  * Jetonomy — Setup wizard.
  *
- * 3-step wizard run from the standalone setup page. Reads ajax URL,
+ * Wizard run from the standalone setup page: the steps the page renders (basics, first space; a host can remove
+ * either with the jetonomy_setup_steps filter) and a closing Done step. Steps are found in page order. Reads ajax URL,
  * nonce, site URL and the one label-dependent string from
  * window.jetonomySetup; the rest are translated with wp.i18n.
  */
@@ -21,8 +22,8 @@
 
 	var steps = document.querySelectorAll('.jt-step');
 	var stepDots = document.querySelectorAll('.jt-setup-step-dot');
-	var conn1 = document.getElementById('jt-conn-1');
-	var conn2 = document.getElementById('jt-conn-2');
+	var connectors = document.querySelectorAll('.jt-setup-step-connector');
+	var lastStep = steps.length;
 
 	function showStep(n) {
 		steps.forEach(function (el, i) {
@@ -33,8 +34,9 @@
 			dot.classList.toggle('jt-setup-step-dot--active', num === n);
 			dot.classList.toggle('jt-setup-step-dot--done', num < n);
 		});
-		if (conn1) { conn1.classList.toggle('jt-setup-step-connector--done', n > 1); }
-		if (conn2) { conn2.classList.toggle('jt-setup-step-connector--done', n > 2); }
+		connectors.forEach(function (conn, i) {
+			conn.classList.toggle('jt-setup-step-connector--done', n > i + 1);
+		});
 		window.scrollTo({ top: 0, behavior: 'smooth' });
 	}
 
@@ -72,15 +74,31 @@
 	}
 
 	var next1 = document.getElementById('jt-next-1');
+	var hasSpaceStep = !!document.getElementById('jt-step-2');
+
+	function typeValue() {
+		var typeEl = document.querySelector('input[name="jt-default-type"]:checked');
+		return typeEl ? typeEl.value : '';
+	}
+
 	if (next1) {
 		next1.addEventListener('click', function () {
 			hideError('jt-error-1');
-			var slug = slugInput ? sanitizeSlug(slugInput.value) : 'community';
+			var slug = slugInput ? sanitizeSlug(slugInput.value) : '';
 			if (!slug) {
 				showError('jt-error-1', __( 'Please enter a community URL slug.', 'jetonomy' ));
 				return;
 			}
-			showStep(2);
+			if (hasSpaceStep) {
+				showStep(2);
+				return;
+			}
+			// No first-space step (a host removed it): save the basics and finish.
+			doAjax('jetonomy_setup_save', { base_slug: slug, default_space_type: typeValue() || 'forum' }, next1, 'jt-error-1', function () {
+				communityUrl = siteUrl + slug + '/';
+				if (visitBtn) { visitBtn.href = communityUrl; }
+				showStep(lastStep);
+			});
 		});
 	}
 
@@ -126,9 +144,8 @@
 	var next2 = document.getElementById('jt-next-2');
 	if (next2) {
 		next2.addEventListener('click', function () {
-			var slug = slugInput ? sanitizeSlug(slugInput.value) : 'community';
-			var typeEl = document.querySelector('input[name="jt-default-type"]:checked');
-			var type = typeEl ? typeEl.value : 'forum';
+			var slug = slugInput ? sanitizeSlug(slugInput.value) : '';
+			var type = typeValue();
 			var catNameEl = document.getElementById('jt-cat-name');
 			var spaceNameEl = document.getElementById('jt-space-name');
 			var spaceDescEl = document.getElementById('jt-space-desc');
@@ -141,16 +158,14 @@
 				return;
 			}
 
-			doAjax('jetonomy_setup_save', {
-				base_slug: slug,
-				default_space_type: type,
-				category_name: catName,
-				space_name: spaceName,
-				space_description: spaceDesc
-			}, next2, 'jt-error-2', function () {
-				communityUrl = siteUrl + slug + '/';
+			// A basics field the page does not show is not sent, so the saved value stays.
+			var payload = { category_name: catName, space_name: spaceName, space_description: spaceDesc };
+			if (slug) { payload.base_slug = slug; }
+			if (type) { payload.default_space_type = type; }
+			doAjax('jetonomy_setup_save', payload, next2, 'jt-error-2', function () {
+				if (slug) { communityUrl = siteUrl + slug + '/'; }
 				if (visitBtn) { visitBtn.href = communityUrl; }
-				showStep(3);
+				showStep(lastStep);
 			});
 		});
 	}
@@ -158,17 +173,16 @@
 	var sampleBtn = document.getElementById('jt-create-sample');
 	if (sampleBtn) {
 		sampleBtn.addEventListener('click', function () {
-			var slug = slugInput ? sanitizeSlug(slugInput.value) : 'community';
-			var typeEl = document.querySelector('input[name="jt-default-type"]:checked');
-			var type = typeEl ? typeEl.value : 'forum';
+			var slug = slugInput ? sanitizeSlug(slugInput.value) : '';
+			var type = typeValue();
+			var payload = {};
+			if (slug) { payload.base_slug = slug; }
+			if (type) { payload.default_space_type = type; }
 
-			doAjax('jetonomy_setup_create_sample', {
-				base_slug: slug,
-				default_space_type: type
-			}, sampleBtn, 'jt-error-2', function () {
-				communityUrl = siteUrl + slug + '/';
+			doAjax('jetonomy_setup_create_sample', payload, sampleBtn, 'jt-error-2', function () {
+				if (slug) { communityUrl = siteUrl + slug + '/'; }
 				if (visitBtn) { visitBtn.href = communityUrl; }
-				showStep(3);
+				showStep(lastStep);
 			});
 		});
 	}

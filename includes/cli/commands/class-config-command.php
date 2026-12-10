@@ -132,6 +132,23 @@ final class Config_Command extends Base_Command {
 	}
 
 	/**
+	 * Put every role's Jetonomy capabilities back to the defaults.
+	 *
+	 * Role capabilities are not in `jetonomy_settings` and are not reachable over
+	 * REST (an app token must not edit who holds moderate or manage caps), so the
+	 * terminal and the Permissions tab are the two ways to reset them.
+	 *
+	 * ## EXAMPLES
+	 *     wp jetonomy config reset-role-caps
+	 *
+	 * @subcommand reset-role-caps
+	 */
+	public function reset_role_caps( $args, $assoc ): void {
+		\Jetonomy\Permissions\Capabilities::reset_to_defaults();
+		\WP_CLI::success( 'Role capabilities are back to the Jetonomy defaults.' );
+	}
+
+	/**
 	 * List immediate child keys at a path (or top level).
 	 *
 	 * ## OPTIONS

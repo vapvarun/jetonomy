@@ -1,65 +1,65 @@
 {
   "journey": "C.anon.tag",
-  "free": "11e21b47",
-  "pro": "05e4a11",
-  "walked_at": "2026-11-06T14:28:57.509863Z",
-  "walker": "release 2.0.7 free walk (Sonnet)",
+  "free": "9e7c0f76",
+  "pro": "1384326",
+  "walked_at": "2026-12-10T03:20:03Z",
+  "walker": "QA lead agent (Opus), Jetonomy 2.2.0 release walk",
   "env": {
-    "mode": "free-only",
-    "site": "http://localhost:8912",
+    "mode": "combo",
+    "site": "http://localhost:8899 (seeded Release Smoke stack, read-only) + http://buddynext.local",
     "themes": [
       "reign-theme"
     ],
     "viewports": [
-      1440,
-      390
+      390,
+      1280
     ],
     "schemes": [
       "light"
     ],
-    "browser": "Chromium via Playwright MCP",
+    "browser": "headless Chromium via chrome-devtools MCP",
     "locale": "en_US"
   },
   "checks": {
     "c-anon-tag.1": {
       "result": "pass",
-      "evidence": "Guest /community/tag/performance/ HTTP 200 header '45 topics'; 30 on page 1 + 15 on ?pg=2 = 45 listed"
+      "evidence": "Seeded stack localhost:8899 (Free+Pro 2.2.0, same tree), guest: /community/tag/webhooks/ header '37 topics', page 1 lists 30 rows, ?pg=2 lists 7, 0 overlap, 37 unique = header; all 12 tags checked: page header equals REST post_count. Also buddynext.local /tag/dark-mode/ header '1 topic'."
     },
     "c-anon-tag.2": {
       "result": "pass",
-      "evidence": "Guest /community/tag/partner-pricing/ (tag only on a Partner Program topic; the seed has no CAB-only tag): '0 topics', 'No topics with this tag yet.', no title or count from the private topic"
+      "evidence": "Substituted tag: no tag is used only in Customer Advisory Board on 8899; partner-pricing is used only in Partner Program (private). Guest GET /community/tag/partner-pricing/ -> 200, 0 rows, header '0 topics', no title text; guest REST /tags does not list partner-pricing at all. buddynext.local: temp tag walk-privtag on a topic in private space 13 -> guest page 0 rows, header '0 topics', title not in HTML, REST omits it (fixture cleaned)."
     },
     "c-anon-tag.3": {
       "result": "pass",
-      "evidence": "Guest REST /tags: performance 45, email 31, roadmap 33 ... all lower than the all-rows counts (46, 35, 34); partner-pricing absent"
+      "evidence": "8899 guest REST /tags counts vs DB: webhooks 37 (stored 40, 3 private), migration 34 (37, 3), moderation 22 (24, 2), api 31 (33), billing 33 (35), email 36 (38) - REST equals public-space published topics for every tag. buddynext.local: 13/13 tags equal public-space published count."
     },
     "c-anon-tag.4": {
       "result": "pass",
-      "evidence": "/community/tag/no-such-tag/ HTTP 404 'Tag not found.' with Browse spaces link, no PHP error"
+      "evidence": "Guest GET /community/tag/no-such-tag/ -> HTTP 404 on both sites, themed not-found page, no 'Fatal|Warning:|Notice:|Stack trace' in body."
     },
     "c-anon-tag.5": {
       "result": "pass",
-      "evidence": "Guest sidebar POPULAR TAGS (performance 45, email 31, roadmap 33, webhooks 31...) equals REST counts and tag page header counts"
+      "evidence": "8899 guest sidebar Popular tags at 390: webhooks 37, email 36, migration 34, billing 33, mobile 34; each equals the header on that tag's page and REST count."
     },
     "c-anon-tag.6": {
       "result": "pass",
-      "evidence": "bob: /tag/partner-pricing/ shows '1 topic' with 'Referral fees for 2026: what changed'; guest sees 0. bob REST performance 46 vs guest 45."
+      "evidence": "8899 ?autologin=bob (user 10, member of partner-program, not of customer-advisory-board): /tag/partner-pricing/ shows 1 row '1 topic' (guest 0); /tag/webhooks/ bob '40 topics' vs guest '37 topics' (3 private-space topics counted for bob only)."
     },
     "c-anon-tag.7": {
       "result": "pass",
-      "evidence": "Same as tag.4: HTTP 404, title 'Page not available', no PHP error text"
+      "evidence": "Same request as .4: status 404, themed page, no PHP error text."
     },
     "c-anon-tag.8": {
       "result": "pass",
-      "evidence": "performance (45) paginates: page 1 has 30, ?sort=latest&pg=2 has 15, no duplicates between pages (only the 5 sidebar Trending links repeat)"
+      "evidence": "8899 /tag/webhooks/ (37 topics): page 1 = 30 rows, ?pg=2 = 7 rows, overlap 0, no duplicates within either page, 37 unique = header. Pager link 'Next' -> ?sort=latest&pg=2."
     },
     "c-anon-tag.9": {
       "result": "pass",
-      "evidence": "390px /tag/performance/: no horizontal scroll"
+      "evidence": "8899 /community/tag/webhooks/ at 390x844 touch: documentElement.scrollWidth 390 = innerWidth, 30 rows, 0 rows with scrollWidth>clientWidth."
     },
     "c-anon-tag.10": {
       "result": "pass",
-      "evidence": "Guest REST tag counts equal tag page counts (performance 45 both)"
+      "evidence": "Same data as .1/.3: for all 12 tags on 8899 REST post_count equals the guest tag-page header count; buddynext.local 13/13 equal to the DB public count."
     }
   },
   "proposed_checks": []

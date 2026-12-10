@@ -818,17 +818,18 @@ class Moderation_Service {
 	 * jetonomy_check_content). The content stays live; the flag puts it in the
 	 * moderation queue with reporter_id 0. Flag::create() bumps flag_count.
 	 *
-	 * @param string $type 'post' or 'reply'.
-	 * @param int    $id   Object row ID.
+	 * @param string $type        'post' or 'reply'.
+	 * @param int    $id          Object row ID.
+	 * @param string $description Why it was flagged, shown in the queue. Empty = the generic rule sentence.
 	 */
-	public static function auto_flag( string $type, int $id ): void {
+	public static function auto_flag( string $type, int $id, string $description = '' ): void {
 		$flag_id = Flag::create(
 			array(
 				'reporter_id' => 0,
 				'object_type' => $type,
 				'object_id'   => $id,
 				'reason'      => 'other',
-				'description' => __( 'Flagged automatically by a moderation rule.', 'jetonomy' ),
+				'description' => '' !== $description ? $description : __( 'Flagged automatically by a moderation rule.', 'jetonomy' ),
 			)
 		);
 		if ( $flag_id ) {

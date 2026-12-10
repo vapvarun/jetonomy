@@ -1196,6 +1196,24 @@ function jtFlagField( field, errEl, onFix ) {
 window.jetonomyFlagField = jtFlagField;
 
 /**
+ * Wrap an inline editor body in the composer's own toolbar (cloned from the page's
+ * #jt-editor-bar-template, the same markup as a new post) and bind it through composer.js.
+ * Returns the wrapper to append; without the template the bare body is returned.
+ *
+ * @param {HTMLElement} editable The contenteditable body.
+ * @return {HTMLElement} The `.jt-editor` wrapper, or `editable` itself when no toolbar is available.
+ */
+function jtWithEditorToolbar( editable ) {
+    const tpl = document.getElementById( 'jt-editor-bar-template' );
+    if ( ! tpl || typeof window.jetonomyBindEditor !== 'function' ) return editable;
+    const wrap = document.createElement( 'div' );
+    wrap.className = 'jt-editor';
+    wrap.append( tpl.content.cloneNode( true ), editable );
+    window.jetonomyBindEditor( wrap );
+    return wrap;
+}
+
+/**
  * Show an empty-body error under an inline editor (topic or reply edit in place),
  * tied to the editable. Reuses one message element per editor.
  *
@@ -1218,32 +1236,23 @@ function jtInlineEditorEmpty( editable ) {
  * Light the arrows for the vote the member really has, when the response says (user_vote: 1, -1 or 0).
  *
  * Two requests from one member can cross (up in one tab, down in another): the loser's own click says which arrow it
- * pressed, but the stored vote is the other one. Returns false when the response carries no stored vote, so the
- * caller falls back to what the click implies.
+ * pressed, but the stored vote is the other one. Every vote response carries `user_vote`, so the response alone decides.
  *
  * @param {Object}      data   REST vote response.
  * @param {HTMLElement} upEl   The upvote button, or null.
  * @param {HTMLElement} downEl The downvote button, or null.
- * @return {boolean} Whether the stored vote was applied.
  */
 function jetonomyShowStoredVote( data, upEl, downEl ) {
-    if ( ! data || typeof data.user_vote !== 'number' ) return false;
-    jetonomySetVoted( upEl, data.user_vote > 0 );
-    jetonomySetVoted( downEl, data.user_vote < 0 );
-    return true;
+    const vote = data && typeof data.user_vote === 'number' ? data.user_vote : 0;
+    jetonomySetVoted( upEl, vote > 0 );
+    jetonomySetVoted( downEl, vote < 0 );
 }
 
 function jetonomySetVoted( el, on ) {
     if ( ! el ) return;
     el.classList.toggle( 'voted', !! on );
     el.setAttribute( 'aria-pressed', on ? 'true' : 'false' );
-    // "Remove your upvote" while active, so a second press reads as taking the
-    // vote back (jetonomy_vote_attrs() renders both labels).
-    const label = on ? el.dataset.jtLabelOn : el.dataset.jtLabelOff;
-    if ( label ) {
-        el.setAttribute( 'title', label );
-        el.setAttribute( 'aria-label', label );
-    }
+    // The name stays put (jetonomy_vote_attrs()); aria-pressed is the state.
 }
 
 /**
@@ -1652,6 +1661,21 @@ const { state, actions } = store( 'jetonomy', {
             const list = row && row.closest( '.jt-subs-list' );
             if ( row ) row.remove();
             if ( list && ! list.querySelector( '.jt-subs-row' ) ) window.location.reload();
+        },
+
+        // ── Follow every readable space (queued job, no notifications) ──
+        *followAllSpaces() {
+            const btn = getElement().ref;
+            if ( ! ( yield jetonomyConfirm( state.i18n?.followAllConfirm || 'Follow every space you can read?' ) ) ) return;
+
+            btn.disabled = true;
+            const res = yield window.jetonomyRest.restFetch( '/subscriptions/follow-all-spaces', { method: 'POST', body: {} } );
+            if ( ! res.ok ) {
+                btn.disabled = false;
+                if ( window.bnToast ) window.bnToast( ( res.data && res.data.message ) || state.i18n?.followAllFailed || 'Could not follow them. Please try again.', 'error' );
+                return;
+            }
+            if ( window.bnToast ) window.bnToast( state.i18n?.followAllQueued || 'Following your spaces. Reload in a moment.' );
         },
 
         // ── Private replies (1.8.1) ──
@@ -2161,14 +2185,8 @@ const { state, actions } = store( 'jetonomy', {
                     if ( data && data.score !== undefined ) {
                         state.postScores[ postId ] = data.score;
                     }
-                    if ( jetonomyShowStoredVote( data, btnEl, downSibling ) ) {
-                        // The member's stored vote decides the arrows.
-                    } else if ( data && data.action === 'removed' ) {
-                        jetonomySetVoted( btnEl, false );
-                    } else {
-                        jetonomySetVoted( btnEl, true );
-                        jetonomySetVoted( downSibling, false );
-                    }
+                    // The server always answers with the member's stored vote; it decides the arrows.
+                    jetonomyShowStoredVote( data, btnEl, downSibling );
                     jetonomyVoteToast( data );
                 },
                 revert: ( snap ) => {
@@ -2217,14 +2235,8 @@ const { state, actions } = store( 'jetonomy', {
                     if ( data && data.score !== undefined ) {
                         state.postScores[ postId ] = data.score;
                     }
-                    if ( jetonomyShowStoredVote( data, upSibling, btnEl ) ) {
-                        // The member's stored vote decides the arrows.
-                    } else if ( data && data.action === 'removed' ) {
-                        jetonomySetVoted( btnEl, false );
-                    } else {
-                        jetonomySetVoted( btnEl, true );
-                        jetonomySetVoted( upSibling, false );
-                    }
+                    // The server always answers with the member's stored vote; it decides the arrows.
+                    jetonomyShowStoredVote( data, upSibling, btnEl );
                     jetonomyVoteToast( data );
                 },
                 revert: ( snap ) => {
@@ -2274,14 +2286,8 @@ const { state, actions } = store( 'jetonomy', {
                         state.replyScores[ replyId ] = data.score;
                         if ( scoreEl ) scoreEl.textContent = String( data.score );
                     }
-                    if ( jetonomyShowStoredVote( data, btnEl, downSibling ) ) {
-                        // The member's stored vote decides the arrows.
-                    } else if ( data && data.action === 'removed' ) {
-                        jetonomySetVoted( btnEl, false );
-                    } else {
-                        jetonomySetVoted( btnEl, true );
-                        jetonomySetVoted( downSibling, false );
-                    }
+                    // The server always answers with the member's stored vote; it decides the arrows.
+                    jetonomyShowStoredVote( data, btnEl, downSibling );
                     jetonomyVoteToast( data );
                 },
                 revert: ( snap ) => {
@@ -2335,14 +2341,8 @@ const { state, actions } = store( 'jetonomy', {
                         state.replyScores[ replyId ] = data.score;
                         if ( scoreEl ) scoreEl.textContent = String( data.score );
                     }
-                    if ( jetonomyShowStoredVote( data, upSibling, btnEl ) ) {
-                        // The member's stored vote decides the arrows.
-                    } else if ( data && data.action === 'removed' ) {
-                        jetonomySetVoted( btnEl, false );
-                    } else {
-                        jetonomySetVoted( btnEl, true );
-                        jetonomySetVoted( upSibling, false );
-                    }
+                    // The server always answers with the member's stored vote; it decides the arrows.
+                    jetonomyShowStoredVote( data, upSibling, btnEl );
                     jetonomyVoteToast( data );
                 },
                 revert: ( snap ) => {
@@ -2386,12 +2386,11 @@ const { state, actions } = store( 'jetonomy', {
             editor.style.cssText = 'margin:8px 0';
 
             const editable = document.createElement( 'div' );
-            editable.className = 'jt-reply-editor-body jt-input';
+            editable.className = 'jt-editor-body jt-reply-editor-body';
             editable.contentEditable = 'true';
             editable.setAttribute( 'role', 'textbox' );
             editable.setAttribute( 'aria-multiline', 'true' );
             editable.setAttribute( 'aria-label', state.i18n?.editReply || 'Edit reply' );
-            editable.style.cssText = 'width:100%;min-height:4rem;padding:0.5rem 0.75rem;box-sizing:border-box;';
             editable.innerHTML = bodyEl.innerHTML.trim();
 
             const btnRow = document.createElement( 'div' );
@@ -2408,7 +2407,7 @@ const { state, actions } = store( 'jetonomy', {
             saveBtn.type = 'button';
 
             btnRow.append( cancelBtn, saveBtn );
-            editor.append( editable, btnRow );
+            editor.append( jtWithEditorToolbar( editable ), btnRow );
             bodyEl.after( editor );
             editable.focus();
             // Caret to end of content (matches editPost behaviour).
@@ -2580,8 +2579,15 @@ const { state, actions } = store( 'jetonomy', {
                             else gone = true;
                         }
                     } catch { /* fall through */ }
-                    // Already unfollowed elsewhere (another tab): show the real state.
-                    if ( gone ) applyFollowingUI( false );
+                    // No row of its own: unfollowed elsewhere (another tab), or followed only through its category.
+                    if ( gone ) {
+                        const sp = yield window.jetonomyRest.restFetch( `/spaces/${ spaceId }` );
+                        if ( sp.ok && sp.data && sp.data.is_subscribed ) {
+                            if ( window.bnToast ) window.bnToast( state.i18n?.followedViaCategory || 'You follow this through its category. Unfollow the category to stop.' );
+                        } else {
+                            applyFollowingUI( false );
+                        }
+                    }
                     if ( ! subscriptionId ) return;
                 }
 
@@ -2603,6 +2609,67 @@ const { state, actions } = store( 'jetonomy', {
                             window.bnToast( wasFollowing
                                 ? ( state.i18n?.unfollowedSpace || 'Unfollowed space' )
                                 : ( state.i18n?.followingSpace || 'Following space' )
+                            );
+                        }
+                    },
+                    revert: ( snap ) => { applyFollowingUI( snap.wasFollowing ); },
+                    toastOnError: true,
+                    errorFallback: state.i18n?.failedSave || 'Failed to save.',
+                } );
+            } finally {
+                jtFollowBusy.delete( busyKey );
+            }
+        },
+
+        // ── Follow category ──
+        // One subscription row per category; its spaces (including ones added later) are derived
+        // server-side, so unfollowing never touches a space the member follows directly.
+        *followCategory() {
+            const btnEl = getElement().ref;
+            const catId = btnEl.dataset.categoryId;
+            const wasFollowing = btnEl.dataset.following === '1';
+            if ( ! catId ) return;
+            const busyKey = `category:${ catId }`;
+            if ( jtFollowBusy.has( busyKey ) ) return;
+            jtFollowBusy.add( busyKey );
+            try {
+                const labelEl = btnEl.querySelector( '.jt-follow-label' ) || btnEl;
+                const applyFollowingUI = ( following ) => {
+                    const named = following ? btnEl.dataset.labelOn : btnEl.dataset.labelOff;
+                    if ( named ) btnEl.setAttribute( 'aria-label', named );
+                    btnEl.dataset.following = following ? '1' : '0';
+                    labelEl.textContent = following ? ( state.i18n?.following || 'Following' ) : ( state.i18n?.follow || 'Follow' );
+                    btnEl.classList.toggle( 'jt-btn-fill', following );
+                    btnEl.classList.toggle( 'jt-following', following );
+                    btnEl.classList.toggle( 'jt-btn-ghost', ! following );
+                };
+
+                let subscriptionId = null;
+                if ( wasFollowing ) {
+                    const res = yield window.jetonomyRest.restFetch( `/subscriptions?object_type=category&object_id=${ catId }` );
+                    const subs = ( res.ok && res.data && res.data.data ) || [];
+                    if ( subs.length > 0 ) subscriptionId = subs[ 0 ].id;
+                    // Already unfollowed elsewhere (another tab): show the real state.
+                    else if ( res.ok ) applyFollowingUI( false );
+                    if ( ! subscriptionId ) return;
+                }
+
+                yield window.jetonomyOptimistic.gen( {
+                    apply: () => {
+                        applyFollowingUI( ! wasFollowing );
+                        return { wasFollowing };
+                    },
+                    fetch: () => wasFollowing
+                        ? window.jetonomyRest.restFetch( `/subscriptions/${ subscriptionId }`, { method: 'DELETE' } )
+                        : window.jetonomyRest.restFetch( '/subscriptions', {
+                            method: 'POST',
+                            body: { object_type: 'category', object_id: parseInt( catId, 10 ), via: 'both' },
+                        } ),
+                    onSuccess: () => {
+                        if ( window.bnToast ) {
+                            window.bnToast( wasFollowing
+                                ? ( state.i18n?.unfollowedCategory || 'Unfollowed' )
+                                : ( state.i18n?.followingCategory || 'Following' )
                             );
                         }
                     },
@@ -2705,7 +2772,7 @@ const { state, actions } = store( 'jetonomy', {
             const encodedTitle = encodeURIComponent( title || '' );
 
             // Lucide SVG icons (MIT). Mirror the files at
-            // assets/icons/{link,twitter-x,facebook,linkedin}.svg so the PHP
+            // assets/icons/{link,twitter-x,facebook,linkedin}.svg (bluesky has no file) so the PHP
             // side can render the same glyphs via jetonomy_echo_icon().
             // Paths use stroke="currentColor" so they inherit the dropdown
             // item's text color (default + hover).
@@ -2714,6 +2781,7 @@ const { state, actions } = store( 'jetonomy', {
                 x:        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l16 16"/><path d="M20 4L4 20"/></svg>',
                 facebook: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>',
                 linkedin: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>',
+                bluesky:  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 10.8c-1.087-2.114-4.046-6.053-6.798-7.995C2.566.944 1.561 1.266.902 1.565.139 1.908 0 3.08 0 3.768c0 .69.378 5.65.624 6.479.815 2.736 3.713 3.66 6.383 3.364.136-.02.275-.039.415-.056-.138.022-.276.04-.415.056-3.912.58-7.387 2.005-2.83 7.078 5.013 5.19 6.87-1.113 7.823-4.308.953 3.195 2.05 9.271 7.733 4.308 4.267-4.308 1.172-6.498-2.74-7.078a8.741 8.741 0 0 1-.415-.056c.14.017.279.036.415.056 2.67.297 5.568-.628 6.383-3.364.246-.828.624-5.79.624-6.478 0-.69-.139-1.861-.902-2.206-.659-.298-1.664-.62-4.3 1.24C16.046 4.748 13.087 8.687 12 10.8Z"/></svg>',
             };
 
             // Copy-link handler. The clipboard mechanics (and the reason the
@@ -2730,11 +2798,16 @@ const { state, actions } = store( 'jetonomy', {
                 );
             };
 
+            // Network rows come from PHP (Jetonomy\share_networks(), filter
+            // jetonomy_share_networks); the template carries {url} and {title}.
+            const networks = ( state.shareNetworks || [] ).map( ( n ) => ( {
+                label: n.label,
+                icon: LUCIDE[ n.icon ] || LUCIDE.link,
+                href: n.url.replace( '{url}', encodedUrl ).replace( '{title}', encodedTitle ),
+            } ) );
             const items = [
-                { label: state.i18n?.copyLink || 'Copy link', icon: LUCIDE.link,     action: () => { copyLink(); cleanup(); } },
-                { label: 'Twitter / X',                        icon: LUCIDE.x,        href: `https://twitter.com/intent/tweet?url=${ encodedUrl }&text=${ encodedTitle }` },
-                { label: 'Facebook',                           icon: LUCIDE.facebook, href: `https://www.facebook.com/sharer/sharer.php?u=${ encodedUrl }` },
-                { label: 'LinkedIn',                           icon: LUCIDE.linkedin, href: `https://www.linkedin.com/sharing/share-offsite/?url=${ encodedUrl }` },
+                { label: state.i18n?.copyLink || 'Copy link', icon: LUCIDE.link, action: () => { copyLink(); cleanup(); } },
+                ...networks,
             ];
 
             // Parse a trusted Lucide SVG string (static constants above) into
@@ -2852,19 +2925,13 @@ const { state, actions } = store( 'jetonomy', {
             const postId = btnEl.dataset.postId;
             if ( ! postId ) return;
 
-            // One place that moves every part of the bookmarked state (data attribute, class,
-            // title, accessible name and pressed state) for the optimistic apply, the server
-            // reconcile and the revert. The icon colour is the visual feedback; a screen-reader
-            // user needs the accessible name and pressed state to change too.
+            // One place that moves the bookmarked state (data attribute, class, pressed state) for
+            // the optimistic apply, the server reconcile and the revert. The name stays "Bookmark":
+            // aria-pressed is the state, so a name that also flipped would read "Remove bookmark, pressed".
             const setBookmarked = ( on ) => {
                 on = !! on;
-                const label = on
-                    ? ( state.i18n?.removeBookmark || 'Remove bookmark' )
-                    : ( state.i18n?.bookmark || 'Bookmark' );
                 btnEl.dataset.bookmarked = on ? '1' : '0';
                 btnEl.classList.toggle( 'bookmarked', on );
-                btnEl.title = label;
-                btnEl.setAttribute( 'aria-label', label );
                 btnEl.setAttribute( 'aria-pressed', on ? 'true' : 'false' );
             };
 
@@ -3042,12 +3109,11 @@ const { state, actions } = store( 'jetonomy', {
             editor.style.cssText = 'margin:8px 0';
 
             const editable = document.createElement( 'div' );
-            editable.className = 'jt-post-editor-body jt-input';
+            editable.className = 'jt-editor-body jt-post-editor-body';
             editable.contentEditable = 'true';
             editable.setAttribute( 'role', 'textbox' );
             editable.setAttribute( 'aria-multiline', 'true' );
             editable.setAttribute( 'aria-label', state.i18n?.editPost || 'Edit post' );
-            editable.style.cssText = 'width:100%;min-height:6rem;padding:0.5rem 0.75rem;box-sizing:border-box;';
             // Preserve the original HTML (including any <img>, <a>, <strong>,
             // etc.). This is the whole fix — innerHTML instead of innerText.
             editable.innerHTML = bodyEl.innerHTML.trim();
@@ -3066,7 +3132,7 @@ const { state, actions } = store( 'jetonomy', {
             saveBtn.type = 'button';
 
             btnRow.append( cancelBtn, saveBtn );
-            editor.append( editable );
+            editor.append( jtWithEditorToolbar( editable ) );
             if ( fieldsBlock ) {
                 fieldsBlock.hidden = false;
                 editor.append( fieldsBlock );

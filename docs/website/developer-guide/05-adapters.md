@@ -122,7 +122,7 @@ interface Search_Adapter {
 
 interface Search_Query_Adapter extends Search_Adapter {
     /**
-     * $args: type ('post'|'reply'|'space'|'tag'), q, space_id, date_from, date_to (Y-m-d),
+     * $args: type ('post'|'reply'|'space'|'category'|'tag'), q, space_id, date_from, date_to (Y-m-d),
      *        author_id, tag_slug, sort ('relevance'|'newest'|'votes'), limit, offset, with_total.
      * An empty q with a space, tag or author is a listing of that scope, newest first.
      *

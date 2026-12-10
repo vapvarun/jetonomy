@@ -279,7 +279,7 @@ class Asgaros_Importer extends Importer {
 					'title'       => self::plain_text( $forum->name ),
 					// Identity lives in jt_import_map, so a name that matches one
 					// of the owner's own spaces imports beside it as "<slug>-1".
-					'slug'        => Space::unique_slug( self::clean_slug( self::forum_slug( $forum ) ) ?: 'forum-' . $forum->id ),
+					'slug'        => self::clean_slug( self::forum_slug( $forum ) ) ?: 'forum-' . $forum->id,
 					'description' => self::plain_text( $forum->description ?? '' ),
 					'visibility'  => $access['visibility'],
 					'join_policy' => $access['join_policy'],
@@ -287,7 +287,7 @@ class Asgaros_Importer extends Importer {
 				)
 			);
 
-			if ( $space_id ) {
+			if ( $space_id && ! is_wp_error( $space_id ) ) {
 				$this->map_id( 'forum', (int) $forum->id, $space_id );
 				$this->remember( 'space', (int) $forum->id, (int) $space_id );
 				++$this->imported;

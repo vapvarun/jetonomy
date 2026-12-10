@@ -468,7 +468,7 @@ class Users_Controller extends Base_Controller {
 		// header hover card passes the /u/{nicename} slug, which differs from
 		// the login for usernames like name@example.com, so fall back to it.
 		$raw     = (string) $request->get_param( 'login' );
-		$wp_user = get_user_by( 'login', sanitize_user( rawurldecode( $raw ) ) ) ?: \Jetonomy\profile_user( $raw );
+		$wp_user = \Jetonomy\profile_user( $raw );
 		if ( ! $wp_user ) {
 			return $this->not_found( 'User' );
 		}

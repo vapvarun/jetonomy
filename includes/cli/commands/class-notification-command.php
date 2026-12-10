@@ -88,7 +88,7 @@ final class Notification_Command extends Base_Command {
 	 * : Recipient user ID.
 	 *
 	 * [--limit=<n>]
-	 * : Page size.
+	 * : Page size. Whole number, 1 or more.
 	 * ---
 	 * default: 20
 	 * ---
@@ -161,7 +161,7 @@ final class Notification_Command extends Base_Command {
 	 * ## OPTIONS
 	 *
 	 * <notification_id>
-	 * : Notification row ID.
+	 * : Notification row ID. Whole number, 1 or more.
 	 *
 	 * [--format=<format>]
 	 * : Output format.

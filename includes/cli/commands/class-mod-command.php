@@ -72,7 +72,7 @@ final class Mod_Command extends Base_Command {
 	 * ## OPTIONS
 	 *
 	 * <flag_id>
-	 * : Flag row ID to resolve.
+	 * : Flag row ID to resolve. Whole number, 1 or more.
 	 *
 	 * --resolver=<user_id>
 	 * : User ID of the moderator recording the decision.
@@ -129,7 +129,7 @@ final class Mod_Command extends Base_Command {
 	 * ---
 	 *
 	 * [--space=<id>]
-	 * : Space ID (required when type=space_ban, refused with any other type).
+	 * : Space ID (required when type=space_ban, refused with any other type). Whole number, 1 or more.
 	 *
 	 * [--reason=<text>]
 	 * : Optional human-readable reason. Not stored for type=ip_ban.
@@ -209,7 +209,7 @@ final class Mod_Command extends Base_Command {
 	 * ## OPTIONS
 	 *
 	 * <restriction_id>
-	 * : Restriction row ID.
+	 * : Restriction row ID. Whole number, 1 or more.
 	 *
 	 * [--format=<format>]
 	 * : Output format. Default: table.

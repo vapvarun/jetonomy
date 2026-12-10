@@ -21,7 +21,7 @@ use Jetonomy\DB\Schema;
 class AsgarosImporterSoupTest extends WP_UnitTestCase {
 
 	private const SOUP       = '<div>first line<br>second line</div><div><br></div><div>next paragraph</div>';
-	private const NORMALIZED = "<p>first line<br />second line</p>\n<p>next paragraph</p>";
+	private const NORMALIZED = "<p>first line<br>second line</p>\n<p>next paragraph</p>";
 
 	/** @var string[] Fully-prefixed source table names, dropped in tear_down. */
 	private array $tables = array();
@@ -101,12 +101,24 @@ class AsgarosImporterSoupTest extends WP_UnitTestCase {
 		$p      = $wpdb->prefix;
 		$author = self::factory()->user->create( array( 'role' => 'administrator' ) );
 
-		$wpdb->insert( "{$p}forum_forums", array( 'name' => 'Imported Asgaros Forum', 'parent_forum' => 0, 'sort' => 0 ) );
+		$wpdb->insert(
+			"{$p}forum_forums",
+			array(
+				'name'         => 'Imported Asgaros Forum',
+				'parent_forum' => 0,
+				'sort'         => 0,
+			)
+		);
 		$forum_id = (int) $wpdb->insert_id;
 
 		$wpdb->insert(
 			"{$p}forum_topics",
-			array( 'name' => 'Asgaros soup topic', 'parent_id' => $forum_id, 'author_id' => $author, 'approved' => 1 )
+			array(
+				'name'      => 'Asgaros soup topic',
+				'parent_id' => $forum_id,
+				'author_id' => $author,
+				'approved'  => 1,
+			)
 		);
 		$topic_id = (int) $wpdb->insert_id;
 
@@ -114,11 +126,21 @@ class AsgarosImporterSoupTest extends WP_UnitTestCase {
 		// carry the soup a real TinyMCE-era forum stores.
 		$wpdb->insert(
 			"{$p}forum_posts",
-			array( 'parent_id' => $topic_id, 'author_id' => $author, 'text' => self::SOUP, 'date' => '2026-01-01 00:00:00' )
+			array(
+				'parent_id' => $topic_id,
+				'author_id' => $author,
+				'text'      => self::SOUP,
+				'date'      => '2026-01-01 00:00:00',
+			)
 		);
 		$wpdb->insert(
 			"{$p}forum_posts",
-			array( 'parent_id' => $topic_id, 'author_id' => $author, 'text' => self::SOUP, 'date' => '2026-01-02 00:00:00' )
+			array(
+				'parent_id' => $topic_id,
+				'author_id' => $author,
+				'text'      => self::SOUP,
+				'date'      => '2026-01-02 00:00:00',
+			)
 		);
 
 		$importer = new \Jetonomy\Import\Asgaros_Importer();
@@ -129,7 +151,7 @@ class AsgarosImporterSoupTest extends WP_UnitTestCase {
 		$this->assertNotNull( $post, 'the importer must create the jt_posts row' );
 		$this->assertSame(
 			self::NORMALIZED,
-			$post->content,
+			str_replace( '<br />', '<br>', $post->content ),
 			'an imported topic body must persist as paragraphs, not the div soup Asgaros stored'
 		);
 
@@ -139,7 +161,7 @@ class AsgarosImporterSoupTest extends WP_UnitTestCase {
 		$this->assertNotNull( $reply, 'the importer must create the jt_replies row' );
 		$this->assertSame(
 			self::NORMALIZED,
-			$reply->content,
+			str_replace( '<br />', '<br>', $reply->content ),
 			'an imported reply must persist as paragraphs too'
 		);
 
@@ -160,12 +182,27 @@ class AsgarosImporterSoupTest extends WP_UnitTestCase {
 		$author = self::factory()->user->create();
 
 		$wpdb->insert( "{$p}forum_forums", array( 'name' => 'Rerun Forum' ) );
-		$forum_id = (int) $wpdb->insert_id;
+		$forum_id  = (int) $wpdb->insert_id;
 		$add_topic = function ( string $title, array $dates ) use ( $wpdb, $p, $forum_id, $author ): void {
-			$wpdb->insert( "{$p}forum_topics", array( 'name' => $title, 'parent_id' => $forum_id, 'author_id' => $author ) );
+			$wpdb->insert(
+				"{$p}forum_topics",
+				array(
+					'name'      => $title,
+					'parent_id' => $forum_id,
+					'author_id' => $author,
+				)
+			);
 			$topic_id = (int) $wpdb->insert_id;
 			foreach ( $dates as $date ) {
-				$wpdb->insert( "{$p}forum_posts", array( 'parent_id' => $topic_id, 'author_id' => $author, 'text' => 'x', 'date' => $date ) );
+				$wpdb->insert(
+					"{$p}forum_posts",
+					array(
+						'parent_id' => $topic_id,
+						'author_id' => $author,
+						'text'      => 'x',
+						'date'      => $date,
+					)
+				);
 			}
 		};
 		// Two replies by one member in the same second must map to two rows.

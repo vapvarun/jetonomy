@@ -237,7 +237,7 @@ class Permission_Engine {
 		}
 
 		// Layer 0b: Silence check — can read but not write.
-		if ( $user_id && class_exists( 'Jetonomy\Models\Restriction' ) && Restriction::is_silenced( $user_id ) ) {
+		if ( $user_id && Restriction::is_silenced( $user_id ) ) {
 			if ( in_array( $action, self::SILENCED_WRITE_ACTIONS, true ) ) {
 				return false;
 			}
@@ -679,6 +679,10 @@ class Permission_Engine {
 			return true;
 		}
 		if ( user_can( $user_id, 'manage_options' ) ) {
+			return true;
+		}
+		// An answer to my private reply: my conversation continues under it.
+		if ( ! empty( $reply->parent_id ) && in_array( $user_id, \Jetonomy\Models\Reply::private_ancestor_authors( $reply ), true ) ) {
 			return true;
 		}
 		return self::is_space_privileged( $user_id, (int) $post->space_id );

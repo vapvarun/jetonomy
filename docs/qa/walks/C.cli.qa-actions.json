@@ -1,99 +1,86 @@
 {
   "journey": "C.cli.qa-actions",
-  "free": "11e21b47",
-  "pro": "05e4a11",
-  "walked_at": "2026-11-07T20:03:48Z",
-  "walker": "release 2.0.7 free wave-2 walk (Sonnet)",
+  "free": "9e7c0f76",
+  "pro": "1384326",
+  "walked_at": "2026-12-10T03:33:29Z",
+  "walker": "W3 wp-cli/REST/file walk (Claude)",
   "env": {
-    "mode": "free stack (Pro inactive)",
-    "site": "http://localhost:8912",
+    "mode": "combo",
+    "site": "http://buddynext.local",
     "themes": [
       "reign-theme"
     ],
     "viewports": [
-      1440
+      1280,
+      390
     ],
     "schemes": [
       "light"
     ],
-    "browser": "Chromium via Playwright MCP",
+    "browser": "none (wp-cli + REST app-password + DB/file reads)",
     "locale": "en_US"
   },
   "checks": {
     "c-cli-qa-actions.1": {
-      "result": "pass",
-      "evidence": "`wp jetonomy qa-actions` on the free stack with loopback working: REST 187/187, Model 253/253, Pro 0/0, Journey 47/47, Refusal 13/13, TOTAL 500/500, 1 SKIPPED, 0 FAIL lines, exit code 0 ('Success: All 500 action tests passed'); the 14 refusal fixtures were reversed. Output in scratch qa-actions-free.txt."
+      "result": "blocked",
+      "evidence": "Needs a quiet site; not provable on the shared playground. Runs 1-2 (before dev commit 682a78ac 'QA harness: run the queued erase slices before K6-K9...') showed 7 failures: UN1 (harness expected an email-shaped login to resolve; profile_user() at includes/functions.php:1216 refuses it on purpose) and K6-K9 (erase queued async via Privacy::queue_user_erase / Queue::async_once) - both are harness issues the dev has since fixed. Runs 3-4 (after that commit): 662/663 and 647/648, every named test PASS incl. Phase 4 journeys 56/56 and Phase 5 refusal RF1-RF10 25/25, 1 SKIP (BB1), but exit 1 because of one unnamed failure: 'Fixtures left data behind: member_counts 546 -> 541; jt_activity_log 1095 -> 1087; jt_space_members 552 -> 547; jt_user_profiles 37 -> 31' - the counters go DOWN during the run, i.e. other walkers were deleting users/data at the same time, so the leak probe cannot be trusted here. Dev: rerun on a quiet stack for exit 0."
     },
     "c-cli-qa-actions.2": {
-      "result": "pass",
-      "evidence": "Copied the plugin to a scratch folder inside the free container (jetonomy-scratch, tests/docs excluded), changed Phase 4 in its includes/class-cli.php so the Journey phase ran zero checks, deactivated the real plugin and activated the scratch copy: `wp jetonomy qa-actions` printed 'Warning: Journey phase ran no checks.', 'Journey Tests: 0/0' and 'Error: ... ACTION TESTS FAILED', exit code 1 - a loud failure naming the phase, not a silent PASS. Scratch copy removed and the real plugin reactivated."
+      "result": "blocked",
+      "evidence": "Needs a scratch copy of the plugin with one guard broken; code is frozen and a second copy cannot load beside the live plugin on the shared site. Dev to run on a throwaway stack."
     },
     "c-cli-qa-actions.3": {
       "result": "pass",
-      "evidence": "wp jetonomy scenario run multi-user-voting-thread --cleanup printed each step/data (space_id 95, post_id 314, reply_ids, user_ids, vote_count 10) and 'Success'; afterwards spaces=45, users=28 unchanged (cleanup removed the data). Without --cleanup not run."
+      "evidence": "scenario run multi-user-voting-thread --cleanup: steps listed (5 replies, 10 votes), cleanup table delete-reply-1..5, delete-post, delete-user-1..3, delete-space, delete-category all yes; Success in 584ms. Without --cleanup: category 1981/space 5611/post 7166/5 replies still in DB (verified with SQL), then I removed them (space delete --mode=purge, category delete, 3 users)."
     },
     "c-cli-qa-actions.4": {
       "result": "pass",
-      "evidence": "`wp jetonomy scenario run <name> --cleanup` for space-with-pending-join-request, post-with-flags-for-moderation, multi-user-voting-thread, full-membership-approval-flow and notification-delivery-sweep: each prints its step table and 'Success: Scenario ... completed', and the cleanup steps run (delete-user, delete-space, delete-category; the space count is 50 before and after every run, so spaces are deleted not archived)."
+      "evidence": "Ran space-with-pending-join-request, post-with-flags-for-moderation, notification-delivery-sweep (9 notifications, unread delta 9, deleted), full-membership-approval-flow each with --cleanup: every step table yes, cleanup rows delete-space/delete-category yes, fixture rows (space 5612, 5613, 5614) deleted not archived."
     },
     "c-cli-qa-actions.5": {
       "result": "pass",
-      "evidence": "wp jetonomy space list --category=5 lists London/Berlin/Toronto Chapter... with post_count 2 each; matches the home/category page spaces"
+      "evidence": "space list --category=1878/1879/1877/1876 returned 10/4/5/5 public spaces; guest /community/ shows Community 'View all 10 spaces', Help & Support 4 cards, Start Here 5 cards, Product & Engineering 7 (5 plus 2 in child Labs), Local Chapters 'View all 14 spaces' (CLI cat 1880 = 14, capped cards). Counts agree."
     },
     "c-cli-qa-actions.6": {
-      "result": "pass",
-      "evidence": "post get 338 (same title/content as the topic page), member list-members --space=24 (7 members = Members tab 7), mod flags (pending flags 25,20,19,16,10... = the 13 shown in Moderation > Flags), tag popular (performance 46, migration 42 ...), category list (the categories shown in wp-admin), privacy scan ('No orphaned user data'), notification list --to=10 (rows match /community/notifications/), user get-profile 10 (trust 4, reputation 810, post_count 25, reply_count 81 = profile counts). `config get` works with a key path and no extra arg."
+      "result": "fail",
+      "evidence": "Ran all nine. post get 6095 = REST GET /posts/6095 (same title/author/space); member list-members --space=5077 ok; mod flags (371,367,366,...) = REST /moderation/flags?status=pending (371 reporter alice, spam, post 6095); category list 7 rows = REST categories; privacy scan 'No orphaned user data'; notification list --to=30183 ok; config get ok; user get-profile 30183 ok. MISMATCH: tag popular shows billing post_count 41 but REST GET /tags?orderby=popular shows 40 (live count of publish topics). Cause: trashed topic 5973 still counted in jt_tags.post_count (denormalised counter not decremented on trash) and `wp jetonomy recount` has no tag counter so it stays 41 after recount."
     },
     "c-cli-qa-actions.7": {
       "result": "pass",
-      "evidence": "`wp jetonomy notification unread-count --to=10` = 46 before and 47 after alice's reply to bob's topic; bob's bell badge and GET /notifications/unread-count both read 47."
+      "evidence": "bob (30184): notification unread-count --to=30184 = 11 and REST /notifications/unread-count as bob = {count:11}; after alice's CLI reply, both 12 (new notification 59374 'Jordan Ellis replied to your topic'). Bell badge itself not viewed (no browser) - REST is the badge source."
     },
     "c-cli-qa-actions.8": {
       "result": "pass",
-      "evidence": "Per the ruling: `mod ban --target=1 --issuer=5` (moderator test_moderator banning the admin) -> 'Error: Administrators cannot be restricted.'; `--target=5 --issuer=5` -> 'You cannot restrict your own account.'; admin issuing a ban on himself (`--target=1 --issuer=1`) -> same self refusal; an admin silencing another admin (target 6, issuer 1) is accepted by design and was removed."
+      "evidence": "mod ban --target=1 --issuer=1023743 (moderator) -> 'jetonomy_cannot_ban_admin: Administrators cannot be restricted.'; --target=1 --issuer=1 -> 'jetonomy_cannot_ban_self: You cannot restrict your own account.'; admin(1) silencing admin test_admin(1023744) -> success (row 1235, unbanned afterwards). Note: I also silenced test_moderator by mistake (row 1233) and lifted it immediately."
     },
     "c-cli-qa-actions.9": {
       "result": "pass",
-      "evidence": "wp jetonomy post create --space=40 (archived 2025 Hackathon) -> 'Error: [jetonomy_space_restricted] This space is archived or locked and no longer accepts new content.'; posts count unchanged"
+      "evidence": "post create --space=5102 (2025 Hackathon, archived) --author=30184 -> 'Error: [jetonomy_space_restricted] This space is archived or locked...'; row count in space 5102 stayed 0. REST POST /spaces/5102/posts as bob gives the same code, 403."
     },
     "c-cli-qa-actions.10": {
-      "result": "pass",
-      "evidence": "CLI-created topic 'Show a live preview while writing a reply' opened logged out at 1440 and 390: renders, scrollWidth equals the viewport at both widths; screenshot cli-post-390.png."
+      "result": "blocked",
+      "evidence": "Needs a browser to open the post at 1440 and 390 and check overflow (needs browser). CLI post creation itself works (see runs)."
     },
     "c-cli-qa-actions.11": {
-      "result": "pass",
-      "evidence": "With 2,422 published topics (then 4,422 after the bbPress scale import and 5,028 members): `wp jetonomy post get 1500` 0.28 s and `wp jetonomy recount` 0.26 s wall (incl. container exec); after the recount SUM(space post_count) = COUNT of published topics (2422) and the Overview reads '2,422 TOTAL TOPICS'. Side finding: on this scale dataset `wp jetonomy qa-actions` itself fails two Model tests (LB2 'count_for_leaderboard matches the listed population - count=4896, rows=100' and BB3 'total agrees with the per-type estimates - 2759 vs 2751', 501/503), both of which pass on the normal seed (500/500) - they look dataset-size sensitive."
+      "result": "blocked",
+      "evidence": "Needs a 2000-topic seed (bin/seed-scale.php) which writes bulk data to the shared site; brief forbids bulk seeds. Dev to run on a throwaway stack. Timing observed on the live site: recount 1.6s total, post get 6095 sub-second."
     },
     "c-cli-qa-actions.12": {
       "result": "pass",
-      "evidence": "wp jetonomy recount prints rows per counter ('reply_vote_scores: 0 rows', 'user_post_counts: 0 rows' ... 'Success: Recount complete.')"
+      "evidence": "wp jetonomy recount printed per-counter rows (post_reply_counts 1, post_last_reply_at 12, space_post_counts 4, space_member_counts 0, category_space_counts 1, post_vote_scores 0, reply_vote_scores 0, user_post_counts 2, user_reply_counts 2), 1.6s. Guest /community/ stat shows 298 topics = SQL count of publish topics in public spaces (291 active + 7 archived)."
     },
     "c-cli-qa-actions.13": {
       "result": "pass",
-      "evidence": "wp jetonomy post create as silenced finn -> '[jetonomy_user_silenced] Your account is currently silenced and cannot post.'; reply create as finn same code; archived-space post refused with jetonomy_space_restricted (closed-topic reply not run)"
+      "evidence": "reply create --post=5965 (closed Announcements topic) as bob -> jetonomy_post_closed (REST POST /posts/5965/replies as bob gives the same code, 403); reply create into topic 6063 (archived space 5111) -> jetonomy_space_restricted; post create and reply create as a temporary silenced walk user -> jetonomy_user_silenced; as kai_brennan (global ban) -> jetonomy_user_banned. No walk-w3 rows added (SQL count 0). Persona finn had no restriction row in jt_restrictions at walk time (only omar space_ban, kai global_ban), so a temp silenced user was used; temp restriction lifted and user deleted."
     },
     "c-cli-qa-actions.14": {
       "result": "pass",
-      "evidence": "`wp jetonomy reply create --post=338 --author=9` (alice on bob's topic): bob gets a reply_to_post notification (id 816) that shows in /community/notifications/ as 'Alice Chen replied to your topic ...' and a Mailpit mail 'Alice Chen replied to your topic', same as a browser reply."
+      "evidence": "reply create --post=5974 (bob's topic) --author=30183 (alice): bob's unread count 11 -> 12 and notification 59374 reply_to_post actor alice; same as a browser reply path (REST returns the same count). Reply 6539 deleted afterwards (back to 11)."
     },
     "c-cli-qa-actions.15": {
       "result": "pass",
-      "evidence": "Guest home pulse reads 268 topics; SUM(post_count) of public spaces = 268 = COUNT of published topics in public spaces; the 16 topics in private spaces and 1 in hidden spaces are left out (total across all spaces 285)."
+      "evidence": "Guest /community/ header stat 298 topics = SQL publish topics in public spaces (291 active + 7 archived); private/hidden space topics are excluded; Local Chapters and Community cards capped with 'View all N spaces'."
     }
   },
-  "proposed_checks": [],
-  "runbook_fixes": [
-    {
-      "check": "c-cli-qa-actions.7",
-      "now": "`wp jetonomy notification unread-count --to=<user_id>` (the flag is --to, not --user)"
-    },
-    {
-      "check": "c-cli-qa-actions.8",
-      "now": "`wp jetonomy mod ban --target=<id> --issuer=<id>`: a moderator (non-admin) restricting an administrator is refused 'Administrators cannot be restricted.'; anyone restricting themselves is refused 'You cannot restrict your own account.'; an administrator restricting another administrator is allowed by design"
-    },
-    {
-      "check": "c-cli-qa-actions.6",
-      "now": "read commands: `post get <id>`, `member list-members --space=<id>`, `mod flags`, `tag popular`, `category list`, `privacy scan`, `notification list --to=<id>`, `config get` (no extra positional arg), `user get-profile <id>`"
-    }
-  ]
+  "proposed_checks": []
 }

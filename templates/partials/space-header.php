@@ -148,7 +148,7 @@ $_jt_can_edit_space = is_user_logged_in()
 			 * @param object $space The space being viewed.
 			 */
 			?>
-			<div class="jt-space-fields"><?php do_action( 'jetonomy_space_display_fields', $space ); ?></div>
+			<div class="jt-space-fields"><?php \Jetonomy\render_action( 'jetonomy_space_display_fields', $space ); ?></div>
 			<?php
 			// Mirror of the gate: someone a membership let in sees which one, so
 			// they know why they are here and what keeps them in. Not shown to

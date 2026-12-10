@@ -1,6 +1,6 @@
 # Search Filters
 
-Jetonomy's search finds content across your entire community in real time - topics, spaces, and tags - and lets you narrow results with powerful filters so members always land on exactly what they need.
+Jetonomy's search finds content across your entire community in real time - topics, spaces, categories (sub-categories too), and tags - and lets you narrow results with powerful filters so members always land on exactly what they need.
 
 ## What You Will Learn
 
@@ -33,6 +33,7 @@ At the top of the results page, four filter pills let you narrow by content type
 | All | Every matching result |
 | Posts | Topic results only |
 | Spaces | Space results only |
+| Categories | Category and sub-category results only |
 | Tags | Tag results only |
 
 Click any pill to filter. The URL updates so you can share a filtered search link with your team.

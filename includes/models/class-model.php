@@ -46,6 +46,22 @@ abstract class Model {
 	}
 
 	/**
+	 * Insert a row whose unique key is the guard against a parallel duplicate.
+	 *
+	 * The losing request's duplicate-key error is expected, so it is not logged
+	 * as a database error; 0 tells the caller it lost.
+	 *
+	 * @param array $data Column => value.
+	 * @return int New row ID, or 0 when the insert failed or lost the race.
+	 */
+	public static function insert_quiet( array $data ): int {
+		$errors = static::db()->suppress_errors( true );
+		$id     = static::insert( $data );
+		static::db()->suppress_errors( $errors );
+		return $id;
+	}
+
+	/**
 	 * Fingerprint of the fields an edit form writes, as the form loaded them.
 	 *
 	 * The form sends it back and the save is refused when the row no longer

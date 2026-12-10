@@ -288,6 +288,8 @@ class Template_Loader {
 				'submitError'    => '',
 				'msgComposeOpen' => false,
 				'i18n'           => self::app_i18n(),
+				// Topic Share menu rows (filter: jetonomy_share_networks).
+				'shareNetworks'  => \Jetonomy\share_networks(),
 				// The app's own translations (all plural forms of the site language)
 				// for wp.i18n._n() in view.js; null when no translation is installed.
 				'localeData'     => self::app_locale_data(),
@@ -682,6 +684,14 @@ class Template_Loader {
 		do_action( 'jetonomy_after_content', $data );
 
 		echo '</div>'; // #jetonomy-app
+
+		// The inline topic/reply editors clone this toolbar (view.js editPost/editReply),
+		// so Edit offers the same Bold, Italic, Link, Image and Emoji as a new post.
+		if ( is_user_logged_in() ) {
+			echo '<template id="jt-editor-bar-template">';
+			self::partial( 'editor-toolbar' );
+			echo '</template>';
+		}
 
 		if ( 2 === count( $theme_wrap ) ) {
 			do_action( (string) $theme_wrap[1] ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- the theme's own hook.
@@ -1246,11 +1256,7 @@ class Template_Loader {
 				// Pro itself was deactivated or removed, and free silently
 				// skips emit while no one fills in for it. Result: the post
 				// route ships zero meta. Belt-and-suspenders here is cheap.
-				$seo_pro_active = defined( 'JETONOMY_PRO_VERSION' ) && in_array(
-					'seo-pro',
-					(array) get_option( 'jetonomy_pro_extensions', array() ),
-					true
-				);
+				$seo_pro_active = defined( 'JETONOMY_PRO_VERSION' ) && in_array( 'seo-pro', \Jetonomy\enabled_extensions(), true );
 
 				// Routes seo-pro emits its own OG/meta for. Its
 				// get_current_context() resolves the post-detail route plus the
@@ -1900,10 +1906,14 @@ class Template_Loader {
 			'networkError'          => __( 'Network error. Please try again.', 'jetonomy' ),
 			'follow'                => __( 'Follow', 'jetonomy' ),
 			'following'             => __( 'Following', 'jetonomy' ),
-			/* translators: %s: a space: the space label the site owner configured (e.g. space, group), or a space title. */
+			/* translators: %s: the name of what is followed: a space or category name, or the space label. */
 			'followingSpace'        => sprintf( __( 'Following %s', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
 			/* translators: %s: the unfollowed space or topic title. */
 			'unfollowedSpace'       => sprintf( __( 'Unfollowed %s', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
+			'followingCategory'     => __( 'Following', 'jetonomy' ),
+			'unfollowedCategory'    => __( 'Unfollowed', 'jetonomy' ),
+			/* translators: 1: the singular category label, lowercase. */
+			'followedViaCategory'   => sprintf( __( 'You follow this through its %1$s. Unfollow the %1$s to stop.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'category', false, true ) ),
 			// Leave-space confirm (actions.leaveSpace).
 			/* translators: %s: the singular space label the site owner configured (e.g. space, group). */
 			'leaveSpace'            => sprintf( __( 'Leave %s', 'jetonomy' ), \Jetonomy\space_label() ),
@@ -1923,7 +1933,6 @@ class Template_Loader {
 			'leaveSpaceFailed'      => __( 'Could not leave. Please try again.', 'jetonomy' ),
 			'copyLink'              => __( 'Copy link', 'jetonomy' ),
 			'bookmark'              => __( 'Bookmark', 'jetonomy' ),
-			'removeBookmark'        => __( 'Remove bookmark', 'jetonomy' ),
 			'bookmarked'            => __( 'Bookmarked', 'jetonomy' ),
 			'bookmarkRemoved'       => __( 'Bookmark removed', 'jetonomy' ),
 			/* translators: %s: the singular label of the item (the configured noun). */
@@ -1992,6 +2001,11 @@ class Template_Loader {
 			/* translators: %s: the reply label the site owner renamed; used only when it was renamed (built-in wording comes from view.js). */
 			'newRepliesRenamed'     => sprintf( __( 'New %s. Click to refresh.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply', true, true ) ),
 			'linkCopied'            => __( 'Link copied', 'jetonomy' ),
+			/* translators: %s: the singular Space label, lowercase. jt-terms-ok: translator note, not shown */
+			'followAllConfirm'      => sprintf( __( 'Follow every %s you can read? You will get notifications for new topics in each. You can unfollow any of them later.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
+			/* translators: %s: the plural Space label, lowercase. jt-terms-ok: translator note, not shown */
+			'followAllQueued'       => sprintf( __( 'Following your %s. This takes a moment; reload to see the list.', 'jetonomy' ), \Jetonomy\space_label( true, true ) ),
+			'followAllFailed'       => __( 'Could not follow them. Please try again.', 'jetonomy' ),
 			'linkCopyFailed'        => __( 'Could not copy the link. Copy it from the address bar.', 'jetonomy' ),
 			/* translators: %s: the singular topic label the site owner configured. */
 			'titleRequired'         => sprintf( __( 'Please enter a title for your %s.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', false, true ) ),

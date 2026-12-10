@@ -34,6 +34,7 @@ add_action( 'jetonomy_loaded', function ( \Jetonomy\Jetonomy $jetonomy ) {
 | `jetonomy_after_delete_post`<br>_action_ | Fires after a post is deleted. | - | `includes/api/class-posts-controller.php` |
 | `jetonomy_after_post_article`<br>_action_ | Named `_article` (not `_content`) to avoid collision with the existing `jetonomy_after_post_content` FILTER that injects HTML inside the… | `post_id` | `templates/views/single-post.php` |
 | `jetonomy_after_post_content`<br>_filter_ | - | `post_id, content` | `templates/views/single-post.php` |
+| `jetonomy_draft_saved`<br>_action_ | Fires after a topic is saved as a draft or scheduled (REST create). The request is passed so an extension can persist its own fields (polls, custom fields, attachments) with the draft. Since 2.2.0. | `post_id, space_id, request` | `includes/api/class-posts-controller.php` |
 | `jetonomy_after_update_post`<br>_action_ | Fires after a post is updated. | - | `includes/api/class-posts-controller.php` |
 | `jetonomy_before_create_post`<br>_filter_ | Filter post data before creation. | `data` | `includes/models/class-post.php` |
 | `jetonomy_before_delete_post`<br>_filter_ | Filter whether a post deletion should proceed. | `post_id` | `includes/models/class-post.php` |
@@ -96,6 +97,17 @@ add_action( 'jetonomy_loaded', function ( \Jetonomy\Jetonomy $jetonomy ) {
 | `jetonomy_import_space_visibility`<br>_filter_ | - | `access, source, forum` | `includes/import/class-asgaros-importer.php` |
 | `jetonomy_join_request_approved`<br>_action_ | - | - | `includes/models/class-join-request.php` |
 | `jetonomy_space_transferred`<br>_action_ | A space changed hands - owner account deleted, or an explicit delete that chose transfer. | `space_id, from_user_id, to_user_id` | `includes/models/class-space.php` |
+| `jetonomy_space_updated`<br>_action_ | A space's visibility, status, join policy or parent really changed (once, whoever wrote it: REST, wp-admin, WP-CLI, integrations). `changes` maps each changed column to `from` and `to`. A same-value save and a title edit fire nothing. A hidden category conceals its spaces with no space write; listen for the category change separately. | `id, changes` | `includes/models/class-space.php` |
+| `jetonomy_notification_message`<br>_filter_ | Compose the read-time sentence for a notification type Jetonomy cannot rebuild itself (an add-on type). Return the text in the reader's locale, or null to keep the stored message. | `text, row` | `includes/notifications/class-message-composer.php` |
+| `jetonomy_category_updated`<br>_action_ | A category's visibility really changed; a hidden category conceals every space under it though no space row was written. | `id, from, to` | `includes/models/class-category.php` |
+| `jetonomy_access_rule_changed`<br>_action_ | An access rule was created, had its grant changed, or was deleted. Rules gate who may enter a space without writing the space row. | `space_id, rule_id, change (created\|updated\|deleted)` | `includes/models/class-access-rule.php` |
+| `jetonomy_before_update_post`<br>_filter_ | Refuse a topic edit by returning a `WP_Error` (same shape as `jetonomy_before_update_space`). Runs for every writer; not for counter or timestamp writes, so inspect `$data` and answer `true` for columns you do not care about. REST and wp-admin answer with the error. | `proceed, id, data` | `includes/models/class-post.php` |
+| `jetonomy_before_update_reply`<br>_filter_ | Same veto for a reply edit. | `proceed, id, data` | `includes/models/class-reply.php` |
+| `jetonomy_post_updated` / `jetonomy_reply_updated`<br>_action_ | Fired once by `Post::update()` / `Reply::update()` after an edit, for every writer (2.2.0; before, only the REST and wp-admin edit routes fired it). Not fired for counter or timestamp writes. | `id, space_id, user_id` | `includes/models/class-post.php`, `class-reply.php` |
+| `jetonomy_host_owns`<br>_filter_ | A host plugin (BuddyNext) answers `true` for a surface it owns and Jetonomy yields: `auth` (the `/auth/*` account routes are not registered, the login block links to `wp_login_url()`), `notification_prefs` (Web and Email matrix replaced by one link), `digest_prefs` (digest row hidden), `setup` (no activation redirect). | `owns, surface` | `includes/functions.php` |
+| `jetonomy_setup_steps`<br>_filter_ | Which setup wizard steps show: `basics`, `space`. Done is always last. | `steps` | `includes/admin/views/setup-wizard.php` |
+| `jetonomy_erase_user_pass`<br>_filter_ | Account delete runs as a cursor job (`jetonomy_erase_user`: user id, blog id, page). An extension erases one bounded slice of its own rows and returns `work` plus the rows it touched; the job repeats until a slice touches nothing. | `work, uid, batch, page` | `includes/class-privacy.php` |
+| `jetonomy_user_erased`<br>_action_ | A departing member's community data was erased on this site (once). | `uid` | `includes/class-privacy.php` |
 | `jetonomy_space_purged`<br>_action_ | A space and everything it owned was permanently removed. `removed` maps `table.column:ref` to rows deleted. | `space_id, removed` | `includes/class-space-purge.php` |
 | `jetonomy_space_members_purged`<br>_action_ | The members of a space that is being deleted, announced just BEFORE their rows are removed (they go in bulk, so `jetonomy_user_left_space` never fires per member). One call per chunk of up to 500 ids, ascending; it can repeat if an interrupted purge resumes, so a listener must be idempotent. Use it to take back points or badges given for joining. | `space_id, user_ids` | `includes/class-space-purge.php` |
 | `jetonomy_space_purge_batch`<br>_action_ | Action Scheduler continuation for a batched purge; re-enqueued until the space drains. Not intended as an extension point. | `args{space_id}` | `includes/class-space-purge.php` |
@@ -145,6 +157,9 @@ add_action( 'jetonomy_loaded', function ( \Jetonomy\Jetonomy $jetonomy ) {
 | `jetonomy_display_name_choices`<br>_filter_ | The names a member may publish as. **Security boundary** - `PATCH /users/me` rejects anything not in this list, so never add unvalidated input. | `choices, user` | `includes/functions.php` |
 | `jetonomy_reserved_display_names`<br>_filter_ | Names nobody may publish as (admin, support, moderator, the site title...). Compared lowercased and whitespace-collapsed, exact match only. | `reserved, normalized` | `includes/functions.php` |
 | `jetonomy_user_display_name`<br>_filter_ | The name shown for a member on every display surface - bylines, member lists, the name beside an avatar. Return `user_nicename` to show handles instead of real names. Does **not** affect REST/CLI payloads. | `name, user` | `includes/functions.php` |
+| `jetonomy_restriction_issued`<br>_action_ | A ban, silence or IP ban row was stored. Never fires for a refused or duplicate request. | `id, user_id, type, space_id, issued_by, expires_at` | `includes/models/class-restriction.php` |
+| `jetonomy_restriction_lifted`<br>_action_ | A restriction row was removed, by a moderator (`actor` is their ID) or by its expiry passing (`actor` is 0). A second lift of the same row does not fire. | `id, user_id, type, space_id, actor` | `includes/models/class-restriction.php` |
+| `jetonomy_default_handle`<br>_filter_ | The non-email handle given to a new member whose WordPress nicename would be their email login (also used by `wp jetonomy repair-handles`). Return `''` to keep WordPress's own nicename; a host that owns handles returns its own, which must be unique. | `handle, display_name, exclude_id` | `includes/class-handles.php` |
 | `jetonomy_user_handle`<br>_filter_ | The `@handle` shown for a member - typeahead, profile title, schema. **Must be paired with `jetonomy_resolve_mention_handles`**, or the composer offers a mention the parser cannot resolve. | `handle, user` | `includes/functions.php` |
 | `jetonomy_resolve_mention_handles`<br>_filter_ | Claim a typed `@handle` for a user before core fields are tried. This is how a partner plugin resolves its own custom profile slug. | `map, handles` | `includes/class-mentions.php` |
 
@@ -325,6 +340,7 @@ Owners rename the built-in nouns under Settings > General > Terminology (Space, 
 |---|---|---|---|
 | `jetonomy_external_registration_url`<br>_filter_ | The URL of the site's own registration page, used by the Register link on the login card. Detected from WordPress and User Registration; return `''` to keep Jetonomy's inline form. Since 2.1.0. | `string $url` | `includes/functions.php` |
 | `jetonomy_author_can_reveal`<br>_filter_ | Whether the current viewer may see the real author of an anonymous post/reply. Free always returns `false` - anonymous stays masked for everyone. Pro's Anonymous Posting extension grants an explicit-reveal context to site admins only. Since 1.7.0. | `can_reveal, object, viewer_id` | `includes/class-author.php` |
+| `jetonomy_share_networks`<br>_filter_ | The networks in a topic's Share menu, after Copy link. Each entry is `[ 'id' => 'bluesky', 'label' => 'Bluesky', 'url' => 'https://bsky.app/intent/compose?text={title}%20{url}', 'icon' => 'bluesky' ]`; `{url}` and `{title}` are filled with the encoded topic address and title. Entries without an id, a label or an `https://` URL are dropped. `icon` is x, facebook, linkedin or bluesky; anything else shows the link glyph. Defaults: X, Facebook, LinkedIn, Bluesky. Since 2.2.0. | `networks` | `includes/functions.php` |
 | `jetonomy_composer_toolbar`<br>_action_ | Fires inside the composer toolbar, after the built-in formatting buttons. | - | `templates/partials/composer.php` |
 | `jetonomy_cron_batch_size`<br>_filter_ | - | - | `includes/class-cron.php` |
 | `jetonomy_erase_batch_size`<br>_filter_ ·_Pro_ | Filter the batch size used by the GDPR personal-data eraser (default 1000). | - | `includes/class-privacy.php` |
@@ -352,6 +368,20 @@ Owners rename the built-in nouns under Settings > General > Terminology (Space, 
 | `jetonomy_user_pending_verification`<br>_action_ | - | `user_id` | `includes/api/class-auth-controller.php` |
 | `jetonomy_user_registered`<br>_action_ | - | `user_id` | `includes/api/class-auth-controller.php` |
 | `jetonomy_verification_reminder_sent`<br>_action_ | Fires after a verification reminder email is dispatched. | `user_id, user` | `includes/notifications/class-verification-reminder.php` |
+
+## Helpers added in 2.2.0
+
+Functions and classes a theme or add-on can call. All live in the `Jetonomy` namespace and are safe to call on every request.
+
+| Name | What it does |
+|---|---|
+| `Jetonomy\Notifications\Message_Composer::compose( $row )` | Rebuilds a notification sentence from the stored row in the reader's language. Rows it cannot rebuild keep their stored message. An add-on notification type is composed through the `jetonomy_notification_message` filter. `apply( $rows )` does a whole page. |
+| `Jetonomy\in_user_locale( $user_id, $fn )` | Runs a callback in a member's own language and restores the previous language afterwards, even if the callback throws. Use it for any text addressed to one member (an email, a push body, a digest). |
+| `Jetonomy\upper_first( $text )` | Upper-cases the first letter of a phrase in any alphabet, for owner-renamed labels and translations. Plain `ucfirst()` does nothing for "élite". |
+| `Jetonomy\day_bounds_utc( $ymd )` | The start and end of a calendar day in the site's display timezone, as UTC datetimes ready for a `WHERE created_at BETWEEN` clause. Blank means today. |
+| `Jetonomy\display_time_sql( $column )` | An SQL expression for the display-timezone calendar day of a UTC column, for `GROUP BY` day buckets. It uses one offset for the whole range, so rows within an hour of midnight in a week with a daylight-saving change can land on the neighbouring day. |
+| `Jetonomy\Follow_All_Spaces::start( $user_id, $category_id )` | Queues the follow-all-spaces job for a member. The same job runs behind the Subscriptions page button, the Users screen row action, `POST /subscriptions/follow-all-spaces` and `wp jetonomy follow-all-spaces`. |
+
 
 ## Pro
 

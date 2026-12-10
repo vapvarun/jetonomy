@@ -282,7 +282,8 @@ final class Jetonomy {
 			update_option( 'jetonomy_license_key', 'wbcomfreec7e2a9b45d8f1c3e6a0b9d2f7c4e8a11' );
 		}
 
-		$this->maybe_redirect_to_setup();
+		// admin_init, not here: a host answers jetonomy_host_owns( 'setup' ) from its own plugins_loaded or init hooks.
+		add_action( 'admin_init', array( $this, 'maybe_redirect_to_setup' ) );
 		$this->check_db_version();
 		$this->load_dependencies();
 		$this->maybe_backfill_activity();
@@ -378,7 +379,7 @@ final class Jetonomy {
 		update_option( 'jetonomy_verification_reminder_seeded', true );
 	}
 
-	private function maybe_redirect_to_setup(): void {
+	public function maybe_redirect_to_setup(): void {
 		// init() runs on plugins_loaded, which fires for every request — admin
 		// AND frontend. Without this guard a logged-out visitor, bot, or asset
 		// request hitting the site first both gets wrongly bounced into wp-admin
@@ -389,6 +390,12 @@ final class Jetonomy {
 			return;
 		}
 		if ( ! get_transient( 'jetonomy_activation_redirect' ) ) {
+			return;
+		}
+
+		// A host that runs first-run onboarding itself (BuddyNext) says so: the one-shot has no more work here.
+		if ( \Jetonomy\host_owns( 'setup' ) ) {
+			delete_transient( 'jetonomy_activation_redirect' );
 			return;
 		}
 
@@ -514,7 +521,13 @@ final class Jetonomy {
 			}
 		}
 
-		if ( $missing ) {
+		// The version pass also repairs COLUMNS. A column the schema defines can be missing from a table that exists (a
+		// db_version stamped by a dev build before the column was added, a restore from an older backup), and the table
+		// sentinel above cannot see it. dbDelta() is idempotent and adds missing columns and keys, so the once-per-version
+		// pass runs it; the daily admin recheck stays the cheap table sentinel.
+		$version_pass = get_option( 'jetonomy_schema_checked' ) !== JETONOMY_VERSION;
+
+		if ( $missing || $version_pass ) {
 			if ( in_array( 'jt_attachments', $missing, true ) ) {
 				require_once JETONOMY_DIR . 'includes/db/migrations/class-migration_1_7_1.php';
 				( new DB\Migrations\Migration_1_7_1() )->up();
@@ -570,19 +583,7 @@ final class Jetonomy {
 		add_action(
 			'init',
 			static function () {
-				if ( ! class_exists( '\\Jetonomy\\API\\OEmbed_Controller' ) ) {
-					$file = JETONOMY_DIR . 'includes/api/class-base-controller.php';
-					if ( file_exists( $file ) ) {
-						require_once $file;
-					}
-					$file = JETONOMY_DIR . 'includes/api/class-oembed-controller.php';
-					if ( file_exists( $file ) ) {
-						require_once $file;
-					}
-				}
-				if ( class_exists( '\\Jetonomy\\API\\OEmbed_Controller' ) ) {
-					\Jetonomy\API\OEmbed_Controller::register_provider();
-				}
+				\Jetonomy\API\OEmbed_Controller::register_provider();
 			}
 		);
 
@@ -689,6 +690,9 @@ final class Jetonomy {
 		// listener has to be registered for that sweep to reach free's tables.
 		Space_Purge::register();
 		Recount_Backfill::register();
+		Private_Reply_Backfill::register();
+		Handles::register(); // Non-email default handle for new accounts; the repair job listener.
+		Follow_All_Spaces::register(); // The member-triggered follow-all-spaces job listener.
 
 		new SEO\Sitemap();
 		new SEO\Schema_Markup();

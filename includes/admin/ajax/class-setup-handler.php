@@ -49,9 +49,34 @@ class Setup_Handler {
 		}
 		update_option( 'jetonomy_settings', $settings );
 
+		// A host that removed the first-space step (jetonomy_setup_steps) sends no names: save the basics and finish
+		// without inventing a "General" category and a space the host never asked for.
+		if ( ! isset( $_POST['space_name'] ) && ! isset( $_POST['category_name'] ) ) {
+			flush_rewrite_rules();
+			update_option( 'jetonomy_setup_complete', true );
+			wp_send_json_success(
+				array(
+					'category_id' => 0,
+					'space_id'    => 0,
+				)
+			);
+		}
+
 		$cat_name   = sanitize_text_field( wp_unslash( $_POST['category_name'] ?? __( 'General', 'jetonomy' ) ) );
 		$space_name = sanitize_text_field( wp_unslash( $_POST['space_name'] ?? __( 'Community Discussion', 'jetonomy' ) ) );
 		$space_desc = sanitize_textarea_field( wp_unslash( $_POST['space_description'] ?? '' ) );
+
+		// The wizard form checks this too; a direct request must not create a nameless category and space.
+		if ( '' === trim( $cat_name ) || '' === trim( $space_name ) ) {
+			wp_send_json_error(
+				sprintf(
+					/* translators: 1: category label, lowercase (e.g. "category"). 2: the singular space label the site owner configured (e.g. space, group). */
+					__( 'Please fill in the %1$s and %2$s name.', 'jetonomy' ),
+					\Jetonomy\jetonomy_label( 'category', false, true ),
+					\Jetonomy\space_label( false, true )
+				)
+			);
+		}
 
 		// Running the wizard again with names that already exist reuses those
 		// rows; it used to add a second "General" and a second space silently.
@@ -74,7 +99,6 @@ class Setup_Handler {
 				'author_id'   => get_current_user_id(),
 				'type'        => $settings['default_space_type'],
 				'title'       => $space_name,
-				'slug'        => Space::unique_slug( sanitize_title( $space_name ) ),
 				'description' => $space_desc,
 				'visibility'  => 'public',
 				'join_policy' => 'open',

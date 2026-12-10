@@ -1,77 +1,74 @@
 {
   "journey": "E.extensions-manager",
-  "free": "11e21b47",
-  "pro": "05e4a11",
-  "walked_at": "2026-11-10T10:51:22.692258Z",
-  "walker": "release 2.0.7 combo walk wave 5 (Sonnet) + wave 8 combo (Sonnet)",
+  "free": "9e7c0f76",
+  "pro": "1384326",
+  "walked_at": "2026-12-10T03:37:40Z",
+  "walker": "W3 wp-cli/REST/file walk (Claude)",
   "env": {
-    "mode": "combo (Free + Pro, all extensions)",
-    "site": "http://localhost:8911",
+    "mode": "combo",
+    "site": "http://buddynext.local",
     "themes": [
       "reign-theme"
     ],
     "viewports": [
-      1440
+      1280,
+      390
     ],
     "schemes": [
       "light"
     ],
-    "browser": "Chromium via Playwright MCP + REST/WP-CLI/Mailpit",
+    "browser": "none (wp-cli + REST app-password + DB/file reads)",
     "locale": "en_US"
   },
   "checks": {
+    "e-extensions-manager.1": {
+      "result": "blocked",
+      "evidence": "Needs the Extensions page in a browser (cards, aria-labels, category filter) (needs browser). CLI: extension list returns 17 extensions with id, name, enabled, licensed, version, category."
+    },
     "e-extensions-manager.2": {
-      "result": "pass",
-      "evidence": "`wp jetonomy-pro extension disable polls` -> POST /polls/{id}/vote answers 404 rest_no_route; `extension enable polls` -> same route answers 401 rest_not_logged_in (registered again). All 17 extensions are enabled again (list shows 17 yes). Admin toggle UI and the 'Extension settings updated.' notice not clicked."
+      "result": "blocked",
+      "evidence": "Needs the admin toggle form and 'Extension settings updated.' notice (needs browser). CLI equivalent done: `extension disable polls` -> bob GET /jetonomy/v1/posts/5821/poll 404 rest_no_route (was 200), `polls get` still reads; `extension enable polls` -> 200 again and poll 75 / 18 poll rows intact. Admin menu and composer control not checked."
     },
     "e-extensions-manager.3": {
-      "result": "pass",
-      "evidence": "Every one of the 17 extension cards toggled off then on through the UI (form submit): each time notice 'Extension settings updated.', toggle state followed, no fatal on any page; debug.log gained no entries from the toggles (only my own stubs/CLI mistakes earlier). Final state 17 enabled."
-    },
-    "e-extensions-manager.1": {
-      "result": "pass",
-      "evidence": "Settings: Jetonomy > Extensions as admin: 17 cards, each with name, version, category tag, description and a toggle with aria-label 'Enable or disable <name>'. Filter pills show counts (All 17, Administration 3, Intelligence 1, Privacy 1, Content 4, Engagement 3, Communication 4, Moderation 1); clicking Communication narrows to 4 cards and sets ext_cat=Communication. Screenshot ext-1440.png."
+      "result": "blocked",
+      "evidence": "The check is the admin toggle for each extension (needs browser). CLI equivalent run for all 17: disable then enable each, exit 0 both ways, /community/ stayed 200 after every disable, no new fatal/PHP lines in debug.log (only unrelated SQL errors from other walkers' ad-hoc queries). Final enabled state matched the starting state (private-messaging was off with WPMediaVerse active; my loop turned it on and I turned it off again)."
     },
     "e-extensions-manager.4": {
-      "result": "pass",
-      "evidence": "Reactions (137 rows in wp_jt_pro_reactions) switched off: /posts/5346/reactions -> 404 rest_no_route, all 21 wp_jt_pro_* tables still present, 137 rows unchanged; switched on: 137 rows, route back (200)."
+      "result": "blocked",
+      "evidence": "Via CLI only (admin UI path not used): reactions rows 66 before, 66 while `extension disable reactions` (REST /posts/5721/reactions -> 404), 66 after enable; reactions count post 5721 total 5 before and after. Tables kept, data reappears. Needs the admin toggle for the literal check."
     },
     "e-extensions-manager.5": {
-      "result": "pass",
-      "evidence": "wp plugin activate wpmediaverse (redirected once to its setup wizard); Extensions page Private Messaging card shows 'WPMediaVerse is active and its messaging engine takes over all direct messages. This extension stays dormant while WPMediaVerse runs.' with a 'Dormant' badge and no toggle (card class --superseded). Messaging abilities also vanish while it runs. Plugin deactivated afterwards. Screenshot ext-wpmv.png."
+      "result": "blocked",
+      "evidence": "Needs the Private Messaging card text in the browser (needs browser). State seen: WPMediaVerse (and Pro) active, private-messaging extension is off (enabled blank in extension status)."
     },
     "e-extensions-manager.6": {
-      "result": "pass",
-      "evidence": "bob and test_moderator: POST of the toggle form (fake nonce) to admin.php?page=jetonomy-extensions and admin-post.php -> 403; admin-ajax 400; GET of the page 403; enabled extensions still 17. handle_toggle checks the nonce and then current_user_can('jetonomy_manage_extensions') (admin role only); bob and test_moderator lack it."
+      "result": "blocked",
+      "evidence": "Needs a cookie session POST as bob and test_moderator (app passwords do not authenticate admin-post). Code read: class-extensions-admin.php:80 check_admin_referer('jetonomy_pro_extensions_nonce') and :84 current_user_can('jetonomy_manage_extensions'); user_can check: bob and test_moderator and test_editor lack the cap, administrator has it (see wp eval)."
     },
     "e-extensions-manager.7": {
-      "result": "pass",
-      "evidence": "Analytics, Badges, Custom Fields, Polls, Conversations (Pro) and Moderation/Users (free) all render without fatal with the same WP admin look: H1 + intro, white cards (jt-settings-card or jtp analytics cards), wp-list-table widefat striped lists, matching primary/secondary buttons (screenshots pro-analytics.png, pro-polls.png, pro-users.png). Webhooks is a card inside Jetonomy Settings. No unstyled tables. (Analytics screenshot was taken before its async data loaded.)"
+      "result": "blocked",
+      "evidence": "Needs a browser to view the Pro admin pages (needs browser)."
     },
     "e-extensions-manager.8": {
-      "result": "pass",
-      "evidence": "Set topic/reply/member/space labels to Thread/Comment/Participant/Room: Analytics headers become Top Rooms, Threads, Comments, Participants, Unanswered Threads, Median time to first comment; Custom Fields admin shows Context 'Thread', 'Room', 'All Rooms (Global)'; Badge criteria 'Comment Count', polls intro 'Members add a poll when they start a thread'. Observed leftovers: badge criteria still say 'Post Count' and Polls says 'Members'. White Label: Branding tab community name 'Hivemind' -> admin menu 'Hivemind', 'Hivemind Pro Extensions', footer 'Thank you for building your community with Hivemind'. Labels and branding restored."
+      "result": "blocked",
+      "evidence": "Needs a browser to see renamed nouns on Pro screens (needs browser)."
     },
     "e-extensions-manager.9": {
-      "result": "pass",
-      "evidence": "Action Scheduler pending list shows Pro jobs: jetonomy_pro_send_daily_digest, _weekly_digest, _evaluate_badges, _prune_webhook_deliveries, _license_check; push sends and webhook dispatches are queued AS actions and ran (walked in E.web-push/E.webhooks). wp action-scheduler run completed with 0 failures and debug.log unchanged. Side finding: jetonomy_pro_rbe_imap_poll actions failed every 5 minutes ('no callbacks are registered') while Reply by Email was on the webhook method / switched around; 5 failed rows remain, the recurring job is no longer pending."
+      "result": "fail",
+      "evidence": "Runbook command is stale: `wp action-scheduler list --status=pending` is not a registered subcommand (correct form is `wp action-scheduler action list --status=pending --hook=...`). With the correct form pending jobs are present in AS (jetonomy_pro_send_daily_digest 637630, weekly digest, jetonomy_pro_evaluate_badges, jetonomy_pro_badges_eval_user, jetonomy_pro_prune_webhook_deliveries, license check; no web-push or AI batch job pending as they are on demand). `wp action-scheduler run --hooks=jetonomy_pro_prune_webhook_deliveries` -> 0 batches, 0 completed (nothing due), no new debug.log lines. Run only that one hook, not the whole queue, because the site is shared."
     },
     "e-extensions-manager.10": {
-      "result": "pass",
-      "evidence": "390px: Extensions page scrollWidth 390, filter pills wrap, cards stack, toggle 44x24 reachable (screenshot ext-390.png); toggling with ?ext_cat=Communication keeps the filter (URL keeps ext_cat=Communication, 4 cards still shown) with no horizontal overflow. A very long German-style description injected into a card wrapped without overflow. Observation: while the Communication filter is active the 'All 17' pill also renders in the active blue (possibly hover/focus)."
+      "result": "blocked",
+      "evidence": "Needs a browser at 390px (needs browser)."
     },
     "e-extensions-manager.11": {
-      "result": "pass",
-      "evidence": "Extensions page under the Default (modern), Light and Midnight admin colour schemes (user admin_color switched and restored): the white cards with dark titles, grey descriptions, uppercase category labels, green-bordered active cards, blue links and the category pills stay readable in all three; wp-admin has no dark scheme to test.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/w8-combo/e-ext-11-midnight.png"
+      "result": "blocked",
+      "evidence": "Needs a browser with admin colour schemes (needs browser)."
     },
     "e-extensions-manager.12": {
-      "result": "fail",
-      "evidence": "Four extension disable POSTs fired at the same moment (polls, reactions, web-push, seo-pro; same nonce, Promise.all): all four returned 302 but only ONE ended disabled (web-push); polls, reactions and seo-pro stayed on. Lost-update on the extensions option, filed for 2.0.8. Re-enabled web-push; all 17 extensions on again."
+      "result": "blocked",
+      "evidence": "Needs two concurrent admin sessions; not reproducible from a single CLI without risk on the shared site. Code: extensions are stored as one array option jetonomy_pro_extensions written with update_option read-modify-write (class-extension.php:156,196), so two simultaneous toggles can overwrite each other - worth a look by the dev."
     }
   },
-  "proposed_checks": [],
-  "walk_notes": [
-    "wave 8 combo walk 2026-11-10T10:51:22.692258Z: re-walked non-pass checks e-extensions-manager.11,e-extensions-manager.12"
-  ]
+  "proposed_checks": []
 }

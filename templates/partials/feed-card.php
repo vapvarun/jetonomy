@@ -22,7 +22,7 @@ $display = \Jetonomy\Author::for_display( (int) $post->author_id, $post );
 $jt_is_masked = (int) $display['id'] !== (int) $post->author_id;
 $profile      = \Jetonomy\Models\UserProfile::find_by_user( (int) $post->author_id );
 $space        = \Jetonomy\Models\Space::find( (int) $post->space_id );
-$has_unread   = isset( $has_unread ) ? (bool) $has_unread : false;
+$has_unread   = isset( $has_unread ) ? (bool) $has_unread : \Jetonomy\post_is_unread( $post );
 $post_url     = \Jetonomy\route_url( 'post', ( $space->slug ?? '' ), $post->slug );
 $time_ago     = \Jetonomy\time_ago( (string) $post->created_at );
 $viewer_id    = get_current_user_id();
@@ -118,7 +118,7 @@ $author_name = '' !== $display['name'] ? $display['name'] : __( 'Anonymous', 'je
 		<?php endif; ?>
 
 		<a class="jt-feed-act" href="<?php echo esc_url( $post_url . '#replies' ); ?>"
-			aria-label="<?php printf( /* translators: %s: the topic or reply label, singular or plural. */ esc_attr__( 'View %s', 'jetonomy' ), esc_attr( \Jetonomy\jetonomy_label( 'reply', true, true ) ) ); ?>">
+			aria-label="<?php printf( /* translators: %s: the topic or reply label. */ esc_attr__( 'View %s', 'jetonomy' ), esc_attr( \Jetonomy\jetonomy_label( 'reply', true, true ) ) ); ?>">
 			<?php jetonomy_echo_icon( 'message-circle', 16 ); ?>
 			<span class="jt-feed-act-n"><?php echo esc_html( (int) $post->reply_count ); ?></span>
 			<?php if ( $has_unread ) : ?>
@@ -127,7 +127,7 @@ $author_name = '' !== $display['name'] ? $display['name'] : __( 'Anonymous', 'je
 		</a>
 
 		<a class="jt-feed-act jt-feed-act-permalink" href="<?php echo esc_url( $post_url ); ?>">
-			<?php esc_html_e( 'Open', 'jetonomy' ); ?>
+			<?php echo esc_html( sprintf( /* translators: %s: the topic or reply label. */ __( 'View %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', false, true ) ) ); ?>
 		</a>
 	</footer>
 </article>

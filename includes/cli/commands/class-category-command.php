@@ -71,7 +71,7 @@ final class Category_Command extends Base_Command {
 	 * ## OPTIONS
 	 *
 	 * <id>
-	 * : Category ID.
+	 * : Category ID. Whole number, 1 or more.
 	 *
 	 * [--name=<name>]
 	 * : New display name.
@@ -130,7 +130,7 @@ final class Category_Command extends Base_Command {
 	 * ## OPTIONS
 	 *
 	 * <id>
-	 * : Category ID.
+	 * : Category ID. Whole number, 1 or more.
 	 *
 	 * [--format=<format>]
 	 * : Output format.
@@ -156,7 +156,7 @@ final class Category_Command extends Base_Command {
 	 * ## OPTIONS
 	 *
 	 * <id>
-	 * : Category ID.
+	 * : Category ID. Whole number, 1 or more.
 	 *
 	 * [--format=<format>]
 	 * : Output format.

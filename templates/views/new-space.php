@@ -164,7 +164,7 @@ $crumbs = array(
 				 * new-space.js bundles them into the create request as
 				 * `custom_fields`. Mirrors jetonomy_new_post_fields.
 				 */
-				do_action( 'jetonomy_new_space_fields' );
+				\Jetonomy\render_action( 'jetonomy_new_space_fields' );
 				?>
 
 				<div class="jt-form-actions">

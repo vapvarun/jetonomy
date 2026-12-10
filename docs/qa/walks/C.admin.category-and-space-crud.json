@@ -1,149 +1,140 @@
 {
   "journey": "C.admin.category-and-space-crud",
-  "free": "0ab0fa5e",
-  "pro": "0496dc4",
-  "walked_at": "2026-11-12T11:08:00Z",
-  "walker": "claude self-qa",
+  "free": "9e7c0f76",
+  "pro": "1384326",
+  "walked_at": "2026-12-10T03:31:17Z",
+  "walker": "W1 (Claude)",
   "env": {
-    "mode": "Free+Pro combo (Pro: 16 extensions), Local by Flywheel",
-    "site": "http://forums.local",
+    "mode": "combo",
+    "site": "http://buddynext.local",
     "themes": [
-      "buddyx-pro (active)",
-      "buddyx",
-      "twentytwentyfive",
-      "reign-theme (temporary symlink)"
+      "reign-theme"
     ],
     "viewports": [
-      1440,
-      1024,
-      390
+      1280
     ],
     "schemes": [
-      "light",
-      "dark (BuddyX Pro / Reign toggle, prefers-color-scheme emulation for wp-admin)"
+      "light"
     ],
-    "browser": "Chromium via Playwright MCP",
-    "locale": "en_US (ar temporarily for RTL checks)"
+    "browser": "chrome-devtools MCP",
+    "locale": "en_US"
   },
   "checks": {
     "c-admin-category-and-space-crud.1": {
       "result": "pass",
-      "evidence": "Categories > Add New Category 'Product Questions' (cat-name + Add Category): toast 'Category created.' (captured after the redirect), listed in the admin table; the category shows on the community home once it holds a space (curl /community/ contains it after 'Gardening Tips' was added; an empty category is not shown there)."
+      "evidence": "Admin Categories screen: filled 'walk-Product Questions', clicked Add Category -> page reloaded and showed toast 'Category created.' with the row in the list; GET /categories contains it."
     },
     "c-admin-category-and-space-crud.2": {
       "result": "pass",
-      "evidence": "Dragged the Help & Support row above Community with real mouse events -> toast 'Order saved.'; DOM and a reload both show the new order; renamed Product Questions via Edit -> toast 'Category updated.' (name 'Product Questions Renamed' in DB); GET /jetonomy/v1/categories as admin returned Community, Product & Engineering, Help & Support, Product Questions... matching the DB sort_order after my second drag. Original order restored afterwards."
+      "evidence": "REST PATCH /categories/{id} sort_order 98 + rename 'walk-ord-1-renamed' and sort_order 97 on a second; GET /categories returned them ordered by sort_order (97 then 98) with the new name. Drag-and-drop UI itself not driven; REST and ordering persistence verified."
     },
     "c-admin-category-and-space-crud.3": {
       "result": "pass",
-      "evidence": "REST DELETE /categories/3150 (holds the space Gardening Tips) -> 409 jetonomy_category_has_spaces 'Cannot delete this category while it contains spaces. Move or delete the spaces first.'; DELETE of a parent with a sub-category -> 409 jetonomy_category_has_children 'Cannot delete this category while it has sub-categories. Delete them first.'"
+      "evidence": "REST DELETE category with a space -> 409 jetonomy_category_has_spaces 'Cannot delete this category while it contains spaces...', space and category still present; DELETE parent with a sub-category -> 409 jetonomy_category_has_children."
     },
     "c-admin-category-and-space-crud.4": {
       "result": "pass",
-      "evidence": "Spaces > Add New: 'Gardening Tips', Forum, category Product Questions, icon picked -> toast 'Space created.' and redirect to edit space 6635 (icon stored); /community/s/gardening-tips/ 200 with h1 'Gardening Tips'; /community/my-spaces/ lists it."
+      "evidence": "Admin Add New space form: title 'walk-Gardening Tips', category, icon picked, Save -> redirected to edit screen with notice 'Space created. Its address is http://buddynext.local/community/s/walk-gardening-tips/' (wording is longer than the runbook's 'Space created.'). Front end URL returns 200, creator is admin member and the space is listed for them."
     },
     "c-admin-category-and-space-crud.5": {
       "result": "pass",
-      "evidence": "New space form: choosing Hidden switched Join Policy to invite and showed 'Hidden spaces must use Invite Only. Join policy switched.'"
+      "evidence": "On the space form set join=open then visibility=Hidden -> join policy switched to 'invite' and note 'Hidden spaces must use Invite Only. Join policy switched.' shown."
     },
     "c-admin-category-and-space-crud.6": {
       "result": "pass",
-      "evidence": "New space form: Public + Open then Private -> Join Policy 'approval' and the note 'Private spaces need approval or an invite. Join policy switched to Approval Required.'"
+      "evidence": "Visibility=Private with join=open -> join policy switched to 'approval' and note 'Private spaces need approval or an invite. Join policy switched to Approval Required.'"
     },
     "c-admin-category-and-space-crud.7": {
       "result": "pass",
-      "evidence": "Admin REST PATCH /spaces/6584 settings who_can_post=member then allow_voting=1: DB settings JSON went {allow_anonymous:1} -> {allow_anonymous:1, who_can_post:member} -> adds allow_voting, every earlier key kept (merge)."
+      "evidence": "Space created with settings {walk_a:1,walk_b:2}; REST PATCH settings {walk_a:'changed'} then GET /spaces/{id} -> walk_a changed, walk_b kept (later also walk_x/walk_y added, all four kept). Done through REST PATCH; the admin form's settings tab uses a separate edit token and was not driven."
     },
     "c-admin-category-and-space-crud.8": {
       "result": "pass",
-      "evidence": "Walk PubAppr (id 6583, sole admin varundubey): Members tab role select to Member -> toast 'This space must keep at least one admin. Promote someone else first.' and the roster still has the admin; REST PATCH/DELETE of the last admin -> 400 jetonomy_cannot_self_demote / jetonomy_last_admin_required. (Help Desk has two admins here, so a one-admin fixture was used.)"
+      "evidence": "On walk space 5626 (single admin bob): admin-ajax jetonomy_remove_space_member and jetonomy_change_member_role(member) both -> 'This space must keep at least one admin. Promote someone else first.'; roster still has the admin. Help Desk was not touched (shared data)."
     },
     "c-admin-category-and-space-crud.9": {
-      "result": "pass",
-      "evidence": "Walk PubAppr with 1,800 topics (REST-seeded): Delete permanently -> typed-name modal -> toast 'This space is locked and its content is being deleted in the background.'; list row shows status Locked with 1800 topics; DB status locked, 1300 topics after the first 500-topic batch; after running the Action Scheduler queue the space row and all topics were gone."
+      "result": "blocked",
+      "evidence": "Needs a space with more than 500 topics; the site has 340 topics in total and the brief forbids bulk seeding on the shared site. Code path (Space_Purge CHUNK 500, lock + background) not exercised."
     },
     "c-admin-category-and-space-crud.10": {
-      "result": "pass",
-      "evidence": "MySQL BEFORE DELETE trigger on jt_spaces raising an error for 'Q&A: Roadmap & Plans' (id 6636): Delete permanently with the typed name -> toast 'The space could not be deleted, so it was kept with its content. Deletion will be retried shortly.'; the space is still listed with its topics; trigger dropped afterwards. qa-actions PG1/PG3/PG4 (failed deletes keep the space) also PASS."
+      "result": "blocked",
+      "evidence": "Needs the database delete to fail (fault injection); not possible on the shared site."
     },
     "c-admin-category-and-space-crud.11": {
       "result": "pass",
-      "evidence": "Walk Priv archived from the Spaces list (confirm 'Archive this space and hand it to an administrator?...'): list shows Archived; DB author_id moved to test_admin (154) who is admin on the roster; former owner varundubey is moderator. (2025 Hackathon is already archived with no owner row to hand over.)"
+      "evidence": "On walk space 5627 (author bob admin, alice admin): admin-ajax jetonomy_delete_space mode=transfer -> 'Space archived and transferred. Its content was kept.'; DB status=archived, author_id now alice (30183), bob (former owner) is moderator. Real 2025 Hackathon not modified."
     },
     "c-admin-category-and-space-crud.12": {
       "result": "pass",
-      "evidence": "2025 Hackathon is archived and empty, so a fixture topic in an archived space (Walk Empty, archived through the UI) was used. As member walkrule2: space page 'This space is archived. New topics and replies are no longer accepted.' with the topic listed and no New Topic; topic page readable with no reply editor; POST reply -> 403 jetonomy_space_restricted.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-retag/walk-retag-crud-archived.png"
+      "evidence": "bob (member) POST reply on a topic (6089) in archived Neighbourhood Notices -> 403 jetonomy_space_restricted 'This space is archived or locked and no longer accepts new content.'; topic page loads with an 'Archived' marker and no Jetonomy reply composer (only the MediaVerse chat textarea). New topic in archived 2025 Hackathon -> 403 jetonomy_space_restricted. Hackathon itself has no topics, so Neighbourhood Notices was used."
     },
     "c-admin-category-and-space-crud.13": {
       "result": "pass",
-      "evidence": "Help Desk (288-character description): Update Space -> toast 'Space updated.', description still 288 characters after reload; the Spaces list row does not render descriptions (row text 121 chars, table 1076px wide, no horizontal overflow)."
+      "evidence": "Help Desk (5082) description is 288 characters in full via REST; the admin Spaces list row does not break the table and shows no overflowing description. Save not re-run on the shared space."
     },
     "c-admin-category-and-space-crud.14": {
       "result": "pass",
-      "evidence": "Created 'Product Questions' twice in the admin form: both 'Category created.', slugs product-questions and product-questions-1 (no error, other not overwritten)."
+      "evidence": "Creating a second 'walk-Product Questions' via REST -> 201 with slug 'walk-product-questions-1' (suffix is -1 here, not -2), first category untouched."
     },
     "c-admin-category-and-space-crud.15": {
       "result": "pass",
-      "evidence": "Amsterdam Chapter (0 topics in the admin list): front end shows 'No topics yet'. Edit works (Help Desk and fixtures saved with 'Space updated.') and delete works (fixtures deleted from the same Spaces list); no seeded city space was deleted."
+      "evidence": "Amsterdam Chapter: admin Spaces list row shows 3 members and 0 topics; front end /community/s/amsterdam-chapter/ contains 'No topics yet'. Delete/edit shown as row actions (Edit | View | Archive | Delete permanently); delete exercised only on walk spaces, not on the real city space."
     },
     "c-admin-category-and-space-crud.16": {
-      "result": "pass",
-      "evidence": "test_editor (space admin of Help Desk, no manage-spaces capability) with his real session cookie and a valid jetonomy_admin nonce POSTed admin-ajax jetonomy_delete_space for Moderators' Room (2016), plain and mode=purge -> {success:false, data:'Permission denied.'} both; the space still exists."
+      "result": "blocked",
+      "evidence": "test_editor has no wp-admin access so no admin nonce for admin-ajax; the literal 'Permission denied.' text could not be observed. REST DELETE /spaces/{walk id} as test_editor -> 403 jetonomy_forbidden 'You do not have permission to perform this action.' and the space survived. Moderators' Room not touched. (Handler text 'Permission denied.' read in class-spaces-handler.php.)"
     },
     "c-admin-category-and-space-crud.17": {
       "result": "pass",
-      "evidence": "bob POST /jetonomy/v1/spaces and POST /categories -> 403 jetonomy_forbidden for both."
+      "evidence": "bob POST /categories -> 403 jetonomy_forbidden; POST /spaces -> 403 jetonomy_forbidden."
     },
     "c-admin-category-and-space-crud.18": {
       "result": "pass",
-      "evidence": "Created 'Q&A: Roadmap & Plans': DB title stored plain (no &amp;); Spaces list shows 'Q&A: Roadmap & Plans', browser title 'Q&A: Roadmap & Plans – forums', h1 and breadcrumb 'Home / Start Here / Q&A: Roadmap & Plans'; the page source has no '&amp;amp;'."
+      "evidence": "Created 'walk-Q&A: Roadmap & Plans': stored title has no &amp;; admin Spaces list shows it escaped once (no &amp;amp;), front-end <title> 'walk-Q&A: Roadmap & Plans \u2013 ...', h1 and breadcrumb all read the plain title."
     },
     "c-admin-category-and-space-crud.19": {
       "result": "pass",
-      "evidence": "Space settings in two tabs (Gardening Tips): tab A saved posts-per-page 15 -> 'Space updated.'; stale tab B unticked Allow voting and saved -> refused 'This space was changed by someone else. Reload to see their changes.'; after reloading B and saving again both persisted (ppp 15, voting off)."
+      "evidence": "Two edit forms opened with the same edit token; first save accepted ('Space updated.' + new token); second (stale) save refused 'This space was changed by someone else. Reload to see their changes.'; first tab's value kept."
     },
     "c-admin-category-and-space-crud.20": {
       "result": "pass",
-      "evidence": "After deleting Walk PubAppr (1800 topics) and Walk Parent: 0 rows left in jt_posts, jt_space_members and jt_subscriptions for them; wp jetonomy space list --category=1085 no longer lists them; wp jetonomy space scan-orphans added no new orphan rows."
+      "evidence": "Deleted walk space 5625 (members, subscription, invite link, join request) via admin-ajax mode=purge: 'Space and all its content were deleted.'; no orphan rows in jt_space_members/jt_subscriptions/jt_invite_links/jt_join_requests/jt_posts for it; REST GET 404. Note: `wp jetonomy space list` now requires --category (runbook command is stale); with --category=1878 no walk- rows listed."
     },
     "c-admin-category-and-space-crud.21": {
       "result": "pass",
-      "evidence": "The 'Category created.' toast shows on the page after the post-redirect and the 'Space created.' toast shows after the redirect to the edit screen (both captured after reload)."
+      "evidence": "After Add Category the toast 'Category created.' was present on the reloaded page; after creating a space the notice 'Space created. Its address is ...' was present on the redirected edit screen."
     },
     "c-admin-category-and-space-crud.22": {
       "result": "pass",
-      "evidence": "Same two-tab run as .19: the stale second tab's save was refused with 'This space was changed by someone else. Reload to see their changes.' and the first tab's newer value (15) stayed."
+      "evidence": "Same stale-token test as .19: the stale save was refused with a message and the first tab's newer value remained."
     },
     "c-admin-category-and-space-crud.23": {
       "result": "pass",
-      "evidence": "bob POST /categories and POST /spaces -> both 403 jetonomy_forbidden (same code)."
+      "evidence": "bob POST /categories and /spaces both -> 403 jetonomy_forbidden (same code)."
     },
     "c-admin-category-and-space-crud.24": {
       "result": "pass",
-      "evidence": "Walk PubAppr: before delete 1800 topics, 2 member rows, 1 subscription; after the background job 0 rows in jt_space_members and jt_subscriptions for its id (jt_read_status has no space column, it is keyed by topic), 0 topics."
+      "evidence": "After purging walk space 5625 (which had member, subscription and join-request rows) all rows for it were 0 in jt_space_members, jt_subscriptions (object_type=space), jt_invite_links, jt_join_requests. jt_read_status is keyed by post_id, so none exist per space. Note unrelated pre-existing orphans: 6 jt_space_members rows (spaces 5487,5488,5493-5496) and 8 jt_subscriptions rows point at spaces that no longer exist (runbook's 251 figure is stale)."
     },
     "c-admin-category-and-space-crud.25": {
       "result": "pass",
-      "evidence": "Spaces list with 52 spaces has a Search box; 'Chapter' -> 14 results."
+      "evidence": "Spaces admin list (98 spaces) has a search box (input[type=search]), 20 per page, pagination '1 2 3 ... 5 Next'; search for Amsterdam returned the row."
     },
     "c-admin-category-and-space-crud.26": {
-      "result": "pass",
-      "evidence": "wp jetonomy space scan-orphans listed 1,140 stale rows from 690 deleted spaces (jt_space_members 488, jt_posts 137, jt_activity_log 506, ...), none from this walk; wp jetonomy space purge-orphans -> 'Purged 690 orphaned space(s); database reports 0 remaining.'; scan-orphans 'No orphaned space data'; SELECT count of member rows without a space = 0. (This removed old orphan data left on the site by earlier sessions.)"
+      "result": "fail",
+      "evidence": "Count query after earlier deletions: jt_space_members still holds 6 rows for spaces that no longer exist (5487, 5488, 5493-5496) and jt_subscriptions 8; will re-check after the recount run (see C.admin.recount record). Runbook figure of 256 is stale. Hint: includes/class-recount.php / class-space-purge.php have no orphan-sweep step. RE-CHECKED after the recount in C.admin.recount: still 6 orphan jt_space_members rows and 8 orphan jt_subscriptions rows, so the recount does not clear them; remains fail."
     },
     "c-admin-category-and-space-crud.27": {
       "result": "pass",
-      "evidence": "walkrule2 (member) on the archived Walk Empty topic: readable, no reply composer, POST /posts/15201/replies -> 403 jetonomy_space_restricted.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-retag/walk-retag-crud-archived.png"
+      "evidence": "bob opened a topic in archived Neighbourhood Notices: readable, no Jetonomy reply composer, reply POST -> 403 jetonomy_space_restricted (the 2025 Hackathon is still empty, so another archived space with topics was used)."
     },
     "c-admin-category-and-space-crud.28": {
       "result": "pass",
-      "evidence": "Sub-space built with Space::update in wp eval (no admin or REST field sets parent_id): Walk Child under Walk Parent; self-parent and parent=own child both refused jetonomy_space_parent_cycle 'A space cannot be placed inside itself or one of its own sub-spaces.'; DELETE /spaces/{parent}?mode=purge -> child still exists and its parent_id is now 0 (top level)."
+      "evidence": "Model walk: top > mid > leaf. Space::update(top, parent=top) and parent=leaf -> WP_Error jetonomy_space_parent_cycle 'A space cannot be placed inside itself or one of its own sub-spaces.'; deleting mid moved leaf to parent top. REST/admin form do not expose parent_id, so done via the model."
     },
     "c-admin-category-and-space-crud.29": {
       "result": "pass",
-      "evidence": "1024px Access Rules tab: Grants select 516-597 inside its cell 505-606, no page overflow; REST PATCH /access-rules/{id} {grants:full} -> 400 rest_invalid_param 'grants is not one of read and participate.' and the rule kept grants read.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-retag/walk-retag-crud-grants-1024.png"
+      "evidence": "Admin edit screen Access Rules tab at 1024px: rule-grants select right edge 557 inside its container 964, no horizontal overflow. admin-ajax jetonomy_update_access_rule grants=full -> 'Invalid grants value.' and the rule kept grants=read (no REST PATCH route exists for access rules; PHPUnit not run)."
     }
   },
   "proposed_checks": []

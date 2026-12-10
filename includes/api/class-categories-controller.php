@@ -34,6 +34,16 @@ class Categories_Controller extends Base_Controller {
 					'methods'             => \WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'list_items' ),
 					'permission_callback' => array( \Jetonomy\Visibility::class, 'rest_check' ),
+					'args'                => array(
+						'per_category' => array(
+							'description'       => 'Max spaces listed under each category (space_count stays the full total).',
+							'type'              => 'integer',
+							'default'           => 200,
+							'minimum'           => 1,
+							'maximum'           => 200,
+							'sanitize_callback' => 'absint',
+						),
+					),
 				),
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
@@ -76,23 +86,37 @@ class Categories_Controller extends Base_Controller {
 	 * Category model, plus the shared tree-cached space grouping. Every node
 	 * carries `spaces` and `children` (empty on a sub-category), the shape the
 	 * companion app types declare.
+	 *
+	 * `per_category` (2.2.0, additive) caps the spaces listed under each
+	 * category, default and maximum 200; `space_count` stays the viewer's true
+	 * total so a client can tell the list was capped.
 	 */
 	public function list_items( WP_REST_Request $request ): WP_REST_Response {
-		$children      = Category::children_by_parent();
-		$spaces_by_cat = Space::visible_by_category();
+		$children = Category::children_by_parent();
+		$tree     = Space::top_by_category( (int) $request->get_param( 'per_category' ) );
+		$top      = Category::list_top_level();
+		if ( get_current_user_id() ) {
+			// One IN-query for every category's is_subscribed, not one per row.
+			$cat_ids = array_map( static fn( $c ) => (int) $c->id, $top );
+			foreach ( $children as $kids ) {
+				$cat_ids = array_merge( $cat_ids, array_map( static fn( $k ) => (int) $k->id, $kids ) );
+			}
+			\Jetonomy\Models\Subscription::warm_viewer_subscriptions( get_current_user_id(), 'category', $cat_ids );
+		}
 
-		$node = function ( object $category ) use ( $spaces_by_cat ): array {
+		$node = function ( object $category ) use ( $tree ): array {
 			$item           = $this->prepare_category( $category );
-			$item['spaces'] = $spaces_by_cat[ (int) $category->id ] ?? array();
-			// The viewer's count, not the stored one: the stored total includes
+			$item['spaces'] = $tree['spaces'][ (int) $category->id ] ?? array();
+			// The viewer's TRUE count (may exceed count( spaces ) when per_category
+			// caps the list), not the stored one: the stored total includes
 			// private and hidden spaces the viewer cannot see.
-			$item['space_count'] = count( $item['spaces'] );
+			$item['space_count'] = $tree['counts'][ (int) $category->id ] ?? 0;
 			$item['children']    = array();
 			return $item;
 		};
 
 		$items = array();
-		foreach ( Category::list_top_level() as $category ) {
+		foreach ( $top as $category ) {
 			$item             = $node( $category );
 			$item['children'] = array_map( $node, $children[ (int) $category->id ] ?? array() );
 			$items[]          = $item;
@@ -250,25 +274,6 @@ class Categories_Controller extends Base_Controller {
 				'id'      => $id,
 			),
 			200
-		);
-	}
-
-	/**
-	 * Format a category object for API output.
-	 */
-	private function prepare_category( object $category ): array {
-		return array(
-			'id'          => (int) $category->id,
-			'name'        => $category->name,
-			'slug'        => $category->slug,
-			'description' => $category->description ?? '',
-			'parent_id'   => $category->parent_id ? (int) $category->parent_id : null,
-			'icon'        => $category->icon ?? '',
-			'color'       => $category->color ?? '',
-			'visibility'  => $category->visibility ?? 'public',
-			'sort_order'  => (int) ( $category->sort_order ?? 0 ),
-			'space_count' => (int) ( $category->space_count ?? 0 ),
-			'created_at'  => $category->created_at ?? null,
 		);
 	}
 

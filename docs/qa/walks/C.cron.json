@@ -1,76 +1,78 @@
 {
   "journey": "C.cron",
-  "free": "9af111d9",
-  "pro": "ba34f60",
-  "checks": {
-    "c-cron.1": {
-      "result": "pass",
-      "evidence": "Pro+Free active: wp action-scheduler action list --status=pending shows exactly one pending action for each of jetonomy_trust_evaluation, jetonomy_cleanup_expired, jetonomy_prune_activity, jetonomy_cleanup_notifications, jetonomy_verification_reminder, jetonomy_reconcile_rosters, jetonomy_cleanup_media (group jetonomy), plus jetonomy_publish_scheduled while a scheduled topic exists."
-    },
-    "c-cron.2": {
-      "result": "pass",
-      "evidence": "Pro active: pending jetonomy_pro_send_daily_digest, jetonomy_pro_send_weekly_digest, jetonomy_pro_evaluate_badges, jetonomy_pro_license_check, jetonomy_pro_prune_webhook_deliveries, each exactly once; no AI batch review job (AI review feature off). After deactivating and reactivating both plugins the counts are still 1 each (no duplicates). wp cron event list shows only the EDD SDK weekly licence checks for jetonomy and jetonomy-pro."
-    },
-    "c-cron.3": {
-      "result": "pass",
-      "evidence": "wp plugin deactivate jetonomy-pro jetonomy: no pending action with a jetonomy hook remains (DB query; 0 pending, 267 complete / 12 canceled), no fatal, site 200, debug.log unchanged (54632 bytes). Note: the wp action-scheduler command itself is unavailable while the plugins are off, and wp cron still lists edd_sl_sdk_weekly_license_check_jetonomy and _jetonomy-pro (licence SDK events, not Jetonomy jobs)."
-    },
-    "c-cron.4": {
-      "result": "pass",
-      "evidence": "wp action-scheduler action run for every recurring hook (trust_evaluation, cleanup_expired, prune_activity, cleanup_notifications, verification_reminder, reconcile_rosters, cleanup_media, pro evaluate_badges, prune_webhook_deliveries, daily and weekly digest): each 'Executed 1 action', rows status complete (and the spawned jetonomy_trust_evaluation_batch / jetonomy_pro_badges_batch complete), zero failed rows, debug.log gained nothing."
-    },
-    "c-cron.5": {
-      "result": "pass",
-      "evidence": "With rewrite_rules deleted, wp plugin deactivate jetonomy-pro jetonomy then activate in one command: every recurring event re-scheduled once; /community/ 200 and /community/messages/ answers (302 to login for a guest, i.e. the Pro route exists) without a permalink flush."
-    },
-    "c-cron.6": {
-      "result": "pass",
-      "evidence": "Inserted an expired global_ban (expires 1h ago) for david and an expired invite link (expires 2h ago) on Customer Advisory Board; ran jetonomy_cleanup_expired: restriction rows for david 0, invite row still present, and /community/invite/<token>/ answers HTTP 410 'This invite link has expired or reached its usage limit' (expired, not invalid). Posting as david after the ban was not exercised."
-    },
-    "c-cron.7": {
-      "result": "pass",
-      "evidence": "Roster rows on Customer Advisory Board: user 12 source=tier (no rule grants access) and user 14 source=manual; after jetonomy_reconcile_rosters the tier row is gone and the manual row stays."
-    },
-    "c-cron.8": {
-      "result": "pass",
-      "evidence": "Wave 7 (free 0991f3be). Seeded 5,000 real community profiles (5,000 wp_users + jt_user_profiles rows, trust_level 0, 40 days old; 5,027 profiles in total) and ran the trust sweep: the dispatcher reset jetonomy_trust_eval_cursor to 0 and queued jetonomy_trust_evaluation_batch; Action Scheduler completed 11 batch actions (500 rows each, 5,027 / 500 = 11) in 0.49 s total; driving the worker one batch at a time showed the cursor advancing 781 -> 1281 -> 1781 -> ... -> 5281 and being deleted by the 11th (empty/partial) run, 1-10 ms per batch. Fixture users/profiles removed afterwards (profiles back to 27)."
-    },
-    "c-cron.9": {
-      "result": "pass",
-      "evidence": "bob scheduled 'Quarterly feedback round: what should we improve first?' for 09:05 (site time = UTC) through the composer at 08:56 (UI: Schedule..., date, hour 09, minute 05; notice 'Scheduled to publish on November 10, 2026 9:05 am'); alice and maya follow the space. Running 'wp action-scheduler run --hooks=jetonomy_publish_scheduled' at 08:56 and 09:03 left it a draft; at 09:05:27 Action Scheduler published it by itself (status publish, guest URL 200) and each follower got exactly one new_post_in_sub notification (2 rows, 1 per follower)."
-    },
-    "c-cron.10": {
-      "result": "pass",
-      "evidence": "The plugin folder is a read-only mount, so the check ran on a copy of Free without libs/action-scheduler (jetonomy-copy style 'jetonomy-noas', real Free deactivated): function as_enqueue_async_action absent; wp-admin Plugins screen shows 'Jetonomy: the bundled Action Scheduler library is missing from libs/action-scheduler/. Background jobs (...) are paused until the plugin files are restored...' (notice-error); front page, /community/ and /community/s/feature-requests/ answer 200, REST /spaces 200, no WSOD. Copy removed and real Free reactivated afterwards.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/free/w7-cron-noas-notice.png"
-    },
-    "c-cron.11": {
-      "result": "pass",
-      "evidence": "After the deactivate/reactivate cycles of Pro: SELECT ... FROM actionscheduler_actions WHERE status='failed' returns 0 rows overall and 0 for jetonomy_pro_* hooks."
-    },
-    "c-cron.12": {
-      "result": "pass",
-      "evidence": "Same run as .6: jetonomy_cleanup_expired keeps the expired jt_invite_links row (token walk-expired-token-6a present) and deletes only the restriction."
-    },
-    "c-cron.13": {
-      "result": "pass",
-      "evidence": "Scheduled topic 371 (REST, draft + published_at +25 min, jetonomy_publish_scheduled action 324 pending). rewrite_rules deleted, then deactivate and activate Free and Pro in one command: the scheduled-publish action is re-armed (new pending id 332 for 07:48:12), /community/messages/ answers without a manual flush, and the topic published when its action ran after its time."
-    }
-  },
-  "proposed_checks": [],
-  "walked_at": "2026-11-10T07:29:23.526464+00:00",
-  "walker": "release 2.0.7 wave 6 free-stack walk (Sonnet)",
+  "free": "9e7c0f76",
+  "pro": "1384326",
+  "walked_at": "2026-12-10T04:10:52Z",
+  "walker": "W3 wp-cli/REST/file walk (Claude)",
   "env": {
-    "mode": "free stack with Pro active (all 17 extensions)",
-    "site": "http://localhost:8912",
+    "mode": "combo",
+    "site": "http://buddynext.local",
     "themes": [
       "reign-theme"
     ],
-    "viewports": [],
-    "schemes": [],
-    "browser": "WP-CLI + Chromium",
+    "viewports": [
+      1280,
+      390
+    ],
+    "schemes": [
+      "light"
+    ],
+    "browser": "none (wp-cli + REST app-password + DB/file reads)",
     "locale": "en_US"
   },
-  "wave7_walked_at": "2026-11-10T09:05:44Z",
-  "wave7_note": "NONPASS journey: only .8, .9, .10 were walked in wave 7; the rest keeps the wave 6 record at free 9af111d9 / pro ba34f60 (cron record was not a FULL re-walk)"
+  "checks": {
+    "c-cron.1": {
+      "result": "fail",
+      "evidence": "wp action-scheduler action list --group=jetonomy --status=pending shows trust_evaluation (12h), prune_activity (24h), cleanup_notifications (7d), cleanup_media (24h), publish_scheduled (armed at the earliest pending topic), due_jobs (one single action) and the Pro jobs. It does NOT list jetonomy_cleanup_expired, jetonomy_verification_reminder or jetonomy_reconcile_rosters: since 2.1.0 these are RETIRED hooks (Cron::RETIRED_HOOKS) replaced by one jetonomy_due_jobs action, so the runbook text is stale, not the code. 45 old failed rows remain for the retired hooks."
+    },
+    "c-cron.2": {
+      "result": "pass",
+      "evidence": "Pro jobs, each present once in the pending list: jetonomy_pro_send_daily_digest (24h), jetonomy_pro_send_weekly_digest (7d), jetonomy_pro_evaluate_badges (6h), jetonomy_pro_license_check (7d), jetonomy_pro_prune_webhook_deliveries (24h); no duplicates. WP-Cron holds only edd_sl_sdk_weekly_license_check_jetonomy and _jetonomy-pro. The AI batch review is not scheduled (no AI review feature on). A second-activation test was not run (no deactivation on the shared site). `wp action-scheduler list` in the runbook should be `action list`."
+    },
+    "c-cron.3": {
+      "result": "blocked",
+      "evidence": "Deactivating Jetonomy on the shared site is not allowed for this walk."
+    },
+    "c-cron.4": {
+      "result": "blocked",
+      "evidence": "Ran 6 of the 11 pending actions with wp action-scheduler action run: due_jobs, prune_activity, cleanup_notifications, cleanup_media, publish_scheduled, prune_webhook_deliveries -> all 'Executed 1 action', status complete, re-armed, debug.log gained no entry. Not run: trust_evaluation (rewrites trust levels of every member on the shared site), evaluate_badges (awards badges), license_check (remote call), send_daily_digest and send_weekly_digest (mail; covered in E.email-digest)."
+    },
+    "c-cron.5": {
+      "result": "blocked",
+      "evidence": "Activate, deactivate and reactivate is not allowed on the shared site."
+    },
+    "c-cron.6": {
+      "result": "pass",
+      "evidence": "Inserted an expired restriction (type ban, expires one hour ago) for a throwaway user and an expired invite link, then fired jetonomy_due_jobs: the restriction row was deleted and the invite row kept. Both test rows removed afterwards. The member-can-post-again half and 'link says expired' were not exercised."
+    },
+    "c-cron.7": {
+      "result": "pass",
+      "evidence": "Throwaway space with membership rule bnp_tier_14; added bob (no tier 14) to its roster with source tier; jetonomy_due_jobs -> his roster row removed (reconcile). The space was purged."
+    },
+    "c-cron.8": {
+      "result": "blocked",
+      "evidence": "5000-user seed is not allowed on the shared site. Code: evaluate_trust_levels resets the TRUST_CURSOR_OPTION cursor and evaluate_trust_batch walks keyset slices."
+    },
+    "c-cron.9": {
+      "result": "pass",
+      "evidence": "bob saved a topic with status draft and published_at five minutes ahead: stored as draft, publish_scheduled armed at exactly that instant; running the job early left it draft; it was published by the Action Scheduler runner at the due time (status publish, published_at cleared) and exactly 1 follower notification row exists for it. Followers count was not varied. Observations: bob/alice POST with a published_at and no status draft -> 403 (backdate is admin-only); admin POST with a future published_at and no draft status publishes the topic at once stamped with the future time."
+    },
+    "c-cron.10": {
+      "result": "blocked",
+      "evidence": "Needs Action Scheduler removed or deactivated (not allowed here)."
+    },
+    "c-cron.11": {
+      "result": "fail",
+      "evidence": "Failed jetonomy_pro_* rows are still being added: 637761 jetonomy_pro_prune_webhook_deliveries failed 2026-12-10 03:36 with 'no callbacks are registered' (it ran while the Webhooks extension was off during my extension toggling in E.extensions-manager). So switching an extension off leaves its scheduled job in place and the job then fails each run. Not caused by a Pro deactivate/reactivate; the check text asks about deactivation, which was not run (blocked). Rows from 2026-10-10 were not seen in this list."
+    },
+    "c-cron.12": {
+      "result": "pass",
+      "evidence": "Same run as c-cron.6: the expired jt_invite_links row was kept after the due-jobs run, the expired restriction was deleted."
+    },
+    "c-cron.13": {
+      "result": "blocked",
+      "evidence": "Deactivate and reactivate of Free and Pro is not allowed on the shared site. Observed: publish_scheduled is armed from the earliest scheduled topic and re-arms after each run."
+    }
+  },
+  "proposed_checks": []
 }

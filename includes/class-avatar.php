@@ -190,9 +190,16 @@ class Avatar {
 			return '';
 		}
 
-		$url = (string) get_avatar_url( $user_id, array( 'size' => $size ) );
+		// get_avatar_data(), not get_avatar_url(): it runs the same core filters (pre_get_avatar_data, get_avatar_data,
+		// get_avatar_url) and also carries `found_avatar`, which a plugin sets when it knows the member has a real
+		// picture even though the address is Gravatar-hosted.
+		$data = get_avatar_data( $user_id, array( 'size' => $size ) );
+		$url  = (string) $data['url'];
 		if ( '' === $url ) {
 			return '';
+		}
+		if ( ! empty( $data['found_avatar'] ) ) {
+			return $url;
 		}
 
 		// A non-Gravatar URL means a real uploaded avatar resolved via the

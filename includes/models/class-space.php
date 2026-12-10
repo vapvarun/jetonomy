@@ -17,6 +17,10 @@ class Space extends Model {
 	/** Settings key set by hand_over() when it archives; reserved, never editable. */
 	public const HANDOVER_ARCHIVE = '_handover_archive';
 
+	/**
+	 * Columns whose change fires `jetonomy_space_updated`.
+	 */
+	private const WATCHED_COLUMNS = array( 'visibility', 'status', 'join_policy', 'parent_id' );
 
 	protected static function table_name(): string {
 		return 'spaces';
@@ -123,6 +127,14 @@ class Space extends Model {
 			return $invalid;
 		}
 
+		if ( array_key_exists( 'slug', $data ) ) {
+			$slug = self::slug_for_update( $id, $data );
+			if ( is_wp_error( $slug ) ) {
+				return $slug;
+			}
+			$data['slug'] = $slug;
+		}
+
 		/**
 		 * Filter whether a space update may be written. Return a WP_Error to refuse it.
 		 *
@@ -164,7 +176,7 @@ class Space extends Model {
 		$access_changing = array_key_exists( 'join_policy', $data ) || array_key_exists( 'visibility', $data );
 
 		// One read covers every comparison below.
-		$existing = ( $slug_changing || $type_changing || $count_changing || $access_changing ) ? parent::find( $id ) : null;
+		$existing = ( $slug_changing || $type_changing || $count_changing || $access_changing || array_intersect_key( $data, array_flip( self::WATCHED_COLUMNS ) ) ) ? parent::find( $id ) : null;
 		$old_slug = $slug_changing ? ( $existing->slug ?? null ) : null;
 		$old_type = $type_changing ? ( $existing->type ?? null ) : null;
 
@@ -177,7 +189,8 @@ class Space extends Model {
 			$data['join_policy'] = 'approval';
 		}
 
-		$result = parent::update( $id, $data );
+		$watched = array_intersect_key( $data, array_flip( self::WATCHED_COLUMNS ) );
+		$result  = parent::update( $id, $data );
 
 		/*
 		 * Keep jt_categories.space_count honest.
@@ -246,6 +259,36 @@ class Space extends Model {
 		self::bust_cache( $id );
 		if ( $result && ( array_key_exists( 'visibility', $data ) || array_key_exists( 'status', $data ) ) ) {
 			\Jetonomy\SEO\Sitemap_Emitter::flush();
+		}
+
+		// Tell hosts and extensions what actually moved, once, whoever wrote it.
+		if ( $result && $existing && $watched ) {
+			$changes = array();
+			foreach ( $watched as $column => $new ) {
+				$old = $existing->$column ?? null;
+				if ( (string) $old !== (string) $new ) {
+					$changes[ $column ] = array(
+						'from' => $old,
+						'to'   => $new,
+					);
+				}
+			}
+			if ( $changes ) {
+				/**
+				 * Fires after a space's visibility, status, join policy or parent changed.
+				 *
+				 * Every writer (REST, wp-admin, access rules, WP-CLI, integrations) funnels through Space::update(), so a host
+				 * mirroring a space's access (BuddyNext) listens here instead of on each route. Fires only for a column whose
+				 * value really changed, never for a save that wrote the same values back. A hidden category conceals its
+				 * spaces without a space write: that case is `jetonomy_category_updated`.
+				 *
+				 * @since 2.2.0
+				 *
+				 * @param int                                           $id      Space ID.
+				 * @param array<string,array{from:mixed,to:mixed}>      $changes Changed watched column => old and new value.
+				 */
+				do_action( 'jetonomy_space_updated', $id, $changes );
+			}
 		}
 		if ( $slug_changing && $data['slug'] !== $old_slug ) {
 			$keys = array( "space:slug:{$data['slug']}" );
@@ -737,10 +780,26 @@ class Space extends Model {
 			$data['join_policy'] = 'approval';
 		}
 
-		$id = static::insert( $data );
+		// Every writer (wp-admin, REST, setup wizard, importers, BuddyPress sync, Pro provisioner, CLI)
+		// gets a free slug here, so none of them keeps its own copy. Same rule as Category::create()
+		// and wp_unique_post_slug(): suffix, never refuse.
+		$data['slug'] = self::unique_slug( (string) ( $data['slug'] ?? '' ) ?: (string) ( $data['title'] ?? '' ) );
+
+		// Two creates can both see a slug free and race to the UNIQUE key; the loser
+		// takes the next free one once, and only then reports failure.
+		$id = static::insert_quiet( $data );
+		if ( $id <= 0 ) {
+			$data['slug'] = self::unique_slug( $data['slug'] );
+			$id           = static::insert( $data );
+		}
 
 		if ( $id <= 0 ) {
-			return 0;
+			return new \WP_Error(
+				'jetonomy_space_not_created',
+				/* translators: %s: the singular Space label, lowercase. */
+				sprintf( __( 'The %s could not be saved. Please try again.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
+				array( 'status' => 500 )
+			);
 		}
 
 		// find_by_slug() caches the slug->id mapping INCLUDING the id=0 miss.
@@ -799,26 +858,73 @@ class Space extends Model {
 	}
 
 	/**
-	 * A slug guaranteed unique among spaces — appends -1, -2, … until free.
+	 * A slug no other space uses: `$base`, then `$base-1`, `$base-2`...
 	 *
-	 * The single source of truth for slug uniqueness. The `slug` column has a
-	 * UNIQUE key, so any caller that inserts a space MUST route its slug through
-	 * here first; inserting a colliding slug silently fails the INSERT (returns
-	 * 0). Used by the REST create path and the Pro course→space provisioner so
-	 * neither can drift.
+	 * The one rule for space slugs. The `slug` column has a UNIQUE key, so every
+	 * writer reaches this through Space::create() / Space::update(); callers do
+	 * not run their own copy. A title that sanitizes to nothing (symbols, an
+	 * emoji) falls back to "space".
 	 *
-	 * @param string $base_slug Sanitized starting slug (e.g. sanitize_title($title)).
-	 * @return string A slug with no existing space.
+	 * @param string $base       Requested slug or title; sanitized here.
+	 * @param int    $exclude_id Space being updated (0 on create).
+	 * @return string
 	 */
-	public static function unique_slug( string $base_slug ): string {
-		$slug    = $base_slug;
-		$counter = 1;
-
-		while ( self::find_by_slug( $slug ) ) {
-			$slug = $base_slug . '-' . $counter;
-			++$counter;
+	public static function unique_slug( string $base, int $exclude_id = 0 ): string {
+		$base = sanitize_title( $base );
+		if ( '' === $base ) {
+			$base = 'space';
 		}
 
+		$slug = $base;
+		$n    = 1;
+		while ( self::slug_taken( $slug, $exclude_id ) ) {
+			$slug = $base . '-' . $n;
+			++$n;
+		}
+
+		return $slug;
+	}
+
+	/**
+	 * Whether another space already uses `$slug`.
+	 *
+	 * A direct read, not find_by_slug(): that one caches the miss, so a probe
+	 * for a slug a parallel request has just taken would still say "free".
+	 *
+	 * @param string $slug       Slug.
+	 * @param int    $exclude_id Space being updated (0 on create).
+	 * @return bool
+	 */
+	private static function slug_taken( string $slug, int $exclude_id ): bool {
+		$table = static::table();
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from the model.
+		return (bool) static::db()->get_var( static::db()->prepare( "SELECT id FROM {$table} WHERE slug = %s AND id <> %d LIMIT 1", $slug, $exclude_id ) );
+	}
+
+	/**
+	 * The slug an update writes: derived when cleared, refused when another space has it.
+	 *
+	 * An explicit slug is the owner's choice and is already in shared links, so it
+	 * is never renamed behind their back: they are told why (wp_update_term() rule,
+	 * and what Category::update() does). Clearing the field means "derive it again".
+	 *
+	 * @param int                 $id   Space being updated.
+	 * @param array<string,mixed> $data Column data of the update.
+	 * @return string|\WP_Error
+	 */
+	private static function slug_for_update( int $id, array $data ): string|\WP_Error {
+		$slug = sanitize_title( (string) $data['slug'] );
+		if ( '' === $slug ) {
+			return self::unique_slug( (string) ( $data['title'] ?? static::find( $id )->title ?? '' ), $id );
+		}
+		if ( self::slug_taken( $slug, $id ) ) {
+			return new \WP_Error(
+				'jetonomy_slug_taken',
+				/* translators: 1: the slug the owner typed, 2: the singular Space or Category label, lowercase. */
+				sprintf( __( 'The slug "%1$s" is already used by another %2$s.', 'jetonomy' ), $slug, \Jetonomy\space_label( false, true ) ),
+				array( 'status' => 409 )
+			);
+		}
 		return $slug;
 	}
 
@@ -899,6 +1005,26 @@ class Space extends Model {
 			"({$space_sql} OR {$col}id IN (" . implode( ',', array_fill( 0, count( $admitted ), '%d' ) ) . '))',
 			array_merge( $space_vals, $admitted ),
 		);
+	}
+
+	/**
+	 * The next page of space ids a member may read, by id (a cursor, not an offset): non-archived spaces after
+	 * `$after_id`, optionally in one category. Feeds the follow-all-spaces job.
+	 *
+	 * @param int $user_id     Member.
+	 * @param int $after_id    Cursor: only ids above this.
+	 * @param int $category_id 0 for every category.
+	 * @param int $limit       Page size.
+	 * @return int[]
+	 */
+	public static function readable_ids_after( int $user_id, int $after_id, int $category_id, int $limit ): array {
+		[ $read_sql, $read_vals ] = self::readable_with_rules_sql( $user_id, 's' );
+		$spaces                   = static::table();
+		$cat_sql                  = $category_id > 0 ? ' AND s.category_id = %d' : '';
+		$vals                     = array_merge( array( max( 0, $after_id ) ), $category_id > 0 ? array( $category_id ) : array(), $read_vals, array( max( 1, $limit ) ) );
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- $read_sql's placeholders are spread through $vals.
+		return array_map( 'intval', static::db()->get_col( static::db()->prepare( "SELECT s.id FROM {$spaces} s WHERE s.id > %d{$cat_sql} AND s.status <> 'archived' AND {$read_sql} ORDER BY s.id ASC LIMIT %d", ...$vals ) ) );
 	}
 
 	/**
@@ -1269,29 +1395,55 @@ class Space extends Model {
 	}
 
 	/**
-	 * ALL top-level spaces visible to the viewer, grouped by category_id in
-	 * ONE query. Key 0 collects uncategorized spaces. Replaces
-	 * the per-category list_by_category()/list_visible() loops on the home
-	 * page, the navigation block (which also ran a discarded COUNT per
-	 * category) and GET /categories.
+	 * How many spaces a category preview shows before "View all".
 	 *
-	 * Cached 600s per viewer bucket via a generation key:
-	 * guest and admin are shared classes, every other viewer gets a
-	 * per-user key (the membership subquery binds their id). The key
-	 * embeds cat_tree_gen, bumped by bump_tree_generation() from
-	 * Space::bust_cache()/create() and the Category admin CRUD — a space
-	 * rename busts space:{id} but this tree holds row COPIES, so without
-	 * the bump it would keep serving the old name. Caching is SKIPPED
-	 * entirely when a third party filters
-	 * jetonomy_space_listing_visibility_sql — the bucket cannot model an
-	 * arbitrary predicate.
+	 * The one place the number lives: the grid slices to it and the home and
+	 * REST tree ask the model for exactly that many, so no view loads rows it
+	 * will not render.
 	 *
-	 * @param int|null $user_id Viewer ID; null = current user.
-	 * @return array<int, object[]> category_id => space rows (sort_order, title).
+	 * @since 2.2.0
+	 *
+	 * @return int
 	 */
-	public static function visible_by_category( ?int $user_id = null ): array {
-		$user_id   = $user_id ?? get_current_user_id();
-		$cacheable = ! has_filter( 'jetonomy_space_listing_visibility_sql' );
+	public static function preview_limit(): int {
+		/**
+		 * Filter how many spaces a category preview shows before "View all".
+		 *
+		 * @param int $limit Default 6.
+		 */
+		return max( 1, (int) apply_filters( 'jetonomy_space_preview_limit', 6 ) );
+	}
+
+	/**
+	 * The first $per_category spaces of EVERY category the viewer can see, plus
+	 * the viewer's true space count per category.
+	 *
+	 * Replaces visible_by_category(), which read every visible space (SELECT *,
+	 * no LIMIT) and grouped them in PHP. Rows loaded here are bounded by
+	 * $per_category x categories, whatever the community holds:
+	 *  1. one grouped COUNT(*) (category_id, visibility) for the counts;
+	 *  2. one UNION ALL of per-category `ORDER BY sort_order, title LIMIT n`
+	 *     branches (portable: no window functions, each branch walks the
+	 *     category_sort index), chunked so the statement stays small.
+	 *
+	 * Cached 600s per viewer bucket and $per_category under a generation key:
+	 * guest and admin are shared classes, every other viewer gets a per-user
+	 * key (the membership subquery binds their id). The key embeds
+	 * cat_tree_gen, bumped by bump_tree_generation() from Space writes and the
+	 * Category admin CRUD - the tree holds row COPIES, so a rename would
+	 * otherwise be served stale. Caching is SKIPPED when a third party
+	 * filters jetonomy_space_listing_visibility_sql.
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param int      $per_category Max spaces per category (>= 1).
+	 * @param int|null $user_id      Viewer ID; null = current user.
+	 * @return array{spaces: array<int, object[]>, counts: array<int, int>} Both keyed by category_id (0 = uncategorized).
+	 */
+	public static function top_by_category( int $per_category, ?int $user_id = null ): array {
+		$per_category = max( 1, $per_category );
+		$user_id      = $user_id ?? get_current_user_id();
+		$cacheable    = ! has_filter( 'jetonomy_space_listing_visibility_sql' );
 
 		[ $vis_where, $vis_values ] = self::visibility_predicate_for( $user_id );
 
@@ -1301,37 +1453,52 @@ class Space extends Model {
 			if ( $user_id > 0 ) {
 				$bucket = ( '1=1' === $vis_where ) ? 'admin' : "u{$user_id}";
 			}
-			$gen = (int) Cache::get( 'cat_tree_gen' );
-			$key = "cat_tree:{$gen}:{$bucket}";
-
+			$key    = 'cat_top:' . (int) Cache::get( 'cat_tree_gen' ) . ":{$per_category}:{$bucket}";
 			$cached = Cache::get( $key );
 			if ( is_array( $cached ) ) {
 				return $cached;
 			}
 		}
 
+		$db     = static::db();
+		$table  = static::table();
+		$counts = array();
+
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $vis_where comes from visibility_predicate_for() with literal SQL + %d placeholders.
-		$sql  = 'SELECT * FROM ' . static::table() . " WHERE {$vis_where} ORDER BY sort_order ASC, title ASC";
-		$rows = empty( $vis_values )
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-			? static::db()->get_results( $sql )
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-			: static::db()->get_results( static::db()->prepare( $sql, ...$vis_values ) );
-
-		$grouped = array();
-		foreach ( $rows ?: array() as $row ) {
-			$grouped[ (int) ( $row->category_id ?? 0 ) ][] = $row;
+		$count_sql = "SELECT category_id, COUNT(*) AS n FROM {$table} WHERE {$vis_where} GROUP BY category_id";
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$count_rows = $db->get_results( empty( $vis_values ) ? $count_sql : $db->prepare( $count_sql, ...$vis_values ) );
+		foreach ( $count_rows ?: array() as $row ) {
+			$counts[ (int) $row->category_id ] = (int) $row->n;
 		}
 
+		$spaces = array();
+		// ponytail: ordered by sort_order then title like the category page; chunk keeps each statement under ~50 branches.
+		foreach ( array_chunk( array_keys( $counts ), 50 ) as $chunk ) {
+			$branches = array();
+			foreach ( $chunk as $category_id ) {
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- literal SQL, every value bound.
+				$branches[] = '(' . $db->prepare( "SELECT * FROM {$table} WHERE category_id = %d AND {$vis_where} ORDER BY sort_order ASC, title ASC LIMIT %d", $category_id, ...array_merge( $vis_values, array( $per_category ) ) ) . ')';
+			}
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- each branch prepared above.
+			foreach ( $db->get_results( implode( ' UNION ALL ', $branches ) ) ?: array() as $row ) {
+				$spaces[ (int) $row->category_id ][] = $row;
+			}
+		}
+
+		$tree = array(
+			'spaces' => $spaces,
+			'counts' => $counts,
+		);
 		if ( $cacheable ) {
-			Cache::set( $key, $grouped, 600 );
+			Cache::set( $key, $tree, 600 );
 		}
 
-		return $grouped;
+		return $tree;
 	}
 
 	/**
-	 * Bump the tree generation so every cat_tree:{gen}:{bucket} key goes
+	 * Bump the tree generation so every cat_top:{gen}:{n}:{bucket} key goes
 	 * cold — the per-user bucket set is unenumerable, so a
 	 * generation bump is the sanctioned versioned-key invalidation. A
 	 * missing/evicted gen re-seeds at 1; a lingering old key under a reused

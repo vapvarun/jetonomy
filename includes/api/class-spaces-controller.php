@@ -666,12 +666,6 @@ class Spaces_Controller extends Base_Controller {
 			return $this->validation_error( sprintf( /* translators: %s: the singular Space label. */ __( '%s title is required.', 'jetonomy' ), \Jetonomy\space_label() ) );
 		}
 
-		$slug = $request->get_param( 'slug' )
-			? sanitize_title( $request->get_param( 'slug' ) )
-			: sanitize_title( $title );
-
-		$slug = $this->unique_slug( $slug );
-
 		// Handle settings: accept array or JSON string. Normalized through the
 		// model (space id 0 — nothing to merge into yet) so a space created
 		// with `posts_per_page: ""` doesn't start life with the phantom value
@@ -715,7 +709,7 @@ class Spaces_Controller extends Base_Controller {
 		$data = array(
 			'category_id' => absint( $request->get_param( 'category_id' ) ) ?: null,
 			'title'       => $title,
-			'slug'        => $slug,
+			'slug'        => (string) $request->get_param( 'slug' ), // Space::create() sanitizes it, derives it from the title when empty, and suffixes a taken one.
 			'description' => sanitize_textarea_field( (string) $request->get_param( 'description' ) ),
 			'type'        => $requested_type,
 			'visibility'  => $visibility,
@@ -815,7 +809,7 @@ class Spaces_Controller extends Base_Controller {
 			$data['title'] = sanitize_text_field( $request->get_param( 'title' ) );
 		}
 		if ( null !== $request->get_param( 'slug' ) ) {
-			$data['slug'] = sanitize_title( $request->get_param( 'slug' ) );
+			$data['slug'] = (string) $request->get_param( 'slug' ); // Space::update() sanitizes, derives or refuses it.
 		}
 		if ( null !== $request->get_param( 'description' ) ) {
 			$data['description'] = sanitize_textarea_field( $request->get_param( 'description' ) );
@@ -1674,15 +1668,6 @@ class Spaces_Controller extends Base_Controller {
 	 */
 	private function is_space_admin( int $space_id, int $user_id ): bool {
 		return \Jetonomy\Permissions\Permission_Engine::is_space_admin( $user_id, $space_id );
-	}
-
-	/**
-	 * Generate a unique space slug.
-	 */
-	private function unique_slug( string $base_slug ): string {
-		// Delegates to the model so REST and the Pro provisioner share one
-		// uniqueness rule (Space::unique_slug) instead of drifting copies.
-		return Space::unique_slug( $base_slug );
 	}
 
 	/**

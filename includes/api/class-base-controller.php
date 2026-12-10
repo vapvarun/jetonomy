@@ -810,6 +810,32 @@ abstract class Base_Controller extends WP_REST_Controller {
 	}
 
 	/**
+	 * Format a category object for API output (the categories routes and /search share it).
+	 */
+	protected function prepare_category( object $category ): array {
+		$data = array(
+			'id'            => (int) $category->id,
+			'name'          => $category->name,
+			'slug'          => $category->slug,
+			'description'   => $category->description ?? '',
+			'parent_id'     => $category->parent_id ? (int) $category->parent_id : null,
+			'icon'          => $category->icon ?? '',
+			'color'         => $category->color ?? '',
+			'visibility'    => $category->visibility ?? 'public',
+			'sort_order'    => (int) ( $category->sort_order ?? 0 ),
+			'space_count'   => (int) ( $category->space_count ?? 0 ),
+			// Whether the viewer follows this category (and so every space in it).
+			'is_subscribed' => get_current_user_id() ? \Jetonomy\Models\Subscription::is_subscribed( get_current_user_id(), 'category', (int) $category->id ) : false,
+			'created_at'    => $category->created_at ?? null,
+		);
+		// A search row carries its parent's name so a sub-category reads as Parent > Child.
+		if ( isset( $category->parent_name ) && '' !== (string) $category->parent_name ) {
+			$data['parent_name'] = (string) $category->parent_name;
+		}
+		return $data;
+	}
+
+	/**
 	 * Serialize a space row for API output.
 	 *
 	 * Lives here, not on Spaces_Controller, because more than one controller

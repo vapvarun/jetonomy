@@ -134,8 +134,7 @@ class Vote extends Model {
 				// Two parallel requests from one member both found no row and both insert; the unique key lets one
 				// through. The duplicate is expected, so it is not logged as a database error, and the loser changed
 				// nothing: it answers `unchanged`, and the winner has already fired the hooks and awarded the reputation.
-				$errors = static::db()->suppress_errors( true );
-				$result = static::insert(
+				$result = static::insert_quiet(
 					array(
 						'user_id'     => $user_id,
 						'object_type' => $object_type,
@@ -144,7 +143,6 @@ class Vote extends Model {
 						'created_at'  => now(),
 					)
 				);
-				static::db()->suppress_errors( $errors );
 				if ( 0 === $result ) {
 					// Read before ROLLBACK: running any query clears wpdb's last error.
 					$insert_error = (string) static::db()->last_error;

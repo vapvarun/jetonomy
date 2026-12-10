@@ -54,15 +54,18 @@ class MessagingTest extends WP_UnitTestCase {
 		Schema::create_tables();
 
 		// Enable the extension and fake a valid lifetime license so boot() runs.
-		update_option( 'jetonomy_pro_extensions', [ 'private-messaging', 'reactions', 'polls', 'analytics' ] );
-		update_option( 'jetonomy_pro_license', [
-			'key'        => 'test-key',
-			'status'     => 'valid',
-			'expires'    => 'lifetime',
-			'tier'       => 'lifetime',
-			'item_name'  => 'Jetonomy Pro',
-			'checked_at' => current_time( 'mysql', true ),
-		] );
+		update_option( 'jetonomy_pro_extensions', array( 'private-messaging', 'reactions', 'polls', 'analytics' ) );
+		update_option(
+			'jetonomy_pro_license',
+			array(
+				'key'        => 'test-key',
+				'status'     => 'valid',
+				'expires'    => 'lifetime',
+				'tier'       => 'lifetime',
+				'item_name'  => 'Jetonomy Pro',
+				'checked_at' => current_time( 'mysql', true ),
+			)
+		);
 
 		// Ensure the Pro messaging tables exist and boot the extension so
 		// REST routes are registered before rest_api_init fires.
@@ -78,9 +81,9 @@ class MessagingTest extends WP_UnitTestCase {
 		do_action( 'rest_api_init' );
 
 		// Create users.
-		$this->admin_id     = $this->factory()->user->create( [ 'role' => 'administrator' ] );
-		$this->sender_id    = $this->factory()->user->create( [ 'role' => 'subscriber' ] );
-		$this->recipient_id = $this->factory()->user->create( [ 'role' => 'subscriber' ] );
+		$this->admin_id     = $this->factory()->user->create( array( 'role' => 'administrator' ) );
+		$this->sender_id    = $this->factory()->user->create( array( 'role' => 'subscriber' ) );
+		$this->recipient_id = $this->factory()->user->create( array( 'role' => 'subscriber' ) );
 
 		// Grant the sender trust_level 1 so they pass the messaging gate.
 		global $wpdb;
@@ -88,7 +91,7 @@ class MessagingTest extends WP_UnitTestCase {
 		// Ensure profile rows exist then set trust level.
 		UserProfile::find_or_create( $this->sender_id );
 		UserProfile::find_or_create( $this->recipient_id );
-		$wpdb->update( $profiles_table, [ 'trust_level' => 1 ], [ 'user_id' => $this->sender_id ] );
+		$wpdb->update( $profiles_table, array( 'trust_level' => 1 ), array( 'user_id' => $this->sender_id ) );
 	}
 
 	public function tear_down(): void {
@@ -109,12 +112,12 @@ class MessagingTest extends WP_UnitTestCase {
 	 * @param array    $params  Body params for POST/PATCH, query params for GET.
 	 * @param int|null $user_id User to authenticate as, or null for guest.
 	 */
-	private function do_request( string $method, string $route, array $params = [], ?int $user_id = null ): \WP_REST_Response {
+	private function do_request( string $method, string $route, array $params = array(), ?int $user_id = null ): \WP_REST_Response {
 		wp_set_current_user( $user_id ?? 0 );
 
 		$request = new WP_REST_Request( $method, $route );
 
-		if ( in_array( $method, [ 'POST', 'PATCH' ], true ) ) {
+		if ( in_array( $method, array( 'POST', 'PATCH' ), true ) ) {
 			$request->set_body_params( $params );
 		} else {
 			foreach ( $params as $k => $v ) {
@@ -137,20 +140,26 @@ class MessagingTest extends WP_UnitTestCase {
 		$response = $this->do_request(
 			'POST',
 			'/jetonomy/v1/conversations',
-			[
-				'recipient_ids' => [ $this->recipient_id ],
+			array(
+				'recipient_ids' => array( $this->recipient_id ),
 				'message'       => 'Hello, this is the first message.',
-			],
+			),
 			$this->admin_id
 		);
 
 		$this->assertEquals( 201, $response->get_status() );
 
 		$data = $response->get_data();
-		$this->assertArrayHasKey( 'conversation_id', $data,
-			'Response must include conversation_id key.' );
-		$this->assertGreaterThan( 0, (int) $data['conversation_id'],
-			'conversation_id must be a positive integer.' );
+		$this->assertArrayHasKey(
+			'conversation_id',
+			$data,
+			'Response must include conversation_id key.'
+		);
+		$this->assertGreaterThan(
+			0,
+			(int) $data['conversation_id'],
+			'conversation_id must be a positive integer.'
+		);
 	}
 
 	/**
@@ -162,15 +171,18 @@ class MessagingTest extends WP_UnitTestCase {
 		$create = $this->do_request(
 			'POST',
 			'/jetonomy/v1/conversations',
-			[
-				'recipient_ids' => [ $this->recipient_id ],
+			array(
+				'recipient_ids' => array( $this->recipient_id ),
 				'message'       => 'Opening message.',
-			],
+			),
 			$this->admin_id
 		);
 
-		$this->assertContains( $create->get_status(), [ 200, 201 ],
-			'Conversation creation must succeed before sending a message.' );
+		$this->assertContains(
+			$create->get_status(),
+			array( 200, 201 ),
+			'Conversation creation must succeed before sending a message.'
+		);
 
 		$conv_id = (int) $create->get_data()['conversation_id'];
 
@@ -178,12 +190,15 @@ class MessagingTest extends WP_UnitTestCase {
 		$response = $this->do_request(
 			'POST',
 			"/jetonomy/v1/conversations/{$conv_id}/messages",
-			[ 'content' => 'A follow-up message.' ],
+			array( 'content' => 'A follow-up message.' ),
 			$this->admin_id
 		);
 
-		$this->assertEquals( 201, $response->get_status(),
-			'Sending a message to an existing conversation must return 201.' );
+		$this->assertEquals(
+			201,
+			$response->get_status(),
+			'Sending a message to an existing conversation must return 201.'
+		);
 	}
 
 	/**
@@ -195,14 +210,14 @@ class MessagingTest extends WP_UnitTestCase {
 		$create = $this->do_request(
 			'POST',
 			'/jetonomy/v1/conversations',
-			[
-				'recipient_ids' => [ $this->recipient_id ],
+			array(
+				'recipient_ids' => array( $this->recipient_id ),
 				'message'       => 'Private message.',
-			],
+			),
 			$this->admin_id
 		);
 
-		$this->assertContains( $create->get_status(), [ 200, 201 ] );
+		$this->assertContains( $create->get_status(), array( 200, 201 ) );
 
 		$conv_id = (int) $create->get_data()['conversation_id'];
 
@@ -210,12 +225,15 @@ class MessagingTest extends WP_UnitTestCase {
 		$response = $this->do_request(
 			'GET',
 			"/jetonomy/v1/conversations/{$conv_id}",
-			[],
+			array(),
 			$this->sender_id
 		);
 
-		$this->assertEquals( 404, $response->get_status(),
-			'A non-participant must get the same 404 as a missing conversation.' );
+		$this->assertEquals(
+			404,
+			$response->get_status(),
+			'A non-participant must get the same 404 as a missing conversation.'
+		);
 	}
 
 	/**
@@ -226,17 +244,22 @@ class MessagingTest extends WP_UnitTestCase {
 		$response = $this->do_request(
 			'GET',
 			'/jetonomy/v1/conversations',
-			[],
+			array(),
 			$this->admin_id
 		);
 
 		$this->assertEquals( 200, $response->get_status() );
 
 		$body = $response->get_data();
-		$this->assertArrayHasKey( 'data', $body,
-			'Response must include a "data" key.' );
-		$this->assertIsArray( $body['data'],
-			'"data" must be an array.' );
+		$this->assertArrayHasKey(
+			'data',
+			$body,
+			'Response must include a "data" key.'
+		);
+		$this->assertIsArray(
+			$body['data'],
+			'"data" must be an array.'
+		);
 	}
 
 	// -------------------------------------------------------------------------
@@ -251,13 +274,13 @@ class MessagingTest extends WP_UnitTestCase {
 		$response = $this->do_request(
 			'POST',
 			'/jetonomy/v1/conversations',
-			[
-				'recipient_ids' => [ $this->recipient_id ],
+			array(
+				'recipient_ids' => array( $this->recipient_id ),
 				'message'       => 'Direct convo for action test.',
-			],
+			),
 			$this->admin_id
 		);
-		$this->assertContains( $response->get_status(), [ 200, 201 ] );
+		$this->assertContains( $response->get_status(), array( 200, 201 ) );
 		return (int) $response->get_data()['conversation_id'];
 	}
 
@@ -268,14 +291,14 @@ class MessagingTest extends WP_UnitTestCase {
 		$response = $this->do_request(
 			'POST',
 			'/jetonomy/v1/conversations',
-			[
-				'recipient_ids' => [ $this->recipient_id, $this->sender_id ],
+			array(
+				'recipient_ids' => array( $this->recipient_id, $this->sender_id ),
 				'message'       => 'Group convo for action test.',
 				'title'         => 'Action Test Group',
-			],
+			),
 			$this->admin_id
 		);
-		$this->assertContains( $response->get_status(), [ 200, 201 ] );
+		$this->assertContains( $response->get_status(), array( 200, 201 ) );
 		return (int) $response->get_data()['conversation_id'];
 	}
 
@@ -289,26 +312,30 @@ class MessagingTest extends WP_UnitTestCase {
 		$response = $this->do_request(
 			'POST',
 			"/jetonomy/v1/conversations/{$conv_id}/mute",
-			[ 'muted' => true ],
+			array( 'muted' => true ),
 			$this->admin_id
 		);
 
 		$this->assertEquals( 200, $response->get_status() );
-		$data = $response->get_data()['data'] ?? [];
-		$this->assertTrue( (bool) ( $data['is_muted'] ?? false ),
-			'Conversation must surface is_muted=true after muting.' );
+		$data = $response->get_data()['data'] ?? array();
+		$this->assertTrue(
+			(bool) ( $data['is_muted'] ?? false ),
+			'Conversation must surface is_muted=true after muting.'
+		);
 
 		// Unmute round-trip.
 		$response = $this->do_request(
 			'POST',
 			"/jetonomy/v1/conversations/{$conv_id}/mute",
-			[ 'muted' => false ],
+			array( 'muted' => false ),
 			$this->admin_id
 		);
 		$this->assertEquals( 200, $response->get_status() );
-		$data = $response->get_data()['data'] ?? [];
-		$this->assertFalse( (bool) ( $data['is_muted'] ?? true ),
-			'Conversation must surface is_muted=false after unmuting.' );
+		$data = $response->get_data()['data'] ?? array();
+		$this->assertFalse(
+			(bool) ( $data['is_muted'] ?? true ),
+			'Conversation must surface is_muted=false after unmuting.'
+		);
 	}
 
 	/**
@@ -321,22 +348,28 @@ class MessagingTest extends WP_UnitTestCase {
 		$archive = $this->do_request(
 			'POST',
 			"/jetonomy/v1/conversations/{$conv_id}/archive",
-			[ 'archived' => true ],
+			array( 'archived' => true ),
 			$this->admin_id
 		);
 		$this->assertEquals( 200, $archive->get_status() );
 
 		// Default (active) list — should NOT contain the conv.
-		$active = $this->do_request( 'GET', '/jetonomy/v1/conversations', [], $this->admin_id );
-		$active_ids = array_column( $active->get_data()['data'] ?? [], 'id' );
-		$this->assertNotContains( $conv_id, $active_ids,
-			'Archived conversation must not appear in the default list.' );
+		$active     = $this->do_request( 'GET', '/jetonomy/v1/conversations', array(), $this->admin_id );
+		$active_ids = array_column( $active->get_data()['data'] ?? array(), 'id' );
+		$this->assertNotContains(
+			$conv_id,
+			$active_ids,
+			'Archived conversation must not appear in the default list.'
+		);
 
 		// Archived list — should contain the conv.
-		$archived = $this->do_request( 'GET', '/jetonomy/v1/conversations', [ 'filter' => 'archived' ], $this->admin_id );
-		$archived_ids = array_column( $archived->get_data()['data'] ?? [], 'id' );
-		$this->assertContains( $conv_id, $archived_ids,
-			'Archived conversation must appear under ?filter=archived.' );
+		$archived     = $this->do_request( 'GET', '/jetonomy/v1/conversations', array( 'filter' => 'archived' ), $this->admin_id );
+		$archived_ids = array_column( $archived->get_data()['data'] ?? array(), 'id' );
+		$this->assertContains(
+			$conv_id,
+			$archived_ids,
+			'Archived conversation must appear under ?filter=archived.'
+		);
 	}
 
 	/**
@@ -349,26 +382,32 @@ class MessagingTest extends WP_UnitTestCase {
 		$direct    = $this->do_request(
 			'POST',
 			"/jetonomy/v1/conversations/{$direct_id}/leave",
-			[],
+			array(),
 			$this->admin_id
 		);
-		$this->assertEquals( 400, $direct->get_status(),
-			'Leave on a direct conversation must return 400.' );
+		$this->assertEquals(
+			400,
+			$direct->get_status(),
+			'Leave on a direct conversation must return 400.'
+		);
 
 		// Group: success, and conversation drops from the default list.
 		$group_id = $this->create_group_conversation();
 		$leave    = $this->do_request(
 			'POST',
 			"/jetonomy/v1/conversations/{$group_id}/leave",
-			[],
+			array(),
 			$this->admin_id
 		);
 		$this->assertEquals( 200, $leave->get_status() );
 
-		$listing = $this->do_request( 'GET', '/jetonomy/v1/conversations', [], $this->admin_id );
-		$ids     = array_column( $listing->get_data()['data'] ?? [], 'id' );
-		$this->assertNotContains( $group_id, $ids,
-			'Left group must not appear in the default conversations list.' );
+		$listing = $this->do_request( 'GET', '/jetonomy/v1/conversations', array(), $this->admin_id );
+		$ids     = array_column( $listing->get_data()['data'] ?? array(), 'id' );
+		$this->assertNotContains(
+			$group_id,
+			$ids,
+			'Left group must not appear in the default conversations list.'
+		);
 
 		// A system message announcing the departure must exist in the thread.
 		global $wpdb;
@@ -380,8 +419,11 @@ class MessagingTest extends WP_UnitTestCase {
 				$group_id
 			)
 		);
-		$this->assertGreaterThanOrEqual( 1, $system_count,
-			'Leaving a group must insert at least one system message into the thread.' );
+		$this->assertGreaterThanOrEqual(
+			1,
+			$system_count,
+			'Leaving a group must insert at least one system message into the thread.'
+		);
 	}
 
 	/**
@@ -392,15 +434,21 @@ class MessagingTest extends WP_UnitTestCase {
 		$group_id = $this->create_group_conversation();
 
 		$before = did_action( 'jetonomy_pro_message_sent' );
-		$this->do_request( 'POST', "/jetonomy/v1/conversations/{$group_id}/leave", [], $this->admin_id );
-		$this->assertSame( $before, did_action( 'jetonomy_pro_message_sent' ),
-			'Leaving a conversation must not count as sending a message.' );
+		$this->do_request( 'POST', "/jetonomy/v1/conversations/{$group_id}/leave", array(), $this->admin_id );
+		$this->assertSame(
+			$before,
+			did_action( 'jetonomy_pro_message_sent' ),
+			'Leaving a conversation must not count as sending a message.'
+		);
 
 		$direct_id = $this->create_direct_conversation();
 		$before    = did_action( 'jetonomy_pro_message_sent' );
-		$this->do_request( 'POST', "/jetonomy/v1/conversations/{$direct_id}/messages", [ 'content' => 'Still here.' ], $this->admin_id );
-		$this->assertSame( $before + 1, did_action( 'jetonomy_pro_message_sent' ),
-			'A member-written message must still fire jetonomy_pro_message_sent.' );
+		$this->do_request( 'POST', "/jetonomy/v1/conversations/{$direct_id}/messages", array( 'content' => 'Still here.' ), $this->admin_id );
+		$this->assertSame(
+			$before + 1,
+			did_action( 'jetonomy_pro_message_sent' ),
+			'A member-written message must still fire jetonomy_pro_message_sent.'
+		);
 	}
 
 	/**
@@ -413,38 +461,33 @@ class MessagingTest extends WP_UnitTestCase {
 		$bad      = $this->do_request(
 			'POST',
 			"/jetonomy/v1/conversations/{$group_id}/block",
-			[ 'blocked' => true ],
+			array( 'blocked' => true ),
 			$this->admin_id
 		);
-		$this->assertEquals( 400, $bad->get_status(),
-			'Block on a group conversation must return 400.' );
+		$this->assertEquals(
+			400,
+			$bad->get_status(),
+			'Block on a group conversation must return 400.'
+		);
 
 		// Direct: success.
 		$direct_id = $this->create_direct_conversation();
 		$ok        = $this->do_request(
 			'POST',
 			"/jetonomy/v1/conversations/{$direct_id}/block",
-			[ 'blocked' => true ],
+			array( 'blocked' => true ),
 			$this->admin_id
 		);
 		$this->assertEquals( 200, $ok->get_status() );
 
-		$data = $ok->get_data()['data'] ?? [];
-		$this->assertTrue( (bool) ( $data['is_blocked'] ?? false ),
-			'Direct conversation must surface is_blocked=true after blocking.' );
-
-		// Verify the flag landed on the OTHER participant's row.
-		global $wpdb;
-		$part_table = $wpdb->prefix . 'jt_pro_conversation_participants';
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$blocked_row_user = (int) $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT user_id FROM {$part_table} WHERE conversation_id = %d AND is_blocked = 1 LIMIT 1",
-				$direct_id
-			)
+		$data = $ok->get_data()['data'] ?? array();
+		$this->assertTrue(
+			(bool) ( $data['is_blocked'] ?? false ),
+			'Direct conversation must surface is_blocked=true after blocking.'
 		);
-		$this->assertEquals( $this->recipient_id, $blocked_row_user,
-			'is_blocked must be set on the OTHER participant row, not the blocker.' );
+
+		// The chat block is Free's BlockedUser row (admin -> recipient), not a row flag.
+		$this->assertTrue( \Jetonomy\Models\BlockedUser::is_blocked( $this->admin_id, $this->recipient_id ) );
 	}
 
 	/**
@@ -455,16 +498,16 @@ class MessagingTest extends WP_UnitTestCase {
 	public function test_action_endpoints_reject_anonymous(): void {
 		$conv_id = $this->create_direct_conversation();
 
-		foreach ( [ 'mute', 'archive', 'block' ] as $action ) {
+		foreach ( array( 'mute', 'archive', 'block' ) as $action ) {
 			$response = $this->do_request(
 				'POST',
 				"/jetonomy/v1/conversations/{$conv_id}/{$action}",
-				[],
+				array(),
 				null // anonymous.
 			);
 			$this->assertContains(
 				$response->get_status(),
-				[ 401, 403 ],
+				array( 401, 403 ),
 				"Anonymous POST to /{$action} must be rejected (got {$response->get_status()})."
 			);
 		}

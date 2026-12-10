@@ -69,8 +69,8 @@ $mutations = [
 		'guard' => 'DC2',
 		'what'  => 'trashing also fires the hard-delete hook',
 		'file'  => $plugin_dir . '/includes/models/class-post.php',
-		'find'  => "\tpublic static function update( int \$id, array \$data ): bool {\n\t\t\$data = self::sanitize_content_fields( \$data );",
-		'to'    => "\tpublic static function update( int \$id, array \$data ): bool {\n\t\tdo_action( 'jetonomy_after_delete_post', \$id );\n\t\t\$data = self::sanitize_content_fields( \$data );",
+		'find'  => "\tpublic static function update( int \$id, array \$data ): bool|\\WP_Error {\n\t\t\$data = self::sanitize_content_fields( \$data );",
+		'to'    => "\tpublic static function update( int \$id, array \$data ): bool|\\WP_Error {\n\t\tdo_action( 'jetonomy_after_delete_post', \$id );\n\t\t\$data = self::sanitize_content_fields( \$data );",
 	],
 	[
 		'guard' => 'DC3',

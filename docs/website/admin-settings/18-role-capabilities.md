@@ -103,6 +103,8 @@ If a custom role should behave like a full community member everywhere rather th
 
 **Analytics for a manager.** Tick `jetonomy_view_analytics` for a role that holds nothing else. They see the numbers without gaining any content control.
 
+**Starting over.** The **Reset to defaults** button under the grid (or `wp jetonomy config reset-role-caps`) puts every role back to the original Jetonomy capabilities. Core roles get their default set; a role added by another plugin, such as Customer or Student, is unmapped again and gets the member-level access it had before anyone saved this tab. It asks before it runs.
+
 ## How this fits with space roles
 
 This grid is site-wide. A member's role in an individual space - member, moderator or admin - is set per space and layered on top. See [Space Status and Member Roles](../spaces-and-categories/05-space-status-and-roles.md).

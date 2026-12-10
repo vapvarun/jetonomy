@@ -16,7 +16,6 @@ class WebPushStandsDownTest extends WP_UnitTestCase {
 	 */
 	private function collected( \Jetonomy_Pro\Extensions\Web_Push\Extension $ext ): array {
 		$pending = new \ReflectionProperty( $ext, 'pending' );
-		$pending->setAccessible( true );
 		return $pending->getValue( $ext );
 	}
 

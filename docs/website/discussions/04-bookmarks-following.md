@@ -53,6 +53,12 @@ Since 2.1.0 you can also follow from the space cards on the community home, cate
 
 Following a space subscribes you to new post notifications from that space. Every time a new topic is published in a space you follow, you receive a notification in your notification bell.
 
+### Following a category
+
+Open a category page, or look at its heading on the community home, and click **Follow**. You are then notified about new topics in every space inside that category, including its sub-categories and any space added later. It is one follow: you do not appear as following each space one by one, and **Following** on the category page is the only switch that turns it off.
+
+Click **Following** on the category to stop. Spaces you followed yourself stay followed. If you also follow a space directly you still get one notification per new topic, not two. You are only told about spaces you can read.
+
 ### Unfollowing
 
 Click **Following** in the space header to toggle it off. The button returns to **Follow** and you stop receiving new post notifications from that space.
@@ -93,7 +99,7 @@ You can re-subscribe at any time using the same menu.
 
 ## Managing All Your Subscriptions
 
-Open **My Subscriptions** at `/community/subscriptions/`. It lists every space and topic you follow, 50 per page, each with a one-click **Unfollow** button.
+Open **My Subscriptions** at `/community/subscriptions/`. It lists every space, category and topic you follow, 50 per page, each with a one-click **Unfollow** button.
 
 The label beside each item shows how you will actually be notified about it: **Web**, **Email**, **Web + Email**, or **Notifications off**. It follows your notification preferences, so if you turn email off for a type (or opt out of all email), the label changes to match. To change it, go to your profile's **Settings** page at `/community/u/your-username/edit/` and open the **Notifications** section.
 

@@ -535,7 +535,7 @@ class Blocks {
 		// listing_visibility_sql). The active-space highlight is applied
 		// per render below, AFTER the cache — the cache holds space DATA,
 		// never per-page HTML.
-		$spaces_by_cat = Space::visible_by_category( $user_id );
+		$spaces_by_cat = Space::top_by_category( 200, $user_id )['spaces'];
 		$children      = Category::children_by_parent( $user_id );
 
 		$sections = array();
@@ -545,8 +545,8 @@ class Blocks {
 			if ( ! $category_id ) {
 				continue;
 			}
-			// Per-category runaway cap.
-			$spaces = array_slice( $spaces_by_cat[ $category_id ] ?? array(), 0, 200 );
+			// Per-category runaway cap (200) lives in the model query.
+			$spaces = $spaces_by_cat[ $category_id ] ?? array();
 			$subs   = $children[ $category_id ] ?? array();
 			if ( $hide_empty ) {
 				$subs = array_filter( $subs, fn( $sub ) => ! empty( $spaces_by_cat[ (int) $sub->id ] ) );
@@ -632,7 +632,7 @@ class Blocks {
 		$avatar  = get_avatar( $user_id, 48, '', user_display_name( $user ), array( 'class' => 'jt-userpanel-avatar' ) );
 
 		// Trust level (cheap read from user_profiles).
-		$profile     = class_exists( \Jetonomy\Models\UserProfile::class ) ? \Jetonomy\Models\UserProfile::find_by_user( $user_id ) : null;
+		$profile     = \Jetonomy\Models\UserProfile::find_by_user( $user_id );
 		$trust_level = $profile ? (int) ( $profile->trust_level ?? 0 ) : 0;
 
 		// Unread notifications count — through the model, not raw SQL. The
@@ -640,9 +640,7 @@ class Blocks {
 		// applies, so this badge and the header badge could disagree for any
 		// viewer with blocks. One implementation, one
 		// future cache/bust point.
-		$unread = class_exists( \Jetonomy\Models\Notification::class )
-			? \Jetonomy\Models\Notification::unread_count( $user_id )
-			: 0;
+		$unread = \Jetonomy\Models\Notification::unread_count( $user_id );
 
 		$profile_url   = \Jetonomy\get_profile_url( $user_id );
 		$edit_url      = \Jetonomy\get_profile_action_url( 'edit', (int) $user->ID );
@@ -690,7 +688,7 @@ class Blocks {
 				<div class="jt-userpanel-heading">
 					<h2 class="jt-userpanel-title"><?php echo esc_html( $title ); ?></h2>
 					<div class="jt-userpanel-meta">
-						<span class="jt-userpanel-username">@<?php echo esc_html( $user->user_login ); ?></span>
+						<span class="jt-userpanel-username">@<?php echo esc_html( \Jetonomy\user_handle( $user ) ); ?></span>
 						<?php if ( $trust_level > 0 ) : ?>
 							<span class="jt-userpanel-tl" data-jt-tl="<?php echo (int) $trust_level; ?>" title="<?php echo esc_attr( sprintf( /* translators: %d: trust level number (0-5). */ __( 'Trust Level %d', 'jetonomy' ), $trust_level ) ); ?>">
 								<?php
@@ -786,6 +784,18 @@ class Blocks {
 				. '<a class="jt-login-submit" href="' . esc_url( \Jetonomy\base_url() ) . '">' . esc_html__( 'Go to the community', 'jetonomy' ) . '</a> '
 				. '<a class="jt-login-secondary" href="' . esc_url( \Jetonomy\get_profile_url( (int) $jt_user->ID ) ) . '">' . esc_html__( 'My profile', 'jetonomy' ) . '</a> '
 				. '<a class="jt-login-secondary" href="' . esc_url( wp_logout_url( \Jetonomy\current_url() ) ) . '">' . esc_html__( 'Log out', 'jetonomy' ) . '</a>'
+				. '</p></div>';
+		}
+
+		// A host that owns sign-in (BuddyNext) has its own login and sign-up: this card becomes two links to them, with
+		// no form, no script and no REST call to a route that is not registered.
+		if ( \Jetonomy\host_owns( 'auth' ) ) {
+			wp_enqueue_style( 'jetonomy-blocks' );
+			$jt_title    = isset( $attributes['title'] ) && '' !== $attributes['title'] ? (string) $attributes['title'] : __( 'Join the conversation', 'jetonomy' );
+			$jt_register = (bool) get_option( 'users_can_register' ) ? wp_registration_url() : '';
+			return '<div class="wp-block-jetonomy-login jt-login-block jt-app jt-login-hosted"><h2 class="jt-login-title">' . esc_html( $jt_title ) . '</h2><p class="jt-login-signed-in-links">'
+				. '<a class="jt-btn jt-btn-fill jt-login-submit" href="' . esc_url( wp_login_url( \Jetonomy\current_url() ) ) . '">' . esc_html__( 'Log in', 'jetonomy' ) . '</a>'
+				. ( '' !== $jt_register ? ' <a class="jt-login-secondary" href="' . esc_url( $jt_register ) . '">' . esc_html__( 'Register', 'jetonomy' ) . '</a>' : '' )
 				. '</p></div>';
 		}
 

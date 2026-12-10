@@ -40,34 +40,46 @@ class ReadStatus extends Model {
 	}
 
 	/**
-	 * Bulk-load last-read reply IDs for many posts (1.4.0 C.5).
+	 * Which of these topics have a reply the viewer has not seen, in one query for the page.
 	 *
-	 * Used by space.php to compute "new replies" pills for a 30-post page
-	 * in a single query instead of 30 round trips.
+	 * A topic is unread when the viewer has opened it before (a row exists) and a reply by someone else landed
+	 * after that visit. Topics never opened are not flagged: a new member would otherwise see "New" on every
+	 * topic. It compares the topic's own last_reply_at with the visit time, so a list pays no per-card lookup
+	 * and no reply-table scan, however long the threads are.
 	 *
-	 * @param int   $user_id
-	 * @param int[] $post_ids
-	 * @return array<int, int> Keyed by post id; missing rows mean "never read".
+	 * @param int      $user_id Viewer.
+	 * @param object[] $posts   Topic rows carrying id, reply_count, last_reply_at and last_reply_by.
+	 * @return array<int, true> Keyed by post id; absent means nothing new.
 	 */
-	public static function last_read_for_posts( int $user_id, array $post_ids ): array {
-		$post_ids = array_values( array_unique( array_filter( array_map( 'intval', $post_ids ) ) ) );
-		if ( $user_id <= 0 || empty( $post_ids ) ) {
+	public static function unread_post_ids( int $user_id, array $posts ): array {
+		$by_id = array();
+		foreach ( $posts as $post ) {
+			if ( (int) ( $post->reply_count ?? 0 ) > 0 && (int) ( $post->last_reply_by ?? 0 ) !== $user_id ) {
+				$by_id[ (int) $post->id ] = (string) ( $post->last_reply_at ?? '' );
+			}
+		}
+		if ( $user_id <= 0 || ! $by_id ) {
 			return array();
 		}
 
-		$placeholders = implode( ',', array_fill( 0, count( $post_ids ), '%d' ) );
-		$query        = static::db()->prepare(
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			'SELECT post_id, last_read_reply_id FROM ' . static::table() . " WHERE user_id = %d AND post_id IN ({$placeholders})",
-			array_merge( array( $user_id ), $post_ids )
+		$ids          = array_keys( $by_id );
+		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		$rows         = static::db()->get_results(
+			static::db()->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				'SELECT post_id, updated_at FROM ' . static::table() . " WHERE user_id = %d AND post_id IN ({$placeholders})",
+				array_merge( array( $user_id ), $ids )
+			)
 		);
-		$rows = static::db()->get_results( $query );
 
-		$map = array();
+		$unread = array();
 		foreach ( (array) $rows as $row ) {
-			$map[ (int) $row->post_id ] = (int) $row->last_read_reply_id;
+			$replied_at = $by_id[ (int) $row->post_id ] ?? '';
+			if ( '' !== $replied_at && $replied_at > (string) $row->updated_at ) {
+				$unread[ (int) $row->post_id ] = true;
+			}
 		}
-		return $map;
+		return $unread;
 	}
 
 	/**

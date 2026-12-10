@@ -232,10 +232,6 @@ class Restriction extends Model {
 			}
 		}
 
-		if ( is_wp_error( self::validate_not_duplicate( $user_id, $type, $space_id ) ) ) {
-			return 0;
-		}
-
 		$data = array(
 			'user_id'    => $user_id,
 			'type'       => $type,
@@ -253,7 +249,14 @@ class Restriction extends Model {
 			$data['expires_at'] = $expires_at;
 		}
 
-		$id = static::insert( $data );
+		// jt_restrictions has no unique key, so the duplicate check and the insert run under one named lock:
+		// two parallel bans of the same member otherwise both pass the check and store two rows.
+		$id = \Jetonomy\with_lock(
+			'restriction_' . $user_id . '_' . $type . '_' . (int) $space_id,
+			static function () use ( $user_id, $type, $space_id, $data ): int {
+				return is_wp_error( self::validate_not_duplicate( $user_id, $type, $space_id ) ) ? 0 : static::insert( $data );
+			}
+		);
 
 		// A restriction issued mid-request must be honored by the next
 		// permission check in the same process (moderation flows re-check
@@ -262,6 +265,21 @@ class Restriction extends Model {
 		\Jetonomy\Permissions\Permission_Engine::reset_memo();
 		if ( $id && null !== $expires_at ) {
 			\Jetonomy\Cron::arm_due_jobs(); // Its row is cleaned up when it expires.
+		}
+		if ( $id ) {
+			/**
+			 * Fires once a restriction row has been stored (never for a refused or duplicate request).
+			 *
+			 * @since 2.2.0
+			 *
+			 * @param int         $id         Restriction row ID.
+			 * @param int         $user_id    Target user (0 for an IP ban).
+			 * @param string      $type       'global_ban', 'space_ban', 'silence' or 'ip_ban'.
+			 * @param int|null    $space_id   Space for a space ban, else null.
+			 * @param int         $issued_by  Acting user ID.
+			 * @param string|null $expires_at Expiry in UTC, or null for permanent.
+			 */
+			do_action( 'jetonomy_restriction_issued', $id, $user_id, $type, $space_id, $issued_by, $expires_at );
 		}
 
 		return $id;
@@ -656,8 +674,10 @@ class Restriction extends Model {
 	 * @return bool True if a row was deleted.
 	 */
 	public static function remove_ban( int $id ): bool {
-		$row    = static::find( $id );
-		$result = static::delete( $id );
+		$row = static::find( $id );
+		// Rows really removed, not Model::delete()'s "no error": a parallel lift finds 0 and must not fire the hook again.
+		$removed = (int) static::db()->delete( static::table(), array( 'id' => $id ) );
+		$result  = $removed > 0;
 
 		// A double stored before duplicates were refused would otherwise outlive one lift.
 		if ( $result && $row && 'ip_ban' !== $row->type ) {
@@ -676,7 +696,32 @@ class Restriction extends Model {
 
 		self::reset_memo();
 		\Jetonomy\Permissions\Permission_Engine::reset_memo();
+		if ( $result && $row ) {
+			self::fire_lifted( $row, get_current_user_id() );
+		}
 		return $result;
+	}
+
+	/**
+	 * Announce one lifted restriction row.
+	 *
+	 * @param object $row   The row as it was before it was deleted.
+	 * @param int    $actor Acting user ID, 0 when it expired by itself.
+	 */
+	private static function fire_lifted( object $row, int $actor ): void {
+		/**
+		 * Fires once per restriction row that was actually removed: a moderator lifting it, or its expiry passing.
+		 * A lift that finds nothing to delete (a second click, a parallel request) does not fire.
+		 *
+		 * @since 2.2.0
+		 *
+		 * @param int         $id       Restriction row ID.
+		 * @param int         $user_id  Target user (0 for an IP ban).
+		 * @param string      $type     'global_ban', 'space_ban', 'silence' or 'ip_ban'.
+		 * @param int|null    $space_id Space for a space ban, else null.
+		 * @param int         $actor    User who lifted it, 0 when it expired.
+		 */
+		do_action( 'jetonomy_restriction_lifted', (int) $row->id, (int) $row->user_id, (string) $row->type, $row->space_id ? (int) $row->space_id : null, $actor );
 	}
 
 	/**
@@ -696,12 +741,26 @@ class Restriction extends Model {
 	 * @return int Rows deleted.
 	 */
 	public static function delete_expired( int $limit ): int {
-		return (int) static::db()->query(
+		$now  = current_time( 'mysql', true );
+		$rows = static::db()->get_results(
 			static::db()->prepare(
-				'DELETE FROM ' . static::table() . ' WHERE expires_at IS NOT NULL AND expires_at < %s LIMIT %d',
-				current_time( 'mysql', true ),
+				'SELECT * FROM ' . static::table() . ' WHERE expires_at IS NOT NULL AND expires_at < %s ORDER BY expires_at LIMIT %d',
+				$now,
 				$limit
 			)
 		);
+		$gone = 0;
+		foreach ( (array) $rows as $row ) {
+			// Delete by id and announce only the rows this call removed: a parallel run owns the rest.
+			if ( static::db()->delete( static::table(), array( 'id' => (int) $row->id ) ) ) {
+				++$gone;
+				self::fire_lifted( $row, 0 );
+			}
+		}
+		if ( $gone ) {
+			self::reset_memo();
+			\Jetonomy\Permissions\Permission_Engine::reset_memo();
+		}
+		return $gone;
 	}
 }

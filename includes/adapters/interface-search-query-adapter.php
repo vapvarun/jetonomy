@@ -29,7 +29,7 @@ interface Search_Query_Adapter extends Search_Adapter {
 	 * (private topics, private or hidden spaces they are not a member of,
 	 * authors they blocked): callers page through them and show `total`.
 	 *
-	 * Keys of $args: type ('post'|'reply'|'space'|'tag'), q, space_id,
+	 * Keys of $args: type ('post'|'reply'|'space'|'category'|'tag'), q, space_id,
 	 * date_from and date_to (Y-m-d), author_id, tag_slug, sort
 	 * ('relevance'|'newest'|'votes'), limit, offset, with_total. An empty q
 	 * with a space, tag or author is a listing of that scope, newest first.
@@ -37,7 +37,8 @@ interface Search_Query_Adapter extends Search_Adapter {
 	 * @param array $args Query arguments, see above.
 	 * @return array{items: object[], total: int} Post rows carry the jt_posts
 	 *         columns plus space_title and space_slug; reply rows the jt_replies
-	 *         columns; space and tag rows their table columns. `total` is 0
+	 *         columns; space, category and tag rows their table columns (a category row also carries
+	 *         `parent_name`; categories are gated like the category listings). `total` is 0
 	 *         when with_total is false.
 	 */
 	public function query( array $args ): array;

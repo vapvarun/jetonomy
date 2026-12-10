@@ -139,7 +139,6 @@
 			this.initColorPickers();
 			this.initCodeEditor();
 			this.initMediaUploaders();
-			this.bindSlugGeneration();
 		},
 
 		// ── List page context ──
@@ -229,30 +228,6 @@
 
 		hideSpinner: function($el) {
 			$el.closest('.submit, p, .jetonomy-modal__actions').find('.spinner').removeClass('is-active');
-		},
-
-		// ── Slug Auto-generation ──
-
-		bindSlugGeneration: function() {
-			$(document).on('blur', '#cat-name', function() {
-				var $slug = $('#cat-slug');
-				if (!$slug.val()) {
-					$slug.val(Jetonomy.slugify($(this).val()));
-				}
-			});
-			$(document).on('blur', '#space-title', function() {
-				var $slug = $('#space-slug');
-				if (!$slug.val()) {
-					$slug.val(Jetonomy.slugify($(this).val()));
-				}
-			});
-		},
-
-		slugify: function(text) {
-			return text.toString().toLowerCase().trim()
-				.replace(/[^\w\s-]/g, '')
-				.replace(/[\s_]+/g, '-')
-				.replace(/^-+|-+$/g, '');
 		},
 
 		// ── Color Pickers ──
@@ -445,17 +420,23 @@
 				$btn.prop('disabled', true);
 				self.showSpinner($btn);
 
-				self.ajax('jetonomy_update_category', {
+				var payload = {
 					id: id,
 					edit_token: $('#edit-cat-id').data('edit-token') || '',
 					name: name,
 					slug: $('#edit-cat-slug').val(),
 					description: $('#edit-cat-description').val(),
 					parent_id: $('#edit-cat-parent').val(),
-					icon: ($('input[name="icon"]', '#jetonomy-edit-category-modal').filter(':checked').val() || ''),
 					color: $('#edit-cat-color').val(),
 					visibility: $('#edit-cat-visibility').val()
-				}).done(function(res) {
+				};
+				// No chosen icon = leave the stored one alone (it may be outside the picker's set).
+				var pickedIcon = $('input[name="icon"]', '#jetonomy-edit-category-modal').filter(':checked').val();
+				if (pickedIcon) {
+					payload.icon = pickedIcon;
+				}
+
+				self.ajax('jetonomy_update_category', payload).done(function(res) {
 					if (res.success) {
 						self.reloadWithToast(res.data.message);
 					} else {
@@ -1496,14 +1477,16 @@
 				$('<td>', { 'class': 'column-uses', 'data-colname': i18n.inviteUses }).text(uses).appendTo($tr);
 				$('<td>', { 'class': 'column-expires', 'data-colname': i18n.inviteExpires }).text(expires).appendTo($tr);
 				var $actions = $('<td>', { 'class': 'column-actions', 'data-colname': i18n.actions });
+				// One action group (the shared gap), Revoke in the danger style like every other destructive row action.
+				var $group = $('<span>', { 'class': 'jt-row-actions' }).appendTo($actions);
 				$('<button>', { type: 'button', 'class': 'button button-small jetonomy-copy-invite' })
 					.attr('data-url', invite.invite_url)
 					.text(i18n.copy)
-					.appendTo($actions);
-				$('<button>', { type: 'button', 'class': 'button button-small button-link-delete jetonomy-revoke-invite' })
+					.appendTo($group);
+				$('<button>', { type: 'button', 'class': 'button button-small button--danger jetonomy-revoke-invite' })
 					.attr('data-id', invite.id)
-					.text(' ' + (i18n.revoke))
-					.appendTo($actions);
+					.text(i18n.revoke)
+					.appendTo($group);
 				$actions.appendTo($tr);
 				return $tr;
 			}

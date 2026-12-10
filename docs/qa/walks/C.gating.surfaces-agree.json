@@ -1,123 +1,100 @@
 {
   "journey": "C.gating.surfaces-agree",
-  "free": "8478fd19",
-  "pro": "81befa5",
-  "walked_at": "2026-11-10T08:39:03Z",
-  "walker": "release 2.0.7 combo walk (Sonnet)",
+  "free": "9e7c0f76",
+  "pro": "1384326",
+  "walked_at": "2026-12-10T03:47:28Z",
+  "walker": "W2 (Claude)",
   "env": {
-    "mode": "Free + Pro, all 17 Pro extensions on",
-    "site": "http://localhost:8911",
+    "mode": "combo",
+    "site": "http://buddynext.local",
     "themes": [
       "reign-theme"
     ],
     "viewports": [
-      1440
+      1280,
+      390
     ],
     "schemes": [
       "light"
     ],
-    "browser": "Chromium via Playwright MCP",
+    "browser": "Playwright MCP + wp-cli REST dispatch",
     "locale": "en_US"
   },
   "checks": {
     "c-gating-surfaces-agree.1": {
       "result": "pass",
-      "evidence": "bob (not on the roster) opened /community/s/customer-advisory-board/: 'Customer Advisory Board is invite-only. You need an invitation to join.' with its description 'Invite-only group of long-time customers who review roadmap drafts.', no topics. /community/s/moderators-room/ (hidden) -> HTTP 404 'Page not available', identical to a nonexistent space slug.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/combo/gating-agree-cab.png"
+      "evidence": "bob on /community/s/customer-advisory-board/: 'Customer Advisory Board is invite-only. You need an invitation to join.' plus the description 'Invite-only group of long-time customers...', no topics; /community/s/moderators-room/ -> 404 'Page not available' same as /s/no-such-space-zzz/ (same title, 206.2KB vs 206.2KB)."
     },
     "c-gating-surfaces-agree.2": {
       "result": "pass",
-      "evidence": "bob opened /s/customer-advisory-board/t/walkthrough-notes-for-the-advisory-council/ -> HTTP 404 'This topic may have been removed, or the link is wrong.', page title 'Page not available - Northwind Makers Community', identical to a missing topic URL in a public space.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/combo/gating-agree-topic404.png"
+      "evidence": "bob GET /community/s/customer-advisory-board/t/q1-roadmap-draft-for-review/ -> 404, title 'Page not available - Listora Directory (QA)', identical to the missing-topic URL /t/no-such-topic-zzz/."
     },
     "c-gating-surfaces-agree.3": {
       "result": "pass",
-      "evidence": "bob searched 'advisory council' (a phrase from a CAB topic) -> '0 results / No results for \"advisory council\"'. Positive controls: admin and the roster member see the topic in search.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/combo/gating-agree-search.png"
+      "evidence": "bob search page /community/search/?q=Q1 roadmap draft -> '0 results. No results for \"Q1 roadmap draft\"'; REST /search for the same term returns an empty list for bob and the topic for admin."
     },
     "c-gating-surfaces-agree.4": {
       "result": "pass",
-      "evidence": "bob /community/tag/council-priorities/ (used only on a CAB topic) -> '0 topics / No topics with this tag yet.'; /tag/advisory-walk/ (used in CAB and Partner Program) shows only the topics bob may read ('2 topics'), none of the CAB titles.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/combo/gating-agree-tag.png"
+      "evidence": "CAB topics carry no tags on this site; the only tagged topic in a private space is 5952 (tag partner-pricing, Partner Program). test_subscriber (non-member) on /community/tag/partner-pricing/: '0 topics. No topics with this tag yet.' although jt_tags.post_count stores 1; /tag/roadmap/ lists none of the private topics (38 tag rows, 0 in private spaces)."
     },
     "c-gating-surfaces-agree.5": {
       "result": "pass",
-      "evidence": "bob loaded the community home and the sidebar (Trending / Top members / Popular tags) and searched 'roadmap' (12 results): no title from CAB or Moderators' Room anywhere. The home grid shows CAB only as a locked card (Private / Invite only / description / '4 topics / 4 members'); Moderators' Room does not show. NOTE: the locked card exposes the private space's topic count to a non-member. There is no separate Trending page (/community/trending/ is a 404); Trending is the sidebar widget.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/combo/gating-agree-home.png"
+      "evidence": "bob /community/ shows the locked cards 'Customer Advisory Board' and 'Partner Program' only, no topic title from them; Moderators' Room (hidden) is not listed; the TRENDING widget lists QA real post, Compost workshop notes, Hello world! etc., no CAB title; bob search shows none."
     },
     "c-gating-surfaces-agree.6": {
       "result": "pass",
-      "evidence": "guest curl /community-sitemap.xml -> index of community-sitemap-spaces-1.xml and community-sitemap-posts-1.xml (328 post URLs); no URL contains partner-program, customer-advisory-board, moderators-room, or any private topic slug; GET /updates?scope=global&since=... as guest -> 401 jetonomy_unauthorized."
+      "evidence": "Guest GET /community-sitemap.xml -> 200 (395 bytes) naming none of the CAB/Partner/Moderators slugs or topics; /wp-json/jetonomy/v1/updates?scope=global&since=... -> 401 jetonomy_unauthorized (without since: 400 missing param)."
     },
     "c-gating-surfaces-agree.7": {
       "result": "pass",
-      "evidence": "non-member ingrid_s on Partner Program topic 239: GET /posts/239 and /posts/239/replies -> 404 jetonomy_not_found; GET /spaces/41, /spaces/41/posts, /search?space_id=41 -> 403 jetonomy_forbidden. Same six for CAB as bob. Hidden space 43 and id 99999 -> 404 'Space not found.' for /spaces/{id}, /posts and /search, identical bodies. NOTE: in this seed bob is a space ADMIN of Partner Program (jt_space_members), so the line as written (bob in Partner Program -> 404) returns 200 for bob by design."
+      "evidence": "test_subscriber on Partner Program (5103): GET /posts/5952 -> 404, /posts/5952/replies -> 404, /spaces/5103 -> 403, /spaces/5103/posts -> 403, /search?space_id=5103 -> 403 (all jetonomy_forbidden). Hidden Moderators' Room (5105): /spaces/5105, /spaces/5105/posts, /search?space_id=5105 -> 404 jetonomy_space_not_found, /posts/6076 -> 404 jetonomy_not_found; id 99999: /spaces, /posts, /search -> 404 jetonomy_space_not_found, /posts/99999 -> 404 jetonomy_not_found - same codes and messages as the hidden space."
     },
     "c-gating-surfaces-agree.8": {
       "result": "pass",
-      "evidence": "guest GET /updates?scope=post&id=240&since=... (CAB topic) -> 404 jetonomy_not_found, same as id 99999999 and a hidden-space topic; on a public General Discussion topic (id 246) -> 200 {data:[],since,scope:post}."
+      "evidence": "Guest /updates?scope=post&id=5952&since=... (private post) -> 404 jetonomy_not_found 'Topic not found.'; same call on public topic 6651 -> 200 with empty delta."
     },
     "c-gating-surfaces-agree.9": {
       "result": "pass",
-      "evidence": "with Settings > General > Access Control 'Show private spaces to logged-out visitors' off, guest /community/s/partner-program/ -> 'This space is private. Log in to see it.' + Log In + Browse spaces; no card, no space name; home grid lists no private spaces.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/combo/gating-agree-guest-off.png"
+      "evidence": "guest_private_teasers off (default false): Partner Program logged out -> HTTP 200 'This space is private' page, document title 'Community - Listora Directory (QA)', neither the space name nor description in the markup."
     },
     "c-gating-surfaces-agree.10": {
       "result": "pass",
-      "evidence": "turned the setting on and saved ('Settings saved.'): guest sees the Partner Program space page naming it ('Partner Program - Northwind Makers Community', description, 'Log in to request access.', Log In) and the home grid shows locked cards for Partner Program and Customer Advisory Board; no topic title in the HTML; hidden Moderators' Room still not listed. Setting turned back off.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/combo/gating-agree-guest-on.png"
+      "evidence": "Turned Settings guest_private_teasers on (restored to false afterwards): guest sees 'Partner Program is private. Log in to request access. For agencies and freelancers... Request to join and the partner team reviews it.' and 'Customer Advisory Board is private and invite-only. Log in if you have an invitation.' with title = space name, no topic titles; Moderators' Room stays 404."
     },
     "c-gating-surfaces-agree.11": {
       "result": "pass",
-      "evidence": "alice (roster member of Partner Program) sees 'Referral fees for 2026: what changed' on the space page, in search ('1 result'), on /tag/partner-pricing/ ('1 topic') and over REST (GET /posts/239 200, /spaces/41/posts 200, /search?space_id=41 returns it).",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/combo/gating-agree-alice-space.png"
+      "evidence": "alice (member of Partner Program): REST /posts/5952 200, /spaces/5103/posts 200, /search finds 'Referral fees for 2026'; space page and search agree. (bob is admin of Partner Program on this site, not a non-member.)"
     },
     "c-gating-surfaces-agree.12": {
-      "result": "pass",
-      "evidence": "test_moderator sees Moderators' Room topics on the space page (both topics), in search ('Escalation checklist' 1 result), REST /spaces/43/posts 200, and the room on the home grid; bob gets search 0 results and the room is 404 for him."
+      "result": "fail",
+      "evidence": "Runbook/fixture mismatch: test_moderator (Editor with jetonomy_moderate, not on the roster of Moderators' Room) gets 404 for /spaces/5105/posts, i.e. does NOT see its topics; only maya is on that roster. This is by design (Permission_Engine keeps a private/hidden space out of reach of site staff who are not in it). Proof with my own hidden space walk-hidden-room (5743): test_moderator not a member -> 404 space and no search hit; added as member -> 200 posts, search finds the topic, space page lists it; bob stays 404 and no search hit. Runbook text to update: the moderator must be on the roster, or the check should name a moderator who is."
     },
     "c-gating-surfaces-agree.13": {
       "result": "pass",
-      "evidence": "admin pressed Remove on alice's row on the Partner Program Members tab; alice's next loads: space page gate (no topics), search 'Referral fees' 0 results, tag page '0 topics', topic URL 404, REST /posts/239 404 and /spaces/41/posts 403 - all dropped together. Alice re-added afterwards.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/combo/gating-agree-alice-removed.png"
+      "evidence": "walk-bulk1 as roster member of private space 5631: REST space posts 200, /posts/7318 200, search finds 7318, space page lists the topic. After removing the roster row (same flow as a second tab): posts 403, post 404, search drops 7318, page no longer lists it, topic URL 404 - all on the next load. Note the case where a person is admitted by a rule only: see proposed check."
     },
     "c-gating-surfaces-agree.14": {
       "result": "pass",
-      "evidence": "Gadget Testing Lab was public with 7 topics, then a Role rule made it Private: hugo_m (non-member) gets search 'battery drain' 0 results (admin finds 13835), /posts/13835 404, space 403, topic URL 404, home and the author's profile list none of them."
+      "evidence": "Space 5575 became private when its role rule was added after topics 7168 etc. existed: test_author (non-member) -> /spaces/5575/posts 403, /posts/7168 404, replies 404, topic page 404 'Page not available', space page does not list it, search for its title does not return it."
     },
     "c-gating-surfaces-agree.15": {
-      "result": "pass",
-      "evidence": "created 2000 topics ('Scalecheck advisor note ...') in the private Advisors Lounge via Post::create (about 1 s): bob home loads in about 0.7 s with 0 of them, search 'Scalecheckzebra' pages 1 and 2 -> '0 results', the space page and ?page=2 are the gate with 0 titles, REST /search?q=advisor pages 1-2 return 0 private rows; admin sees them (positive control).",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/combo/gating-agree-many.png"
+      "result": "blocked",
+      "evidence": "Needs 2000 topics across private spaces; the brief forbids bulk seeds on the shared site."
     },
     "c-gating-surfaces-agree.16": {
       "result": "pass",
-      "evidence": "guest on a private space URL with the preview off: document title 'Community - Northwind Makers Community' (the community title plus site name, never the space name; the line says 'site name only')."
+      "evidence": "Guest on /community/s/partner-program/ and /customer-advisory-board/ (preview off): title 'Community - Listora Directory (QA)' on both."
     },
     "c-gating-surfaces-agree.17": {
       "result": "pass",
-      "evidence": "guest HTML of /community/s/partner-program/ (preview off) contains neither 'Partner Program' nor the description text nor any topic title; the page shows only 'This space is private. Log in to see it.'",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/combo/gating-agree-guest-off.png"
+      "evidence": "Same pages logged out: body says 'This space is private', the strings 'Partner Program' / 'Customer Advisory Board' and their descriptions ('long-time customers') do not appear anywhere in the markup (only the theme login link carries the slug in redirect_to)."
     },
     "c-gating-surfaces-agree.18": {
       "result": "pass",
-      "evidence": "piet_j (custom role walk_noread, user_can read = false) on General Discussion: no Join (only a Follow button) and no New Topic; POST /spaces/15/members -> 403 jetonomy_forbidden; POST a topic -> 403.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/combo/gating-agree-noread.png"
+      "evidence": "walk-nocap (custom role walk_nocaps with no capabilities, user_can read false) on public space walk-public-read: no Join button and no New Topic; POST /spaces/5624/members -> 403 jetonomy_forbidden; POST topic also 403."
     }
   },
-  "proposed_checks": [],
-  "runbook_fixes": [
-    {
-      "check": "c-gating-surfaces-agree.7",
-      "now": "use a non-member such as test_subscriber for Partner Program (bob is a space admin there in the seed); bob is a non-member only of Customer Advisory Board"
-    },
-    {
-      "check": "c-gating-surfaces-agree.16",
-      "now": "the document title is 'Community - <site name>' (community title and site name), never the space name"
-    },
-    {
-      "check": "c-gating-surfaces-agree.5",
-      "now": "there is no Trending page; Trending is the sidebar widget (and /community/trending/ is a 404)"
-    }
+  "proposed_checks": [
+    "SEARCH vs SPACE PAGE for a person admitted only by an access rule (no roster row): on private space 5576 walk-sub2 (rule-admitted) gets the topics from /spaces/5576/posts, /posts/7177 and the space page, but /search and /search?space_id=5576 return nothing for them; alice shows the same once her roster row is removed (rule 503 still admits her). Search uses Space::content_visibility_sql (roster only) and not readable_with_rules_sql. Proposed check: a rule-admitted non-member finds the topic in search and tag counts the same as on the space page."
   ]
 }

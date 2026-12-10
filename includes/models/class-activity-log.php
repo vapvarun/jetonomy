@@ -268,11 +268,11 @@ class ActivityLog extends Model {
 		}
 		if ( '' !== (string) $filters['date_from'] ) {
 			$clauses[] = 'created_at >= %s';
-			$args[]    = $filters['date_from'] . ' 00:00:00';
+			$args[]    = \Jetonomy\day_bounds_utc( (string) $filters['date_from'] )[0];
 		}
 		if ( '' !== (string) $filters['date_to'] ) {
 			$clauses[] = 'created_at <= %s';
-			$args[]    = $filters['date_to'] . ' 23:59:59';
+			$args[]    = \Jetonomy\day_bounds_utc( (string) $filters['date_to'] )[1];
 		}
 		return array( implode( ' AND ', $clauses ), $args );
 	}

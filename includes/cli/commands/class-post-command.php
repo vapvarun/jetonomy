@@ -82,7 +82,7 @@ final class Post_Command extends Base_Command {
 	 * ## OPTIONS
 	 *
 	 * <id>
-	 * : Post ID.
+	 * : Post ID. Whole number, 1 or more.
 	 *
 	 * [--title=<title>]
 	 * : New title.
@@ -122,7 +122,7 @@ final class Post_Command extends Base_Command {
 	 * ## OPTIONS
 	 *
 	 * <id>
-	 * : Post ID.
+	 * : Post ID. Whole number, 1 or more.
 	 *
 	 * [--format=<format>]
 	 * : Output format.
@@ -148,7 +148,7 @@ final class Post_Command extends Base_Command {
 	 * ## OPTIONS
 	 *
 	 * <id>
-	 * : Post ID.
+	 * : Post ID. Whole number, 1 or more.
 	 *
 	 * [--format=<format>]
 	 * : Output format.

@@ -73,13 +73,16 @@ class Notification extends Model {
 	public static function list_for_user( int $user_id, int $limit = 20, int $offset = 0 ): array {
 		[ $visible_sql, $visible_params ] = self::visibility_sql( $user_id );
 
-		return static::db()->get_results(
-			static::db()->prepare(
-				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name + fixed fragment from visibility_sql(); values bound below.
-				'SELECT n.* FROM ' . static::table() . ' n WHERE n.user_id = %d' . $visible_sql . ' ORDER BY n.created_at DESC, n.id DESC LIMIT %d OFFSET %d',
-				array_merge( array( $user_id ), $visible_params, array( $limit, $offset ) )
-			)
-		) ?: array();
+		// Message_Composer: `message` is rebuilt in the reader's language (the stored text is only the fallback).
+		return \Jetonomy\Notifications\Message_Composer::apply(
+			static::db()->get_results(
+				static::db()->prepare(
+					// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name + fixed fragment from visibility_sql(); values bound below.
+					'SELECT n.* FROM ' . static::table() . ' n WHERE n.user_id = %d' . $visible_sql . ' ORDER BY n.created_at DESC, n.id DESC LIMIT %d OFFSET %d',
+					array_merge( array( $user_id ), $visible_params, array( $limit, $offset ) )
+				)
+			) ?: array()
+		);
 	}
 
 	/**
@@ -251,7 +254,8 @@ class Notification extends Model {
 		$rows     = $wpdb->get_results( $prepared );
 		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
-		return $rows ?: array();
+		// Message_Composer: `message` is rebuilt in the reader's language (the stored text is only the fallback).
+		return \Jetonomy\Notifications\Message_Composer::apply( $rows ?: array() );
 	}
 
 	/**
@@ -719,14 +723,15 @@ class Notification extends Model {
 	 * @param int $max_id    Last notification id the push may include.
 	 * @param int $after     Cursor: last notification id already handled (0 = start).
 	 * @param int $limit     Rows to return.
-	 * @return object[] Rows with id, user_id, actor_id, type, object_type, object_id, message.
+	 * @return object[] Rows with id, user_id, actor_id, actor_anonymous, type, object_type, object_id, message (in the recipient's language).
 	 */
 	public static function same_push_after( int $anchor_id, int $max_id, int $after, int $limit ): array {
 		$t = static::table();
 		$b = \Jetonomy\table( 'blocked_users' );
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names only.
-		$sql = "SELECT n.id, n.user_id, n.actor_id, n.type, n.object_type, n.object_id, n.message FROM {$t} a INNER JOIN {$t} n ON n.type = a.type AND n.object_type = a.object_type AND n.object_id = a.object_id AND n.message = a.message LEFT JOIN {$b} bl ON n.actor_id > 0 AND bl.blocker_id = n.user_id AND bl.blocked_id = n.actor_id WHERE a.id = ( SELECT MIN(x.id) FROM {$t} x WHERE x.id IN ( %d, %d ) ) AND n.id BETWEEN %d AND %d AND n.id > %d AND bl.blocker_id IS NULL AND NOT EXISTS ( SELECT 1 FROM {$t} d WHERE d.user_id = n.user_id AND d.id >= %d AND d.id < n.id AND d.type = n.type AND d.object_type = n.object_type AND d.object_id = n.object_id AND d.message = n.message ) ORDER BY n.id ASC LIMIT %d";
-		return (array) static::db()->get_results( static::db()->prepare( $sql, $anchor_id, $max_id, $anchor_id, $max_id, $after, $anchor_id, $limit ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$sql = "SELECT n.id, n.user_id, n.actor_id, n.actor_anonymous, n.type, n.object_type, n.object_id, n.message FROM {$t} a INNER JOIN {$t} n ON n.type = a.type AND n.object_type = a.object_type AND n.object_id = a.object_id AND n.message = a.message LEFT JOIN {$b} bl ON n.actor_id > 0 AND bl.blocker_id = n.user_id AND bl.blocked_id = n.actor_id WHERE a.id = ( SELECT MIN(x.id) FROM {$t} x WHERE x.id IN ( %d, %d ) ) AND n.id BETWEEN %d AND %d AND n.id > %d AND bl.blocker_id IS NULL AND NOT EXISTS ( SELECT 1 FROM {$t} d WHERE d.user_id = n.user_id AND d.id >= %d AND d.id < n.id AND d.type = n.type AND d.object_type = n.object_type AND d.object_id = n.object_id AND d.message = n.message ) ORDER BY n.id ASC LIMIT %d";
+		// Rows are grouped by the STORED message above (one push per distinct sentence); each is then rebuilt in its own recipient's language.
+		return \Jetonomy\Notifications\Message_Composer::apply( (array) static::db()->get_results( static::db()->prepare( $sql, $anchor_id, $max_id, $anchor_id, $max_id, $after, $anchor_id, $limit ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 	}
 
 	/**

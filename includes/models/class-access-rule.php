@@ -55,8 +55,35 @@ class AccessRule extends Model {
 		// list_for_space() in the same process — the Pro course provisioner
 		// creates a rule and the integration reads the list in one flow
 		self::reset_memo();
+		self::announce( (int) ( $data['space_id'] ?? 0 ), $id, 'created' );
 
 		return $id;
+	}
+
+	/**
+	 * Tell hosts a space's access rules changed.
+	 *
+	 * Every writer (REST, wp-admin, Pro provisioners, WP-CLI) funnels through create(), update_grants() and delete(), so
+	 * this one action covers them all. Rules decide who may enter a space with no write to the space row, which is why
+	 * `jetonomy_space_updated` cannot carry it.
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param int    $space_id Space the rule belongs to.
+	 * @param int    $rule_id  Rule row ID.
+	 * @param string $change   created|updated|deleted.
+	 */
+	private static function announce( int $space_id, int $rule_id, string $change ): void {
+		/**
+		 * Fires after an access rule was created, had its grant changed, or was deleted.
+		 *
+		 * @since 2.2.0
+		 *
+		 * @param int    $space_id Space the rule belongs to.
+		 * @param int    $rule_id  Rule row ID.
+		 * @param string $change   created|updated|deleted.
+		 */
+		do_action( 'jetonomy_access_rule_changed', $space_id, $rule_id, $change );
 	}
 
 	/**
@@ -240,6 +267,9 @@ class AccessRule extends Model {
 			)
 		);
 		self::reset_memo();
+		if ( $saved ) {
+			self::announce( (int) $rule->space_id, $id, 'updated' );
+		}
 		return $saved ? true : new \WP_Error( 'jetonomy_rule_update_failed', __( 'Failed to update access rule.', 'jetonomy' ), array( 'status' => 500 ) );
 	}
 
@@ -254,6 +284,7 @@ class AccessRule extends Model {
 		$result = parent::delete( $id );
 		self::reset_memo();
 		if ( $rule && true === $result ) {
+			self::announce( (int) $rule->space_id, $id, 'deleted' );
 			\Jetonomy\Membership_Roster_Sync::queue_space_sweep( (int) $rule->space_id );
 		}
 		return $result;

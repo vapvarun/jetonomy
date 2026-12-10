@@ -30,7 +30,7 @@ $bn_active = did_action( 'buddynext_loaded' );
 	 *
 	 * @param object|null $space Current space object, or null outside a space.
 	 */
-	do_action( 'jetonomy_sidebar_before', $space ?? null );
+	\Jetonomy\render_action( 'jetonomy_sidebar_before', $space ?? null );
 	?>
 
 	<?php if ( ! empty( $space ) && isset( $space->id ) ) : ?>
@@ -43,7 +43,7 @@ $bn_active = did_action( 'buddynext_loaded' );
 		 *
 		 * @param object $space Current space object.
 		 */
-		do_action( 'jetonomy_sidebar_before_about', $space );
+		\Jetonomy\render_action( 'jetonomy_sidebar_before_about', $space );
 		?>
 		<?php
 		/**
@@ -101,7 +101,7 @@ $bn_active = did_action( 'buddynext_loaded' );
 			 *
 			 * @param object $space The current space object.
 			 */
-			do_action( 'jetonomy_sidebar_about_after_meta', $space );
+			\Jetonomy\render_action( 'jetonomy_sidebar_about_after_meta', $space );
 			?>
 			<?php if ( is_user_logged_in() ) : ?>
 				<div class="jt-sidebar-links">
@@ -141,7 +141,7 @@ $bn_active = did_action( 'buddynext_loaded' );
 		 *
 		 * @param object $space Current space object.
 		 */
-		do_action( 'jetonomy_sidebar_before_managed_by', $space );
+		\Jetonomy\render_action( 'jetonomy_sidebar_before_managed_by', $space );
 		?>
 		<?php
 		/**
@@ -163,7 +163,7 @@ $bn_active = did_action( 'buddynext_loaded' );
 			 * costs one indexed query, then nothing for 60s. Same visibility as
 			 * the About card above.
 			 */
-			if ( class_exists( '\\Jetonomy\\Models\\SpaceMember' ) && isset( $space->id ) ) {
+			if ( class_exists( '\\Jetonomy\\Models\\SpaceMember' ) && isset( $space->id ) && ! \Jetonomy\Models\Space::concealed_from_viewer( $space, get_current_user_id() ) ) {
 				$members = \Jetonomy\Models\SpaceMember::list_privileged( (int) $space->id );
 				include __DIR__ . '/managed-by-card.php';
 				unset( $members );
@@ -176,7 +176,7 @@ $bn_active = did_action( 'buddynext_loaded' );
 		 *
 		 * @param object $space Current space object.
 		 */
-		do_action( 'jetonomy_sidebar_after_managed_by', $space );
+		\Jetonomy\render_action( 'jetonomy_sidebar_after_managed_by', $space );
 		?>
 
 		<?php
@@ -187,7 +187,7 @@ $bn_active = did_action( 'buddynext_loaded' );
 		 *
 		 * @param object $space Current space object.
 		 */
-		do_action( 'jetonomy_sidebar_after_about', $space );
+		\Jetonomy\render_action( 'jetonomy_sidebar_after_about', $space );
 		?>
 	<?php endif; ?>
 
@@ -215,7 +215,7 @@ $bn_active = did_action( 'buddynext_loaded' );
 	);
 	foreach ( jetonomy_sidebar_widgets() as $jt_widget ) {
 		list( $jt_before, $jt_show, $jt_after ) = $jt_widget_hooks[ $jt_widget['id'] ];
-		do_action( $jt_before, $space ?? null ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- literal names above.
+		\Jetonomy\render_action( $jt_before, $space ?? null );
 		if ( $jt_widget['enabled'] && apply_filters( $jt_show, true, $space ?? null ) ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- literal names above.
 			\Jetonomy\Template_Loader::partial(
 				'sidebar/' . str_replace( '_', '-', $jt_widget['id'] ),
@@ -225,7 +225,7 @@ $bn_active = did_action( 'buddynext_loaded' );
 				)
 			);
 		}
-		do_action( $jt_after, $space ?? null ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- literal names above.
+		\Jetonomy\render_action( $jt_after, $space ?? null );
 	}
 	unset( $jt_widget_hooks, $jt_widget, $jt_before, $jt_show, $jt_after );
 	?>
@@ -243,7 +243,7 @@ $bn_active = did_action( 'buddynext_loaded' );
 	 *
 	 * @param object|null $space Current space object, or null outside a space.
 	 */
-	do_action( 'jetonomy_sidebar_after', $space ?? null );
+	\Jetonomy\render_action( 'jetonomy_sidebar_after', $space ?? null );
 	?>
 
 </aside>

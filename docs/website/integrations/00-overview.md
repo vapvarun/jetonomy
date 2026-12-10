@@ -38,7 +38,7 @@ These do not gate access by purchase. Instead they make Jetonomy and another com
 
 | Integration | Free or Pro | What it connects |
 |---|---|---|
-| [BuddyNext](06-buddynext.md) | **Free** | Shares BuddyNext's design tokens and lets BuddyNext own the page header and navigation |
+| [BuddyNext](06-buddynext.md) | **Free** | Shares BuddyNext's design tokens and drops the bell, font-size control and phone tab bar that BuddyNext already provides |
 | [BuddyPress](13-buddypress.md) | **Free** | Pairs BuddyPress groups with forum spaces; two-way member sync, group Forum tab, activity broadcast |
 | [FluentCommunity](12-fluent-community.md) | **Free** | Pairs FluentCommunity spaces with Jetonomy spaces; add-only member sync, cross-profile links, activity broadcast |
 

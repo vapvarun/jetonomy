@@ -26,7 +26,10 @@ document.addEventListener( 'DOMContentLoaded', function() {
 document.addEventListener( 'DOMContentLoaded', () => {
     const composers = document.querySelectorAll( '.jt-editor' );
 
-    composers.forEach( ( composer ) => {
+    // One composer's toolbar, shortcuts and block toggles. Bound once at load for
+    // the page's composers and again, through window.jetonomyBindEditor, for the
+    // inline topic/reply editors the app builds on Edit.
+    const bindComposer = ( composer ) => {
         const body = composer.querySelector( '.jt-editor-body' );
         const toolbar = composer.querySelector( '.jt-editor-bar' );
 
@@ -38,7 +41,12 @@ document.addEventListener( 'DOMContentLoaded', () => {
         // steals focus (otherwise the Link button does nothing: the
         // prompt blurs the composer and createLink has nothing to wrap).
         let savedRange = null;
-        document.addEventListener( 'selectionchange', () => {
+        const onSelectionChange = () => {
+            // An inline editor is removed on Cancel/Save: stop listening with it.
+            if ( ! body.isConnected ) {
+                document.removeEventListener( 'selectionchange', onSelectionChange );
+                return;
+            }
             const sel = window.getSelection();
             if ( ! sel || sel.rangeCount === 0 ) return;
             const range = sel.getRangeAt( 0 );
@@ -46,7 +54,8 @@ document.addEventListener( 'DOMContentLoaded', () => {
                 savedRange = range.cloneRange();
                 syncBlockButtons();
             }
-        } );
+        };
+        document.addEventListener( 'selectionchange', onSelectionChange );
 
         // Code block and Quote are toggles over one block element each. The
         // bare formatBlock call had no way back out: clicking again nested a
@@ -361,7 +370,8 @@ document.addEventListener( 'DOMContentLoaded', () => {
                 exitBlockOnEmptyLine( e );
             }
         } );
-    } );
+    };
+    composers.forEach( bindComposer );
 
     // ── G1: Drag-Drop & Paste-to-Upload Image Handling ──
 
@@ -382,7 +392,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
         }
     }
 
-    document.querySelectorAll( '.jt-editor-body' ).forEach( function( editor ) {
+    const bindUploads = function( editor ) {
         // Paste handler — paste screenshots from clipboard
         editor.addEventListener( 'paste', function( e ) {
             var items = ( e.clipboardData || e.originalEvent.clipboardData ).items;
@@ -428,10 +438,11 @@ document.addEventListener( 'DOMContentLoaded', () => {
                 }
             }
         } );
-    } );
+    };
+    document.querySelectorAll( '.jt-editor-body' ).forEach( bindUploads );
 
     // Image button in toolbar — opens a file picker
-    document.querySelectorAll( '.jt-editor-bar' ).forEach( function( toolbar ) {
+    const bindImageButton = function( toolbar ) {
         var imgBtn = toolbar.querySelector( '[data-cmd="image"]' );
         if ( ! imgBtn ) return;
 
@@ -453,7 +464,18 @@ document.addEventListener( 'DOMContentLoaded', () => {
                 this.value = '';
             }
         } );
-    } );
+    };
+    document.querySelectorAll( '.jt-editor-bar' ).forEach( bindImageButton );
+
+    // For editors built after load (inline topic/reply edit): same toolbar,
+    // shortcuts, paste/drop and image upload as the new-post composer.
+    window.jetonomyBindEditor = function( composer ) {
+        bindComposer( composer );
+        var editorBody = composer.querySelector( '.jt-editor-body' );
+        var toolbar    = composer.querySelector( '.jt-editor-bar' );
+        if ( editorBody ) bindUploads( editorBody );
+        if ( toolbar ) bindImageButton( toolbar );
+    };
 
     function uploadImage( file, editor ) {
         // Show uploading placeholder
@@ -1185,7 +1207,14 @@ document.addEventListener( 'DOMContentLoaded', () => {
         }
     } );
 
-    window.addEventListener( 'scroll', closeDropdown, true );
+    // Capture phase so any scrolling ancestor closes the list - except the list itself: scrolling its own
+    // overflow (wheel, bar drag, touch) is how a member reaches the tenth match.
+    window.addEventListener( 'scroll', function ( e ) {
+        if ( dropdown && e.target instanceof Node && dropdown.contains( e.target ) ) {
+            return;
+        }
+        closeDropdown();
+    }, true );
     window.addEventListener( 'resize', closeDropdown );
 }() );
 

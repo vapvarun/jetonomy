@@ -858,6 +858,11 @@
         404
       ]
     },
+    "POST /jetonomy/v1/subscriptions/follow-all-spaces": {
+      "audience": "member",
+      "permission_callback": "REST_Auth::auth_mutation(caps=read; opts=)",
+      "reason": "auth_mutation(read): queues a job that follows only spaces the caller can already read; the slice query reuses the readable-space SQL, so private and hidden spaces are skipped."
+    },
     "POST /jetonomy/v1/subscriptions": {
       "audience": "member",
       "permission_callback": "REST_Auth::auth_mutation(caps=read; opts=)",

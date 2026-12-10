@@ -3,7 +3,7 @@
  * Plugin Name: Jetonomy
  * Plugin URI:  https://store.wbcomdesigns.com/jetonomy/
  * Description: Next-gen discussion platform for WordPress - forums, Q&A, and more.
- * Version:     2.1.0
+ * Version:     2.2.0
  * Requires at least: 6.7
  * Requires PHP: 8.1
  * Author:      Wbcom Designs
@@ -32,7 +32,7 @@ if ( version_compare( PHP_VERSION, '8.1', '<' ) ) {
 	return;
 }
 
-define( 'JETONOMY_VERSION', '2.1.0' );
+define( 'JETONOMY_VERSION', '2.2.0' );
 // Schema milestone, deliberately ahead of JETONOMY_VERSION, and it has to be.
 //
 // The rule_lookup index is now in CREATE TABLE, so a fresh install gets it from
@@ -51,7 +51,7 @@ define( 'JETONOMY_VERSION', '2.1.0' );
 // upgrade block and Migration_1_9_3 never ran there. Keep this in step with
 // the newest key in Migrator::get_migrations() or the newest migration is
 // silently dead on exactly the sites that need it.
-define( 'JETONOMY_DB_VERSION', '2.0.8.1' ); // Schema milestone, not the release number (see Migrator::get_migrations()).
+define( 'JETONOMY_DB_VERSION', '2.2.0' ); // Schema milestone, not the release number (see Migrator::get_migrations()).
 define( 'JETONOMY_FILE', __FILE__ );
 define( 'JETONOMY_DIR', plugin_dir_path( __FILE__ ) );
 define( 'JETONOMY_URL', plugin_dir_url( __FILE__ ) );
@@ -78,6 +78,9 @@ if ( ! defined( 'JETONOMY_SMOKE_TEST' ) ) {
 		add_action(
 			'admin_notices',
 			function () {
+				if ( ! current_user_can( 'activate_plugins' ) ) {
+					return;
+				}
 				echo '<div class="notice notice-error"><p>';
 				// jt-terms-ok: 'reply-by-email' is the feature name.
 				esc_html_e( 'Jetonomy: the bundled Action Scheduler library is missing from libs/action-scheduler/. Background jobs (email digest, badges, AI, reply-by-email, webhooks) are paused until the plugin files are restored. Reinstalling Jetonomy from the original zip fixes this.', 'jetonomy' );
@@ -173,13 +176,15 @@ add_filter(
 // admin notice instead — licensing only gates updates, never features, so the
 // community keeps working. Mirrors BuddyNext (the portfolio reference for this
 // SDK's loading) and Learnomy 1.9.1.
-if ( file_exists( JETONOMY_DIR . 'libs/edd-sl-sdk/edd-sl-sdk.php' )
-	&& file_exists( JETONOMY_DIR . 'libs/edd-sl-sdk/src/Versions.php' ) ) {
+if ( \Jetonomy\edd_sdk_complete() ) {
 	require_once JETONOMY_DIR . 'libs/edd-sl-sdk/edd-sl-sdk.php';
 } elseif ( is_admin() ) {
 	add_action(
 		'admin_notices',
 		static function () {
+			if ( ! current_user_can( 'activate_plugins' ) ) {
+				return;
+			}
 			echo '<div class="notice notice-warning"><p>'
 				. esc_html__( 'Jetonomy: the bundled licensing and update SDK is incomplete, so automatic updates are turned off. Reinstall the plugin from a complete package to restore them. Every other feature works normally.', 'jetonomy' )
 				. '</p></div>';
@@ -526,21 +531,19 @@ function jetonomy_viewer_can_vote( $space ): bool {
 }
 
 /**
- * Accessible name + tooltip for a vote button, and both states for view.js.
+ * Accessible name + tooltip for a vote button.
  *
- * An active vote reads "Remove your upvote" so pressing it again is clearly a
- * retraction, not a downvote (the score drops by one when you take a vote back).
- * view.js swaps between data-jt-label-on / -off in jetonomySetVoted().
+ * The name never changes: the button is a toggle, and aria-pressed (set by the
+ * template and by view.js) says whether it is on. A name that also flipped to
+ * "Remove your upvote" made a screen reader announce "Remove your upvote, pressed".
  *
  * @param string $direction 'up' or 'down'.
  * @param bool   $active    Whether the viewer's current vote is this one.
  * @return string Escaped attribute string, leading space included.
  */
 function jetonomy_vote_attrs( string $direction, bool $active ): string {
-	$off = 'down' === $direction ? __( 'Vote down', 'jetonomy' ) : __( 'Vote up', 'jetonomy' );
-	$on  = 'down' === $direction ? __( 'Remove your downvote', 'jetonomy' ) : __( 'Remove your upvote', 'jetonomy' );
-	$now = $active ? $on : $off;
-	return ' title="' . esc_attr( $now ) . '" aria-label="' . esc_attr( $now ) . '" data-jt-label-on="' . esc_attr( $on ) . '" data-jt-label-off="' . esc_attr( $off ) . '"';
+	$name = 'down' === $direction ? __( 'Vote down', 'jetonomy' ) : __( 'Vote up', 'jetonomy' );
+	return ' title="' . esc_attr( $name ) . '" aria-label="' . esc_attr( $name ) . '"';
 }
 
 /**

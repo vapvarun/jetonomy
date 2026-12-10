@@ -4,7 +4,8 @@
  *
  * Args (extracted to locals by Template_Loader::partial()):
  * - $children      object[] Visible sub-categories, already ordered.
- * - $spaces_by_cat array    Space::visible_by_category() map, for the counts.
+ * - $spaces_by_cat array    Space::top_by_category()['spaces'] map (capped preview rows).
+ * - $counts        array    Space::top_by_category()['counts'] map (true viewer counts).
  * - $heading_level int      Level of each panel's heading: 3 under a category's
  *                           h2 on the home page, 2 on the category page (under its h1).
  *
@@ -22,6 +23,7 @@ if ( empty( $jt_children ) ) {
 	return;
 }
 $jt_spaces_by_cat = $spaces_by_cat ?? array();
+$jt_counts        = $counts ?? array();
 $jt_sub_h         = 2 === (int) ( $heading_level ?? 3 ) ? 'h2' : 'h3';
 ?>
 <?php
@@ -35,7 +37,7 @@ $jt_sub_h         = 2 === (int) ( $heading_level ?? 3 ) ? 'h2' : 'h3';
 	<?php /* translators: %s: a plural label the site owner configured (e.g. spaces, categories). */ ?>
 	<ul class="jt-cat-chips" aria-label="<?php echo esc_attr( sprintf( __( 'Sub-%s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'category', true, true ) ) ); ?>">
 		<?php foreach ( $jt_children as $jt_child ) : ?>
-			<?php $jt_count = count( $jt_spaces_by_cat[ (int) $jt_child->id ] ?? array() ); ?>
+			<?php $jt_count = (int) ( $jt_counts[ (int) $jt_child->id ] ?? 0 ); ?>
 			<li class="jt-cat-chip-group" data-wp-context="<?php echo esc_attr( (string) wp_json_encode( array( 'subId' => (int) $jt_child->id ) ) ); ?>">
 				<a class="jt-cat-chip" href="<?php echo esc_url( \Jetonomy\route_url( 'category', $jt_child->slug ) ); ?>">
 					<?php if ( ! empty( $jt_child->icon ) ) : ?>
@@ -61,7 +63,7 @@ $jt_sub_h         = 2 === (int) ( $heading_level ?? 3 ) ? 'h2' : 'h3';
 			data-wp-context="<?php echo esc_attr( (string) wp_json_encode( array( 'subId' => (int) $jt_child->id ) ) ); ?>"
 			data-wp-bind--hidden="!state.isSubOpen">
 			<<?php echo $jt_sub_h; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- literal h2/h3. ?> class="jt-cat-sub-title"><?php echo esc_html( $jt_child->name ); ?></<?php echo $jt_sub_h; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- literal h2/h3. ?>>
-			<?php jetonomy_render_space_grid( $jt_spaces_by_cat[ (int) $jt_child->id ] ?? array(), \Jetonomy\base_url(), \Jetonomy\route_url( 'category', $jt_child->slug ) ); ?>
+			<?php jetonomy_render_space_grid( $jt_spaces_by_cat[ (int) $jt_child->id ] ?? array(), \Jetonomy\base_url(), \Jetonomy\route_url( 'category', $jt_child->slug ), array( 'total' => (int) ( $jt_counts[ (int) $jt_child->id ] ?? 0 ) ) ); ?>
 		</div>
 	<?php endforeach; ?>
 </div>

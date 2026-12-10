@@ -156,6 +156,9 @@ final class Content_Journey {
 		}
 
 		$ok = Post::update( $id, $patch );
+		if ( is_wp_error( $ok ) ) {
+			return Journey_Result::fail( sprintf( 'Post::update(%d) refused: %s', $id, $ok->get_error_message() ) );
+		}
 		if ( ! $ok ) {
 			return Journey_Result::fail( sprintf( 'Post::update(%d) returned false.', $id ) );
 		}
