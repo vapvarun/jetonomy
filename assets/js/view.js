@@ -4508,7 +4508,6 @@ const { state, actions } = store( 'jetonomy', {
             const payload = {
                 title,
                 content,
-                type: ctx.postType,
                 tags,
                 status: postStatus,
                 prefix,

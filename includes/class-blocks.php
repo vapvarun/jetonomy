@@ -349,10 +349,6 @@ class Blocks {
 						'type'    => 'number',
 						'default' => 0,
 					),
-					'types'   => array(
-						'type'    => 'string',
-						'default' => 'topic,question,idea',
-					),
 				),
 				'render_callback' => array( __CLASS__, 'render_compose_topic' ),
 				'category'        => 'widgets',
@@ -973,12 +969,10 @@ class Blocks {
 			? $attributes['mode']
 			: 'picker';
 		$space_id = isset( $attributes['spaceId'] ) ? absint( $attributes['spaceId'] ) : 0;
-		$types    = isset( $attributes['types'] ) ? (string) $attributes['types'] : 'topic,question,idea';
 
 		$sc = '[jetonomy_compose_topic'
 			. ' mode="' . esc_attr( $mode ) . '"'
 			. ' space_id="' . $space_id . '"'
-			. ' types="' . esc_attr( $types ) . '"'
 			. ']';
 
 		return '<div class="wp-block-jetonomy-compose-topic">' . do_shortcode( $sc ) . '</div>';

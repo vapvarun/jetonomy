@@ -17,7 +17,6 @@
 			var setAttributes = props.setAttributes;
 			var mode          = attributes.mode || 'picker';
 			var spaceId       = attributes.spaceId || 0;
-			var types         = attributes.types || 'topic,question,idea';
 
 			var inspector = createElement( InspectorControls, {},
 				createElement( PanelBody, { title: __( 'Compose Topic', 'jetonomy' ), initialOpen: true },
@@ -41,15 +40,7 @@
 							setAttributes( { spaceId: isNaN( parsed ) ? 0 : parsed } );
 						},
 						help: __( 'Numeric ID of the space to post into. Leave empty to let the member choose. An ID that matches no space shows a notice.', 'jetonomy' ),
-					} ) : null,
-					createElement( TextControl, {
-						label: __( 'Allowed types', 'jetonomy' ),
-						value: types,
-						onChange: function ( next ) {
-							setAttributes( { types: next } );
-						},
-						help: __( 'Comma-separated: topic,question,idea', 'jetonomy' ),
-					} )
+					} ) : null
 				)
 			);
 

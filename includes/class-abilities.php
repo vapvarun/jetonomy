@@ -128,11 +128,6 @@ class Abilities {
 							'required'    => true,
 							'minLength'   => 1,
 						),
-						'type'       => array(
-							'type'        => 'string',
-							'description' => 'Post type.',
-							'enum'        => array( 'topic', 'question', 'discussion', 'announcement' ),
-						),
 						'tags'       => array(
 							'type'        => 'array',
 							'description' => 'Tag names to attach.',
@@ -1209,16 +1204,7 @@ class Abilities {
 		$title    = sanitize_text_field( $input['title'] );
 		$content  = wp_kses_post( $input['content'] );
 
-		/*
-		 * Leave type empty when the caller did not set one and let
-		 * Post::create() derive it from the space.
-		 *
-		 * The type map lives in \Jetonomy\compose_post_type() so an agent creating a post
-		 * writes the same data as a person (including the structured-data type
-		 * Schema_Markup keys off). Do not re-add a local branch here.
-		 */
-		$type = sanitize_text_field( $input['type'] ?? '' );
-
+		// No type: Post::create() derives it from the space, as for a person.
 		$slug       = sanitize_title( $title );
 		$is_private = ! empty( $input['is_private'] ) ? 1 : 0;
 		$data       = array(
@@ -1228,7 +1214,6 @@ class Abilities {
 			'slug'          => $slug,
 			'content'       => $content,
 			'content_plain' => \jetonomy_content_to_plain( $content ),
-			'type'          => $type,
 			'is_private'    => $is_private,
 		);
 

@@ -245,4 +245,29 @@ class MemberUiWalkFixesTest extends WP_UnitTestCase {
 		$this->seen( $this->member, 30 );
 		$this->assertNotNull( $this->rest( 'GET', "/users/{$this->member}", 0 )->get_data()['last_seen_at'] );
 	}
+	/** The post type follows the space; a type sent by the client is ignored, as on the website. */
+	public function test_rest_post_type_follows_the_space(): void {
+		$forum = $this->space( 'Type forum' );
+		$qa    = $this->space( 'Type qa', array( 'type' => 'qa' ) );
+
+		$cases = array(
+			array( $forum, 'announcement', 'topic' ),
+			array( $forum, 'question', 'topic' ),
+			array( $qa, 'topic', 'question' ),
+		);
+		foreach ( $cases as $i => list( $space, $sent, $stored ) ) {
+			$res = $this->rest(
+				'POST',
+				"/spaces/{$space}/posts",
+				$this->admin,
+				array(
+					'title'   => "Type case {$i}",
+					'content' => '<p>Body</p>',
+					'type'    => $sent,
+				)
+			);
+			$this->assertSame( 201, $res->get_status(), "case {$i}" );
+			$this->assertSame( $stored, Post::find( (int) $res->get_data()['id'] )->type, "case {$i}" );
+		}
+	}
 }
