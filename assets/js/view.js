@@ -1962,6 +1962,8 @@ const { state, actions } = store( 'jetonomy', {
             settings.prefixes = prefixes;
             const reqApproval = form.querySelector( '#jt-se-require-approval' );
             settings.require_approval = reqApproval && reqApproval.checked ? 1 : 0;
+            const mature = form.querySelector( '#jt-se-mature' );
+            settings.mature = mature && mature.checked ? 1 : 0;
             payload.settings = settings;
 
             const res = yield window.jetonomyRest.restFetch( '/spaces/' + form.dataset.jtSpaceId, {

@@ -671,6 +671,9 @@ abstract class Base_Controller extends WP_REST_Controller {
 	 * @return object[] The same array with viewer_vote + is_bookmarked set.
 	 */
 	protected function enrich_viewer_state( array $posts ): array {
+		// One query for the page's tags, for every caller (prepare_post() reads the memo).
+		\Jetonomy\Models\Tag::for_posts( array_map( static fn( $p ) => (int) ( $p->id ?? 0 ), array_filter( $posts, 'is_object' ) ) );
+
 		$uid = get_current_user_id();
 		if ( ! $uid || empty( $posts ) ) {
 			return $posts;
@@ -862,6 +865,7 @@ abstract class Base_Controller extends WP_REST_Controller {
 			'icon'             => $space->icon ?? '',
 			'cover_image'      => $space->cover_image ?? '',
 			'settings'         => ! empty( $space->settings ) ? json_decode( $space->settings, true ) : array(),
+			'is_mature'        => \Jetonomy\Models\Space::is_mature( (int) $space->id ),
 			'member_count'     => (int) ( $space->member_count ?? 0 ),
 			'post_count'       => (int) ( $space->post_count ?? 0 ),
 			'sort_order'       => (int) ( $space->sort_order ?? 0 ),
@@ -1048,6 +1052,18 @@ abstract class Base_Controller extends WP_REST_Controller {
 			// Space context
 			'space_title'             => $space ? $space->title : '',
 			'space_slug'              => $space ? $space->slug : '',
+			// The post's page on the website, for sharing (additive, 2.2.1).
+			'url'                     => $space && ! empty( $post->slug ) ? \Jetonomy\route_url( 'post', rawurlencode( (string) $space->slug ), rawurlencode( (string) $post->slug ) ) : '',
+			// Tags as the website shows them; lists warm them in enrich_viewer_state() (additive, 2.2.1).
+			'tags'                    => array_map(
+				static fn( object $tag ): array => array(
+					'name' => (string) $tag->name,
+					'slug' => (string) $tag->slug,
+				),
+				\Jetonomy\Models\Tag::list_for_post( (int) $post->id )
+			),
+			// The space is marked mature; the app hides it by default (additive, 2.2.1).
+			'is_mature'               => $space ? \Jetonomy\Models\Space::is_mature( (int) $space->id ) : false,
 			// Has the VIEWER blocked this post's (real, pre-anonymization) author?
 			// Deep-link / by-ID fetches (get_item()) bypass the list-query SQL
 			// filters entirely, so the client needs this flag to render a

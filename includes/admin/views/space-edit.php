@@ -755,6 +755,15 @@ $edit_url   = admin_url( 'admin.php?page=jetonomy-spaces&action=edit&space_id=' 
 						</td>
 					</tr>
 					<tr>
+						<th scope="row"><?php esc_html_e( 'Mature Content', 'jetonomy' ); ?></th>
+						<td>
+							<label>
+								<input type="checkbox" id="ss-mature" value="1" <?php checked( ! empty( $space_settings['mature'] ) ); ?>>
+								<?php esc_html_e( 'Mark as mature. The mobile app keeps it hidden until a reader turns on mature content.', 'jetonomy' ); ?>
+							</label>
+						</td>
+					</tr>
+					<tr>
 						<th scope="row"><?php esc_html_e( 'Allow Voting', 'jetonomy' ); ?></th>
 						<td>
 							<label>

@@ -1942,6 +1942,19 @@ class Space extends Model {
 	}
 
 	/**
+	 * Has the owner marked this space as mature?
+	 *
+	 * A per-space setting (`mature`, saved like every other space setting). The
+	 * mobile app hides mature spaces and their posts until a member chooses to
+	 * see them (store policy); the website itself does not filter on it.
+	 *
+	 * @param int $id Space ID.
+	 */
+	public static function is_mature( int $id ): bool {
+		return ! empty( self::get_settings( $id )['mature'] );
+	}
+
+	/**
 	 * Resolve posts_per_page for a space: space setting → global setting → 20.
 	 *
 	 * @param int $space_id Space ID.
