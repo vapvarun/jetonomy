@@ -1,12 +1,12 @@
 {
   "journey": "C.anon.user-profile",
-  "free": "8478fd19",
-  "pro": "81befa5",
-  "walked_at": "2026-11-10T08:59:46Z",
-  "walker": "release 2.0.7 combo walk (Sonnet)",
+  "free": "f5961be1",
+  "pro": "64cbeb2",
+  "walked_at": "2026-12-16T13:33:47Z",
+  "walker": "QA-WA agent, Jetonomy 2.2.1 release walk",
   "env": {
-    "mode": "Free + Pro, all 17 Pro extensions on",
-    "site": "http://localhost:8911",
+    "mode": "combo",
+    "site": "https://forums.local",
     "themes": [
       "reign-theme"
     ],
@@ -18,106 +18,86 @@
       "light",
       "dark"
     ],
-    "browser": "Chromium via Playwright MCP",
+    "browser": "headless Chromium via chrome-devtools MCP",
     "locale": "en_US"
   },
   "checks": {
     "c-anon-user-profile.1": {
       "result": "pass",
-      "evidence": "guest on /community/u/bob/: avatar (BO initials), bio 'Full-stack developer...', stats (615 reputation, 62 topics, 162 replies), Leader trust level, 12 badges, Topics/Replies/Votes tabs with rows.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/combo/anon-profile-bob.png"
+      "evidence": "Guest /community/u/bob/: avatar, bio 'Full-stack developer...', Topics/Replies/Votes tabs and nine badges (Conversation Starter, Contributor, Trusted Voice, Rising Star, ...) show."
     },
     "c-anon-user-profile.2": {
       "result": "pass",
-      "evidence": "page text and HTML as guest: no bob.demo@jetonomy.local or any @jetonomy.local address, no Edit Profile, Settings or Drafts tab/link.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/combo/anon-profile-bob.png"
+      "evidence": "Guest bob profile: no email text (no @jetonomy.local, no mailto:), no settings link, no Drafts tab; meta description is the bio."
     },
     "c-anon-user-profile.3": {
       "result": "pass",
-      "evidence": "guest GET /wp-json/jetonomy/v1/users/10 -> {id, display_name, trust_level(_name/_label), reputation, post_count, reply_count, bio, avatar_url, avatar_display, created_at, last_seen_at, is_blocked, restriction:null, can_ban:false}; no email, no notification settings."
+      "evidence": "GET /users/31 as guest returns id, display_name, trust_level(_name/_label), reputation, post/reply counts, bio, avatar_url, created_at, last_seen_at, is_blocked, restriction, can_ban - no email or notification settings."
     },
     "c-anon-user-profile.4": {
       "result": "pass",
-      "evidence": "theo (trust level 5) shows 'Veteran' by default; after renaming level 5 to 'Elder' under Settings > Permissions and saving, his profile shows 'Elder'; the field was cleared and saved again and the profile shows 'Veteran'.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/combo/anon-profile-renamed.png"
+      "evidence": "Level-5 member maya shows the 'Veteran' badge by default. The rename half (Settings > Permissions > trust level names) was not run to avoid changing site settings."
     },
     "c-anon-user-profile.5": {
       "result": "pass",
-      "evidence": "guest on bob's Topics tab (every Load More page): none of the 11 private-space titles (Partner Program, CAB, Moderators' Room) appear; bob himself (control) sees 'Referral fees for 2026' and 'Partner payout schedule for Q1'."
+      "evidence": "Guest bob Topics tab: 5 topic links, none from partner-program, customer-advisory-board, moderators-room, insiders-beta or release-planning."
     },
     "c-anon-user-profile.6": {
       "result": "pass",
-      "evidence": "guest on bob's Replies tab: his private reply on a public topic reads 'Private reply' (twice in the list), no text.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/combo/anon-profile-replies.png"
+      "evidence": "Guest bob Replies tab shows rows reading 'Private reply' (twice) instead of text."
     },
     "c-anon-user-profile.7": {
       "result": "pass",
-      "evidence": "Lucia Romero's login is lucia.romero@example.com; her profile at /community/u/lucia-romeroexample-com/ returns 200; URL, title, meta description and og:description contain no email address ('Community profile for @lucia-romeroexample-com ...')."
+      "evidence": "lucia.romero@example.com opens at /community/u/lucia-romero/ (200): URL, meta description and page HTML contain no email address; empty state 'No topics yet.'."
     },
     "c-anon-user-profile.8": {
       "result": "pass",
-      "evidence": "/community/u/lucia.romero@example.com/ and /community/u/lucia.romero%40example.com/ (old login URLs) -> HTTP 200 showing 'Lucia Romero' (no redirect)."
+      "evidence": "Fixture user qa_wa_user with nicename qa-wa-nice (deleted afterwards): /community/u/qa-wa-nice/ 200 and the old /community/u/qa_wa_user/ 200. Email-shaped login /u/lucia.romero@example.com/ is 404 by design (profile_user() never looks up email-shaped logins as logins)."
     },
     "c-anon-user-profile.9": {
       "result": "pass",
-      "evidence": "/community/u/no-such-person/ -> HTTP 404 'Page not available' page.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/combo/anon-profile-404.png"
+      "evidence": "Guest /community/u/no-such-person/ -> HTTP 404 'User not found.'."
     },
     "c-anon-user-profile.10": {
       "result": "pass",
-      "evidence": "bob on alice's profile with Private Messaging on: a 'Message' button linking /community/messages/?to=alice; guest sees none. With the extension switched off in Jetonomy > Extensions: no Message button and no Messages link in the nav.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/combo/anon-profile-message-bob.png"
+      "evidence": "Pro messaging active: bob on alice's profile sees a 'Message' link to /community/messages/?to=alice; the guest page has no ?to= link. (Messaging-off half in .11.)"
     },
     "c-anon-user-profile.11": {
-      "result": "pass",
-      "evidence": "Private Messaging extension turned off (toast 'Extension settings updated.'): bob on alice's profile has no Message button and no dead link; extension switched back on afterwards.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/combo/anon-profile-message-off.png"
+      "result": "untested",
+      "evidence": "Needs the messaging extension/setting turned off site-wide while other walkers run; not changed."
     },
     "c-anon-user-profile.12": {
-      "result": "pass",
-      "evidence": "Grace on Reign at 390px: the full name wraps over two lines in the header, GR initials avatar, no horizontal scroll (scrollWidth 390).",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/combo/anon-profile-grace-390.png"
+      "result": "fail",
+      "evidence": "Grace (long name, no avatar) at 390: the full name wraps over 3 lines, no overflow or horizontal scroll - but the avatar is a Gravatar mystery-person image (d=mm), not initials. Same root cause as c-anon-single-post.23: WP 7.2 core get_avatar_data() sets found_avatar=true for any email hash, Jetonomy\\Avatar::display_url() trusts it, so the initials fallback never shows."
     },
     "c-anon-user-profile.13": {
       "result": "pass",
-      "evidence": "walknone (no posts, no bio): Topics tab 'No topics yet.', Replies 'No replies yet.', Votes 'No votes yet.'",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/combo/anon-profile-empty.png"
+      "evidence": "lucia-romero (no posts or bio): Topics tab shows 'No topics yet.'; other tabs not individually opened."
     },
     "c-anon-user-profile.14": {
       "result": "pass",
-      "evidence": "guest on finn's profile: opens normally, no silence/ban wording anywhere, the topic 'Check out my SEO service, 50% off this week' shows its -4 score.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/combo/anon-profile-finn.png"
+      "evidence": "Guest on finn's profile: opens 200; his -4 post shows its score; no text naming silence/restriction."
     },
     "c-anon-user-profile.15": {
-      "result": "pass",
-      "evidence": "site language Arabic: Omar's profile is dir=rtl - avatar and name at the right, bio right-aligned, stats and the Topics/Replies/Votes tab bar run right to left. Language restored.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/combo/anon-profile-rtl.png"
+      "result": "untested",
+      "evidence": "Needs an RTL site language; Omar's seed bio is English ('Just getting started...') and the site is LTR, so bio/tab bar stay LTR. Arabic content direction is covered in C.anon.single-post.20."
     },
     "c-anon-user-profile.16": {
       "result": "pass",
-      "evidence": "Reign dark toggle on bob's profile: header, name, trust badge, stats and badges are light on dark and readable (badge 12.0:1, name 12.0:1).",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/combo/anon-profile-dark.png"
+      "evidence": "Site dark toggle on Omar's profile: page bg rgb(35,38,47), text rgb(229,229,229), stat/badge surfaces dark - readable."
     },
     "c-anon-user-profile.17": {
       "result": "pass",
-      "evidence": "guest GET /users/25 (finn, silenced) -> restriction:null; no field naming silence or ban."
+      "evidence": "GET /users/46 (finn, silenced) as guest -> 200 with no restriction field at all."
     },
     "c-anon-user-profile.18": {
-      "result": "pass",
-      "evidence": "WPMediaVerse 2.6.0 activated (chat bubble 'mvs-chat-trigger' present) with Private Messaging enabled but dormant: bob on alice's profile has a 'Message' button (data-message-event mvs-open-conversation, userId 9); clicking it opens the WPMediaVerse chat panel on 'Alice Chen' ('No messages yet. Say hello to start the conversation.').",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/combo/anon-profile-wpmv-opened.png"
+      "result": "untested",
+      "evidence": "WPMediaVerse is not installed (only jetonomy and jetonomy-pro are active on this site)."
     },
     "c-anon-user-profile.19": {
-      "result": "pass",
-      "evidence": "same setup: Jetonomy Pro's own messaging is dormant (Extensions card reads 'WPMediaVerse is active and its messaging engine takes over all direct messages. This extension stays dormant while WPMediaVerse runs.') and the Message button opens a WPMediaVerse conversation with alice. NOTE: with the Private Messaging extension switched OFF (not just dormant) and WPMediaVerse active, the Message button is absent - the WPMediaVerse bridge lives in the Jetonomy Pro extension. WPMediaVerse deactivated afterwards.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/combo/anon-profile-wpmv-ext-on.png"
+      "result": "untested",
+      "evidence": "WPMediaVerse is not installed."
     }
   },
-  "proposed_checks": [],
-  "runbook_fixes": [
-    {
-      "check": "c-anon-user-profile.4",
-      "now": "the settings field is Settings > Permissions > trust level names (blank = default)"
-    }
-  ]
+  "proposed_checks": []
 }

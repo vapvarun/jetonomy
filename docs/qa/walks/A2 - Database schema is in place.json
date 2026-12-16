@@ -1,50 +1,49 @@
 {
- "journey": "A2 - Database schema is in place",
- "free": "9e7c0f76",
- "pro": "1384326",
- "walked_at": "2026-12-10T03:19:39Z",
- "walker": "Developer session (Claude)",
- "env": {
-  "mode": "combo",
-  "site": "http://localhost:8899 (Docker, Free+Pro 2.2.0 seeded with bin/seed-demo-community.php)",
-  "themes": [
-   "reign-theme"
-  ],
-  "viewports": [
-   1280,
-   390
-  ],
-  "schemes": [
-   "light"
-  ],
-  "browser": "wp-cli + curl of rendered admin HTML (no browser), Docker stack",
-  "locale": "en_US"
- },
- "checks": {
-  "a2.1": {
-   "result": "pass",
-   "evidence": "wp db tables --all-tables-with-prefix: 43 wp_jt_* tables = 23 Free (access_rules, activity_log, attachments, blocked_users, bookmarks, categories, flags, import_map, invite_links, join_requests, notifications, post_tags, posts, read_status, replies, restrictions, revisions, space_members, spaces, subscriptions ... = 23, matching the 23 CREATE TABLE definitions in includes/db/class-schema.php and CLAUDE.md) + 20 Pro. None missing."
+  "journey": "A2 - Database schema is in place",
+  "free": "f5961be1",
+  "pro": "64cbeb2",
+  "walked_at": "2026-12-16T13:33:47Z",
+  "walker": "QA-WA agent, Jetonomy 2.2.1 release walk",
+  "env": {
+    "mode": "combo",
+    "site": "https://forums.local",
+    "themes": [
+      "reign-theme"
+    ],
+    "viewports": [
+      1440
+    ],
+    "schemes": [
+      "light"
+    ],
+    "browser": "headless Chromium via chrome-devtools MCP (admin page) + wp eval",
+    "locale": "en_US"
   },
-  "a2.2": {
-   "result": "pass",
-   "evidence": "wp option get jetonomy_db_version = 2.2.0; wp eval 'echo JETONOMY_DB_VERSION;' = 2.2.0."
+  "checks": {
+    "a2.1": {
+      "result": "pass",
+      "evidence": "SHOW TABLES LIKE '%jt\\_%' via wp eval $wpdb returned 43 tables: 23 Free (matches the 23 CREATE TABLE definitions in class-schema.php, none missing) + 20 Pro wp_jt_pro_* tables. (wp db query does not work here; used wp eval.)"
+    },
+    "a2.2": {
+      "result": "pass",
+      "evidence": "get_option(jetonomy_db_version)=2.2.0 and JETONOMY_DB_VERSION=2.2.0 (plugin JETONOMY_VERSION 2.2.1; DB version is a schema milestone, equal as the check requires)."
+    },
+    "a2.3": {
+      "result": "pass",
+      "evidence": "SHOW INDEX: posts has space_sticky_reply/space_private_reply/space_votes/author_created/status_created/sitemap_status_id/status_votes/slug/ft_title_content; replies post_created/post_parent/post_private/post_votes/author_created/status_created/ft_content; votes user_object(user_id,object_type,object_id) + object_created; subscriptions user_object + object_user; flags status_created/object/reporter. All match the KEY lines in class-schema.php. Stale check text: no 'published_at' key exists on posts in the schema (space/status keys exist)."
+    },
+    "a2.4": {
+      "result": "pass",
+      "evidence": "Set jetonomy_db_version to 2.0.8 and cleared the migration lock via wp eval, then loaded wp-admin/admin.php?page=jetonomy as admin in the browser: option was back to 2.2.0 afterwards, page rendered with no PHP error text, $wpdb->last_error empty. WP_DEBUG_LOG is off on this site (no debug.log exists), so the debug.log half was checked by absence of error output only."
+    },
+    "a2.5": {
+      "result": "pass",
+      "evidence": "Ran Schema::create_tables() twice: table count 43->43, spaces 41->41, posts 246->246, replies 1233->1233, last_error empty."
+    },
+    "a2.6": {
+      "result": "pass",
+      "evidence": "Jetonomy Dashboard (admin as 1) shows SYSTEM INFO: Plugin Version 2.2.1, DB Version 2.2.0, no 'update required' notice (only the Pro 'Updates are off, no license key' notice)."
+    }
   },
-  "a2.3": {
-   "result": "pass",
-   "evidence": "SHOW INDEX via wpdb: posts PRIMARY, space_sticky_reply(space_id,is_sticky,last_reply_at), status_created, author_created, ft_title_content, slug, sitemap_status_id ...; replies post_created(post_id,created_at), post_parent, ft_content ...; votes user_object(user_id,object_type,object_id), object_created; subscriptions user_object, object_user; flags status_created, object, reporter. These are the keys class-schema.php defines. Runbook text names published_at on posts, which the 2.2.0 schema does not index: stale example wording, not a defect."
-  },
-  "a2.4": {
-   "result": "pass",
-   "evidence": "Set jetonomy_db_version to 2.1.0, truncated debug.log, requested /wp-admin/admin.php?page=jetonomy as admin (HTTP 200): the option was back at 2.2.0 and debug.log had 0 lines matching duplicate/already exists/Fatal."
-  },
-  "a2.5": {
-   "result": "pass",
-   "evidence": "Called \\Jetonomy\\DB\\Schema::create_tables() twice: no error; counts unchanged spaces=41 posts=246 replies=1281 votes=1212 categories=7; table count still 43."
-  },
-  "a2.6": {
-   "result": "pass",
-   "evidence": "Fetched the Jetonomy dashboard as admin (HTTP 200, rendered HTML, not a screenshot): the System box shows Plugin Version 2.2.0 and DB Version 2.2.0, and the page has no 'update required' text."
-  }
- },
- "proposed_checks": []
+  "proposed_checks": []
 }

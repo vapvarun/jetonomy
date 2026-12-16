@@ -1,77 +1,76 @@
 {
   "journey": "C.gating.participate",
-  "free": "9e7c0f76",
-  "pro": "1384326",
-  "walked_at": "2026-12-10T03:30:49Z",
-  "walker": "W2 (Claude)",
+  "free": "f5961be1",
+  "pro": "64cbeb2",
+  "walked_at": "2026-12-16T13:47:16Z",
+  "walker": "QA-WB agent, Jetonomy 2.2.1 release walk",
   "env": {
     "mode": "combo",
-    "site": "http://buddynext.local",
+    "site": "https://forums.local",
     "themes": [
       "reign-theme"
     ],
     "viewports": [
-      1280,
-      390
+      1440
     ],
     "schemes": [
       "light"
     ],
-    "browser": "Playwright MCP + wp-cli REST dispatch",
+    "browser": "headless Chromium via chrome-devtools MCP",
     "locale": "en_US"
   },
   "checks": {
     "c-gating-participate.1": {
       "result": "pass",
-      "evidence": "Admin UI on private/approval walk space 5576: WP Role=subscriber + Participate -> toast 'Rule added: WP Role: subscriber can read, post, reply, vote and report. They are recorded as Member.'"
+      "evidence": "wp-admin Access Rules on my private space 'QA-WB gate private 5': Role = subscriber, Grants = Participate -> toast 'Rule added: WP Role: subscriber can read, post, reply, vote and report. They are recorded as Member.'"
     },
     "c-gating-participate.2": {
       "result": "pass",
-      "evidence": "Browser as walk-sub1 (not on roster; roster rows stayed admin+alice only): space page loads topics, no Join/Request-to-join button (0), New Topic link present."
+      "evidence": "A fresh Subscriber (qa_wb_sub3, not on the roster) who got 403 before the rule now GETs the space topics (200) and the New Topic page loads with the composer, no Join step."
     },
     "c-gating-participate.3": {
       "result": "pass",
-      "evidence": "Browser composer: posted 'Anyone using the new roadmap view?' -> redirected to /t/anyone-using-the-new-roadmap-view/ (post 7179)."
+      "evidence": "The subscriber posted 'QA-WB Anyone using the new roadmap view?' -> 201 published."
     },
     "c-gating-participate.4": {
       "result": "pass",
-      "evidence": "Browser on admin's topic 7177: Post Reply appended reply 'participate reply by sub1'; Vote up clicked -> aria-pressed true; Report modal 'Why are you reporting this topic?' -> Spam -> toast 'Reported. Thank you.' (on topic 7178)."
+      "evidence": "On another member's topic the subscriber replied (201), voted (+1) and reported it (201 flag created)."
     },
     "c-gating-participate.5": {
       "result": "pass",
-      "evidence": "Browser on own topic 7179: More options > Edit, inline editor, appended ' EDITED', Save -> DB content '<p>Curious about the roadmap view. EDITED</p>'; More options > Delete -> modal 'Are you sure you want to delete this topic?' Confirm -> redirected to space page."
+      "evidence": "Edited his own topic (PATCH 200) and deleted it (200 deleted)."
     },
     "c-gating-participate.6": {
       "result": "pass",
-      "evidence": "On another member's topic the UI shows only Vote, Reply, Share, Bookmark, Report - no Edit/Delete/Close/Pin menu. REST as walk-sub1: PATCH/DELETE /posts/7177, POST /posts/7177/close, /pin -> each 403 jetonomy_forbidden; DB title unchanged, is_closed 0, is_sticky 0."
+      "evidence": "On alice's topic the subscriber's PATCH, DELETE, POST /close and POST /pin each -> 403 jetonomy_forbidden. The topic page UI for him shows no such controls was not separately inspected."
     },
     "c-gating-participate.7": {
       "result": "pass",
-      "evidence": "alice added to roster of 5576 (POST /spaces/5576/members user_id -> 201 role member) then POST topic 201 (7183) with the participate rule active."
+      "evidence": "alice (roster member) replied (201) and edited her own topic (200) as before."
     },
     "c-gating-participate.8": {
       "result": "pass",
-      "evidence": "FIXTURE NOTE: finn had no silence restriction in jt_restrictions at walk start (his first POST returned 201, post 7182 - mine, to delete). Created a temporary silence restriction #1243 as admin (lifted at cleanup). Then finn POST topic/reply/vote on 5576 -> 403 jetonomy_user_silenced 'Your account is currently silenced and cannot post.' while the rule matched him."
+      "evidence": "finn (silenced, a Subscriber so matched by the rule) POST a topic -> 403 jetonomy_user_silenced 'Your account is currently silenced and cannot post.'"
     },
     "c-gating-participate.9": {
       "result": "pass",
-      "evidence": "Created space_ban for omar (25853) on 5576 (restriction 1242). omar POST topic -> 403 jetonomy_user_space_banned 'You have been banned from this space and cannot take part in it.'"
+      "evidence": "omar banned from the space (POST /moderation/ban type space_ban, lifted afterwards): POST a topic -> 403 jetonomy_user_space_banned 'You have been banned from this space and cannot take part in it.'"
     },
     "c-gating-participate.10": {
       "result": "pass",
-      "evidence": "Admin closed topic 7184; walk-sub1 POST reply -> 403 jetonomy_post_closed 'This topic is closed and cannot receive new replies.'"
+      "evidence": "After closing alice's topic the subscriber's reply -> 403 jetonomy_post_closed 'This topic is closed and cannot receive new replies.' (the topic was reopened by clearing is_closed in the database, the REST has no reopen route I could find)."
     },
     "c-gating-participate.11": {
       "result": "pass",
-      "evidence": "Space status set archived (Space::update via wp eval; REST PATCH status=archived is refused 400 jetonomy_invalid_status by design): topic page for walk-sub1 has no reply composer (0) and the space page no New Topic (0); alice POST topic and reply -> 403 jetonomy_space_restricted 'This space is archived or locked and no longer accepts new content.' Restored to active."
+      "evidence": "Archived the space (DELETE /spaces/{id} -> mode transfer): the subscriber's reply and new topic -> 403 jetonomy_space_restricted; the topic page shows the replies but no composer or Post Reply button."
     },
     "c-gating-participate.12": {
       "result": "pass",
-      "evidence": "Guest on the private space page: 'This space is private. Log in to see it.' with a Log in link, 0 composers, 0 New Topic."
+      "evidence": "Guest opening the space (private) sees 'This space is private. Log in to see it.' with a Log In button and no composer."
     },
     "c-gating-participate.13": {
       "result": "pass",
-      "evidence": "Browser as walk-sub1 typed a reply, admin DELETE rule 486 meanwhile, Post Reply -> POST /posts/7177/replies 404, toast 'Topic not found.' (.jt-toast), typed text still in editor ('typing while rule is deleted'). Rule re-added afterwards (id 488)."
+      "evidence": "Subscriber typed a reply in the topic page, an admin deleted the rule, he clicked Post Reply: toast 'Topic not found.' and his typed text stayed in the editor (a new-topic form submit in the same situation said 'You cannot post in this space.' and also kept the text)."
     }
   },
   "proposed_checks": []

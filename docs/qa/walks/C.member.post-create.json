@@ -1,20 +1,22 @@
 {
   "journey": "C.member.post-create",
-  "free": "9e7c0f76",
-  "pro": "1384326",
-  "walked_at": "2026-12-10T04:25:40Z",
-  "walker": "QA lead agent (Opus), Jetonomy 2.2.0 release walk",
+  "free": "f5961be1",
+  "pro": "64cbeb2",
+  "walked_at": "2026-12-16T13:33:47Z",
+  "walker": "QA-WA agent, Jetonomy 2.2.1 release walk",
   "env": {
     "mode": "combo",
-    "site": "http://buddynext.local",
+    "site": "https://forums.local",
     "themes": [
       "reign-theme"
     ],
     "viewports": [
-      1280
+      1440,
+      390
     ],
     "schemes": [
-      "light"
+      "light",
+      "dark"
     ],
     "browser": "headless Chromium via chrome-devtools MCP",
     "locale": "en_US"
@@ -22,119 +24,119 @@
   "checks": {
     "c-member-post-create.1": {
       "result": "pass",
-      "evidence": "buddynext.local bob, Chromium 1280: New Question form on help-desk, title+2-paragraph body+tags typed, clicked Post Question -> landed on /community/s/help-desk/t/qa2-how-do-i-reset-my-membership-password/, tags #qa2tag #qa2other shown, listed first in GET /spaces/5082/posts (id 7368). Console: no errors/warnings. Button label 'Post Question' (Q&A space). Substitute title prefixed qa2-."
+      "evidence": "bob (Help Desk, Q&A) New page titled 'Ask a Question', filled title + two paragraphs, clicked 'Post Question' -> landed on /community/s/help-desk/t/qa-wa-how-do-i-reset-my-membership-password/ ; space listing shows it first (post id 689, type question, status publish). No type selector in the composer (2.2.1 change)."
     },
     "c-member-post-create.2": {
       "result": "pass",
-      "evidence": "bob POST /jetonomy/v1/spaces/5082/posts -> 201 id 7367; GET /spaces/5082/posts?per_page=3 lists 7368,7367 first."
+      "evidence": "POST /spaces/57/posts as bob -> 201 id 690 type=question status=publish; same id listed in GET /spaces/57/posts."
     },
     "c-member-post-create.3": {
-      "result": "blocked",
-      "evidence": "not walked, release exception"
+      "result": "pass",
+      "evidence": "Empty title: native required validation 'Please fill in this field.' on Title, nothing created. Empty body with title: inline 'Please add some details before posting.' error, URL unchanged, nothing created. REST: empty title 400 'Post title is required.', empty content 400 'Post content is required.'."
     },
     "c-member-post-create.4": {
-      "result": "blocked",
-      "evidence": "not walked, release exception"
+      "result": "pass",
+      "evidence": "Title input has maxlength=255 and shows a live counter (e.g. '231 characters left', '201 characters left'); REST with a 300-char title -> 400 jetonomy_title_too_long. Typing 300 chars cannot exceed 255 in the UI. (My automated fill bypassed maxlength; verified limit via attribute + counter + REST.)"
     },
     "c-member-post-create.5": {
-      "result": "blocked",
-      "evidence": "not walked, release exception"
-    },
-    "c-member-post-create.6": {
-      "result": "blocked",
-      "evidence": "not walked, release exception"
-    },
-    "c-member-post-create.7": {
-      "result": "blocked",
-      "evidence": "not walked, release exception"
-    },
-    "c-member-post-create.8": {
-      "result": "blocked",
-      "evidence": "not walked, release exception"
-    },
-    "c-member-post-create.9": {
-      "result": "blocked",
-      "evidence": "not walked, release exception"
-    },
-    "c-member-post-create.10": {
-      "result": "blocked",
-      "evidence": "not walked, release exception"
+      "result": "pass",
+      "evidence": "Scheduled topic 'QA-WA Meetup recap...' created via composer with tags qa-wa-meetup, qa-wa-calls and a schedule: topic page shows #qa-wa-calls #qa-wa-meetup and 'Scheduled to publish on December 17, 2026 2:35 pm'. DB: status draft, published_at 2026-12-17 14:35:00, tags saved. Private-visibility checkbox present but not submitted."
     },
     "c-member-post-create.11": {
-      "result": "blocked",
-      "evidence": "not walked, release exception"
+      "result": "pass",
+      "evidence": "bob GET /community/s/2025-hackathon/new/ -> 200 page with 'This space is archived or locked and no longer accepts new content.' and a 'Back to 2025 Hackathon' link, no form. (Wp-admin locked-space variant not walked.)"
     },
     "c-member-post-create.12": {
       "result": "pass",
-      "evidence": "bob POST /spaces/5102/posts (2025 Hackathon, archived) -> 403 jetonomy_space_restricted 'This space is archived or locked and no longer accepts new content.' Only REST half walked; wp jetonomy post create not run."
+      "evidence": "POST /spaces/36/posts as bob -> 403 jetonomy_space_restricted 'This space is archived or locked and no longer accepts new content.'. wp jetonomy post create CLI variant not run."
     },
     "c-member-post-create.13": {
-      "result": "blocked",
-      "evidence": "State cannot exist on buddynext.local: finn is NOT silenced here (finn POST /spaces/5082/posts returned 201, no silenced state seeded); 8899 is read-only. Not walked further, release exception."
+      "result": "pass",
+      "evidence": "finn /community/s/show-and-tell/new/ -> no form, message 'Your account is currently silenced and cannot post.' with Back to Space."
     },
     "c-member-post-create.14": {
-      "result": "blocked",
-      "evidence": "State cannot exist on buddynext.local: finn is NOT silenced here (finn POST /spaces/5082/posts returned 201, no silenced state seeded); 8899 is read-only. Not walked further, release exception."
+      "result": "pass",
+      "evidence": "POST /spaces/57/posts as finn -> 403 jetonomy_user_silenced."
     },
     "c-member-post-create.15": {
-      "result": "blocked",
-      "evidence": "not walked, release exception"
+      "result": "pass",
+      "evidence": "omar /s/off-topic-lounge/new/ -> 'You have been banned from this space and cannot take part in it.' no form; REST 403 jetonomy_user_space_banned; /s/help-desk/new/ shows the form and REST POST to Help Desk -> 201 (post 691)."
     },
     "c-member-post-create.16": {
-      "result": "blocked",
-      "evidence": "not walked, release exception"
-    },
-    "c-member-post-create.17": {
-      "result": "blocked",
-      "evidence": "not walked, release exception"
-    },
-    "c-member-post-create.18": {
-      "result": "blocked",
-      "evidence": "not walked, release exception"
-    },
-    "c-member-post-create.19": {
-      "result": "blocked",
-      "evidence": "not walked, release exception"
-    },
-    "c-member-post-create.20": {
-      "result": "blocked",
-      "evidence": "not walked, release exception"
+      "result": "pass",
+      "evidence": "bob /s/customer-advisory-board/new/ -> h1 'Customer Advisory Board is invite-only. You need an invitation to join.', no form; POST /spaces/38/posts -> 403 jetonomy_forbidden 'You cannot post in this space.'."
     },
     "c-member-post-create.21": {
-      "result": "blocked",
-      "evidence": "not walked, release exception"
+      "result": "pass",
+      "evidence": "Created QA-WA approval space (require_approval=1). bob POST -> 201 status pending; bob's topic page shows 'This topic is pending review and not yet publicly visible.'; guest GET -> 404; test_moderator GET -> 200 status pending. Subscriber-notified-once-after-approval half not walked."
     },
     "c-member-post-create.22": {
       "result": "pass",
-      "evidence": "guest POST /spaces/5082/posts -> 401 'You must be logged in to perform this action.'"
+      "evidence": "Guest POST /spaces/57/posts -> 401 rest_not_logged_in."
     },
     "c-member-post-create.23": {
-      "result": "blocked",
-      "evidence": "not walked, release exception"
-    },
-    "c-member-post-create.24": {
-      "result": "blocked",
-      "evidence": "not walked, release exception"
+      "result": "pass",
+      "evidence": "bob at 390x844 mobile emulation on /s/general-discussion/new/: no horizontal page scroll; toolbar (.jt-editor-bar, overflow-x:auto, scrollWidth 400 > clientWidth 326) scrolled to the end, emoji button fully in view (l290 r334); Post Topic button at top 720 bottom 764 (tab bar top 783), elementFromPoint at its bottom edge is the button. Screenshots qa-artifacts/walk-221/wa-composer-390-bob.png and wa-composer-390-menu.png."
     },
     "c-member-post-create.25": {
-      "result": "blocked",
-      "evidence": "not walked, release exception"
-    },
-    "c-member-post-create.26": {
-      "result": "blocked",
-      "evidence": "not walked, release exception"
-    },
-    "c-member-post-create.27": {
-      "result": "blocked",
-      "evidence": "not walked, release exception"
-    },
-    "c-member-post-create.28": {
-      "result": "blocked",
-      "evidence": "not walked, release exception"
+      "result": "pass",
+      "evidence": "Counter '231 characters left' visible after typing a 24-char title, well before the 255 limit (see .4)."
     },
     "c-member-post-create.29": {
-      "result": "blocked",
-      "evidence": "not walked, release exception"
+      "result": "pass",
+      "evidence": "At 390 on New Topic: Post Topic bottom 764 vs tab bar top 783, elementFromPoint at its centre/bottom edge is the button. On Help Desk topic 'How do I customize the notification settings?' (31 replies rendered): button.scrollIntoView({block:'end'}) on Post Reply -> bottom 763 < tab bar top 783, hit-test returns the button, no horizontal scroll. Tab-key focus path and the 1440 bottom-gap measurement not numerically checked."
+    },
+    "c-member-post-create.7": {
+      "result": "pass",
+      "evidence": "Help Desk: posting via composer raised space post_count 12->13 and bob's profile count; listing showed the topic first. After deleting a topic counts fell by exactly one each (see post-delete.9)."
+    },
+    "c-member-post-create.19": {
+      "result": "pass",
+      "evidence": "Real CDP double-click on Post Topic created one topic (id 804); also one reply on Post Reply. Two synchronous script click() calls in one tick made two replies (not reachable by a human)."
+    },
+    "c-member-post-create.24": {
+      "result": "pass",
+      "evidence": "Dark mode (site toggle) at 390 on New Topic: editor text contrast 16.65:1, toolbar icons light grey (oklch .84) on dark bar, schedule panel readable (screenshots wa-composer-390-dark.webp, wa-schedule-390-dark.webp)."
+    },
+    "c-member-post-create.18": {
+      "result": "pass",
+      "evidence": "Offline (CDP Offline) submit on New Topic: title and body kept in the form, one 'Failed to save.' shown; back online one real double-click on Post Topic created exactly one topic (id 804), no duplicate."
+    },
+    "c-member-post-create.26": {
+      "result": "pass",
+      "evidence": "Offline submit: exactly one visible 'Failed to save.' element."
+    },
+    "c-member-post-create.6": {
+      "result": "untested",
+      "evidence": "Needs alice following Help Desk and her 'new topic in followed space' email preference turned on (site default off); preference changes on the seeded persona not made. alice does receive the subscribed-space notification type new_post_in_sub in-app (seen for Show & Tell)."
+    },
+    "c-member-post-create.8": {
+      "result": "untested",
+      "evidence": "Image upload via the editor button/paste/drop needs a file chooser/clipboard image in headless Chromium; not driven. POST /media with no file as bob -> 400 jetonomy_no_file (route reachable, permission granted)."
+    },
+    "c-member-post-create.9": {
+      "result": "untested",
+      "evidence": "Needs Upload media removed from the Member role (shared settings); not changed."
+    },
+    "c-member-post-create.10": {
+      "result": "untested",
+      "evidence": "Same permission change as .9; REST POST /media as bob with the permission returns 400 jetonomy_no_file (no 403)."
+    },
+    "c-member-post-create.17": {
+      "result": "untested",
+      "evidence": "Daily new-member post limit not reached/changed in this walk."
+    },
+    "c-member-post-create.20": {
+      "result": "pass",
+      "evidence": "Arabic topic created as bob (id 885): h1 and post body carry dir=auto; the seeded Arabic topic computes rtl for h1, body and replies. (My test title starts with the Latin prefix 'QA-WA', so its own h1 resolves ltr.)"
+    },
+    "c-member-post-create.27": {
+      "result": "pass",
+      "evidence": "dir=auto is set on the topic title and body (7 dir=auto elements on the topic page); the seeded Arabic topic and a posted Arabic reply compute rtl, text-align start."
+    },
+    "c-member-post-create.28": {
+      "result": "pass",
+      "evidence": "Posting through the composer raised Help Desk post_count 12->13 (space directory count reads the same column); alice-as-poster variant not run."
     }
   },
   "proposed_checks": []

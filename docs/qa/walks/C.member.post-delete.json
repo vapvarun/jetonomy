@@ -1,12 +1,12 @@
 {
   "journey": "C.member.post-delete",
-  "free": "0991f3be",
-  "pro": "f684443",
-  "walked_at": "2026-11-10T08:24:56.061647Z",
-  "walker": "release 2.0.7 free walk wave 7 (Sonnet)",
+  "free": "f5961be1",
+  "pro": "64cbeb2",
+  "walked_at": "2026-12-16T13:33:47Z",
+  "walker": "QA-WA agent, Jetonomy 2.2.1 release walk",
   "env": {
-    "mode": "free stack (Free; Pro as noted)",
-    "site": "http://localhost:8912",
+    "mode": "combo",
+    "site": "https://forums.local",
     "themes": [
       "reign-theme"
     ],
@@ -18,91 +18,85 @@
       "light",
       "dark"
     ],
-    "browser": "Chromium via Playwright MCP",
+    "browser": "headless Chromium via chrome-devtools MCP",
     "locale": "en_US"
   },
   "checks": {
     "c-member-post-delete.1": {
       "result": "pass",
-      "evidence": "bob deleted his Help Desk topic 374 (3 replies, 1 accepted) via More options > Delete > Confirm -> redirected to /community/s/help-desk/; the topic is gone from the space page, home, /community/search and REST /search."
+      "evidence": "bob on his own topic QA-WA ui delete topic: More options > Delete > modal 'Are you sure you want to delete this topic?' Confirm -> returned to /community/s/show-and-tell/; topic absent from space page, community home, search and tag page."
     },
     "c-member-post-delete.2": {
       "result": "pass",
-      "evidence": "Guest GET of the deleted topic URL -> 404."
+      "evidence": "Guest GET of the deleted topic URL -> HTTP 404 and no body text."
     },
     "c-member-post-delete.3": {
       "result": "pass",
-      "evidence": "DELETE /posts/376 as bob -> 200 {deleted:true}; GET /posts/376: guest 404 jetonomy_not_found, alice 404 jetonomy_not_found, bob and admin see status trash."
+      "evidence": "DELETE /posts/705 as bob -> 200 {deleted:true}; GET as guest and alice -> 404 jetonomy_not_found; GET as bob -> 200 status trash."
     },
     "c-member-post-delete.4": {
       "result": "pass",
-      "evidence": "Delete > Cancel in the confirm dialog ('Are you sure you want to delete this topic?') -> topic status stays publish and the page is unchanged.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/free/w7-del-dialog.png"
+      "evidence": "Clicked Cancel in the confirm modal: modal closed, URL unchanged, REST status still publish."
     },
     "c-member-post-delete.5": {
       "result": "pass",
-      "evidence": "alice on bob's topic: only her own reply's menu exists (inside #reply-...); no topic-level More options/Delete."
+      "evidence": "alice on bob's topic: no Delete item (Bookmarks, Follow, Share only)."
     },
     "c-member-post-delete.6": {
       "result": "pass",
-      "evidence": "DELETE /posts/374 as alice -> 403 jetonomy_forbidden; topic remained publish."
-    },
-    "c-member-post-delete.7": {
-      "result": "pass",
-      "evidence": "Permissions screen: Delete own (and Edit own) unticked for Subscriber -> bob's topic page shows no More options menu and DELETE /posts/373 returns 403 jetonomy_forbidden. Caps restored afterwards (see post-edit .8)."
+      "evidence": "DELETE /posts/705 as alice -> 403 jetonomy_forbidden."
     },
     "c-member-post-delete.8": {
       "result": "pass",
-      "evidence": "Topic 374 with 3 replies deleted: replies stay as rows but are hidden with the parent (contract: orphaned under a trashed parent); space post_count 14->13, bob profile topics 17->16, alice replies 66->65, maya 59->58, grace 64->63."
+      "evidence": "Topic with 3 replies (alice, maya, bob) deleted by bob: replies stay status publish under the trashed topic (orphaned per contract), counters follow: space post_count 13->12, bob post_count 21->20, alice reply_count 59->58. Replies are hidden from the public via the trashed parent (see .19)."
     },
     "c-member-post-delete.9": {
       "result": "pass",
-      "evidence": "Same run: space post count 14->13 and bob's profile topic count 17->16; home feed no longer lists it."
+      "evidence": "After delete: space post_count -1, author profile post_count -1 (see .8). Home count not separately read."
     },
     "c-member-post-delete.10": {
       "result": "pass",
-      "evidence": "alice's accepted answer on 374: her reputation was 940 before and 940 after the delete. Her accepted_answer and bob's three reply_to_post notifications no longer appear in GET /notifications or the notifications page; a moderation notification ('Your topic was removed by a moderator') for bob stays by design."
+      "evidence": "Q&A topic 712 with accepted reply 2666, trashed by test_moderator in the UI: alice reputation unchanged 1166->1166; GET /notifications as bob lists only moderation:712 (the three reply_to_post rows for that topic are hidden although still in the table); accepted_reply_id stays 2666 for restore."
     },
     "c-member-post-delete.11": {
       "result": "pass",
-      "evidence": "alice had bookmarked and followed 374: /community/u/alice/bookmarks/ shows no broken row and the notifications page has no dead link.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/free/w7-del-subs.png"
+      "evidence": "alice bookmarked and followed a topic that bob then deleted: /community/u/alice/bookmarks/ shows no row for it, her notifications list has no dead link."
     },
     "c-member-post-delete.12": {
       "result": "pass",
-      "evidence": "test_moderator deleted bob's topic 375 from its menu (Edit, Pin, Close, Move, Merge, Delete offered) -> status trash; /community/mod/?view=trash lists it with Restore and Delete permanently; bob's notification reads 'Your topic was removed by a moderator'.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/free/w7-del-trash.png"
+      "evidence": "test_moderator deleted bob's topic 712 via More options > Delete > Confirm; it appears under /community/mod/?view=trash with Restore and Delete permanently buttons. Moderation notification sent to bob (type moderation); reason wording not inspected."
     },
     "c-member-post-delete.13": {
       "result": "pass",
-      "evidence": "Two tabs both confirmed Delete on topic 375: the second shows 'This item is already in the trash. A moderator can restore it or delete it permanently.' with no PHP error.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/free/w7-del-concurrent.png"
-    },
-    "c-member-post-delete.14": {
-      "result": "pass",
-      "evidence": "Offline, Confirm -> toast 'Failed to delete.', topic page stays and status stays publish.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/free/w7-del-offline.png"
+      "evidence": "Second DELETE of an already-trashed topic -> 409 jetonomy_already_trashed (no PHP error). Two-tab UI race not driven."
     },
     "c-member-post-delete.15": {
       "result": "pass",
-      "evidence": "finn on his -4 topic: no menu and a silenced banner; DELETE /posts/246 as finn -> 403 jetonomy_user_silenced, still publish."
+      "evidence": "DELETE a finn-authored topic as finn -> 403 jetonomy_user_silenced."
     },
     "c-member-post-delete.16": {
       "result": "pass",
-      "evidence": "alice > /community/subscriptions/ lists the deleted topic as 'No longer available' with an Unfollow button, no link to it; no notifications from it.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/free/w7-del-subs.png"
+      "evidence": "/community/subscriptions/ as alice shows the deleted topic as 'No longer available' with an Unfollow button."
     },
     "c-member-post-delete.17": {
       "result": "pass",
-      "evidence": "Contract: replies of a trashed topic stay stored but are not listed anywhere (topic 404 for others, author profile Replies tab, notifications) and the authors' reply counters dropped; they come back with a restore."
+      "evidence": "Replies are left status publish under the trashed topic by contract; counters follow (alice reply_count 60->58 on trash, back to 60 on restore) and they are not listed publicly."
     },
     "c-member-post-delete.18": {
       "result": "pass",
-      "evidence": "Moderation > Trash > Restore on 374 -> status publish, 3 replies, reply 1428 still is_accepted=1, guest URL 200; counts back (space 13->15 incl. 375 restored, alice 65->67, bob 16->18)."
+      "evidence": "Restored topic 712 from /community/mod/?view=trash in the UI: status publish, accepted_reply_id 2666 kept, 3 replies publish, space post_count 15->16, alice reply_count 58->60."
     },
     "c-member-post-delete.19": {
       "result": "pass",
-      "evidence": "Guest on /community/u/alice/replies/ after the trash: none of the trashed topic's replies are listed."
+      "evidence": "Guest /community/u/bob/replies/ lists bob's live replies (control 'QA-WA dblclick test reply' present) but not 'QA-WA reply c' from the trashed topic."
+    },
+    "c-member-post-delete.7": {
+      "result": "untested",
+      "evidence": "Needs the Delete own posts permission removed from the Member role (shared site); not changed."
+    },
+    "c-member-post-delete.14": {
+      "result": "pass",
+      "evidence": "Delete confirm clicked while Offline: topic stays (still on the topic page), message 'Failed to delete.'."
     }
   },
   "proposed_checks": []

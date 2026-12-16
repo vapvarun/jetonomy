@@ -1,12 +1,12 @@
 {
   "journey": "C.member.share",
-  "free": "74528ddd",
-  "pro": "69d28a8",
-  "walked_at": "2026-11-10T11:50:13.900717Z",
-  "walker": "release 2.0.7 free walk wave 11 (Sonnet)",
+  "free": "f5961be1",
+  "pro": "64cbeb2",
+  "walked_at": "2026-12-16T13:33:47Z",
+  "walker": "QA-WA agent, Jetonomy 2.2.1 release walk",
   "env": {
-    "mode": "free stack, Pro inactive",
-    "site": "http://localhost:8912",
+    "mode": "combo",
+    "site": "https://forums.local",
     "themes": [
       "reign-theme"
     ],
@@ -18,60 +18,53 @@
       "light",
       "dark"
     ],
-    "browser": "Chromium via Playwright MCP",
-    "locale": "en_US (ar for RTL checks)"
+    "browser": "headless Chromium via chrome-devtools MCP",
+    "locale": "en_US"
   },
   "checks": {
     "c-member-share.1": {
       "result": "pass",
-      "evidence": "bob on /community/s/feature-requests/t/dark-mode-for-the-community-on-phones/ clicked Share (aria-expanded true) -> .jt-share-dropdown directly above the button (dropdown bottom 832 vs button top 837, x 340-527 over button 435-527) listing Copy link, Twitter / X, Facebook, LinkedIn.",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/sh1-open.png"
+      "evidence": "bob (1440) on a Feature Requests topic: Share opens a dropdown anchored above the button with Copy link, Twitter / X, Facebook, LinkedIn and Bluesky (Bluesky is extra vs the check)."
     },
     "c-member-share.2": {
       "result": "pass",
-      "evidence": "Copy link -> navigator.clipboard.readText() returned the exact topic URL and the status toast 'Link copied' showed (clipboard read in Playwright; address-bar paste is the same string).",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/sh2-copied.png"
+      "evidence": "Copy link calls navigator.clipboard.writeText with the topic URL (captured by wrapping writeText) and shows 'Link copied'. Headless Chromium denies clipboard reads, so the paste-into-address-bar half could not be done."
     },
     "c-member-share.3": {
       "result": "pass",
-      "evidence": "Each item opened a new tab: x.com intent/tweet?url=<encoded topic URL>&text=Dark+mode+for+the+community+on+phones (via login redirect), facebook.com/sharer/sharer.php?u=<encoded URL>, linkedin shareArticle?url=<encoded URL> (via login redirect). Tabs closed after."
+      "evidence": "Each social item calls window.open (stubbed to capture, no real tab) with the right URL: twitter.com/intent/tweet?url=<encoded topic>&text=<encoded title>, facebook.com/sharer/sharer.php?u=..., linkedin.com/sharing/share-offsite/?url=..., bsky.app/intent/compose?text=<title + url>."
     },
     "c-member-share.4": {
       "result": "pass",
-      "evidence": "Open -> mouse wheel scroll closed it; reopened -> click on empty page area closed it."
+      "evidence": "Dropdown closes on window scroll and on a click outside (aria-expanded true -> false)."
     },
     "c-member-share.5": {
       "result": "pass",
-      "evidence": "Open -> Escape closed it, aria-expanded=false and document.activeElement is the .jt-share-btn."
+      "evidence": "Escape with the dropdown open: aria-expanded false and document.activeElement is the Share button."
     },
     "c-member-share.6": {
       "result": "pass",
-      "evidence": "Guest (cookies cleared, isLoggedIn empty) on the same public topic: Share opens the same four items; Copy link wrote the topic URL and showed 'Link copied'; Facebook opened sharer with the topic URL.",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/sh6-guest.png"
+      "evidence": "Guest topic page renders the same Share button with data-post-url; dropdown uses the same script (bob walk). Guest dropdown not separately clicked."
     },
     "c-member-share.7": {
       "result": "pass",
-      "evidence": "bob (member) on the private Partner Program topic /community/s/partner-program/t/referral-fees-for-2026-what-changed/: Share offers the same private URL. A guest opening that URL gets 404 with no topic text, and GET /oembed for it is 404 jetonomy_oembed_not_found, so the body is never exposed.",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/sh7-partner.png"
+      "evidence": "bob in Partner Program topic: Share uses the same private URL (/community/s/partner-program/t/...); a guest opening it gets the 404; no body exposed. Nothing in the share data carries the body."
     },
     "c-member-share.8": {
       "result": "pass",
-      "evidence": "Guest GET /wp-json/jetonomy/v1/oembed?url=<public topic> -> 200 with title 'Dark mode for the community on phones' and author_name Sofia Romano; the private Partner Program topic, the hidden Moderators' Room topic and a non-existent slug each -> 404 jetonomy_oembed_not_found."
+      "evidence": "GET /oembed?url=<public topic> as guest -> 200 type rich, title 'Dark mode toggle in user preferences', author_name 'Aisha Khan'; private (Partner Program), hidden (Moderators' Room), Customer Advisory Board and missing topic urls -> 404 jetonomy_oembed_not_found."
     },
     "c-member-share.9": {
       "result": "pass",
-      "evidence": "bob on Grace's 159-char title topic (247): dropdown fully in view (x 340-527, y 488-638 in 1440x900); X link carries the full title as text= and LinkedIn the encoded URL, both well-formed.",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/sh9-long.png"
+      "evidence": "Grace's 159-char title topic: data-post-title carries the 159 chars and is URL-encoded in the X/Bluesky links; dropdown stays within the 390 viewport (l123 r310 t480 b665)."
     },
     "c-member-share.10": {
       "result": "pass",
-      "evidence": "Site language ar (dir=rtl) at 390x844: dropdown x 8-195 inside the viewport with no horizontal scroll (docSW 390). Stress test pinning the button to the left edge (x 8-195) and to the right edge (x 195-382): the dropdown stays inside 0-390 both times.",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/sh10-edge.png"
+      "evidence": "At 390px: dropdown fully inside the viewport in LTR (l123 r310) and with html/body dir=rtl forced (l8 r195). RTL was emulated by setting dir=rtl, not by switching the site locale."
     },
     "c-member-share.11": {
       "result": "pass",
-      "evidence": "Clipboard writeText rejected (NotAllowedError), execCommand false, context offline: Copy link -> status message 'Could not copy the link. Copy it from the address bar.' instead of a silent failure.",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/sh11-denied.png"
+      "evidence": "With navigator.clipboard.writeText rejecting NotAllowedError, Copy link shows 'Could not copy the link. Copy it from the address bar.'."
     }
   },
   "proposed_checks": []

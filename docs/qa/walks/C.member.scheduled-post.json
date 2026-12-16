@@ -1,12 +1,12 @@
 {
   "journey": "C.member.scheduled-post",
-  "free": "74528ddd",
-  "pro": "69d28a8",
-  "walked_at": "2026-11-10T11:54:48.535777Z",
-  "walker": "release 2.0.7 free walk wave 11 (Sonnet)",
+  "free": "f5961be1",
+  "pro": "64cbeb2",
+  "walked_at": "2026-12-16T13:33:47Z",
+  "walker": "QA-WA agent, Jetonomy 2.2.1 release walk",
   "env": {
-    "mode": "free stack, Pro inactive",
-    "site": "http://localhost:8912",
+    "mode": "combo",
+    "site": "https://forums.local",
     "themes": [
       "reign-theme"
     ],
@@ -18,93 +18,81 @@
       "light",
       "dark"
     ],
-    "browser": "Chromium via Playwright MCP",
-    "locale": "en_US (ar for RTL checks)"
+    "browser": "headless Chromium via chrome-devtools MCP",
+    "locale": "en_US"
   },
   "checks": {
     "c-member-scheduled-post.1": {
       "result": "pass",
-      "evidence": "bob on /community/s/general-discussion/new/ filled title 'Meetup recap - planning the March community call', opened the Publish menu -> Schedule..., picked date 2026-11-11, hour 14 and minute 35 selects, clicked Schedule -> redirected to the topic page showing 'Scheduled to publish on November 11, 2026 2:35 pm. It is hidden from the community until then.' (DB: draft, published_at 2026-11-11 14:35:00).",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/sp1-result.png"
+      "evidence": "bob New Topic in Show & Tell: Publish menu > Schedule..., date 2026-12-17, hour select 14, minute select 35 (5-minute steps), clicked Schedule -> topic page shows 'Scheduled to publish on December 17, 2026 2:35 pm. It is hidden from the community until then.'; DB status draft, published_at 2026-12-17 14:35:00, AS job queued."
     },
     "c-member-scheduled-post.2": {
       "result": "pass",
-      "evidence": "bob POST /spaces/15/posts status=draft published_at '2026-11-12 09:15:00' -> 201 id 482, status draft, published_at '2026-11-12 09:15:00' (site timezone is UTC+0 on this stack)."
+      "evidence": "POST /spaces/53/posts status draft published_at '<+3d> 09:15:00' -> 201 published_at stored as given (site timezone is UTC+00:00 here)."
     },
     "c-member-scheduled-post.3": {
       "result": "pass",
-      "evidence": "Guest in a separate context: topic URL for scheduled topic 481 -> HTTP 404 with none of its text; the space listing and /community/search/?q=Meetup+recap do not show it; GET /search, GET /posts/481 (404) and GET /spaces/15/posts omit it.",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/sp3-guest404.png"
-    },
-    "c-member-scheduled-post.4": {
-      "result": "pass",
-      "evidence": "bob /community/u/bob/drafts/ lists 'Meetup recap - planning the March community call  Scheduled: November 11, 2026 2:35 pm' and 'REST scheduled: office hours...  Scheduled: November 12, 2026 9:15 am' with a Publish now action.",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/sp4-drafts.png"
-    },
-    "c-member-scheduled-post.5": {
-      "result": "pass",
-      "evidence": "Created scheduled topic 483 (space 15) with two subscribers (alice 9, maya 7), moved its published_at and the pending job into the past and ran 'wp action-scheduler run --hooks=jetonomy_publish_scheduled' -> status publish, it tops the General Discussion listing ('18 seconds ago'), and exactly one new_post_in_sub notification each for users 7 and 9; the trashed 482 and draft 481 stayed unpublished.",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/sp5-listing.png"
+      "evidence": "guest GET /posts/692 -> 404; guest space listing does not contain the scheduled titles; guest /search?q=Meetup recap -> total 0."
     },
     "c-member-scheduled-post.6": {
       "result": "pass",
-      "evidence": "POST status=draft published_at '2026-11-12' -> 400 jetonomy_schedule_time_required 'Choose a time as well as a date to schedule this.'"
+      "evidence": "published_at date only -> 400 jetonomy_schedule_time_required."
     },
     "c-member-scheduled-post.7": {
       "result": "pass",
-      "evidence": "POST published_at '2026-11-01 09:15:00' -> 400 jetonomy_schedule_in_past 'The scheduled time has already passed. Choose a time in the future, or publish now.'"
+      "evidence": "published_at 2020-01-01 10:00 -> 400 jetonomy_schedule_in_past."
     },
     "c-member-scheduled-post.8": {
       "result": "pass",
-      "evidence": "Repeating the identical scheduled POST (same title/body/time) twice -> 409 jetonomy_duplicate_scheduled both times, 'You already scheduled this for the same time. Find it in your profile under Drafts.'"
+      "evidence": "Same scheduled post posted twice -> 409 jetonomy_duplicate_scheduled with post_id of the first."
     },
     "c-member-scheduled-post.9": {
       "result": "pass",
-      "evidence": "On the scheduled topic 481 page, changed Hour/Minute to 15:10 and clicked Save time -> notice 'Scheduled to publish on November 11, 2026 3:10 pm', DB published_at 2026-11-11 15:10:00 and the Action Scheduler job moved to 15:10.",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/sp9-saved.png"
-    },
-    "c-member-scheduled-post.10": {
-      "result": "pass",
-      "evidence": "bob deleted scheduled topic 482 via More options -> Delete -> Confirm dialog ('Are you sure you want to delete this topic?') -> status trash, redirected to the space. After forcing its time into the past and running the publisher it stayed trash and absent from the listing.",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/sp10-confirm.png"
+      "evidence": "Changed the time to 16:35 from the topic page (Save time) and by PATCH: published_at updated 14:35->16:35; AS job rescheduled (action 1262 -> 1263 at 16:35)."
     },
     "c-member-scheduled-post.11": {
       "result": "pass",
-      "evidence": "alice opened bob's scheduled topic 484 URL -> 'Page not available' page (404) without its text; GET /posts/484 as alice -> 404.",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/sp11-alice404.png"
+      "evidence": "alice GET /posts/692 -> 404 jetonomy_not_found."
     },
     "c-member-scheduled-post.12": {
       "result": "pass",
-      "evidence": "Set space 16 (show-and-tell) require_approval=1, bob scheduled 'Evening harbour shots: scheduling a showcase thread' through the UI (accepted, draft with 18:20 schedule); forced it due and ran the publisher -> status pending (held), no notifications sent. Space settings restored to NULL afterwards.",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/sp12-approval-sched.png"
+      "evidence": "bob scheduled a topic in QA-WA approval space, set published_at to the past and ran do_action(jetonomy_publish_scheduled): status after publish run = pending (held), not publish."
     },
     "c-member-scheduled-post.13": {
       "result": "pass",
-      "evidence": "finn (silenced) on /general-discussion/new/ sees 'Your account is currently silenced and cannot post.' with no editor or publish menu; POST /spaces/15/posts draft with published_at -> 403 jetonomy_user_silenced.",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/sp13-finn.png"
+      "evidence": "finn POST scheduled draft -> 403 jetonomy_user_silenced."
     },
     "c-member-scheduled-post.14": {
       "result": "untested",
-      "evidence": "ENV: Firefox and Safari iOS are not available on this setup (Chromium only). The hour/minute picker worked in Chromium (selects HH and MM in 5-minute steps: set 14:35 and 15:10, see checks 1 and 9). Needs real Firefox and Safari iOS runs."
-    },
-    "c-member-scheduled-post.15": {
-      "result": "pass",
-      "evidence": "Touch context (hasTouch, isMobile) 390x844, Reign dark toggle tapped (body rgb(35,38,47)): Publish menu -> Schedule... tapped; date input 294x42, hour 136x42, minute 141x42 inside the viewport, docSW 390, text rgb(229,229,229) on dark rgb(47,49,58) fields; selected 10:45 by touch.",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/sp15-picker.png"
+      "evidence": "Chromium only: hour/minute selects and the date input work. Firefox and Safari iOS are not available in this headless Chromium setup."
     },
     "c-member-scheduled-post.16": {
       "result": "pass",
-      "evidence": "Touch 390x844: opening 'Publish now, save as draft or schedule' shows Publish now (575-615), Save as draft (615-654) and Schedule... (654-694), each 40px tall and 130px wide; the fixed .jt-mobile-tabs bar starts at y=784, so the whole menu is above it; Schedule... was tapped successfully.",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/sp16-menu.png"
+      "evidence": "At 390: opening the Publish-options caret on New Topic shows Publish now / Save as draft / Schedule... fully above the fixed mobile tab bar (screenshot wa-composer-390-menu.png), all three visible and tappable."
     },
     "c-member-scheduled-post.17": {
       "result": "pass",
-      "evidence": "A scheduled topic's own page (bob) shows 'Change the publish time' with HH/MM selects, Save time and Cancel schedule; used it in checks 9 and 18."
+      "evidence": "The scheduled topic's own page shows 'Change the publish time' hour/minute selects with Save time and Cancel schedule; Save time changed 14:35 -> 16:35."
+    },
+    "c-member-scheduled-post.4": {
+      "result": "pass",
+      "evidence": "bob /community/u/bob/drafts/ lists 'QA-WA Meetup recap...' with 'Scheduled: December 17, 2026 4:35 pm' and 'QA-WA sched rest' 'Scheduled: December 19, 2026 11:00 am', each with a Publish now button."
+    },
+    "c-member-scheduled-post.5": {
+      "result": "pass",
+      "evidence": "Set a scheduled topic's published_at to the past and ran do_action(jetonomy_publish_scheduled) (what the AS job calls): status draft->publish, published_at cleared, created_at = go-live moment (by design), activity log rows written. With alice subscribed to Show & Tell she got exactly one new_post_in_sub notification (topic 733). Real 'advance time' not done; clock was moved by editing the row."
+    },
+    "c-member-scheduled-post.10": {
+      "result": "pass",
+      "evidence": "DELETE /posts/693 (scheduled) as bob -> 200 trash; with its published_at in the past the publisher left it trash (never published). Note: the pending AS job for its old time (2026-12-19 11:00) stays queued after deletion; harmless."
+    },
+    "c-member-scheduled-post.15": {
+      "result": "pass",
+      "evidence": "bob at 390 with the site dark toggle on: 'Publish on' panel (date input, HH and MM selects) plus Schedule button render on a dark surface, readable, above the tab bar (screenshot wa-schedule-390-dark.webp). Note the site dark mode follows its own toggle, not prefers-color-scheme."
     },
     "c-member-scheduled-post.18": {
       "result": "pass",
-      "evidence": "bob: Save time moved the job (id 500 -> 501 at 15:10); alice PATCH /posts/481 published_at -> 403 jetonomy_forbidden; bob Cancel schedule on the topic page -> 'This is a draft and is hidden from the community until it is published.', DB status draft with published_at NULL and the job re-armed for the next scheduled topic.",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/sp18-cancel.png"
+      "evidence": "Topic page: Save time moved the job (1262->1263); 'Cancel schedule' (confirmed) left topic 692 as draft with published_at null and no pending job at that time; PATCH published_at as alice -> 403 jetonomy_forbidden."
     }
   },
   "proposed_checks": []

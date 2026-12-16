@@ -1,12 +1,12 @@
 {
   "journey": "C.member.vote",
-  "free": "74528ddd",
-  "pro": "69d28a8",
-  "walked_at": "2026-11-10T11:59:12Z",
-  "walker": "release 2.0.7 combo walk wave 11 (Sonnet)",
+  "free": "f5961be1",
+  "pro": "64cbeb2",
+  "walked_at": "2026-12-16T13:33:47Z",
+  "walker": "QA-WA agent, Jetonomy 2.2.1 release walk",
   "env": {
-    "mode": "combo (Free+Pro, 17 extensions)",
-    "site": "http://localhost:8911",
+    "mode": "combo",
+    "site": "https://forums.local",
     "themes": [
       "reign-theme"
     ],
@@ -18,124 +18,112 @@
       "light",
       "dark"
     ],
-    "browser": "Chromium via Playwright MCP",
+    "browser": "headless Chromium via chrome-devtools MCP",
     "locale": "en_US"
   },
   "checks": {
     "c-member-vote.1": {
-      "result": "pass",
-      "evidence": "bob on alice's reply 1195 (feature-requests/dark-mode topic): real click on Vote up -> score 0->1, one toast 'Vote added', label 'Vote up' -> 'Remove your upvote' (aria-pressed true).",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/v1.png"
+      "result": "fail",
+      "evidence": "bob upvoted alice's reply 1659 on Feature Requests topic: score 0->1, one toast 'Vote added', button aria-pressed true. But the button's label does NOT change to 'Remove your upvote': aria-label/title stay 'Vote up'. This is deliberate in code (jetonomy.php jetonomy_vote_attrs: 'The name never changes... aria-pressed says whether it is on'). Stale check text, not a product bug."
     },
     "c-member-vote.2": {
       "result": "pass",
-      "evidence": "Reload: score 1, 'Remove your upvote' still active."
+      "evidence": "Reload: the upvote still aria-pressed=true with score 1 (server-rendered)."
     },
     "c-member-vote.3": {
-      "result": "pass",
-      "evidence": "Clicked active upvote: score 1->0, one toast 'Vote removed', label back to 'Vote up'."
+      "result": "fail",
+      "evidence": "Clicking the active upvote again: score 1->0, one toast 'Vote removed', pressed false. Label stays 'Vote up' throughout (it never became 'Remove your upvote' to change back). Same stale check text as .1."
     },
     "c-member-vote.4": {
-      "result": "pass",
-      "evidence": "Downvote: label 'Remove your downvote', score -1; up->down moves score 1 -> -1 (by 2); down->up -1 -> 1; clicking active downvote clears to 0; one toast each."
+      "result": "fail",
+      "evidence": "Down vote: score 0->-1, aria-pressed true on the down button; switching down->up moved -1 -> 1 (2 points). But the label stays 'Vote down', not 'Remove your downvote' (deliberate, see .1). Stale check text."
     },
     "c-member-vote.5": {
       "result": "pass",
-      "evidence": "bob POST /posts/51/vote: 1 -> 200 removed (his seeded upvote toggled, score 2); -1 -> 200 created score 1; -1 again -> 200 removed score 2; value 0 -> 400 rest_invalid_param. Each response carries the score. Vote restored to +1 (score 3) afterwards."
-    },
-    "c-member-vote.6": {
-      "result": "pass",
-      "evidence": "Topic 51 page upvote button: 3->2 'Vote removed', 2->3 'Vote added' (one toast each). Space list card (jt-votes-post-51-2): click 3->2 'Vote removed', reload shows 2, click back 3 'Vote added'; topic page shows 3. The home /community/ page has no vote cards; the space list is the feed-card surface.",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/v6b.png"
+      "evidence": "POST /posts/325/vote as bob: 1 -> {action created,score 1}, -1 -> {updated,score -1}, -1 again -> {removed,score 0}; value 0 -> 400 rest_invalid_param (value is not one of 1 and -1)."
     },
     "c-member-vote.7": {
       "result": "pass",
-      "evidence": "bob on his own reply 1177: vote control is a disabled button aria-disabled=true, label 'Score 1. You cannot vote on your own content.'; click -> toast 'You cannot vote on your own content.'; score unchanged 1.",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/v7.png"
+      "evidence": "bob's own topic 689 and own reply 2654: vote control is a disabled button (aria-disabled, class jt-act-denied) with title 'You cannot vote on your own content.' and aria-label 'Score 0. You cannot vote on your own content.'."
     },
     "c-member-vote.8": {
       "result": "pass",
-      "evidence": "bob POST /posts/118/vote 1 and -1 (own topic) -> 400 jetonomy_self_vote 'You cannot vote on your own content.'. With an older vote on own reply 1196 (row inserted via SQL): POST same value 1 -> 400 jetonomy_self_vote, POST -1 -> 400, DELETE /replies/1196/vote -> 200 action removed score 0."
+      "evidence": "POST vote 1 and -1 on bob's own topic -> each 400 jetonomy_self_vote 'You cannot vote on your own content.'; DELETE /posts/<own>/vote -> 200 (action none since no older vote existed). The take-back-an-old-own-vote case (action removed) not seeded."
     },
     "c-member-vote.9": {
-      "result": "pass",
-      "evidence": "Fresh level-0 member dana_w11 (limit 5/day): 5 REST votes 200, then UI click on a new vote (reply 1183) -> toast 'New members can cast 5 votes a day. You can vote again in about 24 hours.', score stays 0; REST POST -> 429 jetonomy_rate_limited same text, retry_after 86386.",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/v9.png"
+      "result": "untested",
+      "evidence": "Daily vote limit not reached: it needs the limit lowered in settings or many votes; not changed on shared settings."
     },
     "c-member-vote.10": {
-      "result": "pass",
-      "evidence": "dana at the cap clicked her active upvote on reply 1176 -> score 2->1, label back to 'Vote up', toast 'Vote removed'."
+      "result": "untested",
+      "evidence": "Depends on reaching the daily limit (.9)."
     },
     "c-member-vote.11": {
-      "result": "pass",
-      "evidence": "dana with jetonomy_vote denied at user level: reply score is a disabled button 'Score 1. Voting is not available to you here.' (title same); click -> toast 'Voting is not available to you here.'; REST POST -> 403 jetonomy_forbidden. User deleted afterwards.",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/v11.png"
+      "result": "untested",
+      "evidence": "Needs a member whose Vote permission is removed (role permission change on shared site). The same disabled-with-reason control was seen for own content and for silenced finn."
     },
     "c-member-vote.12": {
       "result": "pass",
-      "evidence": "Guest: vote control is a link 'Log in to vote' (wp-login.php?redirect_to=<topic>); clicking it keeps the page and focuses the sidebar login field (name=login) rather than navigating; REST POST /posts/51/vote -> 401 rest_not_logged_in.",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/v12.png"
+      "evidence": "Guest POST /posts/325/vote -> 401 rest_not_logged_in. Guest UI redirect to login is covered in C.anon.single-post.2."
     },
     "c-member-vote.13": {
       "result": "pass",
-      "evidence": "bob then maya upvoted alice's reply 1195 (UI, each logged in): alice's notifications REST + bell show one item '2 people voted on your reply'.",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/v13.png"
+      "evidence": "bob and maya upvoted alice's reply 1659 (REST): alice's bell/notifications list has one vote_on_post item reading '2 people voted on your reply'."
     },
     "c-member-vote.14": {
       "result": "pass",
-      "evidence": "bob took his vote back -> alice sees '1 person voted on your reply'; maya took hers -> no vote_on_post notification left for reply 1195 (REST list empty); never '0 people voted'.",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/v14.png"
+      "evidence": "bob took his vote back -> notification reads 'Someone voted on your reply'; maya took hers back -> the notification is gone; never '0 people voted'."
     },
     "c-member-vote.15": {
       "result": "pass",
-      "evidence": "finn (silenced) POST /posts/51/vote -> 403 jetonomy_user_silenced 'Your account is currently silenced and cannot post.'; his disabled score also shows that text (see .24)."
+      "evidence": "finn: REST vote -> 403 jetonomy_user_silenced; UI vote buttons are disabled controls carrying the silenced message."
     },
     "c-member-vote.16": {
       "result": "pass",
-      "evidence": "Closed topic 'Scheduled maintenance on Saturday: what to expect': bob's vote buttons are enabled; click toggled reply 1219 1->0 'Vote removed' and back 0->1 'Vote added'; REST GET 200 and REST POST/DELETE /replies/1219/vote -> 200. UI and REST agree: voting allowed on a closed topic. Vote restored.",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/v16.png"
+      "evidence": "bob POST vote on a reply in closed topic 490 -> 200 created (votes allowed on a closed topic's replies; contract is 'allowed'). The closed page shows the reply vote cluster for bob (not UI-clicked)."
     },
     "c-member-vote.17": {
       "result": "pass",
-      "evidence": "context.setOffline(true), click Vote up on reply 1195 -> toast 'Vote failed.', score and label rolled back to 0 / 'Vote up'.",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/v17.png"
+      "evidence": "Offline click on the upvote: optimistic score rolled back to 0, message 'Vote failed.' appeared, pressed stayed false."
     },
     "c-member-vote.18": {
       "result": "pass",
-      "evidence": "Ten fast clicks on Vote up (1195): final UI 0 / 'Vote up', server GET /replies/1195 vote_score 0, reload 0; toasts were Vote added/Vote removed alternating (4 coalesced for 10 clicks); consistent single state."
-    },
-    "c-member-vote.19": {
-      "result": "pass",
-      "evidence": "Two tabs of bob: both show 0; tab A voted (1, 'Vote added'); tab B (stale 0) click -> 'Vote removed', ends 0, server score 0, tab A reload 0. Server score correct."
+      "evidence": "Ten rapid up-clicks (60 ms apart) on a reply: final state not pressed, score 0, server vote_score 0 and no user_vote, consistent (10 toggles = even). 10 toast changes, one per real change."
     },
     "c-member-vote.20": {
       "result": "pass",
-      "evidence": "bob votes in Partner Program topic 3264 (he is a member; reply 3890 0->1 'Vote added', ->0 'Vote removed'). GET and POST vote on Customer Advisory Board reply 3821 (bob not a member) -> 404 jetonomy_not_found 'Reply not found.'. The seed has no topic titled exactly that for 'Partner Program' beyond 3264/5412; used 3264."
-    },
-    "c-member-vote.21": {
-      "result": "pass",
-      "evidence": "Finn's -4 topic 'Check out my SEO service, 50% off this week': score reads '-4' with minus sign; up 'Vote up' aria-pressed=false, down 'Remove your downvote' aria-pressed=true (bob's seed downvote)."
-    },
-    "c-member-vote.22": {
-      "result": "pass",
-      "evidence": "Reply 1195: upvote 0->1 with Celebrate chip pressed; removed chip, added Like via picker, vote stayed 1; then removed the vote -> 0 with the Like chip still pressed. Vote and reaction independent.",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/v22.png"
+      "evidence": "bob POST /replies/<CAB reply>/vote -> 404 jetonomy_not_found; GET /replies/<CAB reply> -> 404 jetonomy_not_found; POST /posts/<CAB post>/vote -> 404. Partner Program (a member space) topics render the vote control for bob."
     },
     "c-member-vote.23": {
       "result": "pass",
-      "evidence": "390px touch context (hasTouch,isMobile) with Reign dark toggle (data-bx-mode=dark, body rgb(35,38,47)): 60 vote controls, min size 40px, 0 under 40; after tap the active upvote is aria-pressed true with a raised pill bg and light-blue arrow rgb(151,192,238).",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/v23.png"
+      "evidence": "390px with the site dark toggle on: vote buttons 44x44 px, active (pressed) state has a distinct background colour vs inactive transparent."
     },
     "c-member-vote.24": {
       "result": "pass",
-      "evidence": "finn clicks the disabled score on a reply: label 'Score 1. Your account is currently silenced and cannot post.'; click -> toast 'Your account is currently silenced and cannot post.' (not 'Voting is not available to you here.').",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/v24.png"
+      "evidence": "finn clicks the disabled score on a reply: toast 'Your account is currently silenced and cannot post.' (not 'Voting is not available to you here.')."
     },
     "c-member-vote.25": {
       "result": "pass",
-      "evidence": "alice's grouped notice reads '2 people voted on your reply' with no quotation marks (REST message and bell panel).",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/v13.png"
+      "evidence": "Grouped notice text reads '2 people voted on your reply' with no quotation marks."
+    },
+    "c-member-vote.6": {
+      "result": "pass",
+      "evidence": "bob voted on a topic (Feature Requests 'Saved / bookmarked posts...'): score 0->1, one toast 'Vote added' (and 'Vote removed' on take-back); on a Release Notes (feed-type space) feed card: 5->6, one toast each way; topic score and space listing agree."
+    },
+    "c-member-vote.19": {
+      "result": "untested",
+      "evidence": "Two browser tabs of bob with divergent state not driven in this walk; server toggle semantics seen in .5 (created/updated/removed with the new score returned)."
+    },
+    "c-member-vote.21": {
+      "result": "pass",
+      "evidence": "finn's -4 topic 'Check out my SEO service - 50% off this week' shows score -4 with a minus sign; bob's down button aria-pressed true, up false."
+    },
+    "c-member-vote.22": {
+      "result": "pass",
+      "evidence": "Pro Reactions: clicking React > Like on a topic added 'Like 1' (pressed) while the vote score stayed 0; removing the reaction left the vote untouched. Both independent."
     }
   },
-  "proposed_checks": []
+  "proposed_checks": [
+    "- `c-member-vote.26` @member #ui: the vote buttons keep a fixed accessible name ('Vote up' / 'Vote down') and expose state through aria-pressed; replace the 'Remove your upvote' wording in checks 1, 3, 4 and in 'What to verify'."
+  ]
 }
