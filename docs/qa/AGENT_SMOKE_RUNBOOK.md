@@ -331,7 +331,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 
 ### C.anon.single-post
 **Covers:** templates/views/single-post.php, templates/partials/reply-card.php, includes/models/class-reply.php, includes/class-attachments.php, includes/class-author.php, includes/class-embeds.php, includes/functions.php, includes/helpers.php, includes/models/class-read-status.php, includes/models/class-model.php, templates/partials/avatar.php, templates/partials/breadcrumb.php, pro:includes/extensions/polls/*.php, pro:includes/extensions/reactions/*.php, pro:assets/js/polls-frontend.js, pro:assets/js/pro-view.js, pro:includes/extensions/seo-pro/*.php
-**Verified:** fb73aeda pro:e3b90b6
+**Verified:** 46a7afcd pro:64cbeb2
 **What to verify:** a topic renders with its title, body, author, replies, and vote counts; auth-gated actions (reply, vote, subscribe) cleanly redirect a logged-out visitor to login rather than failing silently with 403 (the reply area offers "Log in to reply" as a button). A topic or reply edited more than a minute after posting shows "edited 2 hours ago" to everyone, with the exact time on hover. A nested reply shows "in reply to <name>" linking to its parent. A topic with no replies says "Be the first to reply!" only to a viewer who could reply; a guest, read-only viewer, or anyone on a closed topic (moderators excepted) sees "No replies yet.". Private replies show as a tombstone to people who may not read them. A topic in a private or hidden space returns the same 404 page as a missing topic, so a guessed URL confirms nothing.
 
 **Checks:**
@@ -411,7 +411,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 
 ### C.anon.leaderboard
 **Covers:** templates/views/leaderboard.php, includes/api/class-leaderboards-controller.php, includes/trust/class-reputation.php, pro:includes/extensions/custom-badges/*.php
-**Verified:** 11e21b47 pro:05e4a11
+**Verified:** 46a7afcd pro:64cbeb2
 **What to verify:** the leaderboard page renders a ranking, not an error; period selector (if present) switches the dataset.
 
 **Checks:**
@@ -479,7 +479,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 
 ### C.member.post-create
 **Covers:** templates/views/new-post.php, templates/partials/composer.php, templates/partials/compose-fields.php, assets/js/composer.js, includes/api/class-posts-controller.php, includes/api/class-media-controller.php, includes/api/class-rest-auth.php, assets/js/jetonomy-rest.js, includes/class-attachments.php, includes/class-media-library.php, includes/models/class-attachment.php, includes/models/class-model.php, includes/permissions/class-rate-limiter.php, templates/partials/compose-topic-embed.php, pro:includes/extensions/polls/*.php, pro:assets/js/polls-frontend.js, pro:includes/extensions/advanced-moderation/*.php, pro:includes/extensions/ai/*.php, pro:includes/extensions/webhooks/*.php, templates/partials/editor-toolbar.php
-**Verified:** e06d58be pro:69d28a8
+**Verified:** 46a7afcd pro:64cbeb2
 **What to verify:** a logged-in member can compose a new post with title + content, pick a visibility / schedule / tags, submit, and land on the new topic. The post is persisted, appears in the space listing, and fires any expected notifications (subscribers notified, activity log updated). The image button, paste and drop of images appear and work only for a member who holds the Upload media permission; otherwise they are hidden and a paste or drop shows "You do not have permission to upload images". An archived or locked space refuses new topics with a message, and its /s/<slug>/new/ page shows that notice with "Back to <Space>" instead of a form.
 
 **Checks:**
@@ -515,7 +515,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 
 ### C.member.post-edit
 **Covers:** templates/views/single-post.php, templates/partials/edited-mark.php, includes/api/class-posts-controller.php, includes/models/class-post.php, includes/models/class-revision.php
-**Verified:** 0991f3be pro:f684443
+**Verified:** 46a7afcd
 **What to verify:** a post author can edit their own post (this needs the Edit own posts permission, which Member and Participate grants include); changes persist and are reflected everywhere the post is referenced (home feed, space list, search). The "edited ... ago" marker appears when the edit came more than a minute after posting. The topic menu offers only the actions the viewer's permissions allow.
 
 **Checks:**
@@ -539,7 +539,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 
 ### C.member.post-delete
 **Covers:** templates/views/single-post.php, includes/api/class-posts-controller.php, includes/models/class-post.php, assets/js/jetonomy-modals.js
-**Verified:** 0991f3be pro:f684443
+**Verified:** 46a7afcd
 **What to verify:** a post author can delete their own post (this needs the Delete own posts permission); it disappears from all listings and its single-post URL no longer serves the body (either 404 or "trashed" state per plugin contract); replies are handled consistently (cascaded or orphaned per contract).
 
 **Checks:**
@@ -565,7 +565,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 
 ### C.member.reply-create
 **Covers:** templates/views/single-post.php, includes/api/class-replies-controller.php, includes/models/class-reply.php, includes/notifications/class-notifier.php, includes/permissions/class-rate-limiter.php, pro:includes/extensions/reply-by-email/*.php, pro:includes/extensions/webhooks/*.php, pro:assets/js/pro-view.js
-**Verified:** pending - not walked since its Covers widened on 2026-10-16
+**Verified:** 46a7afcd pro:64cbeb2
 **What to verify:** a member can post a reply on any topic they can see; the reply appears inline, increments the topic's reply count, and triggers a notification to the OP (unless OP unsubscribed). A reply cannot be created under a parent that is missing, trashed, spam or in another topic. A private reply is not sent to thread subscribers.
 
 **Checks:**
@@ -597,7 +597,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 
 ### C.member.reply-quote
 **Covers:** templates/partials/reply-card.php, assets/js/view.js, assets/js/composer.js
-**Verified:** 74528ddd pro:69d28a8
+**Verified:** 46a7afcd
 **What to verify:** a member can quote an existing reply and the quoted content is visually preserved as a blockquote in the new reply. Choosing Reply on a reply shows "Replying to <name>" with the first line of that reply quoted and linking back to it.
 
 **Checks:**
@@ -618,7 +618,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 
 ### C.member.mention
 **Covers:** includes/class-mentions.php, includes/notifications/class-notifier.php, includes/api/class-posts-controller.php, includes/api/class-replies-controller.php
-**Verified:** 0991f3be pro:f684443
+**Verified:** 46a7afcd
 **What to verify:** using `@username` in a post or reply produces a notification for that user AND renders as a link to their profile in the saved content. Mentioning someone in a private reply notifies them only if they may read it. The mention email uses the owner's saved Mention subject and body (Settings > Emails), like every other email.
 
 **Checks:**
@@ -644,7 +644,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 
 ### C.member.vote
 **Covers:** includes/api/class-votes-controller.php, includes/models/class-vote.php, assets/js/view.js, templates/views/single-post.php, templates/partials/reply-card.php, assets/js/lib/optimistic.js, assets/js/jetonomy-rest.js, includes/api/class-rest-auth.php, includes/permissions/class-rate-limiter.php, templates/partials/feed-card.php, pro:includes/extensions/reactions/*.php, pro:assets/js/pro-view.js
-**Verified:** 74528ddd pro:69d28a8
+**Verified:** 46a7afcd pro:64cbeb2
 **What to verify:** a member can vote up/down on posts and replies, the score updates on screen, the vote persists across page reloads, and re-clicking the same vote toggles it off. The vote buttons keep their names ("Vote up" / "Vote down") and show the active vote with aria-pressed, and every vote on a topic or reply shows one toast, "Vote added" or "Vote removed" (never two). A member at the daily vote limit can still take a vote back. A logged-in member who may not vote sees the score as a disabled control that explains why on hover or click, not a button that does nothing. Taking back a vote removes the author's grouped "X people voted" notification once no votes remain; it never shows "0 people voted".
 
 **Checks:**
@@ -676,7 +676,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 
 ### C.member.flag
 **Covers:** includes/api/class-moderation-controller.php, includes/models/class-flag.php, includes/moderation/class-moderation-service.php, assets/js/jetonomy-modals.js, assets/js/jetonomy-rest.js, includes/moderation/class-flag-scope.php, includes/moderation/class-moderation-permissions.php
-**Verified:** 11e21b47 pro:05e4a11
+**Verified:** 46a7afcd
 **What to verify:** a member can report a topic, reply or member; a dialog asks for a required reason (Spam, Offensive, Off-topic, Harassment, Other) plus optional details, and submitting with no reason shows "Choose a reason.". The report reaches moderation (a moderator sees it in the queue with that reason). The reporting member gets the toast "Reported. Thank you.", not a silent submit. Content the member cannot read (a private space, a private reply) cannot be reported, and the error does not reveal whether it exists.
 
 **Checks:**
@@ -757,7 +757,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 
 ### C.member.profile-edit
 **Covers:** templates/views/edit-profile.php, includes/api/class-users-controller.php, includes/models/class-user-profile.php, includes/class-avatar.php, pro:includes/extensions/custom-fields/*.php, pro:assets/js/admin-custom-fields.js, includes/class-handles.php
-**Verified:** f5961be1 pro:64cbeb2
+**Verified:** 46a7afcd pro:64cbeb2
 **What to verify:** a member can edit their display name, bio, avatar, and notification preferences; changes save, reload cleanly, and reflect across the site. The bio is the WordPress Biographical Info field, so wp-admin and the community profile always match. A display name that is a reserved word (such as admin) saves. The avatar upload controls appear only for a member with the Upload media permission; others see "Your Gravatar is used as your photo." The notification preferences list "Answer to my request to join a space" (email on by default).
 
 **Checks:**
@@ -1124,7 +1124,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 
 ### C.admin.akismet-staff-bypass
 **Covers:** includes/moderation/class-akismet.php, includes/api/class-base-controller.php
-**Verified:** 75301a65
+**Verified:** 46a7afcd
 **What to verify:** staff-role submissions are NOT routed through Akismet; they post instantly with no spam-check lag. Staff includes site admins, space admins and moderators, and site moderators (the Moderate capability). This is a customer-experience contract, not an optimization.
 
 **Checks:**
@@ -1333,7 +1333,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 
 ### C.admin.blocks-shortcodes-widgets
 **Covers:** includes/class-blocks.php, includes/class-shortcodes.php, includes/class-widgets.php, includes/widgets/*.php, assets/js/blocks-editor.js, assets/js/compose-topic-block.js, assets/css/blocks.css, assets/css/blocks-editor.css
-**Verified:** 0ab0fa5e
+**Verified:** 46a7afcd
 **What to verify:** Site admin inserts each Jetonomy block in the editor, each shortcode on a page, and each widget in a sidebar, then views them as a guest and as a member: they render the same content the community shows, honour private/hidden spaces (a guest never sees private space titles), and the compose-topic block posts a topic. The editor preview must match the front end. Check 1440 and 390 widths and dark mode.
 
 **Checks:**
@@ -1758,7 +1758,7 @@ Setup once: a **public** space with open joining, a **private** space with invit
 
 ### C.gating.roster-role-is-a-per-person-decision
 **Covers:** includes/admin/views/space-edit.php, includes/class-membership-roster-sync.php, includes/models/class-space-member.php, templates/views/space-members.php
-**Verified:** 0ab0fa5e
+**Verified:** 46a7afcd
 **What to verify:** after anyone is admitted by a rule - including via an LMS or membership plugin enrolment if one is installed - open the space **Members** tab. Nobody added by a rule is listed as Moderator or Admin. Full is recorded as Member for every rule type, never Moderator.
 **Promise:** "To give one person a different role, change it on the Members tab; that keeps it a visible, per-person decision rather than a side effect of a rule."
 
@@ -1779,7 +1779,7 @@ Setup once: a **public** space with open joining, a **private** space with invit
 
 ### C.gating.admission-without-a-roster-row
 **Covers:** includes/admin/views/space-edit.php, includes/class-membership-roster-sync.php, includes/models/class-access-rule.php, includes/permissions/class-permission-engine.php, includes/adapters/class-adapter-registry.php, includes/adapters/class-member-press-adapter.php, includes/adapters/class-pmpro-adapter.php, includes/adapters/class-wp-roles-adapter.php, includes/adapters/interface-membership-adapter.php
-**Verified:** 0ab0fa5e
+**Verified:** 46a7afcd
 **What to verify:** a person matched by a rule can use the space **without** appearing on the Members tab, unless Sync Members was pressed.
 **Promise:** "The \"Sync Members\" button on a membership rule below is only for listing those people on the roster as well."
 
@@ -1797,7 +1797,7 @@ Setup once: a **public** space with open joining, a **private** space with invit
 
 ### C.gating.access-ends-by-itself
 **Covers:** includes/admin/views/space-edit.php, includes/models/class-access-rule.php, includes/permissions/class-permission-engine.php, includes/class-membership-roster-sync.php, includes/models/class-space-member.php, includes/notifications/class-notifier.php, pro:includes/adapters/class-tag-space-integration.php
-**Verified:** 0ab0fa5e pro:0496dc4
+**Verified:** 46a7afcd pro:64cbeb2
 **What to verify:** remove the rule (or let the membership lapse where a plugin provides one). Access closes on the next page load, with no admin action.
 **Promise:** "Access begins the moment a plan becomes active and ends when it lapses. There is nothing to sync or undo by hand."
 
@@ -1818,7 +1818,7 @@ Setup once: a **public** space with open joining, a **private** space with invit
 
 ### C.gating.builder-explains-itself
 **Covers:** includes/admin/views/space-edit.php, includes/admin/views/spaces.php, includes/models/class-access-rule.php, includes/admin/class-admin.php, includes/api/class-rest-auth.php, assets/js/admin-common.js, assets/css/admin.css
-**Verified:** 0ab0fa5e
+**Verified:** 46a7afcd
 **What to verify:** on the Access Rules tab, step through every entry in the Rule type dropdown. The tab intro and empty state say a rule only lets more people in; visibility and join policy decide who else gets in. Each type shows a second sentence under the live preview saying **who** the rule catches, and the value box carries an example for that type. **Everyone** and **Logged In** show no value box at all. A rule needs a value that can work: a trust level rule with no level (or outside 1-5), a role that does not exist, or an empty capability or membership value is refused with a message, so it can never admit every member.
 **Why it matters:** picking the wrong rule is silent - it saves, the space looks configured, and the mistake only surfaces when the wrong people are in the room.
 
@@ -1931,7 +1931,7 @@ Every active Pro extension gets a check here. Each contract covers the customer-
 
 ### E.private-messaging
 **Covers:** includes/class-router.php, templates/partials/header.php, pro:includes/extensions/private-messaging/*.php, pro:includes/extensions/private-messaging/views/*.php, pro:assets/js/pro-view.js
-**Verified:** fb73aeda pro:e3b90b6
+**Verified:** 46a7afcd pro:64cbeb2
 **What to verify:** a user can start a DM with another user, send a message, receive a reply, see read receipts, and block/mute. A TL0 user in an existing conversation can still reply. Unread count endpoint tracks correctly.
 
 **Checks:**
@@ -1972,7 +1972,7 @@ Every active Pro extension gets a check here. Each contract covers the customer-
 
 ### E.polls
 **Covers:** templates/partials/compose-fields.php, templates/views/single-post.php, pro:includes/extensions/polls/*.php, pro:assets/js/polls-frontend.js, pro:assets/js/pro-view.js
-**Verified:** fb73aeda pro:e3b90b6
+**Verified:** 46a7afcd pro:64cbeb2
 **What to verify:** an author can attach a poll to a new topic, multiple options render on the topic page, a member can vote once, vote counts update, results display honors the "hide results until vote" mode if set. A composer poll with a question but fewer than two options blocks the post with "Question and at least 2 options required.". The Polls admin list shows topic titles.
 
 **Checks:**
@@ -2058,7 +2058,7 @@ Every active Pro extension gets a check here. Each contract covers the customer-
 
 ### E.custom-badges
 **Covers:** templates/views/user-profile.php, templates/partials/post-badges.php, pro:includes/extensions/custom-badges/*.php, pro:assets/js/badges-admin.js
-**Verified:** 11e21b47 pro:05e4a11
+**Verified:** 46a7afcd pro:64cbeb2
 **What to verify:** an admin can create a badge (name, icon, description, criteria), award it manually to a user, and that badge appears on the recipient's profile AND in the public badge list. Badges are once-only: a member never holds a duplicate (existing duplicates are repaired), and "Earned by" counts members.
 
 **Checks:**
@@ -2164,7 +2164,7 @@ Every active Pro extension gets a check here. Each contract covers the customer-
 
 ### E.custom-fields
 **Covers:** assets/js/lib/custom-fields.js, templates/views/edit-profile.php, templates/views/user-profile.php, pro:includes/extensions/custom-fields/*.php, pro:includes/extensions/custom-fields/views/*.php, pro:assets/js/admin-custom-fields.js
-**Verified:** 11e21b47 pro:05e4a11
+**Verified:** 46a7afcd pro:64cbeb2
 **What to verify:** an admin can define a custom field (text / select / url / etc.), a user can set a value in their profile, and the value shows on their profile to other members. Creating a field via REST must not fatal when optional params (like `slug`) are omitted.
 
 **Custom fields lifecycle (1.4.5 regression guards, Basecamp 9947496606 / 9942068436).** **What to verify:** a post created from the frontend composer with a custom field value persists that value; the inline post editor pre-populates and can change it after update; at 390px a long URL value wraps inside its container (`scrollWidth === clientWidth`, no horizontal overflow). Space-context fields render and save on space create, edit, and display.
@@ -2614,7 +2614,7 @@ Playwright MCP is Chromium-only. These cannot be walked by the agent. Populate `
 
 ### F.a11y
 **Covers:** templates/partials/header.php, templates/partials/composer.php, templates/partials/reply-card.php, assets/js/view.js, assets/css/header.css, assets/js/header.js, assets/js/header-font-scale.js, assets/js/dark-mode-mirror.js, templates/partials/breadcrumb.php
-**Verified:** 0991f3be pro:f684443
+**Verified:** 46a7afcd
 **What to verify:** the main interactive surfaces have a visible keyboard focus ring (not suppressed by theme), tab order is logical, main content is reachable within a reasonable number of tabs from the top of the page, and icon-only buttons have `aria-label`. Screen-reader critical labels are present on composers, voting controls, share controls, and moderation actions. The report dialog is a labelled radio group, focuses its first reason on open, and closes on Escape.
 
 ---

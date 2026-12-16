@@ -1,9 +1,9 @@
 {
   "journey": "C.member.profile-edit",
-  "free": "f5961be1",
+  "free": "46a7afcd",
   "pro": "64cbeb2",
-  "walked_at": "2026-12-16T13:15:47Z",
-  "walker": "QA-WB agent, Jetonomy 2.2.1 release walk",
+  "walked_at": "2026-12-16T14:52:03Z",
+  "walker": "QA-WD agent, Jetonomy 2.2.1 release walk",
   "env": {
     "mode": "combo",
     "site": "https://forums.local",
@@ -24,79 +24,79 @@
   "checks": {
     "c-member-profile-edit.1": {
       "result": "pass",
-      "evidence": "bob edited First/Last name, display name 'Robert Martinez' and bio at /community/u/bob/edit/ (form post, redirect to profile): profile shows the bio and sidebar says 'Hi, Robert Martinez'; /community/s/feature-requests/ author lines read 'Robert Martinez' (3 hits). Restored afterwards."
+      "evidence": "bob set first Robert, last Martinez, display name 'Robert Martinez', bio via the edit form -> profile h1 and bio updated; topic page byline shows Robert Martinez (22 hits, 0 Bob Martinez). Data restored to Bob Martinez/original bio afterwards."
     },
     "c-member-profile-edit.2": {
       "result": "pass",
-      "evidence": "admin wp-admin/user-edit.php?user_id=31: Biographical Info equalled 'QA-WB bio: test bio for 2.2.1 walk' just saved in the community."
+      "evidence": "Admin wp-admin/user-edit.php?user_id=31 Biographical Info equalled the community bio just saved ('QA-WD bio: Full-stack developer and forum regular.')."
     },
     "c-member-profile-edit.3": {
       "result": "pass",
-      "evidence": "Changed the bio in wp-admin to 'QA-WB admin-edited bio' and saved: /community/u/bob/ HTML carries the new bio on reload."
+      "evidence": "Admin edited the bio in wp-admin -> /community/u/bob/ showed 'QA-WD admin-edited bio.' on reload."
     },
     "c-member-profile-edit.4": {
       "result": "pass",
-      "evidence": "bob PATCH /users/me display_name 'Martinez Robert' (built from first/last) -> 200 and stored; 'Totally Other' -> 400 jetonomy_invalid_display_name with allowed list."
+      "evidence": "PATCH /users/me display_name 'Martinez Robert' and 'Robert' -> 200; 'Totally Made Up' -> 400 jetonomy_invalid_display_name 'Choose a display name from your own name fields.'"
     },
     "c-member-profile-edit.5": {
       "result": "pass",
-      "evidence": "With nickname set to 'admin' (temporarily), PATCH display_name 'admin' -> 400 jetonomy_invalid_display_name; the allowed list omits 'admin'. Nickname restored to bob. Note the runbook What-to-verify text says reserved words save; the check text (400) is what the product does."
+      "evidence": "With nickname set to 'admin', PATCH display_name 'admin' -> 400 jetonomy_invalid_display_name, and the form's display-name list omits 'admin'. Nickname restored to bob."
     },
     "c-member-profile-edit.6": {
       "result": "pass",
-      "evidence": "bob (jetonomy_upload_media true) used Upload photo -> Crop and upload: file stored under /wp-content/uploads/jetonomy/..., saved; the profile header (5 hits) and the topic list of /community/s/feature-requests/ show the new image. Reply author lines not separately inspected."
+      "evidence": "bob (holds Upload media) Upload photo -> crop dialog -> Crop and upload, then Save Profile: new avatar URL (uploads/jetonomy/.../qa-wd-avatar.png) shown on the profile header (profile page HTML), 16 times on the topic page incl. replies. Then removed (see .14)."
     },
     "c-member-profile-edit.7": {
       "result": "pass",
-      "evidence": "Denied jetonomy_upload_media for noah only (per-user add_cap false, removed afterwards): his edit form shows 'Your Gravatar is used as your photo.' and no Upload photo button. 'Remove photo' stays visible because noah has a stored avatar."
+      "evidence": "With Upload media removed from bob's role (custom role + jetonomy_role_caps mapping, restored after), the edit form had no Upload photo button and showed 'Without a photo, your Gravatar is used.' (the Remove photo button was still present - cosmetic)."
     },
     "c-member-profile-edit.8": {
       "result": "pass",
-      "evidence": "noah (cap denied) POST /jetonomy/v1/media -> 403 jetonomy_forbidden; bob (cap held) gets 400 jetonomy_no_file for the same empty call, so the 403 is the permission gate."
+      "evidence": "Same denied state: POST /media as bob -> 403 jetonomy_forbidden 'You do not have permission to perform this action.'"
     },
     "c-member-profile-edit.9": {
       "result": "pass",
-      "evidence": "bob's edit form lists 'Answer to my request to join a space' with web and email both ticked."
+      "evidence": "bob's notification preferences list 'Answer to my request to join a space' with the EMAIL box checked by default."
     },
     "c-member-profile-edit.10": {
       "result": "pass",
-      "evidence": "Unticked the email box, saved, reloaded: still off (web on). Then bob requested to join Mentorship Circle and admin approved: bell notification join_request_result created, Mailpit message count unchanged (13 -> 13), no email to bob. Bob's membership/request removed and the preference ticked again afterwards."
+      "evidence": "Unticked it, saved, reloaded -> still off. bob then requested Mentorship Circle (approval space) and admin approved: bob got the web notification 'Your request to join Mentorship Circle was approved' and Mailpit received no email to bob.demo@jetonomy.local. bob's settings, membership and the request row restored."
     },
     "c-member-profile-edit.11": {
       "result": "pass",
-      "evidence": "alice opened /community/u/bob/edit/: she gets her own form (nickname alice, her bio, 'Hi, Alice Chen'), none of bob's data."
+      "evidence": "alice opens /community/u/bob/edit/: the form is her own (nickname alice, bio 'Community manager...', sidebar 'Hi, Alice Chen'); bob's data not shown."
     },
     "c-member-profile-edit.12": {
       "result": "pass",
-      "evidence": "bob PATCH display_name '' -> 200 and the stored name stayed 'Martinez Robert'."
+      "evidence": "PATCH display_name '' -> 200 and the name stays 'Robert' (old value kept)."
     },
     "c-member-profile-edit.13": {
       "result": "pass",
-      "evidence": "Saved a 199-character display name (via First name) and a 2006-character bio: saved, profile header h1 625px inside a 788px main column, page scrollWidth 1440 = viewport, wrapped. Bio PATCH of 2000 chars also 200."
+      "evidence": "First and last name of 100 chars each (201-char display name) and a 2000-char bio saved without limit; profile h1 (208 chars) wraps over 11 lines at 390 with overflow-wrap:anywhere, bio 2000 chars wraps, scrollWidth 390 = viewport."
     },
     "c-member-profile-edit.14": {
       "result": "pass",
-      "evidence": "Remove photo + Save: users/me avatar_url '' and avatar_display is the Gravatar URL; no uploaded image on the profile."
+      "evidence": "Remove photo + Save Profile -> uploaded avatar gone, header shows initials 'RO' (no Gravatar on this email). Seeded pravatar avatar_url restored in DB afterwards."
     },
     "c-member-profile-edit.15": {
       "result": "pass",
-      "evidence": "Typed bio then network Offline then Save Profile: toast 'Failed to save profile.', page stays on the edit URL, typed bio kept (net::ERR_INTERNET_DISCONNECTED in console)."
+      "evidence": "Edit form with typed bio, network emulated Offline, Save Profile -> alert 'Failed to save profile.', page stays on the form and the typed bio is kept."
     },
     "c-member-profile-edit.16": {
       "result": "pass",
-      "evidence": "Created a required profile custom field QA-WB Pronouns via POST /fields (admin): Save with it empty is blocked by the required input (stays on the form); filled 'they/them QA-WB' saves and the public profile shows 'QA-WB Pronouns / they/them QA-WB'. Field and value rows deleted afterwards."
+      "evidence": "Pro Custom Fields: profile field 'QA-WD Location' (required, inserted for the walk, removed after). Empty save blocked (required validation 'Please fill in this field.'); filled 'Lisbon QA-WD' saves and shows on the public profile for bob and for a guest."
     },
     "c-member-profile-edit.17": {
       "result": "pass",
-      "evidence": "Reign dark toggle + 390x844: inputs rgb(229,229,229) on rgb(47,49,58) contrast 16.7, labels light on dark, scrollWidth 390 = viewport. BuddyX/TT5 not run."
+      "evidence": "bob edit form at 390 dark: scrollWidth 390, lowest text contrast 7.37:1 over 45 text nodes (labels, inputs, help text)."
     },
     "c-member-profile-edit.18": {
       "result": "pass",
-      "evidence": "finn (silenced) PATCH /users/me bio -> 200 twice (changed and restored). Done via REST not the form."
+      "evidence": "finn (silenced) edit form: changed bio and Save Profile -> saved, profile shows the new bio; restored via PATCH /users/me."
     },
     "c-member-profile-edit.19": {
       "result": "pass",
-      "evidence": "bob (first Robert, last Martinez): display name select offers Robert Martinez / bob / Robert / Martinez / Martinez Robert; PATCH 'bob' -> 200, then 'Robert Martinez' -> 200 and stored."
+      "evidence": "bob with first/last: display name switched to 'bob' and saved (h1 'bob'); the list still offered Robert, Martinez, Robert Martinez, Martinez Robert; switched back to 'Robert Martinez' and saved."
     }
   },
   "proposed_checks": []

@@ -1,9 +1,9 @@
 {
   "journey": "C.anon.user-profile",
-  "free": "f5961be1",
+  "free": "46a7afcd",
   "pro": "64cbeb2",
-  "walked_at": "2026-12-16T13:33:47Z",
-  "walker": "QA-WA agent, Jetonomy 2.2.1 release walk",
+  "walked_at": "2026-12-16T14:52:03Z",
+  "walker": "QA-WD agent, Jetonomy 2.2.1 release walk",
   "env": {
     "mode": "combo",
     "site": "https://forums.local",
@@ -11,12 +11,10 @@
       "reign-theme"
     ],
     "viewports": [
-      1440,
-      390
+      1440
     ],
     "schemes": [
-      "light",
-      "dark"
+      "light"
     ],
     "browser": "headless Chromium via chrome-devtools MCP",
     "locale": "en_US"
@@ -24,79 +22,79 @@
   "checks": {
     "c-anon-user-profile.1": {
       "result": "pass",
-      "evidence": "Guest /community/u/bob/: avatar, bio 'Full-stack developer...', Topics/Replies/Votes tabs and nine badges (Conversation Starter, Contributor, Trusted Voice, Rising Star, ...) show."
+      "evidence": "Guest /community/u/bob/: avatar, bio 'Full-stack developer...', reputation/topics/replies stats, trust badge, 10 badges, Topics/Replies/Votes tabs all render."
     },
     "c-anon-user-profile.2": {
       "result": "pass",
-      "evidence": "Guest bob profile: no email text (no @jetonomy.local, no mailto:), no settings link, no Drafts tab; meta description is the bio."
+      "evidence": "Guest page HTML has no email address, no edit/settings link, no Drafts tab (tabs are Topics, Replies, Votes only)."
     },
     "c-anon-user-profile.3": {
       "result": "pass",
-      "evidence": "GET /users/31 as guest returns id, display_name, trust_level(_name/_label), reputation, post/reply counts, bio, avatar_url, created_at, last_seen_at, is_blocked, restriction, can_ban - no email or notification settings."
+      "evidence": "Guest GET /wp-json/jetonomy/v1/users/31 -> 200, keys id, display_name, trust_level*, reputation, post_count, reply_count, bio, avatar_url, avatar_display, created_at, last_seen_at, is_blocked, restriction, can_ban: no email or notification settings."
     },
     "c-anon-user-profile.4": {
       "result": "pass",
-      "evidence": "Level-5 member maya shows the 'Veteran' badge by default. The rename half (Settings > Permissions > trust level names) was not run to avoid changing site settings."
+      "evidence": "Guest maya (trust level 5) shows 'Veteran'. Set settings.trust_level_names[5]='QA-WD Elder' via option, guest page then showed 'QA-WD Elder' and not 'Veteran'; restored to '' right after, Veteran back."
     },
     "c-anon-user-profile.5": {
       "result": "pass",
-      "evidence": "Guest bob Topics tab: 5 topic links, none from partner-program, customer-advisory-board, moderators-room, insiders-beta or release-planning."
+      "evidence": "bob has 3 topics in Partner Program / Customer Advisory Board (DB). Guest Topics tab pages 1-3 (?pg=1..3), Replies and Votes lists contain none of Partner Program, Customer Advisory Board or Moderators' Room."
     },
     "c-anon-user-profile.6": {
       "result": "pass",
-      "evidence": "Guest bob Replies tab shows rows reading 'Private reply' (twice) instead of text."
+      "evidence": "Guest /community/u/bob/replies/ shows 3 rows reading 'Private reply'; no private body text on the page."
     },
     "c-anon-user-profile.7": {
       "result": "pass",
-      "evidence": "lucia.romero@example.com opens at /community/u/lucia-romero/ (200): URL, meta description and page HTML contain no email address; empty state 'No topics yet.'."
+      "evidence": "lucia.romero@example.com (user 27) opens at /community/u/lucia-romero/ 200; page HTML has no email string; meta description 'Community profile for @lucia-romero on Jetonomy Community.'"
     },
     "c-anon-user-profile.8": {
       "result": "pass",
-      "evidence": "Fixture user qa_wa_user with nicename qa-wa-nice (deleted afterwards): /community/u/qa-wa-nice/ 200 and the old /community/u/qa_wa_user/ 200. Email-shaped login /u/lucia.romero@example.com/ is 404 by design (profile_user() never looks up email-shaped logins as logins)."
+      "evidence": "Fixture qa_wd_user with nicename qa-wd-nice: /community/u/qa-wd-nice/ 200 and old /community/u/qa_wd_user/ 200 (user deleted afterwards)."
     },
     "c-anon-user-profile.9": {
       "result": "pass",
-      "evidence": "Guest /community/u/no-such-person/ -> HTTP 404 'User not found.'."
+      "evidence": "/community/u/no-such-person/ -> HTTP 404 not-found page."
     },
     "c-anon-user-profile.10": {
       "result": "pass",
-      "evidence": "Pro messaging active: bob on alice's profile sees a 'Message' link to /community/messages/?to=alice; the guest page has no ?to= link. (Messaging-off half in .11.)"
+      "evidence": "bob on /community/u/alice/ sees a Message link to /community/messages/?to=alice; guest on the same profile has none."
     },
     "c-anon-user-profile.11": {
-      "result": "untested",
-      "evidence": "Needs the messaging extension/setting turned off site-wide while other walkers run; not changed."
+      "result": "pass",
+      "evidence": "Removed private-messaging from jetonomy_pro_extensions (original saved, restored right after, verified back to 13): bob's /u/alice/ had no Message button and no ?to=alice link; Message link returned after restore."
     },
     "c-anon-user-profile.12": {
-      "result": "fail",
-      "evidence": "Grace (long name, no avatar) at 390: the full name wraps over 3 lines, no overflow or horizontal scroll - but the avatar is a Gravatar mystery-person image (d=mm), not initials. Same root cause as c-anon-single-post.23: WP 7.2 core get_avatar_data() sets found_avatar=true for any email hash, Jetonomy\\Avatar::display_url() trusts it, so the initials fallback never shows."
+      "result": "pass",
+      "evidence": "Guest, Grace profile at 390x844: avatar is the initials span 'GR' (no img, no Gravatar), h1 'Grace Oluwaseun Adeyemi-Whitfield' wraps over 3 lines, scrollWidth 390 = viewport, no horizontal scroll. (Reign only; theme matrix not run.) Fixed since the 2.2.0 walk (initials avatar change)."
     },
     "c-anon-user-profile.13": {
       "result": "pass",
-      "evidence": "lucia-romero (no posts or bio): Topics tab shows 'No topics yet.'; other tabs not individually opened."
+      "evidence": "lucia-romero (no posts, bio): Topics 'No topics yet.', Replies 'No replies yet.', Votes 'No votes yet.' - each tab shows an empty state."
     },
     "c-anon-user-profile.14": {
       "result": "pass",
-      "evidence": "Guest on finn's profile: opens 200; his -4 post shows its score; no text naming silence/restriction."
+      "evidence": "Guest /community/u/finn/ 200; the -4 score is shown; page text has no silence/restriction/ban wording."
     },
     "c-anon-user-profile.15": {
-      "result": "untested",
-      "evidence": "Needs an RTL site language; Omar's seed bio is English ('Just getting started...') and the site is LTR, so bio/tab bar stay LTR. Arabic content direction is covered in C.anon.single-post.20."
+      "result": "pass",
+      "evidence": "Real RTL: set site WPLANG=ar for ~1 minute (restored to empty right after; ar language pack installed then uninstalled). Guest Omar profile html dir=rtl lang=ar: avatar moved to the right edge (235px from right), tab bar ordered right-to-left (Topics x=1145 > Replies 1059 > Votes 985), bio direction rtl, no horizontal scroll. Screenshot qa-artifacts/walk-221/wd-omar-rtl.webp. (User-level locale alone does not switch the front end.)"
     },
     "c-anon-user-profile.16": {
       "result": "pass",
-      "evidence": "Site dark toggle on Omar's profile: page bg rgb(35,38,47), text rgb(229,229,229), stat/badge surfaces dark - readable."
+      "evidence": "Dark mode toggled on Reign (body rgb(35,38,47), html.dark-mode) at 1440: lowest text contrast in main is 5.65:1 over 200 text nodes; badges and stats readable."
     },
     "c-anon-user-profile.17": {
       "result": "pass",
-      "evidence": "GET /users/46 (finn, silenced) as guest -> 200 with no restriction field at all."
+      "evidence": "Guest GET /users/46 (finn, silenced): restriction is null; no key or value naming silence or ban."
     },
     "c-anon-user-profile.18": {
-      "result": "untested",
-      "evidence": "WPMediaVerse is not installed (only jetonomy and jetonomy-pro are active on this site)."
+      "result": "blocked",
+      "evidence": "Needs WPMediaVerse messaging active; WPMediaVerse is not installed on this site (allowed blocked reason)."
     },
     "c-anon-user-profile.19": {
-      "result": "untested",
-      "evidence": "WPMediaVerse is not installed."
+      "result": "blocked",
+      "evidence": "Needs WPMediaVerse active with Pro messaging dormant; WPMediaVerse is not installed on this site (allowed blocked reason)."
     }
   },
   "proposed_checks": []

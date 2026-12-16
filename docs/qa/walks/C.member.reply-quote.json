@@ -1,9 +1,9 @@
 {
   "journey": "C.member.reply-quote",
-  "free": "f5961be1",
+  "free": "46a7afcd",
   "pro": "64cbeb2",
-  "walked_at": "2026-12-16T13:33:47Z",
-  "walker": "QA-WA agent, Jetonomy 2.2.1 release walk",
+  "walked_at": "2026-12-16T14:52:03Z",
+  "walker": "QA-WD agent, Jetonomy 2.2.1 release walk",
   "env": {
     "mode": "combo",
     "site": "https://forums.local",
@@ -15,8 +15,7 @@
       390
     ],
     "schemes": [
-      "light",
-      "dark"
+      "light"
     ],
     "browser": "headless Chromium via chrome-devtools MCP",
     "locale": "en_US"
@@ -24,59 +23,59 @@
   "checks": {
     "c-member-reply-quote.1": {
       "result": "pass",
-      "evidence": "bob clicked Quote on alice's reply 1659: composer prefilled with <blockquote class=jt-quote><cite>Alice Chen</cite>...; posted -> reply 2677 renders the blockquote with her cite and text preserved."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob clicked Quote on alice's reply 1659: composer prefilled with <blockquote class=jt-quote><cite>Alice Chen</cite>...; posted -> reply 2677 renders the blockquote with her cite and text preserved."
     },
     "c-member-reply-quote.2": {
       "result": "pass",
-      "evidence": "Reply on alice's reply: composer chip reads 'Replying to | Alice Chen | “This deserves more votes. It is a small change with an outsized impact on day-to…”'; the posted quote-reply (parent_id 1659) shows 'in reply to Alice Chen' linking to #reply-1659 and her profile."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Reply on alice's reply: composer chip reads 'Replying to | Alice Chen | “This deserves more votes. It is a small change with an outsized impact on day-to…”'; the posted quote-reply (parent_id 1659) shows 'in reply to Alice Chen' linking to #reply-1659 and her profile."
     },
     "c-member-reply-quote.3": {
       "result": "pass",
-      "evidence": "Clicked the 'Cancel reply' control on the chip: chip disappeared; posting then stored parent_id NULL (reply 2678)."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Clicked the 'Cancel reply' control on the chip: chip disappeared; posting then stored parent_id NULL (reply 2678)."
+    },
+    "c-member-reply-quote.4": {
+      "result": "pass",
+      "evidence": "bob's reply with intro paragraph, 2-item list, code block and a 100-char URL; Quote puts blockquote.jt-quote in the editor keeping ul/li, pre/code and the link; at 390 the quote and editor do not overflow (scrollWidth 390)."
     },
     "c-member-reply-quote.5": {
       "result": "pass",
-      "evidence": "bob on closed topics 490/492: no Quote or Reply buttons and no composer."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob on closed topics 490/492: no Quote or Reply buttons and no composer."
     },
     "c-member-reply-quote.6": {
       "result": "pass",
-      "evidence": "Guest on a topic with replies: replies carry no Quote or Reply buttons at all (hidden); the login prompt link is wp-login.php?redirect_to=<topic>."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Guest on a topic with replies: replies carry no Quote or Reply buttons at all (hidden); the login prompt link is wp-login.php?redirect_to=<topic>."
     },
     "c-member-reply-quote.7": {
       "result": "pass",
-      "evidence": "Quote on a reply by a deleted account (reply 2422): the cite reads '[deleted]', not blank."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Quote on a reply by a deleted account (reply 2422): the cite reads '[deleted]', not blank."
     },
     "c-member-reply-quote.8": {
       "result": "pass",
-      "evidence": "bob's private reply 2737 and a reply that quotes it (parent 2737, 2738): both come back is_private=true with empty content for alice and for guest (tombstone), never the quoted text."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob's private reply 2737 and a reply that quotes it (parent 2737, 2738): both come back is_private=true with empty content for alice and for guest (tombstone), never the quoted text."
     },
     "c-member-reply-quote.9": {
       "result": "pass",
-      "evidence": "Quoted Aisha's Arabic reply on an LTR site: blockquote direction rtl (dir=auto), cite stays ltr, text-align start; the posted Arabic reply paragraph also renders rtl."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Quoted Aisha's Arabic reply on an LTR site: blockquote direction rtl (dir=auto), cite stays ltr, text-align start; the posted Arabic reply paragraph also renders rtl."
     },
     "c-member-reply-quote.10": {
       "result": "pass",
-      "evidence": "Dark mode: quote bar border-left 3px oklch(0.79) light grey on dark bg, text oklch(0.84), quote background dark surface; clearly visible."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Dark mode: quote bar border-left 3px oklch(0.79) light grey on dark bg, text oklch(0.84), quote background dark surface; clearly visible."
     },
     "c-member-reply-quote.11": {
       "result": "pass",
-      "evidence": "Quote posts as a threaded reply: parent_id is set to the quoted reply (1659), same as Reply - 'decide' option 2 is what the code does today."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Quote posts as a threaded reply: parent_id is set to the quoted reply (1659), same as Reply - 'decide' option 2 is what the code does today."
     },
     "c-member-reply-quote.12": {
       "result": "pass",
-      "evidence": "Dark mode quote bar is oklch L 0.79 on a dark surface (L about 0.27), well above the old 12%-white bar."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Dark mode quote bar is oklch L 0.79 on a dark surface (L about 0.27), well above the old 12%-white bar."
     },
     "c-member-reply-quote.13": {
       "result": "pass",
-      "evidence": "Reply 2422 from a deleted account shows [deleted] with .jt-avatar-anon and no OP badge."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Reply 2422 from a deleted account shows [deleted] with .jt-avatar-anon and no OP badge."
     },
     "c-member-reply-quote.14": {
       "result": "pass",
-      "evidence": "bob's own private reply: action row has Reply, More options, Edit, Make Public, Delete, React - no Quote. As test_moderator, the private reply 2475 renders only its tombstone label, no buttons."
-    },
-    "c-member-reply-quote.4": {
-      "result": "untested",
-      "evidence": "Not walked: quoting a reply with a list, code block and 100-char URL (seed replies lack that content; would need a crafted reply)."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob's own private reply: action row has Reply, More options, Edit, Make Public, Delete, React - no Quote. As test_moderator, the private reply 2475 renders only its tombstone label, no buttons."
     }
   },
   "proposed_checks": []

@@ -1,9 +1,9 @@
 {
   "journey": "C.member.flag",
-  "free": "f5961be1",
+  "free": "46a7afcd",
   "pro": "64cbeb2",
-  "walked_at": "2026-12-16T13:11:02Z",
-  "walker": "QA-WB agent, Jetonomy 2.2.1 release walk",
+  "walked_at": "2026-12-16T14:52:03Z",
+  "walker": "QA-WD agent, Jetonomy 2.2.1 release walk",
   "env": {
     "mode": "combo",
     "site": "https://forums.local",
@@ -11,12 +11,10 @@
       "reign-theme"
     ],
     "viewports": [
-      1440,
-      390
+      1440
     ],
     "schemes": [
-      "light",
-      "dark"
+      "light"
     ],
     "browser": "headless Chromium via chrome-devtools MCP",
     "locale": "en_US"
@@ -24,90 +22,92 @@
   "checks": {
     "c-member-flag.1": {
       "result": "pass",
-      "evidence": "bob on /community/s/bug-reports/t/reply-count-off-by-one-after-deleting-a-reply-s48t1/ clicked Report on the topic: dialog 'Why are you reporting this topic?' with radios spam/offensive/off_topic/harassment/other and a textarea 'Add details (optional, up to 2,000 characters)'."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob on /community/s/bug-reports/t/reply-count-off-by-one-after-deleting-a-reply-s48t1/ clicked Report on the topic: dialog 'Why are you reporting this topic?' with radios spam/offensive/off_topic/harassment/other and a textarea 'Add details (optional, up to 2,000 characters)'."
     },
     "c-member-flag.2": {
       "result": "pass",
-      "evidence": "Clicked Report with no reason: 'Choose a reason.' shown in the dialog, zero fetch calls made."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Clicked Report with no reason: 'Choose a reason.' shown in the dialog, zero fetch calls made."
     },
     "c-member-flag.3": {
       "result": "pass",
-      "evidence": "Spam + details submitted: toast 'Reported. Thank you.' and flag 24 stored (pending, reporter bob)."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Spam + details submitted: toast 'Reported. Thank you.' and flag 24 stored (pending, reporter bob)."
     },
     "c-member-flag.4": {
       "result": "pass",
-      "evidence": "test_moderator on /community/mod/ (Flags 9) and /community/s/bug-reports/mod/: card shows reason Spam and 'Reported by Bob Martinez'."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] test_moderator on /community/mod/ (Flags 9) and /community/s/bug-reports/mod/: card shows reason Spam and 'Reported by Bob Martinez'."
     },
     "c-member-flag.5": {
       "result": "pass",
-      "evidence": "bob reported reply 1553 again via the dialog: toast 'You have already reported this content.' (409 in console); REST POST also 409 jetonomy_already_flagged; only one flag row for bob/1553."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob reported reply 1553 again via the dialog: toast 'You have already reported this content.' (409 in console); REST POST also 409 jetonomy_already_flagged; only one flag row for bob/1553."
     },
     "c-member-flag.6": {
       "result": "pass",
-      "evidence": "bob POST /jetonomy/v1/flags reply 1553 reason spam -> 201 {created:true,id:22}; reason 'bogus' -> 400 rest_invalid_param (reason is not one of spam, offensive, off_topic, harassment, other)."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob POST /jetonomy/v1/flags reply 1553 reason spam -> 201 {created:true,id:22}; reason 'bogus' -> 400 rest_invalid_param (reason is not one of spam, offensive, off_topic, harassment, other)."
     },
     "c-member-flag.7": {
       "result": "pass",
-      "evidence": "bob reported reply 1555 via dialog (off_topic) and member Hana Park via profile More menu (harassment): both queue cards show REPLY and MEMBER target types on /community/mod/."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob reported reply 1555 via dialog (off_topic) and member Hana Park via profile More menu (harassment): both queue cards show REPLY and MEMBER target types on /community/mod/."
     },
     "c-member-flag.8": {
       "result": "pass",
-      "evidence": "bob POST flag on his own reply 1963 -> 400 jetonomy_flag_self 'You cannot report your own content.'"
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob POST flag on his own reply 1963 -> 400 jetonomy_flag_self 'You cannot report your own content.'"
     },
     "c-member-flag.9": {
       "result": "pass",
-      "evidence": "bob (not a member of Customer Advisory Board, space 38) POST flag on CAB reply 2417 -> 404 jetonomy_flag_target_missing 'The reported content no longer exists.' - byte-identical to a missing id 99999999. Code is jetonomy_flag_target_missing not jetonomy_not_found: check text is stale on the code, behaviour (same as missing) holds."
+      "evidence": "bob (not a member of Customer Advisory Board) POST /flags on reply 2417 -> 404 jetonomy_flag_target_missing 'The reported content no longer exists.', identical code and message to a missing id 99999999."
     },
     "c-member-flag.10": {
       "result": "pass",
-      "evidence": "bob POST flag on private reply 2475 (General Discussion, private) -> 404 jetonomy_flag_target_missing, same body as a missing id; no sign it exists."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob POST flag on private reply 2475 (General Discussion, private) -> 404 jetonomy_flag_target_missing, same body as a missing id; no sign it exists."
     },
     "c-member-flag.11": {
       "result": "pass",
-      "evidence": "guest POST /flags -> 401 rest_not_logged_in."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] guest POST /flags -> 401 rest_not_logged_in."
     },
     "c-member-flag.12": {
       "result": "pass",
-      "evidence": "finn POST /flags -> 403 jetonomy_user_silenced 'Your account is currently silenced and cannot post.' Walked via REST (UI shows the REST message verbatim in the toast; not separately clicked as finn)."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] finn POST /flags -> 403 jetonomy_user_silenced 'Your account is currently silenced and cannot post.' Walked via REST (UI shows the REST message verbatim in the toast; not separately clicked as finn)."
     },
     "c-member-flag.13": {
       "result": "pass",
-      "evidence": "bob POST flag on post id 99999999 -> 404 jetonomy_flag_target_missing."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob POST flag on post id 99999999 -> 404 jetonomy_flag_target_missing."
     },
     "c-member-flag.14": {
       "result": "pass",
-      "evidence": "Dialog open, network emulated Offline, clicked Report: toast 'Network error. Please try again.' and dialog stayed open; after going online the same dialog submitted OK ('Reported. Thank you.')."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Dialog open, network emulated Offline, clicked Report: toast 'Network error. Please try again.' and dialog stayed open; after going online the same dialog submitted OK ('Reported. Thank you.')."
     },
     "c-member-flag.15": {
       "result": "pass",
-      "evidence": "bob, alice and maya reported reply 1553: one queue card 'Reported by Maya Okafor and 2 others' / '3 reports' in the space queue (count >= 2, merged)."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob, alice and maya reported reply 1553: one queue card 'Reported by Maya Okafor and 2 others' / '3 reports' in the space queue (count >= 2, merged)."
     },
     "c-member-flag.16": {
       "result": "pass",
-      "evidence": "textarea has maxlength=2000 and placeholder stating the limit; forced 2500 chars programmatically: server answered 400 'Report details can be up to 2,000 characters.' shown as toast, no 500."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] textarea has maxlength=2000 and placeholder stating the limit; forced 2500 chars programmatically: server answered 400 'Report details can be up to 2,000 characters.' shown as toast, no 500."
     },
     "c-member-flag.17": {
       "result": "pass",
-      "evidence": "Reign dark toggle on + 390x844 emulation, Report dialog on a member profile: box 8..382px wide inside the viewport, dark colours (rgb 197,200,205 on dark), Report/Cancel buttons 44px tall, no horizontal scroll. Theme matrix (BuddyX/TT5) not run. Screenshot qa-artifacts/walk-221/wb-flag-390-dark.webp. The 5-reason list is short so did not need to scroll."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Reign dark toggle on + 390x844 emulation, Report dialog on a member profile: box 8..382px wide inside the viewport, dark colours (rgb 197,200,205 on dark), Report/Cancel buttons 44px tall, no horizontal scroll. Theme matrix (BuddyX/TT5) not run. Screenshot qa-artifacts/walk-221/wb-flag-390-dark.webp. The 5-reason list is short so did not need to scroll."
     },
     "c-member-flag.18": {
       "result": "pass",
-      "evidence": "Ambiguous: walked the natural reading. Site is LTR so the dialog computes direction ltr; setting html dir=rtl flips the dialog to rtl (it inherits the page direction). Not walked on Omar's topic page itself under a real RTL locale."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Ambiguous: walked the natural reading. Site is LTR so the dialog computes direction ltr; setting html dir=rtl flips the dialog to rtl (it inherits the page direction). Not walked on Omar's topic page itself under a real RTL locale."
     },
     "c-member-flag.19": {
       "result": "pass",
-      "evidence": "bob GET /replies/2475 (private reply) -> 404 jetonomy_not_found 'Reply not found.', identical to missing id 99999999."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob GET /replies/2475 (private reply) -> 404 jetonomy_not_found 'Reply not found.', identical to missing id 99999999."
     },
     "c-member-flag.20": {
       "result": "pass",
-      "evidence": "bob POST /flags with 100000-char description -> 400 jetonomy_validation 'Report details can be up to 2,000 characters.'; the empty textarea placeholder reads 'Add details (optional, up to 2,000 characters)'."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob POST /flags with 100000-char description -> 400 jetonomy_validation 'Report details can be up to 2,000 characters.'; the empty textarea placeholder reads 'Add details (optional, up to 2,000 characters)'."
     },
     "c-member-flag.21": {
       "result": "pass",
-      "evidence": "Three reporters on reply 1553: /community/mod/ shows one card with reasons SPAM, OFFENSIVE, HARASSMENT and 'Reported by Maya Okafor and 2 others'; the space queue card says '3 reports'. Dismissing it set all 3 flags dismissed (resolved_by 5) and wrote exactly one flag_resolved notification each for bob, alice, maya."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Three reporters on reply 1553: /community/mod/ shows one card with reasons SPAM, OFFENSIVE, HARASSMENT and 'Reported by Maya Okafor and 2 others'; the space queue card says '3 reports'. Dismissing it set all 3 flags dismissed (resolved_by 5) and wrote exactly one flag_resolved notification each for bob, alice, maya."
+    },
+    "c-member-flag.22": {
+      "result": "pass",
+      "evidence": "Three members (alice, priya, maya) flagged reply 2788; moderator test_moderator opened General Discussion /mod/, card read 'Spam (3), Reported by Maya Okafor and 2 others', clicked Dismiss: all three flag rows became dismissed and exactly one flag_resolved notification was written per reporter (3 total)."
     }
   },
-  "proposed_checks": [
-    "- `c-member-flag.22` @moderator #ui: dismissing a flag card that has three reporters writes exactly one flag_resolved notification per reporter and marks all three flags dismissed."
-  ]
+  "proposed_checks": []
 }
