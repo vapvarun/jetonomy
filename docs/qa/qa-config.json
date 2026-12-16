@@ -4,7 +4,7 @@
   "name": "Jetonomy",
   "version_constant": "JETONOMY_VERSION",
   "main_file": "jetonomy.php",
-  "base_url": "http://forums.local",
+  "base_url": "https://forums.local",
   "wp_path": null,
   "autologin_param": "autologin",
   "rest_namespace": "jetonomy/v1",
@@ -287,7 +287,7 @@
         "persona": "anonymous"
       },
       {
-        "url": "/community/s/announcements/t/welcome-to-the-community-s220t1/",
+        "url": "/community/s/announcements/t/welcome-to-the-community-s42t1/",
         "persona": "anonymous"
       },
       {
@@ -330,7 +330,7 @@
       {
         "id": "topic",
         "persona": "member",
-        "url": "/community/s/announcements/t/welcome-to-the-community-s220t1/",
+        "url": "/community/s/announcements/t/welcome-to-the-community-s42t1/",
         "kind": "front",
         "root": ".jt-app"
       },
