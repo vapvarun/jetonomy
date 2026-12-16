@@ -55,4 +55,23 @@ class SchemaColumnRepairTest extends WP_UnitTestCase {
 		// Put the column back so later tests in this request see the full schema.
 		\Jetonomy\DB\Schema::create_tables();
 	}
+
+	/**
+	 * A schema pass on tables that are already up to date changes nothing. On MariaDB and MySQL before 8.0.17 an
+	 * integer column reports its display width (int(11)), and dbDelta re-ALTERed every column written without one on
+	 * every pass: slow table rebuilds on big sites, and an implicit commit mid-request.
+	 */
+	public function test_an_up_to_date_schema_runs_no_alter(): void {
+		$alters = array();
+		$spy    = static function ( $q ) use ( &$alters ) {
+			if ( preg_match( '/^\s*ALTER\s/i', $q ) ) {
+				$alters[] = $q;
+			}
+			return $q;
+		};
+		add_filter( 'query', $spy );
+		\Jetonomy\DB\Schema::create_tables();
+		remove_filter( 'query', $spy );
+		$this->assertSame( array(), $alters );
+	}
 }
