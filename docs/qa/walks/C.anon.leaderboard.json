@@ -1,9 +1,9 @@
 {
   "journey": "C.anon.leaderboard",
-  "free": "f5961be1",
+  "free": "46a7afcd",
   "pro": "64cbeb2",
-  "walked_at": "2026-12-16T13:33:47Z",
-  "walker": "QA-WA agent, Jetonomy 2.2.1 release walk",
+  "walked_at": "2026-12-16T14:52:03Z",
+  "walker": "QA-WD agent, Jetonomy 2.2.1 release walk",
   "env": {
     "mode": "combo",
     "site": "https://forums.local",
@@ -15,8 +15,7 @@
       390
     ],
     "schemes": [
-      "light",
-      "dark"
+      "light"
     ],
     "browser": "headless Chromium via chrome-devtools MCP",
     "locale": "en_US"
@@ -24,51 +23,51 @@
   "checks": {
     "c-anon-leaderboard.1": {
       "result": "pass",
-      "evidence": "Guest /community/leaderboard/: ranked list (All time) with rank number, avatar, name and rep, e.g. 1 Maya Okafor 1922, 2 Theo Lindqvist 1590; no error."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Guest /community/leaderboard/: ranked list (All time) with rank number, avatar, name and rep, e.g. 1 Maya Okafor 1922, 2 Theo Lindqvist 1590; no error."
     },
     "c-anon-leaderboard.2": {
       "result": "pass",
-      "evidence": "Period links All time / This month / This week; ?period=week lists Alice Chen first (week) vs Maya Okafor for all time; the selected period link is the active one (aria-current/active)."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Period links All time / This month / This week; ?period=week lists Alice Chen first (week) vs Maya Okafor for all time; the selected period link is the active one (aria-current/active)."
     },
     "c-anon-leaderboard.3": {
       "result": "pass",
-      "evidence": "REST period=week -> 200, 8 members, Alice Chen 1171 first; period=all -> 200, 20 members, Maya Okafor 1922 first; period=month 200; period=bogus -> 400 rest_invalid_param 'period is not one of all, month, and week.'."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] REST period=week -> 200, 8 members, Alice Chen 1171 first; period=all -> 200, 20 members, Maya Okafor 1922 first; period=month 200; period=bogus -> 400 rest_invalid_param 'period is not one of all, month, and week.'."
     },
     "c-anon-leaderboard.4": {
-      "result": "untested",
-      "evidence": "No period with zero activity in the seed (week has 8 members); the empty-state text 'No activity this week.' was not reachable without deleting activity."
+      "result": "pass",
+      "evidence": "Aged every profile's last_seen_at to 60 days ago for a few seconds (backup restored right after): ?period=week showed 'No activity this week.' and ?period=month 'No activity this month.', each with a 'See all time' link to /community/leaderboard/, no table or rows."
     },
     "c-anon-leaderboard.5": {
-      "result": "fail",
-      "evidence": "Grace (rank 15, 165 rep) row: name present, but the avatar is a Gravatar mystery-person image (the initials 'GR' span is shipped hidden as fallback and never shows). Same found_avatar root cause as c-anon-single-post.23."
+      "result": "pass",
+      "evidence": "Guest, Grace row (rank 14, 170 rep): avatar is initials 'GR' (no img), name on one line at 1440 (nowrap, clip) and at 390 nothing overflows (scrollWidth 390, name not clipped)."
     },
     "c-anon-leaderboard.6": {
       "result": "pass",
-      "evidence": "finn is listed (rank 19, 33 rep = his real reputation) with no mention of restriction or private-space content."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] finn is listed (rank 19, 33 rep = his real reputation) with no mention of restriction or private-space content."
     },
     "c-anon-leaderboard.7": {
       "result": "pass",
-      "evidence": "kai_brennan (global_ban) appears in neither the all-time page nor REST all/week lists (his reputation is 0 so it is weak evidence)."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] kai_brennan (global_ban) appears in neither the all-time page nor REST all/week lists (his reputation is 0 so it is weak evidence)."
     },
     "c-anon-leaderboard.8": {
       "result": "pass",
-      "evidence": "With Pro active the rows show rank, avatar, name and 'N rep / N topics' - no badges column."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] With Pro active the rows show rank, avatar, name and 'N rep / N topics' - no badges column."
     },
     "c-anon-leaderboard.9": {
       "result": "pass",
-      "evidence": "bob: banner above the list reads '#4 Your rank of 26 members'."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob: banner above the list reads '#4 Your rank of 26 members'."
     },
     "c-anon-leaderboard.10": {
       "result": "pass",
-      "evidence": "390px + site dark toggle: rows do not overflow (0 of the .jt-leader rows wider than their box), no horizontal scroll, text rgb(229,229,229) on rgb(35,38,47)."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] 390px + site dark toggle: rows do not overflow (0 of the .jt-leader rows wider than their box), no horizontal scroll, text rgb(229,229,229) on rgb(35,38,47)."
     },
     "c-anon-leaderboard.11": {
       "result": "pass",
-      "evidence": "GET /leaderboards?period=bogus as guest -> 400 'period is not one of all, month, and week.'."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] GET /leaderboards?period=bogus as guest -> 400 'period is not one of all, month, and week.'."
     },
     "c-anon-leaderboard.12": {
-      "result": "untested",
-      "evidence": "Banned member with reputation not seeded (kai has 0 rep) and the 'quiet week' empty state + 'See all time' link not reachable with current data."
+      "result": "pass",
+      "evidence": "kai_brennan (banned site-wide) given reputation 500 and last_seen now for seconds (restored): absent from ?period=all, month, week and from GET /leaderboards (all and week). Quiet-week 'No activity this week.' + 'See all time' seen in .4."
     }
   },
   "proposed_checks": []

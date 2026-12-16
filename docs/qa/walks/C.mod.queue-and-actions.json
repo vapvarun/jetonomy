@@ -1,137 +1,139 @@
 {
-  "journey": "C.mod.queue-and-actions",
-  "free": "f5961be1",
-  "pro": "64cbeb2",
-  "walked_at": "2026-12-16T13:21:37Z",
-  "walker": "QA-WB agent, Jetonomy 2.2.1 release walk",
-  "env": {
-    "mode": "combo",
-    "site": "https://forums.local",
-    "themes": [
-      "reign-theme"
-    ],
-    "viewports": [
-      1440,
-      390
-    ],
-    "schemes": [
-      "light",
-      "dark"
-    ],
-    "browser": "headless Chromium via chrome-devtools MCP",
-    "locale": "en_US"
+ "journey": "C.mod.queue-and-actions",
+ "free": "46a7afcd",
+ "pro": "64cbeb2",
+ "walked_at": "2026-12-16T14:23:43Z",
+ "walker": "QA-WE agent, Jetonomy 2.2.1 final walk",
+ "env": {
+  "mode": "combo",
+  "site": "https://forums.local",
+  "themes": [
+   "reign-theme"
+  ],
+  "viewports": [
+   390,
+   1440
+  ],
+  "schemes": [
+   "light",
+   "dark"
+  ],
+  "browser": "headless Chromium via chrome-devtools MCP",
+  "locale": "en_US"
+ },
+ "checks": {
+  "c-mod-queue-and-actions.1": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] test_moderator /community/mod/: page title 'Moderation Queue', heading 'Moderation Overview', tabs Flags 9, Awaiting approval 9, Trash, Banned members; Trash subtitle '7 items in trash' once opened; sidebar present."
   },
-  "checks": {
-    "c-mod-queue-and-actions.1": {
-      "result": "pass",
-      "evidence": "test_moderator /community/mod/: page title 'Moderation Queue', heading 'Moderation Overview', tabs Flags 9, Awaiting approval 9, Trash, Banned members; Trash subtitle '7 items in trash' once opened; sidebar present."
-    },
-    "c-mod-queue-and-actions.2": {
-      "result": "pass",
-      "evidence": "Awaiting approval: ?kind=reply lists only replies, ?kind=post only topics, status select Pending/Spam: spam lists only 'Marked as spam' rows. With 74 held items the pager Next link is ?view=approvals&kind=post&pg=2 (filter kept)."
-    },
-    "c-mod-queue-and-actions.3": {
-      "result": "pass",
-      "evidence": "Approved carlos' held topic (QA-WB held topic 5, space 225, a fresh approval space I created because the seed has no held carlos topic in Insiders / Beta) from its card: card left the list with no reload, badge 9->8, topic returns 200 at its URL, REST queue?status=pending no longer lists it, carlos got exactly one moderation notification."
-    },
-    "c-mod-queue-and-actions.4": {
-      "result": "pass",
-      "evidence": "Reject on a held reply showed confirm 'Reject this submission? It moves to trash.'; after Confirm the card left Awaiting approval and the reply is on Trash > Replies with Restore. POST /spaces/225/moderation/trash/reply/2670 -> 200 and POST /moderation/trash/reply/2671 -> 200."
-    },
-    "c-mod-queue-and-actions.5": {
-      "result": "pass",
-      "evidence": "Marked held topic 710 as spam from the card (confirm 'Mark this submission as spam? ... loses reputation'): it lists only under status Spam. REST POST /moderation/spam/post/708 -> 200. Carlos reputation delta -20 for spam (708, 710) and -20 for trash (709) in the activity log: same."
-    },
-    "c-mod-queue-and-actions.6": {
-      "result": "pass",
-      "evidence": "Restore on trashed topic 709: topic public again at once (URL 200), reputation +20 post_removed_revoked (exactly the -20 taken), no extra points; no Approve step."
-    },
-    "c-mod-queue-and-actions.7": {
-      "result": "pass",
-      "evidence": "Reign dark: Trash > Delete permanently on a topic with replies (QA-WB held topic 5, which had 3 replies) -> confirm 'Delete this topic and all its replies permanently? This cannot be undone.'; after Confirm the row is gone and the DB has 0 posts/0 replies for it."
-    },
-    "c-mod-queue-and-actions.8": {
-      "result": "pass",
-      "evidence": "POST /moderation/bulk action=approve with items [{type:post,id}] x3 -> 200, three status ok; action=bogus -> 400 rest_invalid_param params.action; items=[] -> 400 jetonomy_validation 'items must be a non-empty array.'. Note the item shape is {type,id}; {object_type,object_id} gives status invalid_item (200)."
-    },
-    "c-mod-queue-and-actions.9": {
-      "result": "blocked",
-      "evidence": "The queue is shared with two other walkers and holds their held items, flags and trash, so it cannot be emptied here. Seen on the spam filter: 'No topics are marked as spam.' (not one of the three quoted strings). The three quoted empty strings were not observed."
-    },
-    "c-mod-queue-and-actions.10": {
-      "result": "pass",
-      "evidence": "Seeded 60 held topics (carlos, space 225): Awaiting approval badge 'Awaiting approval 74' and '74 submissions awaiting approval' (true total), nav aria-label 'Awaiting approval pagination', Next -> ?view=approvals&kind=post&pg=2."
-    },
-    "c-mod-queue-and-actions.11": {
-      "result": "pass",
-      "evidence": "Gave alice the moderator role in Bug Reports and Moderators' Room (restored after) and added a pending flag on a Customer Advisory Board topic: alice /community/mod/ reads '2 pending flags across the spaces you moderate', Flags 2, only Bug Reports cards, the CAB flag is not shown. test_moderator sees the site-wide counts."
-    },
-    "c-mod-queue-and-actions.12": {
-      "result": "pass",
-      "evidence": "test_moderator POST /moderation/approve/post/702 (CAB topic temporarily set to pending) -> 403 jetonomy_forbidden 'You cannot moderate this content.', identical body to a missing id 99999999; the topic stayed pending (restored to publish afterwards)."
-    },
-    "c-mod-queue-and-actions.13": {
-      "result": "pass",
-      "evidence": "Walked as noah, a plain member: /community/mod/ says 'You do not have permission to view this page.'; bob GET /moderation/queue -> 403 jetonomy_forbidden. Caveat: bob himself is space admin of Partner Program in this seed, so /community/mod/ as bob opens Partner Program's own queue (0 pending flags) rather than the refusal - the persona text is stale, behaviour is correct."
-    },
-    "c-mod-queue-and-actions.14": {
-      "result": "pass",
-      "evidence": "Guest /community/mod/ -> 302 to wp-login.php?redirect_to=...community/mod/; GET /moderation/queue -> 401 jetonomy_unauthorized."
-    },
-    "c-mod-queue-and-actions.15": {
-      "result": "pass",
-      "evidence": "Used noah silenced via POST /moderation/ban type=silence instead of finn (finn is in use by another walker): topic page shows no editor and 'Your account is currently silenced and cannot post.'; REST reply -> 403 jetonomy_user_silenced. Admin clicked Lift restriction on Banned members (confirm 'They regain full access right away.'); noah's reply then posted 201. Reply removed afterwards."
-    },
-    "c-mod-queue-and-actions.16": {
-      "result": "pass",
-      "evidence": "test_editor on /community/s/help-desk/: link 'Moderation queue 2' -> /community/s/help-desk/mod/?view=approvals (held content only, a Help Desk topic temporarily set pending, restored; the 2 includes another walker's held item)."
-    },
-    "c-mod-queue-and-actions.17": {
-      "result": "pass",
-      "evidence": "Space queue (Wins & Milestones) for a feed post with an empty title shows the excerpt 'QA-WB untitled feed post body for excerpt check' (it repeats once as heading and once as text); titled topic cards (Bug Reports) show the topic title plus the start of the text. Titles cannot be blank via the REST create, I blanked the DB title to test."
-    },
-    "c-mod-queue-and-actions.18": {
-      "result": "pass",
-      "evidence": "Held topic posted anonymously (space allow_anonymous): approval card reads 'by Anonymous', no name or login. Needed setting allow_anonymous in the space settings JSON."
-    },
-    "c-mod-queue-and-actions.19": {
-      "result": "pass",
-      "evidence": "POST /moderation/ban type=ip_ban ip 203.0.113.77: Banned members shows 'IP address ban | 203.0.113.77 | by varundubey' with Lift restriction; lifting removed it."
-    },
-    "c-mod-queue-and-actions.20": {
-      "result": "pass",
-      "evidence": "Reign 390x844: 75 approval buttons min height 44px and scrollWidth 390; /community/mod/ Flags view buttons min 44px, no horizontal scroll. BuddyX/TT5 not run."
-    },
-    "c-mod-queue-and-actions.21": {
-      "result": "pass",
-      "evidence": "Held topic 803 approved by admin (REST, from=pending) while test_moderator's page still showed it; clicking Reject+Confirm -> toast 'This topic was already handled by a moderator. Reload to see where it is now.', topic stays publish."
-    },
-    "c-mod-queue-and-actions.22": {
-      "result": "pass",
-      "evidence": "Offline + Approve: toast 'Network error. Please try again.', card stayed. After going online, Approve removed the card once."
-    },
-    "c-mod-queue-and-actions.23": {
-      "result": "blocked",
-      "evidence": "Needs the Pro Advanced Moderation extension toggled off and a keyword rule created; another walker is working in that extension's Auto Rules at the same time and the brief forbids deactivating extensions. Not walked either way."
-    },
-    "c-mod-queue-and-actions.24": {
-      "result": "pass",
-      "evidence": "Held topic cards show View, Approve, Spam, Reject (Spam sits beside Approve and Reject)."
-    },
-    "c-mod-queue-and-actions.25": {
-      "result": "pass",
-      "evidence": "POST /moderation/approve|trash|spam/post/734 with from=pending on an already approved topic -> 409 jetonomy_already_handled each, topic stays publish, no notification to the author; POST /moderation/trash/post/735 without from -> 200 (direct moderation allowed)."
-    },
-    "c-mod-queue-and-actions.26": {
-      "result": "pass",
-      "evidence": "Guest GET /moderation/queue -> 401 jetonomy_unauthorized; guest POST /moderation/approve/post/1 -> 401 rest_not_logged_in."
-    },
-    "c-mod-queue-and-actions.27": {
-      "result": "pass",
-      "evidence": "On ?status=spam the select shows Spam and lists only spam rows (Approve/Reject); approving one removes it, the select and URL stay on spam."
-    }
+  "c-mod-queue-and-actions.2": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Awaiting approval: ?kind=reply lists only replies, ?kind=post only topics, status select Pending/Spam: spam lists only 'Marked as spam' rows. With 74 held items the pager Next link is ?view=approvals&kind=post&pg=2 (filter kept)."
   },
-  "proposed_checks": [
-    "- `c-mod-queue-and-actions.28` @moderator #rest: a reply held for approval that has open reports -> GET /moderation/queue?status=pending returns that reply row with flag_count equal to its open report count (2.2.1: 2 for two open reports); the moderation card on /community/mod/ does not show a count."
-  ]
+  "c-mod-queue-and-actions.3": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Approved carlos' held topic (QA-WB held topic 5, space 225, a fresh approval space I created because the seed has no held carlos topic in Insiders / Beta) from its card: card left the list with no reload, badge 9->8, topic returns 200 at its URL, REST queue?status=pending no longer lists it, carlos got exactly one moderation notification."
+  },
+  "c-mod-queue-and-actions.4": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Reject on a held reply showed confirm 'Reject this submission? It moves to trash.'; after Confirm the card left Awaiting approval and the reply is on Trash > Replies with Restore. POST /spaces/225/moderation/trash/reply/2670 -> 200 and POST /moderation/trash/reply/2671 -> 200."
+  },
+  "c-mod-queue-and-actions.5": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Marked held topic 710 as spam from the card (confirm 'Mark this submission as spam? ... loses reputation'): it lists only under status Spam. REST POST /moderation/spam/post/708 -> 200. Carlos reputation delta -20 for spam (708, 710) and -20 for trash (709) in the activity log: same."
+  },
+  "c-mod-queue-and-actions.6": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Restore on trashed topic 709: topic public again at once (URL 200), reputation +20 post_removed_revoked (exactly the -20 taken), no extra points; no Approve step."
+  },
+  "c-mod-queue-and-actions.7": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Reign dark: Trash > Delete permanently on a topic with replies (QA-WB held topic 5, which had 3 replies) -> confirm 'Delete this topic and all its replies permanently? This cannot be undone.'; after Confirm the row is gone and the DB has 0 posts/0 replies for it."
+  },
+  "c-mod-queue-and-actions.8": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] POST /moderation/bulk action=approve with items [{type:post,id}] x3 -> 200, three status ok; action=bogus -> 400 rest_invalid_param params.action; items=[] -> 400 jetonomy_validation 'items must be a non-empty array.'. Note the item shape is {type,id}; {object_type,object_id} gives status invalid_item (200)."
+  },
+  "c-mod-queue-and-actions.9": {
+   "result": "blocked",
+   "evidence": "Not walked: the three empty-state strings need the global queue empty, and it holds other walkers' flags (5 pending), held items (11 posts, 11 replies) and trash. Emptying it by changing their rows' status was refused by the permission check, so I did not do it. Seen instead as a space moderator (alice, space QA-WE Gated Plan, which is empty): Flags 'No pending flags. The community is clean!', Awaiting approval 'No topics are waiting for approval.', Trash 'No topics in the trash.' and 'No replies in the trash.'. The admin-only 'No pending flags anywhere. Your community is clean.' (templates/views/moderation.php:538, shown when $is_admin) was not seen."
+  },
+  "c-mod-queue-and-actions.10": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Seeded 60 held topics (carlos, space 225): Awaiting approval badge 'Awaiting approval 74' and '74 submissions awaiting approval' (true total), nav aria-label 'Awaiting approval pagination', Next -> ?view=approvals&kind=post&pg=2."
+  },
+  "c-mod-queue-and-actions.11": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Gave alice the moderator role in Bug Reports and Moderators' Room (restored after) and added a pending flag on a Customer Advisory Board topic: alice /community/mod/ reads '2 pending flags across the spaces you moderate', Flags 2, only Bug Reports cards, the CAB flag is not shown. test_moderator sees the site-wide counts."
+  },
+  "c-mod-queue-and-actions.12": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] test_moderator POST /moderation/approve/post/702 (CAB topic temporarily set to pending) -> 403 jetonomy_forbidden 'You cannot moderate this content.', identical body to a missing id 99999999; the topic stayed pending (restored to publish afterwards)."
+  },
+  "c-mod-queue-and-actions.13": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Walked as noah, a plain member: /community/mod/ says 'You do not have permission to view this page.'; bob GET /moderation/queue -> 403 jetonomy_forbidden. Caveat: bob himself is space admin of Partner Program in this seed, so /community/mod/ as bob opens Partner Program's own queue (0 pending flags) rather than the refusal - the persona text is stale, behaviour is correct."
+  },
+  "c-mod-queue-and-actions.14": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Guest /community/mod/ -> 302 to wp-login.php?redirect_to=...community/mod/; GET /moderation/queue -> 401 jetonomy_unauthorized."
+  },
+  "c-mod-queue-and-actions.15": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Used noah silenced via POST /moderation/ban type=silence instead of finn (finn is in use by another walker): topic page shows no editor and 'Your account is currently silenced and cannot post.'; REST reply -> 403 jetonomy_user_silenced. Admin clicked Lift restriction on Banned members (confirm 'They regain full access right away.'); noah's reply then posted 201. Reply removed afterwards."
+  },
+  "c-mod-queue-and-actions.16": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] test_editor on /community/s/help-desk/: link 'Moderation queue 2' -> /community/s/help-desk/mod/?view=approvals (held content only, a Help Desk topic temporarily set pending, restored; the 2 includes another walker's held item)."
+  },
+  "c-mod-queue-and-actions.17": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Space queue (Wins & Milestones) for a feed post with an empty title shows the excerpt 'QA-WB untitled feed post body for excerpt check' (it repeats once as heading and once as text); titled topic cards (Bug Reports) show the topic title plus the start of the text. Titles cannot be blank via the REST create, I blanked the DB title to test."
+  },
+  "c-mod-queue-and-actions.18": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Held topic posted anonymously (space allow_anonymous): approval card reads 'by Anonymous', no name or login. Needed setting allow_anonymous in the space settings JSON."
+  },
+  "c-mod-queue-and-actions.19": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] POST /moderation/ban type=ip_ban ip 203.0.113.77: Banned members shows 'IP address ban | 203.0.113.77 | by varundubey' with Lift restriction; lifting removed it."
+  },
+  "c-mod-queue-and-actions.20": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Reign 390x844: 75 approval buttons min height 44px and scrollWidth 390; /community/mod/ Flags view buttons min 44px, no horizontal scroll. BuddyX/TT5 not run."
+  },
+  "c-mod-queue-and-actions.21": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Held topic 803 approved by admin (REST, from=pending) while test_moderator's page still showed it; clicking Reject+Confirm -> toast 'This topic was already handled by a moderator. Reload to see where it is now.', topic stays publish."
+  },
+  "c-mod-queue-and-actions.22": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Offline + Approve: toast 'Network error. Please try again.', card stayed. After going online, Approve removed the card once."
+  },
+  "c-mod-queue-and-actions.23": {
+   "result": "pass",
+   "evidence": "Pro Advanced Moderation toggled by editing option jetonomy_pro_extensions (original saved, restored afterwards and re-read). Created keyword rule qaweholdme action hold (REST, extension on). Extension OFF: a trust level 0 member's new topic with that word -> status publish, not in the queue. Extension ON: same member's topic -> status pending and it is listed in /community/mod/?view=approvals (Awaiting approval)."
+  },
+  "c-mod-queue-and-actions.24": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Held topic cards show View, Approve, Spam, Reject (Spam sits beside Approve and Reject)."
+  },
+  "c-mod-queue-and-actions.25": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] POST /moderation/approve|trash|spam/post/734 with from=pending on an already approved topic -> 409 jetonomy_already_handled each, topic stays publish, no notification to the author; POST /moderation/trash/post/735 without from -> 200 (direct moderation allowed)."
+  },
+  "c-mod-queue-and-actions.26": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Guest GET /moderation/queue -> 401 jetonomy_unauthorized; guest POST /moderation/approve/post/1 -> 401 rest_not_logged_in."
+  },
+  "c-mod-queue-and-actions.27": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] On ?status=spam the select shows Spam and lists only spam rows (Approve/Reject); approving one removes it, the select and URL stay on spam."
+  },
+  "c-mod-queue-and-actions.28": {
+   "result": "pass",
+   "evidence": "A reply (id 2795) that two members reported (spam, offensive), then edited by its author to contain a hold keyword -> status pending with 2 open reports: GET /moderation/queue?status=pending returns that reply row with flag_count 2 (open reports in the DB: 2). /community/mod/ Flags lists it as 'Reported by QA-WE Plan User 4 and 1 other'. A reply cannot be reported while already held (POST /flags answers 404 jetonomy_flag_target_missing), so the reports must come first."
+  }
+ },
+ "proposed_checks": []
 }

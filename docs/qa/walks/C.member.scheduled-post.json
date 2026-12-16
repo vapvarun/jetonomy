@@ -1,9 +1,9 @@
 {
   "journey": "C.member.scheduled-post",
-  "free": "f5961be1",
+  "free": "46a7afcd",
   "pro": "64cbeb2",
-  "walked_at": "2026-12-16T13:33:47Z",
-  "walker": "QA-WA agent, Jetonomy 2.2.1 release walk",
+  "walked_at": "2026-12-16T14:52:03Z",
+  "walker": "QA-WD agent, Jetonomy 2.2.1 release walk",
   "env": {
     "mode": "combo",
     "site": "https://forums.local",
@@ -11,12 +11,10 @@
       "reign-theme"
     ],
     "viewports": [
-      1440,
-      390
+      1440
     ],
     "schemes": [
-      "light",
-      "dark"
+      "light"
     ],
     "browser": "headless Chromium via chrome-devtools MCP",
     "locale": "en_US"
@@ -24,75 +22,75 @@
   "checks": {
     "c-member-scheduled-post.1": {
       "result": "pass",
-      "evidence": "bob New Topic in Show & Tell: Publish menu > Schedule..., date 2026-12-17, hour select 14, minute select 35 (5-minute steps), clicked Schedule -> topic page shows 'Scheduled to publish on December 17, 2026 2:35 pm. It is hidden from the community until then.'; DB status draft, published_at 2026-12-17 14:35:00, AS job queued."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob New Topic in Show & Tell: Publish menu > Schedule..., date 2026-12-17, hour select 14, minute select 35 (5-minute steps), clicked Schedule -> topic page shows 'Scheduled to publish on December 17, 2026 2:35 pm. It is hidden from the community until then.'; DB status draft, published_at 2026-12-17 14:35:00, AS job queued."
     },
     "c-member-scheduled-post.2": {
       "result": "pass",
-      "evidence": "POST /spaces/53/posts status draft published_at '<+3d> 09:15:00' -> 201 published_at stored as given (site timezone is UTC+00:00 here)."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] POST /spaces/53/posts status draft published_at '<+3d> 09:15:00' -> 201 published_at stored as given (site timezone is UTC+00:00 here)."
     },
     "c-member-scheduled-post.3": {
       "result": "pass",
-      "evidence": "guest GET /posts/692 -> 404; guest space listing does not contain the scheduled titles; guest /search?q=Meetup recap -> total 0."
-    },
-    "c-member-scheduled-post.6": {
-      "result": "pass",
-      "evidence": "published_at date only -> 400 jetonomy_schedule_time_required."
-    },
-    "c-member-scheduled-post.7": {
-      "result": "pass",
-      "evidence": "published_at 2020-01-01 10:00 -> 400 jetonomy_schedule_in_past."
-    },
-    "c-member-scheduled-post.8": {
-      "result": "pass",
-      "evidence": "Same scheduled post posted twice -> 409 jetonomy_duplicate_scheduled with post_id of the first."
-    },
-    "c-member-scheduled-post.9": {
-      "result": "pass",
-      "evidence": "Changed the time to 16:35 from the topic page (Save time) and by PATCH: published_at updated 14:35->16:35; AS job rescheduled (action 1262 -> 1263 at 16:35)."
-    },
-    "c-member-scheduled-post.11": {
-      "result": "pass",
-      "evidence": "alice GET /posts/692 -> 404 jetonomy_not_found."
-    },
-    "c-member-scheduled-post.12": {
-      "result": "pass",
-      "evidence": "bob scheduled a topic in QA-WA approval space, set published_at to the past and ran do_action(jetonomy_publish_scheduled): status after publish run = pending (held), not publish."
-    },
-    "c-member-scheduled-post.13": {
-      "result": "pass",
-      "evidence": "finn POST scheduled draft -> 403 jetonomy_user_silenced."
-    },
-    "c-member-scheduled-post.14": {
-      "result": "untested",
-      "evidence": "Chromium only: hour/minute selects and the date input work. Firefox and Safari iOS are not available in this headless Chromium setup."
-    },
-    "c-member-scheduled-post.16": {
-      "result": "pass",
-      "evidence": "At 390: opening the Publish-options caret on New Topic shows Publish now / Save as draft / Schedule... fully above the fixed mobile tab bar (screenshot wa-composer-390-menu.png), all three visible and tappable."
-    },
-    "c-member-scheduled-post.17": {
-      "result": "pass",
-      "evidence": "The scheduled topic's own page shows 'Change the publish time' hour/minute selects with Save time and Cancel schedule; Save time changed 14:35 -> 16:35."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] guest GET /posts/692 -> 404; guest space listing does not contain the scheduled titles; guest /search?q=Meetup recap -> total 0."
     },
     "c-member-scheduled-post.4": {
       "result": "pass",
-      "evidence": "bob /community/u/bob/drafts/ lists 'QA-WA Meetup recap...' with 'Scheduled: December 17, 2026 4:35 pm' and 'QA-WA sched rest' 'Scheduled: December 19, 2026 11:00 am', each with a Publish now button."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob /community/u/bob/drafts/ lists 'QA-WA Meetup recap...' with 'Scheduled: December 17, 2026 4:35 pm' and 'QA-WA sched rest' 'Scheduled: December 19, 2026 11:00 am', each with a Publish now button."
     },
     "c-member-scheduled-post.5": {
       "result": "pass",
-      "evidence": "Set a scheduled topic's published_at to the past and ran do_action(jetonomy_publish_scheduled) (what the AS job calls): status draft->publish, published_at cleared, created_at = go-live moment (by design), activity log rows written. With alice subscribed to Show & Tell she got exactly one new_post_in_sub notification (topic 733). Real 'advance time' not done; clock was moved by editing the row."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Set a scheduled topic's published_at to the past and ran do_action(jetonomy_publish_scheduled) (what the AS job calls): status draft->publish, published_at cleared, created_at = go-live moment (by design), activity log rows written. With alice subscribed to Show & Tell she got exactly one new_post_in_sub notification (topic 733). Real 'advance time' not done; clock was moved by editing the row."
+    },
+    "c-member-scheduled-post.6": {
+      "result": "pass",
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] published_at date only -> 400 jetonomy_schedule_time_required."
+    },
+    "c-member-scheduled-post.7": {
+      "result": "pass",
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] published_at 2020-01-01 10:00 -> 400 jetonomy_schedule_in_past."
+    },
+    "c-member-scheduled-post.8": {
+      "result": "pass",
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Same scheduled post posted twice -> 409 jetonomy_duplicate_scheduled with post_id of the first."
+    },
+    "c-member-scheduled-post.9": {
+      "result": "pass",
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Changed the time to 16:35 from the topic page (Save time) and by PATCH: published_at updated 14:35->16:35; AS job rescheduled (action 1262 -> 1263 at 16:35)."
     },
     "c-member-scheduled-post.10": {
       "result": "pass",
-      "evidence": "DELETE /posts/693 (scheduled) as bob -> 200 trash; with its published_at in the past the publisher left it trash (never published). Note: the pending AS job for its old time (2026-12-19 11:00) stays queued after deletion; harmless."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] DELETE /posts/693 (scheduled) as bob -> 200 trash; with its published_at in the past the publisher left it trash (never published). Note: the pending AS job for its old time (2026-12-19 11:00) stays queued after deletion; harmless."
+    },
+    "c-member-scheduled-post.11": {
+      "result": "pass",
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] alice GET /posts/692 -> 404 jetonomy_not_found."
+    },
+    "c-member-scheduled-post.12": {
+      "result": "pass",
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob scheduled a topic in QA-WA approval space, set published_at to the past and ran do_action(jetonomy_publish_scheduled): status after publish run = pending (held), not publish."
+    },
+    "c-member-scheduled-post.13": {
+      "result": "pass",
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] finn POST scheduled draft -> 403 jetonomy_user_silenced."
+    },
+    "c-member-scheduled-post.14": {
+      "result": "blocked",
+      "evidence": "Firefox and Safari iOS are not available (headless Chromium only; allowed blocked reason). Chromium: Schedule... shows the date input and hour (25 options) / minute (13 options) selects, and setting tomorrow's date works."
     },
     "c-member-scheduled-post.15": {
       "result": "pass",
-      "evidence": "bob at 390 with the site dark toggle on: 'Publish on' panel (date input, HH and MM selects) plus Schedule button render on a dark surface, readable, above the tab bar (screenshot wa-schedule-390-dark.webp). Note the site dark mode follows its own toggle, not prefers-color-scheme."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob at 390 with the site dark toggle on: 'Publish on' panel (date input, HH and MM selects) plus Schedule button render on a dark surface, readable, above the tab bar (screenshot wa-schedule-390-dark.webp). Note the site dark mode follows its own toggle, not prefers-color-scheme."
+    },
+    "c-member-scheduled-post.16": {
+      "result": "pass",
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] At 390: opening the Publish-options caret on New Topic shows Publish now / Save as draft / Schedule... fully above the fixed mobile tab bar (screenshot wa-composer-390-menu.png), all three visible and tappable."
+    },
+    "c-member-scheduled-post.17": {
+      "result": "pass",
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] The scheduled topic's own page shows 'Change the publish time' hour/minute selects with Save time and Cancel schedule; Save time changed 14:35 -> 16:35."
     },
     "c-member-scheduled-post.18": {
       "result": "pass",
-      "evidence": "Topic page: Save time moved the job (1262->1263); 'Cancel schedule' (confirmed) left topic 692 as draft with published_at null and no pending job at that time; PATCH published_at as alice -> 403 jetonomy_forbidden."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Topic page: Save time moved the job (1262->1263); 'Cancel schedule' (confirmed) left topic 692 as draft with published_at null and no pending job at that time; PATCH published_at as alice -> 403 jetonomy_forbidden."
     }
   },
   "proposed_checks": []

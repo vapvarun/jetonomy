@@ -1,144 +1,146 @@
 {
-  "journey": "C.admin.category-and-space-crud",
-  "free": "f5961be1",
-  "pro": "64cbeb2",
-  "walked_at": "2026-12-16T13:34:14Z",
-  "walker": "QA-WB agent, Jetonomy 2.2.1 release walk",
-  "env": {
-    "mode": "combo",
-    "site": "https://forums.local",
-    "themes": [
-      "reign-theme"
-    ],
-    "viewports": [
-      1440,
-      1024
-    ],
-    "schemes": [
-      "light"
-    ],
-    "browser": "headless Chromium via chrome-devtools MCP",
-    "locale": "en_US"
+ "journey": "C.admin.category-and-space-crud",
+ "free": "46a7afcd",
+ "pro": "64cbeb2",
+ "walked_at": "2026-12-16T14:50:45Z",
+ "walker": "QA-WE agent, Jetonomy 2.2.1 final walk",
+ "env": {
+  "mode": "combo",
+  "site": "https://forums.local",
+  "themes": [
+   "reign-theme"
+  ],
+  "viewports": [
+   1024,
+   1440
+  ],
+  "schemes": [
+   "light"
+  ],
+  "browser": "headless Chromium via chrome-devtools MCP",
+  "locale": "en_US"
+ },
+ "checks": {
+  "c-admin-category-and-space-crud.1": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Admin Categories page: typed 'QA-WB Product Questions' and clicked Add Category; after the redirect the page shows the notice 'Category created.' and the category exists (REST id 100). Community home shows only categories that hold spaces, so it appears there once it has one."
   },
-  "checks": {
-    "c-admin-category-and-space-crud.1": {
-      "result": "pass",
-      "evidence": "Admin Categories page: typed 'QA-WB Product Questions' and clicked Add Category; after the redirect the page shows the notice 'Category created.' and the category exists (REST id 100). Community home shows only categories that hold spaces, so it appears there once it has one."
-    },
-    "c-admin-category-and-space-crud.2": {
-      "result": "pass",
-      "evidence": "Renamed category 101 and set sort_order 1/2 via PATCH /categories/{id}: GET /categories returns them in that order and keeps it after a second change. The drag handle in the admin UI was not dragged (REST path only)."
-    },
-    "c-admin-category-and-space-crud.3": {
-      "result": "pass",
-      "evidence": "DELETE /categories/100 (has a sub-category) -> 409 jetonomy_category_has_children; DELETE /categories/101 (holds a space) -> 409 jetonomy_category_has_spaces. Seeded categories were not touched."
-    },
-    "c-admin-category-and-space-crud.4": {
-      "result": "pass",
-      "evidence": "Admin > Spaces > Add New 'QA-WB Gardening Tips' (Forum, icon picked, category QA-WB Product Questions): created as space 287 and opened at /community/s/qa-wb-gardening-tips/; the 'Space created. Its address is ...' toast was seen on the edit screen after redirect (it vanishes within a second). Not checked in My Spaces."
-    },
-    "c-admin-category-and-space-crud.5": {
-      "result": "pass",
-      "evidence": "Choosing Hidden flips join policy to Invite only and the note 'Hidden spaces must use Invite Only. Join policy switched.' appears."
-    },
-    "c-admin-category-and-space-crud.6": {
-      "result": "pass",
-      "evidence": "Choosing Private with join policy Open flips it to Approval and shows 'Private spaces need approval or an invite. Join policy switched to Approval Required.'"
-    },
-    "c-admin-category-and-space-crud.7": {
-      "result": "pass",
-      "evidence": "Settings tab: ticked the new Mature content box and saved: GET /spaces/288 has is_mature true and the existing keys (require_approval, allow_voting, enable_prefixes, prefixes) unchanged; two PATCHes of different settings keys both persisted. Mature content then switched off again from the website space-edit page (restored)."
-    },
-    "c-admin-category-and-space-crud.8": {
-      "result": "pass",
-      "evidence": "On my own space 288 (only admin = user 1): PATCH role member -> 400 jetonomy_cannot_self_demote; DELETE member -> 400 jetonomy_last_admin_required 'This space must keep at least one admin.' Done via REST, not the wp-admin Members tab, and not on Help Desk (seeded data not touched)."
-    },
-    "c-admin-category-and-space-crud.9": {
-      "result": "pass",
-      "evidence": "Space with 510 topics (inserted directly): Delete permanently with the typed-name confirm; the row immediately shows status 'Locked', a jetonomy_space_purge_batch job is pending, and the space was gone about 30 seconds later with 0 topics left. The wording 'This space is locked and its content is being deleted in the background.' was not caught because the page reloads (post to a locked space was not tried before it vanished)."
-    },
-    "c-admin-category-and-space-crud.10": {
-      "result": "blocked",
-      "evidence": "Needs the database delete to fail; cannot be provoked in the browser. qa-actions PG1, PG3 and PG4 ('a failed space-row delete keeps the space...') PASS on the CLI."
-    },
-    "c-admin-category-and-space-crud.11": {
-      "result": "pass",
-      "evidence": "Archive on my space 288 (confirm 'Archive this space and hand it to an administrator?'): status archived, ownership moved to user 6 (admin), the former owner (user 1) is now moderator."
-    },
-    "c-admin-category-and-space-crud.12": {
-      "result": "pass",
-      "evidence": "Archived space 288 (the seeded 2025 Hackathon is archived but empty, so I used mine): bob reads the topic, no reply composer, no New Topic button; POST reply -> 403 jetonomy_space_restricted 'This space is archived or locked and no longer accepts new content.'"
-    },
-    "c-admin-category-and-space-crud.13": {
-      "result": "pass",
-      "evidence": "Saved Help Desk General tab unchanged: description length stays 288 and its settings untouched. The Spaces list row truncation was not inspected closely."
-    },
-    "c-admin-category-and-space-crud.14": {
-      "result": "pass",
-      "evidence": "Second category with the name 'QA-WB Product Questions' got slug qa-wb-product-questions-1 (not -2 because slug -1 is the first free one), saved with 201, the first untouched."
-    },
-    "c-admin-category-and-space-crud.15": {
-      "result": "pass",
-      "evidence": "The five empty city spaces are now Amsterdam, Nairobi, Lisbon, Seoul and Mexico City (the other chapters hold 1-2 topics): 0 topics in the data, /community/s/seoul-chapter/ says 'No topics yet'. Edit and delete verified on my own spaces, not on these."
-    },
-    "c-admin-category-and-space-crud.16": {
-      "result": "pass",
-      "evidence": "test_editor DELETE /spaces/288 (not her space) -> 403 jetonomy_forbidden 'You do not have permission to perform this action.' (REST wording, not the 'Permission denied.' admin string). Done on my space rather than Moderators' Room."
-    },
-    "c-admin-category-and-space-crud.17": {
-      "result": "pass",
-      "evidence": "bob POST /categories and POST /spaces -> 403 jetonomy_forbidden each."
-    },
-    "c-admin-category-and-space-crud.18": {
-      "result": "pass",
-      "evidence": "Created 'QA-WB Q&A: Roadmap & Plans': the stored title is the raw 'Q&A: Roadmap & Plans' (no &amp;), the admin edit heading reads 'Edit Space: QA-WB Q&A: Roadmap & Plans', the front-end <title> is the properly encoded 'QA-WB Q&#038;A: Roadmap &#038; Plans'. Breadcrumb not read."
-    },
-    "c-admin-category-and-space-crud.19": {
-      "result": "pass",
-      "evidence": "Two PATCHes of different settings keys (allow_voting 0 then enable_prefixes 1) both persist (merge), plus mature earlier. Real two-tab concurrency not driven."
-    },
-    "c-admin-category-and-space-crud.20": {
-      "result": "pass",
-      "evidence": "After deleting space 292: 'wp jetonomy space list --category=100' no longer lists it, no topics/members/join-request rows for missing spaces remain (jt_space_members 0, jt_posts 0 orphans). Needs a --category argument (the check text has none)."
-    },
-    "c-admin-category-and-space-crud.21": {
-      "result": "pass",
-      "evidence": "Category save: page shows 'Category created.' after reload. Space save: the 'Space created ...' and 'Space updated.' toasts show on the redirected edit screen. A first look right after the create redirect found no toast, they only appear for a moment."
-    },
-    "c-admin-category-and-space-crud.22": {
-      "result": "blocked",
-      "evidence": "A stale second tab was not driven (needs two live tabs on one admin session). The save did keep untouched settings keys in the REST merge tests (see .19)."
-    },
-    "c-admin-category-and-space-crud.23": {
-      "result": "pass",
-      "evidence": "bob POST /categories and POST /spaces return the same error code jetonomy_forbidden (403)."
-    },
-    "c-admin-category-and-space-crud.24": {
-      "result": "pass",
-      "evidence": "jt_space_members rows with no space: 0 now (the 251/256 orphans of the old text are gone); jt_posts 0; jt_join_requests 0; subscriptions with object_type space and no space: 0. jt_read_status has no space_id column."
-    },
-    "c-admin-category-and-space-crud.25": {
-      "result": "pass",
-      "evidence": "Admin Spaces list has a search box (typed searches for 'QA-WB big', 'Roadmap' work). The list holds 47 spaces here."
-    },
-    "c-admin-category-and-space-crud.26": {
-      "result": "pass",
-      "evidence": "Count of jt_space_members rows for spaces that no longer exist is 0."
-    },
-    "c-admin-category-and-space-crud.27": {
-      "result": "pass",
-      "evidence": "bob on a topic inside the archived space 288: topic body readable, no composer, POST reply -> 403 jetonomy_space_restricted (also POST new topic)."
-    },
-    "c-admin-category-and-space-crud.28": {
-      "result": "pass",
-      "evidence": "Only partly walkable: there is no parent field in the admin space form or REST (PATCH parent_id -> 'No fields provided'), so the parent was set in the database; deleting the parent via Delete permanently left the child at parent_id 0 (top level). Self-parent and loop refusals could not be tried."
-    },
-    "c-admin-category-and-space-crud.29": {
-      "result": "pass",
-      "evidence": "Access Rules tab at 1024x768: the Grants select (read/participate only) is inside its cell (117px in 137px). PATCH /access-rules/{id} grants=full -> 400 rest_invalid_param 'grants is not one of read and participate' and the rule keeps participate. Note the PATCH route is /access-rules/{id}, not under /spaces/."
-    }
+  "c-admin-category-and-space-crud.2": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Renamed category 101 and set sort_order 1/2 via PATCH /categories/{id}: GET /categories returns them in that order and keeps it after a second change. The drag handle in the admin UI was not dragged (REST path only)."
   },
-  "proposed_checks": [
-    "- `c-admin-category-and-space-crud.30` @admin #admin #ui: space Settings tab (wp-admin) and the website space-edit page both carry a Mature content checkbox, off by default; ticking it in one place shows ticked in the other and GET /spaces/{id} reports is_mature true while every other settings key is kept; unticking restores it (2.2.1)."
-  ]
+  "c-admin-category-and-space-crud.3": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] DELETE /categories/100 (has a sub-category) -> 409 jetonomy_category_has_children; DELETE /categories/101 (holds a space) -> 409 jetonomy_category_has_spaces. Seeded categories were not touched."
+  },
+  "c-admin-category-and-space-crud.4": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Admin > Spaces > Add New 'QA-WB Gardening Tips' (Forum, icon picked, category QA-WB Product Questions): created as space 287 and opened at /community/s/qa-wb-gardening-tips/; the 'Space created. Its address is ...' toast was seen on the edit screen after redirect (it vanishes within a second). Not checked in My Spaces."
+  },
+  "c-admin-category-and-space-crud.5": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Choosing Hidden flips join policy to Invite only and the note 'Hidden spaces must use Invite Only. Join policy switched.' appears."
+  },
+  "c-admin-category-and-space-crud.6": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Choosing Private with join policy Open flips it to Approval and shows 'Private spaces need approval or an invite. Join policy switched to Approval Required.'"
+  },
+  "c-admin-category-and-space-crud.7": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Settings tab: ticked the new Mature content box and saved: GET /spaces/288 has is_mature true and the existing keys (require_approval, allow_voting, enable_prefixes, prefixes) unchanged; two PATCHes of different settings keys both persisted. Mature content then switched off again from the website space-edit page (restored)."
+  },
+  "c-admin-category-and-space-crud.8": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] On my own space 288 (only admin = user 1): PATCH role member -> 400 jetonomy_cannot_self_demote; DELETE member -> 400 jetonomy_last_admin_required 'This space must keep at least one admin.' Done via REST, not the wp-admin Members tab, and not on Help Desk (seeded data not touched)."
+  },
+  "c-admin-category-and-space-crud.9": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Space with 510 topics (inserted directly): Delete permanently with the typed-name confirm; the row immediately shows status 'Locked', a jetonomy_space_purge_batch job is pending, and the space was gone about 30 seconds later with 0 topics left. The wording 'This space is locked and its content is being deleted in the background.' was not caught because the page reloads (post to a locked space was not tried before it vanished)."
+  },
+  "c-admin-category-and-space-crud.10": {
+   "result": "blocked",
+   "evidence": "Needs a forced database failure (allowed blocked reason); cannot be provoked in the browser. Run on the CLI at 46a7afcd instead: wp jetonomy qa-actions PG1 (failed read keeps the space, topic and reply), PG3 and PG4 (failed space-row delete keeps the space and fires no purged hook) all PASS."
+  },
+  "c-admin-category-and-space-crud.11": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Archive on my space 288 (confirm 'Archive this space and hand it to an administrator?'): status archived, ownership moved to user 6 (admin), the former owner (user 1) is now moderator."
+  },
+  "c-admin-category-and-space-crud.12": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Archived space 288 (the seeded 2025 Hackathon is archived but empty, so I used mine): bob reads the topic, no reply composer, no New Topic button; POST reply -> 403 jetonomy_space_restricted 'This space is archived or locked and no longer accepts new content.'"
+  },
+  "c-admin-category-and-space-crud.13": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Saved Help Desk General tab unchanged: description length stays 288 and its settings untouched. The Spaces list row truncation was not inspected closely."
+  },
+  "c-admin-category-and-space-crud.14": {
+   "result": "pass",
+   "evidence": "Admin Categories form: added 'QA-WE Product Questions' twice with the slug left blank -> the first got qa-we-product-questions, the second qa-we-product-questions-1 (suffix -1, no error, first not overwritten)."
+  },
+  "c-admin-category-and-space-crud.15": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] The five empty city spaces are now Amsterdam, Nairobi, Lisbon, Seoul and Mexico City (the other chapters hold 1-2 topics): 0 topics in the data, /community/s/seoul-chapter/ says 'No topics yet'. Edit and delete verified on my own spaces, not on these."
+  },
+  "c-admin-category-and-space-crud.16": {
+   "result": "pass",
+   "evidence": "test_editor DELETE /spaces/308 (a space she does not administer) -> 403 jetonomy_forbidden 'You do not have permission to perform this action.' and the space row still existed."
+  },
+  "c-admin-category-and-space-crud.17": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob POST /categories and POST /spaces -> 403 jetonomy_forbidden each."
+  },
+  "c-admin-category-and-space-crud.18": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Created 'QA-WB Q&A: Roadmap & Plans': the stored title is the raw 'Q&A: Roadmap & Plans' (no &amp;), the admin edit heading reads 'Edit Space: QA-WB Q&A: Roadmap & Plans', the front-end <title> is the properly encoded 'QA-WB Q&#038;A: Roadmap &#038; Plans'. Breadcrumb not read."
+  },
+  "c-admin-category-and-space-crud.19": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Two PATCHes of different settings keys (allow_voting 0 then enable_prefixes 1) both persist (merge), plus mature earlier. Real two-tab concurrency not driven."
+  },
+  "c-admin-category-and-space-crud.20": {
+   "result": "pass",
+   "evidence": "Deleted space QA-WE roster only (1 topic, 1 reply, 2 members) with Delete permanently + typed name in the admin: afterwards 0 space, topic, reply and member rows, no orphan topics or replies anywhere. For the CLI half I used a public space (private spaces are not in the list): `wp jetonomy space list --category=9` listed QA-WE public gone before and no longer after the permanent delete. Note REST DELETE only archives (status archived) and the archived space still listed; the admin Delete permanently removes it."
+  },
+  "c-admin-category-and-space-crud.21": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Category save: page shows 'Category created.' after reload. Space save: the 'Space created ...' and 'Space updated.' toasts show on the redirected edit screen. A first look right after the create redirect found no toast, they only appear for a moment."
+  },
+  "c-admin-category-and-space-crud.22": {
+   "result": "pass",
+   "evidence": "Two tabs on the space Settings tab (admin session): tab B ticked/unticked Mature and saved; stale tab A (still showing the older state) toggled Allow voting and saved -> refused with the message 'This space was changed by someone else. Reload to see their changes.'; B's newer Mature value was kept and the stale save changed nothing."
+  },
+  "c-admin-category-and-space-crud.23": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob POST /categories and POST /spaces return the same error code jetonomy_forbidden (403)."
+  },
+  "c-admin-category-and-space-crud.24": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] jt_space_members rows with no space: 0 now (the 251/256 orphans of the old text are gone); jt_posts 0; jt_join_requests 0; subscriptions with object_type space and no space: 0. jt_read_status has no space_id column."
+  },
+  "c-admin-category-and-space-crud.25": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Admin Spaces list has a search box (typed searches for 'QA-WB big', 'Roadmap' work). The list holds 47 spaces here."
+  },
+  "c-admin-category-and-space-crud.26": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Count of jt_space_members rows for spaces that no longer exist is 0."
+  },
+  "c-admin-category-and-space-crud.27": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob on a topic inside the archived space 288: topic body readable, no composer, POST reply -> 403 jetonomy_space_restricted (also POST new topic)."
+  },
+  "c-admin-category-and-space-crud.28": {
+   "result": "pass",
+   "evidence": "No parent field on the wp-admin space General/Settings tabs or the website space-edit page; PATCH /spaces/308 parent_id -> 400 jetonomy_validation 'No fields provided for update.'. With space 309's stored parent set to 308 (SQL fixture) and 308 permanently deleted, 309's parent_id became 0 (top level)."
+  },
+  "c-admin-category-and-space-crud.29": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Access Rules tab at 1024x768: the Grants select (read/participate only) is inside its cell (117px in 137px). PATCH /access-rules/{id} grants=full -> 400 rest_invalid_param 'grants is not one of read and participate' and the rule keeps participate. Note the PATCH route is /access-rules/{id}, not under /spaces/."
+  },
+  "c-admin-category-and-space-crud.30": {
+   "result": "pass",
+   "evidence": "Space Settings tab (wp-admin, #ss-mature) and the website space-edit page (#jt-se-mature) both have a Mature content checkbox, off by default. Ticked in wp-admin and saved -> GET /spaces/309 is_mature true (settings mature 1 with require_approval, allow_voting, enable_prefixes, prefixes kept) and the website edit page showed it ticked; unticked on the website page and saved -> is_mature false and the admin tab unticked."
+  }
+ },
+ "proposed_checks": []
 }

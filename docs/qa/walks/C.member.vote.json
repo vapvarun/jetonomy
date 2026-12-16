@@ -1,9 +1,9 @@
 {
   "journey": "C.member.vote",
-  "free": "f5961be1",
+  "free": "46a7afcd",
   "pro": "64cbeb2",
-  "walked_at": "2026-12-16T13:33:47Z",
-  "walker": "QA-WA agent, Jetonomy 2.2.1 release walk",
+  "walked_at": "2026-12-16T14:52:03Z",
+  "walker": "QA-WD agent, Jetonomy 2.2.1 release walk",
   "env": {
     "mode": "combo",
     "site": "https://forums.local",
@@ -11,119 +11,115 @@
       "reign-theme"
     ],
     "viewports": [
-      1440,
-      390
+      1440
     ],
     "schemes": [
-      "light",
-      "dark"
+      "light"
     ],
     "browser": "headless Chromium via chrome-devtools MCP",
     "locale": "en_US"
   },
   "checks": {
     "c-member-vote.1": {
-      "result": "fail",
-      "evidence": "bob upvoted alice's reply 1659 on Feature Requests topic: score 0->1, one toast 'Vote added', button aria-pressed true. But the button's label does NOT change to 'Remove your upvote': aria-label/title stay 'Vote up'. This is deliberate in code (jetonomy.php jetonomy_vote_attrs: 'The name never changes... aria-pressed says whether it is on'). Stale check text, not a product bug."
+      "result": "pass",
+      "evidence": "bob on alice's reply 1659 (Feature Requests): score 0 -> 1, one toast 'Vote added', the 'Vote up' button (name stays 'Vote up') reports aria-pressed=true."
     },
     "c-member-vote.2": {
       "result": "pass",
-      "evidence": "Reload: the upvote still aria-pressed=true with score 1 (server-rendered)."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Reload: the upvote still aria-pressed=true with score 1 (server-rendered)."
     },
     "c-member-vote.3": {
-      "result": "fail",
-      "evidence": "Clicking the active upvote again: score 1->0, one toast 'Vote removed', pressed false. Label stays 'Vote up' throughout (it never became 'Remove your upvote' to change back). Same stale check text as .1."
+      "result": "pass",
+      "evidence": "Clicking the active upvote again: score back to 0, one toast 'Vote removed', 'Vote up' aria-pressed=false."
     },
     "c-member-vote.4": {
-      "result": "fail",
-      "evidence": "Down vote: score 0->-1, aria-pressed true on the down button; switching down->up moved -1 -> 1 (2 points). But the label stays 'Vote down', not 'Remove your downvote' (deliberate, see .1). Stale check text."
+      "result": "pass",
+      "evidence": "Downvote: 'Vote down' aria-pressed=true; switching up -> down moved the score 1 -> -1 (2 points)."
     },
     "c-member-vote.5": {
       "result": "pass",
-      "evidence": "POST /posts/325/vote as bob: 1 -> {action created,score 1}, -1 -> {updated,score -1}, -1 again -> {removed,score 0}; value 0 -> 400 rest_invalid_param (value is not one of 1 and -1)."
-    },
-    "c-member-vote.7": {
-      "result": "pass",
-      "evidence": "bob's own topic 689 and own reply 2654: vote control is a disabled button (aria-disabled, class jt-act-denied) with title 'You cannot vote on your own content.' and aria-label 'Score 0. You cannot vote on your own content.'."
-    },
-    "c-member-vote.8": {
-      "result": "pass",
-      "evidence": "POST vote 1 and -1 on bob's own topic -> each 400 jetonomy_self_vote 'You cannot vote on your own content.'; DELETE /posts/<own>/vote -> 200 (action none since no older vote existed). The take-back-an-old-own-vote case (action removed) not seeded."
-    },
-    "c-member-vote.9": {
-      "result": "untested",
-      "evidence": "Daily vote limit not reached: it needs the limit lowered in settings or many votes; not changed on shared settings."
-    },
-    "c-member-vote.10": {
-      "result": "untested",
-      "evidence": "Depends on reaching the daily limit (.9)."
-    },
-    "c-member-vote.11": {
-      "result": "untested",
-      "evidence": "Needs a member whose Vote permission is removed (role permission change on shared site). The same disabled-with-reason control was seen for own content and for silenced finn."
-    },
-    "c-member-vote.12": {
-      "result": "pass",
-      "evidence": "Guest POST /posts/325/vote -> 401 rest_not_logged_in. Guest UI redirect to login is covered in C.anon.single-post.2."
-    },
-    "c-member-vote.13": {
-      "result": "pass",
-      "evidence": "bob and maya upvoted alice's reply 1659 (REST): alice's bell/notifications list has one vote_on_post item reading '2 people voted on your reply'."
-    },
-    "c-member-vote.14": {
-      "result": "pass",
-      "evidence": "bob took his vote back -> notification reads 'Someone voted on your reply'; maya took hers back -> the notification is gone; never '0 people voted'."
-    },
-    "c-member-vote.15": {
-      "result": "pass",
-      "evidence": "finn: REST vote -> 403 jetonomy_user_silenced; UI vote buttons are disabled controls carrying the silenced message."
-    },
-    "c-member-vote.16": {
-      "result": "pass",
-      "evidence": "bob POST vote on a reply in closed topic 490 -> 200 created (votes allowed on a closed topic's replies; contract is 'allowed'). The closed page shows the reply vote cluster for bob (not UI-clicked)."
-    },
-    "c-member-vote.17": {
-      "result": "pass",
-      "evidence": "Offline click on the upvote: optimistic score rolled back to 0, message 'Vote failed.' appeared, pressed stayed false."
-    },
-    "c-member-vote.18": {
-      "result": "pass",
-      "evidence": "Ten rapid up-clicks (60 ms apart) on a reply: final state not pressed, score 0, server vote_score 0 and no user_vote, consistent (10 toggles = even). 10 toast changes, one per real change."
-    },
-    "c-member-vote.20": {
-      "result": "pass",
-      "evidence": "bob POST /replies/<CAB reply>/vote -> 404 jetonomy_not_found; GET /replies/<CAB reply> -> 404 jetonomy_not_found; POST /posts/<CAB post>/vote -> 404. Partner Program (a member space) topics render the vote control for bob."
-    },
-    "c-member-vote.23": {
-      "result": "pass",
-      "evidence": "390px with the site dark toggle on: vote buttons 44x44 px, active (pressed) state has a distinct background colour vs inactive transparent."
-    },
-    "c-member-vote.24": {
-      "result": "pass",
-      "evidence": "finn clicks the disabled score on a reply: toast 'Your account is currently silenced and cannot post.' (not 'Voting is not available to you here.')."
-    },
-    "c-member-vote.25": {
-      "result": "pass",
-      "evidence": "Grouped notice text reads '2 people voted on your reply' with no quotation marks."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] POST /posts/325/vote as bob: 1 -> {action created,score 1}, -1 -> {updated,score -1}, -1 again -> {removed,score 0}; value 0 -> 400 rest_invalid_param (value is not one of 1 and -1)."
     },
     "c-member-vote.6": {
       "result": "pass",
-      "evidence": "bob voted on a topic (Feature Requests 'Saved / bookmarked posts...'): score 0->1, one toast 'Vote added' (and 'Vote removed' on take-back); on a Release Notes (feed-type space) feed card: 5->6, one toast each way; topic score and space listing agree."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob voted on a topic (Feature Requests 'Saved / bookmarked posts...'): score 0->1, one toast 'Vote added' (and 'Vote removed' on take-back); on a Release Notes (feed-type space) feed card: 5->6, one toast each way; topic score and space listing agree."
+    },
+    "c-member-vote.7": {
+      "result": "pass",
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob's own topic 689 and own reply 2654: vote control is a disabled button (aria-disabled, class jt-act-denied) with title 'You cannot vote on your own content.' and aria-label 'Score 0. You cannot vote on your own content.'."
+    },
+    "c-member-vote.8": {
+      "result": "pass",
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] POST vote 1 and -1 on bob's own topic -> each 400 jetonomy_self_vote 'You cannot vote on your own content.'; DELETE /posts/<own>/vote -> 200 (action none since no older vote existed). The take-back-an-old-own-vote case (action removed) not seeded."
+    },
+    "c-member-vote.9": {
+      "result": "pass",
+      "evidence": "qa_wd_user (new member, cap 5 votes a day): 5 upvotes on different replies each 'Vote added'; the 6th and 7th show 'New members can cast 5 votes a day. You can vote again in about 1 day.' (REST 429 jetonomy_rate_limited)."
+    },
+    "c-member-vote.10": {
+      "result": "pass",
+      "evidence": "At the cap, clicking an active upvote -> 'Vote removed' and aria-pressed=false (a new vote via REST is still 429). Test votes removed and scores recomputed after."
+    },
+    "c-member-vote.11": {
+      "result": "pass",
+      "evidence": "bob with the Vote cap removed (role mapping, restored after): the reply's vote cluster is one aria-disabled button 'Score 0. Voting is not available to you here.'; clicking it toasts 'Voting is not available to you here.'; REST vote -> 403 jetonomy_forbidden."
+    },
+    "c-member-vote.12": {
+      "result": "pass",
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Guest POST /posts/325/vote -> 401 rest_not_logged_in. Guest UI redirect to login is covered in C.anon.single-post.2."
+    },
+    "c-member-vote.13": {
+      "result": "pass",
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob and maya upvoted alice's reply 1659 (REST): alice's bell/notifications list has one vote_on_post item reading '2 people voted on your reply'."
+    },
+    "c-member-vote.14": {
+      "result": "pass",
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob took his vote back -> notification reads 'Someone voted on your reply'; maya took hers back -> the notification is gone; never '0 people voted'."
+    },
+    "c-member-vote.15": {
+      "result": "pass",
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] finn: REST vote -> 403 jetonomy_user_silenced; UI vote buttons are disabled controls carrying the silenced message."
+    },
+    "c-member-vote.16": {
+      "result": "pass",
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob POST vote on a reply in closed topic 490 -> 200 created (votes allowed on a closed topic's replies; contract is 'allowed'). The closed page shows the reply vote cluster for bob (not UI-clicked)."
+    },
+    "c-member-vote.17": {
+      "result": "pass",
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Offline click on the upvote: optimistic score rolled back to 0, message 'Vote failed.' appeared, pressed stayed false."
+    },
+    "c-member-vote.18": {
+      "result": "pass",
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Ten rapid up-clicks (60 ms apart) on a reply: final state not pressed, score 0, server vote_score 0 and no user_vote, consistent (10 toggles = even). 10 toast changes, one per real change."
     },
     "c-member-vote.19": {
-      "result": "untested",
-      "evidence": "Two browser tabs of bob with divergent state not driven in this walk; server toggle semantics seen in .5 (created/updated/removed with the new score returned)."
+      "result": "pass",
+      "evidence": "Two tabs of bob on the same topic; tab A voted up (score 1); tab B (stale, showing 0 / not pressed) clicked up -> toast 'Vote removed', tab B shows 0 and the server score is 0 (toggle semantics keep the server consistent)."
+    },
+    "c-member-vote.20": {
+      "result": "pass",
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob POST /replies/<CAB reply>/vote -> 404 jetonomy_not_found; GET /replies/<CAB reply> -> 404 jetonomy_not_found; POST /posts/<CAB post>/vote -> 404. Partner Program (a member space) topics render the vote control for bob."
     },
     "c-member-vote.21": {
       "result": "pass",
-      "evidence": "finn's -4 topic 'Check out my SEO service - 50% off this week' shows score -4 with a minus sign; bob's down button aria-pressed true, up false."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] finn's -4 topic 'Check out my SEO service - 50% off this week' shows score -4 with a minus sign; bob's down button aria-pressed true, up false."
     },
     "c-member-vote.22": {
       "result": "pass",
-      "evidence": "Pro Reactions: clicking React > Like on a topic added 'Like 1' (pressed) while the vote score stayed 0; removing the reaction left the vote untouched. Both independent."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Pro Reactions: clicking React > Like on a topic added 'Like 1' (pressed) while the vote score stayed 0; removing the reaction left the vote untouched. Both independent."
+    },
+    "c-member-vote.23": {
+      "result": "pass",
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] 390px with the site dark toggle on: vote buttons 44x44 px, active (pressed) state has a distinct background colour vs inactive transparent."
+    },
+    "c-member-vote.24": {
+      "result": "pass",
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] finn clicks the disabled score on a reply: toast 'Your account is currently silenced and cannot post.' (not 'Voting is not available to you here.')."
+    },
+    "c-member-vote.25": {
+      "result": "pass",
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Grouped notice text reads '2 people voted on your reply' with no quotation marks."
     }
   },
-  "proposed_checks": [
-    "- `c-member-vote.26` @member #ui: the vote buttons keep a fixed accessible name ('Vote up' / 'Vote down') and expose state through aria-pressed; replace the 'Remove your upvote' wording in checks 1, 3, 4 and in 'What to verify'."
-  ]
+  "proposed_checks": []
 }

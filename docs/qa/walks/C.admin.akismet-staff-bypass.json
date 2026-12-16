@@ -1,69 +1,69 @@
 {
-  "journey": "C.admin.akismet-staff-bypass",
-  "free": "f5961be1",
-  "pro": "64cbeb2",
-  "walked_at": "2026-12-16T13:37:54Z",
-  "walker": "QA-WB agent, Jetonomy 2.2.1 release walk",
-  "env": {
-    "mode": "combo",
-    "site": "https://forums.local",
-    "themes": [
-      "reign-theme"
-    ],
-    "viewports": [
-      1440
-    ],
-    "schemes": [
-      "light"
-    ],
-    "browser": "headless Chromium via chrome-devtools MCP",
-    "locale": "en_US"
+ "journey": "C.admin.akismet-staff-bypass",
+ "free": "46a7afcd",
+ "pro": "64cbeb2",
+ "walked_at": "2026-12-16T14:51:48Z",
+ "walker": "QA-WE agent, Jetonomy 2.2.1 final walk",
+ "env": {
+  "mode": "combo",
+  "site": "https://forums.local",
+  "themes": [
+   "reign-theme"
+  ],
+  "viewports": [
+   1440
+  ],
+  "schemes": [
+   "light"
+  ],
+  "browser": "headless Chromium via chrome-devtools MCP",
+  "locale": "en_US"
+ },
+ "checks": {
+  "c-admin-akismet-staff-bypass.1": {
+   "result": "pass",
+   "evidence": "Admin POST topic containing the Akismet test string in Help-style public space 49 -> 201 publish, 0 Akismet requests logged. Method: Akismet 5.x installed from wp.org with a dummy key and a temporary mu-plugin that logged and answered rest.akismet.com requests (no live Akismet; spam verdict = the test string); all removed afterwards. Posted through rest_do_request as that user, not by typing in the browser."
   },
-  "checks": {
-    "c-admin-akismet-staff-bypass.1": {
-      "result": "untested",
-      "evidence": "Akismet is not installed on this site (wp-content/plugins holds only jetonomy and jetonomy-pro) and wordpress_api_key is empty, so Akismet::is_available() is false and no spam check can run for anyone."
-    },
-    "c-admin-akismet-staff-bypass.2": {
-      "result": "untested",
-      "evidence": "No Akismet plugin and no API key on this site; the bypass for space admins cannot be told apart from 'Akismet absent'."
-    },
-    "c-admin-akismet-staff-bypass.3": {
-      "result": "untested",
-      "evidence": "No Akismet plugin and no API key on this site."
-    },
-    "c-admin-akismet-staff-bypass.4": {
-      "result": "untested",
-      "evidence": "No Akismet plugin and no API key on this site."
-    },
-    "c-admin-akismet-staff-bypass.5": {
-      "result": "untested",
-      "evidence": "No Akismet plugin and no API key on this site. For reference bob posting the test string 'akismet-guaranteed-spam@example.com' with Akismet absent was published at once (201, status publish), which is the check 8 behaviour, not the expected hold."
-    },
-    "c-admin-akismet-staff-bypass.6": {
-      "result": "untested",
-      "evidence": "No Akismet plugin and no API key on this site, so 'Akismet is called once' cannot be observed."
-    },
-    "c-admin-akismet-staff-bypass.7": {
-      "result": "untested",
-      "evidence": "No Akismet plugin and no API key on this site."
-    },
-    "c-admin-akismet-staff-bypass.8": {
-      "result": "pass",
-      "evidence": "With Akismet not installed bob POST /spaces/49/posts -> 201, status publish, no error or notice (the spam test string was published normally)."
-    },
-    "c-admin-akismet-staff-bypass.9": {
-      "result": "untested",
-      "evidence": "Needs Akismet active with a key and an API timeout; neither exists here."
-    },
-    "c-admin-akismet-staff-bypass.10": {
-      "result": "pass",
-      "evidence": "wp option get wordpress_api_key -> 'Could not get option' (empty), so checks 1-7 and 9 are untested as the check itself instructs."
-    },
-    "c-admin-akismet-staff-bypass.11": {
-      "result": "untested",
-      "evidence": "Settings > Anti-Spam has no Akismet text at all because Akismet is not installed or active; the 'active but not protecting' notice needs the plugin active without a key (a paid third-party plugin not installed here)."
-    }
+  "c-admin-akismet-staff-bypass.2": {
+   "result": "pass",
+   "evidence": "test_editor reply in Help Desk containing the test string -> 201 publish, 0 Akismet requests. Method: Akismet 5.x installed from wp.org with a dummy key and a temporary mu-plugin that logged and answered rest.akismet.com requests (no live Akismet; spam verdict = the test string); all removed afterwards. Posted through rest_do_request as that user, not by typing in the browser."
   },
-  "proposed_checks": []
+  "c-admin-akismet-staff-bypass.3": {
+   "result": "pass",
+   "evidence": "test_moderator reply in Bug Reports with the test string -> 201 publish, 0 Akismet requests. Method: Akismet 5.x installed from wp.org with a dummy key and a temporary mu-plugin that logged and answered rest.akismet.com requests (no live Akismet; spam verdict = the test string); all removed afterwards. Posted through rest_do_request as that user, not by typing in the browser."
+  },
+  "c-admin-akismet-staff-bypass.4": {
+   "result": "pass",
+   "evidence": "test_moderator topic in General Discussion (only the site Moderate capability) with the test string -> 201 publish, 0 requests. Method: Akismet 5.x installed from wp.org with a dummy key and a temporary mu-plugin that logged and answered rest.akismet.com requests (no live Akismet; spam verdict = the test string); all removed afterwards. Posted through rest_do_request as that user, not by typing in the browser."
+  },
+  "c-admin-akismet-staff-bypass.5": {
+   "result": "pass",
+   "evidence": "A trust level 1 member (qa_we_m7) topic with the test string -> 201 with status spam (1 Akismet request answered 'true'); the author can read it (200, status spam) and a guest gets 404. (test_subscriber hit the 429 rate limit, so a fresh member was used.) Method: Akismet 5.x installed from wp.org with a dummy key and a temporary mu-plugin that logged and answered rest.akismet.com requests (no live Akismet; spam verdict = the test string); all removed afterwards. Posted through rest_do_request as that user, not by typing in the browser."
+  },
+  "c-admin-akismet-staff-bypass.6": {
+   "result": "pass",
+   "evidence": "A member's normal reply -> 201 publish and exactly 1 comment-check request. Method: Akismet 5.x installed from wp.org with a dummy key and a temporary mu-plugin that logged and answered rest.akismet.com requests (no live Akismet; spam verdict = the test string); all removed afterwards. Posted through rest_do_request as that user, not by typing in the browser."
+  },
+  "c-admin-akismet-staff-bypass.7": {
+   "result": "pass",
+   "evidence": "test_moderator (editor with Moderate) topic with the spam string in Help Desk, not a space moderator there -> 201 publish, 0 requests. Method: Akismet 5.x installed from wp.org with a dummy key and a temporary mu-plugin that logged and answered rest.akismet.com requests (no live Akismet; spam verdict = the test string); all removed afterwards. Posted through rest_do_request as that user, not by typing in the browser."
+  },
+  "c-admin-akismet-staff-bypass.8": {
+   "result": "pass",
+   "evidence": "With Akismet deactivated, bob POST topic (even with the test string) -> 201 publish, no error or notice. Method: Akismet 5.x installed from wp.org with a dummy key and a temporary mu-plugin that logged and answered rest.akismet.com requests (no live Akismet; spam verdict = the test string); all removed afterwards. Posted through rest_do_request as that user, not by typing in the browser."
+  },
+  "c-admin-akismet-staff-bypass.9": {
+   "result": "pass",
+   "evidence": "Akismet transport forced to a WP_Error timeout ('cURL error 28'): a member reply -> 201 publish (fails open, 3 retries logged), no fatal. Method: Akismet 5.x installed from wp.org with a dummy key and a temporary mu-plugin that logged and answered rest.akismet.com requests (no live Akismet; spam verdict = the test string); all removed afterwards. Posted through rest_do_request as that user, not by typing in the browser."
+  },
+  "c-admin-akismet-staff-bypass.10": {
+   "result": "pass",
+   "evidence": "wp option get wordpress_api_key was empty at the start (so no live Akismet is possible); key set to a dummy for the stubbed run and deleted again."
+  },
+  "c-admin-akismet-staff-bypass.11": {
+   "result": "pass",
+   "evidence": "Akismet active with no key: Settings > Anti-Spam says 'Akismet is active but has no API key, so new topics and replies are not checked for spam.' with an Add an Akismet API key link. Method: Akismet 5.x installed from wp.org with a dummy key and a temporary mu-plugin that logged and answered rest.akismet.com requests (no live Akismet; spam verdict = the test string); all removed afterwards. Posted through rest_do_request as that user, not by typing in the browser."
+  }
+ },
+ "proposed_checks": []
 }

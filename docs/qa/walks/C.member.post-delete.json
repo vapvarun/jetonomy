@@ -1,9 +1,9 @@
 {
   "journey": "C.member.post-delete",
-  "free": "f5961be1",
+  "free": "46a7afcd",
   "pro": "64cbeb2",
-  "walked_at": "2026-12-16T13:33:47Z",
-  "walker": "QA-WA agent, Jetonomy 2.2.1 release walk",
+  "walked_at": "2026-12-16T14:52:03Z",
+  "walker": "QA-WD agent, Jetonomy 2.2.1 release walk",
   "env": {
     "mode": "combo",
     "site": "https://forums.local",
@@ -11,12 +11,10 @@
       "reign-theme"
     ],
     "viewports": [
-      1440,
-      390
+      1440
     ],
     "schemes": [
-      "light",
-      "dark"
+      "light"
     ],
     "browser": "headless Chromium via chrome-devtools MCP",
     "locale": "en_US"
@@ -24,79 +22,79 @@
   "checks": {
     "c-member-post-delete.1": {
       "result": "pass",
-      "evidence": "bob on his own topic QA-WA ui delete topic: More options > Delete > modal 'Are you sure you want to delete this topic?' Confirm -> returned to /community/s/show-and-tell/; topic absent from space page, community home, search and tag page."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob on his own topic QA-WA ui delete topic: More options > Delete > modal 'Are you sure you want to delete this topic?' Confirm -> returned to /community/s/show-and-tell/; topic absent from space page, community home, search and tag page."
     },
     "c-member-post-delete.2": {
       "result": "pass",
-      "evidence": "Guest GET of the deleted topic URL -> HTTP 404 and no body text."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Guest GET of the deleted topic URL -> HTTP 404 and no body text."
     },
     "c-member-post-delete.3": {
       "result": "pass",
-      "evidence": "DELETE /posts/705 as bob -> 200 {deleted:true}; GET as guest and alice -> 404 jetonomy_not_found; GET as bob -> 200 status trash."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] DELETE /posts/705 as bob -> 200 {deleted:true}; GET as guest and alice -> 404 jetonomy_not_found; GET as bob -> 200 status trash."
     },
     "c-member-post-delete.4": {
       "result": "pass",
-      "evidence": "Clicked Cancel in the confirm modal: modal closed, URL unchanged, REST status still publish."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Clicked Cancel in the confirm modal: modal closed, URL unchanged, REST status still publish."
     },
     "c-member-post-delete.5": {
       "result": "pass",
-      "evidence": "alice on bob's topic: no Delete item (Bookmarks, Follow, Share only)."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] alice on bob's topic: no Delete item (Bookmarks, Follow, Share only)."
     },
     "c-member-post-delete.6": {
       "result": "pass",
-      "evidence": "DELETE /posts/705 as alice -> 403 jetonomy_forbidden."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] DELETE /posts/705 as alice -> 403 jetonomy_forbidden."
+    },
+    "c-member-post-delete.7": {
+      "result": "pass",
+      "evidence": "bob with Delete own posts removed (role mapping, restored after): the post menu on his own topic shows Edit but no Delete, DELETE /posts/{id} -> 403 jetonomy_forbidden."
     },
     "c-member-post-delete.8": {
       "result": "pass",
-      "evidence": "Topic with 3 replies (alice, maya, bob) deleted by bob: replies stay status publish under the trashed topic (orphaned per contract), counters follow: space post_count 13->12, bob post_count 21->20, alice reply_count 59->58. Replies are hidden from the public via the trashed parent (see .19)."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Topic with 3 replies (alice, maya, bob) deleted by bob: replies stay status publish under the trashed topic (orphaned per contract), counters follow: space post_count 13->12, bob post_count 21->20, alice reply_count 59->58. Replies are hidden from the public via the trashed parent (see .19)."
     },
     "c-member-post-delete.9": {
       "result": "pass",
-      "evidence": "After delete: space post_count -1, author profile post_count -1 (see .8). Home count not separately read."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] After delete: space post_count -1, author profile post_count -1 (see .8). Home count not separately read."
     },
     "c-member-post-delete.10": {
       "result": "pass",
-      "evidence": "Q&A topic 712 with accepted reply 2666, trashed by test_moderator in the UI: alice reputation unchanged 1166->1166; GET /notifications as bob lists only moderation:712 (the three reply_to_post rows for that topic are hidden although still in the table); accepted_reply_id stays 2666 for restore."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Q&A topic 712 with accepted reply 2666, trashed by test_moderator in the UI: alice reputation unchanged 1166->1166; GET /notifications as bob lists only moderation:712 (the three reply_to_post rows for that topic are hidden although still in the table); accepted_reply_id stays 2666 for restore."
     },
     "c-member-post-delete.11": {
       "result": "pass",
-      "evidence": "alice bookmarked and followed a topic that bob then deleted: /community/u/alice/bookmarks/ shows no row for it, her notifications list has no dead link."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] alice bookmarked and followed a topic that bob then deleted: /community/u/alice/bookmarks/ shows no row for it, her notifications list has no dead link."
     },
     "c-member-post-delete.12": {
       "result": "pass",
-      "evidence": "test_moderator deleted bob's topic 712 via More options > Delete > Confirm; it appears under /community/mod/?view=trash with Restore and Delete permanently buttons. Moderation notification sent to bob (type moderation); reason wording not inspected."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] test_moderator deleted bob's topic 712 via More options > Delete > Confirm; it appears under /community/mod/?view=trash with Restore and Delete permanently buttons. Moderation notification sent to bob (type moderation); reason wording not inspected."
     },
     "c-member-post-delete.13": {
       "result": "pass",
-      "evidence": "Second DELETE of an already-trashed topic -> 409 jetonomy_already_trashed (no PHP error). Two-tab UI race not driven."
-    },
-    "c-member-post-delete.15": {
-      "result": "pass",
-      "evidence": "DELETE a finn-authored topic as finn -> 403 jetonomy_user_silenced."
-    },
-    "c-member-post-delete.16": {
-      "result": "pass",
-      "evidence": "/community/subscriptions/ as alice shows the deleted topic as 'No longer available' with an Unfollow button."
-    },
-    "c-member-post-delete.17": {
-      "result": "pass",
-      "evidence": "Replies are left status publish under the trashed topic by contract; counters follow (alice reply_count 60->58 on trash, back to 60 on restore) and they are not listed publicly."
-    },
-    "c-member-post-delete.18": {
-      "result": "pass",
-      "evidence": "Restored topic 712 from /community/mod/?view=trash in the UI: status publish, accepted_reply_id 2666 kept, 3 replies publish, space post_count 15->16, alice reply_count 58->60."
-    },
-    "c-member-post-delete.19": {
-      "result": "pass",
-      "evidence": "Guest /community/u/bob/replies/ lists bob's live replies (control 'QA-WA dblclick test reply' present) but not 'QA-WA reply c' from the trashed topic."
-    },
-    "c-member-post-delete.7": {
-      "result": "untested",
-      "evidence": "Needs the Delete own posts permission removed from the Member role (shared site); not changed."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Second DELETE of an already-trashed topic -> 409 jetonomy_already_trashed (no PHP error). Two-tab UI race not driven."
     },
     "c-member-post-delete.14": {
       "result": "pass",
-      "evidence": "Delete confirm clicked while Offline: topic stays (still on the topic page), message 'Failed to delete.'."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Delete confirm clicked while Offline: topic stays (still on the topic page), message 'Failed to delete.'."
+    },
+    "c-member-post-delete.15": {
+      "result": "pass",
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] DELETE a finn-authored topic as finn -> 403 jetonomy_user_silenced."
+    },
+    "c-member-post-delete.16": {
+      "result": "pass",
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] /community/subscriptions/ as alice shows the deleted topic as 'No longer available' with an Unfollow button."
+    },
+    "c-member-post-delete.17": {
+      "result": "pass",
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Replies are left status publish under the trashed topic by contract; counters follow (alice reply_count 60->58 on trash, back to 60 on restore) and they are not listed publicly."
+    },
+    "c-member-post-delete.18": {
+      "result": "pass",
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Restored topic 712 from /community/mod/?view=trash in the UI: status publish, accepted_reply_id 2666 kept, 3 replies publish, space post_count 15->16, alice reply_count 58->60."
+    },
+    "c-member-post-delete.19": {
+      "result": "pass",
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Guest /community/u/bob/replies/ lists bob's live replies (control 'QA-WA dblclick test reply' present) but not 'QA-WA reply c' from the trashed topic."
     }
   },
   "proposed_checks": []

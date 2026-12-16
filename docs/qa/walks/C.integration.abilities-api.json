@@ -1,105 +1,107 @@
 {
-  "journey": "C.integration.abilities-api",
-  "free": "f5961be1",
-  "pro": "64cbeb2",
-  "walked_at": "2026-12-16T13:42:48Z",
-  "walker": "QA-WB agent, Jetonomy 2.2.1 release walk",
-  "env": {
-    "mode": "combo",
-    "site": "https://forums.local",
-    "themes": [
-      "reign-theme"
-    ],
-    "viewports": [],
-    "schemes": [],
-    "browser": "headless Chromium via chrome-devtools MCP",
-    "locale": "en_US"
+ "journey": "C.integration.abilities-api",
+ "free": "46a7afcd",
+ "pro": "64cbeb2",
+ "walked_at": "2026-12-16T14:52:23Z",
+ "walker": "QA-WE agent, Jetonomy 2.2.1 final walk",
+ "env": {
+  "mode": "combo",
+  "site": "https://forums.local",
+  "themes": [
+   "reign-theme"
+  ],
+  "viewports": [
+   1440
+  ],
+  "schemes": [],
+  "browser": "headless Chromium via chrome-devtools MCP",
+  "locale": "en_US"
+ },
+ "checks": {
+  "c-integration-abilities-api.1": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Admin GET /wp-abilities/v1/abilities (WordPress 7.2): 42 abilities, 19 under jetonomy/ (create-post, get-post, list-posts, create-reply, list-replies, vote, list-spaces, get-space, join-space, list-space-members, create-space, get-user-profile, list-notifications, mark-notifications-read, get-activity, flag-content, moderate-content, list-flags, search) plus 23 jetonomy-pro/. Run through rest_do_request, not a browser."
   },
-  "checks": {
-    "c-integration-abilities-api.1": {
-      "result": "pass",
-      "evidence": "Admin GET /wp-abilities/v1/abilities (WordPress 7.2): 42 abilities, 19 under jetonomy/ (create-post, get-post, list-posts, create-reply, list-replies, vote, list-spaces, get-space, join-space, list-space-members, create-space, get-user-profile, list-notifications, mark-notifications-read, get-activity, flag-content, moderate-content, list-flags, search) plus 23 jetonomy-pro/. Run through rest_do_request, not a browser."
-    },
-    "c-integration-abilities-api.2": {
-      "result": "pass",
-      "evidence": "bob ran jetonomy/create-post into Feature Requests (space 49): 200 with id 1409 and the topic url; it exists in the space like a POST /spaces/49/posts topic."
-    },
-    "c-integration-abilities-api.3": {
-      "result": "pass",
-      "evidence": "bob create-reply on that topic -> 200 reply 2755; alice vote +1 -> {vote_score 1, user_vote 1}. (The author's own vote is refused, see .16.)"
-    },
-    "c-integration-abilities-api.4": {
-      "result": "pass",
-      "evidence": "bob jetonomy/search query 'dark mode' returns posts 324, 248, 315, 489, 1407, 347, 372; GET /search q=dark mode returns the same ids in the same order. The ability's input key is 'query' (not q)."
-    },
-    "c-integration-abilities-api.5": {
-      "result": "pass",
-      "evidence": "alice flag-content on bob's reply (reason spam) -> 200 flag_id 38; the repeat -> 409 jetonomy_already_flagged."
-    },
-    "c-integration-abilities-api.6": {
-      "result": "pass",
-      "evidence": "test_moderator (site Editor with Moderate) list-flags -> 200 with the three flags on that reply; moderate-content (DELETE, action spam on that reply) -> 200 success, new_status spam. The reply sits in Feature Requests, not Bug Reports, covered by his site-wide capability."
-    },
-    "c-integration-abilities-api.7": {
-      "result": "pass",
-      "evidence": "Guest jetonomy/create-post -> 401 rest_ability_cannot_execute; no topic created."
-    },
-    "c-integration-abilities-api.8": {
-      "result": "pass",
-      "evidence": "bob list-flags -> 403 rest_ability_cannot_execute; moderate-content with DELETE -> 403 rest_ability_cannot_execute; with POST -> 405 rest_ability_invalid_method 'Abilities that perform destructive actions require DELETE method.'"
-    },
-    "c-integration-abilities-api.9": {
-      "result": "pass",
-      "evidence": "finn create-post and vote -> 403 rest_ability_cannot_execute (generic Abilities refusal)."
-    },
-    "c-integration-abilities-api.10": {
-      "result": "pass",
-      "evidence": "bob create-reply on the closed 'Scheduled maintenance on Saturday' topic (490) -> 403 jetonomy_post_closed; test_moderator on the same topic -> 200 (reply 2756, to be deleted)."
-    },
-    "c-integration-abilities-api.11": {
-      "result": "pass",
-      "evidence": "bob create-post into the archived 2025 Hackathon (space 36) -> 403 jetonomy_space_restricted."
-    },
-    "c-integration-abilities-api.12": {
-      "result": "pass",
-      "evidence": "Used alice (not a member; bob is a member of Customer Advisory Board after the invite walk): get-space and list-posts for space 38 -> 403 rest_ability_cannot_execute, byte-identical to get-space/list-posts for the missing id 99999."
-    },
-    "c-integration-abilities-api.13": {
-      "result": "pass",
-      "evidence": "maya join-space: Off-Topic Lounge -> {status joined}; Mentorship Circle (approval) and Partner Program (approval) -> {status pending_approval}. Both requests withdrawn afterwards. Feature Requests was already a member space, I used another open space."
-    },
-    "c-integration-abilities-api.14": {
-      "result": "blocked",
-      "evidence": "Needs a WordPress below 6.9; this site runs WordPress 7.2 and the Abilities API is present."
-    },
-    "c-integration-abilities-api.15": {
-      "result": "pass",
-      "evidence": "list-posts limit=50 on General Discussion (44 topics): 44 posts with total 44, has_more false, 569 ms including a CLI boot. The site has 372 topics overall, not a 2000-topic space, so the scale was not reproduced."
-    },
-    "c-integration-abilities-api.16": {
-      "result": "pass",
-      "evidence": "bob vote +1 and -1 on his own topic via the ability -> 400 jetonomy_self_vote 'You cannot vote on your own content.', the same code and text as POST /posts/{id}/vote."
-    },
-    "c-integration-abilities-api.17": {
-      "result": "pass",
-      "evidence": "maya flag-content with reason 'off-topic' and carlos with 'inappropriate' -> two flags stored with off_topic and offensive; the moderator list-flags shows them with reporter ids 28 and 37. (The moderation queue UI card was not reopened.)"
-    },
-    "c-integration-abilities-api.18": {
-      "result": "pass",
-      "evidence": "alice flag-content on a Customer Advisory Board reply -> 404 jetonomy_flag_target_missing; bob flags his own reply -> 400 jetonomy_flag_self; alice flags the same reply again -> 409 jetonomy_already_flagged: the same refusals as POST /flags."
-    },
-    "c-integration-abilities-api.20": {
-      "result": "pass",
-      "evidence": "Admin list-flags: 13 flags; every flag raised by a member carries that member's user_id; the one with user_id 0 (flag 29) is created by an auto-moderation rule ('Flagged automatically by a moderation rule.'), which has no reporter."
-    },
-    "c-integration-abilities-api.21": {
-      "result": "pass",
-      "evidence": "Guest search filter=tags query 'partner' -> no tags (partner-pricing, used only in a private space, is hidden; admin sees it with count 1); guest query 'billing' -> tag billing with post_count 40."
-    },
-    "c-integration-abilities-api.22": {
-      "result": "pass",
-      "evidence": "bob list-posts General Discussion limit 5, after = previous after + items returned: 9 pages, 44 unique ids, no repeats or gaps, has_more true until the last page (4 items, has_more false)."
-    }
+  "c-integration-abilities-api.2": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob ran jetonomy/create-post into Feature Requests (space 49): 200 with id 1409 and the topic url; it exists in the space like a POST /spaces/49/posts topic."
   },
-  "proposed_checks": []
+  "c-integration-abilities-api.3": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob create-reply on that topic -> 200 reply 2755; alice vote +1 -> {vote_score 1, user_vote 1}. (The author's own vote is refused, see .16.)"
+  },
+  "c-integration-abilities-api.4": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob jetonomy/search query 'dark mode' returns posts 324, 248, 315, 489, 1407, 347, 372; GET /search q=dark mode returns the same ids in the same order. The ability's input key is 'query' (not q)."
+  },
+  "c-integration-abilities-api.5": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] alice flag-content on bob's reply (reason spam) -> 200 flag_id 38; the repeat -> 409 jetonomy_already_flagged."
+  },
+  "c-integration-abilities-api.6": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] test_moderator (site Editor with Moderate) list-flags -> 200 with the three flags on that reply; moderate-content (DELETE, action spam on that reply) -> 200 success, new_status spam. The reply sits in Feature Requests, not Bug Reports, covered by his site-wide capability."
+  },
+  "c-integration-abilities-api.7": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Guest jetonomy/create-post -> 401 rest_ability_cannot_execute; no topic created."
+  },
+  "c-integration-abilities-api.8": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob list-flags -> 403 rest_ability_cannot_execute; moderate-content with DELETE -> 403 rest_ability_cannot_execute; with POST -> 405 rest_ability_invalid_method 'Abilities that perform destructive actions require DELETE method.'"
+  },
+  "c-integration-abilities-api.9": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] finn create-post and vote -> 403 rest_ability_cannot_execute (generic Abilities refusal)."
+  },
+  "c-integration-abilities-api.10": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob create-reply on the closed 'Scheduled maintenance on Saturday' topic (490) -> 403 jetonomy_post_closed; test_moderator on the same topic -> 200 (reply 2756, to be deleted)."
+  },
+  "c-integration-abilities-api.11": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob create-post into the archived 2025 Hackathon (space 36) -> 403 jetonomy_space_restricted."
+  },
+  "c-integration-abilities-api.12": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Used alice (not a member; bob is a member of Customer Advisory Board after the invite walk): get-space and list-posts for space 38 -> 403 rest_ability_cannot_execute, byte-identical to get-space/list-posts for the missing id 99999."
+  },
+  "c-integration-abilities-api.13": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] maya join-space: Off-Topic Lounge -> {status joined}; Mentorship Circle (approval) and Partner Program (approval) -> {status pending_approval}. Both requests withdrawn afterwards. Feature Requests was already a member space, I used another open space."
+  },
+  "c-integration-abilities-api.14": {
+   "result": "blocked",
+   "evidence": "Needs WordPress below 6.9 (allowed blocked reason); this site runs WordPress 7.2 with the Abilities API present."
+  },
+  "c-integration-abilities-api.15": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] list-posts limit=50 on General Discussion (44 topics): 44 posts with total 44, has_more false, 569 ms including a CLI boot. The site has 372 topics overall, not a 2000-topic space, so the scale was not reproduced."
+  },
+  "c-integration-abilities-api.16": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob vote +1 and -1 on his own topic via the ability -> 400 jetonomy_self_vote 'You cannot vote on your own content.', the same code and text as POST /posts/{id}/vote."
+  },
+  "c-integration-abilities-api.17": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] maya flag-content with reason 'off-topic' and carlos with 'inappropriate' -> two flags stored with off_topic and offensive; the moderator list-flags shows them with reporter ids 28 and 37. (The moderation queue UI card was not reopened.)"
+  },
+  "c-integration-abilities-api.18": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] alice flag-content on a Customer Advisory Board reply -> 404 jetonomy_flag_target_missing; bob flags his own reply -> 400 jetonomy_flag_self; alice flags the same reply again -> 409 jetonomy_already_flagged: the same refusals as POST /flags."
+  },
+  "c-integration-abilities-api.20": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Admin list-flags: 13 flags; every flag raised by a member carries that member's user_id; the one with user_id 0 (flag 29) is created by an auto-moderation rule ('Flagged automatically by a moderation rule.'), which has no reporter."
+  },
+  "c-integration-abilities-api.21": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Guest search filter=tags query 'partner' -> no tags (partner-pricing, used only in a private space, is hidden; admin sees it with count 1); guest query 'billing' -> tag billing with post_count 40."
+  },
+  "c-integration-abilities-api.22": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob list-posts General Discussion limit 5, after = previous after + items returned: 9 pages, 44 unique ids, no repeats or gaps, has_more true until the last page (4 items, has_more false)."
+  }
+ },
+ "proposed_checks": []
 }

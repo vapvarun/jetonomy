@@ -1,9 +1,9 @@
 {
  "journey": "C.gating.roster-role-is-a-per-person-decision",
- "free": "f5961be1",
+ "free": "46a7afcd",
  "pro": "64cbeb2",
- "walked_at": "2026-12-16T13:28:34Z",
- "walker": "QA-WC agent, Jetonomy 2.2.1 release walk",
+ "walked_at": "2026-12-16T14:19:34Z",
+ "walker": "QA-WE agent, Jetonomy 2.2.1 final walk",
  "env": {
   "mode": "combo",
   "site": "https://forums.local",
@@ -11,8 +11,8 @@
    "reign-theme"
   ],
   "viewports": [
-   1440,
-   390
+   390,
+   1440
   ],
   "schemes": [
    "light",
@@ -23,56 +23,56 @@
  },
  "checks": {
   "c-gating-roster-role-is-a-per-person-decision.1": {
-   "result": "blocked",
-   "evidence": "Needs a membership plugin (or LMS) and the Sync Members button: this site has no membership adapter installed, the Membership rule type is a disabled option in the builder, and pressing Sync Members on a membership rule answers \"Synced 0 existing members.\" Roster admissions through the membership hook were walked instead in earlier passes."
+   "result": "pass",
+   "evidence": "Installed PMPro 3.2.2 (wp.org zip; removed at the end) with a QA-WE Plan level; three subscribers (alice, bob, carlos) held it. Access Rules tab: added a PMPro rule for that level, pressed Sync Members -> notice 'Synced 3 existing members.' and the Members tab lists Alice Chen, Bob Martinez and Carlos Mendes (plus the creator varundubey)."
   },
   "c-gating-roster-role-is-a-per-person-decision.2": {
    "result": "pass",
-   "evidence": "Roles of the three people admitted by rules (user 2, 28, 30): Viewer, Member, Member; none Moderator or Admin."
+   "evidence": "Members tab roles of the three rule-admitted people: all Member (select value member); only the creator varundubey is Admin; none Moderator or Admin."
   },
   "c-gating-roster-role-is-a-per-person-decision.3": {
-   "result": "fail",
-   "evidence": "Admin set Maya to Moderator on the Members tab -> toast \"Role updated.\" (UI) and role moderator stored. Then re-firing jetonomy_membership_activated for her membership rule (what a sync or renewal does) reset her tier row to member (role moderator -> member, source stayed tier). Expected: she keeps that role after the next sync. SpaceMember::add() is meant never to lower a role, but for tier rows it did. Reproducible via PATCH /spaces/226/members/28 role=moderator then do_action. Looks like a product bug (not run through the Sync Members button itself)."
+   "result": "pass",
+   "evidence": "Admin set Alice (a tier-admitted member) to Moderator on the Members tab -> toast 'Role updated.'. Then pressed Sync Members on the PMPro rule AND re-fired jetonomy_membership_activated for her (what a renewal does): DB role stayed moderator both times (row source flipped to manual by the promotion, so she is no longer a plan-ended row). Was a fail at f5961be1; fixed at 46a7afcd."
   },
   "c-gating-roster-role-is-a-per-person-decision.4": {
    "result": "pass",
-   "evidence": "GET /spaces/226/members as admin returns roles matching the Members tab."
+   "evidence": "GET /spaces/307/members as admin (rest_do_request) -> [1 admin, 30 moderator, 31 member, 37 member], matching the Members tab selects."
   },
   "c-gating-roster-role-is-a-per-person-decision.5": {
    "result": "pass",
-   "evidence": "bob (space admin of Partner Program) PATCH member roles in space 37 -> 200; PATCH in the gating space 226 -> 403 jetonomy_forbidden \"You do not have permission to perform this action.\" Alice's role there was changed to moderator during this and restored to member."
+   "evidence": "bob PATCH /spaces/37/members/33 role moderator in Partner Program (bob is its space admin) -> 200 (restored to member); same PATCH on space 307 -> 403 jetonomy_forbidden 'You do not have permission to perform this action.'."
   },
   "c-gating-roster-role-is-a-per-person-decision.6": {
    "result": "pass",
-   "evidence": "A plain roster member (qawc_two, role member) PATCH /spaces/{id}/members/{own id} role admin over HTTP -> 403 jetonomy_forbidden \"You do not have permission to perform this action.\" and the stored role stayed member."
+   "evidence": "carlos (plain roster member) PATCH /spaces/307/members/37 role admin -> 403 jetonomy_forbidden; stored role still member."
   },
   "c-gating-roster-role-is-a-per-person-decision.7": {
    "result": "pass",
-   "evidence": "Admin PATCH own role member on the space where he is the only admin -> 400 jetonomy_cannot_self_demote \"You cannot remove your own admin role. Ask another admin to do it.\""
+   "evidence": "Admin PATCH own role member as the only admin of space 307 -> 400 jetonomy_cannot_self_demote 'You cannot remove your own admin role. Ask another admin to do it.'."
   },
   "c-gating-roster-role-is-a-per-person-decision.8": {
    "result": "pass",
-   "evidence": "Built a 329-person roster (300 created users plus the seeded ones): the Members tab shows \"1-25 of 329\" with a pager down to page 14 (\"326-329 of 329\"), and the Search Members box (id jetonomy-member-filter, \"Name, username or email\") finds Grace Oluwaseun Adeyemi-Whitfield and \"QA-WC Member 299\" from a later page."
+   "evidence": "Created 300 QA-WE users on space 307's roster plus Grace: Members tab shows '1-25 of 306' and a pager (1 2 3 ... 13 Next); typing Grace in the Search Members box (jetonomy-member-filter) and pressing Enter (?ms=Grace) finds 'Grace Oluwaseun Adeyemi-Whitfield' who is on a later page. Synthetic input events alone do not filter; real Enter does."
   },
   "c-gating-roster-role-is-a-per-person-decision.9": {
    "result": "pass",
-   "evidence": "Members tab at 1440 with Grace Oluwaseun Adeyemi-Whitfield: row shows the full name without overflow (name element not clipped)."
+   "evidence": "Members tab at 1440: Grace's name element is white-space normal (wraps), 231px wide on one line, cell scrollWidth == clientWidth (680), page scrollWidth 1440 = viewport; no clipping."
   },
   "c-gating-roster-role-is-a-per-person-decision.10": {
    "result": "pass",
-   "evidence": "Members tab at 390: scrollWidth 390, rows are display:flex with block cells (stacked), full name 232px wide and not overflowing."
+   "evidence": "Members tab at 390x844 mobile: document scrollWidth 390, rows are display:flex wrap with the user cell full row width (366px); other columns collapse (WP responsive table); no horizontal overflow."
   },
   "c-gating-roster-role-is-a-per-person-decision.11": {
    "result": "pass",
-   "evidence": "Admin POST /spaces/226/members with user_id 31 -> 201 joined; user already in the space -> 409 jetonomy_already_member \"That user is already in this space.\""
+   "evidence": "Admin POST /spaces/307/members user_id 2 -> 201 {status joined, role member}; user on the roster as member/manual; repeating -> 409 jetonomy_already_member 'That user is already in this space.'."
   },
   "c-gating-roster-role-is-a-per-person-decision.12": {
    "result": "pass",
-   "evidence": "Walked carefully on the 329-member space: the roster pages at 25 (\"1-25 of 329 1 2 3 ... 14 Next\"), the second box \"Search users by name or email...\" is the Add Member box, and the Search Members box under the roster does filter; a member on a later page (QA-WC Member 299) is found by name. My earlier suspicion that search did not filter came from typing into the Add Member box."
+   "evidence": "Space 307 Members tab with 306 people: '1-25 of 306', pager to page 13, Search Members finds Grace (later page) by name after Enter."
   },
   "c-gating-roster-role-is-a-per-person-decision.13": {
    "result": "pass",
-   "evidence": "Admin POST /spaces/226/members user_id -> 201 and on the roster; test_subscriber POST -> 403 jetonomy_forbidden; repeat for the same user -> 409."
+   "evidence": "Admin POST /spaces/307/members user_id 2 -> 201 and on roster; test_subscriber POST user 32 -> 403 jetonomy_forbidden; repeat for the same user -> 409."
   }
  },
  "proposed_checks": []

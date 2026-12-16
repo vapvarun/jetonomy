@@ -1,9 +1,9 @@
 {
   "journey": "C.member.mention",
-  "free": "f5961be1",
+  "free": "46a7afcd",
   "pro": "64cbeb2",
-  "walked_at": "2026-12-16T13:33:47Z",
-  "walker": "QA-WA agent, Jetonomy 2.2.1 release walk",
+  "walked_at": "2026-12-16T14:52:03Z",
+  "walker": "QA-WD agent, Jetonomy 2.2.1 release walk",
   "env": {
     "mode": "combo",
     "site": "https://forums.local",
@@ -15,8 +15,7 @@
       390
     ],
     "schemes": [
-      "light",
-      "dark"
+      "light"
     ],
     "browser": "headless Chromium via chrome-devtools MCP",
     "locale": "en_US"
@@ -24,79 +23,79 @@
   "checks": {
     "c-member-mention.1": {
       "result": "pass",
-      "evidence": "bob's reply with '@alice' (and '@grace') saved; the page render links each handle to /community/u/<login>/ (e.g. @alice > https://forums.local/community/u/alice/)."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob's reply with '@alice' (and '@grace') saved; the page render links each handle to /community/u/<login>/ (e.g. @alice > https://forums.local/community/u/alice/)."
     },
     "c-member-mention.2": {
       "result": "pass",
-      "evidence": "alice has exactly one mention notification (type mention, actor bob) for the reply (ids 2185, 2851, 2853)."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] alice has exactly one mention notification (type mention, actor bob) for the reply (ids 2185, 2851, 2853)."
     },
     "c-member-mention.3": {
       "result": "pass",
-      "evidence": "Mailpit: 'You were mentioned by Bob Martinez' subject '[Jetonomy Community] You were mentioned by Bob Martinez'; body 'Hi Alice Chen, Bob Martinez mentioned you in \"Dark mode toggle in user preferences\" ... View Topic' (site title is 'Jetonomy Community')."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Mailpit: 'You were mentioned by Bob Martinez' subject '[Jetonomy Community] You were mentioned by Bob Martinez'; body 'Hi Alice Chen, Bob Martinez mentioned you in \"Dark mode toggle in user preferences\" ... View Topic' (site title is 'Jetonomy Community')."
     },
     "c-member-mention.4": {
       "result": "pass",
-      "evidence": "bob replied '@alice' on alice's own topic: alice got one mention notification and one mention email, and no separate 'replied to your topic' row or email for that reply."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob replied '@alice' on alice's own topic: alice got one mention notification and one mention email, and no separate 'replied to your topic' row or email for that reply."
     },
     "c-member-mention.5": {
       "result": "pass",
-      "evidence": "maya follows topic 325 (subscription row set up by me); bob replied '@maya': maya got one mention notification and one mention email, no reply_to_post notification for that reply; OP alice got the reply notice as usual."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] maya follows topic 325 (subscription row set up by me); bob replied '@maya': maya got one mention notification and one mention email, no reply_to_post notification for that reply; OP alice got the reply notice as usual."
     },
     "c-member-mention.6": {
       "result": "pass",
-      "evidence": "'@alice and again @alice': two links rendered, one notification for alice."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] '@alice and again @alice': two links rendered, one notification for alice."
     },
     "c-member-mention.7": {
       "result": "pass",
-      "evidence": "New topic body with @alice (id 886): one mention notification for alice."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] New topic body with @alice (id 886): one mention notification for alice."
     },
     "c-member-mention.8": {
       "result": "pass",
-      "evidence": "POST reply with '@alice' via REST -> 201, content keeps raw '@alice' text (no content_html key); the page links it; GET /notifications as alice shows the mention."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] POST reply with '@alice' via REST -> 201, content keeps raw '@alice' text (no content_html key); the page links it; GET /notifications as alice shows the mention."
     },
     "c-member-mention.9": {
       "result": "pass",
-      "evidence": "'@nobodyhere' reply: saved, rendered as plain text, no link, no notification, no error (201)."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] '@nobodyhere' reply: saved, rendered as plain text, no link, no notification, no error (201)."
     },
     "c-member-mention.10": {
       "result": "pass",
-      "evidence": "bob's private reply '@alice' on topic 324 (alice not OP/mod): no notification for alice and no email; only the OP aisha was notified. The 'she may read it -> exactly one' half not run."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob's private reply '@alice' on topic 324 (alice not OP/mod): no notification for alice and no email; only the OP aisha was notified. The 'she may read it -> exactly one' half not run."
     },
     "c-member-mention.11": {
-      "result": "untested",
-      "evidence": "Needs alice removed from Customer Advisory Board (membership change on seeded private space); not done."
+      "result": "pass",
+      "evidence": "alice is not a member of Customer Advisory Board; bob (temporarily added as member, removed after) replied '@alice and @carlos' and then '@priya' (a member): priya got a mention notification, alice got none. Both replies deleted."
     },
     "c-member-mention.12": {
       "result": "pass",
-      "evidence": "finn cannot post: reply POST -> 403 jetonomy_user_silenced, so no mention notification is created."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] finn cannot post: reply POST -> 403 jetonomy_user_silenced, so no mention notification is created."
     },
     "c-member-mention.13": {
       "result": "pass",
-      "evidence": "Set alice's profile settings notifications.mention web=false,email=false, bob replied '@alice' on a topic she does not own: no notification row and no email for alice (only the OP). Settings restored to NULL (original)."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Set alice's profile settings notifications.mention web=false,email=false, bob replied '@alice' on a topic she does not own: no notification row and no email for alice (only the OP). Settings restored to NULL (original)."
     },
     "c-member-mention.14": {
       "result": "pass",
-      "evidence": "@ autocomplete for 'gra' lists 'Grace Oluwaseun Adeyemi-Whitfield @grace' in full (name wraps, no ellipsis, white-space normal) with a 48px gravatar image; selecting it saved a link to /community/u/grace/. Her avatar is a gravatar default image, not initials."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] @ autocomplete for 'gra' lists 'Grace Oluwaseun Adeyemi-Whitfield @grace' in full (name wraps, no ellipsis, white-space normal) with a 48px gravatar image; selecting it saved a link to /community/u/grace/. Her avatar is a gravatar default image, not initials."
     },
     "c-member-mention.15": {
       "result": "pass",
-      "evidence": "bob mentions @bob in a reply: no mention notification for bob."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob mentions @bob in a reply: no mention notification for bob."
+    },
+    "c-member-mention.16": {
+      "result": "pass",
+      "evidence": "bob replied 'مرحبا @omar كيف حالك اليوم؟': content dir=auto resolves rtl; the @omar link sits directly after the first Arabic word in the right-to-left flow (right edge 306 vs text start 342); omar got one mention notification and email."
+    },
+    "c-member-mention.17": {
+      "result": "pass",
+      "evidence": "After the reply mentioning @omar was edited to drop the mention the original notification stayed; re-adding @omar and changing other words in two further edits created no second notification (omar has exactly 1 mention row for the reply)."
     },
     "c-member-mention.18": {
       "result": "pass",
-      "evidence": "Typed '@gra', pressed Enter: editor reads 'QA-WA hello @grace ' (a space follows); kept typing, posted, saved reply links @grace to her profile."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Typed '@gra', pressed Enter: editor reads 'QA-WA hello @grace ' (a space follows); kept typing, posted, saved reply links @grace to her profile."
     },
     "c-member-mention.19": {
-      "result": "fail",
-      "evidence": "Autocomplete row for Grace shows a 48px Gravatar mystery-person image, not initials; long name is shown in full (wraps). Same root cause as c-anon-single-post.23 (WP 7.2 found_avatar=true)."
-    },
-    "c-member-mention.16": {
-      "result": "untested",
-      "evidence": "Not walked: @omar inside an Arabic sentence (RTL link rendering). dir=auto on reply content was verified in reply-quote.9."
-    },
-    "c-member-mention.17": {
-      "result": "untested",
-      "evidence": "Not walked: removing a mention by editing a reply and checking notification behaviour."
+      "result": "pass",
+      "evidence": "bob at 390 typing '@grac' in the reply editor: the dropdown row shows an initials avatar 'GR' (no img) and the long name 'Grace Oluwaseun Adeyemi-Whitfield' wraps (white-space normal) with no ellipsis or clipping."
     }
   },
   "proposed_checks": []

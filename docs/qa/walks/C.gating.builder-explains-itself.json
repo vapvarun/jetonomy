@@ -1,9 +1,9 @@
 {
  "journey": "C.gating.builder-explains-itself",
- "free": "f5961be1",
+ "free": "46a7afcd",
  "pro": "64cbeb2",
- "walked_at": "2026-12-16T13:28:34Z",
- "walker": "QA-WC agent, Jetonomy 2.2.1 release walk",
+ "walked_at": "2026-12-16T14:21:36Z",
+ "walker": "QA-WE agent, Jetonomy 2.2.1 final walk",
  "env": {
   "mode": "combo",
   "site": "https://forums.local",
@@ -11,8 +11,8 @@
    "reign-theme"
   ],
   "viewports": [
-   1440,
-   390
+   390,
+   1440
   ],
   "schemes": [
    "light",
@@ -24,63 +24,63 @@
  "checks": {
   "c-gating-builder-explains-itself.1": {
    "result": "pass",
-   "evidence": "Access Rules tab of a space with no rules: the empty state reads \"No access rules Only this space's visibility and join policy decide who gets in. Add a rule to let more people in by role, capability, trust level or membership.\"; the opened \"How access rules work\" says \"A rule lets more people in to this space ... Who else gets in is set by the space's visibility and join policy.\""
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Access Rules tab of a space with no rules: the empty state reads \"No access rules Only this space's visibility and join policy decide who gets in. Add a rule to let more people in by role, capability, trust level or membership.\"; the opened \"How access rules work\" says \"A rule lets more people in to this space ... Who else gets in is set by the space's visibility and join policy.\""
   },
   "c-gating-builder-explains-itself.2": {
-   "result": "blocked",
-   "evidence": "Everyone, Logged In, WP Role, Capability and Trust Level each show a sentence under the live preview and an example (subscriber, edit_posts, 2). The Membership entry is a disabled option (\"needs a membership plugin such as MemberPress or Paid Memberships Pro\"), so its sentence cannot be shown without a membership plugin."
+   "result": "pass",
+   "evidence": "With PMPro active the Rule type list has Everyone, Logged In, WP Role, Capability, Trust Level and PMPro (membership). Stepping through each shows a second sentence under the live preview: Everyone 'Matches everyone...', Logged In 'Matches anyone with an account...', WP Role 'Matches anyone holding this WordPress role...' with example subscriber, Capability '... carries this capability' with example edit_posts, Trust Level 'Matches members at or above this trust level, 1 to 5...' with example 2, PMPro 'Matches members who hold the PMPro level you pick below.' with a 'PMPro...' level picker listing QA-WE Plan as the example."
   },
   "c-gating-builder-explains-itself.3": {
    "result": "pass",
-   "evidence": "Everyone and Logged In hide the value box."
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Everyone and Logged In hide the value box."
   },
   "c-gating-builder-explains-itself.4": {
    "result": "pass",
-   "evidence": "POST trust_level rule with empty value, 0 and 9 -> 400 jetonomy_invalid_rule_value \"Choose a trust level from 1 to 5.\" (REST; the form shares the code)."
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] POST trust_level rule with empty value, 0 and 9 -> 400 jetonomy_invalid_rule_value \"Choose a trust level from 1 to 5.\" (REST; the form shares the code)."
   },
   "c-gating-builder-explains-itself.5": {
    "result": "pass",
-   "evidence": "Role \"ghost_role\" -> 400 \"Choose a role that exists on this site.\""
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Role \"ghost_role\" -> 400 \"Choose a role that exists on this site.\""
   },
   "c-gating-builder-explains-itself.6": {
    "result": "pass",
-   "evidence": "Empty capability and empty membership value -> 400 \"Enter a value for this rule.\"; no rule created."
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Empty capability and empty membership value -> 400 \"Enter a value for this rule.\"; no rule created."
   },
   "c-gating-builder-explains-itself.7": {
    "result": "pass",
-   "evidence": "Same bad values over REST -> 400 with the same messages; GET /spaces/226/access-rules lists none of them."
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Same bad values over REST -> 400 with the same messages; GET /spaces/226/access-rules lists none of them."
   },
   "c-gating-builder-explains-itself.8": {
    "result": "pass",
-   "evidence": "test_editor (space admin of Help Desk) opening wp-admin Access Rules tab for Help Desk -> page reads \"Only site administrators can manage access rules for this space.\" with a \"Back to Help Desk\" link; no builder."
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] test_editor (space admin of Help Desk) opening wp-admin Access Rules tab for Help Desk -> page reads \"Only site administrators can manage access rules for this space.\" with a \"Back to Help Desk\" link; no builder."
   },
   "c-gating-builder-explains-itself.9": {
    "result": "pass",
-   "evidence": "test_subscriber POST access rule -> 403 jetonomy_forbidden \"Only site administrators can manage access rules for this space.\""
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] test_subscriber POST access rule -> 403 jetonomy_forbidden \"Only site administrators can manage access rules for this space.\""
   },
   "c-gating-builder-explains-itself.10": {
    "result": "pass",
-   "evidence": "Builder at 390px: document scrollWidth 390; the dropdown, the preview (121px tall) and the Add Rule button stack vertically and Add Rule is 40px high."
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Builder at 390px: document scrollWidth 390; the dropdown, the preview (121px tall) and the Add Rule button stack vertically and Add Rule is 40px high."
   },
   "c-gating-builder-explains-itself.11": {
    "result": "pass",
-   "evidence": "Builder under a dark colour-scheme emulation: preview text contrast 6.39, label 10.03, heading 13.94 (WordPress admin chrome stays light; text stays readable)."
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Builder under a dark colour-scheme emulation: preview text contrast 6.39, label 10.03, heading 13.94 (WordPress admin chrome stays light; text stays readable)."
   },
   "c-gating-builder-explains-itself.12": {
    "result": "pass",
-   "evidence": "Admin user switched to Arabic (language pack installed for the check, then removed and the locale restored): the builder renders with html dir=rtl, lang ar; the preview sentences and the value box compute direction rtl."
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Admin user switched to Arabic (language pack installed for the check, then removed and the locale restored): the builder renders with html dir=rtl, lang ar; the preview sentences and the value box compute direction rtl."
   },
   "c-gating-builder-explains-itself.13": {
    "result": "pass",
-   "evidence": "Participate preview says \"They are recorded as Member.\"; a Participate rule row stores space_role member (Space Role column Member); POST with grants=full and space_role=admin stores grants participate and space_role member."
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Participate preview says \"They are recorded as Member.\"; a Participate rule row stores space_role member (Space Role column Member); POST with grants=full and space_role=admin stores grants participate and space_role member."
   },
   "c-gating-builder-explains-itself.14": {
    "result": "pass",
-   "evidence": "REST on a public open-join space with Logged In + Read -> 201 with no_effect true and message \"Access rule added, but it changes nothing. This space is Public with an Open join policy, so everyone can already read it and anyone signed in can already post and re...\"; UI standing warning and the Who Can Post wording not read in the browser."
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] REST on a public open-join space with Logged In + Read -> 201 with no_effect true and message \"Access rule added, but it changes nothing. This space is Public with an Open join policy, so everyone can already read it and anyone signed in can already post and re...\"; UI standing warning and the Who Can Post wording not read in the browser."
   },
   "c-gating-builder-explains-itself.15": {
    "result": "pass",
-   "evidence": "Logged In Participate on a public Requires-Approval space -> plain \"Access rule added.\"; Logged In Read on a private space -> \"Access rule added.\" and no_effect false."
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Logged In Participate on a public Requires-Approval space -> plain \"Access rule added.\"; Logged In Read on a private space -> \"Access rule added.\" and no_effect false."
   }
  },
  "proposed_checks": []

@@ -1,9 +1,9 @@
 {
   "journey": "C.member.post-edit",
-  "free": "f5961be1",
+  "free": "46a7afcd",
   "pro": "64cbeb2",
-  "walked_at": "2026-12-16T13:33:47Z",
-  "walker": "QA-WA agent, Jetonomy 2.2.1 release walk",
+  "walked_at": "2026-12-16T14:52:03Z",
+  "walker": "QA-WD agent, Jetonomy 2.2.1 release walk",
   "env": {
     "mode": "combo",
     "site": "https://forums.local",
@@ -11,12 +11,10 @@
       "reign-theme"
     ],
     "viewports": [
-      1440,
-      390
+      1440
     ],
     "schemes": [
-      "light",
-      "dark"
+      "light"
     ],
     "browser": "headless Chromium via chrome-devtools MCP",
     "locale": "en_US"
@@ -24,71 +22,71 @@
   "checks": {
     "c-member-post-edit.1": {
       "result": "pass",
-      "evidence": "bob edited his Help Desk topic through More options > Edit > Save in the UI: body now 'Edited body QA-WA uniqueeditword second edit via UI QA-WA' on the page; the earlier edit is in GET /feed?sort=new and guest /search."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob edited his Help Desk topic through More options > Edit > Save in the UI: body now 'Edited body QA-WA uniqueeditword second edit via UI QA-WA' on the page; the earlier edit is in GET /feed?sort=new and guest /search."
     },
     "c-member-post-edit.2": {
       "result": "pass",
-      "evidence": "PATCH /posts/689 as bob with a new title -> 200, GET shows the new title, edited_at set."
-    },
-    "c-member-post-edit.5": {
-      "result": "pass",
-      "evidence": "alice on bob's topic page: menu/action items are Bookmarks, Follow, Share only (no Edit/Delete). /community/s/help-desk/t/<slug>/edit/ as alice -> plain 404 page (this is what the check calls the 'decide' option; see .17)."
-    },
-    "c-member-post-edit.6": {
-      "result": "pass",
-      "evidence": "PATCH /posts/689 as alice -> 403 jetonomy_forbidden."
-    },
-    "c-member-post-edit.7": {
-      "result": "pass",
-      "evidence": "test_moderator on a Bug Reports topic: Edit, Make Private, Pin to space, Close topic, Move, Merge, Delete. In Show & Tell (as a WP editor he sees all) he got Edit, Make Private, Move, Merge, Delete on a draft topic."
-    },
-    "c-member-post-edit.10": {
-      "result": "pass",
-      "evidence": "PATCH a finn-authored topic as finn -> 403 jetonomy_user_silenced 'Your account is currently silenced and cannot post.'."
-    },
-    "c-member-post-edit.17": {
-      "result": "pass",
-      "evidence": "alice opens <topic>/edit/ -> plain 404 'Page not found' (the 'plain 404 it returns today' branch). Walked as the natural reading; contract decision still open for the maintainer."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] PATCH /posts/689 as bob with a new title -> 200, GET shows the new title, edited_at set."
     },
     "c-member-post-edit.3": {
       "result": "pass",
-      "evidence": "Topic posted 24 min earlier, edited in the UI: page shows 'edited 1 second ago' with the exact time in the tooltip 'December 16, 2026 1:32 pm'; edited_at set."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Topic posted 24 min earlier, edited in the UI: page shows 'edited 1 second ago' with the exact time in the tooltip 'December 16, 2026 1:32 pm'; edited_at set."
     },
     "c-member-post-edit.4": {
       "result": "pass",
-      "evidence": "Topic created and PATCHed within the same minute, and an untouched topic: neither shows an 'edited' mark."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Topic created and PATCHed within the same minute, and an untouched topic: neither shows an 'edited' mark."
+    },
+    "c-member-post-edit.5": {
+      "result": "pass",
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] alice on bob's topic page: menu/action items are Bookmarks, Follow, Share only (no Edit/Delete). /community/s/help-desk/t/<slug>/edit/ as alice -> plain 404 page (this is what the check calls the 'decide' option; see .17)."
+    },
+    "c-member-post-edit.6": {
+      "result": "pass",
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] PATCH /posts/689 as alice -> 403 jetonomy_forbidden."
+    },
+    "c-member-post-edit.7": {
+      "result": "pass",
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] test_moderator on a Bug Reports topic: Edit, Make Private, Pin to space, Close topic, Move, Merge, Delete. In Show & Tell (as a WP editor he sees all) he got Edit, Make Private, Move, Merge, Delete on a draft topic."
     },
     "c-member-post-edit.8": {
-      "result": "untested",
-      "evidence": "Needs the Edit own posts permission removed from the Member role (site-wide permission change on a shared site); not changed."
+      "result": "pass",
+      "evidence": "bob with Edit own posts removed (custom role + jetonomy_role_caps mapping, restored after) on his own topic: the post menu has no Edit item (Delete still there), PATCH /posts/{id} -> 403 jetonomy_forbidden. A WP user-level cap deny alone does not hide it for a space member (member-grade fallback by design when no role mapping is stored)."
     },
     "c-member-post-edit.9": {
       "result": "pass",
-      "evidence": "bob's own topic closed by test_moderator (POST /posts/<id>/close): bob PATCH -> 200 (allowed); his menu on the closed topic still lists Edit and Delete, so UI and REST agree."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob's own topic closed by test_moderator (POST /posts/<id>/close): bob PATCH -> 200 (allowed); his menu on the closed topic still lists Edit and Delete, so UI and REST agree."
+    },
+    "c-member-post-edit.10": {
+      "result": "pass",
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] PATCH a finn-authored topic as finn -> 403 jetonomy_user_silenced 'Your account is currently silenced and cannot post.'."
     },
     "c-member-post-edit.11": {
       "result": "pass",
-      "evidence": "PATCH with a list, blockquote and code block: reloaded content still has <ul>, <blockquote> and <pre>."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] PATCH with a list, blockquote and code block: reloaded content still has <ul>, <blockquote> and <pre>."
     },
     "c-member-post-edit.12": {
       "result": "pass",
-      "evidence": "Second save with a stale edit_token -> 409 jetonomy_edit_conflict 'This topic was changed by someone else. Reload to see their changes.'; revisions are kept (3 for topic 689 after three edits, 2 for a two-edit topic)."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Second save with a stale edit_token -> 409 jetonomy_edit_conflict 'This topic was changed by someone else. Reload to see their changes.'; revisions are kept (3 for topic 689 after three edits, 2 for a two-edit topic)."
     },
     "c-member-post-edit.13": {
       "result": "pass",
-      "evidence": "Edit open, network Offline, Save: editor stays open with the typed text, message 'Failed to save.'."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Edit open, network Offline, Save: editor stays open with the typed text, message 'Failed to save.'."
     },
     "c-member-post-edit.14": {
-      "result": "untested",
-      "evidence": "Admin revision-history screen not opened in this walk; revisions rows exist in wp_jt_revisions (3 for topic 689)."
+      "result": "pass",
+      "evidence": "Admin wp-admin > Jetonomy > Revisions lists the edited topic (2 revisions); its page shows 'Current version', a View diff row and the 'Original' row."
     },
     "c-member-post-edit.15": {
       "result": "pass",
-      "evidence": "Two saves with the same edit_token: the first 200, the second 409 jetonomy_edit_conflict with the 'changed by someone else' message, not a silent overwrite."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Two saves with the same edit_token: the first 200, the second 409 jetonomy_edit_conflict with the 'changed by someone else' message, not a silent overwrite."
     },
     "c-member-post-edit.16": {
-      "result": "untested",
-      "evidence": "Needs a moderator whose WP role is only Member and who moderates just Bug Reports; test_moderator is a WP editor."
+      "result": "pass",
+      "evidence": "qa_wd_mod (WP Subscriber, space moderator of Bug Reports only): a Show & Tell topic shows none of the moderator actions; a Bug Reports topic shows Edit, Make Private, Pin to space, Close topic, Move, Merge, Delete, Split to Topic. User and membership removed after."
+    },
+    "c-member-post-edit.17": {
+      "result": "pass",
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] alice opens <topic>/edit/ -> plain 404 'Page not found' (the 'plain 404 it returns today' branch). Walked as the natural reading; contract decision still open for the maintainer."
     }
   },
   "proposed_checks": []

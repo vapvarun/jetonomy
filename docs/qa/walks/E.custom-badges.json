@@ -1,9 +1,9 @@
 {
  "journey": "E.custom-badges",
- "free": "f5961be1",
+ "free": "46a7afcd",
  "pro": "64cbeb2",
- "walked_at": "2026-12-16T13:28:34Z",
- "walker": "QA-WC agent, Jetonomy 2.2.1 release walk",
+ "walked_at": "2026-12-16T14:54:56Z",
+ "walker": "QA-WE agent, Jetonomy 2.2.1 final walk",
  "env": {
   "mode": "combo",
   "site": "https://forums.local",
@@ -11,8 +11,8 @@
    "reign-theme"
   ],
   "viewports": [
-   1440,
-   390
+   390,
+   1440
   ],
   "schemes": [
    "light",
@@ -24,86 +24,84 @@
  "checks": {
   "e-custom-badges.1": {
    "result": "pass",
-   "evidence": "Admin > Badges builder in the browser: Name \"QA-WC UI Conversationalist\", description, Lucide icon, criteria Post Count >= 25 plus + Add Condition Reply Count >= 50, Save Badge -> notice \"Badge saved.\" and the list row shows \"Post Count >= 25 AND Reply Count >= 50\"."
+   "evidence": "Badge Builder: 'QA-WE Conversationalist' with the message-circle icon, a description, match All, criteria Post Count >= 25 and Reply Count >= 50 (+ Add Condition for the second), Save Badge -> notice 'Badge saved.' and the list row shows 'Post Count >= 25 AND Reply Count >= 50', Active. REST POST /badges with the shorthand {posts:25, replies:50} and with a condition metric 'posts' -> 400 jetonomy_validation 'Invalid criteria format.'; with {type:auto, match:all, conditions:[{metric:post_count,...}]} -> 201. (Builder metric list: post_count, reply_count, reputation, trust_level, vote_received, days_active, accepted_answers, spaces_joined; 'vote_received' singular.) QA-WE badges left, prefixed."
   },
   "e-custom-badges.2": {
    "result": "pass",
-   "evidence": "Admin Badges list (page=jetonomy-pro-badges) shows \"QA-WC Manual only ... Manual award only\" for a badge created with criteria {type:manual}."
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Admin Badges list (page=jetonomy-pro-badges) shows \"QA-WC Manual only ... Manual award only\" for a badge created with criteria {type:manual}."
   },
   "e-custom-badges.3": {
    "result": "pass",
-   "evidence": "Admin list holds the 11 seeded default badges (all active); in the UI Deactivate on a badge -> confirm \"Deactivate this badge?\" -> it stays listed as Inactive with its earned count kept (1) and Activate shown; Activate -> \"Badge activated.\" and it is Active again."
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Admin list holds the 11 seeded default badges (all active); in the UI Deactivate on a badge -> confirm \"Deactivate this badge?\" -> it stays listed as Inactive with its earned count kept (1) and Activate shown; Activate -> \"Badge activated.\" and it is Active again."
   },
   "e-custom-badges.4": {
    "result": "pass",
-   "evidence": "Admin Badges > Award on QA-WC Conversationalist: dialog \"Award Badge\", typed Maya, picked \"Maya Okafor (maya)\", pressed Award Badge -> badge row exists for maya in wp_jt_pro_user_badges (alert text not captured, it was auto-accepted by the headless browser)."
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Admin Badges > Award on QA-WC Conversationalist: dialog \"Award Badge\", typed Maya, picked \"Maya Okafor (maya)\", pressed Award Badge -> badge row exists for maya in wp_jt_pro_user_badges (alert text not captured, it was auto-accepted by the headless browser)."
   },
   "e-custom-badges.5": {
    "result": "pass",
-   "evidence": "bob viewing /community/u/maya/: H2 \"Badges\" strip lists \"QA-WC Conversationalist\". GET /badges as guest -> 200. Tier chip not inspected."
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob viewing /community/u/maya/: H2 \"Badges\" strip lists \"QA-WC Conversationalist\". GET /badges as guest -> 200. Tier chip not inspected."
   },
   "e-custom-badges.6": {
    "result": "pass",
-   "evidence": "alice's profile HTML does not contain \"QA-WC Conversationalist\"."
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] alice's profile HTML does not contain \"QA-WC Conversationalist\"."
   },
   "e-custom-badges.7": {
    "result": "pass",
-   "evidence": "Second POST /badges/33/award for maya -> 409 jetonomy_duplicate \"Badge already awarded to this user.\""
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Second POST /badges/33/award for maya -> 409 jetonomy_duplicate \"Badge already awarded to this user.\""
   },
   "e-custom-badges.8": {
    "result": "pass",
-   "evidence": "Repeatable badge with max_awards 2: two awards -> 201, 201; third -> 409 \"This user already has this badge the maximum number of times.\" So max_awards is enforced on manual award."
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Repeatable badge with max_awards 2: two awards -> 201, 201; third -> 409 \"This user already has this badge the maximum number of times.\" So max_awards is enforced on manual award."
   },
   "e-custom-badges.9": {
    "result": "pass",
-   "evidence": "Badge 99999 -> 404 \"Badge not found.\"; user 99999 -> 404 \"User not found.\""
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Badge 99999 -> 404 \"Badge not found.\"; user 99999 -> 404 \"User not found.\""
   },
   "e-custom-badges.10": {
    "result": "pass",
-   "evidence": "DELETE /badges/33/award for maya -> 200 removed 1; second -> 404 \"This user has not earned that badge.\"; profile row gone from the table. Revoke dialog and reputation reversal were not walked in the UI."
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] DELETE /badges/33/award for maya -> 200 removed 1; second -> 404 \"This user has not earned that badge.\"; profile row gone from the table. Revoke dialog and reputation reversal were not walked in the UI."
   },
   "e-custom-badges.11": {
    "result": "pass",
-   "evidence": "UI: Deactivate -> in-page confirm \"Deactivate this badge? Cancel Confirm\" -> toast notice \"Badge deactivated.\"; row shows Inactive, awards kept; Activate -> \"Badge activated.\"; the REST GET /badges as guest excludes inactive badges."
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] UI: Deactivate -> in-page confirm \"Deactivate this badge? Cancel Confirm\" -> toast notice \"Badge deactivated.\"; row shows Inactive, awards kept; Activate -> \"Badge activated.\"; the REST GET /badges as guest excludes inactive badges."
   },
   "e-custom-badges.12": {
    "result": "pass",
-   "evidence": "bob POST/PATCH/DELETE/award with valid bodies -> 403 jetonomy_forbidden; test_moderator award -> 403; guest GET /badges and GET /users/{id}/badges -> 200."
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob POST/PATCH/DELETE/award with valid bodies -> 403 jetonomy_forbidden; test_moderator award -> 403; guest GET /badges and GET /users/{id}/badges -> 200."
   },
   "e-custom-badges.13": {
    "result": "pass",
-   "evidence": "criteria \"notobject\" -> 400 rest_invalid_param \"criteria is not of type object.\"; unknown metric -> 400 jetonomy_validation \"Invalid criteria format.\"; PATCH {} -> 400 \"No fields to update.\""
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] criteria \"notobject\" -> 400 rest_invalid_param \"criteria is not of type object.\"; unknown metric -> 400 jetonomy_validation \"Invalid criteria format.\"; PATCH {} -> 400 \"No fields to update.\""
   },
   "e-custom-badges.14": {
    "result": "pass",
-   "evidence": "Created the badge with post_count >= 25 AND reply_count >= 50; bob (who exceeds both) was auto-awarded it by the evaluation job: exactly 1 award row and 1 bell notification \"Congratulations! You earned the QA-WC UI Conversationalist badge\"; running the Action Scheduler queue and the evaluate hook again left 1 award and 1 notification. (The 6-hourly cron was not waited for; the evaluation ran via the queued per-user job.)"
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Created the badge with post_count >= 25 AND reply_count >= 50; bob (who exceeds both) was auto-awarded it by the evaluation job: exactly 1 award row and 1 bell notification \"Congratulations! You earned the QA-WC UI Conversationalist badge\"; running the Action Scheduler queue and the evaluate hook again left 1 award and 1 notification. (The 6-hourly cron was not waited for; the evaluation ran via the queued per-user job.)"
   },
   "e-custom-badges.15": {
    "result": "pass",
-   "evidence": "Simulated old data: inserted a duplicate user_badges row for bob (2 rows), cleared the jetonomy_pro_badges_once_only_deduped marker and loaded a page -> the repair ran, 1 row remained and the marker was set again; profile and Earned by count show bob once."
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Simulated old data: inserted a duplicate user_badges row for bob (2 rows), cleared the jetonomy_pro_badges_once_only_deduped marker and loaded a page -> the repair ran, 1 row remained and the marker was set again; profile and Earned by count show bob once."
   },
   "e-custom-badges.16": {
    "result": "pass",
-   "evidence": "Badge \"QA-WC Community Champion of the Year for Outstanding Helpfulness\" with a 300-char description awarded to bob: at 390px bob's profile badge strip has scrollWidth 390 and the badge is 286px wide with text wrapping inside, admin list row right edge 377 within the 390 viewport and no cell overflow."
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Badge \"QA-WC Community Champion of the Year for Outstanding Helpfulness\" with a 300-char description awarded to bob: at 390px bob's profile badge strip has scrollWidth 390 and the badge is 286px wide with text wrapping inside, admin list row right edge 377 within the 390 viewport and no cell overflow."
   },
   "e-custom-badges.17": {
    "result": "pass",
-   "evidence": "Network Offline, Save Badge in the admin builder -> the form stays, typed name kept, and the message \"Save failed: the request did not reach the server. Check for an ad-blocker, security plugin, or firewall blocking https://forums.local/wp-json/jetonomy/v1/badges.\" shows."
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Network Offline, Save Badge in the admin builder -> the form stays, typed name kept, and the message \"Save failed: the request did not reach the server. Check for an ad-blocker, security plugin, or firewall blocking https://forums.local/wp-json/jetonomy/v1/badges.\" shows."
   },
   "e-custom-badges.18": {
    "result": "pass",
-   "evidence": "maya's profile at 390px: scrollWidth 390, badge list wraps (flex-wrap: wrap); after toggling the header dark mode the badge uses dark token colours (bg grey-blue, text light) on page rgb(35,38,47). (Reign light only; theme matrix not run.)"
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] maya's profile at 390px: scrollWidth 390, badge list wraps (flex-wrap: wrap); after toggling the header dark mode the badge uses dark token colours (bg grey-blue, text light) on page rgb(35,38,47). (Reign light only; theme matrix not run.)"
   },
   "e-custom-badges.19": {
    "result": "pass",
-   "evidence": "Award created exactly one bell row \"Congratulations! You earned the QA-WC Conversationalist badge\" for maya; revoke created no notification row. Email path not observable from WP-CLI."
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Award created exactly one bell row \"Congratulations! You earned the QA-WC Conversationalist badge\" for maya; revoke created no notification row. Email path not observable from WP-CLI."
   },
   "e-custom-badges.20": {
    "result": "pass",
-   "evidence": "A badge with the manual criterion saves via REST (201), lists as \"Manual award only\" and holds 0 awards; only the Award action gave it out. Auto-award job was not run, so \"never auto-awards\" is not exercised beyond that."
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] A badge with the manual criterion saves via REST (201), lists as \"Manual award only\" and holds 0 awards; only the Award action gave it out. Auto-award job was not run, so \"never auto-awards\" is not exercised beyond that."
   }
  },
- "proposed_checks": [
-  "- `e-custom-badges.1` @admin #rest: create badges with criteria {type, match, conditions:[{metric, operator, value}]} using metrics post_count, reply_count, reputation, trust_level, votes_received, days_active, accepted_answers, spaces_joined (the shorthand posts/replies is refused with \"Invalid criteria format.\")."
- ]
+ "proposed_checks": []
 }
