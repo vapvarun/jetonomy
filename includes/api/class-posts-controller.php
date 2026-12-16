@@ -526,12 +526,10 @@ class Posts_Controller extends Base_Controller {
 			}
 		}
 
-		// Derive post type from space type if not provided.
-		$type = sanitize_text_field( (string) $request->get_param( 'type' ) );
-		if ( empty( $type ) ) {
-			// One map, in \Jetonomy\compose_post_type(): an inline copy would drift from the helper.
-			$type = \Jetonomy\compose_post_type( (string) ( $space->type ?? 'forum' ) );
-		}
+		// The post type always follows the space, the same as the website's form.
+		// A client-sent type is ignored: the column only stores topic, question,
+		// idea and status, and a type that does not match the space mislabels it.
+		$type = \Jetonomy\compose_post_type( (string) ( $space->type ?? 'forum' ) );
 
 		$content_plain = jetonomy_content_to_plain( $content );
 
@@ -1355,11 +1353,6 @@ class Posts_Controller extends Base_Controller {
 			'content'        => array(
 				'type'     => 'string',
 				'required' => true,
-			),
-			'type'           => array(
-				'type'     => 'string',
-				'required' => false,
-				'enum'     => array( 'topic', 'question', 'discussion', 'announcement', 'idea', 'status' ),
 			),
 			'tags'           => array(
 				'type'     => 'array',

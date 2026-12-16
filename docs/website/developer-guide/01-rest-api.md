@@ -151,7 +151,6 @@ await fetch( `/wp-json/jetonomy/v1/spaces/${spaceId}/posts`, {
     body: JSON.stringify({
         title:   'How do I configure caching?',
         content: '<p>Looking for recommendations...</p>',
-        type:    'question',     // discussion | question | idea
         tags:    ['caching', 'performance'],
         status:  'publish',      // or 'draft'
     }),

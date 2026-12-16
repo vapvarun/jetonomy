@@ -94,10 +94,15 @@ class InputValidationTest extends WP_UnitTestCase {
         $this->assertContains($response->get_status(), [400, 404]);
     }
 
-    public function test_create_post_with_invalid_type(): void {
+    public function test_create_post_ignores_a_client_type(): void {
         $request = new \WP_REST_Request('POST', '/jetonomy/v1/spaces/' . $this->space_id . '/posts');
         $request->set_body_params(['title' => 'Test', 'content' => 'x', 'type' => 'nonexistent_type']);
         $response = rest_do_request($request);
-        $this->assertContains($response->get_status(), [400, 422]);
+        $this->assertSame(201, $response->get_status());
+        $space = \Jetonomy\Models\Space::find($this->space_id);
+        $this->assertSame(
+            \Jetonomy\compose_post_type((string) $space->type),
+            \Jetonomy\Models\Post::find((int) $response->get_data()['id'])->type
+        );
     }
 }

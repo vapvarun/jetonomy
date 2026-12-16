@@ -10,7 +10,6 @@
  *   - int          $space_id    Used when mode='fixed'.
  *   - object|null  $space       Pre-resolved space row (fixed mode only).
  *   - object[]     $postable    Space rows user can post in (picker mode).
- *   - string[]     $types       Allowed post types.
  *   - WP_Error|string|null $restriction Why this member cannot post (silenced,
  *                                       banned), from restriction_error(). Shown
  *                                       instead of the form.
@@ -26,15 +25,10 @@ defined( 'ABSPATH' ) || exit;
 /** @var mixed $mode */
 /** @var mixed $space */
 /** @var mixed $postable */
-/** @var mixed $types */
 $_mode     = ( isset( $mode ) && in_array( $mode, array( 'fixed', 'picker' ), true ) ) ? $mode : 'picker';
 $_space    = isset( $space ) && is_object( $space ) ? $space : null;
 $_space_id = $_space ? (int) $_space->id : 0;
 $_postable = ( isset( $postable ) && is_array( $postable ) ) ? $postable : array();
-// Shortcode input is author-controlled: keep only real post types.
-$_types_raw    = ( isset( $types ) && is_array( $types ) ) ? array_values( array_intersect( $types, array( 'topic', 'question', 'discussion', 'announcement', 'idea', 'status' ) ) ) : array();
-$_types        = ! empty( $_types_raw ) ? $_types_raw : array( 'topic', 'question', 'idea' );
-$_default_type = $_types[0];
 
 if ( ! is_user_logged_in() ) {
 	$_redirect     = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : home_url( '/' );
@@ -121,7 +115,6 @@ $_context = array(
 	'composeShowTitle' => $_show_title_initial,
 	'title'            => '',
 	'body'             => '',
-	'postType'         => $_default_type,
 	'submitting'       => false,
 	'error'            => '',
 	'spaceTypes'       => (object) $_space_types_map,
