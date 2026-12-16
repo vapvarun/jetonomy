@@ -378,6 +378,22 @@ class Moderation_Controller extends Base_Controller {
 		);
 		$page = array_slice( $merged, $pagination['offset'], $pagination['limit'] );
 
+		// Open report count per row. Replies have no flag_count column (only
+		// jt_posts keeps that counter), so a reported reply showed no badge.
+		// One grouped query for the page, the same count for posts and replies.
+		$reports = Flag::pending_summary(
+			array_map(
+				static fn( $row ) => (object) array(
+					'object_type' => $row->object_type,
+					'object_id'   => (int) $row->id,
+				),
+				$page
+			)
+		);
+		foreach ( $page as $row ) {
+			$row->flag_count = $reports[ $row->object_type . ':' . (int) $row->id ]['count'] ?? 0;
+		}
+
 		// Name the author. The raw rows carry only author_id, so every client was
 		// rendering "post by unknown" — a moderation queue that cannot tell you who
 		// wrote the thing you are about to approve, spam or trash is close to
