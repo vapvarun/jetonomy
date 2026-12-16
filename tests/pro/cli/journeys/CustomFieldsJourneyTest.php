@@ -245,7 +245,9 @@ class CustomFieldsJourneyTest extends WP_UnitTestCase {
 		);
 		$this->assertSame( 0, $def_count );
 
-		// Cascade: stored values for the deleted field are gone too.
+		// Cascade: the values go in the background re-index job (2.1.0), which
+		// cleans each topic as it goes. Run that job here, then they are gone.
+		( new \Jetonomy_Pro\Extensions\Custom_Fields\Extension() )->run_field_reindex( $field_id, 0 );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$val_count = (int) $wpdb->get_var(
 			$wpdb->prepare(
