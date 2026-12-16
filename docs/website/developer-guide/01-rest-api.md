@@ -610,6 +610,8 @@ Public - the app reads it on connect to theme itself per site before a user sign
 
 Dark mode is not part of this payload - the app follows the device/OS theme.
 
+When the Pro Reactions extension is active, `reactions` lists the reactions the site has switched on, in the site's order, each with `slug`, `label` and `emoji`. The app's reaction picker offers exactly these. The key is absent when the extension is off.
+
 ```json
 {
   "app_name":     "Course Academy",
@@ -627,7 +629,11 @@ Dark mode is not part of this payload - the app follows the device/OS theme.
     "custom_fields": true,
     "web_push":      true,
     "native_push":   true
-  }
+  },
+  "reactions": [
+    { "slug": "thumbsup", "label": "Like", "emoji": "👍" },
+    { "slug": "heart",    "label": "Love", "emoji": "❤️" }
+  ]
 }
 ```
 

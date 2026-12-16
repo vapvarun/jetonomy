@@ -342,4 +342,14 @@ class ReactionsTest extends WP_UnitTestCase {
 		$request->set_body_params( [ 'emoji' => 'thumbsup' ] );
 		$this->assertSame( 403, $this->server->dispatch( $request )->get_status() );
 	}
+	/** GET /app/config lists the reactions the site switched on, with label and emoji, so the app offers the same set. */
+	public function test_app_config_lists_the_enabled_reactions(): void {
+		update_option( 'jetonomy_pro_reactions_emojis', [ 'heart', 'thumbsup' ] );
+
+		$data = rest_do_request( new WP_REST_Request( 'GET', '/jetonomy/v1/app/config' ) )->get_data();
+
+		$this->assertSame( [ 'heart', 'thumbsup' ], array_column( $data['reactions'] ?? [], 'slug' ) );
+		$this->assertNotSame( '', $data['reactions'][0]['label'] );
+		$this->assertNotSame( '', $data['reactions'][0]['emoji'] );
+	}
 }
