@@ -796,6 +796,7 @@
 				settings.who_can_post = whoCanPost || '';
 				settings.who_can_reply = whoCanReply || '';
 				settings.require_approval = requireApproval ? '1' : '0';
+				settings.mature = $('#ss-mature').is(':checked') ? '1' : '0';
 				settings.allow_voting = allowVoting ? '1' : '0';
 				// Save null when empty so Space::get_posts_per_page() can resolve via the
 				// space → global → 20 fallback chain. Coercing empty to 20 here would

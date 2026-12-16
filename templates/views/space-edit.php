@@ -193,6 +193,14 @@ $prefixes_on    = ! empty( $space_settings['enable_prefixes'] );
 			</div>
 
 			<div class="jt-form-row">
+				<label class="jt-checkbox-label">
+					<input type="checkbox" id="jt-se-mature" value="1" <?php checked( ! empty( $space_settings['mature'] ) ); ?>>
+					<?php esc_html_e( 'Mature content', 'jetonomy' ); ?>
+				</label>
+				<p class="jt-form-help"><?php esc_html_e( 'The mobile app keeps mature content hidden until a reader turns it on.', 'jetonomy' ); ?></p>
+			</div>
+
+			<div class="jt-form-row">
 				<label for="jt-se-category"><?php echo esc_html( \Jetonomy\jetonomy_label( 'category' ) ); ?></label>
 				<select id="jt-se-category" name="category_id" class="jt-input">
 					<option value="0"><?php printf( /* translators: %s: singular category label. */ esc_html__( 'No %s', 'jetonomy' ), esc_html( \Jetonomy\jetonomy_label( 'category', false, true ) ) ); ?></option>

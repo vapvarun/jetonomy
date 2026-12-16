@@ -29,7 +29,7 @@ class Spaces_Handler {
 	 * Pro (SEO, anonymous posting, tag spaces, Learnomy) stores its own keys in
 	 * the same column, and a change there is not a conflict with this form.
 	 */
-	public const SETTINGS_FIELDS = array( 'who_can_post', 'who_can_reply', 'require_approval', 'allow_voting', 'posts_per_page', 'enable_prefixes', 'prefixes' );
+	public const SETTINGS_FIELDS = array( 'who_can_post', 'who_can_reply', 'require_approval', 'mature', 'allow_voting', 'posts_per_page', 'enable_prefixes', 'prefixes' );
 
 	/**
 	 * Edit token for one of the space edit forms, read from the stored row.
