@@ -521,9 +521,18 @@ class SpaceMember extends Model {
 			return $proceed;
 		}
 
+		// No rule grants more than Member, and live_role() caps a 'tier' row at
+		// what its rule grants. A promotion above that is a per-person
+		// appointment, so the row becomes 'manual' and keeps the role; a
+		// demotion keeps 'tier', so access still ends with the plan.
+		$data = array( 'role' => $role );
+		if ( self::role_rank( $role ) > self::role_rank( 'member' ) && 'tier' === self::find_source( $space_id, $user_id ) ) {
+			$data['source'] = 'manual';
+		}
+
 		static::db()->update(
 			static::table(),
-			array( 'role' => $role ),
+			$data,
 			array(
 				'space_id' => $space_id,
 				'user_id'  => $user_id,
