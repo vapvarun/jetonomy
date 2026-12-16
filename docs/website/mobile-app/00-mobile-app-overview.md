@@ -43,6 +43,8 @@ Both use the same codebase. You set the in-app branding (logo, color, name) the 
 
 - Browse the feed across spaces (Hot / New / Top), post topics and questions, reply, and vote
 - Join forums, Q&A, and idea spaces; get notifications; search
+- Follow a topic, a space or a whole category; see a topic's tags and share its link
+- Spaces you mark as mature stay hidden until a member turns on mature content in the app's settings
 - **With Jetonomy Pro:** private messaging, reactions, polls, custom badges, custom fields, and native push
 - Belong to several communities and switch between them in one app
 - Read offline - the last-seen content is available without a connection
