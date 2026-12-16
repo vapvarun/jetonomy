@@ -1,5 +1,5 @@
 {
-    "about": "Uncovered items the runtime coverage gate tolerates. It may only shrink: cover an item, then remove it with bin/qa-runtime-coverage.php --update-baseline. Must-cover items can never be listed here. Exception approved by the owner on 2026-11-24 for 2.1.0: hook:jetonomy_qa_actions_start and hook:jetonomy_qa_actions_end are fired only by the qa-actions developer command, which cannot run inside PHPUnit and is not counted toward coverage. Added for 2.2.0: hook:jetonomy_demo_reset_tables is applied only inside Demo_Seeder::reset_all(), which refuses on a production environment type that PHPUnit cannot change (wp_get_environment_type() is cached and has no filter).",
+    "about": "Uncovered items the runtime coverage gate tolerates. It may only shrink: cover an item, then remove it with bin/qa-runtime-coverage.php --update-baseline. Must-cover items can never be listed here.",
     "uncovered": [
         "ajax:jetonomy_add_access_rule",
         "ajax:jetonomy_add_space_member",
@@ -68,7 +68,6 @@
         "hook:jetonomy_home_welcome_heading",
         "hook:jetonomy_home_welcome_subheading",
         "hook:jetonomy_import_wpforo_guest_group",
-        "hook:jetonomy_link_preview_cache_ttl",
         "hook:jetonomy_media_cleanup_ran",
         "hook:jetonomy_media_cleanup_reported",
         "hook:jetonomy_media_is_referenced",
