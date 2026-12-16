@@ -826,7 +826,7 @@ class SpaceMember extends Model {
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
 		foreach ( $rows as $row ) {
-			$row->avatar_url = (string) get_avatar_url( (int) $row->user_id, array( 'size' => 48 ) );
+			$row->avatar_url = \Jetonomy\Avatar::display_url( (int) $row->user_id, 64 ); // '' = no real picture: the card draws initials.
 		}
 
 		\Jetonomy\Cache::set( $cache_key, $rows, MINUTE_IN_SECONDS );

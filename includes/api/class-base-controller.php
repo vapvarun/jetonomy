@@ -558,7 +558,7 @@ abstract class Base_Controller extends WP_REST_Controller {
 					'id'           => $reporter_id,
 					'display_name' => $reporter->display_name ?? '',
 					'user_login'   => $reporter->user_login ?? '',
-					'avatar_url'   => get_avatar_url( $reporter_id, array( 'size' => 48 ) ),
+					'avatar_url'   => \Jetonomy\Avatar::display_url( $reporter_id, 48 ),
 				)
 				: null;
 
