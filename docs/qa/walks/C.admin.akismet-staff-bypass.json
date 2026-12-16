@@ -1,68 +1,68 @@
 {
   "journey": "C.admin.akismet-staff-bypass",
-  "free": "9e7c0f76",
-  "pro": "1384326",
-  "walked_at": "2026-12-10T03:37:18Z",
-  "walker": "W1 (Claude)",
+  "free": "f5961be1",
+  "pro": "64cbeb2",
+  "walked_at": "2026-12-16T13:37:54Z",
+  "walker": "QA-WB agent, Jetonomy 2.2.1 release walk",
   "env": {
     "mode": "combo",
-    "site": "http://buddynext.local",
+    "site": "https://forums.local",
     "themes": [
       "reign-theme"
     ],
     "viewports": [
-      1280
+      1440
     ],
     "schemes": [
       "light"
     ],
-    "browser": "chrome-devtools MCP",
+    "browser": "headless Chromium via chrome-devtools MCP",
     "locale": "en_US"
   },
   "checks": {
     "c-admin-akismet-staff-bypass.1": {
-      "result": "blocked",
-      "evidence": "Akismet is not installed on this site (wp-content/plugins has no akismet; wp plugin list shows none) so no Akismet check can be observed."
+      "result": "untested",
+      "evidence": "Akismet is not installed on this site (wp-content/plugins holds only jetonomy and jetonomy-pro) and wordpress_api_key is empty, so Akismet::is_available() is false and no spam check can run for anyone."
     },
     "c-admin-akismet-staff-bypass.2": {
-      "result": "blocked",
-      "evidence": "Akismet not installed; cannot observe 'no Akismet call'. Installing/activating it on the shared site is out of scope."
+      "result": "untested",
+      "evidence": "No Akismet plugin and no API key on this site; the bypass for space admins cannot be told apart from 'Akismet absent'."
     },
     "c-admin-akismet-staff-bypass.3": {
-      "result": "blocked",
-      "evidence": "Akismet not installed."
+      "result": "untested",
+      "evidence": "No Akismet plugin and no API key on this site."
     },
     "c-admin-akismet-staff-bypass.4": {
-      "result": "blocked",
-      "evidence": "Akismet not installed."
+      "result": "untested",
+      "evidence": "No Akismet plugin and no API key on this site."
     },
     "c-admin-akismet-staff-bypass.5": {
-      "result": "blocked",
-      "evidence": "Akismet not installed (and no API key), so the spam test string cannot be held; bob posting it would simply publish."
+      "result": "untested",
+      "evidence": "No Akismet plugin and no API key on this site. For reference bob posting the test string 'akismet-guaranteed-spam@example.com' with Akismet absent was published at once (201, status publish), which is the check 8 behaviour, not the expected hold."
     },
     "c-admin-akismet-staff-bypass.6": {
-      "result": "blocked",
-      "evidence": "Akismet not installed; 'Akismet called once' cannot be observed."
+      "result": "untested",
+      "evidence": "No Akismet plugin and no API key on this site, so 'Akismet is called once' cannot be observed."
     },
     "c-admin-akismet-staff-bypass.7": {
-      "result": "blocked",
-      "evidence": "Akismet not installed."
+      "result": "untested",
+      "evidence": "No Akismet plugin and no API key on this site."
     },
     "c-admin-akismet-staff-bypass.8": {
       "result": "pass",
-      "evidence": "Akismet is not installed/active here (the 'deactivated' state). bob POST topic in General Discussion -> 201 status 'publish' (topic 7320), no error or notice."
+      "evidence": "With Akismet not installed bob POST /spaces/49/posts -> 201, status publish, no error or notice (the spam test string was published normally)."
     },
     "c-admin-akismet-staff-bypass.9": {
-      "result": "blocked",
-      "evidence": "Akismet not installed, so an Akismet API timeout cannot be induced."
+      "result": "untested",
+      "evidence": "Needs Akismet active with a key and an API timeout; neither exists here."
     },
     "c-admin-akismet-staff-bypass.10": {
-      "result": "blocked",
-      "evidence": "Per the check itself: no Akismet plugin and therefore no wordpress_api_key; checks 1-7 and 9 are untested. (I did not read the option value.)"
+      "result": "pass",
+      "evidence": "wp option get wordpress_api_key -> 'Could not get option' (empty), so checks 1-7 and 9 are untested as the check itself instructs."
     },
     "c-admin-akismet-staff-bypass.11": {
-      "result": "blocked",
-      "evidence": "Needs Akismet active without a key; Akismet is not installed here."
+      "result": "untested",
+      "evidence": "Settings > Anti-Spam has no Akismet text at all because Akismet is not installed or active; the 'active but not protecting' notice needs the plugin active without a key (a paid third-party plugin not installed here)."
     }
   },
   "proposed_checks": []

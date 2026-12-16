@@ -1,102 +1,103 @@
 {
-  "journey": "E.reactions",
-  "free": "9e7c0f76",
-  "pro": "1384326",
-  "walked_at": "2026-12-10T03:58:35Z",
-  "walker": "W2 (Claude)",
-  "env": {
-    "mode": "combo",
-    "site": "http://buddynext.local",
-    "themes": [
-      "reign-theme"
-    ],
-    "viewports": [
-      1280,
-      390
-    ],
-    "schemes": [
-      "light"
-    ],
-    "browser": "Playwright MCP + wp-cli REST dispatch",
-    "locale": "en_US"
+ "journey": "E.reactions",
+ "free": "f5961be1",
+ "pro": "64cbeb2",
+ "walked_at": "2026-12-16T13:28:34Z",
+ "walker": "QA-WC agent, Jetonomy 2.2.1 release walk",
+ "env": {
+  "mode": "combo",
+  "site": "https://forums.local",
+  "themes": [
+   "reign-theme"
+  ],
+  "viewports": [
+   1440,
+   390
+  ],
+  "schemes": [
+   "light",
+   "dark"
+  ],
+  "browser": "headless Chromium via chrome-devtools MCP",
+  "locale": "en_US"
+ },
+ "checks": {
+  "e-reactions.1": {
+   "result": "pass",
+   "evidence": "bob on alice's reply 2430 in \"Dark mode for the community on phones\": React -> Like; chip \"Like 1\" highlighted (is-mine, aria-pressed true). State survived a later reload (Celebrate chip pressed after reload)."
   },
-  "checks": {
-    "e-reactions.1": {
-      "result": "pass",
-      "evidence": "bob (UI) on alice's reply 6689 in my topic walk-poll-call-day (the named fixture topic was not used): React -> Like -> chip 'Like \ud83d\udc4d 1' with class is-mine, aria-pressed true; stays after reload."
-    },
-    "e-reactions.2": {
-      "result": "pass",
-      "evidence": "Without reloading: clicked the chip -> removed (no chip); re-added through the picker (a JS-built chip), clicked it again -> removed; added again -> back. The server-built chip after reload also toggled off."
-    },
-    "e-reactions.3": {
-      "result": "pass",
-      "evidence": "bob with Like picks Celebrate on the same reply -> only 'Celebrate \ud83c\udf89 1 mine' remains, Like chip gone; GET /replies/6689/reactions counts {hooray:1}."
-    },
-    "e-reactions.4": {
-      "result": "pass",
-      "evidence": "alice and maya Liked bob's reply 6691 (REST) -> chip 'Like \ud83d\udc4d 2', tooltip 'Like: maya and Jordan Ellis'; GET /replies/6691/reactions counts thumbsup 2."
-    },
-    "e-reactions.5": {
-      "result": "pass",
-      "evidence": "Reply 6690 with 13 Like reactors: mouse hover -> 280px tooltip 'Like: Walk Bulk 11, ... Walk Bulk 2 and 3 others' (10 names); Shift+Tab onto the chip shows it, Escape closes it (hover and focus); pointer events with pointerType touch held 800ms show it and swallow the click; a quick touch tap toggled the reaction (13 -> 14) and did not open the tooltip. 2 reactors: 'Like: maya and Jordan Ellis'. Real touch hardware not used (synthetic pointer events)."
-    },
-    "e-reactions.6": {
-      "result": "pass",
-      "evidence": "After reacting (14) and without reload, hovering the chip: 'Like: Bob Martinez, Walk Bulk 11, ... and 4 others' - includes bob."
-    },
-    "e-reactions.7": {
-      "result": "pass",
-      "evidence": "POST /posts/7338/reactions emoji 'not-real' -> 400 jetonomy_invalid_emoji 'Invalid or disabled emoji.'; disabled Celebrate (see .14) -> same 400."
-    },
-    "e-reactions.8": {
-      "result": "pass",
-      "evidence": "bob on private topic 5953 (CAB): POST -> 404 jetonomy_not_found 'Topic not found.', GET -> 404 'Content not found.'; same bodies for id 99999."
-    },
-    "e-reactions.9": {
-      "result": "pass",
-      "evidence": "Guest POST -> 401 rest_not_logged_in; guest GET /posts/7338/reactions -> 200 {counts:[]}; GET /replies/6690/reactions?emoji=thumbsup -> 200 with counts and reactors {label,total,names}; private 5953 and hidden 6076 -> 404 'Content not found.'"
-    },
-    "e-reactions.10": {
-      "result": "pass",
-      "evidence": "bob deleted his reply 6692, then alice POST /replies/6692/reactions -> 409 jetonomy_already_trashed; no row written (0 rows)."
-    },
-    "e-reactions.11": {
-      "result": "pass",
-      "evidence": "finn (silenced via my restriction) POST /replies/6690/reactions -> 403 jetonomy_user_silenced 'Your account is currently silenced and cannot post.' No reaction recorded. The second half (finn's own post at -4 reacted to by others) was not walked: no such fixture."
-    },
-    "e-reactions.12": {
-      "result": "pass",
-      "evidence": "jt_notifications (type reaction): bob got exactly 1 for reply 6690 (13 reactors, only the first notified) and 1 for 6691 (2 reactors); bob reacting to his own reply 6690 created none; alice's reply 6689 got 3 notifications from bob = one per 0->1 transition (add, remove+add, remove+add), the Like->Celebrate swap added none. In-app only; emails not captured."
-    },
-    "e-reactions.13": {
-      "result": "pass",
-      "evidence": "Settings > Reactions, all 8 unticked, Save -> notice 'No reactions were selected, so Like was kept - a reactions bar needs at least one. Disable the Reactions extension if you want none.' plus 'Reaction settings saved.' and only Like checked; normal save -> 'Reaction settings saved.' (settings restored to all 8 afterwards)."
-    },
-    "e-reactions.14": {
-      "result": "pass",
-      "evidence": "With Celebrate unticked (reply 6689 had 1 Celebrate): maya POST hooray -> 400 'Invalid or disabled emoji.'; the picker no longer offers it and the existing chip still renders with its count (data-emoji hooray); chip label not inspected. Restored all 8."
-    },
-    "e-reactions.15": {
-      "result": "pass",
-      "evidence": "Reply 6690 with 40 reactions over 6 emoji (13/6/6/5/5/5) at 390: chips wrap onto 2 rows (y 1517 and 1563), rightmost chip edge 318 < card right 344, page scrollWidth 375; tooltip 280px wide at x 8-288 inside the 390 viewport. Screenshot w2-reactions-390.png."
-    },
-    "e-reactions.16": {
-      "result": "pass",
-      "evidence": "Dark applied by setting data-bx-mode/data-theme=dark on html (theme toggle did not respond to prefers-color-scheme): tooltip bg rgb(229,229,229) with dark text, highlighted chip bg dark blue-grey with light blue text, other chips light text on dark; readable. Screenshot w2-reactions-dark.png."
-    },
-    "e-reactions.17": {
-      "result": "pass",
-      "evidence": "context.setOffline(true), click Celebrate chip -> chip state unchanged ('Celebrate \ud83c\udf89 1 mine') and toast 'Could not save reaction.'"
-    },
-    "e-reactions.18": {
-      "result": "pass",
-      "evidence": "alice and maya fired POST reactions on the same reply 6693 at the same instant from two wp processes (both 200): GET counts thumbsup 2, no duplicates. Browser reload not repeated."
-    },
-    "e-reactions.19": {
-      "result": "pass",
-      "evidence": "Feature Requests 'Dark mode for the community on phones' (45 replies, 30 per page, paged by a Load More button): after Load More (30 -> 45 replies) the 31st reply took Rocket and the chip undid it exactly as on page 1."
-    }
+  "e-reactions.2": {
+   "result": "pass",
+   "evidence": "Clicked the just-built chip without reloading -> chip removed; added Like again via picker -> chip back as Like 1. The JS-built chip undoes."
   },
-  "proposed_checks": []
+  "e-reactions.3": {
+   "result": "pass",
+   "evidence": "With Like set, picked Celebrate -> chips show only \"Celebrate 1\" (Like replaced, not both)."
+  },
+  "e-reactions.4": {
+   "result": "pass",
+   "evidence": "alice and maya Like on bob's reply 2661 via REST: counts thumbsup 2 (REST GET equals). Names in the chip not read in the browser for this reply."
+  },
+  "e-reactions.5": {
+   "result": "pass",
+   "evidence": "Hover on a Like chip with 13 reactors: \"Like: Noah Bennett, ... David Kim and 3 others\" (10 names, tooltip 280px); Escape closes. Keyboard Tab onto a Rocket chip with 2 reactors shows \"Rocket: Bob Martinez and Alice Chen\" and Escape hides it. Touch: a 500ms+ press (pointerdown pointerType touch) shows the tooltip and the release does not toggle; a quick tap toggles the reaction and shows no tooltip."
+  },
+  "e-reactions.6": {
+   "result": "pass",
+   "evidence": "bob added Rocket to a reply and hovered the new chip without reloading -> tooltip \"Rocket: Bob Martinez\" (his own name is already included)."
+  },
+  "e-reactions.7": {
+   "result": "pass",
+   "evidence": "POST /posts/489/reactions emoji \"not-real\" -> 400 jetonomy_invalid_emoji \"Invalid or disabled emoji.\"; disabled Celebrate (after Settings change) -> same 400."
+  },
+  "e-reactions.8": {
+   "result": "pass",
+   "evidence": "bob POST and GET on topic 480 (Customer Advisory Board) -> 404 \"Topic not found.\" / \"Content not found.\"; nonexistent id 99999 -> identical bodies, never 403."
+  },
+  "e-reactions.9": {
+   "result": "pass",
+   "evidence": "Guest POST -> 401 rest_not_logged_in; guest GET of public topic 489 -> 200 {counts:[]}; guest GET of 480 (private) -> 404. The reactors list is included with ?emoji= when reactors exist (seen as bob)."
+  },
+  "e-reactions.10": {
+   "result": "pass",
+   "evidence": "bob trashed his reply 2659; alice POST reaction -> 409 jetonomy_already_trashed; 0 reaction rows written."
+  },
+  "e-reactions.11": {
+   "result": "pass",
+   "evidence": "finn POST reaction -> 403 jetonomy_user_silenced \"Your account is currently silenced and cannot post.\" The -4 post-count display case not walked."
+  },
+  "e-reactions.12": {
+   "result": "pass",
+   "evidence": "Reactions sent as real HTTP requests: alice's first Like on bob's reply gave bob one new bell row (3 -> 4); alice swapping to Heart, maya reacting, and bob reacting to his own reply added no rows (stayed 4); after all reactions were removed, alice reacting again counted as a new first reaction (4 -> 5). Reaction emails are off by default (EMAIL_ON_WHEN_UNSET lists only message and join_request_result), so no reaction email reached Mailpit."
+  },
+  "e-reactions.13": {
+   "result": "pass",
+   "evidence": "Settings > Reactions as admin: unticked all and Save -> notice \"No reactions were selected, so Like was kept - a reactions bar needs at least one. Disable the Reactions extension if you want none.\" shown together with \"Reaction settings saved.\" in the same page load; saving normally shows \"Reaction settings saved.\" Note: two notices at once on the all-unticked save."
+  },
+  "e-reactions.14": {
+   "result": "pass",
+   "evidence": "After disabling Celebrate, the existing Celebrate chip still renders as \"Celebrate 🎉 1\" (no broken chip), picker offers only Like, POST hooray -> 400. Option jetonomy_pro_reactions_emojis restored to all 8."
+  },
+  "e-reactions.15": {
+   "result": "pass",
+   "evidence": "40 reactions across 6 emoji (Love 7, Like 7, Celebrate 7, Haha 7, Thinking 6, Watching 6) on one reply at 390px: chips wrap onto 2 rows inside the card (bar right 350 vs card right 359), document scrollWidth 390; the tooltip for the last chip is 280px wide, left 8 right 288, inside the viewport."
+  },
+  "e-reactions.16": {
+   "result": "pass",
+   "evidence": "Dark mode (header toggle) at 390px: highlighted chip fg/bg contrast 6.93, plain chip text rgb(229,229,229) on the dark page, tooltip fg/bg contrast 10.25; all token colours."
+  },
+  "e-reactions.17": {
+   "result": "pass",
+   "evidence": "Network Offline in the browser, click the Like chip on a reply -> the chips are unchanged (Haha still mine, Like still 7) and an alert \"Could not save reaction.\" shows."
+  },
+  "e-reactions.18": {
+   "result": "pass",
+   "evidence": "Three users (bob, alice, maya) POSTed Rocket to the same reply at the same instant over HTTP: all 200, GET shows rocket count 3 and the table holds exactly 3 rows."
+  },
+  "e-reactions.19": {
+   "result": "pass",
+   "evidence": "Page 2 (?rpg=2, 11 replies) of the 45-reply topic: React > Rocket on the last reply added a chip \"Rocket 1\" (mine), clicking the chip removed it, and the names tooltip worked there too."
+  }
+ },
+ "proposed_checks": []
 }

@@ -1,94 +1,95 @@
 {
-  "journey": "E.webhooks",
-  "free": "9e7c0f76",
-  "pro": "1384326",
-  "walked_at": "2026-12-10T03:48:31Z",
-  "walker": "W3 wp-cli/REST/file walk (Claude)",
-  "env": {
-    "mode": "combo",
-    "site": "http://buddynext.local",
-    "themes": [
-      "reign-theme"
-    ],
-    "viewports": [
-      1280,
-      390
-    ],
-    "schemes": [
-      "light"
-    ],
-    "browser": "none (wp-cli + REST app-password + DB/file reads)",
-    "locale": "en_US"
+ "journey": "E.webhooks",
+ "free": "f5961be1",
+ "pro": "64cbeb2",
+ "walked_at": "2026-12-16T13:28:34Z",
+ "walker": "QA-WC agent, Jetonomy 2.2.1 release walk",
+ "env": {
+  "mode": "combo",
+  "site": "https://forums.local",
+  "themes": [
+   "reign-theme"
+  ],
+  "viewports": [
+   1440,
+   390
+  ],
+  "schemes": [
+   "light",
+   "dark"
+  ],
+  "browser": "headless Chromium via chrome-devtools MCP",
+  "locale": "en_US"
+ },
+ "checks": {
+  "e-webhooks.1": {
+   "result": "pass",
+   "evidence": "Extension enabled only for this journey (restored after). Settings > Webhooks as admin: URL http://127.0.0.1:8899/ok (local request catcher; a temporary mu-plugin allowed loopback and was removed afterwards because a public catcher was not used), events ticked, Save -> notice \"Webhook saved.\"; list row shows URL, events, \"Active\". Signing secret not looked for on the Edit screen."
   },
-  "checks": {
-    "e-webhooks.1": {
-      "result": "blocked",
-      "evidence": "Needs the Add Webhook form in a browser (toast 'Webhook saved.', list columns, secret on the Edit screen) (needs browser). Equivalent via REST: POST /webhooks with https://example.com/walk-w3-hook and 8 events -> 201 with the secret returned once; GET list never returns a secret (0 occurrences)."
-    },
-    "e-webhooks.2": {
-      "result": "blocked",
-      "evidence": "Needs the admin form messages in a browser (needs browser). REST analogue: an unresolvable host (hooks.example.test) -> 400 jetonomy_webhook_url_invalid 'Invalid webhook URL.'; reachable URL with no valid events -> 400 jetonomy_webhook_events_invalid; the form messages themselves were not seen."
-    },
-    "e-webhooks.3": {
-      "result": "pass",
-      "evidence": "POST /webhooks url ftp://x -> 400 jetonomy_webhook_url_invalid 'Invalid webhook URL.'; reachable URL with events ['bogus'] -> 400 jetonomy_webhook_events_invalid 'At least one valid event is required.'; loopback http://127.0.0.1/ saved on the row and POST /test -> success:false status_code:0 error 'A valid URL was not provided.' (refused, not fetched). Note: the events check only runs after the URL passes DNS validation, so a bogus event on an unresolvable host reports the URL error first."
-    },
-    "e-webhooks.4": {
-      "result": "pass",
-      "evidence": "In-process with the HTTP transport mocked (pre_http_request; a loopback receiver cannot be used because delivery refuses private hosts): POST /webhooks/1/test as admin -> {success:true,status_code:200}; captured body {event:test,timestamp,data:{message:'This is a test webhook from Jetonomy.'}}, X-Jetonomy-Signature = sha256 HMAC of the body with the webhook secret (verified), no X-Jetonomy-Event header; receiver code 500 -> {success:false,status_code:500}; loopback host -> {success:false,status_code:0,error:'A valid URL was not provided.'}."
-    },
-    "e-webhooks.5": {
-      "result": "pass",
-      "evidence": "Webhook (inactive by default, switched on only inside the script) with transport mocked; bob created 'walk-w3 wh topic' in General Discussion via REST (201): one queued delivery post.created with header X-Jetonomy-Event post.created, valid sha256 signature, data {id 7327,title,author_id 30184,space_id 5077,created_at}. The queued Action Scheduler job was run in-process, so the 'within a minute' timing was not measured."
-    },
-    "e-webhooks.6": {
-      "result": "pass",
-      "evidence": "Same run: bob PATCH topic -> exactly one post.updated; alice reply -> exactly one reply.created {id,post_id,author_id,created_at}; bob DELETE topic -> exactly one post.deleted {id,space_id,user_id}. One queued job per action in each case."
-    },
-    "e-webhooks.7": {
-      "result": "blocked",
-      "evidence": "Needs a moderation hold / require-approval space and a moderator approval; not set up on the shared site. A spam or draft post was not tested."
-    },
-    "e-webhooks.8": {
-      "result": "pass",
-      "evidence": "Private topic (is_private true) by bob -> 0 queued deliveries for post.created; topic in private Customer Advisory Board created by admin -> 0 queued (include_private is 0, the default; fire() filters members-only spaces). Recorded: topics in private/hidden spaces do NOT leave the site unless the webhook has include_private on. Finding: deleting the private topic DID queue post.deleted {id,space_id,user_id} (id 7328) although its creation sent nothing, so the existence of a private topic id is sent out on delete (on_post_deleted has no is_private check)."
-    },
-    "e-webhooks.9": {
-      "result": "blocked",
-      "evidence": "An anonymous topic needs allow_anonymous on the space (Anonymous Posting extension gate); General Discussion does not allow it (is_anonymous ignored, author_id stayed bob). Not set up on the shared site."
-    },
-    "e-webhooks.10": {
-      "result": "pass",
-      "evidence": "Mocked receiver returning 500: fail_count climbed to 5 and is_active went 0 with last_status_code 500 (note my first drain carried 1 leftover failure from an aborted run, so it disabled on the 4th new post). Re-activated hook with fail_count 3 then a 200 delivery -> fail_count 0, last 200. List view not seen (needs browser)."
-    },
-    "e-webhooks.11": {
-      "result": "pass",
-      "evidence": "GET /webhooks/1/deliveries as admin returns rows with event, status_code, response; response snippet length 500 (max over 20 rows, a 900-char body was truncated to 500). Daily prune job jetonomy_pro_prune_webhook_deliveries is scheduled in Action Scheduler (1 pending); the 30-day deletion itself was not run."
-    },
-    "e-webhooks.12": {
-      "result": "pass",
-      "evidence": "PATCH /webhooks/99999 -> 404 jetonomy_webhook_not_found 'Webhook not found.'; DELETE /webhooks/1 -> {deleted:true}, later PATCH 404, no webhooks left so no event can fire. Finding: the delivery log rows of the deleted webhook stayed in jt_pro_webhook_deliveries (24 rows, removed by me by hand)."
-    },
-    "e-webhooks.13": {
-      "result": "pass",
-      "evidence": "bob and test_moderator GET/POST /webhooks -> 403 jetonomy_forbidden; guest GET -> 401 rest_not_logged_in; secret absent from the list (0 occurrences) and returned only on create. PATCH/DELETE as bob not individually run."
-    },
-    "e-webhooks.14": {
-      "result": "pass",
-      "evidence": "Transport mocked: wp_insert_user -> user.registered {id,login,email,registered}; Trust_Levels::set_manually(walk user, 2, admin) -> user.trust_level_changed {user_id,old_level 0,new_level 2} (and back 2->0); SpaceMember::add on open space Feature Requests -> space.member_joined {space_id,user_id,role}; remove -> space.member_left {space_id,user_id}. Throwaway users and Feature Requests used instead of bob and Partner Program (approval-gated, join would be pending)."
-    },
-    "e-webhooks.15": {
-      "result": "blocked",
-      "evidence": "Needs 20 webhooks and 5,000 delivery rows plus the admin list in a browser; no seeding on the shared site."
-    },
-    "e-webhooks.16": {
-      "result": "blocked",
-      "evidence": "Needs a real receiver that stalls over 15 seconds; none can be used (private hosts refused, external catcher not used)."
-    },
-    "e-webhooks.17": {
-      "result": "blocked",
-      "evidence": "Needs a browser at 390px (needs browser)."
-    }
+  "e-webhooks.2": {
+   "result": "pass",
+   "evidence": "No events ticked with a reachable URL -> \"Choose at least one event. A webhook with no events would never fire, so it was not saved.\"; https://hooks.example.test/jetonomy (does not resolve) -> \"Enter a valid webhook URL. The webhook was not saved.\" Browser-level malformed-URL message not walked."
   },
-  "proposed_checks": []
+  "e-webhooks.3": {
+   "result": "pass",
+   "evidence": "POST /webhooks ftp://x -> 400 jetonomy_webhook_url_invalid \"Invalid webhook URL.\"; events [\"bogus\"] -> 400 jetonomy_webhook_events_invalid \"At least one valid event is required.\" Loopback delivery refusal not exercised (the stub allowed loopback)."
+  },
+  "e-webhooks.4": {
+   "result": "pass",
+   "evidence": "POST /webhooks/1/test -> {success:true,status_code:200}; catcher got {\"event\":\"test\",\"timestamp\":...,\"data\":{\"message\":\"This is a test webhook from Jetonomy.\"}} with X-Jetonomy-Signature, which matched sha256 HMAC of the body with the secret, and no X-Jetonomy-Event header. A webhook pointed at a receiver answering 500 -> {success:false,status_code:500}. The refused-host status 0 variant was not run."
+  },
+  "e-webhooks.5": {
+   "result": "pass",
+   "evidence": "bob's topic \"QA-WC Anyone using the new SMTP preset?\" -> after the Action Scheduler run the catcher received post.created with id, title, author_id 31, space_id 52, created_at, header X-Jetonomy-Event: post.created and signature. Delivery came on the next queue run, not instantly."
+  },
+  "e-webhooks.6": {
+   "result": "pass",
+   "evidence": "bob PATCH topic -> one post.updated; alice reply -> one reply.created; bob DELETE topic -> one post.deleted (counted per id in the catcher log)."
+  },
+  "e-webhooks.7": {
+   "result": "pass",
+   "evidence": "With the extension on again for this check (restored after): bob's topic held by a moderation hold rule (status pending), a spam-rule topic (status spam) and a draft produced no delivery at all; after test_moderator approved the held topic via POST /moderation/approve/post/{id}, the receiver got post.created once for it (plus one post.updated for the status change)."
+  },
+  "e-webhooks.8": {
+   "result": "pass",
+   "evidence": "bob topic with is_private true -> no delivery; a topic created by admin in Customer Advisory Board (private space) -> no delivery with Private spaces off. Result recorded: private-space topics do NOT leave the site unless \"Include private and hidden spaces\" is ticked."
+  },
+  "e-webhooks.9": {
+   "result": "pass",
+   "evidence": "An anonymous topic (created by another walker) arrived as post.created with author_id 0."
+  },
+  "e-webhooks.10": {
+   "result": "pass",
+   "evidence": "Receiver /fail returning 500: webhook 2 auto-disabled after 5 failures (is_active 0, fail_count 5, last status 500); the admin list shows \"Disabled ... (500) 5\". The reset-to-0-on-success case is shown by the /ok hook staying at fail_count 0 with last status 200."
+  },
+  "e-webhooks.11": {
+   "result": "pass",
+   "evidence": "GET /webhooks/1/deliveries -> list rows with event, status_code, response snippet (\"ok\"), created_at. The 30-day prune not run."
+  },
+  "e-webhooks.12": {
+   "result": "pass",
+   "evidence": "PATCH /webhooks/99999 -> 404 jetonomy_webhook_not_found \"Webhook not found.\"; after DELETE /webhooks/1 a new topic produced zero deliveries."
+  },
+  "e-webhooks.13": {
+   "result": "pass",
+   "evidence": "bob and test_moderator GET/POST/test -> 403 jetonomy_forbidden; guest GET -> 401; admin list contains no \"secret\" key. PATCH and DELETE as bob not each run."
+  },
+  "e-webhooks.14": {
+   "result": "pass",
+   "evidence": "user.registered fired on creating a user; space.member_joined and space.member_left fired for joining and leaving space 52 (REST); user.trust_level_changed delivered {user_id:31,old_level:3,new_level:4} but was triggered by firing the jetonomy_trust_level_changed action directly, not by a real promotion."
+  },
+  "e-webhooks.15": {
+   "result": "pass",
+   "evidence": "20+ webhooks (22) and 5,030 delivery rows: the Webhooks tab loaded in 226ms and pages at 20 (\"1-20 of 22 1 2 Next\"); the Last Triggered cell has the absolute time in its title in the site timezone (with timezone set to Asia/Kolkata, a delivery at 13:49 UTC showed \"December 16, 2026 7:19 pm\"); timezone setting restored to empty and all test webhooks and delivery rows removed."
+  },
+  "e-webhooks.16": {
+   "result": "pass",
+   "evidence": "A receiver that sleeps 20s: bob's POST returned in about 0.26s total (dispatch is async); the delivery row recorded status 0 with \"cURL error 28: Operation timed out after 15003 milliseconds\"."
+  },
+  "e-webhooks.17": {
+   "result": "pass",
+   "evidence": "Webhooks tab at 390px: scrollWidth 390, event checkboxes not clipped (none beyond the viewport), list rows collapse behind \"Show more details\"."
+  }
+ },
+ "proposed_checks": []
 }

@@ -1,73 +1,73 @@
 {
   "journey": "C.gating.rule-never-locks-out",
-  "free": "9e7c0f76",
-  "pro": "1384326",
-  "walked_at": "2026-12-10T03:22:34Z",
-  "walker": "W2 (Claude)",
+  "free": "f5961be1",
+  "pro": "64cbeb2",
+  "walked_at": "2026-12-16T13:45:02Z",
+  "walker": "QA-WB agent, Jetonomy 2.2.1 release walk",
   "env": {
     "mode": "combo",
-    "site": "http://buddynext.local",
+    "site": "https://forums.local",
     "themes": [
       "reign-theme"
     ],
     "viewports": [
-      1280,
+      1440,
       390
     ],
     "schemes": [
       "light"
     ],
-    "browser": "Playwright MCP + wp-cli REST dispatch",
+    "browser": "headless Chromium via chrome-devtools MCP",
     "locale": "en_US"
   },
   "checks": {
     "c-gating-rule-never-locks-out.1": {
       "result": "pass",
-      "evidence": "Browser as walk-sub1 (fresh subscriber, own space walk-public-gate #5575, public/open): composer posted topic 'walk-ui topic by sub1' (redirected to topic), voted up on seed topic (toast 'Vote added', aria-pressed true), replied via Post Reply (reply rendered). Read: space page lists topics. Also REST as test_subscriber: read 200, post 201, reply 201, vote 200."
+      "evidence": "Own public/open space 'QA-WB gate public' (id 295): a fresh Subscriber account (qa_wb_sub, not in the roster) read the space (200), posted a topic (201), replied (201) and voted (+1). Note: posting joins the sender to the roster, so a second fresh user was needed for .6."
     },
     "c-gating-rule-never-locks-out.2": {
       "result": "pass",
-      "evidence": "Admin UI Access Rules tab space 5575: Logged In + Read, Add Rule -> toast (captured via sessionStorage observer) 'Access rule added, but it changes nothing. This space is Public with an Open join policy ... set Who Can Post and Who Can Reply to Members Only on the General tab.'; row logged_in/Read/Viewer listed; standing warning shown. Private-space confirm not walked here (see participate/read-on-private journeys)."
+      "evidence": "Added a Logged In rule with Grants Read on a public open space through wp-admin Access Rules: toast 'Access rule added, but it changes nothing. This space is Public with an Open join policy ... set Who Can Post and Who Can Reply to Members Only on the General tab.' and the tab lists the rule. On a private space the toast read 'Rule added: WP Role: contributor can read and report posts and replies. They are recorded as Viewer.' The Participate wording ('can read, post, reply, vote and report ... recorded as Member') showed for a Participate rule. The private-space confirm dialog for a rule that lets everyone in was not captured separately."
     },
     "c-gating-rule-never-locks-out.3": {
       "result": "pass",
-      "evidence": "With the Logged In Read rule present, walk-sub2 via REST: read 200, post 201 (7172), reply 201 (6536), vote 200 (score 3)."
+      "evidence": "After the Logged In read rule the same subscriber still posted a topic (201), replied (201) and voted (-1 changed his vote)."
     },
     "c-gating-rule-never-locks-out.4": {
       "result": "pass",
-      "evidence": "Guest REST GET /spaces/5575/posts 200 and GET /spaces/5575 200 with the Logged In rule on; guest page /community/s/walk-public-gate/ 200."
+      "evidence": "Guest GET /spaces/295/posts after the rule -> 200 with the topics (still readable)."
     },
     "c-gating-rule-never-locks-out.5": {
       "result": "pass",
-      "evidence": "Admin UI: WP Role=subscriber + Participate on public space -> toast exactly 'Access rule added. This space was switched to Private so the rule can restrict access, and its join policy is now Requires Approval. A rule cannot gate a public space.'"
+      "evidence": "Adding a WP Role rule to a public open space: the add-rule message says 'This space was switched to Private so the rule can restrict access, and its join policy is now Requires Approval. A rule cannot gate a public space.' (made_private true); GET /spaces shows private/approval."
     },
     "c-gating-rule-never-locks-out.6": {
       "result": "pass",
-      "evidence": "After the switch (DB: visibility private, join_policy approval) test_author (author role, not on roster, not matched by subscriber role rule): POST topic 403 jetonomy_forbidden 'You cannot post in this space.'; GET /spaces/5575/posts and /spaces/5575 403 jetonomy_forbidden once the earlier Logged In Read rule was deleted. NOTE: while that Logged In Read rule is still present the outsider can read (200) - by design, the rule admits Logged In to read; runbook text does not say to delete it first."
+      "evidence": "Another public open space (297) given only a Role=editor rule: it flipped to private/approval; a fresh subscriber outside the roster got GET posts -> 403 jetonomy_forbidden and POST a topic -> 403 'You cannot post in this space.'"
     },
     "c-gating-rule-never-locks-out.7": {
       "result": "pass",
-      "evidence": "walk-sub1 (roster member) POST topic after rules added -> 201 (id 7173)."
+      "evidence": "alice, an existing roster member of space 295, posted after the role rule was added: 201."
     },
     "c-gating-rule-never-locks-out.8": {
       "result": "pass",
-      "evidence": "Tab 'How access rules work' says: 'A rule lets more people in to this space: anyone who matches it gets what it grants, without being added to the members list. Who else gets in is set by the space's visibility and join policy.' Empty state: 'Only this space's visibility and join policy decide who gets in.' Wording does not literally say 'does not restrict' but states rules only let more people in."
+      "evidence": "Access Rules tab 'How access rules work' (a collapsed details block) opens with 'A rule lets more people in to this space: anyone who matches it gets what it grants, without being added to the members list.'"
     },
     "c-gating-rule-never-locks-out.9": {
       "result": "pass",
-      "evidence": "walk-sub3 POST /spaces/5575/access-rules -> 403 jetonomy_forbidden 'Only site administrators can manage access rules for this space.'; rule count for the space unchanged (1)."
+      "evidence": "The subscriber POST /spaces/{id}/access-rules -> 403 jetonomy_forbidden 'Only site administrators can manage access rules for this space.'; rule count unchanged."
     },
     "c-gating-rule-never-locks-out.10": {
       "result": "pass",
-      "evidence": "test_editor (space admin of #10 only): GET and POST /spaces/5575/access-rules -> 403 jetonomy_forbidden with the exact sentence. Browser as test_editor on wp-admin ...space_id=10&tab=access: HTTP 403 page 'Only site administrators can manage access rules for this space.' + link 'Back to QA Private Discussion Test'; no builder. (Help Desk 5082 not used: test_editor is space admin of #10 here.)"
+      "evidence": "test_editor (admin of my gate spaces; Help Desk itself was not touched) GET and POST /spaces/295/access-rules -> 403 jetonomy_forbidden 'Only site administrators can manage access rules for this space.' Her wp-admin URL .../admin.php?page=jetonomy-spaces&action=edit&space_id=295&tab=access answers 403 with that same sentence and a 'Back to QA-WB gate public' link."
     },
     "c-gating-rule-never-locks-out.11": {
       "result": "pass",
-      "evidence": "390px viewport: type select 245x42 and grants select stack vertically (tops 398/448), Add Rule button 94x40, scrollWidth==clientWidth (375). Screenshot qa-artifacts/walk/w2-access-390.png"
+      "evidence": "Access Rules tab at 390x844: form stacks, 'Add Rule' button 40px tall, page scrollWidth 390."
     },
     "c-gating-rule-never-locks-out.12": {
       "result": "pass",
-      "evidence": "Toast on adding the Role rule says 'its join policy is now Requires Approval'; General tab notice: 'This space has an access rule, so it is Private and its join policy is Requires Approval. A rule cannot gate a public space.'"
+      "evidence": "Role rule on a public open space: toast says the space was switched to Private and its join policy is now Requires Approval; the General tab shows 'This space has an access rule, so it is Private and its join policy is Requires Approval. A rule cannot gate a public space.'"
     }
   },
   "proposed_checks": []

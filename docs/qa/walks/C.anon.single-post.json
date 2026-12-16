@@ -1,12 +1,12 @@
 {
   "journey": "C.anon.single-post",
-  "free": "fb73aeda",
-  "pro": "e3b90b6",
-  "walked_at": "2026-11-10T09:28:35.658548Z",
-  "walker": "release 2.0.7 combo walk wave 8 (Sonnet)",
+  "free": "f5961be1",
+  "pro": "64cbeb2",
+  "walked_at": "2026-12-16T13:33:47Z",
+  "walker": "QA-WA agent, Jetonomy 2.2.1 release walk",
   "env": {
-    "mode": "combo stack (Free + Pro, 17 extensions on)",
-    "site": "http://localhost:8911",
+    "mode": "combo",
+    "site": "https://forums.local",
     "themes": [
       "reign-theme"
     ],
@@ -18,144 +18,128 @@
       "light",
       "dark"
     ],
-    "browser": "Chromium via Playwright MCP",
+    "browser": "headless Chromium via chrome-devtools MCP",
     "locale": "en_US"
   },
   "checks": {
+    "c-anon-single-post.19": {
+      "result": "pass",
+      "evidence": "Grace's long-title topic as bob at 390 (guest-equivalent layout): no horizontal page scroll (scrollWidth 390); the code block scrolls inside itself (pre scrollWidth 495 > clientWidth 292, overflow-x auto); a 127-char link wraps inside the 294px column. 1440 not separately measured; theme matrix not run."
+    },
     "c-anon-single-post.1": {
       "result": "pass",
-      "evidence": "Guest, 1440, /community/s/feature-requests/t/dark-mode-for-the-community-on-phones/: h1 'Open Dark mode for the community on phones', body, author, vote clusters and 30 replies render.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/w8-combo/c-anon-single-post-1.png"
+      "evidence": "Guest opens /community/s/feature-requests/t/dark-mode-for-the-community-on-phones/: title 'Dark mode for the community on phones' (with Open badge), author Maya Okafor, vote count 0, 30 replies rendered."
     },
     "c-anon-single-post.2": {
       "result": "pass",
-      "evidence": "Guest clicked the vote control (a.jt-act-login): focus moved to the 'Join the conversation' login form input (#login), form in view; its link is wp-login.php?redirect_to=<topic URL encoded>; no Subscribe control for guests (0 matches); no 403 toast. Reply control is 'Log in to reply' button.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/w8-combo/c-anon-single-post-2.png"
+      "evidence": "Guest: replies carry login links instead of vote buttons (a.jt-act-login -> wp-login.php?redirect_to=<topic>); reply area shows 'Join the conversation' and 'Log in to reply' with the same redirect link; no Follow/Subscribe control for guests; no 403."
     },
     "c-anon-single-post.3": {
       "result": "pass",
-      "evidence": "curl POST /posts/249/replies and /posts/249/vote without auth -> 401 rest_not_logged_in both."
+      "evidence": "Guest POST /posts/324/replies and /posts/324/vote -> 401 rest_not_logged_in each."
     },
     "c-anon-single-post.4": {
       "result": "pass",
-      "evidence": "Topic 243 reply 1167 (created 2026-11-06 10:15, edited 12:15) shows 'edited 4 days ago' (seed is 4 days old; relative time as designed) and the span title shows 'November 6, 2026 12:15 pm'.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/w8-combo/c-anon-single-post-4-6-17.png"
+      "evidence": "Fixture reply (QA-WA, created 3h ago, edited 1h ago): guest sees 'edited 1 hour ago' and the element title shows the exact time 'December 16, 2026 12:27 pm'. (Seed has no edited replies; fixture built by editing created_at/edited_at.)"
     },
     "c-anon-single-post.5": {
       "result": "pass",
-      "evidence": "Created reply 4152 as bob on topic 249, edited it 37 s later (PATCH /replies/4152): guest view shows 'Bob Martinez 1 minute ago' with no edited mark; unedited reply 4154 shows no mark either. Test replies trashed afterwards.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/w8-combo/c-anon-single-post-5.png"
+      "evidence": "Fixture reply edited 30 s after posting and an unedited reply: neither shows an 'edited' mark for a guest."
     },
     "c-anon-single-post.6": {
       "result": "pass",
-      "evidence": "Topic 243 reply 1220 shows 'in reply to Yuki Tanaka' as a.jt-in-reply-to href=#reply-1167 (the parent).",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/w8-combo/c-anon-single-post-4-6-17.png"
+      "evidence": "Nested reply 2474 on 'Favourite lens for street photography?': 'in reply to Yuki Tanaka', linking to #reply-2421."
     },
     "c-anon-single-post.7": {
       "result": "pass",
-      "evidence": "Topic 402 (zero replies): guest sees 'No replies yet.' only; bob on the same topic sees 'No replies yet. Be the first to reply!' with the composer.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/w8-combo/c-anon-single-post-7-bob.png"
+      "evidence": "Fresh zero-reply topic: guest sees 'No replies yet.'; bob on the same topic sees 'No replies yet. Be the first to reply!'."
     },
     "c-anon-single-post.8": {
       "result": "pass",
-      "evidence": "Guest on /announcements/t/community-guidelines-updated-for-2026/: Closed badge, no composer, empty line 'No replies yet.'.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/w8-combo/c-anon-single-post-8.png"
+      "evidence": "Guest on closed 'Community guidelines updated for 2026': Closed badge, no composer, 'No replies yet.' only."
     },
     "c-anon-single-post.9": {
       "result": "pass",
-      "evidence": "test_moderator on the same closed topic: composer present, empty line 'No replies yet. Be the first to reply!'.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/w8-combo/c-anon-single-post-9-mod.png"
+      "evidence": "test_moderator on the same closed topic: composer present and line reads 'No replies yet. Be the first to reply!'."
     },
     "c-anon-single-post.10": {
       "result": "pass",
-      "evidence": "Guest on partner-program topic 239: HTTP 404, page title 'Page not available', h1 'Topic not found.', breadcrumb 'Home / Not found', no body; identical to a missing slug.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/w8-combo/c-anon-single-post-10.png"
+      "evidence": "Guest opening a Partner Program topic gets HTTP 404, title 'Page not available', text 'Topic not found. This topic may have been removed, or the link is wrong.' identical to a missing topic; no body."
     },
     "c-anon-single-post.11": {
       "result": "pass",
-      "evidence": "Guest on moderators-room topic 241: 404, same title/text as a missing topic; neither the title nor the page text names the space or topic.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/w8-combo/c-anon-single-post-11.png"
+      "evidence": "Guest on a real Moderators' Room topic URL: 404 with the same title and text as a missing topic; neither names the space or topic."
     },
     "c-anon-single-post.12": {
       "result": "pass",
-      "evidence": "curl GET /replies/1164 (Moderators' Room) -> 404 jetonomy_not_found 'Reply not found.', body byte-identical to GET /replies/9999999."
+      "evidence": "GET /replies/2418 (Moderators' Room) as guest -> 404 jetonomy_not_found 'Reply not found.', body identical to /replies/9999999."
     },
     "c-anon-single-post.13": {
       "result": "pass",
-      "evidence": "curl GET /replies/1163 (Customer Advisory Board) -> 404 jetonomy_not_found, same body as the missing id."
+      "evidence": "GET /replies/2417 (Customer Advisory Board) as guest -> 404 jetonomy_not_found, same body as a missing id."
     },
     "c-anon-single-post.14": {
       "result": "pass",
-      "evidence": "curl GET /updates?scope=post&id=241&since=<now> -> 404 jetonomy_not_found 'Topic not found.', same as id=9999999."
+      "evidence": "GET /updates?scope=post&id=481 (hidden topic) as guest -> 404 jetonomy_not_found 'Topic not found.', identical to a missing id."
     },
     "c-anon-single-post.15": {
       "result": "pass",
-      "evidence": "GET /updates?scope=post&id=249&since=<5 min ago> -> 200 with a data id list (not 401); with a fresh reply in window the list was [4154]."
+      "evidence": "GET /updates?scope=post&id=324&since=<5 min ago> as guest -> 200 {data:[2678,2745,2746],...}, not 401."
     },
     "c-anon-single-post.16": {
       "result": "pass",
-      "evidence": "curl GET /updates?scope=global and ?scope=space&id=12 as guest -> 401 jetonomy_unauthorized."
+      "evidence": "GET /updates?scope=global and ?scope=space&id=49 as guest -> 401 jetonomy_unauthorized."
     },
     "c-anon-single-post.17": {
       "result": "pass",
-      "evidence": "Guest on topic 243: reply 1221 renders .jt-reply-private-hidden tombstone 'Private reply, visible to the topic author and moderators.' with no text. test_moderator (site moderator, not on the roster, not the author) also sees the tombstone; admin sees the text 'Sending you the shop I bought mine from privately...'.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/w8-combo/c-anon-single-post-17-admin.png"
+      "evidence": "Guest sees reply 2475 (private, deleted author) as the tombstone 'Private reply, visible to the topic author and moderators.'; test_moderator also sees only the tombstone here (it is not his own and he is not the topic author; site Moderate cap alone does not unlock the text). The topic author / roster-moderator reading the text not exercised."
     },
     "c-anon-single-post.18": {
       "result": "pass",
-      "evidence": "GET /replies/1221 as guest -> 404 jetonomy_not_found; GET /posts/243/replies lists 1221 with is_private true and content ''; the text never appears."
-    },
-    "c-anon-single-post.19": {
-      "result": "pass",
-      "evidence": "Grace's topic 247 (127-char URL, list, blockquote, code, long title): at 1440 and 390 document scrollWidth == innerWidth; at 390 the pre scrolls inside itself (scrollWidth 495 > clientWidth 292, overflow-x auto); the 127-char URL wraps (overflow-wrap anywhere) at 293px within a 294px parent.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/w8-combo/c-anon-single-post-19-390.png"
+      "evidence": "GET /replies/2475 as guest -> 404 jetonomy_not_found; the list endpoint returns {id 2475, author_id 0, content '', is_private true}."
     },
     "c-anon-single-post.20": {
       "result": "pass",
-      "evidence": "Omar's Arabic topic 248 with the site in Arabic (html dir=rtl, lang=ar): title/body right-aligned, sidebar on the left, post vote cluster at the end side, breadcrumb mirrored, no horizontal scroll. Locale restored to en_US.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/w8-combo/c-anon-single-post-20-rtl.png"
+      "evidence": "Arabic topic 'تجربتي مع مجموعات التصوير المحلية' (the seed's is by Aisha Khan, not Omar): h1, body and replies compute direction rtl / text-align start via dir=auto; the vote cluster stays ltr and the page chrome stays LTR on an LTR site."
     },
     "c-anon-single-post.21": {
       "result": "pass",
-      "evidence": "Topic 249: first view 30 .jt-reply, Load More -> 60, Load More -> 66 (68 while my 2 test replies were live, then trashed); heading 'Replies 66'."
+      "evidence": "Feature Requests 'Dark mode toggle in user preferences' (seed max is 41 replies, not 66): header 41, first view 31 reply elements (30 top-level + 1 nested), Load More brings all 41, no duplicate ids, rendered 41 = header count."
     },
     "c-anon-single-post.22": {
       "result": "pass",
-      "evidence": "Topic 243 reply 1168 (author_id 0): author '[deleted]' with span.jt-avatar-anon silhouette; no notice/blank.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/w8-combo/c-anon-single-post-4-6-17.png"
+      "evidence": "Reply 2422 from a deleted account: author '[deleted]', .jt-avatar-anon silhouette, no PHP notice."
     },
     "c-anon-single-post.23": {
-      "result": "pass",
-      "evidence": "Grace reply 724 on off-topic-lounge topic at 390px: .jt-reply-author__name nowrap, overflow hidden, text-overflow ellipsis (scrollWidth 284 > clientWidth 256), one line (22px), initials avatar 'GR', no overlap with the vote cluster.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/w8-combo/c-anon-single-post-23.png"
+      "result": "fail",
+      "evidence": "Grace (long name, no avatar) as reply author at 390 (reply 1258 on 'Introducing our new moderator: Theo'): name truncates with ellipsis on one line, no overlap with the vote button, no horizontal scroll. But the avatar is a Gravatar mystery-person image (secure.gravatar.com ... d=mm), not the initials avatar. Root cause lead: WP 7.2 core get_avatar_data() now sets found_avatar=true whenever an email hash exists (wp-includes/link-template.php:4589); Jetonomy\\Avatar::display_url() returns the URL on found_avatar before its has_gravatar check, so the initials fallback never fires. Product bug on WP 7.x (was passing on older WP)."
     },
     "c-anon-single-post.24": {
       "result": "pass",
-      "evidence": "Topic 247 in Reign dark mode (toggle clicked): blockquote on a dark slate panel with light text, body text contrast about 12:1; readable.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/w8-combo/c-anon-single-post-24-26-dark.png"
+      "evidence": "Dark mode (site toggle) on the code/blockquote topic: blockquote bg rgb(43,50,60), text oklch(.84), bar oklch(.79) - readable."
     },
     "c-anon-single-post.25": {
       "result": "pass",
-      "evidence": "Breadcrumb Home / Product & Engineering / Feature Requests: all three links return 200; clicking 'Feature Requests' landed on /community/s/feature-requests/ with h1 Feature Requests."
+      "evidence": "Breadcrumb on a topic: Home > Product & Engineering (/community/category/product-engineering/) > Feature Requests (/community/s/feature-requests/) > topic; links resolve."
     },
     "c-anon-single-post.26": {
       "result": "pass",
-      "evidence": "Dark mode: code block pre is rgb(30,30,30) with rgb(212,212,212) text (contrast 11.2), not a white panel.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/w8-combo/c-anon-single-post-26-dark.png"
+      "evidence": "Code block uses a dark surface in both schemes (rgb(30,30,30) on rgb(212,212,212) text), never a bright white panel."
     },
     "c-anon-single-post.27": {
       "result": "pass",
-      "evidence": "Topic 402 links to old-forum-notes.invalid: both anchors render as plain links, no preview card/embed element, 0 console errors and 0 failed requests.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/w8-combo/c-anon-single-post-27.png"
+      "evidence": "Topic whose body links to https://unreachable.invalid/...: renders as plain inline links (<a> in <p>), no console errors or warnings."
     },
     "c-anon-single-post.28": {
       "result": "pass",
-      "evidence": "Keyword rule 'payoutwatch' holds the reply: bob POST reply 4153 -> status pending; reply 4154 -> publish. Guest GET /updates?scope=post&id=249&since=<5s ago> -> [4154]; 4153 not listed. Replies trashed afterwards."
+      "evidence": "bob's reply held by approval in QA-WA approval space (2748 pending): GET /updates?scope=post&id=697&since=<1h ago> as guest -> data [] (held id not listed); an approved reply on topic 324 is listed."
     },
     "c-anon-single-post.29": {
       "result": "pass",
-      "evidence": "Topic 243 (private reply 1221): GET /updates?scope=post&id=243&since=2020 -> [1167,1168,1220,1221]; GET /posts/243/replies lists the same 4 ids, 1221 as a tombstone (content '', author [deleted]); no text in either."
+      "evidence": "Public topic 483 with private reply 2475: /updates?scope=post&id=483 lists 2475 (with 2421,2422,2474) exactly as GET /posts/483/replies lists it as a tombstone (content '', no author)."
     }
   },
-  "proposed_checks": []
+  "proposed_checks": [
+    "- `c-anon-single-post.30` @guest #ui +390 card:wp72-avatar: view a reply by a member with no uploaded avatar and no hosted Gravatar on WordPress 7.2 -> the initials avatar shows, never the Gravatar mystery-person image (core found_avatar is now true for any email hash)."
+  ]
 }

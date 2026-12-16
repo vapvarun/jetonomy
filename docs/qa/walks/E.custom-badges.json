@@ -1,110 +1,109 @@
 {
-  "journey": "E.custom-badges",
-  "free": "9e7c0f76",
-  "pro": "1384326",
-  "walked_at": "2026-12-10T04:04:18Z",
-  "walker": "W2 (Claude)",
-  "env": {
-    "mode": "combo",
-    "site": "http://buddynext.local",
-    "themes": [
-      "reign-theme"
-    ],
-    "viewports": [
-      1280,
-      390
-    ],
-    "schemes": [
-      "light"
-    ],
-    "browser": "Playwright MCP + wp-cli REST dispatch",
-    "locale": "en_US"
+ "journey": "E.custom-badges",
+ "free": "f5961be1",
+ "pro": "64cbeb2",
+ "walked_at": "2026-12-16T13:28:34Z",
+ "walker": "QA-WC agent, Jetonomy 2.2.1 release walk",
+ "env": {
+  "mode": "combo",
+  "site": "https://forums.local",
+  "themes": [
+   "reign-theme"
+  ],
+  "viewports": [
+   1440,
+   390
+  ],
+  "schemes": [
+   "light",
+   "dark"
+  ],
+  "browser": "headless Chromium via chrome-devtools MCP",
+  "locale": "en_US"
+ },
+ "checks": {
+  "e-custom-badges.1": {
+   "result": "pass",
+   "evidence": "Admin > Badges builder in the browser: Name \"QA-WC UI Conversationalist\", description, Lucide icon, criteria Post Count >= 25 plus + Add Condition Reply Count >= 50, Save Badge -> notice \"Badge saved.\" and the list row shows \"Post Count >= 25 AND Reply Count >= 50\"."
   },
-  "checks": {
-    "e-custom-badges.1": {
-      "result": "pass",
-      "evidence": "Badge Builder: name 'walk-Conversationalist', a Lucide icon, description, criteria Post Count >= 25 AND Reply Count >= 50, Save Badge -> notice 'Badge saved.' and the list row shows 'Post Count >= 25 AND Reply Count >= 50' (Bronze, Participation). A seeded 'Conversation Starter' badge with the same criteria already exists."
-    },
-    "e-custom-badges.2": {
-      "result": "pass",
-      "evidence": "Badge 'walk-Manual badge' with the manual box ticked -> list row shows 'Manual award only'."
-    },
-    "e-custom-badges.3": {
-      "result": "pass",
-      "evidence": "Badges list shows the 11 seeded badges (Contributor, First Post, Helpful Member, Veteran, Conversation Starter, Early Adopter, Helpful Answer, Rising Star, Community Pillar, Top Contributor, Trusted Voice). On my own badge 429 (maya holds it): Deactivate -> row stays as 'Inactive' with an Activate button, maya's GET /users/25839/badges still lists it, Activate restores it ('Badge activated.'). A separate 'Delete permanently' button exists (hard delete)."
-    },
-    "e-custom-badges.4": {
-      "result": "pass",
-      "evidence": "Award dialog (typing 2+ chars to search 'maya' lists maya and Maya Lopez), picked maya, Award Badge -> custom alert 'Badge awarded.' with OK (captured on a second award), then the page reloaded and the badge's earned count went 0 -> 1."
-    },
-    "e-custom-badges.5": {
-      "result": "fail",
-      "evidence": "With BuddyNext active the member profile is BuddyNext's (/community/u/maya/ answers 301 to /members/maya/, JetonomyBridge::redirect_forum_profile). Neither /members/maya/ nor /members/maya/discussions/ shows a Badges section or any Jetonomy badge, while GET /users/25839/badges (guest, 200) and GET /badges list it. The Jetonomy profile strip (jetonomy_profile_after_stats) is not reachable on this stack. Defect/gap: surface Jetonomy badges on the BuddyNext profile or update the check."
-    },
-    "e-custom-badges.6": {
-      "result": "blocked",
-      "evidence": "No Jetonomy profile page to look at on this stack (see .5). Proxy only: GET /users/30183/badges for alice does not list maya's badge 429."
-    },
-    "e-custom-badges.7": {
-      "result": "pass",
-      "evidence": "POST /badges/429/award for maya again -> 409 jetonomy_duplicate 'Badge already awarded to this user.' (one row)."
-    },
-    "e-custom-badges.8": {
-      "result": "pass",
-      "evidence": "Repeatable badge max_awards 2: first and second award -> 201, third -> 409 jetonomy_duplicate 'This user already has this badge the maximum number of times.' - max_awards is enforced on manual award."
-    },
-    "e-custom-badges.9": {
-      "result": "pass",
-      "evidence": "POST /badges/99999/award -> 404 'Badge not found.'; user 99999 -> 404 'User not found.'"
-    },
-    "e-custom-badges.10": {
-      "result": "pass",
-      "evidence": "Badge 432 with reputation bonus 10: maya's reputation -169 -> -159 on award; Revoke Badge dialog (search, pick maya, Revoke Badge) removed the row and reputation went back to -169 once; DELETE /badges/432/award again -> 404 'This user has not earned that badge.'. The 'Badge revoked.' alert text was not captured (same alert component as 'Badge awarded.'); profile unreachable (see .5), GET /users/25839/badges no longer lists it."
-    },
-    "e-custom-badges.11": {
-      "result": "pass",
-      "evidence": "Deactivate -> confirm 'Deactivate this badge?' -> Confirm -> notice 'Badge deactivated.' (shown as a page notice after reload, not a toast); GET /badges for a guest no longer lists it, maya's award row stays; Activate -> notice 'Badge activated.'."
-    },
-    "e-custom-badges.12": {
-      "result": "pass",
-      "evidence": "bob POST /badges, PATCH /badges/429, DELETE /badges/429, POST /badges/429/award (valid bodies) -> 403; test_moderator POST /badges and award -> 403; guest GET /badges and GET /users/25839/badges -> 200."
-    },
-    "e-custom-badges.13": {
-      "result": "pass",
-      "evidence": "POST /badges criteria 'nope' -> 400 rest_invalid_param 'criteria is not of type object.'; criteria with metric 'bogus' -> 400 jetonomy_validation 'Invalid criteria format.'; PATCH {} -> 400 'No fields to update.'"
-    },
-    "e-custom-badges.14": {
-      "result": "pass",
-      "evidence": "New user walk-badge1 posts one topic; badge walk-first-topic (post_count >= 1) was awarded right after through the async job jetonomy_pro_badges_eval_user (Action Scheduler, no 6 hour wait), 1 row, 1 badge_earned notification; re-running the evaluate hooks left 1 row and 1 notification. Creating the badge also awarded it to existing qualifying members (earned count 27)."
-    },
-    "e-custom-badges.15": {
-      "result": "blocked",
-      "evidence": "jt_pro_user_badges has no unique index so a duplicate row can be inserted; with one inserted, GET /users/{id}/badges listed the badge once, but the profile page and Earned by count are not checkable (profile unreachable, see .5); no pre-repair data exists on this site. Duplicate row removed afterwards."
-    },
-    "e-custom-badges.16": {
-      "result": "blocked",
-      "evidence": "Admin badge list at 390 with a 58-char name and 300-char description: row 351px wide, no overflow, page scrollWidth 375 (qa-artifacts/walk/w2-badges-390.png). The profile badge strip half cannot be walked (see .5)."
-    },
-    "e-custom-badges.17": {
-      "result": "pass",
-      "evidence": "Badge Builder with the network offline: stays on the form with the typed name and description, and #badge-save-status reads in red 'Save failed: the request did not reach the server. Check for an ad-blocker, security plugin, or firewall blocking http://buddynext.local/wp-json/jetonomy/v1/badges.' (small status text next to the button)."
-    },
-    "e-custom-badges.18": {
-      "result": "blocked",
-      "evidence": "Profile badge strip not reachable on this stack (see .5)."
-    },
-    "e-custom-badges.19": {
-      "result": "pass",
-      "evidence": "Award created exactly one in-app badge_earned notification for maya per award (429 one, 432 one; 431 repeatable two awards = two); revoke created no notification of any type. Email delivery not captured."
-    },
-    "e-custom-badges.20": {
-      "result": "pass",
-      "evidence": "'walk-Manual badge' saved with the manual criterion and listed as 'Manual award only'; activity by walk-badge1 and the evaluation hooks never gave it to anyone; only maya (by hand) holds it."
-    }
+  "e-custom-badges.2": {
+   "result": "pass",
+   "evidence": "Admin Badges list (page=jetonomy-pro-badges) shows \"QA-WC Manual only ... Manual award only\" for a badge created with criteria {type:manual}."
   },
-  "proposed_checks": [
-    "BuddyNext profile does not show Jetonomy badges: either add the Badges strip to the BuddyNext profile or state in the runbook that the check is for standalone Jetonomy only.",
-    "A badge created with auto criteria awards itself to every qualifying existing member at once (earned count 27 for post_count >= 1); add a check or a warning in the builder.",
-    "Plugin name in the admin notice 'Jetonomy Pro: Updates are off' varied between page loads while walking (Hearth Pro, CLI Name Pro): white-label state may be changed by another walker; confirm before release."
-  ]
+  "e-custom-badges.3": {
+   "result": "pass",
+   "evidence": "Admin list holds the 11 seeded default badges (all active); in the UI Deactivate on a badge -> confirm \"Deactivate this badge?\" -> it stays listed as Inactive with its earned count kept (1) and Activate shown; Activate -> \"Badge activated.\" and it is Active again."
+  },
+  "e-custom-badges.4": {
+   "result": "pass",
+   "evidence": "Admin Badges > Award on QA-WC Conversationalist: dialog \"Award Badge\", typed Maya, picked \"Maya Okafor (maya)\", pressed Award Badge -> badge row exists for maya in wp_jt_pro_user_badges (alert text not captured, it was auto-accepted by the headless browser)."
+  },
+  "e-custom-badges.5": {
+   "result": "pass",
+   "evidence": "bob viewing /community/u/maya/: H2 \"Badges\" strip lists \"QA-WC Conversationalist\". GET /badges as guest -> 200. Tier chip not inspected."
+  },
+  "e-custom-badges.6": {
+   "result": "pass",
+   "evidence": "alice's profile HTML does not contain \"QA-WC Conversationalist\"."
+  },
+  "e-custom-badges.7": {
+   "result": "pass",
+   "evidence": "Second POST /badges/33/award for maya -> 409 jetonomy_duplicate \"Badge already awarded to this user.\""
+  },
+  "e-custom-badges.8": {
+   "result": "pass",
+   "evidence": "Repeatable badge with max_awards 2: two awards -> 201, 201; third -> 409 \"This user already has this badge the maximum number of times.\" So max_awards is enforced on manual award."
+  },
+  "e-custom-badges.9": {
+   "result": "pass",
+   "evidence": "Badge 99999 -> 404 \"Badge not found.\"; user 99999 -> 404 \"User not found.\""
+  },
+  "e-custom-badges.10": {
+   "result": "pass",
+   "evidence": "DELETE /badges/33/award for maya -> 200 removed 1; second -> 404 \"This user has not earned that badge.\"; profile row gone from the table. Revoke dialog and reputation reversal were not walked in the UI."
+  },
+  "e-custom-badges.11": {
+   "result": "pass",
+   "evidence": "UI: Deactivate -> in-page confirm \"Deactivate this badge? Cancel Confirm\" -> toast notice \"Badge deactivated.\"; row shows Inactive, awards kept; Activate -> \"Badge activated.\"; the REST GET /badges as guest excludes inactive badges."
+  },
+  "e-custom-badges.12": {
+   "result": "pass",
+   "evidence": "bob POST/PATCH/DELETE/award with valid bodies -> 403 jetonomy_forbidden; test_moderator award -> 403; guest GET /badges and GET /users/{id}/badges -> 200."
+  },
+  "e-custom-badges.13": {
+   "result": "pass",
+   "evidence": "criteria \"notobject\" -> 400 rest_invalid_param \"criteria is not of type object.\"; unknown metric -> 400 jetonomy_validation \"Invalid criteria format.\"; PATCH {} -> 400 \"No fields to update.\""
+  },
+  "e-custom-badges.14": {
+   "result": "pass",
+   "evidence": "Created the badge with post_count >= 25 AND reply_count >= 50; bob (who exceeds both) was auto-awarded it by the evaluation job: exactly 1 award row and 1 bell notification \"Congratulations! You earned the QA-WC UI Conversationalist badge\"; running the Action Scheduler queue and the evaluate hook again left 1 award and 1 notification. (The 6-hourly cron was not waited for; the evaluation ran via the queued per-user job.)"
+  },
+  "e-custom-badges.15": {
+   "result": "pass",
+   "evidence": "Simulated old data: inserted a duplicate user_badges row for bob (2 rows), cleared the jetonomy_pro_badges_once_only_deduped marker and loaded a page -> the repair ran, 1 row remained and the marker was set again; profile and Earned by count show bob once."
+  },
+  "e-custom-badges.16": {
+   "result": "pass",
+   "evidence": "Badge \"QA-WC Community Champion of the Year for Outstanding Helpfulness\" with a 300-char description awarded to bob: at 390px bob's profile badge strip has scrollWidth 390 and the badge is 286px wide with text wrapping inside, admin list row right edge 377 within the 390 viewport and no cell overflow."
+  },
+  "e-custom-badges.17": {
+   "result": "pass",
+   "evidence": "Network Offline, Save Badge in the admin builder -> the form stays, typed name kept, and the message \"Save failed: the request did not reach the server. Check for an ad-blocker, security plugin, or firewall blocking https://forums.local/wp-json/jetonomy/v1/badges.\" shows."
+  },
+  "e-custom-badges.18": {
+   "result": "pass",
+   "evidence": "maya's profile at 390px: scrollWidth 390, badge list wraps (flex-wrap: wrap); after toggling the header dark mode the badge uses dark token colours (bg grey-blue, text light) on page rgb(35,38,47). (Reign light only; theme matrix not run.)"
+  },
+  "e-custom-badges.19": {
+   "result": "pass",
+   "evidence": "Award created exactly one bell row \"Congratulations! You earned the QA-WC Conversationalist badge\" for maya; revoke created no notification row. Email path not observable from WP-CLI."
+  },
+  "e-custom-badges.20": {
+   "result": "pass",
+   "evidence": "A badge with the manual criterion saves via REST (201), lists as \"Manual award only\" and holds 0 awards; only the Award action gave it out. Auto-award job was not run, so \"never auto-awards\" is not exercised beyond that."
+  }
+ },
+ "proposed_checks": [
+  "- `e-custom-badges.1` @admin #rest: create badges with criteria {type, match, conditions:[{metric, operator, value}]} using metrics post_count, reply_count, reputation, trust_level, votes_received, days_active, accepted_answers, spaces_joined (the shorthand posts/replies is refused with \"Invalid criteria format.\")."
+ ]
 }

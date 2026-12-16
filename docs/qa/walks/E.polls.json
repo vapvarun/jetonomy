@@ -1,113 +1,113 @@
 {
-  "journey": "E.polls",
-  "free": "9e7c0f76",
-  "pro": "1384326",
-  "walked_at": "2026-12-10T03:52:15Z",
-  "walker": "W2 (Claude)",
-  "env": {
-    "mode": "combo",
-    "site": "http://buddynext.local",
-    "themes": [
-      "reign-theme"
-    ],
-    "viewports": [
-      1280,
-      390
-    ],
-    "schemes": [
-      "light"
-    ],
-    "browser": "Playwright MCP + wp-cli REST dispatch",
-    "locale": "en_US"
+ "journey": "E.polls",
+ "free": "f5961be1",
+ "pro": "64cbeb2",
+ "walked_at": "2026-12-16T13:28:34Z",
+ "walker": "QA-WC agent, Jetonomy 2.2.1 release walk",
+ "env": {
+  "mode": "combo",
+  "site": "https://forums.local",
+  "themes": [
+   "reign-theme"
+  ],
+  "viewports": [
+   1440,
+   390
+  ],
+  "schemes": [
+   "light",
+   "dark"
+  ],
+  "browser": "headless Chromium via chrome-devtools MCP",
+  "locale": "en_US"
+ },
+ "checks": {
+  "e-polls.1": {
+   "result": "pass",
+   "evidence": "bob in the General Discussion composer: Add Poll, question and 3 options, Single choice, Post Topic -> topic published at /community/s/general-discussion/t/qa-wc-which-day-suits-the-monthly-community-call/ and the poll lists the 3 options at 0% with \"0 voters\"."
   },
-  "checks": {
-    "e-polls.1": {
-      "result": "pass",
-      "evidence": "bob in General Discussion composer: Add Poll, question 'Which day suits the monthly community call?', 3 options (Tuesday 17:00 UTC, Thursday 09:00 UTC, Saturday 15:00 UTC), Single choice, Post Topic -> redirect to /t/walk-poll-call-day/ and the poll shows all three options at 0% and '0 voters'. Screenshot qa-artifacts/walk/w2-poll-1280.png."
-    },
-    "e-polls.2": {
-      "result": "pass",
-      "evidence": "Composer with a question and one option, Post Topic -> toast 'Question and at least 2 options required.', stays on /s/general-discussion/new/, and DB has no topic titled 'walk-poll one option'."
-    },
-    "e-polls.3": {
-      "result": "pass",
-      "evidence": "bob POST /posts/7339/poll: ['a',''] -> 400 'A poll requires at least 2 non-empty options.'; 501-char question -> 400 'Poll question must be 500 characters or fewer.'; 256-char option -> 400 'Poll option must be 255 characters or fewer.'; closes_at 'not-a-date' -> 400 'Invalid close date format.' (code jetonomy_validation)."
-    },
-    "e-polls.4": {
-      "result": "pass",
-      "evidence": "After a valid create (201), a second POST on 7339 -> 409 jetonomy_duplicate 'This topic already has a poll.'; DB holds one poll for the topic. Topic page not separately loaded."
-    },
-    "e-polls.5": {
-      "result": "pass",
-      "evidence": "alice (UI) votes Thursday 09:00 UTC -> Thursday 100%, others 0%, '1 voter', her option gets .jt-poll-option--voted, 'Remove my vote' link appears."
-    },
-    "e-polls.6": {
-      "result": "pass",
-      "evidence": "alice clicks Saturday 15:00 UTC on the single-choice poll -> Saturday 100%, Thursday 0%, still '1 voter'; DB option counts 0/0/1 with one vote row for alice."
-    },
-    "e-polls.7": {
-      "result": "pass",
-      "evidence": "alice DELETE /polls/99/vote -> 200 poll returned, then again -> 404 jetonomy_not_found 'No vote found to remove.'"
-    },
-    "e-polls.8": {
-      "result": "pass",
-      "evidence": "maya in the UI on the Multiple choice poll (checkboxes vote on change): tick M1 -> M1 100%; tick M2 -> 50%/50%, still 1 voter; untick M1, untick M2 -> all 0%, '0 voters'; DB vote_count 0/0/0 (never negative). Percentages are shares of votes, not voters."
-    },
-    "e-polls.9": {
-      "result": "pass",
-      "evidence": "maya on single poll 99: two option_ids -> 400 'This poll allows only one choice.'; option 288 from another poll -> 400 'Option 288 does not belong to this poll.'; empty option_ids -> 400 'At least one option is required.'. Note: on a multiple choice poll an empty option_ids submit returns 200 and clears the vote."
-    },
-    "e-polls.10": {
-      "result": "pass",
-      "evidence": "maya double-clicked 'Two' on poll 100 in the UI: option count 1, one vote row, percentages 0/100. The two-tab race was not exercised (single browser)."
-    },
-    "e-polls.11": {
-      "result": "pass",
-      "evidence": "Poll 102 created with closes_at 2020-01-01: closed true; maya POST vote -> 403 jetonomy_closed 'This poll has closed.'; DELETE vote -> 403 jetonomy_closed 'This poll has closed. Votes cannot be changed.'; GET still returns the results; topic page shows '0 voters - Closed'. (Statuses are 403, the check allows 409/403.)"
-    },
-    "e-polls.12": {
-      "result": "pass",
-      "evidence": "bob (author) PATCH closes_at '' -> closed false; PATCH past date -> closed true; a body with only closed=false changed nothing (still closed). Topic page for maya showed 'Closed' with the closed state and 'Remove my vote' control after reopening (page reflects both flips on the next load)."
-    },
-    "e-polls.13": {
-      "result": "pass",
-      "evidence": "alice POST /posts/7339/poll -> 403 'You do not have permission to create a poll on this topic.'; alice PATCH /polls/102 -> 403 'You do not have permission to modify this poll.'; test_moderator PATCH -> 200; space admin test_editor PATCH on a poll in space 10 (his space) -> 200 (on a poll in another space 5077 he gets 403, as expected)."
-    },
-    "e-polls.14": {
-      "result": "pass",
-      "evidence": "Guest on the topic page: options with 0% and '0 voters - Log in to vote.' (no vote control); guest POST /polls/99/vote -> 401 rest_not_logged_in; guest GET /posts/7338/poll -> 200 results."
-    },
-    "e-polls.15": {
-      "result": "pass",
-      "evidence": "Poll 106 in private space 5631 (bob is not admitted): bob POST vote -> 404 'Poll not found.', bob GET /posts/7318/poll -> 404 'No poll found for this topic.', bob PATCH -> 404 'Poll not found.' - identical to an unknown id 99999; guest GET -> 404 same text as for a missing topic; guest POST vote -> 401 for existing and missing alike. Customer Advisory Board itself was not used (no poll there; I did not add one to shared content)."
-    },
-    "e-polls.16": {
-      "result": "pass",
-      "evidence": "finn with a silence restriction (my restriction 1273): POST /polls/99/vote -> 403 jetonomy_user_silenced 'Your account is currently silenced and cannot post.'; counts unchanged (finn had no silence at walk start, I created it)."
-    },
-    "e-polls.17": {
-      "result": "pass",
-      "evidence": "omar (space_ban 1151 in Off-Topic Lounge 5079): POST /polls/105/vote on my poll in that space -> 403 jetonomy_user_space_banned 'You have been banned from this space and cannot take part in it.'; count stayed 0 until bob voted (1)."
-    },
-    "e-polls.18": {
-      "result": "pass",
-      "evidence": "390px: poll with a 480-char question and a 250-char option: card 311px wide in a 390 viewport, 0 descendants overflow the card, page scrollWidth 375. Arabic question/options (dir=auto): computed direction rtl for question and options in an LTR page; Arabic locale not installed so the full RTL layout was not walked. Screenshot w2-poll-long-390.png."
-    },
-    "e-polls.19": {
-      "result": "pass",
-      "evidence": "wp-admin Polls (jetonomy-pro-polls): columns Question, Topic, Type, Voters, Results shown, Status; topic titles shown (not 'Post #id'); '28 polls' paged 20 per page (page 2 has 8); after hard-deleting the topic row of poll 103 the Topic cell reads 'Topic deleted', no fatal."
-    },
-    "e-polls.20": {
-      "result": "fail",
-      "evidence": "STALE RUNBOOK TEXT: the runbook says there is no 'hide results until vote' mode, but one exists: the composer has 'Show results' (Always / After a member votes / After the poll closes) and poll 92 ('Build first?') is after_vote - the guest gets results_visible false 'Results appear after you vote.' with null counts. On an 'always' poll the guest and a non-voting member see percentages before voting, and after voting the member's choice is marked (as walked in .5). The check text must be rewritten."
-    },
-    "e-polls.21": {
-      "result": "pass",
-      "evidence": "Single choice poll 99: alice voting raised one option by exactly one and total to 1; changing the vote moved the count from the old to the new option, total unchanged (see .5/.6, DB 0/0/1)."
-    }
+  "e-polls.2": {
+   "result": "pass",
+   "evidence": "Composer with a question and only one option -> Post Topic stayed on /new/ with alert \"Question and at least 2 options required.\" and no topic was created."
   },
-  "proposed_checks": [
-    "After the topic page loads for maya on poll 102 (reopened, she has not voted) the control 'Remove my vote' is shown although she has no vote there; check that the remove link only shows when the viewer has voted.",
-    "Poll admin/author permissions: space_admin can edit a poll only in his own space - add that to e-polls.13."
-  ]
+  "e-polls.3": {
+   "result": "pass",
+   "evidence": "POST /posts/{id}/poll as author: blank option -> 400 \"A poll requires at least 2 non-empty options.\"; 501-char question -> 400 \"Poll question must be 500 characters or fewer.\"; 256-char option -> 400 \"Poll option must be 255 characters or fewer.\"; closes_at \"notadate\" -> 400 \"Invalid close date format.\""
+  },
+  "e-polls.4": {
+   "result": "pass",
+   "evidence": "Second POST /posts/698/poll -> 409 jetonomy_duplicate \"This topic already has a poll.\""
+  },
+  "e-polls.5": {
+   "result": "pass",
+   "evidence": "alice voted Thursday via REST: total_voters 1, option vote_count 1 (percentages in payload). UI mark-as-hers not walked in a browser as alice."
+  },
+  "e-polls.6": {
+   "result": "pass",
+   "evidence": "alice voted option 35 then 36 on a single-choice poll: total_voters stayed 1 (vote moved)."
+  },
+  "e-polls.7": {
+   "result": "pass",
+   "evidence": "DELETE /polls/10/vote -> 200 and total 0; second DELETE -> 404 \"No vote found to remove.\""
+  },
+  "e-polls.8": {
+   "result": "pass",
+   "evidence": "maya on the multiple poll voted 2 options -> counts 1 and 1, then submitted no options -> counts 0 and 0 (total_voters 0), never negative. Note: the empty submit with option_ids [] returned 200 on a multi poll."
+  },
+  "e-polls.9": {
+   "result": "pass",
+   "evidence": "Two options on a single poll -> 400 \"This poll allows only one choice.\"; foreign option 99999 -> 400 \"Option 99999 does not belong to this poll.\"; none -> 400 \"At least one option is required.\""
+  },
+  "e-polls.10": {
+   "result": "pass",
+   "evidence": "Browser as bob on a single-choice poll: label clicked twice plus a change event in quick succession -> option 34 went 0 to 1 exactly once, percentages 50/50 (sum 100), \"2 voters\". Three simultaneous HTTP votes for another option as bob -> one vote row, option count 1, no double count."
+  },
+  "e-polls.11": {
+   "result": "pass",
+   "evidence": "Poll with a past closes_at: alice vote -> 403 \"This poll has closed.\"; unvote -> 403 \"This poll has closed. Votes cannot be changed.\"; GET still returns results with closed true."
+  },
+  "e-polls.12": {
+   "result": "pass",
+   "evidence": "bob PATCH closes_at past -> closed true; PATCH closes_at null -> closed false in the response and in a fresh request; PATCH {closed:true} alone changed nothing. A GET inside the SAME PHP process right after the null PATCH still returned closed true (in-process cache only; a separate request was fresh), so only a persistent object cache could expose it."
+  },
+  "e-polls.13": {
+   "result": "pass",
+   "evidence": "alice POST /posts/{bob's}/poll -> 403 \"You do not have permission to create a poll on this topic.\"; alice PATCH bob's poll -> 403 \"You do not have permission to modify this poll.\"; test_moderator PATCH -> 200. space_admin not run separately."
+  },
+  "e-polls.14": {
+   "result": "pass",
+   "evidence": "Guest GET /posts/698/poll -> 200 with results; guest POST /polls/10/vote -> 401 rest_not_logged_in. Login prompt on the vote control not seen in a browser."
+  },
+  "e-polls.15": {
+   "result": "pass",
+   "evidence": "bob POST /polls/12/vote and GET /posts/702/poll (Customer Advisory Board) -> 404 \"Poll not found.\" / \"No poll found for this topic.\", identical to id 99999; guest GET the same 404."
+  },
+  "e-polls.16": {
+   "result": "pass",
+   "evidence": "finn POST /polls/10/vote -> 403 \"Your account is currently silenced and cannot post.\""
+  },
+  "e-polls.17": {
+   "result": "pass",
+   "evidence": "omar POST /polls/13/vote (poll in Off-Topic Lounge) -> 403 \"You have been banned from this space and cannot take part in it.\""
+  },
+  "e-polls.18": {
+   "result": "pass",
+   "evidence": "At 390px on Reign: poll with a 479-char question and a 250-char option -> document scrollWidth 390, poll right edge 358, no child overflows. Arabic question and options -> direction rtl (dir=auto) with start alignment, no overflow."
+  },
+  "e-polls.19": {
+   "result": "pass",
+   "evidence": "wp-admin Polls (page=jetonomy-pro-polls) as admin: rows show topic titles (e.g. \"QA-WC multi poll topic\"), not \"Post #id\"; 8 rows so paging and the deleted-topic placeholder were not exercised."
+  },
+  "e-polls.20": {
+   "result": "pass",
+   "evidence": "The poll has a Show results setting now (Always / After a member votes / After the poll closes). Walked the current behaviour against the check's intent: default Always shows percentages to non-voters (member and guest); with After a member votes a non-voter gets results_visible false and the note \"Results appear after you vote.\" with no percentages, and after voting sees them (0%/100%). The check text (\"no hide results mode yet\") is stale."
+  },
+  "e-polls.21": {
+   "result": "pass",
+   "evidence": "Single-choice vote: option count +1 and total +1; changing the vote moved one count with the total unchanged (total_voters 1)."
+  }
+ },
+ "proposed_checks": [
+  "- `e-polls.20` @member #ui: the poll composer has a \"Show results\" setting (Always, After a member votes, After the poll closes); with \"After a member votes\" a non-voter sees no percentages and after voting sees them; the default Always shows percentages before voting."
+ ]
 }

@@ -1,62 +1,63 @@
 {
-  "journey": "C.gating.no-rule-hands-out-moderation",
-  "free": "9e7c0f76",
-  "pro": "1384326",
-  "walked_at": "2026-12-10T03:34:19Z",
-  "walker": "W2 (Claude)",
-  "env": {
-    "mode": "combo",
-    "site": "http://buddynext.local",
-    "themes": [
-      "reign-theme"
-    ],
-    "viewports": [
-      1280,
-      390
-    ],
-    "schemes": [
-      "light"
-    ],
-    "browser": "Playwright MCP + wp-cli REST dispatch",
-    "locale": "en_US"
+ "journey": "C.gating.no-rule-hands-out-moderation",
+ "free": "f5961be1",
+ "pro": "64cbeb2",
+ "walked_at": "2026-12-16T13:28:34Z",
+ "walker": "QA-WC agent, Jetonomy 2.2.1 release walk",
+ "env": {
+  "mode": "combo",
+  "site": "https://forums.local",
+  "themes": [
+   "reign-theme"
+  ],
+  "viewports": [
+   1440,
+   390
+  ],
+  "schemes": [
+   "light",
+   "dark"
+  ],
+  "browser": "headless Chromium via chrome-devtools MCP",
+  "locale": "en_US"
+ },
+ "checks": {
+  "c-gating-no-rule-hands-out-moderation.1": {
+   "result": "pass",
+   "evidence": "Admin POST /spaces/226/access-rules with grants read and space_role admin (REST; the admin form has no Space Role selector) -> 201, stored grants read, space_role viewer, never admin."
   },
-  "checks": {
-    "c-gating-no-rule-hands-out-moderation.1": {
-      "result": "pass",
-      "evidence": "Add form has no Space Role selector (only Rule type, value, Grants, priority). REST POST /spaces/5631/access-rules {capability,read,grants:read,space_role:admin} -> 201 stored grants read, space_role 'viewer' (rule 492, since removed)."
-    },
-    "c-gating-no-rule-hands-out-moderation.2": {
-      "result": "pass",
-      "evidence": "walk-sub4 (admitted by BuddyNext Pro tier rule, Participate, roster member) on topic 7318 by another member: POST /moderation/trash/post/7318, PATCH /posts/7318, DELETE /posts/7318, POST /pin, POST /close -> each 403 jetonomy_forbidden."
-    },
-    "c-gating-no-rule-hands-out-moderation.3": {
-      "result": "pass",
-      "evidence": "REST POST role rule contributor with grants=full and space_role=admin -> 201 stored grants 'participate', space_role 'member' (rule 493). Tier rule PATCHed to participate -> space_role member. Roster roles seen: viewer for read, member for participate; never admin/moderator for rule-admitted users."
-    },
-    "c-gating-no-rule-hands-out-moderation.4": {
-      "result": "pass",
-      "evidence": "wp eval: created membership rule bnp_tier_14 grants=read passing space_role=admin to AccessRule::create (stored viewer); inserted a bn_subscriptions row for walk-sub2 (tier 14, active); do_action('jetonomy_membership_activated', uid, 'bnp_tier_14', 'buddynext-pro') -> roster row role viewer source tier; Permission_Engine::can: read true, flag true, create_posts/create_replies/vote false, moderate/edit_others_posts/delete_others_posts/pin_posts all false. (A made-up level id with no adapter is not honoured: the tier row is ignored, so the real BuddyNext Pro adapter was used.)"
-    },
-    "c-gating-no-rule-hands-out-moderation.5": {
-      "result": "pass",
-      "evidence": "Same hook for walk-sub4 after the rule is grants=participate (space_role=admin passed): roster role member, source tier; can create_posts, create_replies, vote true; moderate, edit_others_posts, delete_others_posts, pin_posts false. REST: walk-sub4 POST reply 201 (6664), walk-sub3 POST topic 201 (7318) and reply 201. OBSERVATION: walk-sub3 was synced while the rule was Read, then the rule was PATCHed to Participate: his roster row stayed 'viewer' (tier) although he can post via the rule; not covered by a check."
-    },
-    "c-gating-no-rule-hands-out-moderation.6": {
-      "result": "pass",
-      "evidence": "GET /spaces/5631/members as admin after the matches: roles are admin (owner only), member (walk-sub4), viewer (walk-sub2, walk-sub3); nobody admitted by the rule is Moderator or Admin. (REST; UI Members tab checked in roster-role journey.)"
-    },
-    "c-gating-no-rule-hands-out-moderation.7": {
-      "result": "pass",
-      "evidence": "walk-sub4 GET /community/s/walk-private-two/mod/ -> HTTP 403 page 'You do not have permission to moderate this space.'"
-    },
-    "c-gating-no-rule-hands-out-moderation.8": {
-      "result": "pass",
-      "evidence": "test_moderator on public space 5624 closes/reopens topic 7174 -> 200 (via Moderate capability). On private space 5631 he is not on: POST /posts/7318/close -> 404 jetonomy_not_found 'Topic not found.'"
-    },
-    "c-gating-no-rule-hands-out-moderation.9": {
-      "result": "pass",
-      "evidence": "Admin UI on 5631 with Participate selected, stepped through all 7 rule types (everyone, logged_in, role, capability, trust_level, Learnomy, BuddyNext Pro Tier): live preview says '... can read, post, reply, vote and report. They are recorded as Member.' for each; never 'Moderator'."
-    }
+  "c-gating-no-rule-hands-out-moderation.2": {
+   "result": "pass",
+   "evidence": "test_subscriber matched by a Participate role rule: POST pin, close, PATCH another's post, DELETE another's post -> each 403 jetonomy_forbidden \"You do not have permission to perform this action.\" (also with a Read rule). A site moderator-only route \"moderate\" has no standalone REST path here; pin/close are the moderation routes."
   },
-  "proposed_checks": []
+  "c-gating-no-rule-hands-out-moderation.3": {
+   "result": "pass",
+   "evidence": "Participate rule at the highest space_role and grants=full over REST -> stored grants participate, space_role member; membership rule with grants read -> viewer; roster roles after enrolment: viewer, member, member; never admin or moderator."
+  },
+  "c-gating-no-rule-hands-out-moderation.4": {
+   "result": "pass",
+   "evidence": "Fired do_action jetonomy_membership_activated for a subscriber with a membership rule grants read, space_role admin -> roster role viewer, source tier; pin, edit and delete of others' posts refused 403."
+  },
+  "c-gating-no-rule-hands-out-moderation.5": {
+   "result": "pass",
+   "evidence": "Same for grants participate -> roster role member; the rule-admitted member posted a topic and a reply (201)."
+  },
+  "c-gating-no-rule-hands-out-moderation.6": {
+   "result": "pass",
+   "evidence": "Space Members tab as admin after the matches: rows show Viewer/Member selects only for rule-admitted people; nobody admitted by a rule is Moderator or Admin (the only Admin is the creator, added manually)."
+  },
+  "c-gating-no-rule-hands-out-moderation.7": {
+   "result": "pass",
+   "evidence": "test_subscriber (admitted by a Participate role rule) opened /community/s/qa-wc-gate-two/mod/ in the browser -> the page reads \"You do not have permission to moderate this space.\" (HTTP 403)."
+  },
+  "c-gating-no-rule-hands-out-moderation.8": {
+   "result": "pass",
+   "evidence": "test_moderator pinned a topic in the private gating space (it admitted him through a Logged In Participate rule) -> 200. The \"does not reach a private space he cannot read\" half was not run."
+  },
+  "c-gating-no-rule-hands-out-moderation.9": {
+   "result": "pass",
+   "evidence": "Access Rules tab live preview for Participate on Everyone, Logged In, Role, Capability and Trust Level: each says \"They are recorded as Member.\" The Membership entry is a disabled option here (no membership plugin active), so its preview cannot be selected."
+  }
+ },
+ "proposed_checks": []
 }

@@ -1,12 +1,12 @@
 {
   "journey": "C.member.post-edit",
-  "free": "0991f3be",
-  "pro": "f684443",
-  "walked_at": "2026-11-10T08:21:26.494362Z",
-  "walker": "release 2.0.7 free walk wave 7 (Sonnet)",
+  "free": "f5961be1",
+  "pro": "64cbeb2",
+  "walked_at": "2026-12-16T13:33:47Z",
+  "walker": "QA-WA agent, Jetonomy 2.2.1 release walk",
   "env": {
-    "mode": "free stack (Free; Pro as noted)",
-    "site": "http://localhost:8912",
+    "mode": "combo",
+    "site": "https://forums.local",
     "themes": [
       "reign-theme"
     ],
@@ -18,84 +18,77 @@
       "light",
       "dark"
     ],
-    "browser": "Chromium via Playwright MCP",
+    "browser": "headless Chromium via chrome-devtools MCP",
     "locale": "en_US"
   },
   "checks": {
     "c-member-post-edit.1": {
       "result": "pass",
-      "evidence": "bob created topic 373 'Which board games work for a mixed group of five?' (Off-Topic Lounge), More options > Edit, appended text, Save -> body shows the new text after reload; GET /feed?sort=new returns it and GET /search?q=Codenames returns the topic."
+      "evidence": "bob edited his Help Desk topic through More options > Edit > Save in the UI: body now 'Edited body QA-WA uniqueeditword second edit via UI QA-WA' on the page; the earlier edit is in GET /feed?sort=new and guest /search."
     },
     "c-member-post-edit.2": {
       "result": "pass",
-      "evidence": "PATCH /posts/373 {title} as bob -> 200 and GET shows 'Which board games work for a mixed group of five or six?'."
-    },
-    "c-member-post-edit.3": {
-      "result": "pass",
-      "evidence": "Second edit made more than a minute after posting -> 'edited 2 seconds ago' appears next to the topic, time title='November 10, 2026 8:17 am' (exact time on hover).",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/free/w7-edit-mark.png"
-    },
-    "c-member-post-edit.4": {
-      "result": "pass",
-      "evidence": "Edit 46s after posting (created 08:16:23, edited 08:17:09) saved the new text and showed no edited mark; a never-edited topic (373 before any edit, and seed topics) has no mark."
+      "evidence": "PATCH /posts/689 as bob with a new title -> 200, GET shows the new title, edited_at set."
     },
     "c-member-post-edit.5": {
       "result": "pass",
-      "evidence": "alice on bob's topic: no More options/Edit menu at all; /edit/ appended -> 404 Page not found."
+      "evidence": "alice on bob's topic page: menu/action items are Bookmarks, Follow, Share only (no Edit/Delete). /community/s/help-desk/t/<slug>/edit/ as alice -> plain 404 page (this is what the check calls the 'decide' option; see .17)."
     },
     "c-member-post-edit.6": {
       "result": "pass",
-      "evidence": "PATCH /posts/373 as alice -> 403 jetonomy_forbidden; title unchanged."
+      "evidence": "PATCH /posts/689 as alice -> 403 jetonomy_forbidden."
     },
     "c-member-post-edit.7": {
       "result": "pass",
-      "evidence": "test_moderator on a Bug Reports topic: Edit, Make Private, Pin to space, Close topic, Move, Merge, Delete. (test_moderator is a WP editor so the same set shows on a Show & Tell topic, see .16.)"
-    },
-    "c-member-post-edit.8": {
-      "result": "pass",
-      "evidence": "Admin > Jetonomy > Settings > Permissions: unticked Edit own and Delete own for Subscriber (Member) and saved -> bob's topic page has no More options menu and PATCH /posts/373 returns 403 jetonomy_forbidden. Restored: option jetonomy_role_caps put back byte-identical and Capabilities::register() re-synced the WP role caps (updating the option alone did not re-grant the caps on the WP role).",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/free/w7-edit-settingsoff.png"
-    },
-    "c-member-post-edit.9": {
-      "result": "pass",
-      "evidence": "Closed topic 373: bob's menu still offers Edit/Delete and PATCH returns 200 (is_closed stays true): allowed by contract and the menu matches REST."
+      "evidence": "test_moderator on a Bug Reports topic: Edit, Make Private, Pin to space, Close topic, Move, Merge, Delete. In Show & Tell (as a WP editor he sees all) he got Edit, Make Private, Move, Merge, Delete on a draft topic."
     },
     "c-member-post-edit.10": {
       "result": "pass",
-      "evidence": "finn on his -4 topic (General Discussion, 'Check out my SEO service'): banner 'Your account is currently silenced and cannot post.', no Edit/Delete menu; PATCH /posts/89 as finn -> 403 jetonomy_user_silenced.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/free/w7-edit-silenced.png"
-    },
-    "c-member-post-edit.11": {
-      "result": "pass",
-      "evidence": "Saved a body with paragraph, ul list, blockquote, pre/code and a 100-char URL; after reload all survive (verified in DB content and rendered page), no horizontal overflow.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/free/w7-edit-long.png"
-    },
-    "c-member-post-edit.12": {
-      "result": "pass",
-      "evidence": "Two tabs on the same topic: tab 1 saved, tab 2 save was not applied silently: 'This topic was changed by someone else. Reload to see their changes.' DB keeps tab 1 text; revisions kept (9 rows).",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/free/w7-edit-conflict.png"
-    },
-    "c-member-post-edit.13": {
-      "result": "pass",
-      "evidence": "Context offline, Save -> editor stays open with the typed text and the message 'Failed to save.'.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/free/w7-edit-offline.png"
-    },
-    "c-member-post-edit.14": {
-      "result": "pass",
-      "evidence": "Admin > Jetonomy > Revisions lists 'Which board games...' with 4 revisions; the detail page shows Current version plus older rows each with View diff.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/free/w7-edit-revisions.png"
-    },
-    "c-member-post-edit.15": {
-      "result": "pass",
-      "evidence": "Same run as .12: tab 2 got the conflict notice instead of a silent overwrite."
-    },
-    "c-member-post-edit.16": {
-      "result": "pass",
-      "evidence": "bugmod (WP subscriber, moderator of Bug Reports only): Bug Reports topic menu shows Edit, Make Private, Pin, Close, Move, Merge, Delete; on a Show & Tell topic there is no menu at all."
+      "evidence": "PATCH a finn-authored topic as finn -> 403 jetonomy_user_silenced 'Your account is currently silenced and cannot post.'."
     },
     "c-member-post-edit.17": {
       "result": "pass",
-      "evidence": "alice opening <topic>/edit/ gets the plain 404 'Page not found' (the contract stated today)."
+      "evidence": "alice opens <topic>/edit/ -> plain 404 'Page not found' (the 'plain 404 it returns today' branch). Walked as the natural reading; contract decision still open for the maintainer."
+    },
+    "c-member-post-edit.3": {
+      "result": "pass",
+      "evidence": "Topic posted 24 min earlier, edited in the UI: page shows 'edited 1 second ago' with the exact time in the tooltip 'December 16, 2026 1:32 pm'; edited_at set."
+    },
+    "c-member-post-edit.4": {
+      "result": "pass",
+      "evidence": "Topic created and PATCHed within the same minute, and an untouched topic: neither shows an 'edited' mark."
+    },
+    "c-member-post-edit.8": {
+      "result": "untested",
+      "evidence": "Needs the Edit own posts permission removed from the Member role (site-wide permission change on a shared site); not changed."
+    },
+    "c-member-post-edit.9": {
+      "result": "pass",
+      "evidence": "bob's own topic closed by test_moderator (POST /posts/<id>/close): bob PATCH -> 200 (allowed); his menu on the closed topic still lists Edit and Delete, so UI and REST agree."
+    },
+    "c-member-post-edit.11": {
+      "result": "pass",
+      "evidence": "PATCH with a list, blockquote and code block: reloaded content still has <ul>, <blockquote> and <pre>."
+    },
+    "c-member-post-edit.12": {
+      "result": "pass",
+      "evidence": "Second save with a stale edit_token -> 409 jetonomy_edit_conflict 'This topic was changed by someone else. Reload to see their changes.'; revisions are kept (3 for topic 689 after three edits, 2 for a two-edit topic)."
+    },
+    "c-member-post-edit.13": {
+      "result": "pass",
+      "evidence": "Edit open, network Offline, Save: editor stays open with the typed text, message 'Failed to save.'."
+    },
+    "c-member-post-edit.14": {
+      "result": "untested",
+      "evidence": "Admin revision-history screen not opened in this walk; revisions rows exist in wp_jt_revisions (3 for topic 689)."
+    },
+    "c-member-post-edit.15": {
+      "result": "pass",
+      "evidence": "Two saves with the same edit_token: the first 200, the second 409 jetonomy_edit_conflict with the 'changed by someone else' message, not a silent overwrite."
+    },
+    "c-member-post-edit.16": {
+      "result": "untested",
+      "evidence": "Needs a moderator whose WP role is only Member and who moderates just Bug Reports; test_moderator is a WP editor."
     }
   },
   "proposed_checks": []
