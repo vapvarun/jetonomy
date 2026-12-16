@@ -105,6 +105,8 @@ Every space object - in both the list and the single-space response - carries th
 | `viewer_role` | string \| null | The space role the current user holds (for example `moderator` or `member`), or `null` when they are not a member |
 | `is_subscribed` | boolean | Whether the current user is subscribed to this space for new-content notifications |
 
+Since 2.2.1 every space object also carries `is_mature` (boolean): the owner marked the space mature (setting `mature`). The mobile app hides mature spaces until a member opts in.
+
 ---
 
 ## Posts
@@ -185,6 +187,14 @@ Every post object - in the space listing, the global feed, and the single-post r
 |-------|------|-------------|
 | `is_bookmarked` | boolean | Whether the current user has bookmarked this post (`false` when logged out) |
 | `viewer_vote` | integer | The current user's vote on this post: `1` (up), `-1` (down), or `0` (no vote / logged out) |
+
+**App fields (added in 2.2.1)**
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `url` | string | The topic's page on the website, for sharing |
+| `tags` | array | The topic's tags, each `{ "name", "slug" }`, as the website shows them. List responses load them in one query per page |
+| `is_mature` | boolean | The topic's space is marked mature (space setting `mature`) |
 
 ---
 

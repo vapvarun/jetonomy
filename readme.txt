@@ -3,7 +3,7 @@ Contributors: wbcomdesigns, vapvarun
 Tags: forum, community, discussion, Q&A, bbpress alternative
 Requires at least: 6.7
 Tested up to: 7.1
-Stable tag: 2.2.0
+Stable tag: 2.2.1
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -263,6 +263,17 @@ Absolutely. Jetonomy has 86 REST routes / 118 method-endpoints (145 routes acros
 Each site in a Multisite network gets its own independent community. Network activation works. Tables are created per-site with the standard table prefix. There is no cross-site feed functionality in the free version.
 
 == Changelog ==
+
+= 2.2.1 - December 2026 =
+
+Mature spaces, tags and sharing for the mobile app, and fixes to the moderation queue, post types and the database check.
+
+* New      - Mark a space as Mature in its settings; the mobile app hides it until a member chooses to see mature content.
+* Improve  - Topics in the REST API carry their tags and their page link, so the mobile app shows tags and can share a topic.
+* Fix      - A reported reply waiting in the moderation queue shows how many open reports it has.
+* Fix      - A topic created through the REST API or an ability always takes its space's post type, so it is never stored with a blank or wrong type.
+* Fix      - On MariaDB and MySQL before 8.0.17, the database check no longer rebuilds two invite-link columns on every run.
+* Dev      - The compose-topic block and shortcode no longer take a types attribute; the space decides the post type.
 
 = 2.2.0 - December 2026 =
 
