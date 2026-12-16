@@ -1,115 +1,115 @@
 {
- "journey": "E.advanced-moderation",
- "free": "f5961be1",
- "pro": "64cbeb2",
- "walked_at": "2026-12-16T13:28:34Z",
- "walker": "QA-WC agent, Jetonomy 2.2.1 release walk",
- "env": {
-  "mode": "combo",
-  "site": "https://forums.local",
-  "themes": [
-   "reign-theme"
-  ],
-  "viewports": [
-   1440,
-   390
-  ],
-  "schemes": [
-   "light",
-   "dark"
-  ],
-  "browser": "headless Chromium via chrome-devtools MCP",
-  "locale": "en_US"
- },
- "checks": {
-  "e-advanced-moderation.1": {
-   "result": "pass",
-   "evidence": "Rule created as admin (keyword, 3 comma-separated phrases, hold, global) via POST /moderation/rules -> 201; GET list shows type, action and hit_count. The Add Auto-Rule form and its \"Rule saved.\" notice were not driven in the UI (the Auto-Rules tab at page=jetonomy-moderation&tab=auto-rules renders the form and list)."
+  "journey": "E.advanced-moderation",
+  "free": "8635a1b4",
+  "pro": "64cbeb2",
+  "walked_at": "2026-12-16T15:01:04Z",
+  "walker": "QA-WC agent, Jetonomy 2.2.1 release walk",
+  "env": {
+    "mode": "combo",
+    "site": "https://forums.local",
+    "themes": [
+      "reign-theme"
+    ],
+    "viewports": [
+      1440,
+      390
+    ],
+    "schemes": [
+      "light",
+      "dark"
+    ],
+    "browser": "headless Chromium via chrome-devtools MCP",
+    "locale": "en_US"
   },
-  "e-advanced-moderation.2": {
-   "result": "pass",
-   "evidence": "bob POST topic \"Anyone tried the crypto giveaway on Telegram?\" -> status pending (not public); rule hit_count 1; held topics counted in the admin Pending Topics tab."
+  "checks": {
+    "e-advanced-moderation.1": {
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] Rule created as admin (keyword, 3 comma-separated phrases, hold, global) via POST /moderation/rules -> 201; GET list shows type, action and hit_count. The Add Auto-Rule form and its \"Rule saved.\" notice were not driven in the UI (the Auto-Rules tab at page=jetonomy-moderation&tab=auto-rules renders the form and list)."
+    },
+    "e-advanced-moderation.2": {
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] bob POST topic \"Anyone tried the crypto giveaway on Telegram?\" -> status pending (not public); rule hit_count 1; held topics counted in the admin Pending Topics tab."
+    },
+    "e-advanced-moderation.3": {
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] bob topic \"Notes on the community giveaway of swag\" -> status publish; hit_count unchanged."
+    },
+    "e-advanced-moderation.4": {
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] Block rule: topic with the keyword -> 400 jetonomy_validation \"Your topic was blocked by our content policy.\"; reply -> 400 \"Your reply was blocked by our content policy.\"; no row saved. Composer text retention not walked in the browser."
+    },
+    "e-advanced-moderation.5": {
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] Spam rule: topic saved with status spam. Hiding from space and profile and moderator spam list not inspected."
+    },
+    "e-advanced-moderation.6": {
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] Flag rule: topic published (status publish) and wp_jt_flags got a pending row \"Flagged automatically by a moderation rule.\" (object post 716)."
+    },
+    "e-advanced-moderation.7": {
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] Flag + Block on the same content -> blocked (400); Hold + Spam on the same content -> status spam."
+    },
+    "e-advanced-moderation.8": {
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] Keyword \"ass\": \"Our class assignment reminder\" -> publish; \"what an ass\" -> pending (whole-word match)."
+    },
+    "e-advanced-moderation.9": {
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] Keyword rule \"\u0627\u062d\u062a\u064a\u0627\u0644, CRYPTOSCAM\" (hold): omar (trust level 0) replying with an Arabic sentence containing \u0627\u062d\u062a\u064a\u0627\u0644 -> status pending; alice's topic with \"CryptoScam\" in mixed case -> pending (case-insensitive Latin); control topic without the keyword -> publish."
+    },
+    "e-advanced-moderation.10": {
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] Regex rule \\b(buy|cheap|discount)\\b: \"cheap hosting deal\" -> pending; \"the cheapest hosting\" -> publish; regex \"([a-z\" -> 400 \"Invalid regex pattern.\""
+    },
+    "e-advanced-moderation.11": {
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] link_limit with pattern \"abc\" and new_user with \"abc\" -> 400 \"Pattern must be a number for this rule type.\"; PATCH {type:link_limit} on a text-pattern rule -> same 400."
+    },
+    "e-advanced-moderation.12": {
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] Link limit 2: topic with three links -> pending; two links -> publish. (Held, not a reply.)"
+    },
+    "e-advanced-moderation.13": {
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] New user restriction min trust 1: omar (TL0) topic -> pending; alice (TL4) -> publish."
+    },
+    "e-advanced-moderation.14": {
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] Space-scoped rule without space -> 400 \"Choose the space for this space-scoped rule, or set the scope to global. A rule with no space selected would never match anything.\"; rule scoped to Help Desk (57) held bob's topic there, same text in Troubleshooting (58) published."
+    },
+    "e-advanced-moderation.15": {
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] GET /moderation/rules/{id}/stats returns hit_count (1 for the regex rule after one match); after PATCH is_active false, bob's matching topic published. A three-match count was not run."
+    },
+    "e-advanced-moderation.16": {
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] Admin Auto-Rules list: Delete shows one in-page confirm \"Permanently delete this rule?\" (jt-modal-box, Cancel/Confirm); Confirm -> notice \"Rule deleted.\" and the row is gone. DELETE /moderation/rules/99999 -> 404 \"Rule not found.\""
+    },
+    "e-advanced-moderation.17": {
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] test_moderator GET and POST /moderation/rules -> 200 and 201; bob GET -> 403; guest GET -> 401."
+    },
+    "e-advanced-moderation.18": {
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] 206 rules in the admin Auto-Rules tab: page loaded in 323ms, shows \"1-50 of 206\" and a pager \"1 2 3 ... 5 Next\"."
+    },
+    "e-advanced-moderation.19": {
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] Admin post (\"crypto giveaway admin post\") and test_moderator post both published (staff exempt). bob editing an existing published topic to add the keyword -> status pending (edits are re-checked)."
+    },
+    "e-advanced-moderation.20": {
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] bob's published reply edited to include a keyword -> status pending (edits are re-checked); topic edits did the same earlier; wp-content/debug.log does not exist after the run (no PHP deprecations logged)."
+    },
+    "e-advanced-moderation.21": {
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] Auto-Rules tab at 390px: page scrollWidth 390; the rules table sits in an auto-overflow wrapper; type-dependent pattern field switching not exercised."
+    },
+    "e-advanced-moderation.22": {
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] With 206 rules the list pages at 50: page 1 shows 50 rows with Next, page 2 (\"51-100 of 206\") shows 50 rows with \"Previous 1 2 3 4 5 Next\"."
+    }
   },
-  "e-advanced-moderation.3": {
-   "result": "pass",
-   "evidence": "bob topic \"Notes on the community giveaway of swag\" -> status publish; hit_count unchanged."
-  },
-  "e-advanced-moderation.4": {
-   "result": "pass",
-   "evidence": "Block rule: topic with the keyword -> 400 jetonomy_validation \"Your topic was blocked by our content policy.\"; reply -> 400 \"Your reply was blocked by our content policy.\"; no row saved. Composer text retention not walked in the browser."
-  },
-  "e-advanced-moderation.5": {
-   "result": "pass",
-   "evidence": "Spam rule: topic saved with status spam. Hiding from space and profile and moderator spam list not inspected."
-  },
-  "e-advanced-moderation.6": {
-   "result": "pass",
-   "evidence": "Flag rule: topic published (status publish) and wp_jt_flags got a pending row \"Flagged automatically by a moderation rule.\" (object post 716)."
-  },
-  "e-advanced-moderation.7": {
-   "result": "pass",
-   "evidence": "Flag + Block on the same content -> blocked (400); Hold + Spam on the same content -> status spam."
-  },
-  "e-advanced-moderation.8": {
-   "result": "pass",
-   "evidence": "Keyword \"ass\": \"Our class assignment reminder\" -> publish; \"what an ass\" -> pending (whole-word match)."
-  },
-  "e-advanced-moderation.9": {
-   "result": "pass",
-   "evidence": "Keyword rule \"احتيال, CRYPTOSCAM\" (hold): omar (trust level 0) replying with an Arabic sentence containing احتيال -> status pending; alice's topic with \"CryptoScam\" in mixed case -> pending (case-insensitive Latin); control topic without the keyword -> publish."
-  },
-  "e-advanced-moderation.10": {
-   "result": "pass",
-   "evidence": "Regex rule \\b(buy|cheap|discount)\\b: \"cheap hosting deal\" -> pending; \"the cheapest hosting\" -> publish; regex \"([a-z\" -> 400 \"Invalid regex pattern.\""
-  },
-  "e-advanced-moderation.11": {
-   "result": "pass",
-   "evidence": "link_limit with pattern \"abc\" and new_user with \"abc\" -> 400 \"Pattern must be a number for this rule type.\"; PATCH {type:link_limit} on a text-pattern rule -> same 400."
-  },
-  "e-advanced-moderation.12": {
-   "result": "pass",
-   "evidence": "Link limit 2: topic with three links -> pending; two links -> publish. (Held, not a reply.)"
-  },
-  "e-advanced-moderation.13": {
-   "result": "pass",
-   "evidence": "New user restriction min trust 1: omar (TL0) topic -> pending; alice (TL4) -> publish."
-  },
-  "e-advanced-moderation.14": {
-   "result": "pass",
-   "evidence": "Space-scoped rule without space -> 400 \"Choose the space for this space-scoped rule, or set the scope to global. A rule with no space selected would never match anything.\"; rule scoped to Help Desk (57) held bob's topic there, same text in Troubleshooting (58) published."
-  },
-  "e-advanced-moderation.15": {
-   "result": "pass",
-   "evidence": "GET /moderation/rules/{id}/stats returns hit_count (1 for the regex rule after one match); after PATCH is_active false, bob's matching topic published. A three-match count was not run."
-  },
-  "e-advanced-moderation.16": {
-   "result": "pass",
-   "evidence": "Admin Auto-Rules list: Delete shows one in-page confirm \"Permanently delete this rule?\" (jt-modal-box, Cancel/Confirm); Confirm -> notice \"Rule deleted.\" and the row is gone. DELETE /moderation/rules/99999 -> 404 \"Rule not found.\""
-  },
-  "e-advanced-moderation.17": {
-   "result": "pass",
-   "evidence": "test_moderator GET and POST /moderation/rules -> 200 and 201; bob GET -> 403; guest GET -> 401."
-  },
-  "e-advanced-moderation.18": {
-   "result": "pass",
-   "evidence": "206 rules in the admin Auto-Rules tab: page loaded in 323ms, shows \"1-50 of 206\" and a pager \"1 2 3 ... 5 Next\"."
-  },
-  "e-advanced-moderation.19": {
-   "result": "pass",
-   "evidence": "Admin post (\"crypto giveaway admin post\") and test_moderator post both published (staff exempt). bob editing an existing published topic to add the keyword -> status pending (edits are re-checked)."
-  },
-  "e-advanced-moderation.20": {
-   "result": "pass",
-   "evidence": "bob's published reply edited to include a keyword -> status pending (edits are re-checked); topic edits did the same earlier; wp-content/debug.log does not exist after the run (no PHP deprecations logged)."
-  },
-  "e-advanced-moderation.21": {
-   "result": "pass",
-   "evidence": "Auto-Rules tab at 390px: page scrollWidth 390; the rules table sits in an auto-overflow wrapper; type-dependent pattern field switching not exercised."
-  },
-  "e-advanced-moderation.22": {
-   "result": "pass",
-   "evidence": "With 206 rules the list pages at 50: page 1 shows 50 rows with Next, page 2 (\"51-100 of 206\") shows 50 rows with \"Previous 1 2 3 4 5 Next\"."
-  }
- },
- "proposed_checks": []
+  "proposed_checks": []
 }

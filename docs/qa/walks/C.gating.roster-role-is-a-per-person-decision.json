@@ -1,79 +1,79 @@
 {
- "journey": "C.gating.roster-role-is-a-per-person-decision",
- "free": "46a7afcd",
- "pro": "64cbeb2",
- "walked_at": "2026-12-16T14:19:34Z",
- "walker": "QA-WE agent, Jetonomy 2.2.1 final walk",
- "env": {
-  "mode": "combo",
-  "site": "https://forums.local",
-  "themes": [
-   "reign-theme"
-  ],
-  "viewports": [
-   390,
-   1440
-  ],
-  "schemes": [
-   "light",
-   "dark"
-  ],
-  "browser": "headless Chromium via chrome-devtools MCP",
-  "locale": "en_US"
- },
- "checks": {
-  "c-gating-roster-role-is-a-per-person-decision.1": {
-   "result": "pass",
-   "evidence": "Installed PMPro 3.2.2 (wp.org zip; removed at the end) with a QA-WE Plan level; three subscribers (alice, bob, carlos) held it. Access Rules tab: added a PMPro rule for that level, pressed Sync Members -> notice 'Synced 3 existing members.' and the Members tab lists Alice Chen, Bob Martinez and Carlos Mendes (plus the creator varundubey)."
+  "journey": "C.gating.roster-role-is-a-per-person-decision",
+  "free": "8635a1b4",
+  "pro": "64cbeb2",
+  "walked_at": "2026-12-16T15:01:04Z",
+  "walker": "QA-WE agent, Jetonomy 2.2.1 final walk",
+  "env": {
+    "mode": "combo",
+    "site": "https://forums.local",
+    "themes": [
+      "reign-theme"
+    ],
+    "viewports": [
+      390,
+      1440
+    ],
+    "schemes": [
+      "light",
+      "dark"
+    ],
+    "browser": "headless Chromium via chrome-devtools MCP",
+    "locale": "en_US"
   },
-  "c-gating-roster-role-is-a-per-person-decision.2": {
-   "result": "pass",
-   "evidence": "Members tab roles of the three rule-admitted people: all Member (select value member); only the creator varundubey is Admin; none Moderator or Admin."
+  "checks": {
+    "c-gating-roster-role-is-a-per-person-decision.1": {
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] Installed PMPro 3.2.2 (wp.org zip; removed at the end) with a QA-WE Plan level; three subscribers (alice, bob, carlos) held it. Access Rules tab: added a PMPro rule for that level, pressed Sync Members -> notice 'Synced 3 existing members.' and the Members tab lists Alice Chen, Bob Martinez and Carlos Mendes (plus the creator varundubey)."
+    },
+    "c-gating-roster-role-is-a-per-person-decision.2": {
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] Members tab roles of the three rule-admitted people: all Member (select value member); only the creator varundubey is Admin; none Moderator or Admin."
+    },
+    "c-gating-roster-role-is-a-per-person-decision.3": {
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] Admin set Alice (a tier-admitted member) to Moderator on the Members tab -> toast 'Role updated.'. Then pressed Sync Members on the PMPro rule AND re-fired jetonomy_membership_activated for her (what a renewal does): DB role stayed moderator both times (row source flipped to manual by the promotion, so she is no longer a plan-ended row). Was a fail at f5961be1; fixed at 46a7afcd."
+    },
+    "c-gating-roster-role-is-a-per-person-decision.4": {
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] GET /spaces/307/members as admin (rest_do_request) -> [1 admin, 30 moderator, 31 member, 37 member], matching the Members tab selects."
+    },
+    "c-gating-roster-role-is-a-per-person-decision.5": {
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] bob PATCH /spaces/37/members/33 role moderator in Partner Program (bob is its space admin) -> 200 (restored to member); same PATCH on space 307 -> 403 jetonomy_forbidden 'You do not have permission to perform this action.'."
+    },
+    "c-gating-roster-role-is-a-per-person-decision.6": {
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] carlos (plain roster member) PATCH /spaces/307/members/37 role admin -> 403 jetonomy_forbidden; stored role still member."
+    },
+    "c-gating-roster-role-is-a-per-person-decision.7": {
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] Admin PATCH own role member as the only admin of space 307 -> 400 jetonomy_cannot_self_demote 'You cannot remove your own admin role. Ask another admin to do it.'."
+    },
+    "c-gating-roster-role-is-a-per-person-decision.8": {
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] Created 300 QA-WE users on space 307's roster plus Grace: Members tab shows '1-25 of 306' and a pager (1 2 3 ... 13 Next); typing Grace in the Search Members box (jetonomy-member-filter) and pressing Enter (?ms=Grace) finds 'Grace Oluwaseun Adeyemi-Whitfield' who is on a later page. Synthetic input events alone do not filter; real Enter does."
+    },
+    "c-gating-roster-role-is-a-per-person-decision.9": {
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] Members tab at 1440: Grace's name element is white-space normal (wraps), 231px wide on one line, cell scrollWidth == clientWidth (680), page scrollWidth 1440 = viewport; no clipping."
+    },
+    "c-gating-roster-role-is-a-per-person-decision.10": {
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] Members tab at 390x844 mobile: document scrollWidth 390, rows are display:flex wrap with the user cell full row width (366px); other columns collapse (WP responsive table); no horizontal overflow."
+    },
+    "c-gating-roster-role-is-a-per-person-decision.11": {
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] Admin POST /spaces/307/members user_id 2 -> 201 {status joined, role member}; user on the roster as member/manual; repeating -> 409 jetonomy_already_member 'That user is already in this space.'."
+    },
+    "c-gating-roster-role-is-a-per-person-decision.12": {
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] Space 307 Members tab with 306 people: '1-25 of 306', pager to page 13, Search Members finds Grace (later page) by name after Enter."
+    },
+    "c-gating-roster-role-is-a-per-person-decision.13": {
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] Admin POST /spaces/307/members user_id 2 -> 201 and on roster; test_subscriber POST user 32 -> 403 jetonomy_forbidden; repeat for the same user -> 409."
+    }
   },
-  "c-gating-roster-role-is-a-per-person-decision.3": {
-   "result": "pass",
-   "evidence": "Admin set Alice (a tier-admitted member) to Moderator on the Members tab -> toast 'Role updated.'. Then pressed Sync Members on the PMPro rule AND re-fired jetonomy_membership_activated for her (what a renewal does): DB role stayed moderator both times (row source flipped to manual by the promotion, so she is no longer a plan-ended row). Was a fail at f5961be1; fixed at 46a7afcd."
-  },
-  "c-gating-roster-role-is-a-per-person-decision.4": {
-   "result": "pass",
-   "evidence": "GET /spaces/307/members as admin (rest_do_request) -> [1 admin, 30 moderator, 31 member, 37 member], matching the Members tab selects."
-  },
-  "c-gating-roster-role-is-a-per-person-decision.5": {
-   "result": "pass",
-   "evidence": "bob PATCH /spaces/37/members/33 role moderator in Partner Program (bob is its space admin) -> 200 (restored to member); same PATCH on space 307 -> 403 jetonomy_forbidden 'You do not have permission to perform this action.'."
-  },
-  "c-gating-roster-role-is-a-per-person-decision.6": {
-   "result": "pass",
-   "evidence": "carlos (plain roster member) PATCH /spaces/307/members/37 role admin -> 403 jetonomy_forbidden; stored role still member."
-  },
-  "c-gating-roster-role-is-a-per-person-decision.7": {
-   "result": "pass",
-   "evidence": "Admin PATCH own role member as the only admin of space 307 -> 400 jetonomy_cannot_self_demote 'You cannot remove your own admin role. Ask another admin to do it.'."
-  },
-  "c-gating-roster-role-is-a-per-person-decision.8": {
-   "result": "pass",
-   "evidence": "Created 300 QA-WE users on space 307's roster plus Grace: Members tab shows '1-25 of 306' and a pager (1 2 3 ... 13 Next); typing Grace in the Search Members box (jetonomy-member-filter) and pressing Enter (?ms=Grace) finds 'Grace Oluwaseun Adeyemi-Whitfield' who is on a later page. Synthetic input events alone do not filter; real Enter does."
-  },
-  "c-gating-roster-role-is-a-per-person-decision.9": {
-   "result": "pass",
-   "evidence": "Members tab at 1440: Grace's name element is white-space normal (wraps), 231px wide on one line, cell scrollWidth == clientWidth (680), page scrollWidth 1440 = viewport; no clipping."
-  },
-  "c-gating-roster-role-is-a-per-person-decision.10": {
-   "result": "pass",
-   "evidence": "Members tab at 390x844 mobile: document scrollWidth 390, rows are display:flex wrap with the user cell full row width (366px); other columns collapse (WP responsive table); no horizontal overflow."
-  },
-  "c-gating-roster-role-is-a-per-person-decision.11": {
-   "result": "pass",
-   "evidence": "Admin POST /spaces/307/members user_id 2 -> 201 {status joined, role member}; user on the roster as member/manual; repeating -> 409 jetonomy_already_member 'That user is already in this space.'."
-  },
-  "c-gating-roster-role-is-a-per-person-decision.12": {
-   "result": "pass",
-   "evidence": "Space 307 Members tab with 306 people: '1-25 of 306', pager to page 13, Search Members finds Grace (later page) by name after Enter."
-  },
-  "c-gating-roster-role-is-a-per-person-decision.13": {
-   "result": "pass",
-   "evidence": "Admin POST /spaces/307/members user_id 2 -> 201 and on roster; test_subscriber POST user 32 -> 403 jetonomy_forbidden; repeat for the same user -> 409."
-  }
- },
- "proposed_checks": []
+  "proposed_checks": []
 }
