@@ -18,6 +18,8 @@ Mature spaces, tags and sharing for the mobile app, and fixes to the moderation 
 ## For site owners
 
 - **Mature spaces.** In a space's settings, tick **Mature content**. The website shows the space as usual; the mobile app hides it, and its topics, until a member turns on mature content in the app's settings. See [Space Settings](../spaces-and-categories/04-space-settings.md).
+- **Avatars.** Members without a profile picture show their initials again, not the Gravatar placeholder.
+- **Appointed moderators.** A moderator appointed on a space's Members tab keeps the role even when an access rule let them in.
 - **Moderation queue.** A reported reply waiting for approval shows how many open reports it has.
 - **Post types.** A topic always takes its space's post type, whichever way it was created, so the API can no longer store a blank or wrong type.
 - **Database check.** On MariaDB and MySQL before 8.0.17, the check no longer rebuilds two invite-link columns on every run.

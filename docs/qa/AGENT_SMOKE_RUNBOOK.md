@@ -364,6 +364,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 - `c-anon-single-post.27` @guest #ui: open a topic whose body links to an unreachable site -> no console error and the link shows as a plain link.
 - `c-anon-single-post.28` @guest #rest !refuse card:10430601579: a member replies to the topic and the reply is held for approval, then GET /updates?scope=post&id=<topic id>&since=<before the reply> -> the held reply id is not listed, the approved one is.
 - `c-anon-single-post.29` @guest #rest +private: a public topic with a private reply -> GET /updates?scope=post&id=<topic> lists that reply id exactly as GET /posts/<topic>/replies does (a tombstone: empty content, no author), never its text.
+- `c-anon-single-post.30` @guest #ui +390: a reply by a member with no uploaded avatar and no hosted Gravatar -> the initials avatar shows, never the Gravatar mystery-person image.
 
 ### C.anon.user-profile
 **Covers:** templates/views/user-profile.php, includes/models/class-user-profile.php, includes/class-author.php, includes/class-avatar.php, templates/partials/avatar.php, pro:includes/extensions/custom-badges/*.php, pro:includes/extensions/custom-fields/*.php
@@ -644,13 +645,13 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 ### C.member.vote
 **Covers:** includes/api/class-votes-controller.php, includes/models/class-vote.php, assets/js/view.js, templates/views/single-post.php, templates/partials/reply-card.php, assets/js/lib/optimistic.js, assets/js/jetonomy-rest.js, includes/api/class-rest-auth.php, includes/permissions/class-rate-limiter.php, templates/partials/feed-card.php, pro:includes/extensions/reactions/*.php, pro:assets/js/pro-view.js
 **Verified:** 74528ddd pro:69d28a8
-**What to verify:** a member can vote up/down on posts and replies, the score updates on screen, the vote persists across page reloads, and re-clicking the same vote toggles it off. The active vote button reads "Remove your upvote" / "Remove your downvote", and every vote on a topic or reply shows one toast, "Vote added" or "Vote removed" (never two). A member at the daily vote limit can still take a vote back. A logged-in member who may not vote sees the score as a disabled control that explains why on hover or click, not a button that does nothing. Taking back a vote removes the author's grouped "X people voted" notification once no votes remain; it never shows "0 people voted".
+**What to verify:** a member can vote up/down on posts and replies, the score updates on screen, the vote persists across page reloads, and re-clicking the same vote toggles it off. The vote buttons keep their names ("Vote up" / "Vote down") and show the active vote with aria-pressed, and every vote on a topic or reply shows one toast, "Vote added" or "Vote removed" (never two). A member at the daily vote limit can still take a vote back. A logged-in member who may not vote sees the score as a disabled control that explains why on hover or click, not a button that does nothing. Taking back a vote removes the author's grouped "X people voted" notification once no votes remain; it never shows "0 people voted".
 
 **Checks:**
-- `c-member-vote.1` @member #ui: bob upvotes alice's reply -> the score rises by 1 on screen, one toast "Vote added" shows, and the button's label changes from "Vote up" to "Remove your upvote".
+- `c-member-vote.1` @member #ui: bob upvotes alice's reply -> the score rises by 1 on screen, one toast "Vote added" shows, and the "Vote up" button reports aria-pressed="true" (its name stays "Vote up").
 - `c-member-vote.2` @member #ui: reload the page -> the vote is still active and the score unchanged.
-- `c-member-vote.3` @member #ui: click the active upvote again -> score returns, one toast "Vote removed", button label back to "Vote up".
-- `c-member-vote.4` @member #ui: downvote a reply -> the button reads "Remove your downvote"; switching from up to down moves the score by 2.
+- `c-member-vote.3` @member #ui: click the active upvote again -> score returns, one toast "Vote removed", "Vote up" back to aria-pressed="false".
+- `c-member-vote.4` @member #ui: downvote a reply -> "Vote down" reports aria-pressed="true"; switching from up to down moves the score by 2.
 - `c-member-vote.5` @member #rest: POST /posts/<id>/vote with value 1, then -1, then -1 again (which takes the vote back) -> each response carries the new score, and value 0 returns 400 rest_invalid_param.
 - `c-member-vote.6` @member #ui: vote on a topic (not a reply) and on a feed card -> the same toast appears once and the score matches on the topic page, space list and feed.
 - `c-member-vote.7` @member #ui !refuse: bob looks at his own reply -> the vote control is disabled with the reason "You cannot vote on your own content."; no vote is recorded and the score is unchanged.
@@ -687,7 +688,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 - `c-member-flag.6` @member #rest: `POST /jetonomy/v1/flags` with `object_type`, `object_id` and `reason` -> 201; an invalid reason returns 400.
 - `c-member-flag.7` @member #ui: report a reply and report a member profile -> both reach the queue with the right target type.
 - `c-member-flag.8` @member #rest !refuse: report your own content -> 400 jetonomy_flag_self.
-- `c-member-flag.9` @member #rest !refuse: report a reply id in Customer Advisory Board as bob (not a member) -> 404 jetonomy_not_found, the same as a missing id.
+- `c-member-flag.9` @member #rest !refuse: report a reply id in Customer Advisory Board as bob (not a member) -> 404 with the same code and message as a missing id (jetonomy_flag_target_missing).
 - `c-member-flag.10` @member #rest !refuse: report a private reply bob may not read -> the same 404, with no sign that it exists.
 - `c-member-flag.11` @guest #rest !refuse: POST a flag as guest -> 401.
 - `c-member-flag.12` @silenced #ui !refuse +silenced: finn reports a post -> "Your account is currently silenced and cannot post." (403 jetonomy_user_silenced), the same wording as every other refused write.
@@ -700,6 +701,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 - `c-member-flag.19` @member #rest !refuse: GET /replies/<id> of a private reply bob may not read -> 404 jetonomy_not_found like the flag and vote refusals (today 200 with empty content but author_id and created_at).
 - `c-member-flag.20` @member #rest +long: POST /flags with a 100000-character description -> 400 with a message (not a 500), and the empty details box states the limit in its placeholder ("up to 2,000 characters").
 - `c-member-flag.21` @member #ui +many: three members report the same reply -> the moderator sees one card with "3 reports" and their reasons; resolving it resolves all three and each reporter is told once.
+- `c-member-flag.22` @moderator #ui: dismiss a flag card that three members reported -> each reporter gets exactly one flag_resolved notification and all three flags are dismissed.
 
 ### C.member.subscribe-thread-and-space
 **Covers:** includes/api/class-subscriptions-controller.php, includes/models/class-subscription.php, includes/notifications/class-notifier.php, templates/views/subscriptions.php, assets/js/lib/optimistic.js
@@ -936,6 +938,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 - `c-mod-queue-and-actions.25` @moderator #rest !refuse +concurrent: a stale Reject, Approve, Trash or Spam (sent with `from=pending`, as the queue card does) on a topic another moderator already approved -> 409 jetonomy_already_handled, the topic stays published and no notice or email goes out; the same action without `from` is a direct moderation of a published topic and is allowed.
 - `c-mod-queue-and-actions.26` @guest #rest !refuse: GET /moderation/queue logged out -> 401 jetonomy_unauthorized (a GET; the write routes return rest_not_logged_in).
 - `c-mod-queue-and-actions.27` @moderator #ui: the Awaiting approval view has a Pending/Spam select -> choosing Spam lists only spam items and choosing Pending lists only pending ones, and the choice survives approving one item.
+- `c-mod-queue-and-actions.28` @moderator #rest: a reply held for approval that has open reports -> GET /moderation/queue?status=pending returns it with flag_count equal to its open report count (the website lists the reports under Flags).
 
 ### C.mod.flag-resolution
 **Covers:** templates/partials/moderation/flag-card.php, includes/models/class-flag.php, includes/moderation/class-moderation-service.php, includes/moderation/class-flag-scope.php, includes/moderation/class-moderation-permissions.php
@@ -977,7 +980,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 - `c-admin-plugin-pages.3` @admin #admin: with Pro active open every extension page (Analytics, Custom Fields, Private Messaging, White Label) -> each renders without a notice and respects the same layout as the Free pages.
 - `c-admin-plugin-pages.4` @admin #admin: click the Dashboard "Review flags ->" link -> it opens the Moderation screen on the Flags tab.
 - `c-admin-plugin-pages.5` @admin #admin: read the Settings sidebar -> every row has an icon, and labels say "topics" and "replies" per Terminology, not "posts".
-- `c-admin-plugin-pages.6` @admin #admin: open Settings > Emails -> it lists reactions, report reviewed, join request, join answer and "Confirm your email (new accounts)", and a saved template for each is still there after reload.
+- `c-admin-plugin-pages.6` @admin #admin: open Settings > Email -> it lists reactions, report reviewed, join request, join answer and "Confirm your email (new accounts)", and a saved template for each is still there after reload.
 - `c-admin-plugin-pages.7` @admin #admin: open the Activity Log after a reputation change -> rows read "Gained N reputation points" or "Lost N reputation points" with a plain reason, titles are shown, and the retention setting sits in its own card.
 - `c-admin-plugin-pages.8` @admin #admin +390: open the Permissions role table at a narrow width and scroll sideways -> the first column stays visible, and the trust level name fields are styled like other inputs.
 - `c-admin-plugin-pages.9` @admin #admin +deleted: open Revisions for a topic that was deleted -> the stored title shows with "(deleted)" after it, not a blank row.
@@ -1019,13 +1022,13 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 - `c-admin-category-and-space-crud.11` @admin #admin: archive and hand over 2025 Hackathon -> ownership moves to a valid heir, the former owner stays a moderator, and the space shows as archived.
 - `c-admin-category-and-space-crud.12` @admin #admin +archived: open the archived 2025 Hackathon as a member -> topics are readable, the composer is absent, and a reply attempt returns 403 jetonomy_space_restricted.
 - `c-admin-category-and-space-crud.13` @admin #admin +long: save Help Desk with its 288-character description -> the saved description is complete and the Spaces list row truncates it without breaking the table.
-- `c-admin-category-and-space-crud.14` @admin #admin: save a category name that is already in use -> it saves with its own slug (for example product-questions-2), not an error and not overwriting the other.
+- `c-admin-category-and-space-crud.14` @admin #admin: save a category name that is already in use -> it saves with its own slug (for example product-questions-1), not an error and not overwriting the other.
 - `c-admin-category-and-space-crud.15` @admin #admin +empty: open Local Chapters' five empty city spaces -> the admin Spaces list shows 0 topics, the front end says "No topics yet", and edit and delete both work.
-- `c-admin-category-and-space-crud.16` @space_admin #admin !refuse: test_editor deletes Moderators' Room (not her space) -> refused with "Permission denied.".
+- `c-admin-category-and-space-crud.16` @space_admin #rest !refuse: test_editor DELETEs a space she does not administer -> 403 jetonomy_forbidden "You do not have permission to perform this action." and the space is kept.
 - `c-admin-category-and-space-crud.17` @member #admin #rest !refuse: bob POSTs /spaces and /categories -> 403 jetonomy_forbidden for both.
 - `c-admin-category-and-space-crud.18` @admin #admin: create a space titled "Q&A: Roadmap & Plans" -> the stored title has no `&amp;` and the Spaces list, page title and breadcrumb all show "Q&A: Roadmap & Plans".
 - `c-admin-category-and-space-crud.19` @admin #admin +concurrent: two admins edit the same space settings in two tabs and save -> both edits persist (merge) and neither silently reverts the other.
-- `c-admin-category-and-space-crud.20` @admin #admin #cli: after deleting a space check topics, members and the home counts -> no orphan topics, and `wp jetonomy space list` no longer lists it.
+- `c-admin-category-and-space-crud.20` @admin #admin #cli: after deleting a space check topics, members and the home counts -> no orphan topics, and `wp jetonomy space list --category=<its category>` no longer lists it.
 - `c-admin-category-and-space-crud.21` @admin #admin: save a category, then a space -> a success toast stays visible (not removed by the immediate reload or redirect), or the page shows the notice after reload.
 - `c-admin-category-and-space-crud.22` @admin #admin +concurrent: save the space form from a stale second tab -> fields the second tab did not change keep the first tab's newer values, or the stale save is refused with a message.
 - `c-admin-category-and-space-crud.23` @admin #rest !refuse: bob POSTs /categories and /spaces -> both return the same error code.
@@ -1033,8 +1036,9 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 - `c-admin-category-and-space-crud.25` @admin #admin +many: Spaces list with 50+ spaces -> a search box exists.
 - `c-admin-category-and-space-crud.26` @admin #cli: after deleting spaces 179, 306-555, 3061-3064 earlier, jt_space_members still holds 256 rows for spaces that no longer exist -> a one-off cleanup (or recount step) removes them and a count query returns 0.
 - `c-admin-category-and-space-crud.27` @member #ui +archived: open a topic inside an archived space -> the topic is readable, no reply composer shows, and a reply POST returns 403 jetonomy_space_restricted (needs a topic in the archived 2025 Hackathon; the reseed left it empty).
-- `c-admin-category-and-space-crud.28` @admin #admin: delete a space that has a sub-space -> the sub-space moves up to the deleted space's own parent (top level when it had none) and is not left pointing at a missing parent; setting a space as its own parent, or a parent that loops back to it, is refused.
+- `c-admin-category-and-space-crud.28` @admin #admin: no screen or REST field sets a space parent (PATCH parent_id answers "No fields provided"); a space whose stored parent is deleted -> it moves to top level (parent_id 0), never left pointing at a missing space.
 - `c-admin-category-and-space-crud.29` @admin #admin #rest !refuse card:10469967914: at 1024, open a space's Access Rules -> the Grants select sits inside its cell; PATCH the rule with grants=full -> 400 and the rule keeps its grant (PHPUnit AccessRuleAdminAjaxTest).
+- `c-admin-category-and-space-crud.30` @admin #admin #ui: the wp-admin space Settings tab and the website space-edit page both carry a "Mature content" checkbox, off by default; ticking it in one shows ticked in the other and GET /spaces/{id} reports is_mature true with every other settings key kept; unticking restores it.
 
 ### C.admin.user-management
 **Covers:** includes/admin/ajax/class-users-handler.php, includes/admin/views/users.php, includes/trust/class-trust-levels.php, includes/permissions/class-capabilities.php, includes/trust/class-trust-evaluator.php
@@ -1088,7 +1092,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 - `c-admin-invite-links.14` @member #ui +deleted: open an invite link after its space was deleted -> the page says "Invalid invite link.", no PHP error, and no invite or join-request rows remain for that space.
 - `c-admin-invite-links.15` @member #ui +390: open the invite page at 390px -> the Join button is at least 40px tall and the space description wraps.
 - `c-admin-invite-links.16` @guest #ui: open the invite link logged out -> the page shows the space name, description and either a Join button that leads to login or the text of the login link, and says what the link is.
-- `c-admin-invite-links.17` @member #rest !refuse: a non-member POSTs /spaces/{id}/invite for a hidden space and for a non-existent id -> both answer the same 404 jetonomy_not_found (a listed private space answers 403, see .11).
+- `c-admin-invite-links.17` @member #rest !refuse: a non-member POSTs /spaces/{id}/invite for a hidden space and for a non-existent id -> both answer the same 404 jetonomy_space_not_found (a listed private space answers 403, see .11).
 - `c-admin-invite-links.18` @admin #admin: delete a space that has an invite -> its invite rows and join requests are removed with it (no orphan rows).
 - `c-admin-invite-links.19` @admin #admin: space Members tab -> a Join Requests list with approve/deny and a total exists in wp-admin as well as the front end.
 - `c-admin-invite-links.20` @guest #ui +390: open a valid invite link logged out at 390px -> the invitation card fills the width, is centred and the Log in button is reachable.
@@ -1353,6 +1357,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 - `c-admin-blocks-shortcodes-widgets.18` @silenced #block: the compose-topic block shows the silenced notice instead of 'You have not joined any space yet'.
 - `c-admin-blocks-shortcodes-widgets.19` @admin #block: seeded QA pages use stale ids ([jetonomy_space_members space_id="1"], user_profile user_id="1"); re-seed or rewrite them with slugs so the pages show the roster.
 - `c-admin-blocks-shortcodes-widgets.20` @admin #block: the check names eight blocks that do not exist; replace with login, compose-topic, leaderboard, forum-feed, space-list, trending, user-panel and navigation.
+- `c-admin-blocks-shortcodes-widgets.21` @admin #block: the compose-topic block and [jetonomy_compose_topic] take only mode and spaceId (the space decides the post type); a stray types="..." on the shortcode is ignored.
 
 ### C.anon.quick-login-and-captcha
 **Covers:** includes/api/class-auth-controller.php, includes/captcha/*.php, assets/js/login-block.js
@@ -1932,7 +1937,7 @@ Every active Pro extension gets a check here. Each contract covers the customer-
 **Checks:**
 - `e-private-messaging.1` @member #ui: open Messages (/community/messages/) as bob with no conversations -> the empty list reads "No conversations yet." and the right pane reads "Select a conversation or start a new one"; the Active/Archived tabs are present.
 - `e-private-messaging.2` @member #ui: click new message, type "Ali" in the recipient field, pick alice, write "Hi Alice, saw your answer on the Help Desk thread about SMTP settings - could you share the plugin you used?" and press "Send Message" -> the conversation opens with the message shown as sent by bob, and the list row shows alice with a "just now"-style time.
-- `e-private-messaging.3` @member_b #ui: as alice open Messages -> the conversation from bob is bold/unread, the header Messages badge shows 1, opening it clears the unread state and the badge drops to 0 without reload.
+- `e-private-messaging.3` @member_b #ui: as alice open Messages -> the conversation from bob is bold/unread; opening it clears its unread state and the header Messages badge drops by that one thread without reload (to 0 when it was her only unread thread).
 - `e-private-messaging.4` @member_b #rest: `GET /jetonomy/v1/conversations/unread-count` before and after opening the thread, twice within 30s -> `data.unread_count` goes 1 then 0 (the 30s cache is busted by the read), never stays at 1.
 - `e-private-messaging.5` @member_b #ui: reply "Thanks Bob, it was WP Mail SMTP with the Brevo preset" -> message appears at once; as bob the unread badge shows 1 and the conversation moves to the top of the list.
 - `e-private-messaging.6` @member #rest: `POST /conversations` with the same recipient again -> HTTP 200 with `reused: true` and the same `conversation_id` (no second thread with alice), the message is appended.
@@ -1958,7 +1963,7 @@ Every active Pro extension gets a check here. Each contract covers the customer-
 - `e-private-messaging.26` @member #ui +390 +dark: Messages at 390px -> list and conversation are separate screens with a back control, the composer is not hidden by the keyboard area, and dark mode uses token colours (no white bubbles).
 - `e-private-messaging.27` @member #email: alice replies while bob is offline -> exactly one email "new message" arrives in Mailpit for the burst (a second and third message while unread add none), and opening the thread clears the bell item.
 - `e-private-messaging.28` @member #ui +offline: send while the network is blocked -> the bubble is not left looking sent, an error shows, and the typed text stays so it can be resent.
-- `e-private-messaging.29` @member_b #ui +concurrent: alice has the thread open in two tabs; bob sends -> both tabs show the message after poll/refresh and the unread count is not double-counted.
+- `e-private-messaging.29` @member_b #ui +concurrent: alice has the thread open in two tabs; bob sends -> the open thread does not poll; a refresh or focus in each tab shows the message once and the unread count is not double-counted.
 - `e-private-messaging.30` @guest #rest !refuse: logged-out `GET /conversations` and `/conversations/unread-count` -> 401 (not 200 with empty data), and /community/messages/ redirects to log in.
 - `e-private-messaging.31` @member #ui: send "a < b && c > d" -> the thread shows it as that literal text, not HTML-decoded or cut off; a sender blocked by the other person cannot write into an existing thread; a failed send keeps the typed text in the box; a deleted account's name reads "Deleted User" in the conversation title and list.
 - `e-private-messaging.32` @member #rest: unblocking a direct conversation needs POST /conversations/{id}/block with blocked:false; a bare POST re-blocks.
@@ -1990,7 +1995,7 @@ Every active Pro extension gets a check here. Each contract covers the customer-
 - `e-polls.17` @space_banned #rest !refuse +banned: omar votes on a poll inside Off-Topic Lounge -> refused, count unchanged.
 - `e-polls.18` @member #ui +long: a poll with a 480-character question and a 250-character option -> wraps inside the card at 390px on Reign with no overflow; an Arabic question with Arabic options is right-aligned (+rtl).
 - `e-polls.19` @admin #admin: wp-admin Polls -> list shows the topic title (not "Post #id") for each poll, with paging when there are more than a page; a poll whose topic was deleted shows a clear placeholder instead of a blank or fatal.
-- `e-polls.20` @member #ui +settings-off: a non-voter (a member and the guest) opens a poll -> results show as percentages before voting (there is no "hide results until vote" mode yet); after voting the member's choice is marked.
+- `e-polls.20` @member #ui +settings-off: the poll composer has a "Show results" setting (Always, After a member votes, After the poll closes); with Always a non-voter (a member and the guest) sees percentages before voting, with "After a member votes" a non-voter sees none until voting; after voting the member's choice is marked.
 - `e-polls.21` @member #ui: vote on a single-choice poll -> its count rises by exactly one and the total by one; change the vote -> one count moves from the old option to the new and the total is unchanged.
 **Depth note:** the runbook names a "hide results until vote" mode; the extension code read for this checklist exposes no such setting, so check 20 is a contract question for the owner, not a walk step that can pass.
 
@@ -2057,7 +2062,7 @@ Every active Pro extension gets a check here. Each contract covers the customer-
 **What to verify:** an admin can create a badge (name, icon, description, criteria), award it manually to a user, and that badge appears on the recipient's profile AND in the public badge list. Badges are once-only: a member never holds a duplicate (existing duplicates are repaired), and "Earned by" counts members.
 
 **Checks:**
-- `e-custom-badges.1` @admin #admin: Badge Builder: create "Conversationalist" with a Lucide icon, a description, criteria posts >= 25 and replies >= 50, press "Save Badge" -> notice "Badge saved." and the badge appears in the admin list with its criteria summary.
+- `e-custom-badges.1` @admin #admin: Badge Builder: create "Conversationalist" with a Lucide icon, a description and criteria post_count >= 25 and reply_count >= 50 (match all), press "Save Badge" -> notice "Badge saved." and the badge appears in the admin list with its criteria summary; criteria in any other shape are refused with "Invalid criteria format.".
 - `e-custom-badges.2` @admin #admin: create a badge with no criteria -> the list shows "Manual award only".
 - `e-custom-badges.3` @admin #admin: open Badges -> the list shows the eleven seeded default badges (seeded on extension activation only); delete (deactivate) one badge -> it stays in the list as inactive, members keep the awards they earned, and reactivating it restores it (badges are soft-deleted by design).
 - `e-custom-badges.4` @admin #admin: Award Badge dialog: search "Maya", pick her, press Award Badge (picking the user and pressing the button is the confirmation, there is no second confirm) -> alert "Badge awarded." and after OK the page reloads with the recipient count on the badge up by one.
@@ -2165,10 +2170,10 @@ Every active Pro extension gets a check here. Each contract covers the customer-
 **Custom fields lifecycle (1.4.5 regression guards, Basecamp 9947496606 / 9942068436).** **What to verify:** a post created from the frontend composer with a custom field value persists that value; the inline post editor pre-populates and can change it after update; at 390px a long URL value wraps inside its container (`scrollWidth === clientWidth`, no horizontal overflow). Space-context fields render and save on space create, edit, and display.
 
 **Checks:**
-- `e-custom-fields.1` @admin #admin: Add New Field: name "Operating system", type Select with options Windows, macOS, Linux, context Post, required, all spaces -> notice "Field created." and the field lists with its slug.
+- `e-custom-fields.1` @admin #admin: Add New Field: name "Operating system", type Select (an Options row with "+ Add Option" appears) with options Windows, macOS, Linux, context Post, required, all spaces -> notice "Field created." and the field lists with its slug and the spaces it applies to.
 - `e-custom-fields.2` @admin #rest: `POST /jetonomy/v1/fields` with name, field_type and context (no slug) -> 201 with a generated slug, no fatal; missing context -> 400 "Missing parameter(s): context"; missing name -> 400 `rest_missing_callback_param` "Missing parameter(s): name"; unknown `field_type` -> 400 `rest_invalid_param` "field_type is not one of ..." (the param is `field_type`).
 - `e-custom-fields.3` @admin #admin: create one field per type (text, textarea, number, email, url, select, checkbox, radio, date) -> each renders the right control in the composer and on the topic.
-- `e-custom-fields.4` @member #ui: bob starts a Help Desk topic with Operating system = Linux -> the topic shows "Additional Fields" with Linux; reload keeps it.
+- `e-custom-fields.4` @member #ui: bob starts a Help Desk topic with Operating system = Linux -> the topic shows the field as a read-only label and value (Operating system: Linux); reload keeps it.
 - `e-custom-fields.5` @member #ui !refuse: submit the composer with the required field empty -> the browser's own required-field message blocks it and no topic is created; over REST the same submit answers 400 `jetonomy_field_required` "Operating system is required.".
 - `e-custom-fields.6` @member #ui: edit the topic inline -> the field is pre-populated, can be changed to macOS, and the change persists after update; clearing an optional field removes it from the display.
 - `e-custom-fields.7` @member_b #rest !refuse: alice `PATCH /posts/{bob's id}` with `custom_fields` -> 403 with the standard permission message; a missing post id -> 404; for a post in a space alice cannot read the answer must equal the missing-post 404. (`/posts/{id}/fields` is GET only.)

@@ -270,6 +270,8 @@ Mature spaces, tags and sharing for the mobile app, and fixes to the moderation 
 
 * New      - Mark a space as Mature in its settings; the mobile app hides it until a member chooses to see mature content.
 * Improve  - Topics in the REST API carry their tags and their page link, so the mobile app shows tags and can share a topic.
+* Fix      - Members without a profile picture show their initials again, not the Gravatar placeholder.
+* Fix      - A moderator appointed on a space's Members tab keeps the role even when an access rule let them in.
 * Fix      - A reported reply waiting in the moderation queue shows how many open reports it has.
 * Fix      - A topic created through the REST API or an ability always takes its space's post type, so it is never stored with a blank or wrong type.
 * Fix      - On MariaDB and MySQL before 8.0.17, the database check no longer rebuilds two invite-link columns on every run.
