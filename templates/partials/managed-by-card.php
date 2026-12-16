@@ -61,6 +61,8 @@ $role_labels = array(
 										width="32"
 										height="32"
 										loading="lazy" />
+								<?php else : ?>
+									<span class="jt-avatar jt-managed-by-avatar" aria-hidden="true"><?php echo esc_html( strtoupper( mb_substr( $user_name, 0, 2 ) ) ); ?></span>
 								<?php endif; ?>
 								<span class="jt-managed-by-name">
 									<?php echo esc_html( $user_name ); ?>
