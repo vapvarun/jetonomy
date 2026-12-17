@@ -884,6 +884,13 @@ abstract class Base_Controller extends WP_REST_Controller {
 		$data['is_member']     = $uid ? \Jetonomy\Models\SpaceMember::is_member( (int) $space->id, $uid ) : false;
 		$data['viewer_role']   = $uid ? \Jetonomy\Models\SpaceMember::get_role( (int) $space->id, $uid ) : null;
 		$data['is_subscribed'] = $uid ? \Jetonomy\Models\Subscription::is_subscribed( $uid, 'space', (int) $space->id ) : false;
+		// A request the member already sent, so a client can show "Withdraw
+		// request" after a relaunch instead of "Request to join" (additive,
+		// 2.2.1). Only asked for request-to-join spaces the viewer is not in,
+		// and it is a point lookup on the space_user_status unique key.
+		$data['viewer_join_pending'] = $uid && ! $data['is_member']
+			&& 'request' === \Jetonomy\Models\Space::join_mode( (string) ( $space->visibility ?? 'public' ), (string) ( $space->join_policy ?? 'open' ) )
+			&& null !== \Jetonomy\Models\JoinRequest::find_pending( (int) $space->id, $uid );
 
 		/**
 		 * Filter the REST response data for a single space.
