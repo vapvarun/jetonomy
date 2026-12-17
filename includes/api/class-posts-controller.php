@@ -298,10 +298,20 @@ class Posts_Controller extends Base_Controller {
 			return $user_id;
 		}
 
-		$drafts = Post::list_drafts_by_user( $user_id );
-		$items  = array_map( array( $this, 'prepare_post' ), $drafts );
+		// Paged like every other list: before this, the route returned the first
+		// 20 drafts with no way to ask for the rest.
+		$pagination = $this->get_pagination( $request );
+		$offset     = (int) $pagination['offset'];
+		$drafts     = Post::list_drafts_by_user( $user_id, (int) $pagination['limit'], $offset );
+		$items      = array_map( array( $this, 'prepare_post' ), $drafts );
 
-		return new WP_REST_Response( array( 'data' => $items ), 200 );
+		return $this->paginated_response(
+			$items,
+			array(
+				'total'  => Post::count_drafts_by_user( $user_id ),
+				'offset' => $offset,
+			)
+		);
 	}
 
 	/**
