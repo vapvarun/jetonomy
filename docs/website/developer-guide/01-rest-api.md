@@ -97,14 +97,13 @@ const data = await res.json();
 
 **Viewer-relative fields (added in 1.6.0)**
 
-Every space object - in both the list and the single-space response - carries fields that describe the calling user's relationship to the space. They are null-safe for logged-out callers (`is_member` and `is_subscribed` return `false`, `viewer_role` returns `null`).
+Every space object - in both the list and the single-space response - carries three fields that describe the calling user's relationship to the space. They are null-safe for logged-out callers (`is_member` and `is_subscribed` return `false`, `viewer_role` returns `null`).
 
 | Field | Type | Description |
 |-------|------|-------------|
 | `is_member` | boolean | Whether the current user is a member of this space |
 | `viewer_role` | string \| null | The space role the current user holds (for example `moderator` or `member`), or `null` when they are not a member |
 | `is_subscribed` | boolean | Whether the current user is subscribed to this space for new-content notifications |
-| `viewer_join_pending` | boolean | Since 2.2.1. Whether the current user has a join request waiting on this request-to-join space. `false` for members, logged-out callers and open or invite-only spaces |
 
 Since 2.2.1 every space object also carries `is_mature` (boolean): the owner marked the space mature (setting `mature`). The mobile app hides mature spaces until a member opts in.
 

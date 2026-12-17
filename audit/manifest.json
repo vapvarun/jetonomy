@@ -55,7 +55,7 @@
         "auth": "public",
         "capability": null,
         "ownership_check": null,
-        "audit_notes": "GET: visibility-filtered; POST: create_permission_check enforces the Settings Who can create spaces role list (2.0.2: the jetonomy_create_spaces cap is retired). 1.4.1 A11: GET wrapped with Visibility::rest_check - responds 401 in private mode. 1.6.0: each space in the GET response carries viewer-relative is_member, viewer_role, is_subscribed (null-safe for logged-out). 2.2.1: adds viewer_join_pending (request-to-join spaces, non-members)."
+        "audit_notes": "GET: visibility-filtered; POST: create_permission_check enforces the Settings Who can create spaces role list (2.0.2: the jetonomy_create_spaces cap is retired). 1.4.1 A11: GET wrapped with Visibility::rest_check - responds 401 in private mode. 1.6.0: each space in the GET response carries viewer-relative is_member, viewer_role, is_subscribed (null-safe for logged-out)."
       },
       {
         "route": "/spaces/(?P<id>\\d+)",
