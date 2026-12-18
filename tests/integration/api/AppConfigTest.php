@@ -54,6 +54,23 @@ class AppConfigTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * With no Jetonomy logo the app shows the WordPress Site Icon (Customizer >
+	 * Site Identity); a logo set in Jetonomy still wins.
+	 */
+	public function test_logo_falls_back_to_the_site_icon(): void {
+		add_filter( 'get_site_icon_url', static fn() => 'https://example.test/icon-192.png' );
+
+		$data = $this->server->dispatch( new WP_REST_Request( 'GET', $this->route ) )->get_data();
+		$this->assertSame( 'https://example.test/icon-192.png', $data['logo_url'] );
+
+		update_option( 'jetonomy_settings', array( 'logo_url' => 'https://example.test/logo.png' ) );
+		$data = $this->server->dispatch( new WP_REST_Request( 'GET', $this->route ) )->get_data();
+		delete_option( 'jetonomy_settings' );
+		remove_all_filters( 'get_site_icon_url' );
+		$this->assertSame( 'https://example.test/logo.png', $data['logo_url'] );
+	}
+
+	/**
 	 * 1.7.1: terms_url/privacy_url always come back as strings ('' when
 	 * unconfigured) so the app's EULA screen can do a simple truthiness
 	 * check without null-guarding.

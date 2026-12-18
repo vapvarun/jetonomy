@@ -151,6 +151,12 @@ class App_Config_Controller extends Base_Controller {
 		$logo     = \Jetonomy\absolute_url( (string) ( $settings['logo_url'] ?? '' ) ) ?? '';
 		$login_bg = '';
 
+		if ( '' === $logo ) {
+			// No Jetonomy logo: use the WordPress Site Icon (Customizer > Site
+			// Identity), the square mark the app shows beside the community name.
+			$logo = (string) get_site_icon_url( 192 );
+		}
+
 		return array(
 			'accent_color' => $accent,
 			'logo_url'     => $logo,
