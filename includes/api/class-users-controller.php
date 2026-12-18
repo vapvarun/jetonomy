@@ -355,27 +355,30 @@ class Users_Controller extends Base_Controller {
 			array_merge(
 				$this->prepare_profile( $profile ),
 				array(
-					'user_login'           => $wp_user->user_login,
-					'email'                => $wp_user->user_email,
-					'display_name'         => \Jetonomy\user_display_name( $wp_user ),
+					'user_login'               => $wp_user->user_login,
+					'email'                    => $wp_user->user_email,
+					'display_name'             => \Jetonomy\user_display_name( $wp_user ),
 					// The names PATCH display_name accepts, so a client can offer a picker.
-					'display_name_choices' => array_values( \Jetonomy\display_name_choices( $wp_user ) ),
-					'trust_level_name'     => Trust_Levels::name( $trust_level ),
-					'trust_level_label'    => Trust_Levels::label( $trust_level ),
-					'spaces_joined_count'  => $spaces_count,
-					'settings'             => UserProfile::get_settings( $user_id ),
-					'email_opt_out'        => (bool) get_user_meta( $user_id, 'jetonomy_email_opt_out', true ),
-					'show_online'          => ! UserProfile::hides_online( $user_id ),
+					'display_name_choices'     => array_values( \Jetonomy\display_name_choices( $wp_user ) ),
+					'trust_level_name'         => Trust_Levels::name( $trust_level ),
+					'trust_level_label'        => Trust_Levels::label( $trust_level ),
+					'spaces_joined_count'      => $spaces_count,
+					'settings'                 => UserProfile::get_settings( $user_id ),
+					'email_opt_out'            => (bool) get_user_meta( $user_id, 'jetonomy_email_opt_out', true ),
+					// The rows the member's notification settings offer (website and app alike), with their current
+					// values; PATCH notification_preferences saves them. Empty when a host (BuddyNext) owns the choices.
+					'notification_preferences' => \Jetonomy\host_owns( 'notification_prefs' ) ? array() : \Jetonomy\member_notification_prefs( $user_id ),
+					'show_online'              => ! UserProfile::hides_online( $user_id ),
 					// What this member may actually do. A headless client cannot
 					// call user_can(), so without this the app has no way to know
 					// an administrator IS an administrator — every moderation and
 					// admin surface stays hidden even from the site owner. The
 					// server remains the real gate (each admin route still checks
 					// the cap); this only tells the client what to render.
-					'is_admin'             => user_can( $user_id, 'manage_options' ),
-					'capabilities'         => \Jetonomy\Permissions\Capabilities::map_for_user( $user_id ),
+					'is_admin'                 => user_can( $user_id, 'manage_options' ),
+					'capabilities'             => \Jetonomy\Permissions\Capabilities::map_for_user( $user_id ),
 					// Same gate POST /spaces enforces (admin-saved creation roles), so clients render the control from the answer.
-					'can_create_spaces'    => \Jetonomy\Permissions\Capabilities::can_create_space_frontend( (int) $user_id ),
+					'can_create_spaces'        => \Jetonomy\Permissions\Capabilities::can_create_space_frontend( (int) $user_id ),
 				)
 			),
 			200

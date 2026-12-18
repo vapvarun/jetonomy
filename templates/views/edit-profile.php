@@ -168,37 +168,8 @@ if ( ! $cancel_url ) {
 		</div>
 
 		<?php
-		// Notification preferences.
-		$user_settings = json_decode( $profile->settings ?? '{}', true ) ?: array();
-		$notif_prefs   = $user_settings['notifications'] ?? array();
-		$global_defs   = get_option( 'jetonomy_settings', array() )['notification_defaults'] ?? array();
-		$notif_types   = array(
-			/* translators: 1: singular reply label; 2: singular topic label. */
-			'reply_to_post'       => sprintf( __( '%1$s to my %2$s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply' ), \Jetonomy\jetonomy_label( 'topic', false, true ) ),
-			/* translators: 1: singular reply label; 2: singular topic label. */
-			'reply_to_reply'      => sprintf( __( '%1$s to my %2$s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply' ), \Jetonomy\jetonomy_label( 'reply', false, true ) ),
-			'mention'             => __( '@Mention', 'jetonomy' ),
-			/* translators: %s: singular topic label. */
-			'vote_on_post'        => sprintf( __( 'Vote on my %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', false, true ) ),
-			'accepted_answer'     => __( 'Accepted answer', 'jetonomy' ),
-			'idea_status_changed' => __( 'My idea roadmap status changed', 'jetonomy' ),
-			/* translators: 1: singular topic label; 2: singular space label. */
-			'new_post_in_sub'     => sprintf( __( 'New %1$s in followed %2$s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', false, true ), \Jetonomy\space_label( false, true ) ),
-			'badge_earned'        => __( 'Badge earned', 'jetonomy' ),
-			/* translators: %s: singular space label, lowercase. */
-			'join_request_result' => sprintf( __( 'Answer to my request to join a %s', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
-		);
-		if ( \Jetonomy\messaging_active() ) {
-			$notif_types['message'] = __( 'Private message', 'jetonomy' );
-		}
-		/**
-		 * Notification types the member can switch on or off here. Jetonomy Pro adds 'announcement' while Site
-		 * announcements is enabled, so a Free-only site never shows a switch that does nothing.
-		 *
-		 * @since 2.1.0
-		 * @param array<string,string> $notif_types Type slug => label.
-		 */
-		$notif_types = (array) apply_filters( 'jetonomy_profile_notification_types', $notif_types );
+		// Notification preferences: the same rows GET /users/me gives the app.
+		$notif_rows = \Jetonomy\member_notification_prefs( (int) $current_user->ID );
 		?>
 		<?php
 		// A host that masters Web and Email notifications (BuddyNext) owns the matrix and the email pause: one link
@@ -229,9 +200,11 @@ if ( ! $cancel_url ) {
 					<span id="jt-np-col-email"><?php esc_html_e( 'Email', 'jetonomy' ); ?></span>
 				</div>
 				<?php
-				foreach ( $notif_types as $key => $label ) :
-					$web_on   = isset( $notif_prefs[ $key ]['web'] ) ? ! empty( $notif_prefs[ $key ]['web'] ) : (bool) ( $global_defs[ $key ]['web'] ?? true );
-					$email_on = isset( $notif_prefs[ $key ]['email'] ) ? ! empty( $notif_prefs[ $key ]['email'] ) : \Jetonomy\Notifications\Notifier::default_email( $key, (array) $global_defs );
+				foreach ( $notif_rows as $jt_row ) :
+					$key      = $jt_row['type'];
+					$label    = $jt_row['label'];
+					$web_on   = $jt_row['web'];
+					$email_on = $jt_row['email'];
 					?>
 					<div class="jt-notif-row">
 						<span id="jt-np-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></span>

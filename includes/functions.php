@@ -2266,6 +2266,63 @@ function host_owns( string $surface ): bool {
 }
 
 /**
+ * The notification choices a member can switch on or off, with what each is set to now.
+ *
+ * One list for the profile screen and the REST API (GET /users/me), so the website and the app offer the same rows
+ * with the same words. "web" is the bell row and the push that goes with it; "email" is the email.
+ *
+ * @since 2.2.2
+ *
+ * @param int $user_id Member.
+ * @return array<int,array{type:string,label:string,web:bool,email:bool}>
+ */
+function member_notification_prefs( int $user_id ): array {
+	$profile  = Models\UserProfile::find_by_user( $user_id );
+	$settings = $profile ? json_decode( $profile->settings ?? '{}', true ) : array();
+	$prefs    = is_array( $settings['notifications'] ?? null ) ? $settings['notifications'] : array();
+	$defaults = get_option( 'jetonomy_settings', array() )['notification_defaults'] ?? array();
+	$topic    = jetonomy_label( 'topic', false, true );
+	$types    = array(
+		/* translators: 1: singular reply label; 2: singular topic label. */
+		'reply_to_post'       => sprintf( __( '%1$s to my %2$s', 'jetonomy' ), jetonomy_label( 'reply' ), $topic ),
+		/* translators: 1: singular reply label; 2: singular topic label. */
+		'reply_to_reply'      => sprintf( __( '%1$s to my %2$s', 'jetonomy' ), jetonomy_label( 'reply' ), jetonomy_label( 'reply', false, true ) ),
+		'mention'             => __( '@Mention', 'jetonomy' ),
+		/* translators: %s: singular topic label. */
+		'vote_on_post'        => sprintf( __( 'Vote on my %s', 'jetonomy' ), $topic ),
+		'accepted_answer'     => __( 'Accepted answer', 'jetonomy' ),
+		'idea_status_changed' => __( 'My idea roadmap status changed', 'jetonomy' ),
+		/* translators: 1: singular topic label; 2: singular space label. */
+		'new_post_in_sub'     => sprintf( __( 'New %1$s in followed %2$s', 'jetonomy' ), $topic, space_label( false, true ) ),
+		'badge_earned'        => __( 'Badge earned', 'jetonomy' ),
+		/* translators: %s: singular space label, lowercase. */
+		'join_request_result' => sprintf( __( 'Answer to my request to join a %s', 'jetonomy' ), space_label( false, true ) ),
+	);
+	if ( messaging_active() ) {
+		$types['message'] = __( 'Private message', 'jetonomy' );
+	}
+	/**
+	 * Notification types the member can switch on or off here. Jetonomy Pro adds 'announcement' while Site
+	 * announcements is enabled, so a Free-only site never shows a switch that does nothing.
+	 *
+	 * @since 2.1.0
+	 * @param array<string,string> $notif_types Type slug => label.
+	 */
+	$types = (array) apply_filters( 'jetonomy_profile_notification_types', $types );
+
+	$rows = array();
+	foreach ( $types as $key => $label ) {
+		$rows[] = array(
+			'type'  => (string) $key,
+			'label' => (string) $label,
+			'web'   => isset( $prefs[ $key ]['web'] ) ? ! empty( $prefs[ $key ]['web'] ) : (bool) ( $defaults[ $key ]['web'] ?? true ),
+			'email' => isset( $prefs[ $key ]['email'] ) ? ! empty( $prefs[ $key ]['email'] ) : Notifications\Notifier::default_email( (string) $key, (array) $defaults ),
+		);
+	}
+	return $rows;
+}
+
+/**
  * Whether BuddyNext is running next to Jetonomy. For presentation only (a link, a note, a hint): never gate behaviour
  * on it, ask `host_owns()` instead so any host can answer the same way.
  *
