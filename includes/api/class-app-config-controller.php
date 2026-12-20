@@ -226,8 +226,9 @@ class App_Config_Controller extends Base_Controller {
 	private function links(): array {
 		return array(
 			'moderation'    => \Jetonomy\route_url( 'moderation' ),
-			// Password and two-factor live on the site's profile page (filter: edit_profile_url).
-			'account'       => (string) get_edit_profile_url(),
+			// Password and two-factor live on the site's profile page. Asked for user 0: get_edit_profile_url() would
+			// use the signed-in member, and a host's per-member URL must never sit in this shared, cached response.
+			'account'       => (string) apply_filters( 'edit_profile_url', admin_url( 'profile.php' ), 0, 'admin' ), // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's own filter.
 			'lost_password' => (string) wp_lostpassword_url(),
 			'register'      => get_option( 'users_can_register' ) ? (string) wp_registration_url() : '',
 		);

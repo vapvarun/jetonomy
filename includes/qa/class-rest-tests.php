@@ -1203,6 +1203,12 @@ class REST_Tests {
 				&& is_array( $data['links'] ?? null ) && \Jetonomy\route_url( 'moderation' ) === ( $data['links']['moderation'] ?? '' ) && wp_lostpassword_url() === ( $data['links']['lost_password'] ?? '' ),
 			wp_json_encode( array_intersect_key( (array) $data, array_flip( array( 'contract_version', 'time', 'branding', 'legal', 'links' ) ) ) )
 		);
+		$as_member = $data['links']['account'] ?? '';
+		$visitor   = wp_get_current_user()->ID;
+		wp_set_current_user( 0 );
+		$as_guest = $this->rest( 'GET', '/app/config' )->get_data();
+		wp_set_current_user( $visitor );
+		$this->check( 'I1e: the public, cached config is the same for a signed-in member and a guest', '' !== $as_member && $as_member === ( $as_guest['links']['account'] ?? null ) && ( $data['config_version'] ?? '' ) === ( $as_guest['config_version'] ?? null ), $as_member . ' / ' . ( $as_guest['links']['account'] ?? '' ) );
 		$v1    = (string) ( $data['config_version'] ?? '' );
 		$again = $this->rest( 'GET', '/app/config' )->get_data();
 		$this->check( 'I1c: config_version is a hash that holds between requests (the server clock is not part of it)', 32 === strlen( $v1 ) && $v1 === ( $again['config_version'] ?? '' ), $v1 . ' / ' . ( $again['config_version'] ?? '' ) );
