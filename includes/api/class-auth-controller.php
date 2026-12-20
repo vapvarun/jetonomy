@@ -45,13 +45,29 @@ class Auth_Controller extends Base_Controller {
 					'callback'            => array( $this, 'login' ),
 					'permission_callback' => REST_Auth::auth_public_write(),
 					'args'                => array(
+						// The login and password, by these names (the site's login block) or by the shared app
+						// login's (`user` or `username`, `password`); checked for empty in the handler.
 						'user_login'         => array(
-							'required'          => true,
+							'required'          => false,
 							'type'              => 'string',
 							'sanitize_callback' => 'sanitize_text_field',
 						),
 						'user_password'      => array(
-							'required' => true,
+							'required' => false,
+							'type'     => 'string',
+						),
+						'user'               => array(
+							'required'          => false,
+							'type'              => 'string',
+							'sanitize_callback' => 'sanitize_text_field',
+						),
+						'username'           => array(
+							'required'          => false,
+							'type'              => 'string',
+							'sanitize_callback' => 'sanitize_text_field',
+						),
+						'password'           => array(
+							'required' => false,
 							'type'     => 'string',
 						),
 						'remember'           => array(
@@ -340,8 +356,9 @@ class Auth_Controller extends Base_Controller {
 			);
 		}
 
-		$user_login    = (string) $request->get_param( 'user_login' );
-		$user_password = (string) $request->get_param( 'user_password' );
+		// The site's own names first, then the shared app login's (kit LoginScreen sends user, username, password).
+		$user_login    = (string) ( $request->get_param( 'user_login' ) ?: $request->get_param( 'user' ) ?: $request->get_param( 'username' ) );
+		$user_password = (string) ( $request->get_param( 'user_password' ) ?: $request->get_param( 'password' ) );
 		$remember      = (bool) $request->get_param( 'remember' );
 
 		if ( '' === $user_login || '' === $user_password ) {

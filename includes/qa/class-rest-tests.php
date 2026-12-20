@@ -1588,6 +1588,28 @@ class REST_Tests {
 		$real = $sign( $pass, false );
 		$this->check( 'AP3: the account password still signs in', 200 === $real->get_status(), "HTTP {$real->get_status()}" );
 
+		// AP4-AP5: the shared app login (kit LoginScreen) sends user, username and password, not user_login / user_password.
+		// AP1-AP3 used most of this minute's five sign-ins; start a fresh window so the 429 does not mask the answer.
+		delete_transient( 'jt_auth_login_' . md5( \Jetonomy\client_ip() ?: 'unknown' ) );
+		$kit = $this->rest(
+			'POST',
+			'/auth/login',
+			array(
+				'user'               => $login,
+				'username'           => $login,
+				'password'           => $pass,
+				'issue_app_password' => true,
+				'device_name'        => 'QA phone',
+			),
+			0
+		);
+		wp_set_current_user( 0 );
+		$minted = $kit->get_data()['app_password'] ?? array();
+		$this->check( 'AP4: the shared app login field names sign in and mint an app password for that member', 200 === $kit->get_status() && $login === ( $minted['username'] ?? '' ) && '' !== ( $minted['password'] ?? '' ), "HTTP {$kit->get_status()}" );
+		$empty = $this->rest( 'POST', '/auth/login', array( 'user' => $login, 'password' => '' ), 0 );
+		wp_set_current_user( 0 );
+		$this->check( 'AP5: an empty password under the app field names is still 400 jetonomy_missing_credentials', 400 === $empty->get_status() && 'jetonomy_missing_credentials' === ( $empty->get_data()['code'] ?? '' ), "HTTP {$empty->get_status()}" );
+
 		remove_filter( 'application_password_is_api_request', '__return_true' );
 		remove_filter( 'wp_is_application_passwords_available', '__return_true' );
 		remove_filter( 'jetonomy_app_enabled', '__return_true', 98 );
