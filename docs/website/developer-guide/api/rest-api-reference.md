@@ -344,6 +344,8 @@ GET /app/config    Public branding + Pro feature flags (pre-login theming)
 GET /feed          Global cross-space home feed (sort=hot|new|top)
 ```
 
+`GET /app/config` also carries the shared app contract keys (since 2.2.2): `contract_version`, `min_app_version`, `time` (`site_timezone`, `gmt_offset`, `server_utc`), `branding`, `legal`, `links` (`moderation`, `account`, `lost_password`, `register`) and `config_version`, a hash of the final payload that changes whenever an owner setting reaches the app. The response is cached for 5 minutes (`Cache-Control: public, max-age=300`), so a change can take that long to show.
+
 ---
 
 ## Pro Resources (`jetonomy/v1` unless noted)

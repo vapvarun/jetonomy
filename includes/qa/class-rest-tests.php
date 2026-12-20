@@ -1191,6 +1191,30 @@ class REST_Tests {
 			'missing accent_color / features block'
 		);
 
+		// I1b-I1d: the shared app contract keys the kit gate reads, and a config_version that moves only on a real change.
+		$this->check(
+			'I1b: config carries contract_version, min_app_version, time, branding, legal and links in the shared shape',
+			is_array( $data )
+				&& 1 === ( $data['contract_version'] ?? null )
+				&& is_string( $data['min_app_version'] ?? null )
+				&& is_array( $data['time'] ?? null ) && isset( $data['time']['site_timezone'], $data['time']['gmt_offset'], $data['time']['server_utc'] )
+				&& is_array( $data['branding'] ?? null ) && isset( $data['branding']['app_name'], $data['branding']['accent_color'], $data['branding']['color_scheme_default'] )
+				&& is_array( $data['legal'] ?? null ) && array_key_exists( 'privacy_url', $data['legal'] ) && array_key_exists( 'eula_url', $data['legal'] )
+				&& is_array( $data['links'] ?? null ) && \Jetonomy\route_url( 'moderation' ) === ( $data['links']['moderation'] ?? '' ) && wp_lostpassword_url() === ( $data['links']['lost_password'] ?? '' ),
+			wp_json_encode( array_intersect_key( (array) $data, array_flip( array( 'contract_version', 'time', 'branding', 'legal', 'links' ) ) ) )
+		);
+		$v1    = (string) ( $data['config_version'] ?? '' );
+		$again = $this->rest( 'GET', '/app/config' )->get_data();
+		$this->check( 'I1c: config_version is a hash that holds between requests (the server clock is not part of it)', 32 === strlen( $v1 ) && $v1 === ( $again['config_version'] ?? '' ), $v1 . ' / ' . ( $again['config_version'] ?? '' ) );
+		$change = static function ( array $config ): array {
+			$config['app_name'] = 'QA renamed community';
+			return $config;
+		};
+		add_filter( 'jetonomy_app_config', $change );
+		$changed = $this->rest( 'GET', '/app/config' )->get_data();
+		remove_filter( 'jetonomy_app_config', $change );
+		$this->check( 'I1d: config_version changes when the filtered payload changes', '' !== $v1 && ( $changed['config_version'] ?? $v1 ) !== $v1 );
+
 		// I2: GET /feed — global cross-space home feed (default sort=hot).
 		$r    = $this->rest( 'GET', '/feed' );
 		$data = $r->get_data();

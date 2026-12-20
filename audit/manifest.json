@@ -28,7 +28,7 @@
         "auth": "public",
         "capability": null,
         "ownership_check": null,
-        "audit_notes": "1.6.0 mobile API, extended 1.7.1 for anonymous-posting + attachments app parity + terms/privacy EULA screen (app-config-controller delta 2026-07-13). Public read (matches /push/vapid-key). Returns app_name (Community Title, falls back to site name), accent_color, logo_url, login_bg_url, terms_url/privacy_url/support_url (Settings -> General -> Community Setup; 2.0.4 added support_url; privacy_url falls back to get_privacy_policy_url() when unset; always strings, '' if not configured), pro_active, app_enabled (bool, default false in free -- b46c84f Pro-only mobile-app gate; jetonomy-pro flips it true via jetonomy_app_config only with a valid license, app refuses sign-in otherwise, fail closed), features{messaging,reactions,polls,badges,custom_fields,web_push,native_push,anonymous,attachments,blocking} (anonymous/attachments are ordinary Pro extension IDs; blocking is a FREE capability hardcoded true, no admin toggle -- BlockedUser model + /users/me/blocks), attachments{enabled,max_files,max_size_bytes,allowed_types,allowed_mimes} object (always emitted, enabled:false + zeroed limits when off, sourced from the SAME Extensions\\Attachments\\Settings::get() the web composer reads -- Pro listener in class-jetonomy-pro.php::gate_app_on_license()/attachments_config()). When the Pro license is invalid, gate_app_on_license() forces every Pro-derived features.* flag to false (blocking excluded) as belt-and-braces consistency. Wrapped in the jetonomy_app_config filter."
+        "audit_notes": "1.6.0 mobile API, extended 1.7.1 for anonymous-posting + attachments app parity + terms/privacy EULA screen (app-config-controller delta 2026-07-13). Public read (matches /push/vapid-key). Returns app_name (Community Title, falls back to site name), accent_color, logo_url, login_bg_url, terms_url/privacy_url/support_url (Settings -> General -> Community Setup; 2.0.4 added support_url; privacy_url falls back to get_privacy_policy_url() when unset; always strings, '' if not configured), pro_active, app_enabled (bool, default false in free -- b46c84f Pro-only mobile-app gate; jetonomy-pro flips it true via jetonomy_app_config only with a valid license, app refuses sign-in otherwise, fail closed), features{messaging,reactions,polls,badges,custom_fields,web_push,native_push,anonymous,attachments,blocking} (anonymous/attachments are ordinary Pro extension IDs; blocking is a FREE capability hardcoded true, no admin toggle -- BlockedUser model + /users/me/blocks), attachments{enabled,max_files,max_size_bytes,allowed_types,allowed_mimes} object (always emitted, enabled:false + zeroed limits when off, sourced from the SAME Extensions\\Attachments\\Settings::get() the web composer reads -- Pro listener in class-jetonomy-pro.php::gate_app_on_license()/attachments_config()). When the Pro license is invalid, gate_app_on_license() forces every Pro-derived features.* flag to false (blocking excluded) as belt-and-braces consistency. Wrapped in the jetonomy_app_config filter. 2.2.2 (shared app contract, additive, flat keys kept): contract_version (int 1; bumps only when a key moves or goes), min_app_version (filter jetonomy_min_app_version, default '' = no floor, fails open), time{site_timezone,gmt_offset,server_utc}, branding{app_name,accent_color,logo_url,login_bg_url,color_scheme_default:'auto'}, legal{privacy_url,terms_url,eula_url,guidelines_url,abuse_contact} (no producer for the last three: ''), links{moderation (route_url moderation), account (get_edit_profile_url), lost_password (wp_lostpassword_url), register (wp_registration_url when users_can_register, else '')}, config_version = md5 of the payload after the jetonomy_app_config filter minus time.server_utc (App_Config_Controller::config_version(), reused as the ETag by JET-PL-05)."
       },
       {
         "route": "/feed",
@@ -2349,6 +2349,14 @@
       "where": "includes/api/class-app-config-controller.php",
       "consumed_by": "jetonomy-pro",
       "notes": "1.6.0. Filters the GET /app/config payload (branding + feature flags) so Pro / site owners can override white-label branding or force-flag a feature."
+    },
+    {
+      "name": "jetonomy_min_app_version",
+      "type": "filter",
+      "args": "string $version = ''",
+      "where": "api/class-app-config-controller.php min_app_version()",
+      "consumed_by": null,
+      "notes": "Lowest app version the site supports, sent as /app/config min_app_version; an older app build asks the member to update. '' = no floor (2.2.2)."
     },
     {
       "name": "jetonomy_app_connect_bridge",
