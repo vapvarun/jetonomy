@@ -2464,6 +2464,40 @@ function render_action( string $hook, ...$args ): void {
 }
 
 /**
+ * Whether the app is on for this site; see the filter below.
+ *
+ * @since 2.2.2
+ */
+function app_enabled(): bool {
+	/**
+	 * Whether the Jetonomy mobile app may sign in to this site.
+	 *
+	 * Off by default: the app is a Jetonomy Pro benefit, and Pro turns it on. `/app/config` (`app_enabled`) and every
+	 * door that issues an app credential (password sign-in, the app-connect exchange, the core authorize screen for the
+	 * app's scheme, the scheme handed to BuddyNext's bridge) read this one answer, so a site the app is off for can
+	 * never be signed in to by it.
+	 *
+	 * @since 2.2.2
+	 *
+	 * @param bool $enabled Default false.
+	 */
+	return (bool) apply_filters( 'jetonomy_app_enabled', false );
+}
+
+/**
+ * The one refusal every app-credential door returns while the app is off for this site.
+ *
+ * @since 2.2.2
+ */
+function app_disabled_error(): \WP_Error {
+	return new \WP_Error(
+		'jetonomy_app_disabled',
+		__( 'The app is not available for this community. Ask the site owner, or use the website.', 'jetonomy' ),
+		array( 'status' => 403 )
+	);
+}
+
+/**
  * Run a callback under a MySQL named lock, so two requests cannot interleave a read-change-write.
  *
  * The one lock helper for Free and Pro (slug claims, enabled-extension list, idempotent writes). The name is scoped to

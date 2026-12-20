@@ -320,6 +320,7 @@ Owners rename the built-in nouns under Settings > General > Terminology (Space, 
 | Hook | What it does | Args | Source |
 |---|---|---|---|
 | `jetonomy_app_config`<br>_filter_ | Filter the mobile app config payload (branding + feature flags) served by `GET /app/config`. Pro consumes it to set `app_enabled` and inject white-label branding. Since 1.6.0. | `data, request` | `includes/api/class-app-config-controller.php` |
+| `jetonomy_app_enabled`<br>_filter_ | Whether the mobile app may sign in to this site. Off by default; Jetonomy Pro turns it on. `GET /app/config` reports it as `app_enabled`, and while it is false app sign-in, the app-connect exchange and WordPress's authorize screen for the app refuse with `403 jetonomy_app_disabled`. Since 2.2.2. | `enabled` | `includes/functions.php` |
 | `jetonomy_min_app_version`<br>_filter_ | Lowest app version the site supports, sent as `min_app_version` in `GET /app/config`. An older app build asks the member to update. Default `''` (no floor). Since 2.2.2. | `version` | `includes/api/class-app-config-controller.php` |
 | `jetonomy_rest_prepare_notification`<br>_filter_ | Filter the REST response data for a single notification. | `response, notification` | `includes/api/class-notifications-controller.php` |
 | `jetonomy_rest_prepare_post`<br>_filter_ | Filter the REST response data for a single post. | `response, post` | `includes/api/class-posts-controller.php` |

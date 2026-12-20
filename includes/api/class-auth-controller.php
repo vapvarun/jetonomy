@@ -327,6 +327,11 @@ class Auth_Controller extends Base_Controller {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function login( WP_REST_Request $request ) {
+		// An app sign-in on a site the app is off for is refused before any sign-in happens.
+		if ( (bool) $request->get_param( 'issue_app_password' ) && ! \Jetonomy\app_enabled() ) {
+			return \Jetonomy\app_disabled_error();
+		}
+
 		if ( ! self::check_rate_limit( 'login' ) ) {
 			return new WP_Error(
 				'jetonomy_rate_limited',
@@ -434,6 +439,10 @@ class Auth_Controller extends Base_Controller {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function app_connect( WP_REST_Request $request ) {
+		if ( ! \Jetonomy\app_enabled() ) {
+			return \Jetonomy\app_disabled_error();
+		}
+
 		$user_id = get_current_user_id();
 
 		$scheme = (string) $request->get_param( 'scheme' );

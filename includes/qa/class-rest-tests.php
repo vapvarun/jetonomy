@@ -822,6 +822,9 @@ class REST_Tests {
 		// a third-party app (whose app_id core allows to be the same on every device) keeps all of its credentials.
 		$this->test_core_door_reconnect();
 
+		// 31d. Every door that issues an app credential reads \Jetonomy\app_enabled(), the same answer as /app/config.
+		$this->test_app_off_doors();
+
 		// 32. Space RSS feed (1.5.0) — loopback HTTP because the feed is a
 		// rewrite route, not REST. A public space serves RSS 2.0; a private/
 		// hidden space must 404 (anonymous-reader gate; feeds cannot auth).
@@ -1334,6 +1337,96 @@ class REST_Tests {
 		$bad = $this->rest( 'POST', $route, array_merge( $body, array( 'client_request_id' => 'no spaces!' ) ), $uid );
 		$this->check( 'ID6: an id that is not 8-64 letters, digits, - or _ is refused with 400', 400 === $bad->get_status(), "HTTP {$bad->get_status()}" );
 		wp_set_current_user( $this->test_user_id );
+	}
+
+	/**
+	 * AO1-AO7: with the app off (a Free-only site), /app/config says so and no door issues an app credential.
+	 */
+	private function test_app_off_doors(): void {
+		$on = \Jetonomy\app_enabled();
+		$this->check( 'AO1: with Jetonomy Pro active the app is on, in the helper and in /app/config', $on && true === ( $this->rest( 'GET', '/app/config' )->get_data()['app_enabled'] ?? null ), $on ? 'on' : 'off' );
+
+		$pass = wp_generate_password( 20 );
+		$uid  = wp_insert_user(
+			array(
+				'user_login' => 'qa_app_off_' . wp_generate_password( 6, false ),
+				'user_email' => 'qa-app-off-' . wp_generate_password( 6, false ) . '@example.com',
+				'user_pass'  => $pass,
+				'role'       => 'subscriber',
+			)
+		);
+		if ( is_wp_error( $uid ) ) {
+			$this->check( 'AO: throwaway member created', false, $uid->get_error_message() );
+			return;
+		}
+		$login = get_userdata( $uid )->user_login;
+		$count = static fn() => count( \WP_Application_Passwords::get_user_application_passwords( $uid ) );
+		$sign  = function () use ( $login, $pass ) {
+			return $this->rest(
+				'POST',
+				'/auth/login',
+				array(
+					'user_login'         => $login,
+					'user_password'      => $pass,
+					'issue_app_password' => true,
+					'device_name'        => 'QA phone',
+					'app_id'             => 'jetonomy',
+				),
+				0
+			);
+		};
+
+		add_filter( 'jetonomy_app_enabled', '__return_false', 99 );
+
+		$this->check( 'AO2: app off → /app/config app_enabled is false even though Pro set it true', false === ( $this->rest( 'GET', '/app/config' )->get_data()['app_enabled'] ?? null ) );
+
+		$r = $sign();
+		wp_set_current_user( 0 );
+		$this->check(
+			'AO3: app off → password sign-in asking for an app password is refused 403 jetonomy_app_disabled and mints nothing',
+			403 === $r->get_status() && 'jetonomy_app_disabled' === ( $r->get_data()['code'] ?? '' ) && 0 === $count(),
+			"HTTP {$r->get_status()} passwords {$count()}"
+		);
+
+		// Called directly: on a BuddyNext site the route is not registered (BN owns the bridge), the gate must still hold.
+		$req = new \WP_REST_Request( 'POST', '/jetonomy/v1/auth/app-connect' );
+		$req->set_body_params( array( 'scheme' => 'jetonomyapp', 'bridge_token' => 'x' ) );
+		wp_set_current_user( $uid );
+		$ex = ( new \Jetonomy\API\Auth_Controller() )->app_connect( $req );
+		$this->check( 'AO4: app off → the app-connect exchange is refused 403 before the bridge token is read', is_wp_error( $ex ) && 'jetonomy_app_disabled' === $ex->get_error_code() && 0 === $count() );
+
+		$core = function ( string $success_url ) {
+			return wp_is_authorize_application_password_request_valid(
+				array(
+					'app_name'    => 'QA',
+					'app_id'      => wp_generate_uuid4(),
+					'success_url' => $success_url,
+				),
+				wp_get_current_user()
+			);
+		};
+		$ours  = $core( 'jetonomyapp://auth' );
+		$third = $core( 'https://example.com/callback' );
+		$this->check(
+			'AO5: app off → core\'s authorize screen refuses the Jetonomy app, and still lets a third-party app through',
+			is_wp_error( $ours ) && in_array( 'jetonomy_app_disabled', $ours->get_error_codes(), true ) && true === $third,
+			is_wp_error( $ours ) ? implode( ',', $ours->get_error_codes() ) : 'allowed'
+		);
+
+		$bn = (array) apply_filters( 'buddynext_app_connect_schemes', array() );
+		$this->check( 'AO6: app off → the Jetonomy scheme is not handed to BuddyNext\'s bridge', ! in_array( 'jetonomyapp', $bn, true ), implode( ',', $bn ) );
+
+		remove_filter( 'jetonomy_app_enabled', '__return_false', 99 );
+
+		if ( $on ) {
+			$r = $sign();
+			wp_set_current_user( 0 );
+			$this->check( 'AO7: app on again → the same sign-in gets its app password', 200 === $r->get_status() && ! empty( $r->get_data()['app_password'] ) && 1 === $count(), "HTTP {$r->get_status()} passwords {$count()}" );
+		}
+
+		require_once ABSPATH . 'wp-admin/includes/user.php';
+		wp_delete_user( $uid );
+		wp_set_current_user( $this->admin_id );
 	}
 
 	private function test_core_door_reconnect(): void {

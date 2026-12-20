@@ -68,6 +68,13 @@ class App_Connect {
 		}
 		$app_id = (string) ( $request['app_id'] ?? '' );
 		$scheme = (string) wp_parse_url( (string) ( $request['success_url'] ?? '' ), PHP_URL_SCHEME );
+		// Core's authorize screen shows this error instead of the approve button for the Jetonomy app while it is off.
+		// shortcut: core's no-js approve POST and its own REST route skip this check (any member may make an application
+		// password for any client), so this is a product gate, not a security boundary; the app enforces it from /app/config.
+		if ( self::SCHEME === $scheme && ! \Jetonomy\app_enabled() && $error instanceof \WP_Error ) {
+			$error->add( 'jetonomy_app_disabled', \Jetonomy\app_disabled_error()->get_error_message() );
+			return;
+		}
 		if ( wp_is_uuid( $app_id ) && self::allowed_scheme( $scheme ) ) {
 			set_transient( self::core_connect_key( (int) $user->ID, $app_id ), 1, 15 * MINUTE_IN_SECONDS );
 		}
@@ -138,8 +145,11 @@ class App_Connect {
 	 * @return array
 	 */
 	public function join_buddynext_allowlist( $schemes ): array {
-		$schemes   = is_array( $schemes ) ? $schemes : array();
-		$schemes[] = self::SCHEME;
+		$schemes = is_array( $schemes ) ? $schemes : array();
+		// BuddyNext's bridge may hand a credential to the Jetonomy app only while the app is on for this site.
+		if ( \Jetonomy\app_enabled() ) {
+			$schemes[] = self::SCHEME;
+		}
 
 		return array_values( array_unique( $schemes ) );
 	}

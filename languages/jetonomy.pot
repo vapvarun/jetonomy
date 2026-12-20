@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-20T12:19:58+00:00\n"
+"POT-Creation-Date: 2026-12-20T12:25:18+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -25,7 +25,7 @@ msgstr ""
 #. Plugin Name of the plugin
 #: jetonomy.php
 #: includes/admin/class-admin.php:116
-#: includes/functions.php:2536
+#: includes/functions.php:2570
 msgid "Jetonomy"
 msgstr ""
 
@@ -5920,126 +5920,126 @@ msgstr ""
 msgid "At least one user_id is required."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:333
-#: includes/api/class-auth-controller.php:584
+#: includes/api/class-auth-controller.php:338
+#: includes/api/class-auth-controller.php:593
 msgid "Too many attempts. Please wait a minute and try again."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:345
+#: includes/api/class-auth-controller.php:350
 msgid "Enter your username and password."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:358
-#: includes/api/class-auth-controller.php:672
-#: includes/api/class-auth-controller.php:1061
+#: includes/api/class-auth-controller.php:363
+#: includes/api/class-auth-controller.php:681
+#: includes/api/class-auth-controller.php:1070
 msgid "CAPTCHA verification failed. Please try again."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:387
+#: includes/api/class-auth-controller.php:392
 msgid "Incorrect username or password."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:394
+#: includes/api/class-auth-controller.php:399
 msgid "Signed in. Reloading…"
 msgstr ""
 
-#: includes/api/class-auth-controller.php:443
+#: includes/api/class-auth-controller.php:452
 msgid "This connection request came from an app this site does not recognise."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:451
+#: includes/api/class-auth-controller.php:460
 msgid "This connection screen has expired. Go back to the app and try connecting again."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:464
+#: includes/api/class-auth-controller.php:473
 msgid "Too many connection attempts. Please wait a while and try again."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:523
+#: includes/api/class-auth-controller.php:532
 msgid "Application passwords are not available on this site."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:529
+#: includes/api/class-auth-controller.php:538
 msgid "Jetonomy app"
 msgstr ""
 
-#: includes/api/class-auth-controller.php:576
+#: includes/api/class-auth-controller.php:585
 msgid "Registration is disabled on this site."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:603
-#: includes/api/class-auth-controller.php:617
+#: includes/api/class-auth-controller.php:612
+#: includes/api/class-auth-controller.php:626
 msgid "Could not create the account. Please try again."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:630
+#: includes/api/class-auth-controller.php:639
 msgid "Please use a permanent email address. Disposable mailboxes are not accepted."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:638
+#: includes/api/class-auth-controller.php:647
 msgid "All fields are required."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:645
+#: includes/api/class-auth-controller.php:654
 msgid "That username is unavailable."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:652
+#: includes/api/class-auth-controller.php:661
 msgid "That email is unavailable."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:659
+#: includes/api/class-auth-controller.php:668
 msgid "Password must be at least 8 characters."
 msgstr ""
 
 #. translators: %s: masked email address (e.g. j***@example.com)
-#: includes/api/class-auth-controller.php:740
+#: includes/api/class-auth-controller.php:749
 #, php-format
 msgid "Account created. Check %s for a confirmation link to finish signing up."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:764
+#: includes/api/class-auth-controller.php:773
 msgid "Account created. Reloading…"
 msgstr ""
 
-#: includes/api/class-auth-controller.php:784
+#: includes/api/class-auth-controller.php:793
 msgid "This confirmation link is missing details. Try the link from your email again."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:789
+#: includes/api/class-auth-controller.php:798
 msgid "This account is already confirmed. You can log in directly."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:796
+#: includes/api/class-auth-controller.php:805
 msgid "This confirmation link is invalid. Request a new one from the sign-in page."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:799
+#: includes/api/class-auth-controller.php:808
 msgid "This confirmation link has expired. Request a new one from the sign-in page."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:844
-#: includes/api/class-auth-controller.php:1036
+#: includes/api/class-auth-controller.php:853
+#: includes/api/class-auth-controller.php:1045
 msgid "Too many attempts. Please wait a few minutes and try again."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:852
+#: includes/api/class-auth-controller.php:861
 msgid "If an account is waiting on confirmation for that email, a new link is on its way."
 msgstr ""
 
 #. translators: %d: seconds to wait.
-#: includes/api/class-auth-controller.php:871
+#: includes/api/class-auth-controller.php:880
 #, php-format
 msgid "A link was just sent. Please wait %d second before asking for another."
 msgid_plural "A link was just sent. Please wait %d seconds before asking for another."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/api/class-auth-controller.php:1049
+#: includes/api/class-auth-controller.php:1058
 msgid "Enter your username or email."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:1080
+#: includes/api/class-auth-controller.php:1089
 msgid "If an account matches, a reset link is on its way to that account's email."
 msgstr ""
 
@@ -8523,6 +8523,10 @@ msgstr ""
 #: includes/functions.php:2299
 #, php-format
 msgid "Answer to my request to join a %s"
+msgstr ""
+
+#: includes/functions.php:2495
+msgid "The app is not available for this community. Ask the site owner, or use the website."
 msgstr ""
 
 #. translators: %s: human-readable time difference, e.g. "2 hours".

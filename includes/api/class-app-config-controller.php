@@ -87,13 +87,10 @@ class App_Config_Controller extends Base_Controller {
 			'support_url'      => \Jetonomy\absolute_url( (string) ( $settings['support_url'] ?? '' ) ) ?? '',
 			// Dark mode follows the device/OS theme in the app — phantom dark_mode_default removed (no admin producer).
 			'pro_active'       => $pro_active,
-			// Pro-only gate. The Jetonomy mobile app is a Pro benefit, so this
-			// defaults to false here in free. Jetonomy Pro flips it true via the
-			// `jetonomy_app_config` filter below, and only when the site holds a
-			// valid Pro license. When false, the app shows a "requires Jetonomy
-			// Pro" screen and refuses to sign in, so the app never runs against a
-			// free-only (or unlicensed) install. Fail closed.
-			'app_enabled'      => false,
+			// Pro-only gate: \Jetonomy\app_enabled(), the same answer every
+			// credential door reads. When false the app refuses to sign in and
+			// the doors refuse too. Fail closed.
+			'app_enabled'      => \Jetonomy\app_enabled(),
 			'features'         => $features,
 			// The report dialog's reasons and note limit, from the same list web uses.
 			'flag_reasons'     => array_map(
@@ -154,6 +151,9 @@ class App_Config_Controller extends Base_Controller {
 		 * @param WP_REST_Request $request The config request.
 		 */
 		$data = apply_filters( 'jetonomy_app_config', $data, $request );
+
+		// The config never says the app is on when the doors would refuse it.
+		$data['app_enabled'] = ! empty( $data['app_enabled'] ) && \Jetonomy\app_enabled();
 
 		$data['config_version'] = self::config_version( $data );
 
