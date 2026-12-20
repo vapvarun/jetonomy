@@ -1212,7 +1212,7 @@ class REST_Tests {
 				&& is_string( $data['min_app_version'] ?? null )
 				&& is_array( $data['time'] ?? null ) && isset( $data['time']['site_timezone'], $data['time']['gmt_offset'], $data['time']['server_utc'] )
 				&& is_array( $data['branding'] ?? null ) && isset( $data['branding']['app_name'], $data['branding']['accent_color'], $data['branding']['color_scheme_default'] )
-				&& is_array( $data['legal'] ?? null ) && array_key_exists( 'privacy_url', $data['legal'] ) && array_key_exists( 'eula_url', $data['legal'] )
+				&& is_array( $data['legal'] ?? null ) && array_key_exists( 'privacy_url', $data['legal'] ) && ( $data['legal']['terms_url'] ?? null ) === ( $data['legal']['eula_url'] ?? false )
 				&& is_array( $data['links'] ?? null ) && \Jetonomy\route_url( 'moderation' ) === ( $data['links']['moderation'] ?? '' ) && wp_lostpassword_url() === ( $data['links']['lost_password'] ?? '' ),
 			wp_json_encode( array_intersect_key( (array) $data, array_flip( array( 'contract_version', 'time', 'branding', 'legal', 'links' ) ) ) )
 		);

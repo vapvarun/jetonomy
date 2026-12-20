@@ -134,8 +134,9 @@ class App_Config_Controller extends Base_Controller {
 			'legal'            => array(
 				'privacy_url'    => $this->privacy_url( $settings ),
 				'terms_url'      => $this->terms_url( $settings ),
+				// The terms members agree to in the app (the kit login's "I agree"): the site's Terms of Service setting.
+				'eula_url'       => $this->terms_url( $settings ),
 				// No setting produces these yet: '' is an honest "not set", never an invented URL.
-				'eula_url'       => '',
 				'guidelines_url' => '',
 				'abuse_contact'  => '',
 			),
