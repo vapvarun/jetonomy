@@ -828,6 +828,9 @@ class REST_Tests {
 		// 31e. The password field takes the account password only, never an application password.
 		$this->test_app_password_is_not_a_password();
 
+		// 31f. Both erase paths leave no row pointing at the member, in every table either path covers (Free + Pro).
+		$this->test_erase_leaves_no_row();
+
 		// 32. Space RSS feed (1.5.0) — loopback HTTP because the feed is a
 		// rewrite route, not REST. A public space serves RSS 2.0; a private/
 		// hidden space must 404 (anonymous-reader gate; feeds cannot auth).
@@ -1370,6 +1373,168 @@ class REST_Tests {
 		$hb = rest_do_request( $bad_req );
 		$this->check( 'ID8: a malformed Idempotency-Key header is refused with 400 and creates nothing', 400 === $hb->get_status(), "HTTP {$hb->get_status()}" );
 		wp_set_current_user( $this->test_user_id );
+	}
+
+	/**
+	 * Run a deleted member's queued erase now. The erase is a queued job, and Action Scheduler's own runner only fires
+	 * after this request ends (or WP-Cron holds it), so a test reads the finished erase on every site.
+	 *
+	 * @param int $uid Deleted member.
+	 */
+	private function drain_erase_job( int $uid ): void {
+		$erase_hook = \Jetonomy\Privacy::ERASE_HOOK;
+		$erase_args = array( $uid, get_current_blog_id(), 1 );
+		for ( $slice = 0; $slice < 50; $slice++ ) {
+			\Jetonomy\Queue::cancel( $erase_hook, $erase_args );
+			do_action_ref_array( $erase_hook, $erase_args );
+			$next = array_values( array_filter( \Jetonomy\Queue::pending_args( $erase_hook ), static fn( $a ) => (int) ( $a[0] ?? 0 ) === $uid ) );
+			if ( ! $next ) {
+				break;
+			}
+			$erase_args = $next[0];
+		}
+	}
+
+	/**
+	 * ER1-ER2: plant a row for a throwaway member in every column the erase covers (Privacy_Backfill::columns(), the
+	 * one list Free and Pro both feed), run the personal-data erasers, then wp_delete_user(), and expect no row left
+	 * that points at the member. Reading the live list means a table added later is covered without touching this test.
+	 */
+	private function test_erase_leaves_no_row(): void {
+		global $wpdb;
+		$columns = \Jetonomy\Privacy_Backfill::columns();
+
+		// Cleared only when the ACCOUNT goes, by design: an erasure keeps the account, so other members' blocks of it
+		// and Pro's "created by" pointers on site-owned records still name a live member.
+		$delete_only = array( table( 'blocked_users' ) . '.blocked_id' );
+		if ( class_exists( '\Jetonomy_Pro\Privacy' ) ) {
+			$ref = new \ReflectionClassConstant( '\Jetonomy_Pro\Privacy', 'PRO_NULLIFY_TABLES' );
+			foreach ( (array) $ref->getValue() as $pair ) {
+				$delete_only[] = $wpdb->prefix . 'jt_pro_' . $pair[0] . '.' . $pair[1];
+			}
+		}
+
+		$run = function ( bool $delete_account ) use ( $wpdb, $columns, $delete_only ): array {
+			$email = 'jt-qa-erase-' . wp_generate_password( 8, false ) . '@example.com';
+			$uid   = (int) wp_insert_user(
+				array(
+					'user_login' => 'jt_qa_erase_' . wp_generate_password( 8, false ),
+					'user_email' => $email,
+					'user_pass'  => wp_generate_password( 20 ),
+					'role'       => 'subscriber',
+				)
+			);
+			$planted = array();
+			$failed  = array();
+			foreach ( $columns as $c ) {
+				$row = $this->plant_row( $c['table'], $c['column'], $c['where'], $uid );
+				if ( null === $row ) {
+					$failed[] = $c['table'] . '.' . $c['column'] . ': ' . $wpdb->last_error;
+					continue;
+				}
+				$planted[] = $c + array( 'pk' => $row );
+			}
+
+			if ( $delete_account ) {
+				require_once ABSPATH . 'wp-admin/includes/user.php';
+				wp_delete_user( $uid );
+				$this->drain_erase_job( $uid );
+			} else {
+				foreach ( (array) apply_filters( 'wp_privacy_personal_data_erasers', array() ) as $eraser ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's own filter.
+					for ( $page = 1; $page <= 50; $page++ ) {
+						$res = call_user_func( $eraser['callback'], $email, $page );
+						if ( ! is_array( $res ) || ! empty( $res['done'] ) ) {
+							break;
+						}
+					}
+				}
+			}
+
+			$left = array();
+			foreach ( $planted as $c ) {
+				$key = $c['table'] . '.' . $c['column'];
+				if ( ! $delete_account && in_array( $key, $delete_only, true ) ) {
+					continue;
+				}
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table and column come from the plugin's own list.
+				$n = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$c['table']} WHERE {$c['column']} = %d" . ( '' !== $c['where'] ? " AND {$c['where']}" : '' ), $uid ) );
+				if ( $n > 0 ) {
+					$left[] = $key;
+				}
+			}
+
+			// Remove what was planted, whatever the erase did to it (anonymized rows stay behind by design).
+			foreach ( $planted as $c ) {
+				$wpdb->delete( $c['table'], $c['pk'] ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+			}
+			if ( ! $delete_account ) {
+				require_once ABSPATH . 'wp-admin/includes/user.php';
+				wp_delete_user( $uid );
+				$this->drain_erase_job( $uid );
+			}
+			return array( count( $planted ), $left, $failed );
+		};
+
+		foreach ( array( false, true ) as $delete_account ) {
+			[ $count, $left, $failed ] = $run( $delete_account );
+			$label = $delete_account ? 'ER2: wp_delete_user()' : 'ER1: the personal-data erasers';
+			$this->check( "{$label} leave no row pointing at the member ({$count} columns planted)", $count > 0 && ! $left && ! $failed, 'left: ' . implode( ', ', $left ) . ( $failed ? ' | not planted: ' . implode( '; ', $failed ) : '' ) );
+		}
+	}
+
+	/**
+	 * Insert one row whose $column names the member, filling every other required column from the table's own schema.
+	 *
+	 * @param string $table  Full table name.
+	 * @param string $column Column that holds the member's id.
+	 * @param string $where  Extra condition from the column list, as "col = 'value'" (field_values: object_type).
+	 * @param int    $uid    Member.
+	 * @return array<string,mixed>|null Primary-key values of the new row, or null when the insert failed.
+	 */
+	private function plant_row( string $table, string $column, string $where, int $uid ): ?array {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- the plugin's own table name.
+		$cols = $wpdb->get_results( "SHOW COLUMNS FROM {$table}" );
+		if ( ! $cols ) {
+			return null;
+		}
+		$data = array();
+		$pk   = array();
+		foreach ( $cols as $col ) {
+			$name = $col->Field; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- MySQL's own key.
+			$type = strtolower( (string) $col->Type ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+			if ( 'PRI' === $col->Key ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+				$pk[] = $name;
+			}
+			if ( false !== strpos( (string) $col->Extra, 'auto_increment' ) ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+				continue;
+			}
+			if ( $name === $column ) {
+				$data[ $name ] = $uid;
+			} elseif ( preg_match( '/^enum\((.+?)\)/', $type, $m ) ) {
+				$data[ $name ] = trim( explode( ',', $m[1] )[0], "'" );
+			} elseif ( preg_match( '/int|decimal|float|double/', $type ) ) {
+				$data[ $name ] = wp_rand( 100000000, 2000000000 ); // Distinct, so no unique key collides with real rows.
+			} elseif ( preg_match( '/date|time/', $type ) ) {
+				$data[ $name ] = current_time( 'mysql', true );
+			} elseif ( 'json' === $type ) {
+				$data[ $name ] = '{}';
+			} else {
+				$len           = preg_match( '/\((\d+)\)/', $type, $m ) ? (int) $m[1] : 64;
+				$data[ $name ] = substr( 'q' . wp_generate_password( 19, false ), 0, max( 1, $len ) );
+			}
+		}
+		if ( preg_match( "/^\s*([a-z_]+)\s*=\s*'([^']*)'\s*$/", $where, $m ) ) {
+			$data[ $m[1] ] = $m[2];
+		}
+		if ( false === $wpdb->insert( $table, $data ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+			return null;
+		}
+		$keys = array();
+		foreach ( $pk as $name ) {
+			$keys[ $name ] = $data[ $name ] ?? (int) $wpdb->insert_id;
+		}
+		return $keys;
 	}
 
 	/**
@@ -2493,19 +2658,7 @@ class REST_Tests {
 		clean_post_cache( $request_id );
 		$this->check( 'K4e: confirming finishes the request without the site owner (request-completed)', 'request-completed' === get_post_status( $request_id ), (string) get_post_status( $request_id ) );
 
-		// The erase is a queued job, and Action Scheduler's own runner only fires after this request ends (or WP-Cron
-		// holds it): run this member's slices now, so K6-K9 read the finished erase on every site.
-		$erase_hook = \Jetonomy\Privacy::ERASE_HOOK;
-		$erase_args = array( $uid, get_current_blog_id(), 1 );
-		for ( $slice = 0; $slice < 50; $slice++ ) {
-			\Jetonomy\Queue::cancel( $erase_hook, $erase_args );
-			do_action_ref_array( $erase_hook, $erase_args );
-			$next = array_values( array_filter( \Jetonomy\Queue::pending_args( $erase_hook ), static fn( $a ) => (int) ( $a[0] ?? 0 ) === $uid ) );
-			if ( ! $next ) {
-				break;
-			}
-			$erase_args = $next[0];
-		}
+		$this->drain_erase_job( $uid );
 
 		// K5: the WP account is gone. Checked against the DB row directly, not
 		// just get_userdata() — core's wp_delete_user() does not check the
