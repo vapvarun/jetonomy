@@ -216,7 +216,7 @@
         "auth": "public_with_handler",
         "capability": "create_posts",
         "ownership_check": "handler_enforces",
-        "audit_notes": "GET: space-read enforced; POST: create_posts enforced. 1.4.1 A11: GET wrapped with Visibility::rest_check - responds 401 in private mode. 1.6.0: each post in the GET response carries is_bookmarked + viewer_vote (-1|0|1), batch-resolved via enrich_viewer_state (no N+1); null-safe for logged-out."
+        "audit_notes": "GET: space-read enforced; POST: create_posts enforced. 1.4.1 A11: GET wrapped with Visibility::rest_check - responds 401 in private mode. 1.6.0: each post in the GET response carries is_bookmarked + viewer_vote (-1|0|1), batch-resolved via enrich_viewer_state (no N+1); null-safe for logged-out. 2.2.2: POST accepts client_request_id (API\\Idempotency): a repeat by the same member within 24 h returns the first post with 200; a concurrent repeat gets 409 jt_request_in_progress (MySQL named lock, DB\\Lock::try_run); transient jt_idem_*, no schema."
       },
       {
         "route": "/posts/drafts",
@@ -364,7 +364,7 @@
         "auth": "public_with_handler",
         "capability": "create_replies",
         "ownership_check": "handler_enforces",
-        "audit_notes": "GET: can_read_post on the PARENT post; POST: create_replies. 1.4.1 A11: GET wrapped with Visibility::rest_check - responds 401 in private mode. 1.8.0: GET was space-read only, which left the whole thread under a trashed/pending/private post readable; it now gates on the parent post so deleting a topic takes its conversation with it. 1.9.3: reply shape now carries viewer_vote (previously post-only, so app clients seeded every reply at 0 and an upvote tap toggled the existing vote OFF) plus can_downvote; list_items warms Vote::user_votes_map for the page, so this stays one vote query rather than one per reply. 1.9.3: reply shape also carries viewer_flagged, batch-warmed via Flag::reporter_flag_map alongside the vote map."
+        "audit_notes": "GET: can_read_post on the PARENT post; POST: create_replies. 1.4.1 A11: GET wrapped with Visibility::rest_check - responds 401 in private mode. 1.8.0: GET was space-read only, which left the whole thread under a trashed/pending/private post readable; it now gates on the parent post so deleting a topic takes its conversation with it. 1.9.3: reply shape now carries viewer_vote (previously post-only, so app clients seeded every reply at 0 and an upvote tap toggled the existing vote OFF) plus can_downvote; list_items warms Vote::user_votes_map for the page, so this stays one vote query rather than one per reply. 1.9.3: reply shape also carries viewer_flagged, batch-warmed via Flag::reporter_flag_map alongside the vote map. 2.2.2: POST accepts client_request_id (same rule as topic create, API\\Idempotency)."
       },
       {
         "route": "/replies/(?P<id>\\d+)",

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16T15:01:54+00:00\n"
+"POT-Creation-Date: 2026-12-20T12:19:58+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -25,7 +25,7 @@ msgstr ""
 #. Plugin Name of the plugin
 #: jetonomy.php
 #: includes/admin/class-admin.php:116
-#: includes/functions.php:2479
+#: includes/functions.php:2536
 msgid "Jetonomy"
 msgstr ""
 
@@ -201,7 +201,7 @@ msgstr ""
 #: includes/admin/ajax/class-categories-handler.php:69
 #: includes/admin/ajax/class-spaces-handler.php:161
 #: includes/api/class-categories-controller.php:185
-#: includes/api/class-replies-controller.php:342
+#: includes/api/class-replies-controller.php:360
 #: includes/api/class-spaces-controller.php:745
 #: includes/api/class-spaces-controller.php:755
 #, php-format
@@ -938,10 +938,10 @@ msgstr ""
 #: includes/admin/views/dashboard.php:176
 #: includes/admin/views/revisions.php:162
 #: includes/api/class-base-controller.php:754
-#: includes/api/class-base-controller.php:969
+#: includes/api/class-base-controller.php:976
 #: includes/api/class-notifications-controller.php:359
 #: includes/api/class-oembed-controller.php:141
-#: includes/api/class-replies-controller.php:815
+#: includes/api/class-replies-controller.php:833
 #: includes/class-author.php:60
 #: includes/integrations/class-buddypress.php:236
 #: includes/integrations/class-buddypress.php:875
@@ -1499,7 +1499,7 @@ msgid "New %1$s in subscribed %2$s"
 msgstr ""
 
 #: includes/admin/class-admin.php:603
-#: templates/views/edit-profile.php:187
+#: includes/functions.php:2297
 msgid "Badge earned"
 msgstr ""
 
@@ -1566,7 +1566,7 @@ msgid "Emailed %s not posted"
 msgstr ""
 
 #: includes/admin/class-admin.php:623
-#: templates/views/edit-profile.php:192
+#: includes/functions.php:2302
 msgid "Private message"
 msgstr ""
 
@@ -2057,7 +2057,7 @@ msgstr ""
 #: templates/partials/composer.php:104
 #: templates/views/connect-app.php:132
 #: templates/views/edit-profile.php:163
-#: templates/views/edit-profile.php:367
+#: templates/views/edit-profile.php:340
 #: templates/views/new-space.php:176
 #: templates/views/space-edit.php:278
 #: assets/js/jetonomy-modals.js:41
@@ -3105,7 +3105,7 @@ msgstr ""
 
 #: includes/admin/views/revisions.php:222
 #: templates/partials/pagination-nav.php:41
-#: templates/views/edit-profile.php:345
+#: templates/views/edit-profile.php:318
 #: templates/views/space-members.php:362
 #: templates/views/space-members.php:579
 #: templates/views/subscriptions.php:144
@@ -3141,7 +3141,7 @@ msgstr ""
 #: includes/admin/views/settings.php:931
 #: includes/admin/views/settings.php:953
 #: includes/class-blocks.php:895
-#: templates/views/edit-profile.php:229
+#: templates/views/edit-profile.php:200
 #: templates/views/subscriptions.php:44
 msgid "Email"
 msgstr ""
@@ -4022,7 +4022,7 @@ msgstr ""
 
 #: includes/admin/views/settings.php:930
 #: includes/admin/views/settings.php:946
-#: templates/views/edit-profile.php:228
+#: templates/views/edit-profile.php:199
 #: templates/views/subscriptions.php:43
 msgid "Web"
 msgstr ""
@@ -5921,7 +5921,7 @@ msgid "At least one user_id is required."
 msgstr ""
 
 #: includes/api/class-auth-controller.php:333
-#: includes/api/class-auth-controller.php:592
+#: includes/api/class-auth-controller.php:584
 msgid "Too many attempts. Please wait a minute and try again."
 msgstr ""
 
@@ -5930,8 +5930,8 @@ msgid "Enter your username and password."
 msgstr ""
 
 #: includes/api/class-auth-controller.php:358
-#: includes/api/class-auth-controller.php:680
-#: includes/api/class-auth-controller.php:1069
+#: includes/api/class-auth-controller.php:672
+#: includes/api/class-auth-controller.php:1061
 msgid "CAPTCHA verification failed. Please try again."
 msgstr ""
 
@@ -5963,83 +5963,83 @@ msgstr ""
 msgid "Jetonomy app"
 msgstr ""
 
-#: includes/api/class-auth-controller.php:584
+#: includes/api/class-auth-controller.php:576
 msgid "Registration is disabled on this site."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:611
-#: includes/api/class-auth-controller.php:625
+#: includes/api/class-auth-controller.php:603
+#: includes/api/class-auth-controller.php:617
 msgid "Could not create the account. Please try again."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:638
+#: includes/api/class-auth-controller.php:630
 msgid "Please use a permanent email address. Disposable mailboxes are not accepted."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:646
+#: includes/api/class-auth-controller.php:638
 msgid "All fields are required."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:653
+#: includes/api/class-auth-controller.php:645
 msgid "That username is unavailable."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:660
+#: includes/api/class-auth-controller.php:652
 msgid "That email is unavailable."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:667
+#: includes/api/class-auth-controller.php:659
 msgid "Password must be at least 8 characters."
 msgstr ""
 
 #. translators: %s: masked email address (e.g. j***@example.com)
-#: includes/api/class-auth-controller.php:748
+#: includes/api/class-auth-controller.php:740
 #, php-format
 msgid "Account created. Check %s for a confirmation link to finish signing up."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:772
+#: includes/api/class-auth-controller.php:764
 msgid "Account created. Reloading…"
 msgstr ""
 
-#: includes/api/class-auth-controller.php:792
+#: includes/api/class-auth-controller.php:784
 msgid "This confirmation link is missing details. Try the link from your email again."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:797
+#: includes/api/class-auth-controller.php:789
 msgid "This account is already confirmed. You can log in directly."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:804
+#: includes/api/class-auth-controller.php:796
 msgid "This confirmation link is invalid. Request a new one from the sign-in page."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:807
+#: includes/api/class-auth-controller.php:799
 msgid "This confirmation link has expired. Request a new one from the sign-in page."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:852
-#: includes/api/class-auth-controller.php:1044
+#: includes/api/class-auth-controller.php:844
+#: includes/api/class-auth-controller.php:1036
 msgid "Too many attempts. Please wait a few minutes and try again."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:860
+#: includes/api/class-auth-controller.php:852
 msgid "If an account is waiting on confirmation for that email, a new link is on its way."
 msgstr ""
 
 #. translators: %d: seconds to wait.
-#: includes/api/class-auth-controller.php:879
+#: includes/api/class-auth-controller.php:871
 #, php-format
 msgid "A link was just sent. Please wait %d second before asking for another."
 msgid_plural "A link was just sent. Please wait %d seconds before asking for another."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/api/class-auth-controller.php:1057
+#: includes/api/class-auth-controller.php:1049
 msgid "Enter your username or email."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:1088
+#: includes/api/class-auth-controller.php:1080
 msgid "If an account matches, a reset link is on its way to that account's email."
 msgstr ""
 
@@ -6103,14 +6103,18 @@ msgid "%s name is required."
 msgstr ""
 
 #: includes/api/class-categories-controller.php:234
-#: includes/api/class-posts-controller.php:871
-#: includes/api/class-replies-controller.php:520
+#: includes/api/class-posts-controller.php:899
+#: includes/api/class-replies-controller.php:538
 #: includes/api/class-spaces-controller.php:910
 msgid "No fields provided for update."
 msgstr ""
 
 #: includes/api/class-feed-controller.php:52
 msgid "Trailing window in days for sort=top (0 = all-time)."
+msgstr ""
+
+#: includes/api/class-idempotency.php:94
+msgid "This request is still being processed. Try again in a moment."
 msgstr ""
 
 #: includes/api/class-media-controller.php:147
@@ -6208,126 +6212,126 @@ msgstr ""
 msgid "Pin (true) or unpin (false). Omit to toggle."
 msgstr ""
 
-#: includes/api/class-posts-controller.php:427
+#: includes/api/class-posts-controller.php:437
 msgid "Too many requests. Please slow down."
 msgstr ""
 
-#: includes/api/class-posts-controller.php:498
-#: includes/api/class-replies-controller.php:254
+#: includes/api/class-posts-controller.php:526
+#: includes/api/class-replies-controller.php:272
 msgid "Security check failed. Please refresh the page and try again."
 msgstr ""
 
-#: includes/api/class-posts-controller.php:508
-#: includes/api/class-posts-controller.php:791
+#: includes/api/class-posts-controller.php:536
+#: includes/api/class-posts-controller.php:819
 msgid "Post content is required."
 msgstr ""
 
-#: includes/api/class-posts-controller.php:523
+#: includes/api/class-posts-controller.php:551
 msgid "Status update"
 msgstr ""
 
-#: includes/api/class-posts-controller.php:525
+#: includes/api/class-posts-controller.php:553
 msgid "Post title is required."
 msgstr ""
 
-#: includes/api/class-posts-controller.php:629
+#: includes/api/class-posts-controller.php:657
 msgid "You already scheduled this for the same time. Find it in your profile under Drafts."
 msgstr ""
 
-#: includes/api/class-posts-controller.php:663
+#: includes/api/class-posts-controller.php:691
 #: includes/class-abilities.php:1240
 msgid "Failed to create post."
 msgstr ""
 
-#: includes/api/class-posts-controller.php:773
+#: includes/api/class-posts-controller.php:801
 msgid "Could not publish this draft."
 msgstr ""
 
 #. translators: %s: the singular Topic or Reply label, lowercase.
-#: includes/api/class-posts-controller.php:878
-#: includes/api/class-replies-controller.php:470
+#: includes/api/class-posts-controller.php:906
+#: includes/api/class-replies-controller.php:488
 #: includes/moderation/class-moderation-service.php:794
 #, php-format
 msgid "Your %s was blocked by our content policy."
 msgstr ""
 
-#: includes/api/class-posts-controller.php:970
+#: includes/api/class-posts-controller.php:998
 msgid "Choose a time as well as a date to schedule this."
 msgstr ""
 
-#: includes/api/class-posts-controller.php:977
+#: includes/api/class-posts-controller.php:1005
 msgid "The scheduled time has already passed. Choose a time in the future, or publish now."
 msgstr ""
 
-#: includes/api/class-posts-controller.php:1025
+#: includes/api/class-posts-controller.php:1053
 msgid "The post could not be deleted."
 msgstr ""
 
 #. translators: %s: the plural Space label, lowercase.
-#: includes/api/class-posts-controller.php:1129
+#: includes/api/class-posts-controller.php:1157
 #, php-format
 msgid "Roadmap status only applies to Ideas %s."
 msgstr ""
 
-#: includes/api/class-posts-controller.php:1145
+#: includes/api/class-posts-controller.php:1173
 msgid "Invalid roadmap status."
 msgstr ""
 
 #. translators: 1: maximum number of pinned topics allowed per space, 2: the topic label (singular or plural to match the number), lowercase, 3: the singular space label, lowercase.
-#: includes/api/class-posts-controller.php:1206
+#: includes/api/class-posts-controller.php:1234
 #, php-format
 msgid "You can pin up to %1$d %2$s per %3$s. Unpin one first."
 msgstr ""
 
-#: includes/api/class-posts-controller.php:1242
+#: includes/api/class-posts-controller.php:1270
 msgid "A valid target_space_id is required."
 msgstr ""
 
 #. translators: 1: the singular Topic label, 2: the singular Space label, lowercase.
-#: includes/api/class-posts-controller.php:1246
+#: includes/api/class-posts-controller.php:1274
 #, php-format
 msgid "%1$s is already in the target %2$s."
 msgstr ""
 
-#: includes/api/class-posts-controller.php:1293
+#: includes/api/class-posts-controller.php:1321
 msgid "Cannot merge a post with itself."
 msgstr ""
 
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
-#: includes/api/class-posts-controller.php:1313
+#: includes/api/class-posts-controller.php:1341
 #: includes/class-template-loader.php:1975
 #, php-format
 msgid "Failed to merge %s."
 msgstr ""
 
 #. translators: %s: the singular Reply label.
-#: includes/api/class-replies-controller.php:259
-#: includes/api/class-replies-controller.php:465
+#: includes/api/class-replies-controller.php:277
+#: includes/api/class-replies-controller.php:483
 #, php-format
 msgid "%s content is required."
 msgstr ""
 
 #. translators: 1: the singular Reply label, 2: the singular Topic label, lowercase.
-#: includes/api/class-replies-controller.php:320
-#: includes/api/class-replies-controller.php:513
+#: includes/api/class-replies-controller.php:338
+#: includes/api/class-replies-controller.php:531
 #, php-format
 msgid "%1$s published_at cannot precede the parent %2$s date."
 msgstr ""
 
 #. translators: %s: the singular Reply label, lowercase.
-#: includes/api/class-replies-controller.php:593
+#: includes/api/class-replies-controller.php:611
 #, php-format
 msgid "The %s could not be deleted."
 msgstr ""
 
 #. translators: %s: the singular Topic label, lowercase.
-#: includes/api/class-replies-controller.php:748
+#: includes/api/class-replies-controller.php:766
 #, php-format
 msgid "A title is required for the new %s."
 msgstr ""
 
 #. translators: 1: the singular Reply label, lowercase, 2: the singular Topic label, lowercase.
-#: includes/api/class-replies-controller.php:768
+#: includes/api/class-replies-controller.php:786
 #, php-format
 msgid "Failed to split %1$s into new %2$s."
 msgstr ""
@@ -6482,31 +6486,31 @@ msgstr ""
 msgid "The `id` parameter is required for space or post scope."
 msgstr ""
 
-#: includes/api/class-users-controller.php:558
+#: includes/api/class-users-controller.php:561
 msgid "Choose a display name from your own name fields."
 msgstr ""
 
-#: includes/api/class-users-controller.php:580
+#: includes/api/class-users-controller.php:583
 msgid "You do not have permission to upload a profile picture."
 msgstr ""
 
-#: includes/api/class-users-controller.php:712
+#: includes/api/class-users-controller.php:715
 msgid "Site administrators can't delete their account from the app. Use the WordPress admin Users screen instead."
 msgstr ""
 
-#: includes/api/class-users-controller.php:720
+#: includes/api/class-users-controller.php:723
 msgid "Too many attempts. Please wait a while and try again."
 msgstr ""
 
-#: includes/api/class-users-controller.php:736
+#: includes/api/class-users-controller.php:739
 msgid "Type DELETE to confirm you want to permanently delete your account."
 msgstr ""
 
-#: includes/api/class-users-controller.php:751
+#: includes/api/class-users-controller.php:754
 msgid "That password is incorrect."
 msgstr ""
 
-#: includes/api/class-users-controller.php:795
+#: includes/api/class-users-controller.php:798
 msgid "We couldn't delete your account. Please try again or contact support."
 msgstr ""
 
@@ -8480,6 +8484,45 @@ msgstr ""
 #: includes/functions.php:2233
 #, php-format
 msgid "%s must be a full address starting with http:// or https://."
+msgstr ""
+
+#. translators: 1: singular reply label; 2: singular topic label.
+#: includes/functions.php:2287
+#: includes/functions.php:2289
+#, php-format
+msgid "%1$s to my %2$s"
+msgstr ""
+
+#: includes/functions.php:2290
+msgid "@Mention"
+msgstr ""
+
+#. translators: %s: singular topic label.
+#: includes/functions.php:2292
+#, php-format
+msgid "Vote on my %s"
+msgstr ""
+
+#: includes/functions.php:2293
+#: templates/views/single-post.php:984
+#: templates/views/single-post.php:987
+msgid "Accepted answer"
+msgstr ""
+
+#: includes/functions.php:2294
+msgid "My idea roadmap status changed"
+msgstr ""
+
+#. translators: 1: singular topic label; 2: singular space label.
+#: includes/functions.php:2296
+#, php-format
+msgid "New %1$s in followed %2$s"
+msgstr ""
+
+#. translators: %s: singular space label, lowercase.
+#: includes/functions.php:2299
+#, php-format
+msgid "Answer to my request to join a %s"
 msgstr ""
 
 #. translators: %s: human-readable time difference, e.g. "2 hours".
@@ -11326,7 +11369,7 @@ msgstr ""
 
 #. translators: 1: current page, 2: total pages
 #: templates/partials/pagination-nav.php:47
-#: templates/views/edit-profile.php:347
+#: templates/views/edit-profile.php:320
 #: templates/views/space-members.php:368
 #: templates/views/space-members.php:585
 #: templates/views/tag.php:166
@@ -11335,7 +11378,7 @@ msgid "Page %1$d of %2$d"
 msgstr ""
 
 #: templates/partials/pagination-nav.php:52
-#: templates/views/edit-profile.php:349
+#: templates/views/edit-profile.php:322
 #: templates/views/space-members.php:373
 #: templates/views/space-members.php:590
 #: templates/views/subscriptions.php:147
@@ -11386,7 +11429,7 @@ msgstr ""
 
 #. translators: %s: member display name.
 #: templates/partials/reply-card.php:27
-#: templates/views/edit-profile.php:335
+#: templates/views/edit-profile.php:308
 msgid "Unblock"
 msgstr ""
 
@@ -11654,12 +11697,12 @@ msgid "Profile sections"
 msgstr ""
 
 #: templates/views/edit-profile.php:56
-#: templates/views/edit-profile.php:279
+#: templates/views/edit-profile.php:252
 msgid "Privacy"
 msgstr ""
 
 #: templates/views/edit-profile.php:58
-#: templates/views/edit-profile.php:306
+#: templates/views/edit-profile.php:279
 msgid "People you have blocked"
 msgstr ""
 
@@ -11724,99 +11767,60 @@ msgstr ""
 msgid "Crop and upload"
 msgstr ""
 
-#. translators: 1: singular reply label; 2: singular topic label.
-#: templates/views/edit-profile.php:177
-#: templates/views/edit-profile.php:179
-#, php-format
-msgid "%1$s to my %2$s"
-msgstr ""
-
 #: templates/views/edit-profile.php:180
-msgid "@Mention"
-msgstr ""
-
-#. translators: %s: singular topic label.
-#: templates/views/edit-profile.php:182
-#, php-format
-msgid "Vote on my %s"
-msgstr ""
-
-#: templates/views/edit-profile.php:183
-#: templates/views/single-post.php:984
-#: templates/views/single-post.php:987
-msgid "Accepted answer"
-msgstr ""
-
-#: templates/views/edit-profile.php:184
-msgid "My idea roadmap status changed"
-msgstr ""
-
-#. translators: 1: singular topic label; 2: singular space label.
-#: templates/views/edit-profile.php:186
-#, php-format
-msgid "New %1$s in followed %2$s"
-msgstr ""
-
-#. translators: %s: singular space label, lowercase.
-#: templates/views/edit-profile.php:189
-#, php-format
-msgid "Answer to my request to join a %s"
-msgstr ""
-
-#: templates/views/edit-profile.php:209
 msgid "Notification Preferences"
 msgstr ""
 
-#: templates/views/edit-profile.php:213
+#: templates/views/edit-profile.php:184
 msgid "your community settings"
 msgstr ""
 
 #. translators: %s: the name of the plugin that manages notifications (BuddyNext).
-#: templates/views/edit-profile.php:215
+#: templates/views/edit-profile.php:186
 #, php-format
 msgid "Web and email notifications are managed in %s."
 msgstr ""
 
 #. translators: %s: the name of the plugin that manages notifications (BuddyNext).
-#: templates/views/edit-profile.php:220
+#: templates/views/edit-profile.php:191
 #, php-format
 msgid "Managed in %s"
 msgstr ""
 
-#: templates/views/edit-profile.php:258
+#: templates/views/edit-profile.php:231
 msgid "Pause all email notifications. You will still see web notifications in the community."
 msgstr ""
 
-#: templates/views/edit-profile.php:283
+#: templates/views/edit-profile.php:256
 msgid "Show when I'm online"
 msgstr ""
 
 #. translators: 1: member label, plural, lowercase (e.g. "members").
-#: templates/views/edit-profile.php:286
+#: templates/views/edit-profile.php:259
 #, php-format
 msgid "Off: other %1$s never see you online or when you were last active, and you do not see their status either. Moderators and admins can still see when %1$s were last active. Your posts stay visible."
 msgstr ""
 
-#: templates/views/edit-profile.php:309
+#: templates/views/edit-profile.php:282
 msgid "You haven't blocked anyone."
 msgstr ""
 
-#: templates/views/edit-profile.php:315
+#: templates/views/edit-profile.php:288
 msgid "Deleted user"
 msgstr ""
 
 #. translators: %s: member display name.
-#: templates/views/edit-profile.php:335
+#: templates/views/edit-profile.php:308
 #: templates/views/user-profile.php:205
 #, php-format
 msgid "Unblock %s"
 msgstr ""
 
-#: templates/views/edit-profile.php:343
+#: templates/views/edit-profile.php:316
 msgid "Blocked list pages"
 msgstr ""
 
-#: templates/views/edit-profile.php:368
+#: templates/views/edit-profile.php:341
 msgid "Save Profile"
 msgstr ""
 

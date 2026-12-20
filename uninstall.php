@@ -140,7 +140,7 @@ $wpdb->query(
 // Jetonomy's short-prefixed transients are missed by the jetonomy_ sweep above. The prefixes are listed in full so
 // another plugin's jt_* transients are never touched. Keep this list equal to every transient prefix in includes/
 // (a self-test, UN1, fails when a new one is added without a line here).
-foreach ( array( 'jt_sitemap_', 'jt_auth_', 'jt_view_', 'jt_app_connect_', 'jt_app_bridge_', 'jt_resend_', 'jt_lp_', 'jt_oembed_short_' ) as $jetonomy_short_prefix ) {
+foreach ( array( 'jt_sitemap_', 'jt_auth_', 'jt_view_', 'jt_app_connect_', 'jt_app_bridge_', 'jt_resend_', 'jt_lp_', 'jt_oembed_short_', 'jt_idem_' ) as $jetonomy_short_prefix ) {
 	$wpdb->query(
 		$wpdb->prepare(
 			"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",

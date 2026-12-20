@@ -1243,6 +1243,99 @@ class REST_Tests {
 	/**
 	 * CN1-CN3: core's authorize-application door replaces an app install's earlier credential, only for our apps.
 	 */
+	/**
+	 * ID1-ID6: the idempotency key on topic and reply creates (Idempotency::run).
+	 *
+	 * @param int $post_id A topic the test user may reply to.
+	 */
+	private function test_idempotent_create( int $post_id ): void {
+		global $wpdb;
+		// The admin is the main sender, so the test member's new-member topic limit stays for the approval tests.
+		$uid   = 1;
+		$posts = \Jetonomy\table( 'posts' );
+		$key   = 'qa-idem-' . wp_generate_password( 12, false );
+		$title = 'QA idempotent ' . $key;
+		$body  = array(
+			'title'             => $title,
+			'content'           => '<p>Sent twice.</p>',
+			'type'              => 'discussion',
+			'client_request_id' => $key,
+		);
+		$route = '/spaces/' . $this->space->id . '/posts';
+		$count = static fn() => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$posts} WHERE title = %s", $title ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+		$first  = $this->rest( 'POST', $route, $body, $uid );
+		$second = $this->rest( 'POST', $route, $body, $uid );
+		$id     = (int) ( $first->get_data()['id'] ?? 0 );
+		if ( $id ) {
+			$this->cleanup[] = array( 'type' => 'post_rest', 'id' => $id );
+		}
+		$this->check(
+			'ID1: the same client_request_id twice creates one topic; the repeat returns it with 200',
+			201 === $first->get_status() && 200 === $second->get_status() && $id && (int) ( $second->get_data()['id'] ?? 0 ) === $id && 1 === $count(),
+			"first {$first->get_status()} second {$second->get_status()} rows {$count()}"
+		);
+
+		// The key is the member's own: another member sending the same id creates their own topic.
+		// The member's topic counter is put back after, so the approval tests keep their daily allowance.
+		$rate_key  = 'jetonomy_rate_' . $this->test_user_id . '_create_posts';
+		$rate_was  = get_transient( $rate_key );
+		$other = $this->rest( 'POST', $route, array_merge( $body, array( 'title' => $title . ' member' ) ), $this->test_user_id );
+		false === $rate_was ? delete_transient( $rate_key ) : set_transient( $rate_key, $rate_was, DAY_IN_SECONDS );
+		$oid   = (int) ( $other->get_data()['id'] ?? 0 );
+		if ( $oid ) {
+			$this->cleanup[] = array( 'type' => 'post_rest', 'id' => $oid );
+		}
+		wp_set_current_user( $this->test_user_id );
+		$this->check( 'ID2: the same id from another member is a new topic', 201 === $other->get_status() && $oid !== $id, "HTTP {$other->get_status()}" );
+
+		if ( $post_id ) {
+			$reply = array(
+				'content'           => '<p>Reply sent twice.</p>',
+				'client_request_id' => $key,
+			);
+			$r1    = $this->rest( 'POST', '/posts/' . $post_id . '/replies', $reply, $uid );
+			$r2    = $this->rest( 'POST', '/posts/' . $post_id . '/replies', $reply, $uid );
+			$rid   = (int) ( $r1->get_data()['id'] ?? 0 );
+			if ( $rid ) {
+				$this->cleanup[] = array( 'type' => 'reply_rest', 'id' => $rid );
+			}
+			$this->check(
+				'ID3: a reply with the same id twice is one reply (the key is scoped per route, so the topic key does not collide)',
+				201 === $r1->get_status() && 200 === $r2->get_status() && $rid && (int) ( $r2->get_data()['id'] ?? 0 ) === $rid,
+				"first {$r1->get_status()} second {$r2->get_status()}"
+			);
+		}
+
+		// While another connection holds the create window, a repeat is refused with 409, not created.
+		$held = new \wpdb( DB_USER, DB_PASSWORD, DB_NAME, DB_HOST );
+		$lock = 'jt_' . md5( $wpdb->prefix . 'idem_' . md5( 'post|' . $uid . '|' . $key . '-busy' ) );
+		$got  = 1 === (int) $held->get_var( $held->prepare( 'SELECT GET_LOCK(%s, 0)', $lock ) );
+		$busy = $this->rest( 'POST', $route, array_merge( $body, array( 'client_request_id' => $key . '-busy' ) ), $uid );
+		$held->query( $held->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+		$held->close();
+		$this->check(
+			'ID4: a repeat while the first is still running gets 409 jt_request_in_progress and creates nothing',
+			$got && 409 === $busy->get_status() && 'jt_request_in_progress' === ( $busy->get_data()['code'] ?? '' ) && 1 === $count(),
+			"lock {$got} HTTP {$busy->get_status()} rows {$count()}"
+		);
+
+		// A topic deleted since the first send: the retry creates it again instead of returning nothing.
+		if ( $id ) {
+			\Jetonomy\Models\Post::delete( $id );
+			$again = $this->rest( 'POST', $route, $body, $uid );
+			$aid   = (int) ( $again->get_data()['id'] ?? 0 );
+			if ( $aid ) {
+				$this->cleanup[] = array( 'type' => 'post_rest', 'id' => $aid );
+			}
+			$this->check( 'ID5: a retry after the topic was deleted creates it again', 201 === $again->get_status() && $aid && $aid !== $id, "HTTP {$again->get_status()}" );
+		}
+
+		$bad = $this->rest( 'POST', $route, array_merge( $body, array( 'client_request_id' => 'no spaces!' ) ), $uid );
+		$this->check( 'ID6: an id that is not 8-64 letters, digits, - or _ is refused with 400', 400 === $bad->get_status(), "HTTP {$bad->get_status()}" );
+		wp_set_current_user( $this->test_user_id );
+	}
+
 	private function test_core_door_reconnect(): void {
 		if ( ! wp_is_application_passwords_available_for_user( $this->admin_id ) ) {
 			$this->skip( 'CN1: core-door reconnect', 'application passwords unavailable' );
@@ -1392,6 +1485,9 @@ class REST_Tests {
 				$this->cleanup[] = array( 'type' => 'reply_rest', 'id' => $sub_reply_id );
 			}
 		}
+
+		// ID1-ID6: client_request_id makes a retried create return the first result instead of a second row.
+		$this->test_idempotent_create( $sub_post_id );
 
 		// H37: Subscriber can vote on a post (the admin-created test post).
 		if ( $this->post_id ) {

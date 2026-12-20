@@ -35,4 +35,28 @@ class Lock {
 			}
 		}
 	}
+
+	/**
+	 * Run `$fn` only if the named lock is free right now; otherwise return `$busy()`.
+	 *
+	 * For work that must never run twice at once (an idempotent create), where
+	 * running un-serialised, as run() does on timeout, would defeat the point.
+	 *
+	 * @param string   $name Short lock name.
+	 * @param callable $fn   Work to run while holding the lock.
+	 * @param callable $busy Called instead when another request holds the lock.
+	 * @return mixed Whatever `$fn` or `$busy` returns.
+	 */
+	public static function try_run( string $name, callable $fn, callable $busy ) {
+		global $wpdb;
+		$lock = 'jt_' . md5( $wpdb->prefix . $name );
+		if ( 1 !== (int) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', $lock ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			return $busy();
+		}
+		try {
+			return $fn();
+		} finally {
+			$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		}
+	}
 }
