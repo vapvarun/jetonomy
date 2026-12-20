@@ -350,6 +350,8 @@ GET /feed          Global cross-space home feed (sort=hot|new|top)
 
 The mobile app is a Jetonomy Pro feature. While it is off (a site running only Jetonomy Free), `app_enabled` is `false` and every way of getting an app password refuses with `403 jetonomy_app_disabled`: `POST /auth/login` with `issue_app_password`, `POST /auth/app-connect`, and WordPress's authorize-application screen for the `jetonomyapp` scheme (since 2.2.2). A plain website sign-in is not affected.
 
+The password field of `POST /auth/login` takes the account password only. An application password sent there is refused like a wrong password (`401 jetonomy_invalid_credentials`), as `wp-login.php` refuses it, so a revocable app credential can never open a web session or mint a new credential (since 2.2.2).
+
 `GET /app/config` also carries the shared app contract keys (since 2.2.2): `contract_version`, `min_app_version`, `time` (`site_timezone`, `gmt_offset`, `server_utc`), `branding`, `legal`, `links` (`moderation`, `account`, `lost_password`, `register`) and `config_version`, a hash of the final payload that changes whenever an owner setting reaches the app. The response is cached for 5 minutes (`Cache-Control: public, max-age=300`), so a change can take that long to show.
 
 ---

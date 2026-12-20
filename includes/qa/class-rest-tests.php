@@ -825,6 +825,9 @@ class REST_Tests {
 		// 31d. Every door that issues an app credential reads \Jetonomy\app_enabled(), the same answer as /app/config.
 		$this->test_app_off_doors();
 
+		// 31e. The password field takes the account password only, never an application password.
+		$this->test_app_password_is_not_a_password();
+
 		// 32. Space RSS feed (1.5.0) — loopback HTTP because the feed is a
 		// rewrite route, not REST. A public space serves RSS 2.0; a private/
 		// hidden space must 404 (anonymous-reader gate; feeds cannot auth).
@@ -1367,6 +1370,65 @@ class REST_Tests {
 		$hb = rest_do_request( $bad_req );
 		$this->check( 'ID8: a malformed Idempotency-Key header is refused with 400 and creates nothing', 400 === $hb->get_status(), "HTTP {$hb->get_status()}" );
 		wp_set_current_user( $this->test_user_id );
+	}
+
+	/**
+	 * AP1-AP3: an application password typed into /auth/login's password field is refused like a wrong password.
+	 */
+	private function test_app_password_is_not_a_password(): void {
+		$pass = wp_generate_password( 20 );
+		$uid  = wp_insert_user(
+			array(
+				'user_login' => 'qa_apppw_' . wp_generate_password( 6, false ),
+				'user_email' => 'qa-apppw-' . wp_generate_password( 6, false ) . '@example.com',
+				'user_pass'  => $pass,
+				'role'       => 'subscriber',
+			)
+		);
+		if ( is_wp_error( $uid ) ) {
+			$this->check( 'AP: throwaway member created', false, $uid->get_error_message() );
+			return;
+		}
+		// A live app request is a REST request on an app-password-capable site; WP-CLI is neither, so say so, as a real
+		// request would. Without this the old code could not show the hole.
+		add_filter( 'application_password_is_api_request', '__return_true' );
+		add_filter( 'wp_is_application_passwords_available', '__return_true' );
+		add_filter( 'jetonomy_app_enabled', '__return_true', 98 );
+
+		$created = \WP_Application_Passwords::create_new_application_password( $uid, array( 'name' => 'QA phone' ) );
+		$app_pw  = is_array( $created ) ? (string) $created[0] : '';
+		$login   = get_userdata( $uid )->user_login;
+		$count   = static fn() => count( \WP_Application_Passwords::get_user_application_passwords( $uid ) );
+		$sign    = function ( string $password, bool $mint ) use ( $login ) {
+			$r = $this->rest(
+				'POST',
+				'/auth/login',
+				array(
+					'user_login'         => $login,
+					'user_password'      => $password,
+					'issue_app_password' => $mint,
+				),
+				0
+			);
+			wp_set_current_user( 0 );
+			return $r;
+		};
+
+		$web = $sign( $app_pw, false );
+		$this->check( 'AP1: an application password as the password does not start a web session (refused like a wrong password)', '' !== $app_pw && 200 !== $web->get_status() && 'jetonomy_invalid_credentials' === ( $web->get_data()['code'] ?? '' ), "HTTP {$web->get_status()}" );
+
+		$mint = $sign( $app_pw, true );
+		$this->check( 'AP2: an application password as the password mints no new credential', 200 !== $mint->get_status() && 1 === $count(), "HTTP {$mint->get_status()} passwords {$count()}" );
+
+		$real = $sign( $pass, false );
+		$this->check( 'AP3: the account password still signs in', 200 === $real->get_status(), "HTTP {$real->get_status()}" );
+
+		remove_filter( 'application_password_is_api_request', '__return_true' );
+		remove_filter( 'wp_is_application_passwords_available', '__return_true' );
+		remove_filter( 'jetonomy_app_enabled', '__return_true', 98 );
+		require_once ABSPATH . 'wp-admin/includes/user.php';
+		wp_delete_user( $uid );
+		wp_set_current_user( $this->admin_id );
 	}
 
 	/**

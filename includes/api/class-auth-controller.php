@@ -365,6 +365,10 @@ class Auth_Controller extends Base_Controller {
 			);
 		}
 
+		// The password field takes the account password only, as wp-login.php does. On a REST request core would also
+		// accept an application password here, so a revocable app credential could open a web session and mint a
+		// fresh credential that outlives its own revoke.
+		add_filter( 'application_password_is_api_request', '__return_false', PHP_INT_MAX );
 		$user = wp_signon(
 			array(
 				'user_login'    => $user_login,
@@ -373,6 +377,7 @@ class Auth_Controller extends Base_Controller {
 			),
 			is_ssl()
 		);
+		remove_filter( 'application_password_is_api_request', '__return_false', PHP_INT_MAX );
 
 		if ( is_wp_error( $user ) ) {
 			// Preserve Jetonomy-specific authenticate-filter errors so the
