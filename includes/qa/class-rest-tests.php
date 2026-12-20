@@ -818,6 +818,10 @@ class REST_Tests {
 			);
 		}
 
+		// 31c. Core's authorize-application door: a reconnect of one of our app installs replaces its old credential, and
+		// a third-party app (whose app_id core allows to be the same on every device) keeps all of its credentials.
+		$this->test_core_door_reconnect();
+
 		// 32. Space RSS feed (1.5.0) — loopback HTTP because the feed is a
 		// rewrite route, not REST. A public space serves RSS 2.0; a private/
 		// hidden space must 404 (anonymous-reader gate; feeds cannot auth).
@@ -1234,6 +1238,63 @@ class REST_Tests {
 		// I4: GET /feed?sort=top — windowed top sort is accepted.
 		$r = $this->rest( 'GET', '/feed', array( 'sort' => 'top' ) );
 		$this->check( 'I4: GET /feed?sort=top â 200', 200 === $r->get_status(), "HTTP {$r->get_status()}" );
+	}
+
+	/**
+	 * CN1-CN3: core's authorize-application door replaces an app install's earlier credential, only for our apps.
+	 */
+	private function test_core_door_reconnect(): void {
+		if ( ! wp_is_application_passwords_available_for_user( $this->admin_id ) ) {
+			$this->skip( 'CN1: core-door reconnect', 'application passwords unavailable' );
+			return;
+		}
+		$user    = get_userdata( $this->admin_id );
+		$connect = static function ( string $app_id, string $success_url, string $name ) use ( $user ): array {
+			// What wp-admin/authorize-application.php does: validate the request, then create the credential.
+			wp_is_authorize_application_password_request_valid(
+				array(
+					'app_name'    => $name,
+					'app_id'      => $app_id,
+					'success_url' => $success_url,
+				),
+				$user
+			);
+			$created = \WP_Application_Passwords::create_new_application_password(
+				$user->ID,
+				array(
+					'name'   => $name,
+					'app_id' => $app_id,
+				)
+			);
+			return is_wp_error( $created ) ? array() : $created[1];
+		};
+		$live    = static function ( string $uuid ) use ( $user ): bool {
+			return null !== \WP_Application_Passwords::get_user_application_password( $user->ID, $uuid );
+		};
+
+		$ours  = wp_generate_uuid4();
+		$first = $connect( $ours, 'jetonomyapp://auth', 'QA Jetonomy core door 1' );
+		$again = $connect( $ours, 'jetonomyapp://auth', 'QA Jetonomy core door 2' );
+		$this->check( 'CN1: reconnecting our app through core\'s door removes the old credential', ! empty( $first['uuid'] ) && ! $live( $first['uuid'] ) );
+		$this->check( 'CN2: the new credential stays', ! empty( $again['uuid'] ) && $live( $again['uuid'] ) );
+
+		// Other plugins may prune by app_id for every app, so this checks Jetonomy's own rule: a request that hands the
+		// credential to a scheme we do not ship sets no replace marker, so Jetonomy retires nothing for it.
+		$theirs = wp_generate_uuid4();
+		$key    = ( new \ReflectionMethod( \Jetonomy\Integrations\App_Connect::class, 'core_connect_key' ) )->invoke( null, $user->ID, $theirs );
+		wp_is_authorize_application_password_request_valid(
+			array(
+				'app_name'    => 'QA third-party app',
+				'app_id'      => $theirs,
+				'success_url' => 'https://example.test/callback',
+			),
+			$user
+		);
+		$this->check( 'CN3: a third-party app (same app_id on every device, not our scheme) is never marked for replacing', false === get_transient( $key ) );
+
+		if ( ! empty( $again['uuid'] ) ) {
+			\WP_Application_Passwords::delete_application_password( $user->ID, $again['uuid'] );
+		}
 	}
 
 	/**

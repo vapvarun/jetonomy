@@ -534,16 +534,8 @@ class Auth_Controller extends Base_Controller {
 			$args['app_id'] = $app_id;
 		}
 
-		foreach ( (array) \WP_Application_Passwords::get_user_application_passwords( $user_id ) as $existing ) {
-			if ( empty( $existing['uuid'] ) ) {
-				continue;
-			}
-			$same_app  = isset( $args['app_id'] ) && (string) $existing['app_id'] === (string) $args['app_id'];
-			$same_name = ! isset( $args['app_id'] ) && (string) $existing['name'] === $label;
-			if ( $same_app || $same_name ) {
-				\WP_Application_Passwords::delete_application_password( $user_id, (string) $existing['uuid'] );
-			}
-		}
+		// A reconnect replaces the install's old credential instead of stacking a new one beside it.
+		\Jetonomy\Integrations\App_Connect::retire_app_passwords( $user_id, $args['app_id'] ?? '', isset( $args['app_id'] ) ? '' : $label );
 
 		$created = \WP_Application_Passwords::create_new_application_password( $user_id, $args );
 		if ( is_wp_error( $created ) ) {

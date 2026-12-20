@@ -2372,7 +2372,7 @@
       "args": "$schemes (string[], default [\"jetonomyapp\"])",
       "where": "includes/integrations/class-app-connect.php (App_Connect::schemes)",
       "consumed_by": null,
-      "notes": "1.8.2. Custom URL schemes Jetonomy's app-connect flow may deliver an Application Password to. Sibling Wbcom apps register their scheme here, mirroring the buddynext_app_connect_schemes seam Jetonomy itself joins. Wbcom App Auth standard (docs/standards/app-auth.md)."
+      "notes": "1.8.2. Custom URL schemes Jetonomy's app-connect flow may deliver an Application Password to. Sibling Wbcom apps register their scheme here, mirroring the buddynext_app_connect_schemes seam Jetonomy itself joins. Wbcom App Auth standard (docs/standards/app-auth.md). 2.2.2: the same list scopes the core-door reconnect rule. App_Connect hooks core's wp_authorize_application_password_request_errors (marks, for 15 minutes, an authorize screen whose success_url uses one of these schemes) and wp_create_application_password (then retires the member's older credentials with the same per-install app_id). App_Connect::retire_app_passwords() is the one rule both doors use (Auth_Controller::mint_app_password calls it too). A third-party app, whose app_id core lets repeat across devices, is never touched."
     },
     {
       "name": "jetonomy_attachment_card",

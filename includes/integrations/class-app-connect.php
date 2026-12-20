@@ -44,6 +44,90 @@ class App_Connect {
 		// Join BN's scheme allowlist so a Jetonomy-app connection through
 		// BN's bridge may deliver the credential to jetonomyapp://.
 		add_filter( 'buddynext_app_connect_schemes', array( $this, 'join_buddynext_allowlist' ) );
+
+		// Core's own door (wp-admin/authorize-application.php): a reconnect replaces the install's old credential,
+		// the same rule the plugin's own door applies in Auth_Controller.
+		add_action( 'wp_authorize_application_password_request_errors', array( $this, 'note_core_connect' ), 10, 3 );
+		add_action( 'wp_create_application_password', array( $this, 'replace_on_core_connect' ), 10, 2 );
+	}
+
+	/**
+	 * Remember that core's authorize screen is open for one of our apps.
+	 *
+	 * Core treats app_id as the app's id, and a third-party app may send the same one from every device; only our
+	 * apps send a per-install id. So the replace rule applies only when the screen will hand the credential to a
+	 * scheme this site allows (jetonomyapp and its siblings).
+	 *
+	 * @param \WP_Error $error   Errors core found in the request.
+	 * @param array     $request The authorize request (app_name, app_id, success_url, reject_url).
+	 * @param \WP_User  $user    The member authorizing the app.
+	 */
+	public function note_core_connect( $error, $request, $user ): void {
+		if ( ! $user instanceof \WP_User || ( $error instanceof \WP_Error && $error->has_errors() ) || ! is_array( $request ) ) {
+			return;
+		}
+		$app_id = (string) ( $request['app_id'] ?? '' );
+		$scheme = (string) wp_parse_url( (string) ( $request['success_url'] ?? '' ), PHP_URL_SCHEME );
+		if ( wp_is_uuid( $app_id ) && self::allowed_scheme( $scheme ) ) {
+			set_transient( self::core_connect_key( (int) $user->ID, $app_id ), 1, 15 * MINUTE_IN_SECONDS );
+		}
+	}
+
+	/**
+	 * When core creates the credential our app asked for, retire the install's older ones.
+	 *
+	 * @param int   $user_id  Member the credential belongs to.
+	 * @param array $new_item The new credential (uuid, app_id, name).
+	 */
+	public function replace_on_core_connect( $user_id, $new_item ): void {
+		$app_id = (string) $new_item['app_id'];
+		if ( '' === $app_id ) {
+			return;
+		}
+		$key = self::core_connect_key( (int) $user_id, $app_id );
+		if ( ! get_transient( $key ) ) {
+			return;
+		}
+		delete_transient( $key );
+		self::retire_app_passwords( (int) $user_id, $app_id, '', (string) $new_item['uuid'] );
+	}
+
+	/**
+	 * Delete a member's older credentials for the same app install, so a reconnect replaces rather than stacks.
+	 *
+	 * The one rule for both doors: match the app's per-install app_id when it sent one, else the label.
+	 *
+	 * @param int    $user_id   Member whose credentials to check.
+	 * @param string $app_id    The install's app_id (UUID), or '' when the app sent none.
+	 * @param string $name      Label to match when there is no app_id.
+	 * @param string $keep_uuid The new credential, never deleted.
+	 */
+	public static function retire_app_passwords( int $user_id, string $app_id, string $name, string $keep_uuid = '' ): void {
+		$by_id = wp_is_uuid( $app_id );
+		if ( ! $by_id && '' === $name ) {
+			return;
+		}
+		foreach ( \WP_Application_Passwords::get_user_application_passwords( $user_id ) as $existing ) {
+			$uuid = (string) $existing['uuid'];
+			if ( '' === $uuid || $uuid === $keep_uuid ) {
+				continue;
+			}
+			$match = $by_id ? (string) $existing['app_id'] === $app_id : (string) $existing['name'] === $name;
+			if ( $match ) {
+				\WP_Application_Passwords::delete_application_password( $user_id, $uuid );
+			}
+		}
+	}
+
+	/**
+	 * Transient key marking an open core authorize screen for one of our apps.
+	 *
+	 * @param int    $user_id Member.
+	 * @param string $app_id  The install's app_id.
+	 * @return string
+	 */
+	private static function core_connect_key( int $user_id, string $app_id ): string {
+		return 'jetonomy_core_connect_' . md5( $user_id . '|' . $app_id );
 	}
 
 	/**
