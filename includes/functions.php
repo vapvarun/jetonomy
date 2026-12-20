@@ -2472,7 +2472,7 @@ function app_enabled(): bool {
 	/**
 	 * Whether the Jetonomy mobile app may sign in to this site.
 	 *
-	 * Off by default: the app is a Jetonomy Pro benefit, and Pro turns it on. `/app/config` (`app_enabled`) and every
+	 * Off by default: the app is a Jetonomy Pro benefit, and Pro turns it on while its licence is valid. `/app/config` (`app_enabled`) and every
 	 * door that issues an app credential (password sign-in, the app-connect exchange, the core authorize screen for the
 	 * app's scheme, the scheme handed to BuddyNext's bridge) read this one answer, so a site the app is off for can
 	 * never be signed in to by it.
