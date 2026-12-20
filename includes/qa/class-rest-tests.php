@@ -1336,6 +1336,36 @@ class REST_Tests {
 
 		$bad = $this->rest( 'POST', $route, array_merge( $body, array( 'client_request_id' => 'no spaces!' ) ), $uid );
 		$this->check( 'ID6: an id that is not 8-64 letters, digits, - or _ is refused with 400', 400 === $bad->get_status(), "HTTP {$bad->get_status()}" );
+
+		// The shared app kit's outbox sends the key as an Idempotency-Key header instead of a body field.
+		$hkey   = wp_generate_uuid4();
+		wp_set_current_user( $uid );
+		$h1 = rest_do_request( ( static function () use ( $route, $title, $hkey ) {
+			$req = new \WP_REST_Request( 'POST', '/jetonomy/v1' . $route );
+			$req->set_body_params( array( 'title' => $title . ' header', 'content' => '<p>Header key.</p>', 'type' => 'discussion' ) );
+			$req->set_header( 'Idempotency-Key', $hkey );
+			return $req;
+		} )() );
+		$h2 = rest_do_request( ( static function () use ( $route, $title, $hkey ) {
+			$req = new \WP_REST_Request( 'POST', '/jetonomy/v1' . $route );
+			$req->set_body_params( array( 'title' => $title . ' header', 'content' => '<p>Header key.</p>', 'type' => 'discussion' ) );
+			$req->set_header( 'Idempotency-Key', $hkey );
+			return $req;
+		} )() );
+		$hid = (int) ( $h1->get_data()['id'] ?? 0 );
+		if ( $hid ) {
+			$this->cleanup[] = array( 'type' => 'post_rest', 'id' => $hid );
+		}
+		$this->check(
+			'ID7: the same Idempotency-Key header twice (the app kit outbox) creates one topic; the repeat returns it with 200',
+			201 === $h1->get_status() && 200 === $h2->get_status() && $hid && (int) ( $h2->get_data()['id'] ?? 0 ) === $hid,
+			"first {$h1->get_status()} second {$h2->get_status()}"
+		);
+		$bad_req = new \WP_REST_Request( 'POST', '/jetonomy/v1' . $route );
+		$bad_req->set_body_params( array( 'title' => $title . ' bad header', 'content' => '<p>x</p>', 'type' => 'discussion' ) );
+		$bad_req->set_header( 'Idempotency-Key', 'no spaces!' );
+		$hb = rest_do_request( $bad_req );
+		$this->check( 'ID8: a malformed Idempotency-Key header is refused with 400 and creates nothing', 400 === $hb->get_status(), "HTTP {$hb->get_status()}" );
 		wp_set_current_user( $this->test_user_id );
 	}
 

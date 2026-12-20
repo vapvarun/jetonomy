@@ -200,7 +200,7 @@ Example response fragment (`GET /posts/{id}`), showing the 1.8.0 `attachments` s
 
 #### Safe retries: `client_request_id` (since 2.2.2)
 
-`POST /spaces/{space_id}/posts` and `POST /posts/{post_id}/replies` accept an optional `client_request_id`: 8 to 64 letters, digits, `-` or `_` (a UUID works). Send a new id for each thing the member writes, and the same id when you retry it. For 24 hours, a repeat from the same member with the same id returns the first topic or reply with `200` instead of creating another one. A repeat that arrives while the first is still being saved gets `409 jt_request_in_progress`: wait a moment and retry. If the item was deleted in the meantime, the retry creates it again. Without the id, creates work as before.
+`POST /spaces/{space_id}/posts` and `POST /posts/{post_id}/replies` accept an optional `client_request_id`: 8 to 64 letters, digits, `-` or `_` (a UUID works), or the same value in an `Idempotency-Key` header, which is how the shared app kit's offline outbox sends it. Send a new id for each thing the member writes, and the same id when you retry it. For 24 hours, a repeat from the same member with the same id returns the first topic or reply with `200` instead of creating another one. A repeat that arrives while the first is still being saved gets `409 jt_request_in_progress`: wait a moment and retry. If the item was deleted in the meantime, the retry creates it again. Without the id, creates work as before.
 
 ### Replies
 

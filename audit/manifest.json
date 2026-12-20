@@ -216,7 +216,7 @@
         "auth": "public_with_handler",
         "capability": "create_posts",
         "ownership_check": "handler_enforces",
-        "audit_notes": "GET: space-read enforced; POST: create_posts enforced. 1.4.1 A11: GET wrapped with Visibility::rest_check - responds 401 in private mode. 1.6.0: each post in the GET response carries is_bookmarked + viewer_vote (-1|0|1), batch-resolved via enrich_viewer_state (no N+1); null-safe for logged-out. 2.2.2: POST accepts client_request_id (API\\Idempotency): a repeat by the same member within 24 h returns the first post with 200; a concurrent repeat gets 409 jt_request_in_progress (MySQL named lock, DB\\Lock::try_run); transient jt_idem_*, no schema."
+        "audit_notes": "GET: space-read enforced; POST: create_posts enforced. 1.4.1 A11: GET wrapped with Visibility::rest_check - responds 401 in private mode. 1.6.0: each post in the GET response carries is_bookmarked + viewer_vote (-1|0|1), batch-resolved via enrich_viewer_state (no N+1); null-safe for logged-out. 2.2.2: POST accepts client_request_id or an Idempotency-Key header (API\\Idempotency): a repeat by the same member within 24 h returns the first post with 200; a concurrent repeat gets 409 jt_request_in_progress (MySQL named lock, DB\\Lock::try_run); transient jt_idem_*, no schema."
       },
       {
         "route": "/posts/drafts",

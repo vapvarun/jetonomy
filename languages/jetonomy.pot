@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-20T12:25:18+00:00\n"
+"POT-Creation-Date: 2026-12-20T12:36:33+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -6113,7 +6113,11 @@ msgstr ""
 msgid "Trailing window in days for sort=top (0 = all-time)."
 msgstr ""
 
-#: includes/api/class-idempotency.php:94
+#: includes/api/class-idempotency.php:72
+msgid "The Idempotency-Key header must be 8 to 64 letters, digits, - or _."
+msgstr ""
+
+#: includes/api/class-idempotency.php:111
 msgid "This request is still being processed. Try again in a moment."
 msgstr ""
 
