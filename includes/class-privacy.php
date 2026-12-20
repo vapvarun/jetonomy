@@ -14,6 +14,12 @@ class Privacy {
 	/** Cursor job that erases one departing member's community data a bounded slice at a time. Args: user id, blog id, page. */
 	public const ERASE_HOOK = 'jetonomy_erase_user';
 
+	/** Marks an erasure request a member started with "Delete my account"; only these finish on their own. */
+	public const APP_DELETE_FLAG = 'jetonomy_delete_account';
+
+	/** Pages per eraser the confirmation request runs before it leaves the rest to the site owner. */
+	private const FINISH_PAGE_CAP = 100;
+
 	public function __construct() {
 		add_filter( 'wp_privacy_personal_data_exporters', array( $this, 'register_exporters' ) );
 		add_filter( 'wp_privacy_personal_data_erasers', array( $this, 'register_erasers' ) );
@@ -41,6 +47,180 @@ class Privacy {
 		add_action( 'jetonomy_purge_orphan_user', array( $this, 'on_user_delete' ) );
 
 		add_action( 'admin_init', array( $this, 'add_privacy_policy_content' ) );
+
+		// "Delete my account" (DELETE /users/me) files WordPress's own erasure request; when the member confirms it from
+		// the email, it finishes here, after core's own handler (priority 10) has marked it confirmed (owner, 2026-12-20).
+		add_action( 'user_request_action_confirmed', array( $this, 'finish_account_deletion' ), 20 );
+	}
+
+	/**
+	 * File (or reuse) the WordPress erasure request for a member deleting their own account, and email the link.
+	 *
+	 * A request the member already confirmed finishes at once: they have just proved who they are again.
+	 *
+	 * @param \WP_User $user The member.
+	 * @return array{status:string,request_id:int}|\WP_Error status is request-pending (link sent) or request-completed.
+	 */
+	public static function request_account_deletion( \WP_User $user ) {
+		$email      = (string) $user->user_email;
+		$found      = get_posts(
+			array(
+				'post_type'      => 'user_request',
+				'post_name__in'  => array( 'remove_personal_data' ),
+				'title'          => $email,
+				'post_status'    => array( 'request-pending', 'request-confirmed' ),
+				'fields'         => 'ids',
+				'posts_per_page' => 1,
+				'no_found_rows'  => true,
+			)
+		);
+		$request_id = (int) ( $found[0] ?? 0 );
+
+		if ( ! $request_id ) {
+			$request_id = wp_create_user_request( $email, 'remove_personal_data', array( self::APP_DELETE_FLAG => true ) );
+			if ( is_wp_error( $request_id ) ) {
+				return $request_id;
+			}
+		} else {
+			// A request the site owner filed for this member becomes one that finishes on its own too.
+			$request = wp_get_user_request( $request_id );
+			$data    = $request ? (array) $request->request_data : array();
+			if ( empty( $data[ self::APP_DELETE_FLAG ] ) ) {
+				$data[ self::APP_DELETE_FLAG ] = true;
+				wp_update_post(
+					array(
+						'ID'           => $request_id,
+						'post_content' => wp_json_encode( $data ),
+					)
+				);
+			}
+			if ( 'request-confirmed' === get_post_status( $request_id ) ) {
+				( new self() )->finish_account_deletion( $request_id );
+				return array(
+					'status'     => (string) get_post_status( $request_id ),
+					'request_id' => $request_id,
+				);
+			}
+		}
+
+		$sent = wp_send_user_request( $request_id );
+		if ( is_wp_error( $sent ) ) {
+			return $sent;
+		}
+		return array(
+			'status'     => 'request-pending',
+			'request_id' => (int) $request_id,
+		);
+	}
+
+	/**
+	 * When the member confirms a "Delete my account" request, run WordPress's erasers and delete the account.
+	 *
+	 * Apple requires deletion started in an app to complete, so it does not wait for the site owner. An erasure
+	 * request filed any other way is left to the owner, as before. If an eraser does not finish within the page cap or
+	 * throws, the request stays confirmed and the owner finishes it from Tools > Erase Personal Data.
+	 *
+	 * @param int $request_id The user_request post.
+	 */
+	public function finish_account_deletion( $request_id ): void {
+		$request = wp_get_user_request( (int) $request_id );
+		if ( ! $request || 'remove_personal_data' !== $request->action_name || empty( $request->request_data[ self::APP_DELETE_FLAG ] ) ) {
+			return;
+		}
+		$user = get_user_by( 'email', $request->email );
+		if ( ! $user || user_can( $user, 'manage_options' ) ) {
+			return;
+		}
+
+		try {
+			foreach ( (array) apply_filters( 'wp_privacy_personal_data_erasers', array() ) as $eraser ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's own filter.
+				if ( ! is_array( $eraser ) || ! isset( $eraser['callback'] ) || ! is_callable( $eraser['callback'] ) ) {
+					continue;
+				}
+				$done = false;
+				for ( $page = 1; $page <= self::FINISH_PAGE_CAP && ! $done; $page++ ) {
+					$result = call_user_func( $eraser['callback'], $request->email, $page );
+					$done   = ! is_array( $result ) || ! empty( $result['done'] );
+				}
+				if ( ! $done ) {
+					return;
+				}
+			}
+		} catch ( \Throwable $e ) {
+			return;
+		}
+
+		if ( self::delete_account( (int) $user->ID ) ) {
+			if ( ! function_exists( '_wp_privacy_completed_request' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/privacy-tools.php';
+			}
+			_wp_privacy_completed_request( (int) $request_id );
+		}
+	}
+
+	/**
+	 * Delete a member's account and keep their uploaded media, reassigned to the [deleted] tombstone.
+	 *
+	 * Their community content is handled by the erase job the delete hooks queue. On multisite the member is removed
+	 * from this site only, unless `jetonomy_delete_account_network_wide` says this community owns the network.
+	 *
+	 * @param int $user_id Member.
+	 * @return bool Whether the account is gone.
+	 */
+	public static function delete_account( int $user_id ): bool {
+		// Kept: wp_delete_user() would hard-delete every attachment the member owns, though their surviving,
+		// anonymized posts still show those images.
+		$attachment_ids = get_posts(
+			array(
+				'post_type'              => 'attachment',
+				'author'                 => $user_id,
+				'post_status'            => 'any',
+				'fields'                 => 'ids',
+				'posts_per_page'         => -1,
+				'no_found_rows'          => true,
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
+			)
+		);
+		$keep_media     = static fn( array $types ): array => array_values( array_diff( $types, array( 'attachment' ) ) );
+		add_filter( 'post_types_to_delete_with_user', $keep_media );
+
+		if ( is_multisite() ) {
+			/**
+			 * Whether account deletion should remove the member from the ENTIRE multisite network rather than just
+			 * the current site. Default false: a shared network account is not this site's to fully delete.
+			 *
+			 * @since 1.7.1
+			 * @param bool $network_wide Default false.
+			 * @param int  $user_id      Account being deleted.
+			 */
+			if ( (bool) apply_filters( 'jetonomy_delete_account_network_wide', false, $user_id ) ) {
+				if ( ! function_exists( 'wpmu_delete_user' ) ) {
+					require_once ABSPATH . 'wp-admin/includes/ms.php';
+				}
+				$deleted = (bool) wpmu_delete_user( $user_id );
+			} else {
+				$deleted = ! is_wp_error( remove_user_from_blog( $user_id, get_current_blog_id() ) );
+			}
+		} else {
+			if ( ! function_exists( 'wp_delete_user' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/user.php';
+			}
+			$deleted = (bool) wp_delete_user( $user_id );
+		}
+		remove_filter( 'post_types_to_delete_with_user', $keep_media );
+
+		if ( $deleted && $attachment_ids ) {
+			global $wpdb;
+			$ids          = array_map( 'absint', $attachment_ids );
+			$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->posts} SET post_author = 0 WHERE ID IN ({$placeholders})", ...$ids ) );
+			foreach ( $ids as $id ) {
+				clean_post_cache( $id );
+			}
+		}
+		return $deleted;
 	}
 
 	/**
@@ -675,14 +855,18 @@ class Privacy {
 	/** Anonymize up to $limit authored rows in one table; returns rows affected. */
 	private function batch_anonymize_author( string $table_key, int $uid, int $limit ): int {
 		global $wpdb;
+		// Topic rows are object-cached (Post::find); without the bust a persistent cache keeps showing the old author.
+		$post_ids = 'posts' === $table_key ? Models\Post::ids_by_author( $uid, $limit, true ) : array();
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		return (int) $wpdb->query(
+		$n = (int) $wpdb->query(
 			$wpdb->prepare(
-				'UPDATE ' . table( $table_key ) . ' SET author_id = 0 WHERE author_id = %d LIMIT %d',
+				'UPDATE ' . table( $table_key ) . ' SET author_id = 0 WHERE author_id = %d ORDER BY id LIMIT %d',
 				$uid,
 				$limit
 			)
 		);
+		array_map( array( Models\Post::class, 'bust_cache' ), $post_ids );
+		return $n;
 	}
 
 	/** Delete up to $limit of a user's rows from one table; returns rows deleted. */

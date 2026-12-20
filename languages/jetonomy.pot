@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-20T12:36:33+00:00\n"
+"POT-Creation-Date: 2026-12-20T14:22:13+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -891,8 +891,8 @@ msgstr ""
 #: includes/admin/views/replies.php:321
 #: includes/admin/views/replies.php:343
 #: includes/admin/views/revisions.php:120
-#: includes/class-privacy.php:532
-#: includes/class-privacy.php:579
+#: includes/class-privacy.php:712
+#: includes/class-privacy.php:759
 #: templates/partials/schedule-fields.php:33
 msgid "Date"
 msgstr ""
@@ -906,7 +906,7 @@ msgstr ""
 #: includes/admin/views/spaces.php:57
 #: includes/admin/views/spaces.php:246
 #: includes/admin/views/users.php:287
-#: includes/class-privacy.php:384
+#: includes/class-privacy.php:564
 #: templates/views/new-space.php:79
 #: templates/views/space-edit.php:157
 msgid "Type"
@@ -1151,8 +1151,8 @@ msgstr ""
 #: includes/admin/class-admin.php:189
 #: includes/admin/class-admin.php:190
 #: includes/admin/views/moderation.php:221
-#: includes/class-privacy.php:528
-#: includes/class-privacy.php:575
+#: includes/class-privacy.php:708
+#: includes/class-privacy.php:755
 #: templates/partials/compose-fields.php:138
 msgid "Content"
 msgstr ""
@@ -1707,7 +1707,7 @@ msgstr ""
 #: includes/admin/views/space-edit.php:90
 #: includes/admin/views/spaces.php:34
 #: includes/admin/views/spaces.php:241
-#: includes/class-privacy.php:524
+#: includes/class-privacy.php:704
 #: templates/partials/compose-fields.php:80
 msgid "Title"
 msgstr ""
@@ -2517,7 +2517,7 @@ msgstr ""
 #: includes/admin/views/dashboard.php:135
 #: includes/admin/views/dashboard.php:179
 #: includes/admin/views/settings.php:807
-#: includes/class-privacy.php:400
+#: includes/class-privacy.php:580
 msgid "Action"
 msgstr ""
 
@@ -3649,7 +3649,7 @@ msgstr ""
 #: includes/admin/views/settings.php:535
 #: includes/admin/views/settings.php:551
 #: includes/admin/views/users.php:145
-#: includes/class-privacy.php:473
+#: includes/class-privacy.php:653
 #: includes/integrations/class-buddypress.php:1089
 #: templates/views/user-profile.php:280
 msgid "Reputation"
@@ -5266,7 +5266,7 @@ msgstr ""
 
 #: includes/admin/views/space-edit.php:510
 #: includes/admin/views/users.php:141
-#: includes/class-privacy.php:469
+#: includes/class-privacy.php:649
 msgid "Trust Level"
 msgstr ""
 
@@ -5541,7 +5541,7 @@ msgid "Pending Join Requests (%d)"
 msgstr ""
 
 #: includes/admin/views/space-edit.php:902
-#: includes/class-privacy.php:385
+#: includes/class-privacy.php:565
 #: templates/views/user-profile.php:173
 #: templates/views/user-profile.php:181
 msgid "Message"
@@ -5921,7 +5921,7 @@ msgid "At least one user_id is required."
 msgstr ""
 
 #: includes/api/class-auth-controller.php:338
-#: includes/api/class-auth-controller.php:593
+#: includes/api/class-auth-controller.php:598
 msgid "Too many attempts. Please wait a minute and try again."
 msgstr ""
 
@@ -5930,116 +5930,116 @@ msgid "Enter your username and password."
 msgstr ""
 
 #: includes/api/class-auth-controller.php:363
-#: includes/api/class-auth-controller.php:681
-#: includes/api/class-auth-controller.php:1070
+#: includes/api/class-auth-controller.php:686
+#: includes/api/class-auth-controller.php:1075
 msgid "CAPTCHA verification failed. Please try again."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:392
+#: includes/api/class-auth-controller.php:397
 msgid "Incorrect username or password."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:399
+#: includes/api/class-auth-controller.php:404
 msgid "Signed in. Reloading…"
 msgstr ""
 
-#: includes/api/class-auth-controller.php:452
+#: includes/api/class-auth-controller.php:457
 msgid "This connection request came from an app this site does not recognise."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:460
+#: includes/api/class-auth-controller.php:465
 msgid "This connection screen has expired. Go back to the app and try connecting again."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:473
+#: includes/api/class-auth-controller.php:478
 msgid "Too many connection attempts. Please wait a while and try again."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:532
+#: includes/api/class-auth-controller.php:537
 msgid "Application passwords are not available on this site."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:538
+#: includes/api/class-auth-controller.php:543
 msgid "Jetonomy app"
 msgstr ""
 
-#: includes/api/class-auth-controller.php:585
+#: includes/api/class-auth-controller.php:590
 msgid "Registration is disabled on this site."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:612
-#: includes/api/class-auth-controller.php:626
+#: includes/api/class-auth-controller.php:617
+#: includes/api/class-auth-controller.php:631
 msgid "Could not create the account. Please try again."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:639
+#: includes/api/class-auth-controller.php:644
 msgid "Please use a permanent email address. Disposable mailboxes are not accepted."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:647
+#: includes/api/class-auth-controller.php:652
 msgid "All fields are required."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:654
+#: includes/api/class-auth-controller.php:659
 msgid "That username is unavailable."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:661
+#: includes/api/class-auth-controller.php:666
 msgid "That email is unavailable."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:668
+#: includes/api/class-auth-controller.php:673
 msgid "Password must be at least 8 characters."
 msgstr ""
 
 #. translators: %s: masked email address (e.g. j***@example.com)
-#: includes/api/class-auth-controller.php:749
+#: includes/api/class-auth-controller.php:754
 #, php-format
 msgid "Account created. Check %s for a confirmation link to finish signing up."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:773
+#: includes/api/class-auth-controller.php:778
 msgid "Account created. Reloading…"
 msgstr ""
 
-#: includes/api/class-auth-controller.php:793
+#: includes/api/class-auth-controller.php:798
 msgid "This confirmation link is missing details. Try the link from your email again."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:798
+#: includes/api/class-auth-controller.php:803
 msgid "This account is already confirmed. You can log in directly."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:805
+#: includes/api/class-auth-controller.php:810
 msgid "This confirmation link is invalid. Request a new one from the sign-in page."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:808
+#: includes/api/class-auth-controller.php:813
 msgid "This confirmation link has expired. Request a new one from the sign-in page."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:853
-#: includes/api/class-auth-controller.php:1045
+#: includes/api/class-auth-controller.php:858
+#: includes/api/class-auth-controller.php:1050
 msgid "Too many attempts. Please wait a few minutes and try again."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:861
+#: includes/api/class-auth-controller.php:866
 msgid "If an account is waiting on confirmation for that email, a new link is on its way."
 msgstr ""
 
 #. translators: %d: seconds to wait.
-#: includes/api/class-auth-controller.php:880
+#: includes/api/class-auth-controller.php:885
 #, php-format
 msgid "A link was just sent. Please wait %d second before asking for another."
 msgid_plural "A link was just sent. Please wait %d seconds before asking for another."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/api/class-auth-controller.php:1058
+#: includes/api/class-auth-controller.php:1063
 msgid "Enter your username or email."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:1089
+#: includes/api/class-auth-controller.php:1094
 msgid "If an account matches, a reset link is on its way to that account's email."
 msgstr ""
 
@@ -6498,24 +6498,36 @@ msgstr ""
 msgid "You do not have permission to upload a profile picture."
 msgstr ""
 
-#: includes/api/class-users-controller.php:715
+#: includes/api/class-users-controller.php:704
 msgid "Site administrators can't delete their account from the app. Use the WordPress admin Users screen instead."
 msgstr ""
 
-#: includes/api/class-users-controller.php:723
+#: includes/api/class-users-controller.php:712
 msgid "Too many attempts. Please wait a while and try again."
 msgstr ""
 
-#: includes/api/class-users-controller.php:739
+#: includes/api/class-users-controller.php:728
 msgid "Type DELETE to confirm you want to permanently delete your account."
 msgstr ""
 
-#: includes/api/class-users-controller.php:754
+#: includes/api/class-users-controller.php:743
 msgid "That password is incorrect."
 msgstr ""
 
-#: includes/api/class-users-controller.php:798
-msgid "We couldn't delete your account. Please try again or contact support."
+#: includes/api/class-users-controller.php:758
+msgid "We couldn't send the confirmation email. Please try again in a moment, or contact the site owner."
+msgstr ""
+
+#: includes/api/class-users-controller.php:759
+msgid "We couldn't start deleting your account. Please try again or contact the site owner."
+msgstr ""
+
+#: includes/api/class-users-controller.php:772
+msgid "Your account has been deleted."
+msgstr ""
+
+#: includes/api/class-users-controller.php:773
+msgid "We sent a confirmation link to your email address. Your account and your data are deleted as soon as you open it."
 msgstr ""
 
 #: includes/class-abilities.php:47
@@ -7117,171 +7129,171 @@ msgid "Add to Menu"
 msgstr ""
 
 #. translators: %s: the singular Topic label, lowercase.
-#: includes/class-privacy.php:54
+#: includes/class-privacy.php:234
 #, php-format
 msgid "Jetonomy sets no cookies on community pages. It counts %s views with the storage described below."
 msgstr ""
 
 #. translators: %s: the singular Topic label, lowercase.
-#: includes/class-privacy.php:55
+#: includes/class-privacy.php:235
 msgid "Suggested text:"
 msgstr ""
 
 #. translators: 1: the singular Topic label, lowercase.
-#: includes/class-privacy.php:56
+#: includes/class-privacy.php:236
 #, php-format
 msgid "When you open a discussion %1$s in our community, your browser notes the %1$s ID in session storage, which is cleared when you close the tab, so reloading the %1$s does not count as a new view. To stop a view from being counted twice, our server also keeps a one-way hash of your IP address and the %1$s ID for 30 minutes. Neither is used for tracking or advertising."
 msgstr ""
 
 #. translators: 1: the plural Topic label, lowercase, 2: the plural Reply label, lowercase.
-#: includes/class-privacy.php:58
+#: includes/class-privacy.php:238
 #, php-format
 msgid "If you have an account, the %1$s, %2$s, votes, reactions, follows and profile details you add to the community are stored with your account. You can request an export or erasure of this data."
 msgstr ""
 
-#: includes/class-privacy.php:224
-#: includes/class-privacy.php:453
+#: includes/class-privacy.php:404
+#: includes/class-privacy.php:633
 msgid "Jetonomy Profile"
 msgstr ""
 
-#: includes/class-privacy.php:228
-#: includes/class-privacy.php:520
+#: includes/class-privacy.php:408
+#: includes/class-privacy.php:700
 msgid "Jetonomy Posts"
 msgstr ""
 
 #. translators: %s: the plural Reply label.
-#: includes/class-privacy.php:232
-#: includes/class-privacy.php:571
+#: includes/class-privacy.php:412
+#: includes/class-privacy.php:751
 #, php-format
 msgid "Jetonomy %s"
 msgstr ""
 
-#: includes/class-privacy.php:238
-#: includes/class-privacy.php:333
+#: includes/class-privacy.php:418
+#: includes/class-privacy.php:513
 msgid "Jetonomy Bookmarks"
 msgstr ""
 
-#: includes/class-privacy.php:242
-#: includes/class-privacy.php:349
+#: includes/class-privacy.php:422
+#: includes/class-privacy.php:529
 msgid "Jetonomy Votes"
 msgstr ""
 
-#: includes/class-privacy.php:246
-#: includes/class-privacy.php:365
+#: includes/class-privacy.php:426
+#: includes/class-privacy.php:545
 msgid "Jetonomy Subscriptions"
 msgstr ""
 
-#: includes/class-privacy.php:250
-#: includes/class-privacy.php:380
+#: includes/class-privacy.php:430
+#: includes/class-privacy.php:560
 msgid "Jetonomy Notifications"
 msgstr ""
 
-#: includes/class-privacy.php:254
-#: includes/class-privacy.php:396
+#: includes/class-privacy.php:434
+#: includes/class-privacy.php:576
 msgid "Jetonomy Activity Log"
 msgstr ""
 
-#: includes/class-privacy.php:258
-#: includes/class-privacy.php:413
+#: includes/class-privacy.php:438
+#: includes/class-privacy.php:593
 msgid "Jetonomy Blocked Users"
 msgstr ""
 
-#: includes/class-privacy.php:337
+#: includes/class-privacy.php:517
 msgid "Post ID"
 msgstr ""
 
-#: includes/class-privacy.php:338
+#: includes/class-privacy.php:518
 msgid "Bookmarked At"
 msgstr ""
 
-#: includes/class-privacy.php:353
+#: includes/class-privacy.php:533
 msgid "On (object ID)"
 msgstr ""
 
 #. translators: %s: topic and reply labels, e.g. "topics and replies".
-#: includes/class-privacy.php:354
+#: includes/class-privacy.php:534
 #: includes/notifications/class-notifier.php:1926
 #: includes/permissions/class-capabilities.php:360
 msgid "Vote"
 msgstr ""
 
-#: includes/class-privacy.php:355
+#: includes/class-privacy.php:535
 msgid "Voted At"
 msgstr ""
 
-#: includes/class-privacy.php:369
+#: includes/class-privacy.php:549
 msgid "Subscribed To (object ID)"
 msgstr ""
 
-#: includes/class-privacy.php:370
+#: includes/class-privacy.php:550
 msgid "Since"
 msgstr ""
 
-#: includes/class-privacy.php:386
+#: includes/class-privacy.php:566
 msgid "Received"
 msgstr ""
 
-#: includes/class-privacy.php:401
+#: includes/class-privacy.php:581
 msgid "Object Type"
 msgstr ""
 
-#: includes/class-privacy.php:402
+#: includes/class-privacy.php:582
 msgid "Object ID"
 msgstr ""
 
-#: includes/class-privacy.php:403
+#: includes/class-privacy.php:583
 msgid "At"
 msgstr ""
 
-#: includes/class-privacy.php:417
+#: includes/class-privacy.php:597
 msgid "Blocked User ID"
 msgstr ""
 
-#: includes/class-privacy.php:418
+#: includes/class-privacy.php:598
 msgid "Blocked At"
 msgstr ""
 
-#: includes/class-privacy.php:426
+#: includes/class-privacy.php:606
 msgid "Jetonomy Data"
 msgstr ""
 
-#: includes/class-privacy.php:457
+#: includes/class-privacy.php:637
 msgid "Display Name"
 msgstr ""
 
-#: includes/class-privacy.php:464
+#: includes/class-privacy.php:644
 #: templates/views/edit-profile.php:104
 msgid "Bio"
 msgstr ""
 
-#: includes/class-privacy.php:477
+#: includes/class-privacy.php:657
 msgid "Post Count"
 msgstr ""
 
 #. translators: %s: the singular Reply label.
-#: includes/class-privacy.php:481
+#: includes/class-privacy.php:661
 #, php-format
 msgid "%s Count"
 msgstr ""
 
 #. translators: 1: the plural Topic label, 2: the plural Reply label, lowercase.
-#: includes/class-privacy.php:665
+#: includes/class-privacy.php:845
 #, php-format
 msgid "Jetonomy: %1$s and %2$s anonymized. Personal data deleted."
 msgstr ""
 
-#: includes/class-privacy.php:1033
+#: includes/class-privacy.php:1217
 msgid "Jetonomy community data"
 msgstr ""
 
 #. translators: 1: plural Topic label, lowercase. 2: plural Reply label, lowercase. 3: plural Space label, lowercase. 4: singular Topic label, lowercase.
-#: includes/class-privacy.php:1040
+#: includes/class-privacy.php:1224
 #, php-format
 msgid "Their %1$s and %2$s stay and show as [deleted]. Votes, follows, bookmarks, notifications, memberships and profile are erased in the background, so a large account may take a few minutes. A %3$s they own passes to another admin and is archived if nobody is left to run it."
 msgstr ""
 
 #. translators: 1: plural Topic label, lowercase. 2: plural Reply label, lowercase. 3: plural Space label, lowercase. 4: singular Topic label, lowercase.
-#: includes/class-privacy.php:1040
+#: includes/class-privacy.php:1224
 #, php-format
 msgid "Their %1$s and %2$s are deleted, with the %2$s under a deleted %4$s, and so are their votes, follows, bookmarks, notifications, memberships and profile, in the background, so a large account may take a few minutes. A %3$s they own passes to another admin and is archived if nobody is left to run it."
 msgstr ""

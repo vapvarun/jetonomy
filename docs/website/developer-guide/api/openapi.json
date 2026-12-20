@@ -8996,7 +8996,7 @@
         ],
         "summary": "Delete my account",
         "operationId": "deleteMe",
-        "description": "Delete the caller's own account (Apple 5.1.1(v) / GDPR Art. 17). Rate-limited 5/hour. Allowed even for unverified accounts. By default content is anonymized; pass delete_content=true to hard-delete.",
+        "description": "Start deleting the caller's own account (Apple 5.1.1(v) / GDPR Art. 17). Since 2.2.2 it files WordPress's remove_personal_data request and emails the confirmation link; nothing is deleted until the member opens it, then the account is erased and deleted without the site owner. Rate-limited 5/hour. Allowed even for unverified accounts.",
         "responses": {
           "200": {
             "description": "Success",
@@ -9016,6 +9016,9 @@
           },
           "429": {
             "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "description": "The confirmation email could not be sent (jetonomy_delete_account_email_failed; the request is kept, retry resends it) or the request could not be filed (jetonomy_delete_account_failed)."
           }
         },
         "requestBody": {
@@ -9033,10 +9036,6 @@
                     "enum": [
                       "DELETE"
                     ]
-                  },
-                  "delete_content": {
-                    "type": "boolean",
-                    "default": false
                   }
                 },
                 "required": [
@@ -10810,17 +10809,25 @@
         "type": "object",
         "properties": {
           "deleted": {
+            "type": "boolean",
+            "description": "True only when an already-confirmed request finished in this call."
+          },
+          "requested": {
             "type": "boolean"
           },
-          "user_id": {
-            "type": "integer"
-          },
-          "content_policy": {
+          "status": {
             "type": "string",
             "enum": [
-              "anonymized",
-              "deleted"
+              "request-pending",
+              "request-completed",
+              "request-confirmed"
             ]
+          },
+          "request_id": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
           }
         }
       },

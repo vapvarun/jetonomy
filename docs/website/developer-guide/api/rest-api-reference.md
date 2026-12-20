@@ -235,14 +235,15 @@ GET    /users/suggest              @mention typeahead (login required)
 ```bash
 curl -X DELETE https://your-site.com/wp-json/jetonomy/v1/users/me \
   -H "Content-Type: application/json" -H "X-WP-Nonce: $NONCE" --cookie "$COOKIES" \
-  -d '{"password":"correct horse battery staple","confirm":"DELETE","delete_content":false}'
+  -d '{"password":"correct horse battery staple","confirm":"DELETE"}'
 ```
 
 ```json
-{ "deleted": true, "user_id": 88, "content_policy": "anonymized" }
+{ "deleted": false, "requested": true, "status": "request-pending", "request_id": 412,
+  "message": "We sent a confirmation link to your email address. ..." }
 ```
 
-By default content is **anonymized** (author reassigned to a `0`/tombstone; existing replies still render, showing `[deleted]`). Pass `delete_content: true` to hard-delete every post/reply the member authored instead.
+Since 2.2.2 this call deletes nothing itself. It files WordPress's own erasure request (`remove_personal_data`, the one in Tools > Erase Personal Data) and emails the member the confirmation link. When the member opens it, Jetonomy runs every registered eraser and deletes the account, without waiting for the site owner. Asking again reuses the open request and resends the link; a request the member already confirmed finishes at once and returns `"deleted": true, "status": "request-completed"`. Content follows the site's eraser policy: anonymized by default (author reassigned to the `[deleted]` tombstone), or deleted when the owner turned that on in Settings. An erasure request the site owner files for a member is not finished automatically. A failed email returns `500 jetonomy_delete_account_email_failed`; the request is kept, so trying again resends it.
 
 ### Blocks (member-to-member blocking)
 

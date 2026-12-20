@@ -492,7 +492,7 @@ Only members with reputation above 0 are ranked, highest first. Members with the
 | GET | `/users/{id}/posts` | Public | List posts by this user |
 | GET | `/users/suggest` | Public | Typeahead - suggest users by name or login prefix |
 | GET | `/users` | Moderator | List community members. Moderator-only - the public directory is `/users/suggest`. |
-| DELETE | `/users/me` | Logged in (own account) | Delete the current account. Anonymises the member's content by default; pass `delete_content: true` to erase it. Refuses accounts holding `manage_options`, and is rate limited to 5 per hour per IP. |
+| DELETE | `/users/me` | Logged in (own account) | Start deleting the current account: files WordPress's erasure request and emails the confirmation link; the account is erased and deleted when the member opens it (since 2.2.2). Refuses accounts holding `manage_options`, and is rate limited to 5 per hour per IP. |
 | GET | `/users/me/blocks` | Logged in | List the members this member has blocked |
 | POST | `/users/me/blocks` | Logged in | Block a member. Their content is hidden from this member's view. |
 | DELETE | `/users/me/blocks/{user_id}` | Logged in | Unblock a member |

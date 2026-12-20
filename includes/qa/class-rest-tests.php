@@ -2458,20 +2458,40 @@ class REST_Tests {
 		$r = $this->rest( 'DELETE', '/users/me', array( 'confirm' => 'DELETE' ), $this->admin_id );
 		$this->check( 'K3: admin DELETE /users/me → 403', 403 === $r->get_status(), "HTTP {$r->get_status()}" );
 
-		// K4: correct password + confirm → 200, default anonymize policy.
-		$r    = $this->rest(
-			'DELETE',
-			'/users/me',
-			array(
-				'password' => $password,
-				'confirm'  => 'DELETE',
-			),
-			$uid
+		// K4: correct password + confirm → 200: WordPress's erasure request is filed and emailed; nothing is deleted yet.
+		// Mail is stubbed: WP-CLI's PHP may have no working mailer, and this group tests the request, not delivery.
+		add_filter( 'pre_wp_mail', '__return_true' );
+		$send = function () use ( $password, $uid ) {
+			return $this->rest(
+				'DELETE',
+				'/users/me',
+				array(
+					'password' => $password,
+					'confirm'  => 'DELETE',
+				),
+				$uid
+			);
+		};
+		$r          = $send();
+		$data       = $r->get_data();
+		$request_id = (int) ( $data['request_id'] ?? 0 );
+		$request    = $request_id ? wp_get_user_request( $request_id ) : null;
+		$this->check( 'K4: DELETE /users/me → 200 with a pending erasure request', 200 === $r->get_status() && ! empty( $data['requested'] ) && empty( $data['deleted'] ) && 'request-pending' === ( $data['status'] ?? '' ), "HTTP {$r->get_status()} status=" . ( $data['status'] ?? '' ) );
+		$this->check(
+			'K4b: the request is core\'s remove_personal_data for the member\'s email, marked as started from the app',
+			$request && 'remove_personal_data' === $request->action_name && $request->email === get_userdata( $uid )->user_email && ! empty( $request->request_data[ \Jetonomy\Privacy::APP_DELETE_FLAG ] )
 		);
-		$data = $r->get_data();
-		$this->check( 'K4: DELETE /users/me → 200', 200 === $r->get_status(), "HTTP {$r->get_status()}" );
-		$this->check( 'K4: response confirms deletion', ! empty( $data['deleted'] ), 'deleted flag not set' );
-		$this->check( 'K4: content_policy = anonymized (default)', 'anonymized' === ( $data['content_policy'] ?? '' ), 'content_policy=' . ( $data['content_policy'] ?? '' ) );
+		wp_cache_delete( $uid, 'users' );
+		$this->check( 'K4c: nothing is deleted before the member confirms', (bool) get_userdata( $uid ) && ( ! $post_id || $uid === (int) \Jetonomy\Models\Post::find( $post_id )->author_id ) );
+		delete_transient( 'jt_auth_delete_account_' . md5( \Jetonomy\client_ip() ?: 'unknown' ) );
+		$again = $send();
+		$this->check( 'K4d: asking again reuses the same request instead of filing a second one', 200 === $again->get_status() && (int) ( $again->get_data()['request_id'] ?? 0 ) === $request_id, 'request_id=' . (int) ( $again->get_data()['request_id'] ?? 0 ) );
+
+		// The member opens the confirmation link: core marks it confirmed, Jetonomy erases and deletes the account.
+		wp_set_current_user( 0 );
+		do_action( 'user_request_action_confirmed', $request_id ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's own action, fired as its confirm link does.
+		clean_post_cache( $request_id );
+		$this->check( 'K4e: confirming finishes the request without the site owner (request-completed)', 'request-completed' === get_post_status( $request_id ), (string) get_post_status( $request_id ) );
 
 		// The erase is a queued job, and Action Scheduler's own runner only fires after this request ends (or WP-Cron
 		// holds it): run this member's slices now, so K6-K9 read the finished erase on every site.
@@ -2527,6 +2547,33 @@ class REST_Tests {
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$votes_after = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$votes_tbl} WHERE user_id = %d", $uid ) );
 		$this->check( 'K9: votes purged', 0 === $votes_after, "votes_after={$votes_after}" );
+
+		// K10: an erasure request the site owner filed (not from the app) still waits for the owner.
+		$other_email = 'jt-qa-del-owner-' . $ts . '@test.local';
+		$other       = (int) wp_insert_user(
+			array(
+				'user_login' => 'jt_qa_del_owner_' . $ts,
+				'user_pass'  => wp_generate_password( 20 ),
+				'user_email' => $other_email,
+				'role'       => 'subscriber',
+			)
+		);
+		$owner_req   = wp_create_user_request( $other_email, 'remove_personal_data' );
+		if ( $other && ! is_wp_error( $owner_req ) ) {
+			do_action( 'user_request_action_confirmed', $owner_req ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's own action.
+			clean_post_cache( $owner_req );
+			wp_cache_delete( $other, 'users' );
+			$this->check( 'K10: a request the site owner filed is not finished automatically', (bool) get_userdata( $other ) && 'request-confirmed' === get_post_status( $owner_req ), (string) get_post_status( $owner_req ) );
+			wp_delete_post( $owner_req, true );
+			require_once ABSPATH . 'wp-admin/includes/user.php';
+			wp_delete_user( $other );
+		} else {
+			$this->check( 'K10: owner-filed fixture created', false );
+		}
+		if ( $request_id ) {
+			wp_delete_post( $request_id, true );
+		}
+		remove_filter( 'pre_wp_mail', '__return_true' );
 
 		// Cleanup — the fixture rows are now anonymized (author_id = 0), not
 		// owned by any session, so remove them via the models rather than REST.
