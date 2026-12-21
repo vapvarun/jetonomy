@@ -1691,7 +1691,7 @@ class Post extends Model {
 		$viewer_id = get_current_user_id();
 
 		[ $space_sql, $space_params ] = Space::content_visibility_sql( $viewer_id, $space_alias );
-		[ $priv_sql, $priv_params ]   = \Jetonomy\Search\Fulltext_Search::visibility_clause( null, 'p' );
+		[ $priv_sql, $priv_params ]   = \Jetonomy\Permissions\Read_Visibility::post_clause( null, 'p' );
 		[ $block_sql ]                = BlockedUser::exclusion_sql( $viewer_id, 'p', 'author_id' );
 
 		$sql    = '';
@@ -1744,7 +1744,7 @@ class Post extends Model {
 		// posts from private/hidden spaces (or private posts in public spaces)
 		// to viewers who aren't members / authors.
 		[ $space_vis_sql, $space_vis_params ] = \Jetonomy\Models\Space::content_visibility_sql( get_current_user_id(), 'sp' );
-		[ $priv_sql, $priv_params ]           = \Jetonomy\Search\Fulltext_Search::visibility_clause( null, 'p' );
+		[ $priv_sql, $priv_params ]           = \Jetonomy\Permissions\Read_Visibility::post_clause( null, 'p' );
 		if ( '1=1' !== $space_vis_sql ) {
 			$where .= ' AND ' . $space_vis_sql;
 			$args   = array_merge( $args, $space_vis_params );

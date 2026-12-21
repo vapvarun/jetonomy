@@ -329,7 +329,7 @@ class BlockedUser extends Model {
 	 * Build a `NOT IN (...)` exclusion fragment for a read-surface query.
 	 *
 	 * Mirrors the proven contract of Space::content_visibility_sql() and
-	 * Fulltext_Search::visibility_clause(): [ sql, params ], and returns
+	 * Read_Visibility::post_clause(): [ sql, params ], and returns
 	 * `['', []]` when there's nothing to filter so every call site's
 	 * `if ( '' !== $sql )` guard is a total no-op for guests and the ~99% of
 	 * viewers with no blocks — zero added JOINs/WHEREs/params.
