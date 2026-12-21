@@ -252,4 +252,19 @@ class BuddyPressSyncTest extends WP_UnitTestCase {
 		$this->bp->sync_group_members( 77, $space + 1, 1 );
 		$this->assertFalse( SpaceMember::is_member( $space, $other ), 'a job for a link that changed does nothing' );
 	}
+
+	/** Owner 2026-12-21: the 2.2.2 update backfills every group paired before linking added members. */
+	public function test_the_update_backfills_groups_paired_before_it(): void {
+		global $wpdb;
+		require_once JETONOMY_DIR . 'includes/db/migrations/class-migration_2_2_2.php';
+		( new \Jetonomy\DB\Migrations\Migration_2_2_2() )->up();
+		$this->assertTrue( \Jetonomy\Queue::is_queued( BuddyPress::PAIRS_HOOK, array( 0 ) ), 'the update queues the walk' );
+
+		$table = $wpdb->prefix . 'bp_groups_groupmeta';
+		$wpdb->insert( $table, array( 'group_id' => 81, 'meta_key' => BuddyPress::META_KEY, 'meta_value' => '501' ) ); // phpcs:ignore WordPress.DB
+		$wpdb->insert( $table, array( 'group_id' => 82, 'meta_key' => 'other_key', 'meta_value' => '502' ) ); // phpcs:ignore WordPress.DB
+		$this->bp->backfill_existing_pairs( 0 );
+		$this->assertTrue( \Jetonomy\Queue::is_queued( BuddyPress::SYNC_HOOK, array( 81, 501, 1 ) ), 'a paired group' );
+		$this->assertFalse( \Jetonomy\Queue::is_queued( BuddyPress::SYNC_HOOK, array( 82, 502, 1 ) ), 'another meta key' );
+	}
 }

@@ -4564,6 +4564,13 @@
       "keep_on_deactivate": false
     },
     {
+      "hook": "jetonomy_bp_backfill_pairs",
+      "schedule": "async, once on the 2.2.2 update; chains one run per 100 paired groups",
+      "purpose": "Queue the member backfill for every BuddyPress group paired before linking backfilled members",
+      "handler": "Integrations\\BuddyPress::backfill_existing_pairs",
+      "keep_on_deactivate": false
+    },
+    {
       "hook": "jetonomy_sweep_space_roster",
       "schedule": "async, when an access rule of a space is removed",
       "purpose": "Re-check the space's members against its remaining access rules",

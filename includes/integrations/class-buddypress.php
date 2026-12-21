@@ -43,6 +43,12 @@ class BuddyPress {
 	/** Group members read per job run. */
 	private const SYNC_PAGE = 200;
 
+	/** One-time job (the 2.2.2 update) that queues SYNC_HOOK for every group paired before linking backfilled. */
+	public const PAIRS_HOOK = 'jetonomy_bp_backfill_pairs';
+
+	/** Paired groups read per PAIRS_HOOK run. */
+	private const PAIRS_PAGE = 100;
+
 	/**
 	 * Option key controlling whether new Jetonomy topics broadcast to the
 	 * paired BuddyPress group's activity stream. Defaults to '1' (on).
@@ -130,6 +136,7 @@ class BuddyPress {
 		add_action( 'groups_accept_invite', array( $this, 'on_member_accepted' ), 10, 2 );
 		add_action( 'groups_membership_accepted', array( $this, 'on_member_accepted' ), 10, 2 );
 		add_action( self::SYNC_HOOK, array( $this, 'sync_group_members' ), 10, 3 );
+		add_action( self::PAIRS_HOOK, array( $this, 'backfill_existing_pairs' ), 10, 1 );
 		add_action( 'groups_promote_member', array( $this, 'on_member_promote' ), 10, 3 );
 		add_action( 'groups_demote_member', array( $this, 'on_member_demote' ), 10, 2 );
 
@@ -1463,6 +1470,33 @@ class BuddyPress {
 
 		if ( count( $members ) === self::SYNC_PAGE ) {
 			Queue::async( self::SYNC_HOOK, array( $group_id, $space_id, $page + 1 ) );
+		}
+	}
+
+	/**
+	 * Queue the member backfill for the next page of paired groups, then the page after.
+	 *
+	 * @param int $after Last group id handled (0 to start).
+	 */
+	public function backfill_existing_pairs( $after = 0 ): void {
+		global $wpdb;
+		$after = max( 0, (int) $after );
+		$table = buddypress()->groups->table_name_groupmeta;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- BuddyPress's own group meta table, read once per page.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from BuddyPress.
+				"SELECT group_id, meta_value FROM {$table} WHERE meta_key = %s AND meta_value != '' AND group_id > %d ORDER BY group_id ASC LIMIT %d",
+				self::META_KEY,
+				$after,
+				self::PAIRS_PAGE
+			)
+		);
+		foreach ( (array) $rows as $row ) {
+			Queue::async_once( self::SYNC_HOOK, array( (int) $row->group_id, (int) $row->meta_value, 1 ) );
+		}
+		if ( count( (array) $rows ) === self::PAIRS_PAGE ) {
+			Queue::async( self::PAIRS_HOOK, array( (int) end( $rows )->group_id ) );
 		}
 	}
 
