@@ -2,7 +2,7 @@
 /**
  * The app's refresh deltas (QA card 10627393781):
  * - a notification written in the same second as the last sync is still returned (created_at is whole seconds);
- * - an approved topic dates from its approval, so a feed delta taken while it waited returns it;
+ * - an approved topic keeps its submit date (owner, 2026-12-22);
  * - the "new replies" banner leaves out the viewer's own replies and private replies they may not read.
  *
  * @package Jetonomy\Tests
@@ -19,7 +19,7 @@ use Jetonomy\Models\Space;
 
 class AppDeltaEdgesTest extends WP_UnitTestCase {
 
-	public function test_same_second_rows_approved_topics_and_the_reply_banner(): void {
+	public function test_same_second_rows_approved_topic_dates_and_the_reply_banner(): void {
 		global $wpdb;
 		$member = self::factory()->user->create();
 		$other  = self::factory()->user->create();
@@ -33,13 +33,13 @@ class AppDeltaEdgesTest extends WP_UnitTestCase {
 		$since = Notification::list_for_user_with_targets( $member, 20, 0, 'all', $second );
 		$this->assertContains( $late, array_map( static fn( $n ) => (int) $n->id, (array) ( $since['items'] ?? $since ) ), 'A same-second notification is returned.' );
 
-		// Approval: held at submit time, approved later, so it must date from the approval.
+		// Approval: held at submit time, approved later, keeps its submit date.
 		$held = Post::create( array( 'space_id' => $space, 'author_id' => $other, 'title' => 'Held topic', 'slug' => 'held-' . uniqid(), 'content' => 'x', 'status' => 'pending' ) );
 		Post::update( (int) $held, array( 'created_at' => '2026-01-01 00:00:00' ) );
 		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
 		$result = \Jetonomy\Moderation\Moderation_Service::set_object_status( $admin, 'post', (int) $held, 'approve' );
 		$this->assertNotWPError( $result );
-		$this->assertGreaterThan( '2026-01-01 00:00:00', (string) Post::find( (int) $held )->created_at, 'An approved topic dates from its approval.' );
+		$this->assertSame( '2026-01-01 00:00:00', (string) Post::find( (int) $held )->created_at, 'An approved topic keeps its submit date.' );
 
 		// Banner: the viewer's own reply and a private reply they cannot read are not "new replies".
 		$topic   = Post::create( array( 'space_id' => $space, 'author_id' => $other, 'title' => 'Busy topic', 'slug' => 'busy-' . uniqid(), 'content' => 'x', 'status' => 'publish' ) );
