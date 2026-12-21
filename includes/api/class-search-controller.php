@@ -394,7 +394,7 @@ class Search_Controller extends Base_Controller {
 			'items' => array_values( (array) ( $found['items'] ?? array() ) ),
 			'total' => (int) ( $found['total'] ?? 0 ),
 		);
-		if ( $adapter instanceof \Jetonomy\Search\Fulltext_Search ) {
+		if ( \Jetonomy\Search\Fulltext_Search::class === get_class( $adapter ) ) {
 			return $found;
 		}
 		$viewer         = get_current_user_id();
@@ -407,12 +407,15 @@ class Search_Controller extends Base_Controller {
 						return false;
 					}
 					switch ( $type ) {
+						// Judge the stored record, not the engine's copy of it (its flags may be stale or missing).
 						case 'post':
-							return \Jetonomy\Permissions\Permission_Engine::can_read_post( $viewer, $row );
+							$post = \Jetonomy\Models\Post::find( (int) ( $row->id ?? 0 ) );
+							return $post && \Jetonomy\Permissions\Permission_Engine::can_read_post( $viewer, $post );
 						case 'reply':
-							$post = \Jetonomy\Models\Post::find( (int) ( $row->post_id ?? 0 ) );
+							$reply = \Jetonomy\Models\Reply::find( (int) ( $row->id ?? 0 ) );
+							$post  = $reply ? \Jetonomy\Models\Post::find( (int) $reply->post_id ) : null;
 							return $post && \Jetonomy\Permissions\Permission_Engine::can_read_post( $viewer, $post )
-								&& \Jetonomy\Permissions\Permission_Engine::can_read_reply( $viewer, $row, $post );
+								&& \Jetonomy\Permissions\Permission_Engine::can_read_reply( $viewer, $reply, $post );
 						case 'space':
 							return \Jetonomy\Permissions\Permission_Engine::can( $viewer, 'read', (int) ( $row->id ?? 0 ) );
 						default:
