@@ -1032,6 +1032,19 @@ class Moderation_Service {
 				&& 'draft' === ( $row->status ?? '' )
 				&& ! empty( $row->published_at ) ) {
 				Post::publish_draft( $id, false );
+			} elseif ( 'publish' === $new_status && 'pending' === ( $row->status ?? '' ) ) {
+				// An approved topic dates from the moment it went live, as a scheduled one does (publish_draft()) and as
+				// WordPress dates a pending post it publishes. Otherwise it sat under the topics posted while it waited,
+				// and the app's since-delta never returned it.
+				$now = \Jetonomy\now();
+				Post::update(
+					$id,
+					array(
+						'status'        => 'publish',
+						'created_at'    => $now,
+						'last_reply_at' => $now,
+					)
+				);
 			} else {
 				Post::update( $id, array( 'status' => $new_status ) );
 			}

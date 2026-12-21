@@ -1267,9 +1267,9 @@ class REST_Tests {
 		$early = $this->rest( 'GET', '/notifications', array( 'since' => '2000-01-01T00:00:00Z' ), $uid )->get_data();
 		$head  = (string) ( $rows[0]['created_at_gmt'] ?? '2000-01-01T00:00:00Z' );
 		$after = (array) ( $this->rest( 'GET', '/notifications', array( 'since' => $head ), $uid )->get_data()['data'] ?? array() );
-		$newer = array_filter( $after, static fn( $n ) => strcmp( (string) $n['created_at_gmt'], $head ) > 0 );
+		$newer = array_filter( $after, static fn( $n ) => strcmp( (string) $n['created_at_gmt'], $head ) >= 0 );
 		$this->check(
-			'DL1: /notifications?since returns only rows strictly after it, and an early since returns the full total',
+			'DL1: /notifications?since returns only rows at or after it (whole seconds, so a same-second row is not lost), and an early since returns the full total',
 			( $early['meta']['total'] ?? -1 ) === ( $all['meta']['total'] ?? -2 ) && count( $newer ) === count( $after ),
 			'total ' . ( $all['meta']['total'] ?? '?' ) . ' / since-early ' . ( $early['meta']['total'] ?? '?' ) . ' / after-head ' . count( $after )
 		);
@@ -1280,8 +1280,8 @@ class REST_Tests {
 		$feed  = (array) ( $this->rest( 'GET', '/feed', array( 'sort' => 'new' ), $uid )->get_data()['data'] ?? array() );
 		$older = (string) ( $feed[ count( $feed ) - 1 ]['created_at_gmt'] ?? '2000-01-01T00:00:00Z' );
 		$delta = (array) ( $this->rest( 'GET', '/feed', array( 'sort' => 'new', 'since' => $older ), $uid )->get_data()['data'] ?? array() );
-		$ok    = array() === array_filter( $delta, static fn( $p ) => strcmp( (string) $p['created_at_gmt'], $older ) <= 0 );
-		$this->check( 'DL3: /feed?sort=new&since returns only topics created strictly after it', $ok && count( $delta ) < max( 1, count( $feed ) ), count( $feed ) . ' -> ' . count( $delta ) );
+		$ok    = array() === array_filter( $delta, static fn( $p ) => strcmp( (string) $p['created_at_gmt'], $older ) < 0 );
+		$this->check( 'DL3: /feed?sort=new&since returns only topics created at or after it', $ok && count( $delta ) < max( 1, count( $feed ) ), count( $feed ) . ' -> ' . count( $delta ) );
 
 		$hot = $this->rest( 'GET', '/feed', array( 'since' => $older ), $uid );
 		$this->check( 'DL4: since with an offset-ordered sort (hot) is 400, never silently ignored', 400 === $hot->get_status() && 'rest_invalid_param' === ( $hot->get_data()['code'] ?? '' ), "HTTP {$hot->get_status()}" );

@@ -1798,7 +1798,7 @@ class Post extends Model {
 	 * @param int    $limit       Page size (clamped 1..50).
 	 * @param int    $offset      Offset for pagination.
 	 * @param int    $window_days Only used by 'top' (default 7; 0 = all-time).
-	 * @param string $since       Only used by 'new': UTC MySQL datetime, topics created strictly after it ('' = all).
+	 * @param string $since       Only used by 'new': UTC MySQL datetime, topics created at or after it ('' = all).
 	 * @return array{posts:object[], total:int}
 	 */
 	public static function list_global_feed( int $user_id, string $sort = 'hot', int $limit = 20, int $offset = 0, int $window_days = 7, string $since = '' ): array {
@@ -1835,7 +1835,7 @@ class Post extends Model {
 
 		// The app's delta fetch: only 'new' is time-ordered, so only it can say "everything newer than X".
 		if ( 'new' === $sort && '' !== $since ) {
-			$where       .= ' AND p.created_at > %s';
+			$where       .= ' AND p.created_at >= %s'; // Inclusive: created_at is whole seconds, and the client upserts by id.
 			$where_args[] = $since;
 		}
 

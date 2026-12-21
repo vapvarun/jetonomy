@@ -100,7 +100,7 @@ class Updates_Controller extends Base_Controller {
 		}
 
 		if ( 'post' === $scope ) {
-			$data = Reply::ids_since( $id, $since_dt );
+			$data = Reply::ids_since( $id, $since_dt, get_current_user_id() );
 		} else {
 			// Space scope needs read access to that space (404 like a missing one);
 			// the global feed carries only published topic and reply activity in

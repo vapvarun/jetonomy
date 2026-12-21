@@ -507,7 +507,7 @@ abstract class Base_Controller extends WP_REST_Controller {
 	}
 
 	/**
-	 * The `since` arg for a list route: only rows created strictly after this UTC moment.
+	 * The `since` arg for a list route: only rows created at or after this UTC moment.
 	 *
 	 * Takes only ISO-8601 with a zone, the form the rows carry in `created_at_gmt` (e.g. 2026-12-21T04:30:36Z;
 	 * fractions and +hh:mm offsets are fine). Anything else, such as a date alone or "yesterday", is a 400

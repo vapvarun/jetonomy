@@ -54,7 +54,7 @@ class Feed_Controller extends Posts_Controller {
 						// Hot and Top are offset-ordered, so "newer than" has no meaning there: 400, not a silently ignored param.
 						'since'       => $this->since_param(
 							// jt-terms-ok: REST arg description for API callers, not shown to members.
-							__( 'Only with sort=new (any other sort is a 400): topics created strictly after this UTC time (ISO-8601, as in created_at_gmt).', 'jetonomy' ),
+							__( 'Only with sort=new (any other sort is a 400): topics created at or after this UTC time (ISO-8601, as in created_at_gmt).', 'jetonomy' ),
 							static function ( $request ) {
 								return 'new' === $request->get_param( 'sort' )
 									? true

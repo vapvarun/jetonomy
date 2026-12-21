@@ -181,7 +181,7 @@ class Notification extends Model {
 	 *
 	 * @param int    $user_id User whose notifications to count.
 	 * @param string $filter  One of: all|unread|mentions|replies|votes|badges.
-	 * @param string $since   UTC MySQL datetime: only rows created strictly after it ('' = all).
+	 * @param string $since   UTC MySQL datetime: only rows created at or after it ('' = all).
 	 * @return int
 	 */
 	public static function count_for_user( int $user_id, string $filter = 'all', string $since = '' ): int {
@@ -217,7 +217,7 @@ class Notification extends Model {
 	 * @param int    $limit   Page size.
 	 * @param int    $offset  Page offset.
 	 * @param string $filter  One of: all|unread|mentions|replies|votes|badges.
-	 * @param string $since   UTC MySQL datetime: only rows created strictly after it ('' = all).
+	 * @param string $since   UTC MySQL datetime: only rows created at or after it ('' = all).
 	 * @return object[] Enriched notification rows, newest first.
 	 */
 	public static function list_for_user_with_targets( int $user_id, int $limit = 20, int $offset = 0, string $filter = 'all', string $since = '' ): array {
@@ -662,13 +662,13 @@ class Notification extends Model {
 	 * 500s the request — it just shows everything.
 	 *
 	 * @param string $filter Filter slug.
-	 * @param string $since  UTC MySQL datetime: only rows created strictly after it ('' = no bound). The app's delta fetch.
+	 * @param string $since  UTC MySQL datetime: only rows created at or after it ('' = no bound). The app's delta fetch.
 	 * @return array{0:string,1:array<int,mixed>} { WHERE fragment with leading space, placeholder values }
 	 */
 	private static function filter_where( string $filter, string $since = '' ): array {
 		[ $where, $params ] = self::filter_type_where( $filter );
 		if ( '' !== $since ) {
-			$where   .= ' AND n.created_at > %s';
+			$where   .= ' AND n.created_at >= %s'; // Inclusive: created_at is whole seconds, and the client upserts by id.
 			$params[] = $since;
 		}
 		return array( $where, $params );

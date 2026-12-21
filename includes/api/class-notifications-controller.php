@@ -39,7 +39,7 @@ class Notifications_Controller extends Base_Controller {
 				'args'                => array_merge(
 					$this->get_collection_params(),
 					array(
-						'since' => $this->since_param( __( 'Only notifications created strictly after this UTC time (ISO-8601, as in created_at_gmt), newest first. Combines with filter.', 'jetonomy' ) ),
+						'since' => $this->since_param( __( 'Only notifications created at or after this UTC time (ISO-8601, as in created_at_gmt), newest first. Combines with filter.', 'jetonomy' ) ),
 					)
 				),
 			)

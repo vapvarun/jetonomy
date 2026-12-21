@@ -2268,20 +2268,34 @@ class Reply extends Model {
 
 	/**
 	 * Ids of a topic's published replies created after a moment, oldest
-	 * first, for live-update polling. Pending, spam and trashed replies are
-	 * excluded so a reader cannot watch moderation traffic; private replies
-	 * stay listed because the reply list shows them as tombstones too.
+	 * first, for the "new replies" banner. Pending, spam and trashed replies
+	 * are excluded so a reader cannot watch moderation traffic. The viewer's
+	 * own replies are left out (they are already on their screen), and so are
+	 * private replies they may not read (Read_Visibility, as in search).
 	 *
 	 * @param int    $post_id Topic.
 	 * @param string $since   UTC MySQL datetime (exclusive).
+	 * @param int    $viewer  Who is asking (0 = guest).
 	 * @return int[]
 	 */
-	public static function ids_since( int $post_id, string $since ): array {
+	public static function ids_since( int $post_id, string $since, int $viewer = 0 ): array {
+		$space                     = (int) ( Post::find( $post_id )->space_id ?? 0 );
+		[ $vis_sql, $vis_params ]  = \Jetonomy\Permissions\Read_Visibility::reply_clause( $space ?: null );
+		$where                     = "r.post_id = %d AND r.status = 'publish' AND r.created_at > %s";
+		$params                    = array( $post_id, $since );
+		if ( $viewer > 0 ) {
+			$where   .= ' AND r.author_id <> %d';
+			$params[] = $viewer;
+		}
+		if ( '' !== $vis_sql ) {
+			$where .= ' AND ' . $vis_sql;
+			$params = array_merge( $params, $vis_params );
+		}
 		$ids = static::db()->get_col(
 			static::db()->prepare(
-				'SELECT id FROM ' . static::table() . " WHERE post_id = %d AND status = 'publish' AND created_at > %s ORDER BY created_at ASC LIMIT 200",
-				$post_id,
-				$since
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $where is built from fixed fragments above.
+				'SELECT r.id FROM ' . static::table() . ' r INNER JOIN ' . \Jetonomy\table( 'posts' ) . " p ON p.id = r.post_id WHERE {$where} ORDER BY r.created_at ASC LIMIT 200",
+				...$params
 			)
 		);
 		return array_map( 'intval', $ids ?: array() );
