@@ -4952,7 +4952,9 @@ const { state, actions } = store( 'jetonomy', {
         // off when nothing new arrives, so an abandoned tab stops hammering
         // /updates. Resets to the fast cadence on activity or when refocused.
         initReplyPolling() {
-            const repliesSection = document.getElementById( 'jt-replies-container' );
+            // The element carrying data-wp-init (.jt-replies-section): present with or without replies, so a topic
+            // with none yet still hears about the first one.
+            const repliesSection = getElement()?.ref;
             if ( ! repliesSection || ! state.currentPostId ) return;
 
             const MIN_INTERVAL = 15000;   // active cadence
@@ -4960,11 +4962,12 @@ const { state, actions } = store( 'jetonomy', {
             let interval  = MIN_INTERVAL;
             let lastCheck = Date.now();
             let timer     = null;
+            let stopped   = false;
 
             const schedule = () => {
                 clearTimeout( timer );
-                // Paused while hidden; the visibilitychange handler resumes it.
-                if ( document.hidden ) return;
+                // Paused while hidden; the visibilitychange handler resumes it. Stopped once the topic is left.
+                if ( stopped || document.hidden ) return;
                 timer = setTimeout( poll, interval );
             };
 
@@ -4986,7 +4989,7 @@ const { state, actions } = store( 'jetonomy', {
                                 banner.addEventListener( 'click', () => {
                                     window.location.reload();
                                 } );
-                                repliesSection.parentElement.appendChild( banner );
+                                repliesSection.appendChild( banner );
                             }
                             banner.textContent = state.replyNoun
                                 ? ( state.i18n?.newRepliesRenamed || 'New replies. Click to refresh.' )
@@ -5008,17 +5011,23 @@ const { state, actions } = store( 'jetonomy', {
                 schedule();
             };
 
-            document.addEventListener( 'visibilitychange', () => {
-                if ( document.hidden ) {
-                    clearTimeout( timer );           // pause; no work in the background
-                } else {
-                    clearTimeout( timer );
+            const onVisibility = () => {
+                clearTimeout( timer );               // pause; no work in the background
+                if ( ! document.hidden && ! stopped ) {
                     interval = MIN_INTERVAL;         // resume fast + catch up now
                     poll();
                 }
-            } );
+            };
+            document.addEventListener( 'visibilitychange', onVisibility );
 
             schedule();
+
+            // data-wp-init runs this as cleanup when the replies section unmounts (client-side navigation away).
+            return () => {
+                stopped = true;
+                clearTimeout( timer );
+                document.removeEventListener( 'visibilitychange', onVisibility );
+            };
         },
     },
 } );

@@ -898,7 +898,7 @@ function jetonomy_render_threaded_reply( $reply, $post, $depth = 0, $space = nul
 			<!-- Replies -->
 			<div class="jt-replies-section" id="replies"
 				data-wp-interactive="jetonomy"
-				data-wp-init--polling="callbacks.initReplyPolling"
+				data-wp-init="callbacks.initReplyPolling"
 				data-wp-context="
 				<?php
 				echo esc_attr(
