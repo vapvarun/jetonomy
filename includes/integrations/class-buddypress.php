@@ -18,6 +18,7 @@ use Jetonomy\Models\Post;
 use Jetonomy\Models\UserProfile;
 use Jetonomy\Permissions\Capabilities;
 use Jetonomy\Permissions\Permission_Engine;
+use Jetonomy\Queue;
 
 /**
  * BuddyPress integration — Groups ↔ Spaces.
@@ -35,6 +36,12 @@ class BuddyPress {
 		'private' => 'private',
 		'hidden'  => 'hidden',
 	);
+
+	/** Background job that adds a linked group's existing members to its space, one page at a time. */
+	public const SYNC_HOOK = 'jetonomy_bp_sync_group_members';
+
+	/** Group members read per job run. */
+	private const SYNC_PAGE = 200;
 
 	/**
 	 * Option key controlling whether new Jetonomy topics broadcast to the
@@ -122,6 +129,7 @@ class BuddyPress {
 		// An accepted invite or membership request adds the member without groups_join_group (user first, then group).
 		add_action( 'groups_accept_invite', array( $this, 'on_member_accepted' ), 10, 2 );
 		add_action( 'groups_membership_accepted', array( $this, 'on_member_accepted' ), 10, 2 );
+		add_action( self::SYNC_HOOK, array( $this, 'sync_group_members' ), 10, 3 );
 		add_action( 'groups_promote_member', array( $this, 'on_member_promote' ), 10, 3 );
 		add_action( 'groups_demote_member', array( $this, 'on_member_demote' ), 10, 2 );
 
@@ -1403,6 +1411,58 @@ class BuddyPress {
 	 */
 	public static function link_group_to_space( int $group_id, int $space_id ): void {
 		groups_update_groupmeta( $group_id, self::META_KEY, $space_id );
+		Queue::async_once( self::SYNC_HOOK, array( $group_id, $space_id, 1 ) );
+	}
+
+	/**
+	 * Add one page of a linked group's members to its space, then queue the next page.
+	 *
+	 * Add-only: a member already in the space keeps their role, and bans, archived and
+	 * locked spaces still refuse (add_unless_blocked). Group admins become space admins,
+	 * group moderators space moderators.
+	 *
+	 * @param int $group_id BP Group ID.
+	 * @param int $space_id Space the group was linked to when the job was queued.
+	 * @param int $page     1-based page of group members.
+	 */
+	public function sync_group_members( $group_id, $space_id, $page = 1 ): void {
+		$group_id = (int) $group_id;
+		$space_id = (int) $space_id;
+		$page     = max( 1, (int) $page );
+		if ( $this->get_linked_space( $group_id ) !== $space_id ) {
+			return; // Unlinked or relinked since it was queued.
+		}
+
+		$result  = groups_get_group_members(
+			array(
+				'group_id'            => $group_id,
+				'per_page'            => self::SYNC_PAGE,
+				'page'                => $page,
+				'exclude_admins_mods' => false,
+				'exclude_banned'      => true,
+			)
+		);
+		$members = array_values( (array) ( $result['members'] ?? array() ) );
+		$ids     = array_map( static fn( $m ) => (int) ( $m->ID ?? $m->id ?? 0 ), $members );
+		$already = array_flip( SpaceMember::members_among( $space_id, $ids ) );
+		$failed  = 0;
+		foreach ( $members as $i => $member ) {
+			if ( $ids[ $i ] <= 0 || isset( $already[ $ids[ $i ] ] ) ) {
+				continue;
+			}
+			$role = ! empty( $member->is_admin ) ? 'admin' : ( ! empty( $member->is_mod ) ? 'moderator' : 'member' );
+			if ( is_wp_error( SpaceMember::add_unless_blocked( $space_id, $ids[ $i ], $role ) ) ) {
+				++$failed;
+			}
+		}
+		if ( $failed ) {
+			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+			error_log( "[Jetonomy] BP member backfill: {$failed} of group {$group_id}'s members could not join space {$space_id} (banned, or the space is closed)." );
+		}
+
+		if ( count( $members ) === self::SYNC_PAGE ) {
+			Queue::async( self::SYNC_HOOK, array( $group_id, $space_id, $page + 1 ) );
+		}
 	}
 
 	/**

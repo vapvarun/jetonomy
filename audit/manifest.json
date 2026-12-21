@@ -4557,6 +4557,13 @@
       "keep_on_deactivate": true
     },
     {
+      "hook": "jetonomy_bp_sync_group_members",
+      "schedule": "async, when a BuddyPress group is linked to a space; chains one run per 200 group members",
+      "purpose": "Add a linked group's existing members to the space (admin and moderator roles kept, add-only)",
+      "handler": "Integrations\\BuddyPress::sync_group_members",
+      "keep_on_deactivate": false
+    },
+    {
       "hook": "jetonomy_sweep_space_roster",
       "schedule": "async, when an access rule of a space is removed",
       "purpose": "Re-check the space's members against its remaining access rules",

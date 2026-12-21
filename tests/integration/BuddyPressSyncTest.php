@@ -215,4 +215,28 @@ class BuddyPressSyncTest extends WP_UnitTestCase {
 		$this->assertTrue( SpaceMember::is_member( $space, $invited ), 'invite' );
 		$this->assertTrue( SpaceMember::is_member( $space, $this->member ), 'request' );
 	}
+
+	/** Card 10598440482: linking brings the group's existing members, with their roles, add-only. */
+	public function test_linking_brings_the_groups_existing_members(): void {
+		$space                    = $this->linked_space( 'active' );
+		list( $admin, $mod, $old ) = self::factory()->user->create_many( 3 );
+		SpaceMember::add( $space, $old, 'member' );
+		self::$members[77] = array(
+			(object) array( 'ID' => $admin, 'is_admin' => 1, 'is_mod' => 0 ),
+			(object) array( 'ID' => $mod, 'is_admin' => 0, 'is_mod' => 1 ),
+			(object) array( 'ID' => $this->member, 'is_admin' => 0, 'is_mod' => 0 ),
+			(object) array( 'ID' => $old, 'is_admin' => 1, 'is_mod' => 0 ),
+		);
+
+		$this->bp->sync_group_members( 77, $space, 1 );
+		$this->assertSame( 'admin', SpaceMember::get_role( $space, $admin ) );
+		$this->assertSame( 'moderator', SpaceMember::get_role( $space, $mod ) );
+		$this->assertSame( 'member', SpaceMember::get_role( $space, $this->member ) );
+		$this->assertSame( 'member', SpaceMember::get_role( $space, $old ), 'add-only: an existing member keeps their role' );
+
+		$other = self::factory()->user->create();
+		self::$members[77][] = (object) array( 'ID' => $other, 'is_admin' => 0, 'is_mod' => 0 );
+		$this->bp->sync_group_members( 77, $space + 1, 1 );
+		$this->assertFalse( SpaceMember::is_member( $space, $other ), 'a job for a link that changed does nothing' );
+	}
 }
