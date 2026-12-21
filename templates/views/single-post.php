@@ -358,6 +358,13 @@ function jetonomy_render_threaded_reply( $reply, $post, $depth = 0, $space = nul
 					<?php
 					if ( 'pending' === $post->status ) {
 						echo esc_html( sprintf( /* translators: %s: singular topic label. */ __( 'This %s is pending review and not yet publicly visible.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', false, true ) ) );
+						// The author is told why an automatic review held it (moderators see it in the queue).
+						$jt_held_reason = (int) $post->author_id === get_current_user_id()
+							? ( \Jetonomy\Moderation\Moderation_Service::held_notes( 'post', array( (int) $post->id ), 'author' )[ (int) $post->id ] ?? '' )
+							: '';
+						if ( '' !== $jt_held_reason ) {
+							echo ' ' . esc_html( sprintf( /* translators: %s: why the automatic review held it. */ __( 'Reason: %s', 'jetonomy' ), $jt_held_reason ) );
+						}
 					} elseif ( 'spam' === $post->status ) {
 						echo esc_html( sprintf( /* translators: %s: singular topic label. */ __( 'This %s has been marked as spam.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', false, true ) ) );
 					} elseif ( 'trash' === $post->status ) {

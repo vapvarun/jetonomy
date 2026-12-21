@@ -2880,8 +2880,8 @@
     {
       "name": "jetonomy_held_item_notes",
       "type": "filter",
-      "args": "$notes, $kind, $ids",
-      "where": "templates/views/moderation.php",
+      "args": "$notes, $kind, $ids, $audience",
+      "where": "includes/moderation/class-moderation-service.php held_notes() (all queues, REST queue, author notice and notification)",
       "consumed_by": null
     },
     {

@@ -1133,18 +1133,32 @@ class Notifier {
 			'hold'    => __( 'held for review', 'jetonomy' ),
 		);
 
+		$noun = \Jetonomy\jetonomy_label( 'reply' === $object_type ? 'reply' : 'topic', false, true );
+		// An automatic review (no moderator) may know why; the author is told the reason (owner decision 2026-12-21).
+		$reason = 0 === $moderator_id && 'approve' !== $action
+			? ( \Jetonomy\Moderation\Moderation_Service::held_notes( $object_type, array( $object_id ), 'author' )[ $object_id ] ?? '' )
+			: '';
+
 		self::create_and_maybe_email(
 			$author_id,
 			$moderator_id,
 			'moderation',
 			$object_type,
 			$object_id,
-			sprintf(
-				/* translators: 1: the owner-configured noun for a topic or reply, lowercase; 2: action label (approved, removed...). */
-				__( 'Your %1$s was %2$s by a moderator', 'jetonomy' ),
-				\Jetonomy\jetonomy_label( 'reply' === $object_type ? 'reply' : 'topic', false, true ),
-				$action_labels[ $action ] ?? $action
-			),
+			'' !== $reason
+				? sprintf(
+					/* translators: 1: the owner-configured noun for a topic or reply, lowercase; 2: action label (held for review, removed...); 3: why, from the automatic review. */
+					__( 'Your %1$s was %2$s by automatic review: %3$s', 'jetonomy' ),
+					$noun,
+					$action_labels[ $action ] ?? $action,
+					$reason
+				)
+				: sprintf(
+					/* translators: 1: the owner-configured noun for a topic or reply, lowercase; 2: action label (approved, removed...). */
+					__( 'Your %1$s was %2$s by a moderator', 'jetonomy' ),
+					$noun,
+					$action_labels[ $action ] ?? $action
+				),
 			'',
 			// The author has no mod queue to review; staff flag notices keep that button.
 			array( 'cta_text' => __( 'Open the Community', 'jetonomy' ) )

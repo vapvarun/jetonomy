@@ -394,6 +394,16 @@ class Moderation_Controller extends Base_Controller {
 			$row->flag_count = $reports[ $row->object_type . ':' . (int) $row->id ]['count'] ?? 0;
 		}
 
+		// Why each item was held (Jetonomy Pro's AI review), one lookup per kind for the page; '' when nothing knows.
+		$notes = array();
+		foreach ( array( 'post', 'reply' ) as $kind ) {
+			$ids            = array_map( static fn( $row ) => (int) $row->id, array_filter( $page, static fn( $row ) => $kind === $row->object_type ) );
+			$notes[ $kind ] = Moderation_Service::held_notes( $kind, $ids );
+		}
+		foreach ( $page as $row ) {
+			$row->held_note = $notes[ $row->object_type ][ (int) $row->id ] ?? '';
+		}
+
 		// Name the author. The raw rows carry only author_id, so every client was
 		// rendering "post by unknown" — a moderation queue that cannot tell you who
 		// wrote the thing you are about to approve, spam or trash is close to

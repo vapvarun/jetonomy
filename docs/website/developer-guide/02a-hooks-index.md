@@ -208,7 +208,7 @@ Plugin version: 2.2.1 - 131 actions, 168 filters.
 | `jetonomy_finished_action_retention_days` | days (int, default 7) | includes/class-queue.php Queue::prune_history() |
 | `jetonomy_footer_text` | text | templates/footer.php |
 | `jetonomy_header_logo` | url | templates/header.php |
-| `jetonomy_held_item_notes` | $notes, $kind, $ids | templates/views/moderation.php |
+| `jetonomy_held_item_notes` | $notes, $kind, $ids, $audience | includes/moderation/class-moderation-service.php held_notes() (all queues, REST queue, author notice and notification) |
 | `jetonomy_home_member_hint` | string $hint | templates/views/home.php |
 | `jetonomy_home_welcome_heading` |  | templates/views/home.php |
 | `jetonomy_home_welcome_subheading` |  | templates/views/home.php |

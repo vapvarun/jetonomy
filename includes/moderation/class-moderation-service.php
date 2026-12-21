@@ -814,6 +814,35 @@ class Moderation_Service {
 	}
 
 	/**
+	 * Why each held, spam or trashed item was moved, when something knows (Jetonomy Pro's AI review).
+	 *
+	 * The one reader behind every queue (front end, space, wp-admin, REST) and the author's notice and notification.
+	 *
+	 * @param string $kind     'post' or 'reply'.
+	 * @param int[]  $ids      Item ids, one call per page.
+	 * @param string $audience 'moderator' (full sentence) or 'author' (the plain reason, for the member who wrote it).
+	 * @return array<int,string> Item id => sentence; items with no note are absent.
+	 */
+	public static function held_notes( string $kind, array $ids, string $audience = 'moderator' ): array {
+		$ids = array_values( array_filter( array_map( 'intval', $ids ) ) );
+		if ( ! $ids ) {
+			return array();
+		}
+		/**
+		 * Notes to show on held or spam items.
+		 *
+		 * @since 2.1.0
+		 * @since 2.2.2 $audience added.
+		 * @param array<int,string> $notes    Item id => sentence (empty by default).
+		 * @param string            $kind     'post' or 'reply'.
+		 * @param int[]             $ids      Ids of the items.
+		 * @param string            $audience 'moderator' or 'author'.
+		 */
+		$notes = apply_filters( 'jetonomy_held_item_notes', array(), $kind, $ids, $audience );
+		return array_filter( array_map( 'strval', (array) $notes ), static fn( $n ) => '' !== trim( $n ) );
+	}
+
+	/**
 	 * File the system flag a content rule asked for (the 'flag' outcome of
 	 * jetonomy_check_content). The content stays live; the flag puts it in the
 	 * moderation queue with reporter_id 0. Flag::create() bumps flag_count.

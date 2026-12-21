@@ -1610,6 +1610,10 @@ class Admin {
 		$pending_posts   = Post::list_pending_with_space( $per_page, jetonomy_page_offset( $paged_posts, $per_page ), $skip );
 		$pending_replies = Reply::list_pending_with_post( $per_page, jetonomy_page_offset( $paged_replies, $per_page ), $skip );
 		$pending_flags   = Flag::list_pending( $per_page, jetonomy_page_offset( $paged_flags, $per_page ), $skip );
+		$held_notes      = array(
+			'post'  => \Jetonomy\Moderation\Moderation_Service::held_notes( 'post', array_map( static fn( $r ) => (int) $r->id, $pending_posts ) ),
+			'reply' => \Jetonomy\Moderation\Moderation_Service::held_notes( 'reply', array_map( static fn( $r ) => (int) $r->id, $pending_replies ) ),
+		);
 
 		$this->prime_flag_objects( $pending_flags );
 

@@ -147,15 +147,7 @@ if ( in_array( $jt_view, array( 'approvals', 'trash' ), true ) && $jt_held_count
 }
 
 // Why each item is held, when something (Jetonomy Pro's AI review) knows: one call per page, never one per row.
-/**
- * Notes to show on held or spam items in the moderation queue.
- *
- * @since 2.1.0
- * @param array<int,string> $notes Item id => sentence (empty by default).
- * @param string            $kind  'post' or 'reply'.
- * @param int[]             $ids   Ids of the items on this page.
- */
-$jt_held_notes = $jt_held ? (array) apply_filters( 'jetonomy_held_item_notes', array(), $jt_kind, array_map( static fn( $r ) => (int) $r->id, $jt_held ) ) : array();
+$jt_held_notes = $jt_held ? Moderation_Service::held_notes( $jt_kind, array_map( static fn( $r ) => (int) $r->id, $jt_held ) ) : array();
 
 // Batch-resolve everything the cards need: parent posts (replies only), spaces,
 // and the WP user cache. Done here rather than inside approval-card.php so a
