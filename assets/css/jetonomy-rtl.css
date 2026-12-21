@@ -852,7 +852,7 @@
      they wrap onto the next row instead of squeezing "Post Reply" into two lines. */
   .jt-editor-foot .jt-btn { white-space: nowrap; }
   .jt-editor-foot > :last-child { flex-shrink: 0; margin-inline-start: auto; }
-  .jt-editor .jt-editor-error { margin: 0 var(--jt-space-3) var(--jt-space-3); }
+  .jt-editor .jt-editor-error { margin: var(--jt-space-3); }
   .jt-editor-hint { font-size: 0.9375rem; color: var(--jt-text-tertiary); }
 
   /* ── Card (sidebar) ── */
