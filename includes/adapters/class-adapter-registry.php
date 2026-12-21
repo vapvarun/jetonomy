@@ -350,12 +350,15 @@ class Adapter_Registry {
 	 */
 	public static function get_search_query(): Search_Query_Adapter {
 		$adapter = self::get_search();
-		if ( $adapter instanceof Search_Query_Adapter ) {
-			// Only the exact built-in engine applies the read rules in its own SQL; any other is re-checked.
-			return \Jetonomy\Search\Fulltext_Search::class === get_class( $adapter ) ? $adapter : new \Jetonomy\Search\Readable_Search( $adapter );
+		if ( ! $adapter instanceof Search_Query_Adapter ) {
+			$adapter = self::$search['fulltext'] ?? null;
 		}
-		$builtin = self::$search['fulltext'] ?? null;
-		return $builtin instanceof Search_Query_Adapter ? $builtin : new \Jetonomy\Search\Fulltext_Search();
+		if ( ! $adapter instanceof Search_Query_Adapter ) {
+			return new \Jetonomy\Search\Fulltext_Search();
+		}
+		// Only the exact built-in engine applies the read rules in its own SQL; any other is re-checked, whatever id
+		// it was registered under.
+		return \Jetonomy\Search\Fulltext_Search::class === get_class( $adapter ) ? $adapter : new \Jetonomy\Search\Readable_Search( $adapter );
 	}
 
 	public static function get_all_membership(): array {
