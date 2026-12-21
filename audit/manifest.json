@@ -3768,6 +3768,13 @@
       "consumed_by": []
     },
     {
+      "name": "jetonomy_post_card_time",
+      "type": "filter",
+      "args": "time, post, context",
+      "where": "includes/functions.php post_card_time() (topic row 'list' and feed card 'feed', since 2.2.2)",
+      "consumed_by": []
+    },
+    {
       "name": "jetonomy_show_topic_views_in_lists",
       "type": "filter",
       "where": "includes/functions.php echo_topic_views() (topic row and feed card, since 2.2.2)",

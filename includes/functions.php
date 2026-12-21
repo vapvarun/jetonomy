@@ -587,6 +587,31 @@ function count_noun( int $count, string $noun ): string {
 }
 
 /**
+ * The "x ago" a topic card shows: when the topic was created, unless the site filters it (for example to the latest
+ * reply, which is what list sorting follows).
+ *
+ * @since 2.2.2
+ *
+ * @param object $post    Topic row.
+ * @param string $context 'list' (forum, Q&A and ideas cards) or 'feed' (feed cards).
+ * @return string Human "x ago" text.
+ */
+function post_card_time( object $post, string $context = 'list' ): string {
+	/**
+	 * Filters the time a topic card shows, as a MySQL datetime in UTC. Return `$post->last_reply_at` to show the
+	 * latest activity, the time the "Latest" sort follows.
+	 *
+	 * @since 2.2.2
+	 *
+	 * @param string $time    Default: the topic's created_at.
+	 * @param object $post    Topic row.
+	 * @param string $context 'list' or 'feed'.
+	 */
+	$time = (string) apply_filters( 'jetonomy_post_card_time', (string) $post->created_at, $post, $context );
+	return time_ago( '' !== $time ? $time : (string) $post->created_at );
+}
+
+/**
  * A published topic's stored view count on a list row (topic row and feed card).
  *
  * Reads the stored number only: it carries no data-jt-view-post, so a list page never counts a view.
