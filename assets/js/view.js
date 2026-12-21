@@ -4963,6 +4963,12 @@ const { state, actions } = store( 'jetonomy', {
             let lastCheck = Date.now();
             let timer     = null;
             let stopped   = false;
+            // Screen readers hear about new replies here; the banner itself is a sticky button, which a live
+            // wrapper would un-stick. Created before any text lands in it, so the first change is announced.
+            const live = document.createElement( 'p' );
+            live.className = 'jt-sr-only';
+            live.setAttribute( 'role', 'status' );
+            repliesSection.appendChild( live );
 
             const schedule = () => {
                 clearTimeout( timer );
@@ -4984,8 +4990,9 @@ const { state, actions } = store( 'jetonomy', {
                         if ( newReplies > 0 ) {
                             let banner = document.querySelector( '.jt-new-replies-banner' );
                             if ( ! banner ) {
-                                banner = document.createElement( 'div' );
-                                banner.className = 'jt-new-replies-banner';
+                                banner = document.createElement( 'button' );
+                                banner.type = 'button';
+                                banner.className = 'jt-new-replies-banner jt-btn-fill';
                                 banner.addEventListener( 'click', () => {
                                     window.location.reload();
                                 } );
@@ -4995,6 +5002,7 @@ const { state, actions } = store( 'jetonomy', {
                                 ? ( state.i18n?.newRepliesRenamed || 'New replies. Click to refresh.' )
                                 // jt-terms-ok: only reached when the reply noun is not renamed (full plural forms).
                                 : /* translators: %s: number of new replies. */ _n( '%s new reply. Click to refresh.', '%s new replies. Click to refresh.', newReplies, 'jetonomy' ).replace( '%s', String( newReplies ) );
+                            live.textContent = banner.textContent;
                             interval = MIN_INTERVAL;                      // activity -> fast again
                         } else {
                             interval = Math.min( interval * 2, MAX_INTERVAL ); // idle -> back off

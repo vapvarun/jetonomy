@@ -280,6 +280,8 @@
   .jt-app button.jt-cat-chip-toggle[aria-expanded="true"] { background-color: var(--jt-accent-light) !important; color: var(--jt-accent-strong) !important; border-color: var(--jt-accent-ink) !important; }
   .jt-app button.jt-btn-fill:hover, .jt-app button.jt-btn-fill:focus-visible { background-color: var(--jt-accent-hover) !important; color: var(--jt-accent-hover-fg) !important; }
   /* A destructive filled button stays red: the reset above would paint it the accent blue. */
+  /* The new-replies banner is a filled button (jt-btn-fill) that floats over the replies, so it keeps its shadow. */
+  .jt-app button.jt-new-replies-banner { box-shadow: 0 4px 16px rgba(0,0,0,0.15) !important; }
   .jt-app button.jt-btn-fill.jt-btn-danger { background-color: var(--jt-danger-solid) !important; color: var(--jt-danger-fg) !important; }
   /* Hover/focus darkens the solid fill in both modes. --jt-danger-strong is a
      text-on-tint shade that turns light pink in dark (white on it was 1.84:1). */
@@ -1215,6 +1217,8 @@
     /* Sticky Reply on long threads: one tap to the composer (single-post.php). */
     .jt-app a.jt-reply-fab { position: fixed; inset-inline-end: var(--jt-space-4); bottom: max(var(--jt-space-4), calc(var(--jt-tab-bar-clearance, 0px) - var(--jt-space-2))); z-index: 998; display: inline-flex; align-items: center; gap: var(--jt-space-2); min-height: var(--jt-tap); padding-inline: var(--jt-space-4); border-radius: var(--jt-radius-full); background: var(--jt-accent); color: var(--jt-accent-fg); font-weight: 600; text-decoration: none; box-shadow: var(--jt-shadow-md); }
     .jt-app a.jt-reply-fab:hover, .jt-app a.jt-reply-fab:focus-visible { color: var(--jt-accent-hover-fg); background: var(--jt-accent-hover); }
+    /* The new-replies banner floats above the tab bar and the Reply button, not behind them. */
+    .jt-app .jt-new-replies-banner { bottom: calc(var(--jt-tab-bar-clearance, 0px) + var(--jt-tap) + var(--jt-space-3)); }
     .jt-container { padding-block-start: 0; }
 
     /* Composer toolbars (reply, new topic) stay on one row: the 44px
@@ -2572,12 +2576,13 @@
     margin: 16px auto; max-width: 300px;
     padding: 10px 20px; border-radius: var(--jt-radius-full);
     background: var(--jt-accent); color: var(--jt-accent-fg);
-    font-weight: 600; cursor: pointer;
+    border: 0; font: inherit; font-weight: 600; cursor: pointer;
     box-shadow: 0 4px 16px rgba(0,0,0,0.15);
     animation: jt-bounceIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
     transition: transform 0.2s;
   }
   .jt-new-replies-banner:hover { transform: scale(1.05); }
+  .jt-new-replies-banner:focus-visible { outline: 2px solid var(--jt-focus-ring); outline-offset: 2px; }
   @keyframes jt-bounceIn {
     from { opacity: 0; transform: scale(0.8) translateY(20px); }
     to { opacity: 1; transform: scale(1) translateY(0); }
