@@ -153,6 +153,32 @@ class Fulltext_Search implements Search_Query_Adapter {
 	}
 
 	/**
+	 * The topic MATCH predicate plus any topics an extension found another way (Pro's searchable custom fields), so
+	 * search and count agree. Extra ids still pass every other WHERE guard (status, visibility, space, blocks).
+	 *
+	 * @param string $q Raw query.
+	 * @return array{0:string,1:array,2:bool} [ sql, params, used_like ]
+	 */
+	private static function post_match( string $q ): array {
+		[ $sql, $params, $used_like ] = self::match_predicate( array( 'p.title', 'p.content_plain' ), $q );
+		/**
+		 * Filters extra topic ids that match a search, for text Jetonomy does not index (for example Pro's
+		 * searchable custom fields). Capped at 200 ids; every other search guard still applies to them.
+		 *
+		 * @since 2.2.2
+		 *
+		 * @param int[]  $ids Topic ids.
+		 * @param string $q   The search query.
+		 */
+		$extra = array_slice( array_values( array_filter( array_map( 'intval', (array) apply_filters( 'jetonomy_search_extra_post_ids', array(), $q ) ) ) ), 0, 200 );
+		if ( $extra ) {
+			$sql    = '(' . $sql . ' OR p.id IN (' . implode( ',', array_fill( 0, count( $extra ), '%d' ) ) . '))';
+			$params = array_merge( $params, $extra );
+		}
+		return array( $sql, $params, $used_like );
+	}
+
+	/**
 	 * Full-text search on jt_posts with optional date, author, tag, and sort filters.
 	 *
 	 * @param string      $q
@@ -188,7 +214,7 @@ class Fulltext_Search implements Search_Query_Adapter {
 		$params    = array();
 		if ( '' !== $q ) {
 			$boolean_q                                = self::build_boolean_query( $q );
-			[ $match_sql, $match_params, $used_like ] = self::match_predicate( array( 'p.title', 'p.content_plain' ), $q );
+			[ $match_sql, $match_params, $used_like ] = self::post_match( $q );
 			$where[]                                  = $match_sql;
 			$params                                   = $match_params;
 		} elseif ( 'relevance' === $sort ) {
@@ -536,7 +562,7 @@ class Fulltext_Search implements Search_Query_Adapter {
 		$where  = array( "p.status = 'publish'" );
 		$params = array();
 		if ( '' !== $q ) {
-			[ $match_sql, $match_params ] = self::match_predicate( array( 'p.title', 'p.content_plain' ), $q );
+			[ $match_sql, $match_params ] = self::post_match( $q );
 			$where[]                      = $match_sql;
 			$params                       = $match_params;
 		}

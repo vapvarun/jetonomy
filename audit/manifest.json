@@ -3775,6 +3775,13 @@
       "consumed_by": ["jetonomy-pro custom-fields require_fields_for_ability"]
     },
     {
+      "name": "jetonomy_search_extra_post_ids",
+      "type": "filter",
+      "args": "ids, q",
+      "where": "includes/search/class-fulltext-search.php post_match() (topic search and count, since 2.2.2)",
+      "consumed_by": ["jetonomy-pro custom-fields search_field_values"]
+    },
+    {
       "name": "jetonomy_post_card_time",
       "type": "filter",
       "args": "time, post, context",
