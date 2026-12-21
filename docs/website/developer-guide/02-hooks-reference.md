@@ -114,8 +114,8 @@ add_action( 'jetonomy_loaded', function ( \Jetonomy\Jetonomy $jetonomy ) {
 | `jetonomy_join_request_created`<br>_action_ | - | `request_id` | `includes/cli/journeys/class-member-journey.php` |
 | `jetonomy_join_request_denied`<br>_action_ | - | - | `includes/models/class-join-request.php` |
 | `jetonomy_max_space_pins`<br>_filter_ | - | - | `includes/api/class-posts-controller.php` |
-| `jetonomy_membership_activated`<br>_action_ | - | `user_id, level_id, adapter` | `includes/adapters/class-member-press-adapter.php` |
-| `jetonomy_membership_deactivated`<br>_action_ | - | `user_id, level_id, adapter` | `includes/adapters/class-member-press-adapter.php` |
+| `jetonomy_membership_activated`<br>_action_ | A membership adapter granted the member a level: a plan, a subscription, a group or a course enrolment, free or paid. It means access, not payment; to act only on bought levels, check `\Jetonomy\Adapters\Adapter_Registry::membership_level_is_purchase( $level_id )`. | `user_id, level_id, adapter` | `includes/adapters/class-member-press-adapter.php` |
+| `jetonomy_membership_deactivated`<br>_action_ | The member lost a level an adapter had granted (lapsed, cancelled, unenrolled). The counterpart of `jetonomy_membership_activated`. | `user_id, level_id, adapter` | `includes/adapters/class-member-press-adapter.php` |
 | `jetonomy_new_space_fields`<br>_action_ | Fires inside the create-space form, after the built-in fields. | - | `templates/views/new-space.php` |
 | `jetonomy_post_list_results_for_space`<br>_filter_ | Lets Pro extensions (site-announcements / super-sticky) inject cross-space pinned posts at the top of every space's view without each space… | `$results, $space_id, $user_id, $is_privileged, $sort, $offset` | `includes/models/class-post.php` |
 | `jetonomy_pro_ai_member_hourly_limit`<br>_filter_ ·_Pro_ | Filter the per-user hourly AI request limit. | - | `includes/extensions/ai/class-extension.php` |
