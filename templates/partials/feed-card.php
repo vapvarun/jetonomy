@@ -125,6 +125,7 @@ $author_name = '' !== $display['name'] ? $display['name'] : __( 'Anonymous', 'je
 				<span class="jt-unread-pill" aria-label="<?php printf( /* translators: %s: plural reply label. */ esc_attr__( 'You have unread %s', 'jetonomy' ), esc_attr( \Jetonomy\jetonomy_label( 'reply', true, true ) ) ); ?>"><?php esc_html_e( 'New', 'jetonomy' ); ?></span>
 			<?php endif; ?>
 		</a>
+		<?php \Jetonomy\echo_topic_views( $post ); ?>
 
 		<a class="jt-feed-act jt-feed-act-permalink" href="<?php echo esc_url( $post_url ); ?>">
 			<?php echo esc_html( sprintf( /* translators: %s: the topic or reply label. */ __( 'View %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', false, true ) ) ); ?>

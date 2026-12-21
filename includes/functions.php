@@ -587,6 +587,35 @@ function count_noun( int $count, string $noun ): string {
 }
 
 /**
+ * A published topic's stored view count on a list row (topic row and feed card).
+ *
+ * Reads the stored number only: it carries no data-jt-view-post, so a list page never counts a view.
+ *
+ * @param object $post Topic row.
+ */
+function echo_topic_views( object $post ): void {
+	/**
+	 * Whether topic lists show each topic's view count. The topic page always shows it.
+	 *
+	 * @since 2.2.2
+	 * @param bool   $show Default true.
+	 * @param object $post Topic row.
+	 */
+	if ( 'publish' !== ( $post->status ?? '' ) || ! apply_filters( 'jetonomy_show_topic_views_in_lists', true, $post ) ) {
+		return;
+	}
+	$views = (int) ( $post->view_count ?? 0 );
+	/* translators: %s: number of views. */
+	$label = sprintf( _n( '%s view', '%s views', $views, 'jetonomy' ), number_format_i18n( $views ) );
+	?>
+	<span class="jt-view-count jt-list-views" title="<?php echo esc_attr( $label ); ?>" aria-label="<?php echo esc_attr( $label ); ?>">
+		<?php jetonomy_echo_icon( 'eye', 14 ); ?>
+		<span class="n" aria-hidden="true"><?php echo esc_html( number_format_i18n( $views ) ); ?></span>
+	</span>
+	<?php
+}
+
+/**
  * The site owner's label for a "Space". Back-compat wrapper over jetonomy_label()
  * kept so all existing space_label() call sites (150+) keep working untouched.
  *

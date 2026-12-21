@@ -155,6 +155,7 @@ if ( $prefix_name && $space ) {
 				?>
 				<a class="jt-tag" href="<?php echo esc_url( $jt_tag_url ); ?>"><?php echo esc_html( $post_tag->name ); ?></a>
 			<?php endforeach; ?>
+			<?php \Jetonomy\echo_topic_views( $post ); ?>
 		</div>
 	</div>
 	<div class="jt-row-stat">

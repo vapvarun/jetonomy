@@ -252,6 +252,7 @@ Owners rename the built-in nouns under Settings > General > Terminology (Space, 
 | `jetonomy_show_sidebar_managed_by`<br>_filter_ | - | - | `templates/partials/sidebar.php` |
 | `jetonomy_show_sidebar_popular_tags`<br>_filter_ | Hide the Popular Tags widget. Called only when the owner has it switched on (since 2.1.0). | - | `templates/partials/sidebar.php` |
 | `jetonomy_show_sidebar_trending`<br>_filter_ | Hide the Trending widget. Called only when the owner has it switched on (since 2.1.0). | - | `templates/partials/sidebar.php` |
+| `jetonomy_show_topic_views_in_lists`<br>_filter_ | Return false to hide the view count on topic rows and feed cards. The topic page keeps it (since 2.2.2). | `show, post` | `includes/functions.php` |
 | `jetonomy_sidebar_about_after_meta`<br>_action_ | Fires inside the sidebar About card, after the meta tags. | `space_id` | `templates/partials/sidebar.php` |
 | `jetonomy_sidebar_after`<br>_action_ | Fires at the bottom of the Jetonomy sidebar, after all widgets render. | - | `templates/partials/sidebar.php` |
 | `jetonomy_sidebar_after_about`<br>_action_ | Fires in the sidebar immediately after the "About" space card closes. | - | `templates/partials/sidebar.php` |
