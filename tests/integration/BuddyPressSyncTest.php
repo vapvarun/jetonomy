@@ -135,6 +135,16 @@ class BuddyPressSyncTest extends WP_UnitTestCase {
 		$this->assertFalse( SpaceMember::is_member( $space, $this->member ) );
 	}
 
+	private function group( int $id, string $status, int $creator ): void {
+		self::$groups[ $id ] = (object) array(
+			'id'          => $id,
+			'name'        => 'Group ' . $id,
+			'description' => 'About group ' . $id,
+			'status'      => $status,
+			'creator_id'  => $creator,
+		);
+	}
+
 	/** Card 10598435974: the posted link_<id> is not trusted; the dropdown's rule decides. */
 	public function test_linking_a_space_the_member_does_not_run_is_refused(): void {
 		$space = $this->linked_space( 'active' );
@@ -166,5 +176,23 @@ class BuddyPressSyncTest extends WP_UnitTestCase {
 		ob_start();
 		$this->bp->group_forum_content();
 		$this->assertStringNotContainsString( 'This forum is private.', (string) ob_get_clean(), 'member' );
+	}
+
+	/** Card 10597651929: both group paths follow "Who can create spaces". */
+	public function test_group_screens_follow_who_can_create_spaces(): void {
+		update_option( 'jetonomy_settings', array( 'frontend_space_creation_roles' => array( 'administrator' ) ) );
+		wp_set_current_user( $this->member );
+		$this->group( 77, 'public', $this->member );
+		$this->group( 78, 'public', $this->member );
+		$_POST['jt_bp_forum_action'] = 'create';
+
+		$this->bp->save_group_forum_settings( 77 );
+		$this->bp->on_group_created( 78, self::$groups[78] );
+		$this->assertArrayNotHasKey( 77, self::$linked, 'Forum settings create' );
+		$this->assertArrayNotHasKey( 78, self::$linked, 'group creation' );
+
+		update_option( 'jetonomy_settings', array( 'frontend_space_creation_roles' => array( 'subscriber' ) ) );
+		$this->bp->save_group_forum_settings( 77 );
+		$this->assertArrayHasKey( 77, self::$linked, 'an allowed role still creates' );
 	}
 }

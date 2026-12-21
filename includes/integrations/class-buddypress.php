@@ -16,6 +16,7 @@ use Jetonomy\Models\Space;
 use Jetonomy\Models\SpaceMember;
 use Jetonomy\Models\Post;
 use Jetonomy\Models\UserProfile;
+use Jetonomy\Permissions\Capabilities;
 use Jetonomy\Permissions\Permission_Engine;
 
 /**
@@ -589,7 +590,7 @@ class BuddyPress {
 		// A silenced or banned member gets the group, not a forum space: the
 		// same refusal as every other create_space path.
 		$creator_id = (int) ( (int) $group->creator_id ?: get_current_user_id() );
-		if ( null !== \Jetonomy\Permissions\Permission_Engine::restriction_error( $creator_id, 'create_space' ) ) {
+		if ( ! self::may_create_space( $creator_id ) ) {
 			return;
 		}
 
@@ -1156,7 +1157,9 @@ class BuddyPress {
 			</label>
 			<select name="jt_bp_forum_action" id="jt-bp-forum-action">
 				<option value="none" <?php selected( ! $linked_space ); ?>><?php esc_html_e( 'No forum', 'jetonomy' ); ?></option>
-				<option value="create" <?php selected( false ); ?>><?php esc_html_e( 'Create new discussion forum', 'jetonomy' ); ?></option>
+				<?php if ( self::may_create_space( (int) $user_id ) ) : ?>
+					<option value="create"><?php esc_html_e( 'Create new discussion forum', 'jetonomy' ); ?></option>
+				<?php endif; ?>
 				<?php if ( ! empty( $available_spaces ) ) : ?>
 					<optgroup label="<?php esc_attr_e( 'Link existing forum', 'jetonomy' ); ?>">
 						<?php foreach ( $available_spaces as $space ) : ?>
@@ -1223,8 +1226,7 @@ class BuddyPress {
 		}
 
 		if ( 'create' === $action ) {
-			// Same refusal as on_group_created(): no new space for a restricted member.
-			if ( null !== \Jetonomy\Permissions\Permission_Engine::restriction_error( get_current_user_id(), 'create_space' ) ) {
+			if ( ! self::may_create_space( get_current_user_id() ) ) {
 				return;
 			}
 			// Unlink old space first.
@@ -1385,6 +1387,17 @@ class BuddyPress {
 	 */
 	public static function link_group_to_space( int $group_id, int $space_id ): void {
 		groups_update_groupmeta( $group_id, self::META_KEY, $space_id );
+	}
+
+	/**
+	 * Whether a member may get a new forum space from a group screen: the site's
+	 * "Who can create spaces" setting, and no silence or ban.
+	 *
+	 * @param int $user_id User ID.
+	 */
+	private static function may_create_space( int $user_id ): bool {
+		return Capabilities::can_create_space_frontend( $user_id )
+			&& null === Permission_Engine::restriction_error( $user_id, 'create_space' );
 	}
 
 	/**
