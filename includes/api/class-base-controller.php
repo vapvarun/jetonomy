@@ -477,6 +477,59 @@ abstract class Base_Controller extends WP_REST_Controller {
 	}
 
 	/**
+	 * Normalize an ISO 8601 or MySQL datetime string to MySQL datetime format.
+	 *
+	 * Returns null if the value cannot be parsed. Shared by /updates and the `since` delta param
+	 * on /notifications and /feed, so every `since` parses the same way.
+	 *
+	 * @param mixed $value
+	 * @return string|null
+	 */
+	protected function normalize_datetime( mixed $value ): ?string {
+		if ( empty( $value ) ) {
+			return null;
+		}
+
+		$value = (string) $value;
+
+		// Already MySQL datetime format: YYYY-MM-DD HH:MM:SS.
+		if ( preg_match( '/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $value ) ) {
+			return $value;
+		}
+
+		// Try parsing as ISO 8601 (e.g. 2026-03-18T12:00:00Z or with offset).
+		$timestamp = strtotime( $value );
+		if ( false === $timestamp ) {
+			return null;
+		}
+
+		return gmdate( 'Y-m-d H:i:s', $timestamp );
+	}
+
+	/**
+	 * The `since` arg for a list route: only rows created strictly after this UTC moment.
+	 *
+	 * Takes the same ISO-8601 the rows carry in `created_at_gmt` (e.g. 2026-12-21T04:30:36Z). A value that does
+	 * not parse is a 400 rest_invalid_param, never a silently unfiltered list.
+	 *
+	 * @param string        $description Arg description for the route index.
+	 * @param callable|null $also        Extra check given the request; returns true or a WP_Error.
+	 * @return array Arg schema.
+	 */
+	protected function since_param( string $description, ?callable $also = null ): array {
+		return array(
+			'type'              => 'string',
+			'description'       => $description,
+			'validate_callback' => function ( $value, $request ) use ( $also ) {
+				if ( null === $this->normalize_datetime( $value ) ) {
+					return new WP_Error( 'rest_invalid_param', __( 'Use an ISO-8601 UTC time such as 2026-12-21T04:30:36Z.', 'jetonomy' ) );
+				}
+				return $also ? $also( $request ) : true;
+			},
+		);
+	}
+
+	/**
 	 * Standard pagination args for route registration — supports cursor and legacy offset.
 	 */
 	public function get_collection_params(): array {

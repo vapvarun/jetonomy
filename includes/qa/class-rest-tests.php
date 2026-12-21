@@ -1247,6 +1247,57 @@ class REST_Tests {
 		// I4: GET /feed?sort=top — windowed top sort is accepted.
 		$r = $this->rest( 'GET', '/feed', array( 'sort' => 'top' ) );
 		$this->check( 'I4: GET /feed?sort=top â 200', 200 === $r->get_status(), "HTTP {$r->get_status()}" );
+
+		$this->test_app_deltas();
+	}
+
+	/**
+	 * DL1-DL6: the app's cheap refresh, `since` on /notifications and /feed?sort=new, and GET /app/counts (JET-PL-06).
+	 */
+	private function test_app_deltas(): void {
+		$was   = get_current_user_id();
+		$uid   = $this->test_user_id;
+		$all   = $this->rest( 'GET', '/notifications', array( 'limit' => 100 ), $uid )->get_data();
+		$rows  = (array) ( $all['data'] ?? array() );
+		$early = $this->rest( 'GET', '/notifications', array( 'since' => '2000-01-01T00:00:00Z' ), $uid )->get_data();
+		$head  = (string) ( $rows[0]['created_at_gmt'] ?? '2000-01-01T00:00:00Z' );
+		$after = (array) ( $this->rest( 'GET', '/notifications', array( 'since' => $head ), $uid )->get_data()['data'] ?? array() );
+		$newer = array_filter( $after, static fn( $n ) => strcmp( (string) $n['created_at_gmt'], $head ) > 0 );
+		$this->check(
+			'DL1: /notifications?since returns only rows strictly after it, and an early since returns the full total',
+			( $early['meta']['total'] ?? -1 ) === ( $all['meta']['total'] ?? -2 ) && count( $newer ) === count( $after ),
+			'total ' . ( $all['meta']['total'] ?? '?' ) . ' / since-early ' . ( $early['meta']['total'] ?? '?' ) . ' / after-head ' . count( $after )
+		);
+
+		$bad = $this->rest( 'GET', '/notifications', array( 'since' => 'not-a-time' ), $uid );
+		$this->check( 'DL2: an unparseable since is 400 rest_invalid_param', 400 === $bad->get_status() && 'rest_invalid_param' === ( $bad->get_data()['code'] ?? '' ), "HTTP {$bad->get_status()}" );
+
+		$feed  = (array) ( $this->rest( 'GET', '/feed', array( 'sort' => 'new' ), $uid )->get_data()['data'] ?? array() );
+		$older = (string) ( $feed[ count( $feed ) - 1 ]['created_at_gmt'] ?? '2000-01-01T00:00:00Z' );
+		$delta = (array) ( $this->rest( 'GET', '/feed', array( 'sort' => 'new', 'since' => $older ), $uid )->get_data()['data'] ?? array() );
+		$ok    = array() === array_filter( $delta, static fn( $p ) => strcmp( (string) $p['created_at_gmt'], $older ) <= 0 );
+		$this->check( 'DL3: /feed?sort=new&since returns only topics created strictly after it', $ok && count( $delta ) < max( 1, count( $feed ) ), count( $feed ) . ' -> ' . count( $delta ) );
+
+		$hot = $this->rest( 'GET', '/feed', array( 'since' => $older ), $uid );
+		$this->check( 'DL4: since with an offset-ordered sort (hot) is 400, never silently ignored', 400 === $hot->get_status() && 'rest_invalid_param' === ( $hot->get_data()['code'] ?? '' ), "HTTP {$hot->get_status()}" );
+
+		$guest = $this->rest( 'GET', '/app/counts', array(), 0 );
+		$c     = $this->rest( 'GET', '/app/counts', array(), $uid );
+		$cd    = (array) $c->get_data();
+		$bell  = (int) ( $this->rest( 'GET', '/notifications/unread-count', array(), $uid )->get_data()['count'] ?? -1 );
+		$msg   = $this->rest( 'GET', '/conversations/unread-count', array(), $uid );
+		$want  = 200 === $msg->get_status() ? (int) ( $msg->get_data()['data']['unread_count'] ?? -1 ) : null;
+		$this->check(
+			'DL5: /app/counts is 401 for a guest; for a member it matches /notifications/unread-count and /conversations/unread-count (null when messaging is off)',
+			401 === $guest->get_status() && 200 === $c->get_status() && ( $cd['notifications'] ?? null ) === $bell && array_key_exists( 'messages', $cd ) && $cd['messages'] === $want,
+			"guest {$guest->get_status()} member {$c->get_status()} " . wp_json_encode( $cd ) . " bell {$bell} msg " . wp_json_encode( $want )
+		);
+
+		add_filter( 'jetonomy_app_enabled', '__return_false', 99 );
+		$off = $this->rest( 'GET', '/app/counts', array(), $uid );
+		remove_filter( 'jetonomy_app_enabled', '__return_false', 99 );
+		wp_set_current_user( $was );
+		$this->check( 'DL6: app off → /app/counts is refused 403 jetonomy_app_disabled', 403 === $off->get_status() && 'jetonomy_app_disabled' === ( $off->get_data()['code'] ?? '' ), "HTTP {$off->get_status()}" );
 	}
 
 	/**

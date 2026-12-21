@@ -44,6 +44,60 @@ class App_Config_Controller extends Base_Controller {
 				'permission_callback' => '__return_true',
 			)
 		);
+
+		register_rest_route(
+			$this->namespace,
+			'/app/counts',
+			array(
+				'methods'             => \WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'get_counts' ),
+				// Read route: the signed-in check is in the callback (401), as on /notifications.
+				'permission_callback' => '__return_true',
+			)
+		);
+	}
+
+	/**
+	 * GET /app/counts: the app's badges in one call, { notifications, messages }.
+	 *
+	 * `messages` is null when private messaging is not available here; Pro fills it through jetonomy_app_counts.
+	 * Refused like every app door while the app is off for this site.
+	 */
+	public function get_counts(): WP_REST_Response|\WP_Error {
+		$user_id = $this->require_auth();
+		if ( is_wp_error( $user_id ) ) {
+			return $user_id;
+		}
+		if ( ! \Jetonomy\app_enabled() ) {
+			return \Jetonomy\app_disabled_error();
+		}
+
+		/**
+		 * Filter the app's badge counts.
+		 *
+		 * @since 2.2.2
+		 *
+		 * @param array<string,int|null> $counts  { notifications: unread notifications, messages: unread conversations, null = no messaging }.
+		 * @param int                    $user_id The signed-in member.
+		 */
+		$counts = (array) apply_filters(
+			'jetonomy_app_counts',
+			array(
+				'notifications' => \Jetonomy\Models\Notification::unread_count( $user_id ),
+				'messages'      => null,
+			),
+			$user_id
+		);
+
+		$response = new WP_REST_Response(
+			array(
+				'notifications' => (int) ( $counts['notifications'] ?? 0 ),
+				'messages'      => isset( $counts['messages'] ) ? (int) $counts['messages'] : null,
+			),
+			200
+		);
+		$response->header( 'Cache-Control', 'private, no-cache' );
+		return $response;
 	}
 
 	/**

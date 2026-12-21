@@ -51,6 +51,16 @@ class Feed_Controller extends Posts_Controller {
 							'minimum'     => 0,
 							'description' => __( 'Trailing window in days for sort=top (0 = all-time).', 'jetonomy' ),
 						),
+						// Hot and Top are offset-ordered, so "newer than" has no meaning there: 400, not a silently ignored param.
+						'since'       => $this->since_param(
+							// jt-terms-ok: REST arg description for API callers, not shown to members.
+							__( 'Only with sort=new (any other sort is a 400): topics created strictly after this UTC time (ISO-8601, as in created_at_gmt).', 'jetonomy' ),
+							static function ( $request ) {
+								return 'new' === $request->get_param( 'sort' )
+									? true
+									: new \WP_Error( 'rest_invalid_param', __( 'since works only with sort=new.', 'jetonomy' ) );
+							}
+						),
 					)
 				),
 			)
@@ -78,7 +88,8 @@ class Feed_Controller extends Posts_Controller {
 			$sort,
 			$limit,
 			$offset,
-			(int) $request->get_param( 'window_days' )
+			(int) $request->get_param( 'window_days' ),
+			(string) $this->normalize_datetime( $request->get_param( 'since' ) )
 		);
 
 		// Same two-phase batch enrichment the space list uses — author data,
