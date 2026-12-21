@@ -119,6 +119,9 @@ class BuddyPress {
 		add_action( 'groups_remove_member', array( $this, 'on_member_leave' ), 10, 2 );
 		add_action( 'groups_ban_member', array( $this, 'on_member_leave' ), 10, 2 );
 		add_action( 'groups_unban_member', array( $this, 'on_member_join' ), 10, 2 );
+		// An accepted invite or membership request adds the member without groups_join_group (user first, then group).
+		add_action( 'groups_accept_invite', array( $this, 'on_member_accepted' ), 10, 2 );
+		add_action( 'groups_membership_accepted', array( $this, 'on_member_accepted' ), 10, 2 );
 		add_action( 'groups_promote_member', array( $this, 'on_member_promote' ), 10, 3 );
 		add_action( 'groups_demote_member', array( $this, 'on_member_demote' ), 10, 2 );
 
@@ -711,6 +714,16 @@ class BuddyPress {
 				error_log( '[Jetonomy] BP member join sync: ' . $result->get_error_message() );
 			}
 		}
+	}
+
+	/**
+	 * An accepted invite or membership request is a join.
+	 *
+	 * @param int $user_id  User ID.
+	 * @param int $group_id Group ID.
+	 */
+	public function on_member_accepted( $user_id, $group_id ): void {
+		$this->on_member_join( (int) $group_id, (int) $user_id );
 	}
 
 	/**

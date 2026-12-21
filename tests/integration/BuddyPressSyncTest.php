@@ -204,4 +204,15 @@ class BuddyPressSyncTest extends WP_UnitTestCase {
 		do_action( 'groups_settings_updated', 77 );
 		$this->assertSame( 'private', Space::find( $space )->visibility );
 	}
+
+	/** Card 10598438136: an accepted invite and an accepted request join the space. */
+	public function test_an_accepted_invite_or_request_joins_the_space(): void {
+		$space   = $this->linked_space( 'active' );
+		$invited = self::factory()->user->create();
+
+		do_action( 'groups_accept_invite', $invited, 77, 1 );
+		do_action( 'groups_membership_accepted', $this->member, 77, true );
+		$this->assertTrue( SpaceMember::is_member( $space, $invited ), 'invite' );
+		$this->assertTrue( SpaceMember::is_member( $space, $this->member ), 'request' );
+	}
 }
