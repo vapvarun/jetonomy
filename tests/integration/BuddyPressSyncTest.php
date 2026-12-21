@@ -267,4 +267,32 @@ class BuddyPressSyncTest extends WP_UnitTestCase {
 		$this->assertTrue( \Jetonomy\Queue::is_queued( BuddyPress::SYNC_HOOK, array( 81, 501, 1 ) ), 'a paired group' );
 		$this->assertFalse( \Jetonomy\Queue::is_queued( BuddyPress::SYNC_HOOK, array( 82, 502, 1 ) ), 'another meta key' );
 	}
+
+	/** QA card 10627393210: an unchanged re-link (every space save sends one) does not re-add members who left. */
+	public function test_resaving_the_same_link_does_not_rerun_the_backfill(): void {
+		$space = $this->linked_space( 'active' );
+		\Jetonomy\Queue::cancel( BuddyPress::SYNC_HOOK );
+		BuddyPress::link_group_to_space( 77, $space );
+		$this->assertFalse( \Jetonomy\Queue::is_queued( BuddyPress::SYNC_HOOK, array( 77, $space, 1 ) ), 'same group, same space: nothing queued' );
+		BuddyPress::link_group_to_space( 78, $space );
+		$this->assertTrue( \Jetonomy\Queue::is_queued( BuddyPress::SYNC_HOOK, array( 78, $space, 1 ) ), 'a new link still backfills' );
+	}
+
+	/** QA card 10627393210: a join listener failing on one member does not stop later pages. */
+	public function test_a_failing_member_does_not_stop_the_next_page(): void {
+		$space             = $this->linked_space( 'active' );
+		$ids               = self::factory()->user->create_many( ( new \ReflectionClassConstant( BuddyPress::class, 'SYNC_PAGE' ) )->getValue() + 1 );
+		self::$members[77] = array_map( static fn( $id ) => (object) array( 'ID' => $id, 'is_admin' => 0, 'is_mod' => 0 ), $ids );
+		$boom              = static function () {
+			throw new \RuntimeException( 'listener failed' );
+		};
+		add_action( 'jetonomy_user_joined_space', $boom );
+		try {
+			$this->bp->sync_group_members( 77, $space, 1 );
+		} catch ( \RuntimeException $e ) {
+			unset( $e );
+		}
+		remove_action( 'jetonomy_user_joined_space', $boom );
+		$this->assertTrue( \Jetonomy\Queue::is_queued( BuddyPress::SYNC_HOOK, array( 77, $space, 2 ) ), 'page 2 is queued even though page 1 failed' );
+	}
 }

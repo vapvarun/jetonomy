@@ -1418,6 +1418,11 @@ class BuddyPress {
 	 * @param int $space_id Jetonomy Space ID.
 	 */
 	public static function link_group_to_space( int $group_id, int $space_id ): void {
+		// Re-saving an unchanged link (every space save sends it) must not re-run the backfill: it would add back
+		// members who left the space but stayed in the group.
+		if ( (int) groups_get_groupmeta( $group_id, self::META_KEY, true ) === $space_id ) {
+			return;
+		}
 		groups_update_groupmeta( $group_id, self::META_KEY, $space_id );
 		Queue::async_once( self::SYNC_HOOK, array( $group_id, $space_id, 1 ) );
 	}
@@ -1448,9 +1453,17 @@ class BuddyPress {
 				'page'                => $page,
 				'exclude_admins_mods' => false,
 				'exclude_banned'      => true,
+				// Oldest first, so members joining during the run land on later pages instead of shifting this one.
+				// shortcut: a member who leaves during the run (minutes) shifts later pages by one, so one member can be
+				// missed; BuddyPress pages by number only, move to a keyset query if that ever matters.
+				'type'                => 'first_joined',
 			)
 		);
 		$members = array_values( (array) ( $result['members'] ?? array() ) );
+		// Queue the next page first, so a join listener that fails on one member cannot end the whole backfill.
+		if ( count( $members ) === self::SYNC_PAGE ) {
+			Queue::async( self::SYNC_HOOK, array( $group_id, $space_id, $page + 1 ) );
+		}
 		$ids     = array_map( static fn( $m ) => (int) ( $m->ID ?? $m->id ?? 0 ), $members );
 		$already = array_flip( SpaceMember::members_among( $space_id, $ids ) );
 		$failed  = 0;
@@ -1466,10 +1479,6 @@ class BuddyPress {
 		if ( $failed ) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 			error_log( "[Jetonomy] BP member backfill: {$failed} of group {$group_id}'s members could not join space {$space_id} (banned, or the space is closed)." );
-		}
-
-		if ( count( $members ) === self::SYNC_PAGE ) {
-			Queue::async( self::SYNC_HOOK, array( $group_id, $space_id, $page + 1 ) );
 		}
 	}
 
