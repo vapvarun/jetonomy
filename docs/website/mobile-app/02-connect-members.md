@@ -33,6 +33,21 @@ Each person creates their own:
 
 > Application Passwords require your site to be served over HTTPS in production. Some security plugins disable them - if sign-in fails, confirm Application Passwords are enabled.
 
+## If members can sign in but cannot post
+
+Some hosts run PHP as CGI or FastCGI and drop the `Authorization` header before WordPress sees it. The app then signs in but every post, reply or vote fails with "Sorry, you are not allowed to do that" or a 401. Ask your host to pass the header through, or add one line yourself:
+
+- **Apache (`.htaccess`)** - WordPress adds this line itself since version 5.6. If your `.htaccess` was written before then or by hand, add it inside the `# BEGIN WordPress` block, after `RewriteEngine On`:
+  ```apache
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+  ```
+- **Nginx with PHP-FPM** - add this to the `location ~ \.php$` block, then reload Nginx:
+  ```nginx
+  fastcgi_param HTTP_AUTHORIZATION $http_authorization;
+  ```
+
+Jetonomy reads the header under both names hosts use (`HTTP_AUTHORIZATION` and `REDIRECT_HTTP_AUTHORIZATION`), so no plugin setting is needed once the host passes it.
+
 ## Admins vs members - automatic
 
 The app reads each person's role from WordPress, so there is nothing extra to set up:
