@@ -24,7 +24,17 @@ class BuddyPressSyncTest extends WP_UnitTestCase {
 	/** @var array<int,int> group id => space id, read by the stub groups_get_groupmeta(). */
 	public static array $linked = array();
 
+	/** @var array<int,object> group id => group, read by the stub groups_get_group(). */
+	public static array $groups = array();
+
+	/** @var array<int,object[]> group id => members (ID, is_admin, is_mod), read by the stub groups_get_group_members(). */
+	public static array $members = array();
+
+	/** The group the stub bp_get_current_group_id() reports. */
+	public static int $current = 0;
+
 	private int $member;
+	private BuddyPress $bp;
 	private int $cat;
 
 	public static function set_up_before_class(): void {
@@ -32,7 +42,16 @@ class BuddyPressSyncTest extends WP_UnitTestCase {
 		if ( function_exists( 'groups_get_groupmeta' ) ) {
 			return; // Real BuddyPress is loaded; leave its functions alone.
 		}
-		eval( 'function groups_get_groupmeta( $group_id, $key = "", $single = true ) { return \Jetonomy\Tests\Integration\BuddyPressSyncTest::$linked[ (int) $group_id ] ?? ""; }' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- test stub for a function BuddyPress defines.
+		$t = '\\Jetonomy\\Tests\\Integration\\BuddyPressSyncTest';
+		// phpcs:disable Squiz.PHP.Eval.Discouraged -- test stubs for functions BuddyPress defines.
+		eval( 'function groups_get_groupmeta( $group_id, $key = "", $single = true ) { return ' . $t . '::$linked[ (int) $group_id ] ?? ""; }' );
+		eval( 'function groups_update_groupmeta( $group_id, $key, $value ) { ' . $t . '::$linked[ (int) $group_id ] = (int) $value; return true; }' );
+		eval( 'function groups_delete_groupmeta( $group_id, $key = "" ) { unset( ' . $t . '::$linked[ (int) $group_id ] ); return true; }' );
+		eval( 'function groups_get_group( $group_id ) { return ' . $t . '::$groups[ (int) $group_id ] ?? null; }' );
+		eval( 'function groups_get_group_members( $args = array() ) { $m = ' . $t . '::$members[ (int) $args["group_id"] ] ?? array(); return array( "members" => array_slice( $m, ( $args["page"] - 1 ) * $args["per_page"], $args["per_page"] ), "count" => count( $m ) ); }' );
+		eval( 'function bp_get_current_group_id() { return ' . $t . '::$current; }' );
+		eval( 'function buddypress() { global $wpdb; return (object) array( "groups" => (object) array( "table_name_groupmeta" => $wpdb->prefix . "bp_groups_groupmeta" ) ); }' );
+		// phpcs:enable Squiz.PHP.Eval.Discouraged
 	}
 
 	public function set_up(): void {
@@ -42,7 +61,14 @@ class BuddyPressSyncTest extends WP_UnitTestCase {
 		}
 		Schema::create_tables();
 		\Jetonomy\Cache::flush();
-		self::$linked = array();
+		self::$linked  = array();
+		self::$groups  = array();
+		self::$members = array();
+		self::$current = 0;
+		$_POST         = array();
+		global $wpdb;
+		// find_group_by_space() reads BuddyPress's group meta table; an empty one says "not linked elsewhere".
+		$wpdb->query( "CREATE TABLE IF NOT EXISTS {$wpdb->prefix}bp_groups_groupmeta ( id bigint(20) NOT NULL AUTO_INCREMENT, group_id bigint(20) NOT NULL, meta_key varchar(255), meta_value longtext, PRIMARY KEY (id) )" ); // phpcs:ignore WordPress.DB
 		$this->member = self::factory()->user->create( array( 'role' => 'subscriber' ) );
 		$this->cat    = (int) Category::create(
 			array(
@@ -51,7 +77,7 @@ class BuddyPressSyncTest extends WP_UnitTestCase {
 			)
 		);
 		require_once JETONOMY_DIR . 'includes/integrations/class-buddypress.php';
-		new BuddyPress(); // Registers the groups_* handlers; the test case restores the hooks afterwards.
+		$this->bp = new BuddyPress(); // Registers the groups_* handlers; the test case restores the hooks afterwards.
 	}
 
 	private function linked_space( string $status ): int {
@@ -107,5 +133,38 @@ class BuddyPressSyncTest extends WP_UnitTestCase {
 
 		do_action( 'groups_leave_group', 77, $this->member );
 		$this->assertFalse( SpaceMember::is_member( $space, $this->member ) );
+	}
+
+	/** Card 10598435974: the posted link_<id> is not trusted; the dropdown's rule decides. */
+	public function test_linking_a_space_the_member_does_not_run_is_refused(): void {
+		$space = $this->linked_space( 'active' );
+		unset( self::$linked[77] );
+		wp_set_current_user( $this->member );
+		$_POST['jt_bp_forum_action'] = 'link_' . $space;
+
+		$this->bp->save_group_forum_settings( 77 );
+		$this->assertArrayNotHasKey( 77, self::$linked, 'a forged link to another member\'s space' );
+
+		SpaceMember::add( $space, $this->member, 'admin' );
+		$this->bp->save_group_forum_settings( 77 );
+		$this->assertSame( $space, self::$linked[77] ?? null, 'a space the member runs' );
+	}
+
+	/** Card 10598435974: the group Forum tab applies the space's read rule. */
+	public function test_the_group_forum_tab_keeps_a_private_space_private(): void {
+		$space = $this->linked_space( 'active' );
+		Space::update( $space, array( 'visibility' => 'private' ) );
+		self::$current = 77;
+
+		wp_set_current_user( 0 );
+		ob_start();
+		$this->bp->group_forum_content();
+		$this->assertStringContainsString( 'This forum is private.', (string) ob_get_clean(), 'guest' );
+
+		SpaceMember::add( $space, $this->member );
+		wp_set_current_user( $this->member );
+		ob_start();
+		$this->bp->group_forum_content();
+		$this->assertStringNotContainsString( 'This forum is private.', (string) ob_get_clean(), 'member' );
 	}
 }

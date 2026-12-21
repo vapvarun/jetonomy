@@ -16,6 +16,7 @@ use Jetonomy\Models\Space;
 use Jetonomy\Models\SpaceMember;
 use Jetonomy\Models\Post;
 use Jetonomy\Models\UserProfile;
+use Jetonomy\Permissions\Permission_Engine;
 
 /**
  * BuddyPress integration — Groups ↔ Spaces.
@@ -825,6 +826,12 @@ class BuddyPress {
 			return;
 		}
 
+		// The group tab is not a way around the space's own read rule.
+		if ( ! Space::readable_by_viewer( $space, (int) get_current_user_id() ) ) {
+			echo '<p class="jt-bp-empty">' . esc_html__( 'This forum is private.', 'jetonomy' ) . '</p>';
+			return;
+		}
+
 		// Visibility-aware listing so BuddyPress activity-stream widgets don't
 		// surface private topics to non-author, non-privileged viewers
 		// Uses the same gate as the space template.
@@ -1259,7 +1266,9 @@ class BuddyPress {
 		// Link existing space: action = "link_{space_id}".
 		if ( 0 === strpos( $action, 'link_' ) ) {
 			$target_space = absint( substr( $action, 5 ) );
-			if ( $target_space && Space::find( $target_space ) ) {
+			// Only a space the member may run, the same rule as the dropdown (list_linkable): the posted value is not trusted.
+			if ( $target_space && $target_space !== $current_space && Space::find( $target_space )
+				&& Permission_Engine::is_space_privileged( get_current_user_id(), $target_space ) ) {
 				// Prevent linking a space already linked to another group.
 				$already_linked = self::find_group_by_space( $target_space );
 				if ( $already_linked && $already_linked !== $group_id ) {
