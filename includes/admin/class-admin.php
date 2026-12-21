@@ -1587,12 +1587,6 @@ class Admin {
 	public function render_moderation(): void {
 		$per_page = 20;
 
-		// Per-tab paged params.
-		$paged_posts   = max( 1, absint( $_GET['paged_posts'] ?? 1 ) );
-		$paged_replies = max( 1, absint( $_GET['paged_replies'] ?? 1 ) );
-		$paged_flags   = max( 1, absint( $_GET['paged_flags'] ?? 1 ) );
-		$paged_banned  = max( 1, absint( $_GET['paged_banned'] ?? 1 ) );
-
 		// Site moderators (not administrators) never see the queue of a private
 		// or hidden space they cannot read - rows and totals alike.
 		$skip          = \Jetonomy\Moderation\Moderation_Permissions::unreadable_space_ids( get_current_user_id() );
@@ -1601,6 +1595,17 @@ class Admin {
 		$total_replies = Reply::count_by_status( array( 'pending' ), $scope );
 		$total_flags   = Flag::count_pending( $skip );
 		$total_banned  = Restriction::count_active();
+
+		// Per-tab page, at most the last page: handling the last item of the last page, or an old link, would
+		// otherwise open an empty page.
+		$page          = static fn( string $key, int $total ): int => min(
+			max( 1, absint( $_GET[ $key ] ?? 1 ) ), // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only paging.
+			max( 1, (int) ceil( $total / $per_page ) )
+		);
+		$paged_posts   = $page( 'paged_posts', $total_posts );
+		$paged_replies = $page( 'paged_replies', $total_replies );
+		$paged_flags   = $page( 'paged_flags', $total_flags );
+		$paged_banned  = $page( 'paged_banned', $total_banned );
 
 		$pending_posts   = Post::list_pending_with_space( $per_page, jetonomy_page_offset( $paged_posts, $per_page ), $skip );
 		$pending_replies = Reply::list_pending_with_post( $per_page, jetonomy_page_offset( $paged_replies, $per_page ), $skip );
