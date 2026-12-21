@@ -89,7 +89,7 @@ class AppDeltaAndCountsTest extends WP_UnitTestCase {
 		return $id;
 	}
 
-	public function test_notifications_since_returns_only_strictly_newer_rows_newest_first(): void {
+	public function test_notifications_since_returns_rows_at_or_after_it_newest_first(): void {
 		$this->notify_at( '2026-12-21 04:00:00' );
 		$edge  = $this->notify_at( '2026-12-21 04:30:36' );
 		$newer = $this->notify_at( '2026-12-21 05:00:00' );
@@ -100,9 +100,9 @@ class AppDeltaAndCountsTest extends WP_UnitTestCase {
 		$ids = wp_list_pluck( $r->get_data()['data'], 'id' );
 
 		$this->assertSame( 200, $r->get_status() );
-		$this->assertSame( array( $new2, $newer ), array_map( 'intval', $ids ), 'Strictly after since, newest first.' );
-		$this->assertNotContains( $edge, $ids );
-		$this->assertSame( 2, $r->get_data()['meta']['total'] );
+		// Inclusive: created_at is whole seconds, so a row written later in the same second as the last sync is kept.
+		$this->assertSame( array( $new2, $newer, $edge ), array_map( 'intval', $ids ), 'At or after since, newest first.' );
+		$this->assertSame( 3, $r->get_data()['meta']['total'] );
 		$this->assertCount( 4, $this->get( '/notifications' )->get_data()['data'], 'Without since nothing changes.' );
 	}
 
