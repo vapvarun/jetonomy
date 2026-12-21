@@ -29,6 +29,13 @@ class BuddyPress {
 	 */
 	const META_KEY = 'jetonomy_space_id';
 
+	/** BuddyPress group status => Jetonomy space visibility. */
+	private const VISIBILITY = array(
+		'public'  => 'public',
+		'private' => 'private',
+		'hidden'  => 'hidden',
+	);
+
 	/**
 	 * Option key controlling whether new Jetonomy topics broadcast to the
 	 * paired BuddyPress group's activity stream. Defaults to '1' (on).
@@ -103,6 +110,8 @@ class BuddyPress {
 		add_action( 'groups_created_group', array( $this, 'on_group_created' ), 10, 2 );
 		add_action( 'groups_delete_group', array( $this, 'on_group_deleted' ), 10, 1 );
 		add_action( 'groups_details_updated', array( $this, 'on_group_updated' ), 10, 1 );
+		// Privacy is saved on the group's Settings screen, which fires this and not groups_details_updated.
+		add_action( 'groups_settings_updated', array( $this, 'on_group_settings_updated' ), 10, 1 );
 
 		// Member sync.
 		add_action( 'groups_join_group', array( $this, 'on_member_join' ), 10, 2 );
@@ -595,14 +604,7 @@ class BuddyPress {
 		}
 
 		// Explicitly requested: create a linked space for the new group.
-		$visibility_map = array(
-			'public'  => 'public',
-			'private' => 'private',
-			'hidden'  => 'hidden',
-		);
-
-		$bp_status  = $group->status ?? 'public';
-		$visibility = $visibility_map[ $bp_status ] ?? 'public';
+		$visibility = self::VISIBILITY[ $group->status ?? 'public' ] ?? 'public';
 
 		$space_id = Space::create(
 			array(
@@ -653,12 +655,6 @@ class BuddyPress {
 			return;
 		}
 
-		$visibility_map = array(
-			'public'  => 'public',
-			'private' => 'private',
-			'hidden'  => 'hidden',
-		);
-
 		$data = array();
 		if ( ! empty( $group->name ) ) {
 			$data['title'] = $group->name;
@@ -666,12 +662,25 @@ class BuddyPress {
 		if ( isset( $group->description ) ) {
 			$data['description'] = $group->description;
 		}
-		if ( ! empty( $group->status ) && isset( $visibility_map[ $group->status ] ) ) {
-			$data['visibility'] = $visibility_map[ $group->status ];
+		if ( ! empty( $group->status ) && isset( self::VISIBILITY[ $group->status ] ) ) {
+			$data['visibility'] = self::VISIBILITY[ $group->status ];
 		}
 
 		if ( ! empty( $data ) ) {
 			Space::update( $space_id, $data );
+		}
+	}
+
+	/**
+	 * Keep the linked space's visibility in step with the group's privacy setting.
+	 *
+	 * @param int $group_id Group ID.
+	 */
+	public function on_group_settings_updated( int $group_id ): void {
+		$space_id = $this->get_linked_space( $group_id );
+		$group    = $space_id ? groups_get_group( $group_id ) : null;
+		if ( $group && isset( self::VISIBILITY[ $group->status ?? '' ] ) ) {
+			Space::update( $space_id, array( 'visibility' => self::VISIBILITY[ $group->status ] ) );
 		}
 	}
 
@@ -1234,19 +1243,13 @@ class BuddyPress {
 				self::unlink_group( $group_id );
 			}
 
-			$group          = groups_get_group( $group_id );
-			$visibility_map = array(
-				'public'  => 'public',
-				'private' => 'private',
-				'hidden'  => 'hidden',
-			);
-			$bp_status      = $group->status ?? 'public';
-			$space_id       = Space::create(
+			$group    = groups_get_group( $group_id );
+			$space_id = Space::create(
 				array(
 					'title'       => $group->name ?? __( 'Group Forum', 'jetonomy' ),
 					'slug'        => ( $group->name ?? 'group' ) . '-forum',
 					'description' => $group->description,
-					'visibility'  => $visibility_map[ $bp_status ] ?? 'public',
+					'visibility'  => self::VISIBILITY[ $group->status ?? 'public' ] ?? 'public',
 					'author_id'   => (int) $group->creator_id ?: get_current_user_id(),
 				)
 			);

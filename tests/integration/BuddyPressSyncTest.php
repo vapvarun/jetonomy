@@ -195,4 +195,13 @@ class BuddyPressSyncTest extends WP_UnitTestCase {
 		$this->bp->save_group_forum_settings( 77 );
 		$this->assertArrayHasKey( 77, self::$linked, 'an allowed role still creates' );
 	}
+
+	/** Card 10598436670: privacy saved on the group's Settings screen reaches the space. */
+	public function test_group_privacy_from_the_settings_screen_reaches_the_space(): void {
+		$space = $this->linked_space( 'active' );
+		$this->group( 77, 'private', 1 );
+
+		do_action( 'groups_settings_updated', 77 );
+		$this->assertSame( 'private', Space::find( $space )->visibility );
+	}
 }
