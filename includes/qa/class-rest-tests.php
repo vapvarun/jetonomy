@@ -1250,6 +1250,10 @@ class REST_Tests {
 
 		$this->test_app_deltas();
 		$this->test_etags();
+
+		// EA1: the app is Pro-only, so only Pro names the app the site expects (JET-PL-08).
+		$expected = $this->rest( 'GET', '/app/config' )->get_data()['expected_app'] ?? null;
+		$this->check( 'EA1: /app/config names the expected app (jetonomy unless white-labelled) with Pro active, and sends no key without Pro', defined( 'JETONOMY_PRO_VERSION' ) ? apply_filters( 'jetonomy_pro_expected_app', 'jetonomy' ) === $expected : null === $expected, wp_json_encode( $expected ) );
 	}
 
 	/**
