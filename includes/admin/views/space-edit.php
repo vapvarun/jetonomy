@@ -615,7 +615,12 @@ $edit_url   = admin_url( 'admin.php?page=jetonomy-spaces&action=edit&space_id=' 
 								break;
 							case 'value':
 								echo esc_html( $display_value );
-								if ( 'membership' === $rule->rule_type && ! empty( $rule->rule_value ) && ! \Jetonomy\Adapters\Adapter_Registry::membership_level_available( (string) $rule->rule_value ) ) {
+								$jt_closed = 'membership' === $rule->rule_type && ! empty( $rule->rule_value ) ? \Jetonomy\Adapters\Adapter_Registry::membership_level_closed_note( (string) $rule->rule_value ) : '';
+								if ( '' !== $jt_closed ) {
+									// Still there, closed for now: keep the rule, it lets people back in once reopened.
+									echo ' <span class="jt-rule-unavailable">' . esc_html__( 'Closed for now', 'jetonomy' ) . '</span>';
+									echo '<span class="description jt-rule-unavailable__why">' . esc_html( $jt_closed ) . '</span>';
+								} elseif ( 'membership' === $rule->rule_type && ! empty( $rule->rule_value ) && ! \Jetonomy\Adapters\Adapter_Registry::membership_level_available( (string) $rule->rule_value ) ) {
 									$jt_kind = (string) ( $described['kind'] ?? '' );
 									echo ' <span class="jt-rule-unavailable">' . esc_html(
 										'' !== $jt_kind

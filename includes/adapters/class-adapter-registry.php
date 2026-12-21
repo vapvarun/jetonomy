@@ -234,6 +234,19 @@ class Adapter_Registry {
 	}
 
 	/**
+	 * For the site owner: why a level that still exists lets nobody in right now (closed on the provider's side),
+	 * or '' when the adapter has nothing to say, in which case an unavailable level is a deleted one. Adapters may
+	 * implement an optional `level_closed_note( string $level_id ): string`.
+	 *
+	 * @param string $level_id Stored rule value.
+	 */
+	public static function membership_level_closed_note( string $level_id ): string {
+		$adapter_id = '' !== $level_id ? self::level_owner( $level_id )['adapter'] : '';
+		$adapter    = self::$membership[ $adapter_id ] ?? null;
+		return $adapter && method_exists( $adapter, 'level_closed_note' ) ? (string) $adapter->level_closed_note( $level_id ) : '';
+	}
+
+	/**
 	 * Where a visitor goes to BUY the membership level a space requires.
 	 *
 	 * Telling somebody "this needs the VIP tier" without a way to get it is
