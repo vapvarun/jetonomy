@@ -387,7 +387,7 @@ class Users_Controller extends Base_Controller {
 		// constantly; a short private cache absorbs the churn without a
 		// server-side payload cache stacking over the row caches.
 		$response->header( 'Cache-Control', 'private, max-age=30' );
-		return $response;
+		return $this->etag_response( $request, $response );
 	}
 
 	/**

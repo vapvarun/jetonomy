@@ -219,7 +219,7 @@ class App_Config_Controller extends Base_Controller {
 		// save three autoloaded option reads. No server cache on top
 		// (ownership map: one tier per datum).
 		$response->header( 'Cache-Control', 'public, max-age=300' );
-		return $response;
+		return $this->etag_response( $request, $response, $data['config_version'] );
 	}
 
 	/**

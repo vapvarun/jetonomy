@@ -122,7 +122,7 @@ class Categories_Controller extends Base_Controller {
 			$items[]          = $item;
 		}
 
-		return $this->paginated_response( $items, array( 'total' => count( $items ) ) );
+		return $this->etag_response( $request, $this->paginated_response( $items, array( 'total' => count( $items ) ) ) );
 	}
 
 	/**

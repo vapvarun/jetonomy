@@ -1249,6 +1249,7 @@ class REST_Tests {
 		$this->check( 'I4: GET /feed?sort=top â 200', 200 === $r->get_status(), "HTTP {$r->get_status()}" );
 
 		$this->test_app_deltas();
+		$this->test_etags();
 	}
 
 	/**
@@ -1298,6 +1299,43 @@ class REST_Tests {
 		remove_filter( 'jetonomy_app_enabled', '__return_false', 99 );
 		wp_set_current_user( $was );
 		$this->check( 'DL6: app off → /app/counts is refused 403 jetonomy_app_disabled', 403 === $off->get_status() && 'jetonomy_app_disabled' === ( $off->get_data()['code'] ?? '' ), "HTTP {$off->get_status()}" );
+	}
+
+	/**
+	 * ET1-ET4: ETag + 304 on the routes the app re-reads on focus (JET-PL-05).
+	 */
+	private function test_etags(): void {
+		$was  = get_current_user_id();
+		$send = static function ( string $route, string $tag = '' ): \WP_REST_Response {
+			$request = new \WP_REST_Request( 'GET', '/jetonomy/v1' . $route );
+			if ( '' !== $tag ) {
+				$request->set_header( 'If-None-Match', $tag );
+			}
+			return rest_ensure_response( rest_do_request( $request ) );
+		};
+
+		$config = $send( '/app/config' );
+		$tag    = (string) ( $config->get_headers()['ETag'] ?? '' );
+		$replay = $send( '/app/config', $tag );
+		$this->check( 'ET1: /app/config ETag is its config_version; a replay is an empty 304', '"' . ( $config->get_data()['config_version'] ?? '' ) . '"' === $tag && 304 === $replay->get_status() && null === $replay->get_data(), "{$tag} -> HTTP {$replay->get_status()}" );
+
+		wp_set_current_user( $this->test_user_id );
+		$ok = true;
+		foreach ( array( '/spaces', '/categories' ) as $route ) {
+			$tag = (string) ( $send( $route )->get_headers()['ETag'] ?? '' );
+			$ok  = $ok && '' !== $tag && 304 === $send( $route, $tag )->get_status() && 200 === $send( $route, '"stale"' )->get_status();
+		}
+		$this->check( 'ET2: /spaces and /categories answer 304 on their ETag and 200 on a stale one', $ok );
+
+		$me     = $send( '/users/me' );
+		$tag    = (string) ( $me->get_headers()['ETag'] ?? '' );
+		$replay = $send( '/users/me', $tag );
+		$this->check( 'ET3: /users/me replays as a private 304', 304 === $replay->get_status() && str_contains( (string) ( $replay->get_headers()['Cache-Control'] ?? '' ), 'private' ), "HTTP {$replay->get_status()}" );
+
+		wp_set_current_user( $this->admin_id );
+		$other = $send( '/users/me', $tag );
+		$this->check( "ET4: another member sending that /users/me ETag gets their own 200, never a 304", 200 === $other->get_status() && (int) ( $other->get_data()['user_id'] ?? 0 ) === $this->admin_id, "HTTP {$other->get_status()}" );
+		wp_set_current_user( $was );
 	}
 
 	/**

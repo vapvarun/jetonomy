@@ -530,6 +530,34 @@ abstract class Base_Controller extends WP_REST_Controller {
 	}
 
 	/**
+	 * Send an ETag, and answer 304 with no body when the client's If-None-Match already holds it.
+	 *
+	 * The one ETag helper for every GET the app re-reads on focus (/app/config, /spaces, /categories, /users/me).
+	 * With no `$tag`, the tag is the md5 of the exact data this response sends plus the viewer id: it cannot go stale,
+	 * and one member's tag never matches another member's response. The 304 keeps the response's headers
+	 * (ETag, Cache-Control), so a private response stays private.
+	 *
+	 * @param WP_REST_Request  $request  The GET request.
+	 * @param WP_REST_Response $response The full response the route would send.
+	 * @param string|null      $tag      A tag the route already has (the /app/config config_version), or null to derive it.
+	 * @return WP_REST_Response The response with an ETag, or an empty 304.
+	 */
+	protected function etag_response( WP_REST_Request $request, WP_REST_Response $response, ?string $tag = null ): WP_REST_Response {
+		$etag = '"' . ( $tag ?? md5( get_current_user_id() . '|' . wp_json_encode( $response->get_data() ) ) ) . '"';
+		$response->header( 'ETag', $etag );
+
+		foreach ( array_map( 'trim', explode( ',', (string) $request->get_header( 'if_none_match' ) ) ) as $sent ) {
+			// A weak validator (W/"...") matches too: If-None-Match uses the weak comparison (RFC 9110 13.1.2).
+			if ( '*' === $sent || preg_replace( '#^W/#', '', $sent ) === $etag ) {
+				$not_modified = new WP_REST_Response( null, 304 );
+				$not_modified->set_headers( $response->get_headers() );
+				return $not_modified;
+			}
+		}
+		return $response;
+	}
+
+	/**
 	 * Standard pagination args for route registration — supports cursor and legacy offset.
 	 */
 	public function get_collection_params(): array {

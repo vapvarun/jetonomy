@@ -621,7 +621,7 @@ class Spaces_Controller extends Base_Controller {
 
 		$response->header( 'X-WP-TotalPages', (string) $total_pages );
 
-		return $response;
+		return $this->etag_response( $request, $response );
 	}
 
 	/**
