@@ -133,6 +133,10 @@ class Message_Composer {
 			case 'reaction':
 				return self::build_vote_or_reaction( $row, $type, $object_id );
 
+			case 'badge_earned':
+				// Badge rows written before September 2026 have no stored sentence; say what the website says for them.
+				return '' === trim( (string) ( $row->message ?? '' ) ) ? __( 'You earned a badge', 'jetonomy' ) : null;
+
 			case 'idea_status_changed':
 				$post = self::post_for( $row );
 				if ( ! $post || empty( $post->idea_status ) ) {
