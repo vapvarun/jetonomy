@@ -295,4 +295,26 @@ class BuddyPressSyncTest extends WP_UnitTestCase {
 		remove_action( 'jetonomy_user_joined_space', $boom );
 		$this->assertTrue( \Jetonomy\Queue::is_queued( BuddyPress::SYNC_HOOK, array( 77, $space, 2 ) ), 'page 2 is queued even though page 1 failed' );
 	}
+
+	/** QA card 10627394104: a group save that does not change privacy leaves a private or hidden forum alone. */
+	public function test_a_group_save_that_keeps_its_privacy_does_not_open_the_forum(): void {
+		$space = $this->linked_space( 'active' );
+		Space::update( $space, array( 'visibility' => 'hidden' ) );
+		$this->group( 77, 'public', 1 );
+
+		// Settings screen, only "who can invite" changed: before-save sees public, after-save public.
+		$this->bp->remember_group_status( (object) array( 'id' => 77 ) );
+		do_action( 'groups_settings_updated', 77 );
+		$this->assertSame( 'hidden', Space::find( $space )->visibility, 'unchanged privacy: the forum stays hidden' );
+
+		// Details screen with the same status.
+		$this->bp->on_group_updated( 77, (object) array( 'status' => 'public' ) );
+		$this->assertSame( 'hidden', Space::find( $space )->visibility );
+
+		// A real change from public to private does reach the space.
+		$this->bp->remember_group_status( (object) array( 'id' => 77 ) );
+		$this->group( 77, 'private', 1 );
+		do_action( 'groups_settings_updated', 77 );
+		$this->assertSame( 'private', Space::find( $space )->visibility, 'a privacy change still applies' );
+	}
 }

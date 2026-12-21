@@ -25,6 +25,9 @@ use Jetonomy\Queue;
  */
 class BuddyPress {
 
+	/** @var array<int,string> Group id => its stored status before the save in progress (remember_group_status()). */
+	private array $status_before = array();
+
 	/**
 	 * Group meta key for the linked Jetonomy space ID.
 	 */
@@ -122,7 +125,8 @@ class BuddyPress {
 		// Group lifecycle.
 		add_action( 'groups_created_group', array( $this, 'on_group_created' ), 10, 2 );
 		add_action( 'groups_delete_group', array( $this, 'on_group_deleted' ), 10, 1 );
-		add_action( 'groups_details_updated', array( $this, 'on_group_updated' ), 10, 1 );
+		add_action( 'groups_details_updated', array( $this, 'on_group_updated' ), 10, 2 );
+		add_action( 'groups_group_before_save', array( $this, 'remember_group_status' ) );
 		// Privacy is saved on the group's Settings screen, which fires this and not groups_details_updated.
 		add_action( 'groups_settings_updated', array( $this, 'on_group_settings_updated' ), 10, 1 );
 
@@ -658,11 +662,12 @@ class BuddyPress {
 	}
 
 	/**
-	 * Sync group name/description changes to the linked space.
+	 * Sync group name/description changes to the linked space (and its privacy, only when that changed).
 	 *
-	 * @param int $group_id Group ID.
+	 * @param int         $group_id  Group ID.
+	 * @param object|null $old_group The group before the edit (BuddyPress passes it).
 	 */
-	public function on_group_updated( int $group_id ): void {
+	public function on_group_updated( int $group_id, $old_group = null ): void {
 		$space_id = $this->get_linked_space( $group_id );
 		if ( ! $space_id ) {
 			return;
@@ -680,13 +685,57 @@ class BuddyPress {
 		if ( isset( $group->description ) ) {
 			$data['description'] = $group->description;
 		}
-		if ( ! empty( $group->status ) && isset( self::VISIBILITY[ $group->status ] ) ) {
-			$data['visibility'] = self::VISIBILITY[ $group->status ];
+		$old_status = is_object( $old_group ) ? (string) ( $old_group->status ?? '' ) : null;
+		$visibility = $this->visibility_to_apply( $space_id, (string) ( $group->status ?? '' ), $old_status );
+		if ( null !== $visibility ) {
+			$data['visibility'] = $visibility;
 		}
 
 		if ( ! empty( $data ) ) {
 			Space::update( $space_id, $data );
 		}
+	}
+
+	/**
+	 * groups_group_before_save: note a linked group's stored status before the settings screen changes it, so
+	 * on_group_settings_updated() can tell a privacy change from a save that changed something else.
+	 *
+	 * @param object $group The group being saved (already carrying the new values).
+	 */
+	public function remember_group_status( $group ): void {
+		$id = (int) ( $group->id ?? 0 );
+		if ( $id > 0 && $this->get_linked_space( $id ) ) {
+			$stored                     = groups_get_group( $id ); // Read before the save, so still the old row.
+			$this->status_before[ $id ] = (string) ( $stored->status ?? '' );
+		}
+	}
+
+	/**
+	 * The visibility a group save should give its linked space, or null to leave the space alone.
+	 *
+	 * A group's privacy reaches the space only when the group's privacy changed: a save of something else (who can
+	 * invite, the name) must not undo a space admin making the forum private or hidden. When the old status is not
+	 * known, only a stricter status is applied (public < private < hidden).
+	 *
+	 * @param int         $space_id   Linked space.
+	 * @param string      $new_status The group's status now.
+	 * @param string|null $old_status Its status before the save, or null when unknown.
+	 */
+	private function visibility_to_apply( int $space_id, string $new_status, ?string $old_status ): ?string {
+		if ( ! isset( self::VISIBILITY[ $new_status ] ) ) {
+			return null;
+		}
+		$want = self::VISIBILITY[ $new_status ];
+		if ( null !== $old_status ) {
+			return $old_status !== $new_status ? $want : null;
+		}
+		$rank = array(
+			'public'  => 0,
+			'private' => 1,
+			'hidden'  => 2,
+		);
+		$now  = (string) ( Space::find( $space_id )->visibility ?? 'public' );
+		return ( $rank[ $want ] ?? 0 ) > ( $rank[ $now ] ?? 0 ) ? $want : null;
 	}
 
 	/**
@@ -697,8 +746,14 @@ class BuddyPress {
 	public function on_group_settings_updated( int $group_id ): void {
 		$space_id = $this->get_linked_space( $group_id );
 		$group    = $space_id ? groups_get_group( $group_id ) : null;
-		if ( $group && isset( self::VISIBILITY[ $group->status ?? '' ] ) ) {
-			Space::update( $space_id, array( 'visibility' => self::VISIBILITY[ $group->status ] ) );
+		if ( ! $group ) {
+			return;
+		}
+		$old        = $this->status_before[ $group_id ] ?? null;
+		$visibility = $this->visibility_to_apply( $space_id, (string) ( $group->status ?? '' ), $old );
+		unset( $this->status_before[ $group_id ] );
+		if ( null !== $visibility ) {
+			Space::update( $space_id, array( 'visibility' => $visibility ) );
 		}
 	}
 
