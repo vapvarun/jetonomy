@@ -3768,6 +3768,13 @@
       "consumed_by": []
     },
     {
+      "name": "jetonomy_ability_create_refusal",
+      "type": "filter",
+      "args": "refusal, kind, space_id, input",
+      "where": "includes/class-abilities.php refused_create() (create-space and create-post abilities, since 2.2.2)",
+      "consumed_by": ["jetonomy-pro custom-fields require_fields_for_ability"]
+    },
+    {
       "name": "jetonomy_post_card_time",
       "type": "filter",
       "args": "time, post, context",

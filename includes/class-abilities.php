@@ -1198,6 +1198,30 @@ class Abilities {
 	 *  Execute Callbacks
 	 * ══════════════════════════════════════════════*/
 
+	/**
+	 * Ask extensions whether an ability may create this topic or space. The REST and admin forms carry extra input
+	 * (Pro's required custom fields) that an ability cannot, so each extension that guards those forms answers here too.
+	 *
+	 * @param string   $kind     'post' or 'space'.
+	 * @param int|null $space_id Space the topic goes in; null for a space.
+	 * @param array    $input    The ability's input.
+	 * @return WP_Error|null The refusal, or null to go ahead.
+	 */
+	private static function refused_create( string $kind, ?int $space_id, array $input ): ?WP_Error {
+		/**
+		 * Filters whether a Jetonomy ability may create a topic or a space. Return a WP_Error to refuse.
+		 *
+		 * @since 2.2.2
+		 *
+		 * @param WP_Error|null $refusal  Null to allow.
+		 * @param string        $kind     'post' or 'space'.
+		 * @param int|null      $space_id Space the topic goes in; null for a space.
+		 * @param array         $input    The ability's input.
+		 */
+		$refusal = apply_filters( 'jetonomy_ability_create_refusal', null, $kind, $space_id, $input );
+		return $refusal instanceof WP_Error ? $refusal : null;
+	}
+
 	public function execute_create_post( $input ) {
 		$user_id  = get_current_user_id();
 		$space_id = (int) $input['space_id'];
@@ -1221,6 +1245,11 @@ class Abilities {
 		$trust = (int) ( UserProfile::find_or_create( $user_id )->trust_level ?? 0 );
 		if ( ! \Jetonomy\Permissions\Rate_Limiter::check( $user_id, 'create_posts', $trust ) ) {
 			return \Jetonomy\Permissions\Rate_Limiter::error( $user_id, 'create_posts', $trust );
+		}
+
+		$refused = self::refused_create( 'post', $space_id, $input );
+		if ( $refused ) {
+			return $refused;
 		}
 
 		// Same content rules + require_approval as the REST create path.
@@ -1549,6 +1578,11 @@ class Abilities {
 
 		if ( ! empty( $input['category_id'] ) ) {
 			$data['category_id'] = (int) $input['category_id'];
+		}
+
+		$refused = self::refused_create( 'space', null, $input );
+		if ( $refused ) {
+			return $refused;
 		}
 
 		$space_id = Space::create( $data );
