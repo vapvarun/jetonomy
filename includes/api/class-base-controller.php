@@ -509,8 +509,9 @@ abstract class Base_Controller extends WP_REST_Controller {
 	/**
 	 * The `since` arg for a list route: only rows created strictly after this UTC moment.
 	 *
-	 * Takes the same ISO-8601 the rows carry in `created_at_gmt` (e.g. 2026-12-21T04:30:36Z). A value that does
-	 * not parse is a 400 rest_invalid_param, never a silently unfiltered list.
+	 * Takes only ISO-8601 with a zone, the form the rows carry in `created_at_gmt` (e.g. 2026-12-21T04:30:36Z;
+	 * fractions and +hh:mm offsets are fine). Anything else, such as a date alone or "yesterday", is a 400
+	 * rest_invalid_param, never a silently unfiltered or misread list.
 	 *
 	 * @param string        $description Arg description for the route index.
 	 * @param callable|null $also        Extra check given the request; returns true or a WP_Error.
@@ -521,7 +522,10 @@ abstract class Base_Controller extends WP_REST_Controller {
 			'type'              => 'string',
 			'description'       => $description,
 			'validate_callback' => function ( $value, $request ) use ( $also ) {
-				if ( null === $this->normalize_datetime( $value ) ) {
+				// Strict ISO-8601 with a zone (Z or +hh:mm), the form created_at_gmt carries. strtotime() alone would
+				// also take "yesterday" or "next monday" and answer rows for a time the client never meant.
+				$iso = '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/';
+				if ( ! is_string( $value ) || ! preg_match( $iso, $value ) || null === $this->normalize_datetime( $value ) ) {
 					return new WP_Error( 'rest_invalid_param', __( 'Use an ISO-8601 UTC time such as 2026-12-21T04:30:36Z.', 'jetonomy' ) );
 				}
 				return $also ? $also( $request ) : true;

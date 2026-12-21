@@ -268,6 +268,7 @@ POST /auth/resend-verification   Resend the verification link (rate-limited)
 
 ```
 GET    /notifications                     List (filter=all|unread|mentions|replies|votes|badges)
+                                           since=<ISO-8601 with zone, e.g. 2026-12-21T04:30:36Z>: only newer rows; any other form is a 400
 GET    /notifications/unread-count        Unread count (cached 15s)
 POST   /notifications/mark-all-read       Mark all read
 PATCH  /notifications/{id}                 Mark one read
@@ -346,7 +347,7 @@ GET/POST/DELETE /admin/demo-data  Demo data status / import / remove (manage_opt
 
 ```
 GET /app/config    Public branding + Pro feature flags (pre-login theming)
-GET /feed          Global cross-space home feed (sort=hot|new|top)
+GET /feed          Global cross-space home feed (sort=hot|new|top; since=<ISO-8601 with zone> only with sort=new, any other form is a 400)
 ```
 
 The mobile app is a Jetonomy Pro feature. While it is off (a site running only Jetonomy Free), `app_enabled` is `false` and every way of getting an app password refuses with `403 jetonomy_app_disabled`: `POST /auth/login` with `issue_app_password`, `POST /auth/app-connect`, and WordPress's authorize-application screen for the `jetonomyapp` scheme (since 2.2.2). A plain website sign-in is not affected.

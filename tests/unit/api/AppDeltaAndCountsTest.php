@@ -113,6 +113,20 @@ class AppDeltaAndCountsTest extends WP_UnitTestCase {
 		$this->assertSame( 'rest_invalid_param', $r->get_data()['code'] );
 	}
 
+	public function test_since_takes_only_strict_iso_8601(): void {
+		wp_set_current_user( $this->member );
+		// strtotime() reads all of these; the contract is ISO-8601 with a zone, so each is a 400.
+		foreach ( array( 'yesterday', 'next monday', '2026-12-21', '2026-12-21 04:30:36', '2026-12-21T04:30:36', '1797837709' ) as $bad ) {
+			$r = $this->get( '/notifications', array( 'since' => $bad ) );
+			$this->assertSame( 400, $r->get_status(), "since={$bad} must be refused." );
+			$f = $this->get( '/feed', array( 'sort' => 'new', 'since' => $bad ) );
+			$this->assertSame( 400, $f->get_status(), "feed since={$bad} must be refused." );
+		}
+		foreach ( array( '2026-12-21T04:30:36Z', '2026-12-21T04:30:36.123Z', '2026-12-21T10:00:36+05:30' ) as $good ) {
+			$this->assertSame( 200, $this->get( '/notifications', array( 'since' => $good ) )->get_status(), "since={$good} is valid." );
+		}
+	}
+
 	public function test_feed_since_with_sort_new_returns_only_newer_topics_and_other_sorts_refuse_it(): void {
 		// Past times only: the hot score cannot rank a topic dated in the future.
 		$this->topic_at( gmdate( 'Y-m-d H:i:s', time() - 2 * DAY_IN_SECONDS ) );
