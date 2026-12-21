@@ -102,7 +102,8 @@ class App_Connect {
 	/**
 	 * Delete a member's older credentials for the same app install, so a reconnect replaces rather than stacks.
 	 *
-	 * The one rule for both doors: match the app's per-install app_id when it sent one, else the label.
+	 * The one rule for both doors: match the app's per-install app_id when it sent one, else the label, and then
+	 * only among credentials with no app_id, so another app's same-named credential is never removed.
 	 *
 	 * @param int    $user_id   Member whose credentials to check.
 	 * @param string $app_id    The install's app_id (UUID), or '' when the app sent none.
@@ -119,7 +120,10 @@ class App_Connect {
 			if ( '' === $uuid || $uuid === $keep_uuid ) {
 				continue;
 			}
-			$match = $by_id ? (string) $existing['app_id'] === $app_id : (string) $existing['name'] === $name;
+			// By label only for a credential that has no app_id: one carrying an app_id belongs to an app that said so.
+			$match = $by_id
+				? (string) $existing['app_id'] === $app_id
+				: ( (string) $existing['name'] === $name && '' === (string) ( $existing['app_id'] ?? '' ) );
 			if ( $match ) {
 				\WP_Application_Passwords::delete_application_password( $user_id, $uuid );
 			}
