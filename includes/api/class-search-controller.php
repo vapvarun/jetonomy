@@ -189,8 +189,7 @@ class Search_Controller extends Base_Controller {
 		// apply to the posts group only — spaces/tags are a header slice (a fixed
 		// preview list), not a paginated collection in this mode.
 		if ( 'all' === $type || empty( $type ) ) {
-			$found_posts = self::readable_query(
-				$adapter,
+			$found_posts = $adapter->query(
 				array_merge(
 					$scope,
 					array(
@@ -208,24 +207,21 @@ class Search_Controller extends Base_Controller {
 				'items' => array(),
 				'total' => 0,
 			);
-			$found_spaces = $side ? self::readable_query(
-				$adapter,
+			$found_spaces = $side ? $adapter->query(
 				array(
 					'type'  => 'space',
 					'q'     => $q,
 					'limit' => 20,
 				)
 			) : $none;
-			$found_cats   = $side ? self::readable_query(
-				$adapter,
+			$found_cats   = $side ? $adapter->query(
 				array(
 					'type'  => 'category',
 					'q'     => $q,
 					'limit' => 10,
 				)
 			) : $none;
-			$found_tags   = $side ? self::readable_query(
-				$adapter,
+			$found_tags   = $side ? $adapter->query(
 				array(
 					'type'  => 'tag',
 					'q'     => $q,
@@ -304,8 +300,7 @@ class Search_Controller extends Base_Controller {
 		$total   = 0;
 
 		if ( in_array( $type, array( 'post', 'reply', 'space', 'category', 'tag' ), true ) ) {
-			$found   = self::readable_query(
-				$adapter,
+			$found   = $adapter->query(
 				array_merge(
 					$scope,
 					array(
@@ -377,55 +372,5 @@ class Search_Controller extends Base_Controller {
 		$response->header( 'X-WP-TotalPages', (string) (int) ceil( $total / max( 1, $limit ) ) );
 
 		return $response;
-	}
-
-	/**
-	 * Run an adapter query and, for any engine but the built-in one, drop rows the viewer may not read. The adapter
-	 * contract asks engines to do this themselves; a third-party engine that forgets must not leak a private topic,
-	 * reply or space, so its rows are re-checked one by one and the total lowered by what was dropped.
-	 *
-	 * @param \Jetonomy\Adapters\Search_Query_Adapter $adapter Engine.
-	 * @param array                                   $args    Query args (see the adapter contract).
-	 * @return array{items: object[], total: int}
-	 */
-	private static function readable_query( $adapter, array $args ): array {
-		$found = (array) $adapter->query( $args );
-		$found = array(
-			'items' => array_values( (array) ( $found['items'] ?? array() ) ),
-			'total' => (int) ( $found['total'] ?? 0 ),
-		);
-		if ( \Jetonomy\Search\Fulltext_Search::class === get_class( $adapter ) ) {
-			return $found;
-		}
-		$viewer         = get_current_user_id();
-		$type           = (string) ( $args['type'] ?? 'post' );
-		$kept           = array_values(
-			array_filter(
-				$found['items'],
-				static function ( $row ) use ( $viewer, $type ): bool {
-					if ( ! is_object( $row ) ) {
-						return false;
-					}
-					switch ( $type ) {
-						// Judge the stored record, not the engine's copy of it (its flags may be stale or missing).
-						case 'post':
-							$post = \Jetonomy\Models\Post::find( (int) ( $row->id ?? 0 ) );
-							return $post && \Jetonomy\Permissions\Permission_Engine::can_read_post( $viewer, $post );
-						case 'reply':
-							$reply = \Jetonomy\Models\Reply::find( (int) ( $row->id ?? 0 ) );
-							$post  = $reply ? \Jetonomy\Models\Post::find( (int) $reply->post_id ) : null;
-							return $post && \Jetonomy\Permissions\Permission_Engine::can_read_post( $viewer, $post )
-								&& \Jetonomy\Permissions\Permission_Engine::can_read_reply( $viewer, $reply, $post );
-						case 'space':
-							return \Jetonomy\Permissions\Permission_Engine::can( $viewer, 'read', (int) ( $row->id ?? 0 ) );
-						default:
-							return true;
-					}
-				}
-			)
-		);
-		$found['total'] = max( 0, $found['total'] - ( count( $found['items'] ) - count( $kept ) ) );
-		$found['items'] = $kept;
-		return $found;
 	}
 }

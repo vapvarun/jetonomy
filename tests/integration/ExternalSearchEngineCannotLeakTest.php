@@ -30,6 +30,7 @@ class ExternalSearchEngineCannotLeakTest extends WP_UnitTestCase {
 
 		$leaky = new class( array( $open, $secret ) ) implements Search_Query_Adapter {
 			public bool $on = true;
+			public array $replies = array();
 			public function __construct( private array $ids ) {}
 			public function is_active(): bool {
 				return $this->on;
@@ -40,7 +41,9 @@ class ExternalSearchEngineCannotLeakTest extends WP_UnitTestCase {
 			}
 			public function delete( string $object_type, int $object_id ): void {}
 			public function query( array $args ): array {
-				$rows = array_map( static fn( $id ) => Post::find( (int) $id ), $this->ids );
+				$rows = 'reply' === ( $args['type'] ?? 'post' )
+					? array_map( static fn( $id ) => \Jetonomy\Models\Reply::find( (int) $id ), $this->replies )
+					: array_map( static fn( $id ) => Post::find( (int) $id ), $this->ids );
 				return array( 'items' => $rows, 'total' => count( $rows ) );
 			}
 		};
@@ -54,11 +57,28 @@ class ExternalSearchEngineCannotLeakTest extends WP_UnitTestCase {
 		$request->set_param( 'type', 'post' );
 		$data = rest_get_server()->dispatch( $request )->get_data();
 		remove_filter( 'jetonomy_search_adapter', $pick );
-		$leaky->on = false; // The registry is static: later tests must get the built-in engine back.
+		// The website search page asks the registry's engine directly, not the REST route.
+		add_filter( 'jetonomy_search_adapter', $pick );
+		$page = \Jetonomy\Adapters\Adapter_Registry::get_search_query()->query( array( 'q' => 'topic', 'type' => 'post' ) );
+
+		// A reply the engine indexed and that was later held or marked spam stays out for other members.
+		$shown         = \Jetonomy\Models\Reply::create( array( 'post_id' => $open, 'author_id' => $author, 'content' => 'shown', 'status' => 'publish' ) );
+		$held          = \Jetonomy\Models\Reply::create( array( 'post_id' => $open, 'author_id' => $author, 'content' => 'held', 'status' => 'pending' ) );
+		$leaky->replies = array( $shown, $held );
+		$replies       = \Jetonomy\Adapters\Adapter_Registry::get_search_query()->query( array( 'q' => 'x', 'type' => 'reply' ) );
+		wp_set_current_user( $author );
+		$own = \Jetonomy\Adapters\Adapter_Registry::get_search_query()->query( array( 'q' => 'x', 'type' => 'reply' ) );
+		remove_filter( 'jetonomy_search_adapter', $pick );
+				$leaky->on = false; // The registry is static: later tests must get the built-in engine back.
 
 		$ids = array_map( static fn( $row ) => (int) ( is_array( $row ) ? $row['id'] : $row->id ), (array) ( $data['data'] ?? $data['items'] ?? $data['results'] ?? array() ) );
 		$this->assertContains( (int) $open, $ids, 'The readable topic is still found.' );
 		$this->assertNotContains( (int) $secret, $ids, 'Another member\'s private topic must not leak.' );
 		$this->assertSame( 1, (int) ( $data['meta']['total'] ?? $data['total'] ?? -1 ) );
+
+		$this->assertSame( array( (int) $open ), array_map( static fn( $r ) => (int) $r->id, $page['items'] ), 'The search page gets the same re-check.' );
+		$this->assertSame( 1, $page['total'] );
+		$this->assertSame( array( (int) $shown ), array_map( static fn( $r ) => (int) $r->id, $replies['items'] ), 'A held reply is not found by other members.' );
+		$this->assertCount( 2, $own['items'], 'Its author still finds it.' );
 	}
 }
