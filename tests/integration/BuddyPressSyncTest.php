@@ -160,6 +160,19 @@ class BuddyPressSyncTest extends WP_UnitTestCase {
 		$this->assertSame( $space, self::$linked[77] ?? null, 'a space the member runs' );
 	}
 
+	/** Card 10598435974: a space moderator may not link, since the group's admins become space admins. */
+	public function test_a_space_moderator_cannot_link_the_space_to_a_group(): void {
+		$space = $this->linked_space( 'active' );
+		unset( self::$linked[77] );
+		SpaceMember::add( $space, $this->member, 'moderator' );
+		wp_set_current_user( $this->member );
+		$_POST['jt_bp_forum_action'] = 'link_' . $space;
+
+		$this->bp->save_group_forum_settings( 77 );
+		$this->assertArrayNotHasKey( 77, self::$linked );
+		$this->assertSame( array(), Space::list_linkable( array(), $this->member ), 'the dropdown offers it neither' );
+	}
+
 	/** Card 10598435974: the group Forum tab applies the space's read rule. */
 	public function test_the_group_forum_tab_keeps_a_private_space_private(): void {
 		$space = $this->linked_space( 'active' );

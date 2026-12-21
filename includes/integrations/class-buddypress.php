@@ -1292,9 +1292,10 @@ class BuddyPress {
 		// Link existing space: action = "link_{space_id}".
 		if ( 0 === strpos( $action, 'link_' ) ) {
 			$target_space = absint( substr( $action, 5 ) );
-			// Only a space the member may run, the same rule as the dropdown (list_linkable): the posted value is not trusted.
+			// Only a space the member is admin of, the same rule as the dropdown (list_linkable): the posted value is not
+			// trusted, and a moderator may not link, since the group's admins then become space admins.
 			if ( $target_space && $target_space !== $current_space && Space::find( $target_space )
-				&& Permission_Engine::is_space_privileged( get_current_user_id(), $target_space ) ) {
+				&& Permission_Engine::is_space_admin( get_current_user_id(), $target_space ) ) {
 				// Prevent linking a space already linked to another group.
 				$already_linked = self::find_group_by_space( $target_space );
 				if ( $already_linked && $already_linked !== $group_id ) {

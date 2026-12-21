@@ -23,16 +23,19 @@ If you have BuddyPress Groups enabled but the Activity component turned off, eve
 Group-to-space pairs are set directly inside BuddyPress's group creation wizard and the group Manage > Details screen. The Jetonomy integration adds a Discussion Forum section with three choices:
 
 - **No forum.** The group has no paired forum space. Default for new groups.
-- **Create new discussion forum.** Creates a matching Jetonomy space with the group's name, description, and visibility (public → public, private → private, hidden → hidden). The group creator becomes the space admin.
-- **Link existing forum.** Pick from a dropdown of unlinked spaces the current user already owns or moderates. Site admins see every unlinked space.
+- **Create new discussion forum.** Creates a matching Jetonomy space with the group's name, description, and visibility (public → public, private → private, hidden → hidden). The group creator becomes the space admin. This option appears only for members that Settings > General > "Who can create spaces" allows.
+- **Link existing forum.** Pick from a dropdown of unlinked spaces the current user is an admin of. Moderators cannot link a space, because the group's admins become its admins. Site admins see every unlinked space.
 
 The pairing is stored as `jetonomy_space_id` in BuddyPress's group meta (one value per group). Unpairing a group is as simple as setting the dropdown back to "No forum".
+
+When a group is paired, its existing members are added to the space in the background, about 200 at a time: group admins as space admins, group moderators as moderators, everyone else as members. Anyone already in the space keeps their role, and banned members are skipped.
 
 ## Member Sync
 
 Once a group is paired, membership changes propagate both ways:
 
-- **Join a BP group** → added to the paired Jetonomy space as a member.
+- **Join a BP group** → added to the paired Jetonomy space as a member. An accepted invitation or an approved membership request counts as joining.
+- **Change the group's privacy** (Manage > Settings) → the space's visibility follows it.
 - **Join the paired Jetonomy space** → added to the BP group as a member.
 - **Leave or be removed from the BP group** → removed from the paired space.
 - **Banned from the group** → removed from the space.
