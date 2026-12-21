@@ -55,7 +55,8 @@ final class Idempotency {
 	/**
 	 * Run a create once per member and key.
 	 *
-	 * @param string          $scope   What is created, e.g. 'post' or 'reply'; keeps keys of different routes apart.
+	 * @param string          $scope   What is created and where, e.g. 'reply:42' (a reply to topic 42); keeps keys of
+	 *                                 different routes and targets apart, so a reused key never replays another target's item.
 	 * @param WP_REST_Request $request The create request.
 	 * @param callable        $create  Does the create; returns the route's response (201 with an `id` on success).
 	 * @param callable        $replay  Given the stored id, returns the response data, or null when the item is gone.

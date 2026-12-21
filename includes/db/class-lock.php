@@ -50,13 +50,19 @@ class Lock {
 	public static function try_run( string $name, callable $fn, callable $busy ) {
 		global $wpdb;
 		$lock = 'jt_' . md5( $wpdb->prefix . $name );
-		if ( 1 !== (int) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', $lock ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$got  = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', $lock ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// '0': another request holds it. NULL: the server refused named locks (some clusters and proxies do); then
+		// run unlocked, as run() does, rather than refuse the work forever.
+		if ( '0' === (string) $got ) {
 			return $busy();
 		}
+		$held = 1 === (int) $got;
 		try {
 			return $fn();
 		} finally {
-			$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			if ( $held ) {
+				$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			}
 		}
 	}
 }

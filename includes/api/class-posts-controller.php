@@ -467,7 +467,7 @@ class Posts_Controller extends Base_Controller {
 	 */
 	public function create_item( $request ) {
 		return Idempotency::run(
-			'post',
+			'post:' . (int) $request->get_param( 'space_id' ), // A key reused for another space is a different create.
 			$request,
 			fn() => $this->insert_item( $request ),
 			function ( int $id ) {

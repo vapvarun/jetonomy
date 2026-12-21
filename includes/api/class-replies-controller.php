@@ -202,7 +202,7 @@ class Replies_Controller extends Base_Controller {
 	 */
 	public function create_item( $request ) {
 		return Idempotency::run(
-			'reply',
+			'reply:' . (int) $request->get_param( 'post_id' ), // A key reused for another topic is a different create.
 			$request,
 			fn() => $this->insert_item( $request ),
 			function ( int $id ) {
