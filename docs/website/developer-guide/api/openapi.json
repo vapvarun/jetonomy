@@ -8948,7 +8948,7 @@
         ],
         "summary": "Get my profile",
         "operationId": "getMe",
-        "description": "Fetch the authenticated caller's full profile. Login required.",
+        "description": "Fetch the authenticated caller's full profile. Login required. Includes display_name_choices and the first_name, last_name and nickname they are built from (own account only).",
         "responses": {
           "200": {
             "description": "Success",

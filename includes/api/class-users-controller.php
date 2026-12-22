@@ -360,6 +360,11 @@ class Users_Controller extends Base_Controller {
 					'display_name'             => \Jetonomy\user_display_name( $wp_user ),
 					// The names PATCH display_name accepts, so a client can offer a picker.
 					'display_name_choices'     => array_values( \Jetonomy\display_name_choices( $wp_user ) ),
+					// The parts those choices are built from, so a client can show and edit them (PATCH takes all three):
+					// without them a member who picks another name cannot rebuild the old one in the app.
+					'first_name'               => (string) get_user_meta( $user_id, 'first_name', true ),
+					'last_name'                => (string) get_user_meta( $user_id, 'last_name', true ),
+					'nickname'                 => (string) get_user_meta( $user_id, 'nickname', true ),
 					'trust_level_name'         => Trust_Levels::name( $trust_level ),
 					'trust_level_label'        => Trust_Levels::label( $trust_level ),
 					'spaces_joined_count'      => $spaces_count,

@@ -446,7 +446,7 @@
         "auth": "public",
         "capability": null,
         "ownership_check": null,
-        "audit_notes": "Get current user. 2.0.4 added display_name_choices (the names PATCH display_name accepts) so the mobile app offers a picker instead of free text. 2.2.2 added notification_preferences [{type,label,web,email}] from Jetonomy\\member_notification_prefs(), the one list the profile template also renders; empty when host_owns(notification_prefs). 2.2.2 JET-PL-05: ETag = md5 of the response data + viewer id, per member, Cache-Control private; a matching If-None-Match (strong, weak W/ or *) answers an empty 304 with the same headers (Base_Controller::etag_response(), the one helper for all four)."
+        "audit_notes": "Get current user. 2.0.4 added display_name_choices (the names PATCH display_name accepts) so the mobile app offers a picker instead of free text. 2.2.2 added notification_preferences [{type,label,web,email}] from Jetonomy\\member_notification_prefs(), the one list the profile template also renders; empty when host_owns(notification_prefs). 2.2.2 JET-PL-05: ETag = md5 of the response data + viewer id, per member, Cache-Control private; a matching If-None-Match (strong, weak W/ or *) answers an empty 304 with the same headers (Base_Controller::etag_response(), the one helper for all four). 2.2.2 also returns first_name, last_name and nickname (own account only; /users/{id} never carries them) so the app can show the parts display_name_choices are built from."
       },
       {
         "route": "/users/me",

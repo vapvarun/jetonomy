@@ -485,7 +485,7 @@ Only members with reputation above 0 are ranked, highest first. Members with the
 
 | Method | Route | Auth | Description |
 |--------|-------|------|-------------|
-| GET | `/users/me` | Logged in | Get the current user's profile |
+| GET | `/users/me` | Logged in | Get the current user's profile, including `display_name_choices` and the `first_name`, `last_name` and `nickname` they are built from (own account only) |
 | PATCH | `/users/me` | Logged in (own account) | Update the current user's profile |
 | GET | `/users/{id}` | Public | Get a user's public profile. Read-only - there is no PATCH on this route, not even for administrators. A profile is edited only by its owner through `PATCH /users/me`. |
 | GET | `/users/by-login/{login}` | Public | Look up a user by username (may contain @ or spaces; URL-encode it) |
