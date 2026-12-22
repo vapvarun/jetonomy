@@ -294,4 +294,27 @@ class ReplyByEmailWebhookAuthTest extends WP_UnitTestCase {
 			$this->assertStringNotContainsString( $old, $content );
 		}
 	}
+
+	/**
+	 * @dataProvider long_or_odd_quotes
+	 */
+	public function test_long_and_odd_quotes_never_leak_or_empty_the_reply( string $html ): void {
+		$request = $this->sendgrid( '', self::URL_KEY );
+		$request->set_body_params( array_merge( $request->get_body_params(), array( 'text' => '', 'html' => $html ) ) );
+		$this->assertSame( 200, $this->status( $request ) );
+
+		global $wpdb;
+		$content = (string) $wpdb->get_var( $wpdb->prepare( "SELECT content FROM {$wpdb->prefix}jt_replies WHERE post_id = %d", $this->post_id ) );
+		$this->assertStringContainsString( 'Keep me', $content );
+		$this->assertStringNotContainsString( 'QUOTED', $content );
+	}
+
+	public function long_or_odd_quotes(): array {
+		return array(
+			'60,000 characters quoted'          => array( '<div>Keep me</div><blockquote>' . str_repeat( 'QUOTED ', 8572 ) . '</blockquote>' ),
+			'300,000 characters, nested'        => array( '<div>Keep me</div><blockquote>a<blockquote>' . str_repeat( 'QUOTED ', 42858 ) . '</blockquote>QUOTED tail</blockquote>' ),
+			'closing tag with a space'          => array( '<div>Keep me</div><blockquote>QUOTED</blockquote >' ),
+			'a quote that is never closed'      => array( '<div>Keep me</div><blockquote>QUOTED history to the end' ),
+		);
+	}
 }
