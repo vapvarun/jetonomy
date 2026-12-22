@@ -787,6 +787,7 @@ class REST_Tests {
 			return is_array( $d ) ? (string) ( $d['code'] ?? '' ) : '';
 		};
 		$bn_owns_bridge = class_exists( '\\BuddyNext\\App\\AppConnectService' );
+		add_filter( 'jetonomy_app_enabled', '__return_true', 98 ); // An app door: judged with the app on (a Free-only site has it off).
 		$r              = $this->rest( 'POST', '/auth/app-connect', array( 'scheme' => 'nope', 'bridge_token' => 'nope' ), $this->admin_id );
 		$code           = $err_code( $r );
 
@@ -817,6 +818,7 @@ class REST_Tests {
 				"HTTP {$r2->get_status()} code={$code2}"
 			);
 		}
+		remove_filter( 'jetonomy_app_enabled', '__return_true', 98 );
 
 		// 31c. Core's authorize-application door: a reconnect of one of our app installs replaces its old credential, and
 		// a third-party app (whose app_id core allows to be the same on every device) keeps all of its credentials.
@@ -1279,13 +1281,17 @@ class REST_Tests {
 
 		$feed  = (array) ( $this->rest( 'GET', '/feed', array( 'sort' => 'new' ), $uid )->get_data()['data'] ?? array() );
 		$older = (string) ( $feed[ count( $feed ) - 1 ]['created_at_gmt'] ?? '2000-01-01T00:00:00Z' );
-		$delta = (array) ( $this->rest( 'GET', '/feed', array( 'sort' => 'new', 'since' => $older ), $uid )->get_data()['data'] ?? array() );
-		$ok    = array() === array_filter( $delta, static fn( $p ) => strcmp( (string) $p['created_at_gmt'], $older ) < 0 );
-		$this->check( 'DL3: /feed?sort=new&since returns only topics created at or after it', $ok && count( $delta ) < max( 1, count( $feed ) ), count( $feed ) . ' -> ' . count( $delta ) );
+		// since is inclusive: one second past the page's oldest row must drop exactly the page rows older than that.
+		$since = gmdate( 'Y-m-d\\TH:i:s\\Z', (int) strtotime( $older ) + 1 );
+		$want  = count( array_filter( $feed, static fn( $p ) => strcmp( (string) $p['created_at_gmt'], $since ) >= 0 ) );
+		$delta = (array) ( $this->rest( 'GET', '/feed', array( 'sort' => 'new', 'since' => $since ), $uid )->get_data()['data'] ?? array() );
+		$ok    = array() === array_filter( $delta, static fn( $p ) => strcmp( (string) $p['created_at_gmt'], $since ) < 0 );
+		$this->check( 'DL3: /feed?sort=new&since returns only topics created at or after it', $feed && $ok && count( $delta ) === $want, count( $feed ) . ' -> ' . count( $delta ) . " (want {$want})" );
 
 		$hot = $this->rest( 'GET', '/feed', array( 'since' => $older ), $uid );
 		$this->check( 'DL4: since with an offset-ordered sort (hot) is 400, never silently ignored', 400 === $hot->get_status() && 'rest_invalid_param' === ( $hot->get_data()['code'] ?? '' ), "HTTP {$hot->get_status()}" );
 
+		add_filter( 'jetonomy_app_enabled', '__return_true', 98 ); // An app route: judged with the app on.
 		$guest = $this->rest( 'GET', '/app/counts', array(), 0 );
 		$c     = $this->rest( 'GET', '/app/counts', array(), $uid );
 		$cd    = (array) $c->get_data();
@@ -1297,6 +1303,7 @@ class REST_Tests {
 			401 === $guest->get_status() && 200 === $c->get_status() && ( $cd['notifications'] ?? null ) === $bell && array_key_exists( 'messages', $cd ) && $cd['messages'] === $want,
 			"guest {$guest->get_status()} member {$c->get_status()} " . wp_json_encode( $cd ) . " bell {$bell} msg " . wp_json_encode( $want )
 		);
+		remove_filter( 'jetonomy_app_enabled', '__return_true', 98 );
 
 		add_filter( 'jetonomy_app_enabled', '__return_false', 99 );
 		$off = $this->rest( 'GET', '/app/counts', array(), $uid );
@@ -1411,7 +1418,7 @@ class REST_Tests {
 
 		// While another connection holds the create window, a repeat is refused with 409, not created.
 		$held = new \wpdb( DB_USER, DB_PASSWORD, DB_NAME, DB_HOST );
-		$lock = 'jt_' . md5( $wpdb->prefix . 'idem_' . md5( 'post|' . $uid . '|' . $key . '-busy' ) );
+		$lock = 'jt_' . md5( $wpdb->prefix . 'idem_' . md5( 'post:' . (int) $this->space->id . '|' . $uid . '|' . $key . '-busy' ) );
 		$got  = 1 === (int) $held->get_var( $held->prepare( 'SELECT GET_LOCK(%s, 0)', $lock ) );
 		$busy = $this->rest( 'POST', $route, array_merge( $body, array( 'client_request_id' => $key . '-busy' ) ), $uid );
 		$held->query( $held->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
@@ -1715,8 +1722,9 @@ class REST_Tests {
 	 * AO1-AO7: with the app off (a Free-only site), /app/config says so and no door issues an app credential.
 	 */
 	private function test_app_off_doors(): void {
-		$on = \Jetonomy\app_enabled();
-		$this->check( 'AO1: with Jetonomy Pro active the app is on, in the helper and in /app/config', $on && true === ( $this->rest( 'GET', '/app/config' )->get_data()['app_enabled'] ?? null ), $on ? 'on' : 'off' );
+		$on        = \Jetonomy\app_enabled();
+		$free_only = ! defined( 'JETONOMY_PRO_VERSION' );
+		$this->check( 'AO1: /app/config reports the helper\'s app state, and a Free-only site has the app off', $on === ( $this->rest( 'GET', '/app/config' )->get_data()['app_enabled'] ?? null ) && ! ( $free_only && $on ), ( $on ? 'on' : 'off' ) . ( $free_only ? ' (Free only)' : ' (Pro)' ) );
 
 		$pass = wp_generate_password( 20 );
 		$uid  = wp_insert_user(
@@ -1791,7 +1799,9 @@ class REST_Tests {
 		remove_filter( 'jetonomy_app_enabled', '__return_false', 99 );
 
 		if ( $on ) {
+			add_filter( 'wp_is_application_passwords_available', '__return_true' ); // Core offers them only on HTTPS or a local site; AO7 tests the app switch.
 			$r = $sign();
+			remove_filter( 'wp_is_application_passwords_available', '__return_true' );
 			wp_set_current_user( 0 );
 			$this->check( 'AO7: app on again → the same sign-in gets its app password', 200 === $r->get_status() && ! empty( $r->get_data()['app_password'] ) && 1 === $count(), "HTTP {$r->get_status()} passwords {$count()}" );
 		}

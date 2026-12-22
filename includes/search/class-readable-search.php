@@ -51,13 +51,13 @@ final class Readable_Search implements Search_Query_Adapter {
 	 */
 	public function query( array $args ): array {
 		$found  = (array) $this->engine->query( $args );
-		$items  = array_values( (array) ( $found['items'] ?? array() ) );
+		$items  = array_values( (array) $found['items'] );
 		$viewer = get_current_user_id();
 		$type   = (string) ( $args['type'] ?? 'post' );
 		$kept   = array_values( array_filter( $items, fn( $row ): bool => is_object( $row ) && $this->readable( $viewer, $type, $row ) ) );
 		return array(
 			'items' => $kept,
-			'total' => max( 0, (int) ( $found['total'] ?? 0 ) - ( count( $items ) - count( $kept ) ) ),
+			'total' => max( 0, (int) $found['total'] - ( count( $items ) - count( $kept ) ) ),
 		);
 	}
 

@@ -123,7 +123,7 @@ class App_Connect {
 			// By label only for a credential that has no app_id: one carrying an app_id belongs to an app that said so.
 			$match = $by_id
 				? (string) $existing['app_id'] === $app_id
-				: ( (string) $existing['name'] === $name && '' === (string) ( $existing['app_id'] ?? '' ) );
+				: ( (string) $existing['name'] === $name && '' === (string) $existing['app_id'] );
 			if ( $match ) {
 				\WP_Application_Passwords::delete_application_password( $user_id, $uuid );
 			}

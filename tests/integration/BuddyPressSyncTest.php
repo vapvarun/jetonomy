@@ -241,7 +241,7 @@ class BuddyPressSyncTest extends WP_UnitTestCase {
 			(object) array( 'ID' => $old, 'is_admin' => 1, 'is_mod' => 0 ),
 		);
 
-		$this->bp->sync_group_members( 77, $space, 1 );
+		do_action( BuddyPress::SYNC_HOOK, 77, $space, 1 ); // Through the queued hook, so the listener is proven wired.
 		$this->assertSame( 'admin', SpaceMember::get_role( $space, $admin ) );
 		$this->assertSame( 'moderator', SpaceMember::get_role( $space, $mod ) );
 		$this->assertSame( 'member', SpaceMember::get_role( $space, $this->member ) );
@@ -263,7 +263,7 @@ class BuddyPressSyncTest extends WP_UnitTestCase {
 		$table = $wpdb->prefix . 'bp_groups_groupmeta';
 		$wpdb->insert( $table, array( 'group_id' => 81, 'meta_key' => BuddyPress::META_KEY, 'meta_value' => '501' ) ); // phpcs:ignore WordPress.DB
 		$wpdb->insert( $table, array( 'group_id' => 82, 'meta_key' => 'other_key', 'meta_value' => '502' ) ); // phpcs:ignore WordPress.DB
-		$this->bp->backfill_existing_pairs( 0 );
+		do_action( BuddyPress::PAIRS_HOOK, 0 ); // Through the queued hook, so the listener is proven wired.
 		$this->assertTrue( \Jetonomy\Queue::is_queued( BuddyPress::SYNC_HOOK, array( 81, 501, 1 ) ), 'a paired group' );
 		$this->assertFalse( \Jetonomy\Queue::is_queued( BuddyPress::SYNC_HOOK, array( 82, 502, 1 ) ), 'another meta key' );
 	}

@@ -87,7 +87,6 @@
         "hook:jetonomy_qa_actions_start",
         "hook:jetonomy_recount_backfill_complete",
         "hook:jetonomy_reply_split",
-        "hook:jetonomy_rest_prepare_notification",
         "hook:jetonomy_schema",
         "hook:jetonomy_sitemap_changefreq",
         "hook:jetonomy_sitemap_exclude_space",

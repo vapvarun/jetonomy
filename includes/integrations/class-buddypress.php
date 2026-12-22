@@ -706,7 +706,7 @@ class BuddyPress {
 		$id = (int) ( $group->id ?? 0 );
 		if ( $id > 0 && $this->get_linked_space( $id ) ) {
 			$stored                     = groups_get_group( $id ); // Read before the save, so still the old row.
-			$this->status_before[ $id ] = (string) ( $stored->status ?? '' );
+			$this->status_before[ $id ] = (string) $stored->status;
 		}
 	}
 
@@ -735,7 +735,7 @@ class BuddyPress {
 			'hidden'  => 2,
 		);
 		$now  = (string) ( Space::find( $space_id )->visibility ?? 'public' );
-		return ( $rank[ $want ] ?? 0 ) > ( $rank[ $now ] ?? 0 ) ? $want : null;
+		return $rank[ $want ] > ( $rank[ $now ] ?? 0 ) ? $want : null;
 	}
 
 	/**
@@ -750,7 +750,7 @@ class BuddyPress {
 			return;
 		}
 		$old        = $this->status_before[ $group_id ] ?? null;
-		$visibility = $this->visibility_to_apply( $space_id, (string) ( $group->status ?? '' ), $old );
+		$visibility = $this->visibility_to_apply( $space_id, (string) $group->status, $old );
 		unset( $this->status_before[ $group_id ] );
 		if ( null !== $visibility ) {
 			Space::update( $space_id, array( 'visibility' => $visibility ) );
@@ -1332,7 +1332,7 @@ class BuddyPress {
 					'title'       => $group->name ?? __( 'Group Forum', 'jetonomy' ),
 					'slug'        => ( $group->name ?? 'group' ) . '-forum',
 					'description' => $group->description,
-					'visibility'  => self::VISIBILITY[ $group->status ?? 'public' ] ?? 'public',
+					'visibility'  => self::VISIBILITY[ $group->status ] ?? 'public',
 					'author_id'   => (int) $group->creator_id ?: get_current_user_id(),
 				)
 			);
