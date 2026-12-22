@@ -2046,18 +2046,6 @@ class Post extends Model {
 	}
 
 	/**
-	 * Set the roadmap status for an idea post.
-	 *
-	 * Caller is responsible for verifying the post belongs to a `type=ideas`
-	 * space and the actor has moderator permission. The model only enforces
-	 * that the new status is one of the canonical enum values; everything
-	 * else (notification, activity log) is layered on top.
-	 *
-	 * @param int    $id     Post ID.
-	 * @param string $status One of self::valid_idea_statuses().
-	 * @return bool True on success, false if the status is invalid.
-	 */
-	/**
 	 * Topics and replies inside the given spaces that are not in the given id lists.
 	 * The demo cleanup uses it to find a site's own content inside demo spaces.
 	 *
@@ -2083,6 +2071,18 @@ class Post extends Model {
 		return $posts + $reps;
 	}
 
+	/**
+	 * Set the roadmap status for an idea post.
+	 *
+	 * Caller is responsible for verifying the post belongs to a `type=ideas`
+	 * space and the actor has moderator permission. The model only enforces
+	 * that the new status is one of the canonical enum values; everything
+	 * else (notification, activity log) is layered on top.
+	 *
+	 * @param int    $id     Post ID.
+	 * @param string $status One of self::valid_idea_statuses().
+	 * @return bool True on success, false if the status is invalid.
+	 */
 	public static function set_idea_status( int $id, string $status, int $actor_id = 0 ): bool {
 		if ( ! in_array( $status, self::valid_idea_statuses(), true ) ) {
 			return false;

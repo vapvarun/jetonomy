@@ -91,8 +91,12 @@ class Demo_Seeder {
 	}
 
 	/**
-	 * Delete the demo set recorded in `jetonomy_demo_data`. Owner content is
-	 * never touched: only ids the seeder recorded are deleted.
+	 * Delete the demo set recorded in `jetonomy_demo_data`: the ids the seeder
+	 * recorded, and the demo spaces with everything posted inside them, the
+	 * owner's own topics and replies included. Callers ask the owner first when
+	 * {@see self::owner_content_in_demo_spaces()} is above 0. The owner's own
+	 * spaces and categories outside the demo stay; one filed under a demo
+	 * category is kept and becomes uncategorized.
 	 *
 	 * @return bool False when there was no demo data to remove.
 	 */
@@ -653,6 +657,21 @@ class Demo_Seeder {
 		// --- Categories ---
 
 		$cat_ids = array_filter( array_map( 'absint', $manifest['categories'] ?? array() ) );
+		if ( $cat_ids ) {
+			// The owner's own spaces and sub-categories filed under a demo category stay,
+			// uncategorized and top level, instead of pointing at a deleted category.
+			$in = implode( ',', $cat_ids );
+			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery -- table names from table(), ids cast to int.
+			$kept_spaces = $wpdb->get_col( 'SELECT id FROM ' . table( 'spaces' ) . " WHERE category_id IN ({$in})" );
+			$kept_cats   = $wpdb->get_col( 'SELECT id FROM ' . table( 'categories' ) . " WHERE parent_id IN ({$in}) AND id NOT IN ({$in})" );
+			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
+			foreach ( $kept_spaces as $sid ) {
+				Space::update( (int) $sid, array( 'category_id' => 0 ) );
+			}
+			foreach ( $kept_cats as $cid ) {
+				Category::update( (int) $cid, array( 'parent_id' => 0 ) );
+			}
+		}
 		self::delete_in( table( 'categories' ), 'id', $cat_ids );
 
 		// --- Users ---

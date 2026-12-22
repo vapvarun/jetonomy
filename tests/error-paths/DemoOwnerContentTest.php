@@ -160,4 +160,18 @@ class DemoOwnerContentTest extends WP_UnitTestCase {
 		$this->assertNull( Demo_Seeder::skip_demo_mail( null, array( 'to' => 'maya@jetonomy.local' ) ), 'only the demo pattern' );
 		$this->assertFalse( Demo_Seeder::skip_demo_mail( false, array( 'to' => 'maya.demo@jetonomy.local' ) ), 'an earlier answer stands' );
 	}
+
+	public function test_an_owner_space_or_category_filed_under_a_demo_category_stays_uncategorized(): void {
+		Demo_Seeder::import( $this->admin, true );
+		$demo_cat = (int) get_option( 'jetonomy_demo_data' )['categories'][0];
+		$space    = (int) Space::create( array( 'title' => 'Our own space', 'slug' => 'our-own-space', 'type' => 'forum', 'visibility' => 'public', 'author_id' => $this->admin, 'category_id' => $demo_cat ), $this->admin );
+		$sub      = (int) \Jetonomy\Models\Category::create( array( 'name' => 'Our own group', 'slug' => 'our-own-group', 'parent_id' => $demo_cat ) );
+
+		$this->assertTrue( Demo_Seeder::remove() );
+
+		$this->assertSame( 0, $this->rows( 'categories', "id = {$demo_cat}" ), 'the demo category goes' );
+		$this->assertSame( 1, $this->rows( 'spaces', "id = {$space} AND category_id = 0" ), 'the owner space stays, uncategorized' );
+		$this->assertSame( 1, $this->rows( 'categories', "id = {$sub} AND parent_id = 0" ), 'the owner category stays, top level' );
+		$this->assertSame( 0, $this->rows( 'spaces', 'category_id <> 0 AND category_id NOT IN (SELECT id FROM ' . table( 'categories' ) . ')' ), 'no space points at a deleted category' );
+	}
 }

@@ -74,7 +74,7 @@ Then follow the other how-to guides against this content:
 
 The Dashboard reloads with "All demo data has been removed." The card goes back to **Demo Data** with **Import Demo Data**.
 
-Removal deletes the demo categories, the demo spaces, everything inside those spaces, and the sample member accounts. With BuddyNext active, the demo topics' feed posts go too. Your own members, spaces and topics outside the demo spaces stay.
+Removal deletes the demo categories, the demo spaces, everything inside those spaces, and the sample member accounts. With BuddyNext active, the demo topics' feed posts go too. Your own members, spaces and topics outside the demo spaces stay. A space of your own that you filed under a demo category stays too, listed without a category.
 
 > **Warning:** Anything posted inside a demo space is removed with it, even if a real member wrote it. Keep real content out of demo spaces. Create your own spaces instead.
 
