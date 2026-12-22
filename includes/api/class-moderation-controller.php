@@ -412,6 +412,12 @@ class Moderation_Controller extends Base_Controller {
 		foreach ( $page as $row ) {
 			// The raw row goes out as-is, so a masked anonymous author loses the id too, and enrichment then loads no one.
 			if ( ! empty( $row->is_anonymous ) && isset( $row->author_id ) && 0 === \Jetonomy\Author::for_display( (int) $row->author_id, $row )['id'] ) {
+				// Any other column that holds the author's id names them as well (their own edit, their own last reply).
+				foreach ( array( 'edited_by', 'last_reply_by' ) as $col ) {
+					if ( isset( $row->$col ) && (int) $row->$col === (int) $row->author_id ) {
+						$row->$col = 0;
+					}
+				}
 				$row->author_id = 0;
 			}
 		}

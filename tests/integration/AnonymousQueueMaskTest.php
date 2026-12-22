@@ -36,6 +36,8 @@ class AnonymousQueueMaskTest extends WP_UnitTestCase {
 				'is_anonymous' => 1,
 			)
 		);
+		Post::update( $post, array( 'edited_by' => $author ) ); // The author's own edit must not name them either.
+		$this->assertSame( $author, (int) Post::find( $post )->edited_by, 'fixture: the edit is recorded' );
 		Moderation_Service::system_set_object_status( 'post', $post, 'hold' );
 
 		wp_set_current_user( $admin );
@@ -48,6 +50,7 @@ class AnonymousQueueMaskTest extends WP_UnitTestCase {
 
 		$this->assertNotEmpty( $row, 'the held topic is in the queue' );
 		$this->assertSame( 0, (int) $row['author_id'] );
+		$this->assertSame( 0, (int) $row['edited_by'] );
 		$this->assertSame( '', $row['author_login'] );
 		$this->assertStringNotContainsString( 'quiet-member', (string) $row['profile_url'] );
 		$this->assertSame( 0, (int) $row['reputation'] );
