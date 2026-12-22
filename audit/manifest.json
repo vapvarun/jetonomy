@@ -4586,6 +4586,7 @@
     },
     {
       "hook": "jetonomy_bp_sync_group_members",
+      "requires": "buddypress",
       "schedule": "async, when a BuddyPress group is linked to a space; chains one run per 200 group members",
       "purpose": "Add a linked group's existing members to the space (admin and moderator roles kept, add-only)",
       "handler": "Integrations\\BuddyPress::sync_group_members",
@@ -4593,6 +4594,7 @@
     },
     {
       "hook": "jetonomy_bp_backfill_pairs",
+      "requires": "buddypress",
       "schedule": "async, once on the 2.2.2 update; chains one run per 100 paired groups",
       "purpose": "Queue the member backfill for every BuddyPress group paired before linking backfilled members",
       "handler": "Integrations\\BuddyPress::backfill_existing_pairs",

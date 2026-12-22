@@ -81,6 +81,7 @@ class Migration_1_9_4 {
 
 			$exists = $wpdb->get_var( $wpdb->prepare( "SHOW INDEX FROM {$table} WHERE Key_name = %s", $name ) );
 			if ( null === $exists ) {
+				// gate-ok: DDL on our own table; table, key and column names are code constants.
 				$wpdb->query( "ALTER TABLE {$table} ADD KEY {$definition}" );
 			}
 		}

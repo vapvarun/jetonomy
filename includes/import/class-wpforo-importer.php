@@ -120,12 +120,18 @@ class WPForo_Importer extends Importer {
 		$src = $this->likes_source( $p );
 
 		return array(
+			// gate-ok: source table names from $wpdb->prefix and an int board id, no member value.
 			'forums'   => (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$p}forums" ),
+			// gate-ok: source table names from $wpdb->prefix and an int board id, no member value.
 			'topics'   => (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$p}topics" ),
+			// gate-ok: source table names from $wpdb->prefix and an int board id, no member value.
 			'posts'    => (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$p}posts" ),
 			// Each topic's first post is its body, not a reply.
+			// gate-ok: source table names from $wpdb->prefix and an int board id, no member value.
 			'first'    => (int) $wpdb->get_var( "SELECT COUNT(DISTINCT topicid) FROM {$p}posts" ),
+			// gate-ok: source table names from $wpdb->prefix and an int board id, no member value.
 			'profiles' => $this->table_exists( $p . 'profiles' ) ? (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$p}profiles" ) : 0,
+			// gate-ok: source table names from $wpdb->prefix and an int board id, no member value.
 			'likes'    => $src ? (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$src['table']} WHERE 1=1 {$src['where']}" ) : 0,
 		);
 		// phpcs:enable
@@ -599,7 +605,7 @@ class WPForo_Importer extends Importer {
 	private function import_forums( array $board, string $p ): void {
 		global $wpdb;
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- gate-ok: source table names from $wpdb->prefix and an int board id, no member value.
 		$forums = $wpdb->get_results( "SELECT * FROM {$p}forums ORDER BY `order` ASC" );
 
 		// wpForo NESTS forums (its categories are just forums with children), and
@@ -745,7 +751,7 @@ class WPForo_Importer extends Importer {
 			$p = $wpdb->prefix . 'wpforo_';
 		}
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- gate-ok: source table names from $wpdb->prefix and an int board id, no member value.
 		$topics = $wpdb->get_results( "SELECT * FROM {$p}topics ORDER BY topicid ASC" );
 
 		$this->import_topic_rows( (array) $topics, $p );
@@ -1009,7 +1015,7 @@ class WPForo_Importer extends Importer {
 		$notes = array();
 		$p     = $wpdb->prefix;
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- gate-ok: source table names from $wpdb->prefix and an int board id, no member value.
 		$held = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$p}wpforo_posts WHERE status <> 0" );
 		if ( $held > 0 ) {
 			$notes[] = sprintf(
@@ -1025,10 +1031,10 @@ class WPForo_Importer extends Importer {
 		}
 
 		// The `private` column does not exist on every wpForo schema.
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- gate-ok: source table names from $wpdb->prefix and an int board id, no member value.
 		$has_private = (bool) $wpdb->get_var( "SHOW COLUMNS FROM {$p}wpforo_posts LIKE 'private'" );
 		if ( $has_private ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- gate-ok: source table names from $wpdb->prefix and an int board id, no member value.
 			$private = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$p}wpforo_posts WHERE private = 1" );
 			if ( $private > 0 ) {
 				$notes[] = sprintf(
@@ -1390,8 +1396,11 @@ class WPForo_Importer extends Importer {
 		$replies_t = \Jetonomy\table( 'replies' );
 		$spaces_t  = \Jetonomy\table( 'spaces' );
 
+		// gate-ok: table identifiers only, no member value.
 		$wpdb->query( "UPDATE {$posts_t} p SET p.reply_count = (SELECT COUNT(*) FROM {$replies_t} r WHERE r.post_id = p.id AND r.status = 'publish')" );
+		// gate-ok: table identifiers only, no member value.
 		$wpdb->query( "UPDATE {$spaces_t} s SET s.post_count = (SELECT COUNT(*) FROM {$posts_t} p WHERE p.space_id = s.id AND p.status = 'publish')" );
+		// gate-ok: table identifiers only, no member value.
 		$wpdb->query( "UPDATE {$posts_t} p SET p.last_reply_at = (SELECT MAX(r.created_at) FROM {$replies_t} r WHERE r.post_id = p.id AND r.status = 'publish')" );
 
 		// spaces.post_count above backs space:{id}; a set-based UPDATE names no ids

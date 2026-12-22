@@ -19,8 +19,8 @@ class Migration_2_0_4 {
 	public function up(): void {
 		global $wpdb;
 		$spaces = $wpdb->prefix . 'jt_spaces';
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$wpdb->query( "UPDATE {$spaces} s LEFT JOIN {$spaces} p ON p.id = s.parent_id SET s.parent_id = 0 WHERE s.parent_id > 0 AND p.id IS NULL" );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i s LEFT JOIN %i p ON p.id = s.parent_id SET s.parent_id = 0 WHERE s.parent_id > 0 AND p.id IS NULL', $spaces, $spaces ) );
 		\Jetonomy\Cache::flush();
 	}
 }

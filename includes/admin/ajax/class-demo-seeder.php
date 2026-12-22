@@ -535,9 +535,10 @@ class Demo_Seeder {
 			global $wpdb;
 			$spaces_t = table( 'spaces' );
 			$posts_t  = table( 'posts' );
-			$ids      = implode( ',', array_map( 'intval', $demo['spaces'] ) );
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery -- table names from table(), ids cast to int.
-			$wpdb->query( "UPDATE {$spaces_t} s SET s.last_activity_at = COALESCE((SELECT MAX(GREATEST(p.created_at, COALESCE(p.last_reply_at, p.created_at))) FROM {$posts_t} p WHERE p.space_id = s.id AND p.status = 'publish'), s.last_activity_at), s.updated_at = s.last_activity_at WHERE s.id IN ({$ids})" );
+			$ids      = array_map( 'intval', $demo['spaces'] );
+			$holders  = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.DirectDatabaseQuery -- $holders is only %d placeholders.
+			$wpdb->query( $wpdb->prepare( "UPDATE %i s SET s.last_activity_at = COALESCE((SELECT MAX(GREATEST(p.created_at, COALESCE(p.last_reply_at, p.created_at))) FROM %i p WHERE p.space_id = s.id AND p.status = 'publish'), s.last_activity_at), s.updated_at = s.last_activity_at WHERE s.id IN ({$holders})", $spaces_t, $posts_t, ...$ids ) );
 			\Jetonomy\Cache::flush();
 		}
 
@@ -660,11 +661,12 @@ class Demo_Seeder {
 		if ( $cat_ids ) {
 			// The owner's own spaces and sub-categories filed under a demo category stay,
 			// uncategorized and top level, instead of pointing at a deleted category.
-			$in = implode( ',', $cat_ids );
-			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery -- table names from table(), ids cast to int.
-			$kept_spaces = $wpdb->get_col( 'SELECT id FROM ' . table( 'spaces' ) . " WHERE category_id IN ({$in})" );
-			$kept_cats   = $wpdb->get_col( 'SELECT id FROM ' . table( 'categories' ) . " WHERE parent_id IN ({$in}) AND id NOT IN ({$in})" );
-			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
+			$cat_ids = array_values( $cat_ids );
+			$holders = implode( ',', array_fill( 0, count( $cat_ids ), '%d' ) );
+			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.DirectDatabaseQuery -- $holders is only %d placeholders.
+			$kept_spaces = $wpdb->get_col( $wpdb->prepare( "SELECT id FROM %i WHERE category_id IN ({$holders})", table( 'spaces' ), ...$cat_ids ) );
+			$kept_cats   = $wpdb->get_col( $wpdb->prepare( "SELECT id FROM %i WHERE parent_id IN ({$holders}) AND id NOT IN ({$holders})", table( 'categories' ), ...$cat_ids, ...$cat_ids ) );
+			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.DirectDatabaseQuery
 			foreach ( $kept_spaces as $sid ) {
 				Space::update( (int) $sid, array( 'category_id' => 0 ) );
 			}
