@@ -31,7 +31,7 @@ class Moderation_Permissions {
 	 * @return bool
 	 */
 	public static function can_view_any_queue( int $user_id ): bool {
-		if ( ! $user_id ) {
+		if ( ! $user_id || ! \Jetonomy\Visibility::can_view( $user_id ) ) {
 			return false;
 		}
 		if ( user_can( $user_id, 'manage_options' ) ) {

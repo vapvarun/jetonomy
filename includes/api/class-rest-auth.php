@@ -138,6 +138,17 @@ class REST_Auth {
 				);
 			}
 
+			// 1c. A member the private community holds back changes nothing here either
+			// (joins, votes, follows, bookmarks). Routes open to banned accounts are the
+			// account's own (sign-out, delete, export) and stay open to them too.
+			if ( empty( $opts['allow_banned'] ) && ! \Jetonomy\Visibility::can_view( $current_uid ) ) {
+				return new WP_Error(
+					'jetonomy_community_forbidden',
+					__( 'Your account cannot open this community yet.', 'jetonomy' ),
+					array( 'status' => 403 )
+				);
+			}
+
 			// 2. Cookie-auth path requires a valid X-WP-Nonce. Header-auth
 			// paths (Application Passwords, OAuth) authenticate per-request
 			// and don't need (or use) the WP cookie nonce. On CGI/FastCGI hosts

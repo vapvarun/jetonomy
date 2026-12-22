@@ -27,7 +27,7 @@ class Shortcodes {
 	 * Shortcodes that show community content. The blocks and widgets that list
 	 * topics, spaces or members render through these.
 	 */
-	private const CONTENT_TAGS = array( 'jetonomy_recent_posts', 'jetonomy_trending_posts', 'jetonomy_spaces', 'jetonomy_leaderboard', 'jetonomy_user_profile', 'jetonomy_space_members', 'jetonomy_widget' );
+	private const CONTENT_TAGS = array( 'jetonomy_recent_posts', 'jetonomy_trending_posts', 'jetonomy_spaces', 'jetonomy_leaderboard', 'jetonomy_user_profile', 'jetonomy_space_members', 'jetonomy_compose_topic', 'jetonomy_widget' );
 
 	public static function register(): void {
 		add_filter( 'pre_do_shortcode_tag', array( __CLASS__, 'close_for_outsiders' ), 10, 2 );

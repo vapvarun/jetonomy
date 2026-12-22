@@ -695,8 +695,8 @@ class Permission_Engine {
 	 * @return bool
 	 */
 	public static function is_space_privileged( int $user_id, int $space_id ): bool {
-		if ( ! $user_id ) {
-			return false;
+		if ( ! $user_id || ! \Jetonomy\Visibility::can_view( $user_id ) ) {
+			return false; // A member the private community holds back keeps no space role.
 		}
 
 		if ( user_can( $user_id, 'manage_options' ) ) {
@@ -718,8 +718,8 @@ class Permission_Engine {
 	 * @return bool
 	 */
 	public static function is_space_admin( int $user_id, int $space_id ): bool {
-		if ( ! $user_id ) {
-			return false;
+		if ( ! $user_id || ! \Jetonomy\Visibility::can_view( $user_id ) ) {
+			return false; // A member the private community holds back keeps no space role.
 		}
 
 		if ( user_can( $user_id, 'manage_options' ) ) {
@@ -753,7 +753,7 @@ class Permission_Engine {
 	 */
 	public static function can_space_ban( int $user_id, int $space_id ): bool {
 		return self::is_space_admin( $user_id, $space_id )
-			|| ( self::moderators_can_ban() && 'moderator' === SpaceMember::get_role( $space_id, $user_id ) );
+			|| ( self::moderators_can_ban() && self::is_space_privileged( $user_id, $space_id ) && 'moderator' === SpaceMember::get_role( $space_id, $user_id ) );
 	}
 
 	/**

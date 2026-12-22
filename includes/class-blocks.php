@@ -39,15 +39,17 @@ class Blocks {
 	}
 
 	/**
-	 * A content block, header included, shows nothing to a viewer a private community keeps out.
+	 * Every Jetonomy block, header included, shows nothing to a viewer a private
+	 * community keeps out, except the sign-in and account blocks they need to get in.
+	 * A new block is closed unless it is added to the open list.
 	 *
 	 * @param string|null $pre   Output so far; null lets the block render.
 	 * @param array       $block Parsed block.
 	 * @return string|null
 	 */
 	public static function close_for_outsiders( $pre, $block ) {
-		$content = array( 'jetonomy/forum-feed', 'jetonomy/trending', 'jetonomy/space-list', 'jetonomy/leaderboard' );
-		if ( null !== $pre || ! in_array( $block['blockName'] ?? '', $content, true ) ) {
+		$name = (string) ( $block['blockName'] ?? '' );
+		if ( null !== $pre || ! str_starts_with( $name, 'jetonomy/' ) || in_array( $name, array( 'jetonomy/login', 'jetonomy/user-panel' ), true ) ) {
 			return $pre;
 		}
 		return Visibility::can_view_community() ? $pre : '';

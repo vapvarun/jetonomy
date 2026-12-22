@@ -89,7 +89,9 @@ class SiteClosedVisibilityTest extends WP_UnitTestCase {
 		foreach ( array( 'jetonomy_recent_posts', 'jetonomy_trending_posts', 'jetonomy_spaces', 'jetonomy_leaderboard' ) as $tag ) {
 			$this->assertSame( '', do_shortcode( "[{$tag}]" ), $tag );
 		}
-		foreach ( array( 'jetonomy/forum-feed', 'jetonomy/trending', 'jetonomy/space-list', 'jetonomy/leaderboard' ) as $name ) {
+		$login = array( 'blockName' => 'jetonomy/login', 'attrs' => array(), 'innerBlocks' => array(), 'innerHTML' => '', 'innerContent' => array() );
+		$this->assertNotSame( '', render_block( $login ), 'Guests still get the sign-in block.' );
+		foreach ( array( 'jetonomy/forum-feed', 'jetonomy/trending', 'jetonomy/space-list', 'jetonomy/leaderboard', 'jetonomy/navigation', 'jetonomy/compose-topic' ) as $name ) {
 			$block = array(
 				'blockName'    => $name,
 				'attrs'        => array( 'showHeader' => true ),
@@ -125,6 +127,28 @@ class SiteClosedVisibilityTest extends WP_UnitTestCase {
 		// Pro routes that only ask the permission engine are refused too.
 		$this->assertFalse( Permission_Engine::can( $this->member, 'read', $this->space ) );
 		$this->assertSame( '', do_shortcode( '[jetonomy_recent_posts]' ) );
+	}
+
+	public function test_held_back_member_cannot_join_or_moderate(): void {
+		$this->close_site();
+		\Jetonomy\Models\SpaceMember::add( $this->space, $this->member, 'moderator' );
+		$this->assertTrue( Permission_Engine::is_space_privileged( $this->member, $this->space ), 'Control: a moderator the site lets in.' );
+
+		$member = $this->member;
+		add_filter( 'jetonomy_content_can_access', static fn( $allowed, $user_id ) => $member === $user_id ? false : $allowed, 10, 2 );
+		Permission_Engine::reset_memo();
+		$this->assertFalse( Permission_Engine::is_space_privileged( $this->member, $this->space ) );
+		$this->assertFalse( Permission_Engine::is_space_admin( $this->member, $this->space ) );
+		$this->assertFalse( \Jetonomy\Moderation\Moderation_Permissions::can_view_any_queue( $this->member ) );
+
+		$other = (int) Space::create( array( 'title' => 'Knitting', 'slug' => 'knit-' . uniqid(), 'visibility' => 'public' ), 1 );
+		$join  = \Jetonomy\Models\SpaceMember::join( $other, $this->member );
+		$this->assertSame( 'jetonomy_community_forbidden', is_wp_error( $join ) ? $join->get_error_code() : 'joined' );
+
+		wp_set_current_user( $this->member );
+		$response = $this->server->dispatch( new WP_REST_Request( 'POST', "/jetonomy/v1/spaces/{$other}/members" ) );
+		$this->assertSame( 403, $response->get_status() );
+		$this->assertSame( 'jetonomy_community_forbidden', $response->as_error()->get_error_code() );
 	}
 
 	public function test_a_later_filter_keeps_the_forums_open_on_a_private_site(): void {
