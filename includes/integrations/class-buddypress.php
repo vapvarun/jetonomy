@@ -980,7 +980,7 @@ class BuddyPress {
 			}
 			echo '</ul>';
 
-			echo '<p class="jt-bp-view-all"><a href="' . esc_url( $space_url ) . '">' . esc_html( sprintf( /* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */ __( 'View all %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', true, true ) ) ) . ' &rarr;</a></p>';
+			echo '<p class="jt-bp-view-all"><a href="' . esc_url( $space_url ) . '">' . esc_html( sprintf( /* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */ __( 'View %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', true, true ) ) ) . ' &rarr;</a></p>';
 		}
 
 		echo '</div>';

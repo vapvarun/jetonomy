@@ -234,7 +234,7 @@ $crumbs = array(
 								data-user-id="<?php echo absint( $profile_user_id ); ?>"
 								data-user-name="<?php echo esc_attr( \Jetonomy\user_display_name( $user ) ); ?>"
 								data-restrict-type="silence"
-								title="<?php printf( /* translators: %s: singular member label. */ esc_attr__( 'Silence this %s', 'jetonomy' ), esc_attr( \Jetonomy\jetonomy_label( 'member', false, true ) ) ); ?>">
+								title="<?php esc_attr_e( 'Silence', 'jetonomy' ); ?>">
 								<?php jetonomy_echo_icon( 'hand', 14 ); ?>
 								<?php esc_html_e( 'Silence', 'jetonomy' ); ?>
 							</button>
@@ -243,7 +243,7 @@ $crumbs = array(
 								data-user-id="<?php echo absint( $profile_user_id ); ?>"
 								data-user-name="<?php echo esc_attr( \Jetonomy\user_display_name( $user ) ); ?>"
 								data-restrict-type="global_ban"
-								title="<?php printf( /* translators: %s: singular member label. */ esc_attr__( 'Ban this %s from the community', 'jetonomy' ), esc_attr( \Jetonomy\jetonomy_label( 'member', false, true ) ) ); ?>">
+								title="<?php esc_attr_e( 'Ban from the community', 'jetonomy' ); ?>">
 								<?php jetonomy_echo_icon( 'x-circle', 14 ); ?>
 								<?php esc_html_e( 'Ban', 'jetonomy' ); ?>
 							</button>
@@ -252,7 +252,7 @@ $crumbs = array(
 					</div>
 
 					<?php if ( $jt_blocked ) : ?>
-						<p class="jt-profile-blocked-note"><?php jetonomy_echo_icon( 'x-circle', 14 ); ?> <?php /* translators: 1: singular member label, lowercase, 2: plural topic label, lowercase, 3: plural reply label, lowercase. */ echo esc_html( sprintf( __( 'You blocked this %1$s. Their %2$s and %3$s are hidden from you.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', false, true ), \Jetonomy\jetonomy_label( 'topic', true, true ), \Jetonomy\jetonomy_label( 'reply', true, true ) ) ); ?></p>
+						<p class="jt-profile-blocked-note"><?php jetonomy_echo_icon( 'x-circle', 14 ); ?> <?php /* translators: 1: the plural topic label, lowercase. 2: the plural reply label, lowercase. */ echo esc_html( sprintf( __( 'You blocked them. Their %1$s and %2$s are hidden from you.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', true, true ), \Jetonomy\jetonomy_label( 'reply', true, true ) ) ); ?></p>
 					<?php endif; ?>
 					<?php if ( ! empty( $profile->bio ) ) : ?>
 						<p class="jt-profile-bio">

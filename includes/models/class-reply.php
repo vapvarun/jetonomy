@@ -238,7 +238,7 @@ class Reply extends Model {
 				if ( ! $wants && $current->parent_id && self::is_private_row( (int) $current->parent_id ) ) {
 					return new \WP_Error(
 						'jetonomy_reply_private_child',
-						sprintf( /* translators: %s: the singular Reply label, lowercase. */ __( 'This %s answers a private one, so it stays private. Make the one above it public first.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply', false, true ) ),
+						__( 'It answers a private one, so it stays private. Make the one above it public first.', 'jetonomy' ),
 						array( 'status' => 400 )
 					);
 				}
@@ -754,7 +754,7 @@ class Reply extends Model {
 		if ( ! self::unmark_accepted( $id ) ) {
 			return new \WP_Error(
 				'jetonomy_not_accepted',
-				sprintf( /* translators: %s: the singular Reply label, lowercase. */ __( 'This %s is not the accepted answer.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply', false, true ) ),
+				__( 'Not the accepted answer.', 'jetonomy' ),
 				array( 'status' => 400 )
 			);
 		}
@@ -2028,7 +2028,7 @@ class Reply extends Model {
 		if ( $private ) {
 			return new \WP_Error(
 				'jetonomy_split_private',
-				sprintf( /* translators: 1: the singular Topic label, lowercase, 2: the plural Reply label, lowercase. */ __( 'This %1$s has private %2$s. Make them public before splitting it.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', false, true ), \Jetonomy\jetonomy_label( 'reply', true, true ) ),
+				sprintf( /* translators: %s: the plural reply label, lowercase (e.g. replies). */ __( 'It has private %s. Make them public before splitting it.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply', true, true ) ),
 				array( 'status' => 400 )
 			);
 		}
@@ -2125,9 +2125,8 @@ class Reply extends Model {
 					'author_id'    => (int) $reply->author_id,
 					'is_anonymous' => empty( $reply->is_anonymous ) ? 0 : 1,
 					'content'      => sprintf(
-						/* translators: 1: singular reply label, 2: link to the new topic, or "another discussion". */
-						'<p><em>' . esc_html__( 'This %1$s was split into a new discussion: %2$s', 'jetonomy' ) . '</em></p>',
-						esc_html( \Jetonomy\jetonomy_label( 'reply', false, true ) ),
+						/* translators: %s: link to the new topic, or "another discussion". */
+						'<p><em>' . esc_html__( 'Split into a new discussion: %s', 'jetonomy' ) . '</em></p>',
 						$where
 					),
 					'status'       => 'publish',

@@ -690,7 +690,7 @@ function compose_label( string $space_type ): string {
 			break;
 		default:
 			/* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */
-			$label = sprintf( __( 'New %s', 'jetonomy' ), jetonomy_label( 'topic' ) );
+			$label = sprintf( __( 'Create %s', 'jetonomy' ), jetonomy_label( 'topic' ) );
 			break;
 	}
 
@@ -2346,19 +2346,16 @@ function member_notification_prefs( int $user_id ): array {
 	$settings = $profile ? json_decode( $profile->settings ?? '{}', true ) : array();
 	$prefs    = is_array( $settings['notifications'] ?? null ) ? $settings['notifications'] : array();
 	$defaults = get_option( 'jetonomy_settings', array() )['notification_defaults'] ?? array();
-	$topic    = jetonomy_label( 'topic', false, true );
 	$types    = array(
-		/* translators: 1: singular reply label; 2: singular topic label. */
-		'reply_to_post'       => sprintf( __( '%1$s to my %2$s', 'jetonomy' ), jetonomy_label( 'reply' ), $topic ),
-		/* translators: 1: singular reply label; 2: singular topic label. */
-		'reply_to_reply'      => sprintf( __( '%1$s to my %2$s', 'jetonomy' ), jetonomy_label( 'reply' ), jetonomy_label( 'reply', false, true ) ),
+		/* translators: %s: the plural reply label (e.g. Replies). */
+		'reply_to_post'       => sprintf( __( '%s to what I started', 'jetonomy' ), jetonomy_label( 'reply', true ) ),
+		/* translators: %s: the plural reply label (e.g. Replies). */
+		'reply_to_reply'      => sprintf( __( '%s to what I wrote', 'jetonomy' ), jetonomy_label( 'reply', true ) ),
 		'mention'             => __( '@Mention', 'jetonomy' ),
-		/* translators: %s: singular topic label. */
-		'vote_on_post'        => sprintf( __( 'Vote on my %s', 'jetonomy' ), $topic ),
+		'vote_on_post'        => __( 'Votes on what I started', 'jetonomy' ),
 		'accepted_answer'     => __( 'Accepted answer', 'jetonomy' ),
 		'idea_status_changed' => __( 'My idea roadmap status changed', 'jetonomy' ),
-		/* translators: 1: singular topic label; 2: singular space label. */
-		'new_post_in_sub'     => sprintf( __( 'New %1$s in followed %2$s', 'jetonomy' ), $topic, space_label( false, true ) ),
+		'new_post_in_sub'     => __( 'Posted where you follow', 'jetonomy' ),
 		'badge_earned'        => __( 'Badge earned', 'jetonomy' ),
 		/* translators: %s: singular space label, lowercase. */
 		'join_request_result' => sprintf( __( 'Answer to my request to join a %s', 'jetonomy' ), space_label( false, true ) ),

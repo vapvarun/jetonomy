@@ -199,8 +199,7 @@ class Permission_Engine {
 		if ( $space_id && Restriction::is_space_banned( $user_id, $space_id ) ) {
 			return new \WP_Error(
 				'jetonomy_user_space_banned',
-				/* translators: %s: singular space label the site owner configured (e.g. space). */
-				sprintf( __( 'You have been banned from this %s and cannot take part in it.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
+				__( 'You have been banned here and cannot take part.', 'jetonomy' ),
 				array( 'status' => 403 )
 			);
 		}

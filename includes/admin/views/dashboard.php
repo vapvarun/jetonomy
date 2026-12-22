@@ -229,7 +229,7 @@ $stat_cards = array(
 				<?php if ( $jt_demo['active'] ) : ?>
 					<h2><?php esc_html_e( 'Demo Data Active', 'jetonomy' ); ?></h2>
 					<p class="description">
-						<?php esc_html_e( 'Sample content is still present. Remove it when you\'re ready; your own spaces and topics outside the sample spaces are not affected.', 'jetonomy' ); ?>
+						<?php esc_html_e( 'Sample content is still present. Remove it when you\'re ready; what you created outside the sample content is not affected.', 'jetonomy' ); ?>
 					</p>
 					<button type="button" class="button button--danger" id="jetonomy-cleanup-demo">
 						<span class="dashicons dashicons-trash" aria-hidden="true"></span>
@@ -285,7 +285,7 @@ $stat_cards = array(
 					<div class="jt-pulse-grid">
 						<div class="jt-pulse-stat">
 							<span class="jt-pulse-n"><?php echo esc_html( number_format_i18n( $pulse['posts'] ) ); ?></span>
-							<span class="jt-pulse-l"><?php /* translators: %s: topic label, singular or plural to match the number (e.g. "topic" / "topics"). */ echo esc_html( sprintf( _n( 'new %s', 'new %s', (int) $pulse['posts'], 'jetonomy' ), \Jetonomy\count_noun( (int) $pulse['posts'], 'topic' ) ) ); ?></span>
+							<span class="jt-pulse-l"><?php echo esc_html( \Jetonomy\count_noun( (int) $pulse['posts'], 'topic' ) ); ?></span>
 						</div>
 						<div class="jt-pulse-stat">
 							<span class="jt-pulse-n"><?php echo esc_html( number_format_i18n( $pulse['replies'] ) ); ?></span>
@@ -300,8 +300,8 @@ $stat_cards = array(
 						<p class="jt-pulse-top">
 							<?php
 							printf(
-								/* translators: 1: space title, 2: number of new topics, 3: topic label, singular or plural to match the number. */
-								esc_html( _n( 'Most active: %1$s (%2$s new %3$s)', 'Most active: %1$s (%2$s new %3$s)', (int) $pulse['top_space_posts'], 'jetonomy' ) ),
+								/* translators: 1: space title, 2: number of topics posted, 3: topic label, singular or plural to match the number. */
+								esc_html( _n( 'Most active: %1$s (%2$s %3$s)', 'Most active: %1$s (%2$s %3$s)', (int) $pulse['top_space_posts'], 'jetonomy' ) ),
 								'<strong>' . esc_html( $pulse['top_space'] ) . '</strong>',
 								esc_html( number_format_i18n( $pulse['top_space_posts'] ) ),
 								esc_html( \Jetonomy\count_noun( (int) $pulse['top_space_posts'], 'topic' ) )

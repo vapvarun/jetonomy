@@ -40,8 +40,8 @@ class MembersRowActionNamesTest extends WP_UnitTestCase {
 		include JETONOMY_DIR . 'templates/views/space-members.php';
 		$html = (string) ob_get_clean();
 
-		$this->assertStringContainsString( 'aria-label="Ban Aiko T. from this space"', $html );
-		$this->assertStringContainsString( 'aria-label="Ban Ben &amp; O&quot;Neil from this space"', $html, 'the name is escaped' );
+		$this->assertStringContainsString( 'aria-label="Ban Aiko T."', $html );
+		$this->assertStringContainsString( 'aria-label="Ban Ben &amp; O&quot;Neil"', $html, 'the name is escaped' );
 		$this->assertStringContainsString( 'aria-label="Lift ban for Chen"', $html );
 		$this->assertStringContainsString( 'aria-label="Approve join request from Dana"', $html );
 		$this->assertStringContainsString( 'aria-label="Deny join request from Dana"', $html );

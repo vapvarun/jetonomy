@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
 	<!-- Add New Category Form -->
 	<div class="jt-settings-card" id="jetonomy-add-category-form">
 		<div class="jt-settings-card__head">
-			<h2 class="jt-settings-card__title"><?php /* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */ echo esc_html( sprintf( __( 'Add New %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'category' ) ) ); ?></h2>
+			<h2 class="jt-settings-card__title"><?php /* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */ echo esc_html( sprintf( __( 'Add %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'category' ) ) ); ?></h2>
 		</div>
 		<div class="jetonomy-form-grid">
 			<div class="jetonomy-form-field">
@@ -177,8 +177,7 @@ defined( 'ABSPATH' ) || exit;
 						'icon'  => 'search',
 						/* translators: %s: plural category label (lowercase). */
 						'title' => sprintf( __( 'No %s match that search', 'jetonomy' ), \Jetonomy\jetonomy_label( 'category', true, true ) ),
-						/* translators: %s: plural category label (lowercase). */
-						'body'  => sprintf( __( 'Try a different keyword or clear the search to see all %s.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'category', true, true ) ),
+						'body'  => __( 'Try a different keyword or clear the search to see them all.', 'jetonomy' ),
 					)
 					: array(
 						'icon'  => 'category',
@@ -281,7 +280,7 @@ defined( 'ABSPATH' ) || exit;
 	<div class="jetonomy-modal" id="jetonomy-edit-category-modal" style="display:none;">
 		<div class="jetonomy-modal__overlay"></div>
 		<div class="jetonomy-modal__content">
-			<h2><?php /* translators: %s: the label of the item being edited (the configured noun). */ echo esc_html( sprintf( __( 'Edit %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'category' ) ) ); ?></h2>
+			<h2><?php /* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */ echo esc_html( sprintf( __( 'Edit %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'category' ) ) ); ?></h2>
 			<input type="hidden" id="edit-cat-id">
 			<div class="jetonomy-form-grid">
 				<div class="jetonomy-form-field">

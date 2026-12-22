@@ -304,7 +304,7 @@ if ( ! apply_filters( 'jetonomy_show_community_nav', true ) ) {
 		<?php // The Me sheet: header.js shows it, appending the top-nav-only links (Moderation, Pro's Messages) once. ?>
 		<div id="jt-mobile-tab-menu" class="jt-mobile-tab-menu" role="menu" hidden>
 			<a class="jt-more-item" role="menuitem" href="<?php echo esc_url( \Jetonomy\get_profile_url( $user_id ) ); ?>"><?php jetonomy_echo_icon( 'user', 18 ); ?><span><?php esc_html_e( 'My profile', 'jetonomy' ); ?></span></a>
-			<a class="jt-more-item" role="menuitem" href="<?php echo esc_url( \Jetonomy\get_profile_action_url( 'my-topics', $user_id ) ); ?>"><?php jetonomy_echo_icon( 'file-text', 18 ); ?><span><?php echo esc_html( sprintf( /* translators: %s: a plural label the site owner configured (e.g. spaces, groups, topics). */ __( 'My %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', true, true ) ) ); ?></span></a>
+			<a class="jt-more-item" role="menuitem" href="<?php echo esc_url( \Jetonomy\get_profile_action_url( 'my-topics', $user_id ) ); ?>"><?php jetonomy_echo_icon( 'file-text', 18 ); ?><span><?php esc_html_e( 'Started by me', 'jetonomy' ); ?></span></a>
 			<a class="jt-more-item" role="menuitem" href="<?php echo esc_url( \Jetonomy\route_url( 'bookmarks' ) ); ?>"><?php jetonomy_echo_icon( 'bookmark', 18 ); ?><span><?php esc_html_e( 'Bookmarks', 'jetonomy' ); ?></span></a>
 			<a class="jt-more-item" role="menuitem" href="<?php echo esc_url( \Jetonomy\route_url( 'leaderboard' ) ); ?>"><?php jetonomy_echo_icon( 'award', 18 ); ?><span><?php esc_html_e( 'Leaderboard', 'jetonomy' ); ?></span></a>
 			<a class="jt-more-item" role="menuitem" href="<?php echo esc_url( \Jetonomy\get_profile_action_url( 'edit', $user_id ) ); ?>"><?php jetonomy_echo_icon( 'settings', 18 ); ?><span><?php esc_html_e( 'Settings', 'jetonomy' ); ?></span></a>
@@ -332,11 +332,9 @@ if ( ! apply_filters( 'jetonomy_show_community_nav', true ) ) {
 					<?php foreach ( $jt_postable as $jt_sp ) : ?>
 						<a class="jt-more-item" <?php echo $jt_searchable ? '' : 'role="menuitem"'; ?> data-jt-sheet-row href="<?php echo esc_url( \Jetonomy\route_url( 'new-post', $jt_sp->slug ) ); ?>"><?php jetonomy_echo_icon( 'layout-grid', 18 ); ?><span><?php echo esc_html( $jt_sp->title ); ?></span></a>
 					<?php endforeach; ?>
-					<?php /* translators: %s: the plural space label, lowercase (e.g. "spaces", "groups"). */ ?>
-					<a class="jt-more-item" <?php echo $jt_searchable ? '' : 'role="menuitem"'; ?> href="<?php echo esc_url( \Jetonomy\route_url( 'my-spaces' ) ); ?>"><?php jetonomy_echo_icon( 'users', 18 ); ?><span><?php echo esc_html( sprintf( __( 'All my %s', 'jetonomy' ), \Jetonomy\space_label( true, true ) ) ); ?></span></a>
+										<a class="jt-more-item" <?php echo $jt_searchable ? '' : 'role="menuitem"'; ?> href="<?php echo esc_url( \Jetonomy\route_url( 'my-spaces' ) ); ?>"><?php jetonomy_echo_icon( 'users', 18 ); ?><span><?php esc_html_e( 'Memberships', 'jetonomy' ); ?></span></a>
 				<?php elseif ( $jt_unscanned ) : ?>
-					<?php /* translators: %s: the plural space label, lowercase (e.g. "spaces", "groups"). */ ?>
-					<a class="jt-more-item" role="menuitem" href="<?php echo esc_url( \Jetonomy\route_url( 'my-spaces' ) ); ?>"><?php jetonomy_echo_icon( 'users', 18 ); ?><span><?php echo esc_html( sprintf( __( 'All my %s', 'jetonomy' ), \Jetonomy\space_label( true, true ) ) ); ?></span></a>
+										<a class="jt-more-item" role="menuitem" href="<?php echo esc_url( \Jetonomy\route_url( 'my-spaces' ) ); ?>"><?php jetonomy_echo_icon( 'users', 18 ); ?><span><?php esc_html_e( 'Memberships', 'jetonomy' ); ?></span></a>
 				<?php else : ?>
 					<?php /* translators: 1: the plural space label, lowercase (e.g. "spaces"). 2: the topic label, singular, lowercase. */ ?>
 					<p class="jt-mobile-tab-menu__note"><?php echo esc_html( sprintf( __( 'Join one of the %1$s to start a %2$s.', 'jetonomy' ), \Jetonomy\space_label( true, true ), \Jetonomy\jetonomy_label( 'topic', false, true ) ) ); ?></p>

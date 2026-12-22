@@ -762,8 +762,8 @@ class Fluent_Community {
 		$fc_title   = $this->fc_site_title();
 		/* translators: %s: FluentCommunity-configured site title. */
 		$head_label = sprintf( __( 'Also on %s', 'jetonomy' ), $fc_title );
-		/* translators: 1: the singular Space label, lowercase, 2: FluentCommunity-configured site title. */
-		$desc_label = sprintf( __( 'This %1$s has a matching feed on %2$s.', 'jetonomy' ), \Jetonomy\space_label( false, true ), $fc_title );
+		/* translators: %s: the FluentCommunity site title. */
+		$desc_label = sprintf( __( 'It has a matching feed on %s.', 'jetonomy' ), $fc_title );
 		?>
 		<div class="<?php echo esc_attr( $wrap_class ); ?>">
 			<div class="<?php echo esc_attr( $head_class ); ?>">
@@ -1223,7 +1223,7 @@ class Fluent_Community {
 						<td>
 							<label>
 								<input type="checkbox" name="jt_fc_broadcast" value="1" <?php checked( $broadcast ); ?>>
-								<?php printf( /* translators: 1: the singular Topic label, lowercase, 2: the singular Space label, lowercase. */ esc_html__( 'When a new %1$s is created in a paired Jetonomy %2$s, post an announcement in the paired FluentCommunity feed with a link back to the %1$s.', 'jetonomy' ), esc_html( \Jetonomy\jetonomy_label( 'topic', false, true ) ), esc_html( \Jetonomy\space_label( false, true ) ) ); ?>
+								<?php printf( /* translators: %s: the singular space label, lowercase (e.g. space, group). */ esc_html__( 'When something is posted in a paired Jetonomy %s, post an announcement in the paired FluentCommunity feed with a link back to it.', 'jetonomy' ), esc_html( \Jetonomy\space_label( false, true ) ) ); ?>
 							</label>
 						</td>
 					</tr>

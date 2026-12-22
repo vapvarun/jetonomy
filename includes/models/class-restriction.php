@@ -101,8 +101,7 @@ class Restriction extends Model {
 			if ( ! in_array( $target_role, array( 'member', 'viewer' ), true ) || ( $space && (int) $space->author_id === $target_id ) ) {
 				return new \WP_Error(
 					'jetonomy_cannot_ban_space_staff',
-					/* translators: %s: space label, singular, lowercase (e.g. "space"). */
-					sprintf( __( 'A moderator cannot restrict the owner, an admin or a moderator of this %s.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
+					__( 'A moderator cannot restrict the owner, an admin or another moderator here.', 'jetonomy' ),
 					array( 'status' => 403 )
 				);
 			}
@@ -184,7 +183,7 @@ class Restriction extends Model {
 			)
 		);
 
-		return $row ? new \WP_Error( 'jetonomy_restriction_exists', sprintf( /* translators: %s: member label, lowercase (e.g. "member"). */ __( 'This %s already has that restriction. Lift it first to issue a new one.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', false, true ) ), array( 'status' => 409 ) ) : true;
+		return $row ? new \WP_Error( 'jetonomy_restriction_exists', __( 'They already have that restriction. Lift it first to issue a new one.', 'jetonomy' ), array( 'status' => 409 ) ) : true;
 	}
 
 	/**

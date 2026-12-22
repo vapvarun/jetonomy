@@ -43,8 +43,7 @@ if ( ! \Jetonomy\Permissions\Permission_Engine::can( get_current_user_id(), 'rea
 		'empty-state',
 		array(
 			'icon'      => 'lock',
-			/* translators: 1: singular member label; 2: singular space label (e.g. space, group). */
-			'message'   => sprintf( __( 'You need to join this %s to see its roadmap.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
+			'message'   => __( 'You need to join to see its roadmap.', 'jetonomy' ),
 			'tone'      => 'forbidden',
 			'crumb'     => $jt_gate_name,
 			// The join / request controls live on the space page.

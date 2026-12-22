@@ -251,7 +251,7 @@ class ModerationWalkFixesTest extends WP_UnitTestCase {
 
 		$html = $this->card( $flag, $space );
 
-		$this->assertStringContainsString( 'already removed', $html );
+		$this->assertStringContainsString( 'Already removed', $html );
 		$this->assertStringNotContainsString( 'data-resolution="valid"', $html );
 		$this->assertStringContainsString( 'data-resolution="dismissed"', $html );
 

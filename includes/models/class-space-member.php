@@ -299,10 +299,10 @@ class SpaceMember extends Model {
 	 */
 	public static function join_blocked( object $space, int $user_id ): ?\WP_Error {
 		if ( in_array( (string) ( $space->status ?? 'active' ), array( 'archived', 'locked' ), true ) ) {
-			return new \WP_Error( 'jetonomy_space_restricted', sprintf( /* translators: 1: singular space label, lowercase; 2: plural member label, lowercase. */ __( 'This %1$s is archived or locked and is not taking new %2$s.', 'jetonomy' ), \Jetonomy\space_label( false, true ), \Jetonomy\jetonomy_label( 'member', true, true ) ), array( 'status' => 403 ) );
+			return new \WP_Error( 'jetonomy_space_restricted', sprintf( /* translators: %s: the plural member label, lowercase (e.g. members). */ __( 'Archived or locked: not taking more %s.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', true, true ) ), array( 'status' => 403 ) );
 		}
 		if ( Restriction::is_space_banned( $user_id, (int) $space->id ) ) {
-			return new \WP_Error( 'jetonomy_space_banned', sprintf( /* translators: %s: the singular Space label, lowercase. */ __( 'You cannot join this %s.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ), array( 'status' => 403 ) );
+			return new \WP_Error( 'jetonomy_space_banned', __( 'You cannot join.', 'jetonomy' ), array( 'status' => 403 ) );
 		}
 		return null;
 	}
@@ -393,7 +393,7 @@ class SpaceMember extends Model {
 		if ( self::is_member( $space_id, $user_id ) ) {
 			return new \WP_Error(
 				'jetonomy_already_member',
-				sprintf( /* translators: %s: the singular Space label, lowercase. */ __( 'You are already in this %s.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
+				__( 'You are already in.', 'jetonomy' ),
 				array( 'status' => 409 )
 			);
 		}
@@ -409,7 +409,7 @@ class SpaceMember extends Model {
 		if ( 'invite' === $mode ) {
 			return new \WP_Error(
 				'jetonomy_invite_only',
-				sprintf( /* translators: %s: the singular Space label, lowercase. */ __( 'This %s is invite-only.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
+				__( 'Invite-only.', 'jetonomy' ),
 				array( 'status' => 403 )
 			);
 		}
@@ -488,7 +488,7 @@ class SpaceMember extends Model {
 		if ( null === $old_role ) {
 			return new \WP_Error(
 				'jetonomy_not_a_member',
-				sprintf( /* translators: %s: the singular Space label, lowercase. */ __( 'User does not belong to this %s.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
+				__( 'That user does not belong here.', 'jetonomy' ),
 				array( 'status' => 404 )
 			);
 		}
@@ -1064,7 +1064,7 @@ class SpaceMember extends Model {
 		}
 		return new \WP_Error(
 			'jetonomy_last_admin_required',
-			sprintf( /* translators: %s: the singular Space label, lowercase. */ __( 'This %s must keep at least one admin. Promote someone else first.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
+			__( 'At least one admin must stay. Promote someone else first.', 'jetonomy' ),
 			array( 'status' => 400 )
 		);
 	}
@@ -1094,7 +1094,7 @@ class SpaceMember extends Model {
 		}
 		return new \WP_Error(
 			'jetonomy_owner_protected',
-			sprintf( /* translators: %s: the singular Space label, lowercase. */ __( 'Only the owner of this %s or a site administrator can change the owner\'s role.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
+			__( 'Only the owner or a site administrator can change the owner\'s role.', 'jetonomy' ),
 			array( 'status' => 403 )
 		);
 	}

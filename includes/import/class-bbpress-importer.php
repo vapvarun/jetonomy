@@ -304,7 +304,7 @@ class BBPress_Importer extends Importer {
 		if ( $private > 0 || $hidden > 0 ) {
 			$notes[] = sprintf(
 				/* translators: 1: number of private forums, 2: number of hidden forums, 3: the plural Member label, lowercase. */
-				_n( '%1$s private and %2$s hidden forum will keep their privacy. Everyone who posted in them is added to your %3$s so they keep access; new %3$s need approving.', '%1$s private and %2$s hidden forums will keep their privacy. Everyone who posted in them is added to your %3$s so they keep access; new %3$s need approving.', $private + $hidden, 'jetonomy' ),
+				_n( '%1$s private and %2$s hidden forum will keep their privacy. Everyone who posted in them is added to your %3$s so they keep access; anyone who joins later needs approving.', '%1$s private and %2$s hidden forums will keep their privacy. Everyone who posted in them is added to your %3$s so they keep access; anyone who joins later needs approving.', $private + $hidden, 'jetonomy' ),
 				number_format_i18n( $private ),
 				number_format_i18n( $hidden ),
 				\Jetonomy\jetonomy_label( 'member', true, true )

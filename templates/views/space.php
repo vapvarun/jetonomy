@@ -87,8 +87,7 @@ if ( in_array( $space->visibility, array( 'private', 'hidden' ), true ) && ! $_j
 		// With guest teasers off the name and description are withheld too.
 		if ( \Jetonomy\Models\Space::name_withheld_from_viewer( $space, 0 ) ) {
 			$_jt_gate_about = '';
-			/* translators: %s: the singular space label, lowercase (e.g. space, group). */
-			$gate_message = sprintf( __( 'This %s is private. Log in to see it.', 'jetonomy' ), \Jetonomy\space_label( false, true ) );
+			$gate_message   = __( 'Private. Log in to see it.', 'jetonomy' );
 		} else {
 			$gate_message = 'invite' === $_jt_join_policy
 				/* translators: %s: space title. */
@@ -180,8 +179,7 @@ if ( in_array( $space->visibility, array( 'private', 'hidden' ), true ) && ! $_j
 		// (forced above) so the message wording works for both.
 		// A hidden space is never named; a private one says which space it is.
 		$invite_message = $_jt_is_hidden
-			/* translators: %s: the singular space label the site owner configured (e.g. space, group). */
-			? sprintf( __( 'This %s is hidden and invite-only. You need an invitation to join.', 'jetonomy' ), \Jetonomy\space_label( false, true ) )
+			? __( 'Hidden and invite-only. You need an invitation to join.', 'jetonomy' )
 			/* translators: %s: space title. */
 			: sprintf( __( '%s is invite-only. You need an invitation to join.', 'jetonomy' ), $space->title );
 		\Jetonomy\Template_Loader::partial(

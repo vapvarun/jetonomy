@@ -294,8 +294,7 @@ class Spaces_Controller extends Base_Controller {
 		 * sentence that says so rather than the generic one.
 		 */
 		$rules_refusal = array(
-			/* translators: %s: the singular space label, lowercase (e.g. space, group). */
-			'forbidden_message' => sprintf( __( 'Only site administrators can manage access rules for this %s.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
+			'forbidden_message' => __( 'Only site administrators can manage access rules here.', 'jetonomy' ),
 		);
 		register_rest_route(
 			$ns,
@@ -800,7 +799,7 @@ class Spaces_Controller extends Base_Controller {
 		if ( in_array( (string) ( $space->status ?? 'active' ), array( 'archived', 'locked' ), true )
 			&& ! current_user_can( 'jetonomy_manage_spaces' )
 			&& 'active' !== $request->get_param( 'status' ) ) {
-			return new WP_Error( 'jetonomy_space_readonly', sprintf( /* translators: %s: the singular Space label, lowercase. */ __( 'This %s is archived or locked, so it cannot be edited. Unarchive it first.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ), array( 'status' => 409 ) );
+			return new WP_Error( 'jetonomy_space_readonly', __( 'Archived or locked, so it cannot be edited. Unarchive it first.', 'jetonomy' ), array( 'status' => 409 ) );
 		}
 
 		$data = array();
@@ -847,7 +846,7 @@ class Spaces_Controller extends Base_Controller {
 		// locked space or an archive a site admin imposed stays as it is.
 		if ( null !== $request->get_param( 'status' ) ) {
 			if ( 'active' !== $request->get_param( 'status' ) ) {
-				return new WP_Error( 'jetonomy_invalid_status', sprintf( /* translators: %s: the singular Space label, lowercase. */ __( 'This %s can only be set back to active here.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ), array( 'status' => 400 ) );
+				return new WP_Error( 'jetonomy_invalid_status', __( 'It can only be set back to active here.', 'jetonomy' ), array( 'status' => 400 ) );
 			}
 			if ( ! Space::can_unarchive( $space, $user_id ) ) {
 				return $this->permission_error();
@@ -976,7 +975,7 @@ class Spaces_Controller extends Base_Controller {
 			if ( ! $is_site_admin && ! $admins_may ) {
 				return new WP_Error(
 					'jetonomy_purge_not_allowed',
-					sprintf( /* translators: %s: the singular Space label, lowercase. */ __( 'Permanently deleting this %s is restricted to site administrators on this community.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
+					__( 'Permanently deleting it is restricted to site administrators on this community.', 'jetonomy' ),
 					array( 'status' => 403 )
 				);
 			}
@@ -1016,7 +1015,7 @@ class Spaces_Controller extends Base_Controller {
 		// space admins.
 		if ( ! Space::can_hand_over( $space, $user_id ) ) {
 			return 'archived' === ( $space->status ?? '' )
-				? new WP_Error( 'jetonomy_space_archived', sprintf( /* translators: %s: the singular Space label, lowercase. */ __( 'This %s is already archived.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ), array( 'status' => 409 ) )
+				? new WP_Error( 'jetonomy_space_archived', __( 'Already archived.', 'jetonomy' ), array( 'status' => 409 ) )
 				: $this->permission_error();
 		}
 
@@ -1152,7 +1151,7 @@ class Spaces_Controller extends Base_Controller {
 			if ( SpaceMember::is_member( $id, $target ) ) {
 				return new WP_Error(
 					'jetonomy_already_member',
-					sprintf( /* translators: %s: the singular Space label, lowercase. */ __( 'That user is already in this %s.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
+					__( 'That user is already in.', 'jetonomy' ),
 					array( 'status' => 409 )
 				);
 			}
@@ -1190,7 +1189,7 @@ class Spaces_Controller extends Base_Controller {
 					'status'  => 'pending',
 					'message' => empty( $result['already_pending'] )
 						? __( 'Join request submitted. Awaiting approval.', 'jetonomy' )
-						: sprintf( /* translators: %s: the singular Space label, lowercase. */ __( 'You already have a pending join request for this %s.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
+						: __( 'You already have a pending join request here.', 'jetonomy' ),
 				),
 				202
 			);
@@ -1234,7 +1233,7 @@ class Spaces_Controller extends Base_Controller {
 		if ( ! SpaceMember::is_member( $id, $user_id ) ) {
 			return new WP_Error(
 				'jetonomy_not_member',
-				sprintf( /* translators: %s: the singular Space label, lowercase. */ __( 'User does not belong to this %s.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
+				__( 'That user does not belong here.', 'jetonomy' ),
 				array( 'status' => 404 )
 			);
 		}
@@ -1431,7 +1430,7 @@ class Spaces_Controller extends Base_Controller {
 		if ( ! SpaceMember::is_member( $id, $user_id ) ) {
 			return new WP_Error(
 				'jetonomy_not_member',
-				sprintf( /* translators: %s: the singular Space label, lowercase. */ __( 'User does not belong to this %s.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
+				__( 'That user does not belong here.', 'jetonomy' ),
 				array( 'status' => 404 )
 			);
 		}

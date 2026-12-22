@@ -85,7 +85,7 @@ $prefixes_on    = ! empty( $space_settings['enable_prefixes'] );
 		<header class="jt-page-head">
 			<h1 class="jt-page-title">
 				<?php
-				/* translators: %s: the label of the item being edited (the configured noun). */
+				/* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */
 				echo esc_html( sprintf( __( 'Edit %s', 'jetonomy' ), $space->title ) );
 				?>
 			</h1>
@@ -146,8 +146,7 @@ $prefixes_on    = ! empty( $space_settings['enable_prefixes'] );
 						'field_name'    => 'icon',
 						'current_value' => $current_icon,
 						'id_prefix'     => 'jt-se-icon',
-						/* translators: %s: the singular space label the site owner configured (e.g. space, group). */
-						'help'          => sprintf( __( 'Pick the icon that matches what this %s is about.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
+						'help'          => __( 'Pick the icon that matches what it is about.', 'jetonomy' ),
 					)
 				);
 				?>
@@ -181,15 +180,15 @@ $prefixes_on    = ! empty( $space_settings['enable_prefixes'] );
 					data-msg-forces="<?php /* translators: %s: plural space label the site owner configured. */ echo esc_attr( sprintf( __( 'Hidden %s are invite-only, so the join policy was switched to Invite only.', 'jetonomy' ), \Jetonomy\space_label( true, true ) ) ); ?>"
 					data-msg-requires="<?php /* translators: %s: plural space label the site owner configured. */ echo esc_attr( sprintf( __( 'Only invite-only %s can be hidden, so visibility was switched to Private.', 'jetonomy' ), \Jetonomy\space_label( true, true ) ) ); ?>"
 					data-msg-private-forces="<?php /* translators: %s: plural space label the site owner configured. */ echo esc_attr( sprintf( __( 'Private %s need approval or an invite, so the join policy was switched to Approval required.', 'jetonomy' ), \Jetonomy\space_label( true, true ) ) ); ?>"
-					data-msg-open-requires="<?php /* translators: %s: plural space label the site owner configured. */ echo esc_attr( sprintf( __( 'Anyone-can-join %s must be public, so visibility was switched to Public.', 'jetonomy' ), \Jetonomy\space_label( true, true ) ) ); ?>"></p>
+					data-msg-open-requires="<?php esc_attr_e( 'Anyone can join only a public one, so visibility was switched to Public.', 'jetonomy' ); ?>"></p>
 			</div>
 
 			<div class="jt-form-row">
 				<label class="jt-checkbox-label">
 					<input type="checkbox" id="jt-se-require-approval" value="1" <?php checked( ! empty( $space_settings['require_approval'] ) ); ?>>
-					<?php /* translators: 1: topic label, plural lowercase. 2: reply label, plural lowercase. */ echo esc_html( sprintf( __( 'New %1$s and %2$s require moderator approval before publishing', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', true, true ), \Jetonomy\jetonomy_label( 'reply', true, true ) ) ); ?>
+					<?php /* translators: 1: the plural topic label. 2: the plural reply label, lowercase. */ echo esc_html( sprintf( __( '%1$s and %2$s need moderator approval before they are published', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', true ), \Jetonomy\jetonomy_label( 'reply', true, true ) ) ); ?>
 				</label>
-				<p class="jt-form-help"><?php /* translators: 1: topic label, plural lowercase. 2: reply label, plural lowercase. */ echo esc_html( sprintf( __( 'Hold new %1$s and %2$s in the moderation queue until a moderator approves them.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', true, true ), \Jetonomy\jetonomy_label( 'reply', true, true ) ) ); ?></p>
+				<p class="jt-form-help"><?php /* translators: 1: the plural topic label, lowercase. 2: the plural reply label, lowercase. */ echo esc_html( sprintf( __( 'Hold %1$s and %2$s in the moderation queue until a moderator approves them.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', true, true ), \Jetonomy\jetonomy_label( 'reply', true, true ) ) ); ?></p>
 			</div>
 
 			<div class="jt-form-row">
@@ -210,8 +209,8 @@ $prefixes_on    = ! empty( $space_settings['enable_prefixes'] );
 						</option>
 					<?php endforeach; ?>
 				</select>
-				<?php /* translators: 1: singular space label (e.g. space, group); 2: singular category label. */ ?>
-				<p class="jt-form-help"><?php echo esc_html( sprintf( __( 'Group this %1$s under a top-level %2$s on the community home.', 'jetonomy' ), \Jetonomy\space_label( false, true ), \Jetonomy\jetonomy_label( 'category', false, true ) ) ); ?></p>
+				<?php /* translators: %s: the singular category label, lowercase (e.g. category). */ ?>
+				<p class="jt-form-help"><?php echo esc_html( sprintf( __( 'Show it under a top-level %s on the community home.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'category', false, true ) ) ); ?></p>
 			</div>
 
 			<div class="jt-form-row">
@@ -225,8 +224,8 @@ $prefixes_on    = ! empty( $space_settings['enable_prefixes'] );
 					class="jt-input jt-input-narrow"
 					value="<?php echo esc_attr( (string) $posts_per_page ); ?>"
 					placeholder="<?php esc_attr_e( 'Default', 'jetonomy' ); ?>">
-				<?php /* translators: 1: plural topic label; 2: singular space label (e.g. space, group). */ ?>
-				<p class="jt-form-help"><?php echo esc_html( sprintf( __( 'How many %1$s to show per page in this %2$s. Leave blank to use the site default.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', true, true ), \Jetonomy\space_label( false, true ) ) ); ?></p>
+				<?php /* translators: %s: the plural topic label, lowercase (e.g. topics). */ ?>
+				<p class="jt-form-help"><?php echo esc_html( sprintf( __( 'How many %s to show per page here. Leave blank to use the site default.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', true, true ) ) ); ?></p>
 			</div>
 
 			<div class="jt-form-row jt-prefixes-row">
@@ -310,10 +309,9 @@ $prefixes_on    = ! empty( $space_settings['enable_prefixes'] );
 		$jt_viewer_id     = get_current_user_id();
 		$jt_successor     = \Jetonomy\Models\Space::can_hand_over( $space, $jt_viewer_id ) ? \Jetonomy\Models\Space::resolve_successor( (int) $space->id ) : 0;
 		$jt_can_unarchive = \Jetonomy\Models\Space::can_unarchive( $space, $jt_viewer_id );
-		$jt_space_one     = \Jetonomy\space_label( false, true );
 
-		/* translators: 1: singular space label the site owner configured; 2: plural member label. */
-		$jt_confirm_archive = sprintf( __( 'Archive this %1$s and hand it over? %2$s keep everything they posted.', 'jetonomy' ), $jt_space_one, \Jetonomy\jetonomy_label( 'member', true ) );
+		/* translators: %s: the plural member label (e.g. Members). */
+		$jt_confirm_archive = sprintf( __( 'Archive it and hand it over? %s keep everything they posted.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', true ) );
 		/* translators: %s: the space title the admin must type to confirm. */
 		$jt_confirm_purge = sprintf( __( 'This destroys everything in it and cannot be undone. Type %s to confirm.', 'jetonomy' ), (string) $space->title );
 		?>
@@ -328,8 +326,7 @@ $prefixes_on    = ! empty( $space_settings['enable_prefixes'] );
 						<div class="jt-danger-copy">
 							<h3 class="jt-danger-heading">
 								<?php
-								/* translators: %s: the singular space label the site owner configured. */
-								echo esc_html( sprintf( __( 'Archive and hand over this %s', 'jetonomy' ), $jt_space_one ) );
+								esc_html_e( 'Archive and hand over', 'jetonomy' );
 								?>
 							</h3>
 							<p class="jt-danger-desc">
@@ -359,14 +356,13 @@ $prefixes_on    = ! empty( $space_settings['enable_prefixes'] );
 						<div class="jt-danger-copy">
 							<h3 class="jt-danger-heading">
 								<?php
-								/* translators: %s: the singular space label the site owner configured. */
-								echo esc_html( sprintf( __( 'This %s is archived', 'jetonomy' ), $jt_space_one ) );
+								esc_html_e( 'Archived', 'jetonomy' );
 								?>
 							</h3>
 							<p class="jt-danger-desc">
 								<?php
 								/* translators: 1: display name of the owner; 2: plural topic label; 3: plural reply label. */
-								echo esc_html( sprintf( __( 'Owned by %1$s. Unarchive it to accept new %2$s and %3$s again.', 'jetonomy' ), \Jetonomy\user_display_name( (int) $space->author_id ), \Jetonomy\jetonomy_label( 'topic', true, true ), \Jetonomy\jetonomy_label( 'reply', true, true ) ) );
+								echo esc_html( sprintf( __( 'Owned by %1$s. Unarchive it to accept %2$s and %3$s again.', 'jetonomy' ), \Jetonomy\user_display_name( (int) $space->author_id ), \Jetonomy\jetonomy_label( 'topic', true, true ), \Jetonomy\jetonomy_label( 'reply', true, true ) ) );
 								?>
 							</p>
 						</div>
@@ -384,8 +380,7 @@ $prefixes_on    = ! empty( $space_settings['enable_prefixes'] );
 						<div class="jt-danger-copy">
 							<h3 class="jt-danger-heading">
 								<?php
-								/* translators: %s: the singular space label the site owner configured. */
-								echo esc_html( sprintf( __( 'Delete this %s permanently', 'jetonomy' ), $jt_space_one ) );
+								esc_html_e( 'Delete permanently', 'jetonomy' );
 								?>
 							</h3>
 							<p class="jt-danger-desc">

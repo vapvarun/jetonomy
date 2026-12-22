@@ -361,7 +361,7 @@ $crumbs = array(
 							'message'     => sprintf( __( 'No results for "%s"', 'jetonomy' ), $q ),
 							'description' => __( 'Try different or fewer keywords, or browse the community.', 'jetonomy' ),
 							/* translators: %s: the plural space label the site owner configured (e.g. spaces, groups). */
-							'cta_label'   => sprintf( __( 'Browse all %s', 'jetonomy' ), \Jetonomy\space_label( true, true ) ),
+							'cta_label'   => sprintf( __( 'Browse %s', 'jetonomy' ), \Jetonomy\space_label( true, true ) ),
 							'cta_url'     => \Jetonomy\base_url() . '/',
 							'tone'        => 'warn',
 						)

@@ -535,7 +535,7 @@ class Activity_List_Table extends \WP_List_Table {
 		/* translators: %s: content label, lowercase (e.g. "topic" or "reply"). */
 		$downvoted = __( 'Their %s was downvoted', 'jetonomy' );
 		/* translators: %s: content label, lowercase (e.g. "topic" or "reply"). */
-		$created = __( 'They posted a new %s', 'jetonomy' );
+		$created = __( 'They posted: %s', 'jetonomy' );
 
 		$labels = array(
 			'post_created'    => sprintf( $created, $topic ),

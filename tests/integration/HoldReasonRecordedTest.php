@@ -65,8 +65,8 @@ class HoldReasonRecordedTest extends WP_UnitTestCase {
 	public function test_a_space_that_reviews_new_posts_says_so(): void {
 		$post = $this->held_topic( $this->space( true ) );
 
-		$this->assertStringContainsString( 'this space reviews new topics', Moderation_Service::held_notes( 'post', array( $post ) )[ $post ] ?? '' );
-		$this->assertSame( 'This space reviews new topics before they appear.', Moderation_Service::held_notes( 'post', array( $post ), 'author' )[ $post ] ?? '' );
+		$this->assertStringContainsString( 'topics are reviewed here', Moderation_Service::held_notes( 'post', array( $post ) )[ $post ] ?? '' );
+		$this->assertSame( 'Topics are reviewed here before they appear.', Moderation_Service::held_notes( 'post', array( $post ), 'author' )[ $post ] ?? '' );
 	}
 
 	public function test_a_rule_hold_names_the_kind_of_rule(): void {

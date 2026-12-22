@@ -622,8 +622,7 @@ $crumbs = array(
 					<?php if ( ! empty( $jt_ctx->removed ) ) : ?>
 						<p class="jt-mod-flag-removed">
 							<?php
-							/* translators: %s: singular topic or reply label, lowercase. */
-							echo esc_html( sprintf( __( 'This %s was already removed. Dismiss the report to clear it.', 'jetonomy' ), \Jetonomy\jetonomy_label( $is_reply ? 'reply' : 'topic', false, true ) ) );
+							esc_html_e( 'Already removed. Dismiss the report to clear it.', 'jetonomy' );
 							?>
 						</p>
 					<?php endif; ?>

@@ -73,7 +73,7 @@ class PollsJoinToVoteTest extends WP_UnitTestCase {
 		$data = $read->get_data()['data'];
 		$this->assertFalse( $data['can_vote'] );
 		// An approval space asks members to request to join.
-		$this->assertStringContainsString( 'Request to join this', (string) $data['vote_refusal'] );
+		$this->assertStringContainsString( 'Request to join to vote.', (string) $data['vote_refusal'] );
 
 		$vote = $this->dispatch( 'POST', "/jetonomy/v1/polls/{$poll_id}/vote", array( 'option_id' => $option ), $this->outsider_id );
 		$this->assertSame( 403, $vote->get_status() );

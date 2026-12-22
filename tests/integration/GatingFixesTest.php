@@ -382,7 +382,7 @@ class GatingFixesTest extends WP_UnitTestCase {
 		$space = $this->space();
 		$owner = $this->user( 'editor' );
 		SpaceMember::add( $space, $owner, 'admin', 'manual' );
-		$message = 'Only site administrators can manage access rules for this space.';
+		$message = 'Only site administrators can manage access rules here.';
 
 		$create = $this->rest( 'POST', "/spaces/{$space}/access-rules", array( 'rule_type' => 'logged_in' ), $owner );
 		$this->assertSame( 403, $create->get_status() );

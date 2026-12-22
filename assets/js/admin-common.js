@@ -24,10 +24,10 @@
 			confirmDelete:        __( 'Are you sure? This cannot be undone.', 'jetonomy' ),
 			/* translators: %s: the member label, lowercase (e.g. "member"). */
 			confirmUnban:         sprintf( __( 'Lift this restriction? The %s can post again right away.', 'jetonomy' ), MEMBER ),
-			/* translators: 1: space label, lowercase. 2: topic label, plural lowercase. 3: reply label, plural lowercase. 4: member label, plural (e.g. "Members"). */
-			confirmArchiveSpace:  sprintf( __( 'Archive this %1$s and hand it to an administrator? Its %2$s and %3$s are kept and nothing is deleted. %4$s will no longer be able to post in it.', 'jetonomy' ), SPACE, TOPICS, REPLIES, MEMBERS_CAP ),
-			/* translators: 1: space label, lowercase. 2: topic label, lowercase. 3: reply label, lowercase. 4: member label, plural lowercase. */
-			confirmPurgeSpace:    sprintf( __( 'Permanently delete this %1$s and EVERY %2$s, %3$s and attachment in it, including content written by other %4$s? This cannot be undone.', 'jetonomy' ), SPACE, TOPIC, REPLY, MEMBERS ),
+			/* translators: 1: topic label, plural lowercase. 2: reply label, plural lowercase. 3: member label, plural (e.g. "Members"). */
+			confirmArchiveSpace:  sprintf( __( 'Archive it and hand it to an administrator? Its %1$s and %2$s are kept and nothing is deleted. %3$s will no longer be able to post in it.', 'jetonomy' ), TOPICS, REPLIES, MEMBERS_CAP ),
+			/* translators: %s: member label, plural lowercase. */
+			confirmPurgeSpace:    sprintf( __( 'Permanently delete it with all its content and attachments, including content written by other %s? This cannot be undone.', 'jetonomy' ), MEMBERS ),
 			// %1$s stays a literal %s, filled with the space name at click time.
 			purgeTypeToConfirm:   sprintf( /* translators: 1: the space name the operator must retype. 2: topic label, lowercase. 3: reply label, lowercase. 4: member label, plural lowercase. 5: space label, lowercase. */ __( 'This destroys every %2$s, %3$s and attachment in %1$s, including content written by other %4$s. It cannot be undone. Type the %5$s name to confirm.', 'jetonomy' ), '%s', TOPIC, REPLY, MEMBERS, SPACE ),
 			purgeConfirmLabel:    __( 'Delete permanently', 'jetonomy' ),

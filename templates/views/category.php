@@ -158,8 +158,8 @@ $jt_accent = (string) sanitize_hex_color( (string) ( ( $jt_parent ?? $category )
 						array(
 							'icon'      => 'empty-search',
 							'icon_size' => 48,
-							/* translators: 1: plural space label; 2: singular category label. */
-							'message'   => sprintf( __( 'No %1$s in this %2$s yet.', 'jetonomy' ), \Jetonomy\space_label( true, true ), \Jetonomy\jetonomy_label( 'category', false, true ) ),
+							/* translators: %s: the plural space label, lowercase (e.g. spaces). */
+							'message'   => sprintf( __( 'No %s here yet.', 'jetonomy' ), \Jetonomy\space_label( true, true ) ),
 						)
 					);
 					?>
@@ -184,8 +184,8 @@ $jt_accent = (string) sanitize_hex_color( (string) ( ( $jt_parent ?? $category )
 						array(
 							'icon'      => 'empty-search',
 							'icon_size' => 48,
-							/* translators: 1: plural space label; 2: singular category label. */
-							'message'   => sprintf( __( 'No %1$s in this %2$s yet.', 'jetonomy' ), \Jetonomy\space_label( true, true ), \Jetonomy\jetonomy_label( 'category', false, true ) ),
+							/* translators: %s: the plural space label, lowercase (e.g. spaces). */
+							'message'   => sprintf( __( 'No %s here yet.', 'jetonomy' ), \Jetonomy\space_label( true, true ) ),
 						)
 					);
 					?>

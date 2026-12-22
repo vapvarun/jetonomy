@@ -167,17 +167,14 @@ class AccessRule extends Model {
 	 * @param object $space Space row.
 	 */
 	public static function noop_explanation( object $space ): string {
-		$label = \Jetonomy\space_label( false, true );
 		return 'open' === ( $space->join_policy ?? 'open' )
 			? sprintf(
-				/* translators: 1: the singular space label, lowercase (e.g. "space"). 2: the Who Can Post option for members, as the dropdown shows it (e.g. "Members Only"). */
-				__( 'This %1$s is Public with an Open join policy, so everyone can already read it and anyone signed in can already post and reply. To make signed-in visitors read-only until they join, set Who Can Post and Who Can Reply to %2$s on the General tab.', 'jetonomy' ), // jt-terms-ok: "post" and "reply" are verbs; "Who Can Reply" is the field label.
-				$label,
+				/* translators: %s: the Who Can Post option for members, as the dropdown shows it (e.g. "Members Only"). */
+				__( 'Visibility is Public and the join policy is Open, so everyone can already read it and anyone signed in can already post and reply. To make signed-in visitors read-only until they join, set Who Can Post and Who Can Reply to %s on the General tab.', 'jetonomy' ), // jt-terms-ok: "post" and "reply" are verbs; "Who Can Reply" is the field label.
 				/* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */
 				sprintf( __( '%s Only', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', true ) )
 			)
-			/* translators: %s: the singular space label, lowercase (e.g. "space"). */
-			: sprintf( __( 'This %s is Public, so everyone can already read it.', 'jetonomy' ), $label );
+			: __( 'Public, so everyone can already read it.', 'jetonomy' );
 	}
 
 	/**
@@ -212,9 +209,8 @@ class AccessRule extends Model {
 			return '' !== $noop ? sprintf( __( 'Access rule added, but it changes nothing. %s', 'jetonomy' ), $noop ) : __( 'Access rule added.', 'jetonomy' );
 		}
 		return sprintf(
-			/* translators: 1: space label, lowercase (e.g. "space"). 2: join policy label (e.g. "Requires Approval"). */
-			__( 'Access rule added. This %1$s was switched to Private so the rule can restrict access, and its join policy is now %2$s. A rule cannot gate a public %1$s.', 'jetonomy' ),
-			\Jetonomy\space_label( false, true ),
+			/* translators: %s: join policy label (e.g. "Invite only"). */
+			__( 'Access rule added. Visibility was switched to Private so the rule can restrict access, and the join policy is now %s. A rule cannot gate public access.', 'jetonomy' ),
 			\Jetonomy\space_join_policy_label( Space::effective_join_policy( $space ) )
 		);
 	}
@@ -787,8 +783,7 @@ class AccessRule extends Model {
 			if ( $rule->rule_type === $rule_type && (string) $rule->rule_value === $rule_value ) {
 				return new \WP_Error(
 					'jetonomy_duplicate_rule',
-					/* translators: %s: the singular space label, lowercase (e.g. space, group). */
-					sprintf( __( 'This %s already has a rule for that. Change what the existing rule grants instead.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
+					__( 'A rule for that already exists. Change what the existing rule grants instead.', 'jetonomy' ),
 					array( 'status' => 409 )
 				);
 			}

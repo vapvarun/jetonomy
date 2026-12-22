@@ -100,8 +100,7 @@ if ( ! \Jetonomy\Permissions\Permission_Engine::can( $jt_user_id, 'create_posts'
 				'icon_size' => 48,
 				'message'   => $jt_restriction
 					? $jt_restriction->get_error_message()
-					/* translators: %s: space label (e.g. space, forum) */
-					: sprintf( __( 'You do not have permission to post in this %s.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
+					: __( 'You do not have permission to post here.', 'jetonomy' ),
 				/* translators: %s: where the link returns to - the configured space label, or a specific space title. */
 				'cta_label' => sprintf( __( 'Back to %s', 'jetonomy' ), \Jetonomy\space_label() ),
 				'cta_url'   => $space_url,

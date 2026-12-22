@@ -322,7 +322,7 @@ class AdminQaWalkFixesTest extends WP_Ajax_UnitTestCase {
 		// Tab B still holds the token it loaded with.
 		$b = $this->ajax( 'jetonomy_update_space', array( 'id' => (string) $space_id, 'edit_token' => $token, 'title' => 'Tab B stale' ) );
 		$this->assertFalse( $b['success'] ?? true );
-		$this->assertStringContainsString( 'changed by someone else', (string) $b['data'] );
+		$this->assertStringContainsString( 'Changed by someone else', (string) $b['data'] );
 		$this->assertSame( 'Tab A', Space::find( $space_id )->title );
 
 		// A new topic bumps updated_at but is not an edit of the form's fields.

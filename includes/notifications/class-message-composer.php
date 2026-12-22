@@ -116,9 +116,8 @@ class Message_Composer {
 				}
 				$space = $post->space_id ? Space::find( (int) $post->space_id ) : null;
 				return sprintf(
-					/* translators: 1: singular topic label, lowercase, 2: space name, 3: topic title */
-					__( 'New %1$s in %2$s: %3$s', 'jetonomy' ),
-					\Jetonomy\jetonomy_label( 'topic', false, true ),
+					/* translators: 1: space name. 2: topic title. */
+					__( 'Posted in %1$s: %2$s', 'jetonomy' ),
 					self::space_name( $space ),
 					\Jetonomy\short_title( (string) $post->title )
 				);

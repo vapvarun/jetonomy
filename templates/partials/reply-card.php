@@ -161,7 +161,7 @@ $jt_reply_permalink = \Jetonomy\reply_permalink(
 			?>
 			<?php if ( '' !== $jt_reply_permalink ) : ?>
 				<a class="jt-reply-permalink" href="<?php echo esc_url( $jt_reply_permalink ); ?>"
-					aria-label="<?php printf( /* translators: %s: singular reply label. */ esc_attr__( 'Permalink to this %s', 'jetonomy' ), esc_attr( \Jetonomy\jetonomy_label( 'reply', false, true ) ) ); ?>">
+					aria-label="<?php esc_attr_e( 'Permalink', 'jetonomy' ); ?>">
 					<time datetime="<?php echo esc_attr( $jt_time_iso ); ?>"><?php echo esc_html( $jt_time_text ); ?></time>
 				</a>
 			<?php else : ?>
@@ -173,7 +173,7 @@ $jt_reply_permalink = \Jetonomy\reply_permalink(
 			<span class="jt-accepted-tag"><?php jetonomy_echo_icon( 'check-circle', 14 ); ?> <?php esc_html_e( 'Accepted', 'jetonomy' ); ?></span>
 		<?php endif; ?>
 		<?php if ( ! empty( $reply->is_private ) ) : ?>
-			<span class="jt-private-tag" title="<?php printf( /* translators: 1: singular topic label; 2: singular reply label. */ esc_attr__( 'Only you, the %1$s author, and moderators can read this %2$s.', 'jetonomy' ), esc_attr( \Jetonomy\jetonomy_label( 'topic', false, true ) ), esc_attr( \Jetonomy\jetonomy_label( 'reply', false, true ) ) ); ?>"><?php jetonomy_echo_icon( 'lock', 12 ); ?> <?php esc_html_e( 'Private', 'jetonomy' ); ?></span>
+			<span class="jt-private-tag" title="<?php printf( /* translators: %s: the singular topic label, lowercase (e.g. topic). */ esc_attr__( 'Only you, the %s author, and moderators can read this.', 'jetonomy' ), esc_attr( \Jetonomy\jetonomy_label( 'topic', false, true ) ) ); ?>"><?php jetonomy_echo_icon( 'lock', 12 ); ?> <?php esc_html_e( 'Private', 'jetonomy' ); ?></span>
 		<?php endif; ?>
 	</div>
 	<?php if ( ! empty( $reply->parent_id ) && ! empty( $reply->jt_parent_name ) ) : ?>
