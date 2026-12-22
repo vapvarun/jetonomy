@@ -768,11 +768,17 @@ class Fulltext_Search implements Search_Query_Adapter {
 	 * @return string[]
 	 */
 	public static function query_terms( string $query ): array {
-		$cleaned = preg_replace( '/[+\-<>()~*"@]/', ' ', $query );
+		$cleaned = preg_replace( '/[+\-<>()~*"@?!.,;:]/', ' ', $query );
 		$tokens  = preg_split( '/\s+/', (string) $cleaned, -1, PREG_SPLIT_NO_EMPTY ) ?: array();
 
-		return array_values( array_filter( $tokens, static fn( $t ) => mb_strlen( $t ) >= self::MIN_TOKEN_LEN ) );
+		// A stopword is never indexed, so requiring it ("+about*") matched nothing, even a topic's exact title.
+		return array_values( array_filter( $tokens, static fn( $t ) => mb_strlen( $t ) >= self::MIN_TOKEN_LEN && ! in_array( mb_strtolower( $t ), self::STOPWORDS, true ) ) );
 	}
+
+	/**
+	 * InnoDB's default FULLTEXT stopwords that reach MIN_TOKEN_LEN (MariaDB and MySQL share the list).
+	 */
+	private const STOPWORDS = array( 'about', 'from', 'that', 'this', 'what', 'when', 'where', 'will', 'with' );
 
 	/**
 	 * Shortest token the FULLTEXT index will actually match.

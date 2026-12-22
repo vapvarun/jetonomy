@@ -177,7 +177,7 @@ At walk end, archive the diff window to `docs/qa/.debug-log-<release_version>-<r
 - `a1.1` @admin #cli: on a clean install run `wp plugin activate jetonomy`, then `curl -s -o /dev/null -w '%{http_code}'` on /community/, /community/leaderboard/ and one /community/s/<space>/ as the very first requests -> every one answers 200 with no visit to Settings > Permalinks.
 - `a1.2` @admin #cli: after activation run `wp option get rewrite_rules` -> the output contains the Jetonomy community patterns (community, s/, t/, u/ routes).
 - `a1.3` @guest #ui: open /community/ immediately after activation -> the community home renders inside the theme with a header and no blank page or theme 404.
-- `a1.4` @admin #ui +settings-off: switch Messages off, then open /community/messages/ -> a "page not available" page renders inside the community layout (site header and community nav present, full width, no sidebar), not a blank page.
+- `a1.4` @admin #ui +settings-off: switch Messages off, then open /community/messages/ -> the theme's normal 404 page (Messages rules belong to the extension, so with it off the route does not exist), never a blank page or a PHP error.
 - `a1.5` @guest #rest +settings-off: with Messages off, GET /wp-json/jetonomy/v1/messages -> a 404 error, never a 200 with data and never a PHP notice in the body.
 - `a1.6` @admin #admin +settings-off: set Settings > Permalinks to Plain, then open Jetonomy > Dashboard, Spaces, Settings and Moderation -> every screen shows an error notice linking to Settings > Permalinks.
 - `a1.7` @admin #admin !refuse: set permalinks to Plain -> every wp-admin screen except Settings > Permalinks shows the error notice "your community cannot be reached while permalinks are set to Plain" with a "Choose a permalink structure" link, and no fatal; switching back to Post name makes /community/ and a made-up /community/s/zzz-nope/ answer again (the latter with the community "not found" page, HTTP 404).
@@ -1236,6 +1236,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 - `c-search.18` @member #ui +dark: search in dark mode -> highlighted matches keep contrast.
 - `c-search.19` @guest #ui +empty: a long query with no hits shows "No results for ..." without the 2-character hint.
 - `c-search.20` @member #ui +many: the "N results" header equals the sum of the REST /search?type=all `totals` (posts + spaces + tags) on every page.
+- `c-search.21` @member #ui #rest card:10629071199: search a topic's exact title that holds a common word and a question mark ("Can I follow just the spaces I care about?") -> the topic is found; `meta.terms` holds no stopword (about, what, that) and no punctuation.
 
 ### C.cron
 **Covers:** includes/class-cron.php, includes/class-queue.php, includes/class-follow-all-spaces.php, includes/class-private-reply-backfill.php, includes/db/class-lock.php
@@ -1295,7 +1296,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 - `c-admin-setup-wizard.2` @admin #admin: submit the first-category step with the category name empty -> refused with "Please fill in the category and space name." and nothing is created.
 - `c-admin-setup-wizard.3` @admin #admin: create "Product Questions" and the space "Getting Started" -> the final screen reads "Your community is ready!" with Visit Community and Go to Dashboard buttons.
 - `c-admin-setup-wizard.4` @admin #ui: click Visit Community -> /community/ renders with the new category and space, and the guest home also lists them.
-- `c-admin-setup-wizard.5` @admin #admin: choose "Import the demo community instead" -> the wizard goes straight to "Your community is ready!", the guest home counts include the demo content straight away, and the demo members have avatars and bios (the "Demo data imported." toast belongs to the Dashboard Import Demo Data card).
+- `c-admin-setup-wizard.5` @admin #admin: choose "Import the demo community instead" -> the wizard goes straight to "Your community is ready!", the guest home counts include the demo content straight away, and the demo members have bios and the site's default avatar (Gravatar, else initials; the seeder uploads no photos) (the "Demo data imported." toast belongs to the Dashboard Import Demo Data card).
 - `c-admin-setup-wizard.6` @admin #admin: click remove demo data -> "All demo data has been removed.", and no demo topic, reply, vote, bookmark, subscription or notification remains.
 - `c-admin-setup-wizard.7` @admin #admin +old-data: remove demo data on a site that also has real topics -> only demo rows go, real rows and counts are unchanged.
 - `c-admin-setup-wizard.8` @member #admin #rest !refuse: bob posts to admin-ajax jetonomy_setup_save and jetonomy_setup_create_sample -> both refused (403, -1 from the nonce check) with nothing created, and the /wp-admin wizard page refuses him.

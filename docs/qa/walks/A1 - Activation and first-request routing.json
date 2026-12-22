@@ -1,66 +1,68 @@
 {
- "journey": "A1 - Activation and first-request routing",
- "free": "9e7c0f76",
- "pro": "1384326",
- "walked_at": "2026-12-10T04:25:09Z",
- "walker": "Developer session (Claude)",
- "env": {
-  "mode": "combo",
-  "site": "http://localhost:8899 (Docker, Free+Pro 2.2.0 seeded with bin/seed-demo-community.php)",
-  "themes": [
-   "reign-theme"
+  "journey": "A1 - Activation and first-request routing",
+  "free": "5a10168f",
+  "pro": "5496b1f",
+  "walked_at": "2026-12-22T07:24:23Z",
+  "walker": "Sonnet walker C, Jetonomy 2.2.2 release, fresh install",
+  "env": {
+    "mode": "combo",
+    "site": "http://localhost:8899 (fresh docker-smoke)",
+    "themes": [
+      "ipsum (WP 7.2 default; A and setup wizard)"
+    ],
+    "viewports": [
+      1440,
+      390
+    ],
+    "schemes": [
+      "light"
+    ],
+    "browser": "headless Chromium via chrome-devtools MCP",
+    "locale": "en_US"
+  },
+  "proposed_checks": [
+    "a1.4: with Messages off, /community/messages/ returns a normal 404."
   ],
-  "viewports": [
-   1280,
-   390
-  ],
-  "schemes": [
-   "light"
-  ],
-  "browser": "wp-cli + curl (no browser), Docker stack",
-  "locale": "en_US"
- },
- "checks": {
-  "a1.1": {
-   "result": "pass",
-   "evidence": "Docker 8899 (Free+Pro 2.2.0): wp plugin deactivate both, option rewrite_rules deleted, wp plugin activate; first requests /community/ 200, /community/leaderboard/ 200, /community/s/announcements/ 200 with no visit to Permalinks."
-  },
-  "a1.2": {
-   "result": "pass",
-   "evidence": "wp eval over get_option('rewrite_rules'): 27 community patterns incl ^community/?$, ^community/s/([^/]+)/?$, ^community/category/([^/]+)/?$ (t/ u/ routes within the same list)."
-  },
-  "a1.5": {
-   "result": "pass",
-   "evidence": "Messages extension off (private-messaging enabled=false): GET /wp-json/jetonomy/v1/messages as guest -> 404 rest_no_route, body is JSON only, no notice text."
-  },
-  "a1.6": {
-   "result": "pass",
-   "evidence": "permalink_structure set to '' (Plain): as admin Jetonomy Dashboard, Spaces, Settings and Moderation pages each return 200 and carry the permalink error notice linking to options-permalink.php."
-  },
-  "a1.7": {
-   "result": "pass",
-   "evidence": "Plain permalinks: index.php, plugins.php and the four Jetonomy screens show 'your community cannot be reached while permalinks are set to Plain. Visitors see the homepage instead. Choose a permalink structure' notice, Settings > Permalinks itself does not; no fatal. Back to /%postname%/ (wp rewrite structure + .htaccess restored): /community/ 200 and /community/s/zzz-nope/ 404 rendering the community not-found page (.jt-app present)."
-  },
-  "a1.10": {
-   "result": "pass",
-   "evidence": "Seeded Docker community: counts before deactivate+reactivate spaces/categories/tables = 41/7/43, after = 41/7/43; /community/ 200 listing 28 space cards."
-  },
-  "a1.3": {
-   "result": "blocked",
-   "evidence": "Guest /community/ returns 200 and renders the community markup (.jt-app) in curl; the header, theme chrome and 'no blank page' judgement need a browser look. Not walked in a browser (release exception)."
-  },
-  "a1.4": {
-   "result": "fail",
-   "evidence": "Runbook text is stale, behaviour is intended: with Pro active and Messages off, /community/messages/ is the THEME's 404, because since 2.2.0 Free no longer registers the /messages/ rules and the extension registers them only while it is on (tests/pro/MessagesRewriteRulesTest.php). The 2.1.0 walk saw the community 'Page not available' page; update the check text."
-  },
-  "a1.8": {
-   "result": "blocked",
-   "evidence": "wp jetonomy qa-actions on Docker (Free+Pro, all extensions on): every phase 100% (REST 187/187, Model 277/277, Pro 116/116, Journey 56/56, Refusal 25/25); TOTAL 661/662 where the one failure is the 'Fixtures left data behind' probe, which cannot be green while other walkers write to the site. debug.log gained no Jetonomy Fatal/Warning/Notice. Needs a quiet-site run to be recorded as pass."
-  },
-  "a1.9": {
-   "result": "blocked",
-   "evidence": "390px browser check not run (release exception)."
+  "checks": {
+    "a1.1": {
+      "result": "pass",
+      "evidence": "Activated clean; first requests /community/ 200, /community/leaderboard/ 200. After wizard: full deactivate, delete rewrite_rules, activate, first /community/s/getting-started/ 200."
+    },
+    "a1.2": {
+      "result": "pass",
+      "evidence": "rewrite_rules holds community home, s/, t/, u/ routes."
+    },
+    "a1.3": {
+      "result": "pass",
+      "evidence": "Guest /community/ renders header, 'Welcome to Community', 0 members/topics, login form."
+    },
+    "a1.4": {
+      "result": "fail",
+      "evidence": "Messages off (never enabled, and after enable then disable): /community/messages/ is the theme 'Page not found' 404 without community layout. Intended since 2.2.0 (tests/pro/MessagesRewriteRulesTest.php); the check wording is stale."
+    },
+    "a1.5": {
+      "result": "pass",
+      "evidence": "GET /wp-json/jetonomy/v1/messages and /conversations: 404 rest_no_route JSON, guest and admin."
+    },
+    "a1.6": {
+      "result": "pass",
+      "evidence": "Plain permalinks: Dashboard, Spaces, Settings, Moderation show 'community cannot be reached while permalinks are set to Plain' + 'Choose a permalink structure'."
+    },
+    "a1.7": {
+      "result": "pass",
+      "evidence": "Notice on index.php, plugins.php, edit.php, not options-permalink.php; after UI switch back /community/ 200, unknown space 404 'Page not available' inside jt-app."
+    },
+    "a1.8": {
+      "result": "pass",
+      "evidence": "wp jetonomy qa-actions 725/725 after seeding; needed includes/qa copied in temporarily (not shipped) and a loopback mu-plugin (both removed). debug.log empty."
+    },
+    "a1.9": {
+      "result": "pass",
+      "evidence": "390px: scrollWidth 390, 'Open menu' opens a dialog with the nav."
+    },
+    "a1.10": {
+      "result": "pass",
+      "evidence": "Deactivate/reactivate: categories 7, spaces 23, topics 118, replies 363, 43 tables unchanged; routes 200."
+    }
   }
- },
- "proposed_checks": []
 }

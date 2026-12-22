@@ -283,6 +283,7 @@ A demo community any site can show, mature spaces, tags and sharing for the mobi
 * Fix      - On WordPress 6.7 and 6.8, the database check no longer rebuilds 24 status and type columns on every run.
 * Fix      - A moderator of a single space who opens the Awaiting approval link lands on that tab, not on an empty Flags tab.
 * Fix      - On phones, the + in the bottom bar stays visible while you are writing a new topic.
+* Fix      - Searching a topic's exact title finds it even when the title has words like "about" or "what", or ends with a question mark.
 * Fix      - Adding an Everyone or Logged In rule to a private space now asks with what the rule really allows, such as read only.
 * Security - The moderation queue API no longer sends the username, profile link or id of an anonymous author to staff who may not reveal them.
 * Dev      - DELETE /admin/demo-data answers 409 jetonomy_demo_owner_content until it gets force=true; wp jetonomy demo-cleanup asks, and --yes answers.

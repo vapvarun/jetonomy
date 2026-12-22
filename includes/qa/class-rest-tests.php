@@ -1296,8 +1296,9 @@ class REST_Tests {
 		$c     = $this->rest( 'GET', '/app/counts', array(), $uid );
 		$cd    = (array) $c->get_data();
 		$bell  = (int) ( $this->rest( 'GET', '/notifications/unread-count', array(), $uid )->get_data()['count'] ?? -1 );
-		$msg   = $this->rest( 'GET', '/conversations/unread-count', array(), $uid );
-		$want  = 200 === $msg->get_status() ? (int) ( $msg->get_data()['data']['unread_count'] ?? -1 ) : null;
+		// With messaging off the route is not registered at all, and /app/counts answers null.
+		$msg   = isset( rest_get_server()->get_routes()['/jetonomy/v1/conversations/unread-count'] ) ? $this->rest( 'GET', '/conversations/unread-count', array(), $uid ) : null;
+		$want  = $msg && 200 === $msg->get_status() ? (int) ( $msg->get_data()['data']['unread_count'] ?? -1 ) : null;
 		$this->check(
 			'DL5: /app/counts is 401 for a guest; for a member it matches /notifications/unread-count and /conversations/unread-count (null when messaging is off)',
 			401 === $guest->get_status() && 200 === $c->get_status() && ( $cd['notifications'] ?? null ) === $bell && array_key_exists( 'messages', $cd ) && $cd['messages'] === $want,

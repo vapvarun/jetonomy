@@ -16,6 +16,7 @@ A demo community any site can show, mature spaces, tags and sharing for the mobi
 - **Follow from the app.** Members can follow a topic or a whole category from the app, the same as on the website.
 - **Display name in the app.** Edit Profile in the app shows first name, last name and nickname, so a member who picks another display name can switch back to an earlier one.
 - **Phone bottom bar.** The **+** stays visible while you are writing a new topic.
+- **Search finds exact titles.** A title with words like "about" or "what", or a question mark at the end, is found when you search it.
 
 ## For site owners
 

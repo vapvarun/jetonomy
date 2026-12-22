@@ -1,54 +1,56 @@
 {
- "journey": "A3 - Pro pairs cleanly (if Pro is also being installed)",
- "free": "9e7c0f76",
- "pro": "1384326",
- "walked_at": "2026-12-10T04:25:09Z",
- "walker": "Developer session (Claude)",
- "env": {
-  "mode": "combo",
-  "site": "http://localhost:8899 (Docker, Free+Pro 2.2.0 seeded with bin/seed-demo-community.php)",
-  "themes": [
-   "reign-theme"
+  "journey": "A3 - Pro pairs cleanly (if Pro is also being installed)",
+  "free": "5a10168f",
+  "pro": "5496b1f",
+  "walked_at": "2026-12-22T07:24:23Z",
+  "walker": "Sonnet walker C, Jetonomy 2.2.2 release, fresh install",
+  "env": {
+    "mode": "combo",
+    "site": "http://localhost:8899 (fresh docker-smoke)",
+    "themes": [
+      "ipsum (WP 7.2 default; A and setup wizard)"
+    ],
+    "viewports": [
+      1440,
+      390
+    ],
+    "schemes": [
+      "light"
+    ],
+    "browser": "headless Chromium via chrome-devtools MCP",
+    "locale": "en_US"
+  },
+  "proposed_checks": [
+    "a3.5: companion cards are checked on Settings > Integrations."
   ],
-  "viewports": [
-   1280,
-   390
-  ],
-  "schemes": [
-   "light"
-  ],
-  "browser": "wp-cli + curl (no browser), Docker stack",
-  "locale": "en_US"
- },
- "checks": {
-  "a3.1": {
-   "result": "pass",
-   "evidence": "wp plugin activate jetonomy-pro on top of Free: exit 0, debug.log (truncated first) had 0 fatal/warning/notice lines."
-  },
-  "a3.2": {
-   "result": "pass",
-   "evidence": "wp_jt_ tables 43 with Pro off and 43 with Pro on; Free-table name+row-count hash identical before/after (af2c50b9). Dropped the three Pro poll tables with Pro off: Pro activation recreated all 3 (before 0, after 3)."
-  },
-  "a3.3": {
-   "result": "pass",
-   "evidence": "JETONOMY_VERSION 2.2.0 and JETONOMY_PRO_VERSION 2.2.0; Plugins screen shows no 'requires Jetonomy' notice while both are active."
-  },
-  "a3.4": {
-   "result": "pass",
-   "evidence": "Free deactivated with Pro active: front page 200, plugins screen carries 'Jetonomy Pro requires the Jetonomy plugin to be installed and activated.'; reactivated Free, /community/ 200."
-  },
-  "a3.6": {
-   "result": "pass",
-   "evidence": "/community/s/announcements/ returns 200 with Pro active; the page without Pro also returns 200 (Pro deactivated during A1/A3 walks). Reactions bar not looked at in a browser."
-  },
-  "a3.7": {
-   "result": "pass",
-   "evidence": "Seeded 45-reply topic: reply_count 45 vs 45 published rows after Pro (re)activation and Pro table backfill, no error."
-  },
-  "a3.5": {
-   "result": "blocked",
-   "evidence": "Jetonomy > Extensions renders (HTTP 200) but its cards are drawn client-side; needs a browser (release exception)."
+  "checks": {
+    "a3.1": {
+      "result": "pass",
+      "evidence": "Pro activate exit 0, empty debug.log."
+    },
+    "a3.2": {
+      "result": "pass",
+      "evidence": "23 to 43 tables: 20 wp_jt_pro_ added, none dropped."
+    },
+    "a3.3": {
+      "result": "pass",
+      "evidence": "Free 2.2.2 + Pro 2.2.1, no 'requires' notice."
+    },
+    "a3.4": {
+      "result": "pass",
+      "evidence": "Free off: plugins.php and index.php show 'Jetonomy Pro requires the Jetonomy plugin to be installed and activated.'; front 200, no fatal."
+    },
+    "a3.5": {
+      "result": "pass",
+      "evidence": "Extensions shows 17 cards with enable toggles (Reactions, Polls, Custom Badges, Webhooks). Companion cards are on Settings > Integrations, not Extensions (runbook drift)."
+    },
+    "a3.6": {
+      "result": "pass",
+      "evidence": "Topic with Pro renders reactions bar (admin and guest); Pro deactivated: same page 200, no reactions, title present, no fatal."
+    },
+    "a3.7": {
+      "result": "pass",
+      "evidence": "Topic with 46 replies: reply_count 46 / 46 rows with Pro off and after reactivating; no errors."
+    }
   }
- },
- "proposed_checks": []
 }
