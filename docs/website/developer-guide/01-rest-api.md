@@ -839,7 +839,7 @@ const data = await res.json();
 
 | Method | Route | Auth | Description |
 |--------|-------|------|-------------|
-| POST | `/reply-by-email/inbound` | Signature (webhook) | Inbound webhook endpoint for processing email replies - validated by a signature inside the callback, not a user session |
+| POST | `/reply-by-email/inbound` | URL key or Mailgun signature | Inbound webhook for email replies (Mailgun routes, SendGrid Inbound Parse). Accepted with the `?key=` shown on the settings screen, or a valid Mailgun signature when a Mailgun signing key is saved; anything else answers `403`. Not a user session |
 
 ### Advanced Moderation (`advanced-moderation` extension)
 

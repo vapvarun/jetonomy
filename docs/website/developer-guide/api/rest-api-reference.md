@@ -489,7 +489,7 @@ GET/PATCH /spaces/{id}/seo    Per-space meta title/description/OG image (space a
 ### Reply By Email
 
 ```
-POST /reply-by-email/inbound    Inbound email webhook — signature/token-verified, not a WP capability
+POST /reply-by-email/inbound    Inbound email webhook - ?key= URL key or Mailgun signature, not a WP capability
 ```
 
 ### Anonymous Posting

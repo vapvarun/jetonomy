@@ -6734,7 +6734,7 @@
         ],
         "summary": "Inbound email webhook",
         "operationId": "replyByEmailInbound",
-        "description": "Inbound email webhook (signature/token-verified, not a WP capability). Used by the mail provider to post replies.",
+        "description": "Inbound email webhook (Mailgun routes or SendGrid Inbound Parse). Authenticated by the ?key= URL key shown on the settings screen, or a valid Mailgun signature when a Mailgun signing key is saved; not a WP capability.",
         "responses": {
           "200": {
             "description": "Success",

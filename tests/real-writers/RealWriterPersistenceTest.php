@@ -129,9 +129,9 @@ class RealWriterPersistenceTest extends WP_UnitTestCase {
 		update_option(
 			'jetonomy_pro_reply_by_email',
 			array(
-				'enabled'        => true,
-				'method'         => 'webhook',
-				'webhook_secret' => $secret,
+				'enabled'             => true,
+				'method'              => 'webhook',
+				'mailgun_signing_key' => $secret,
 			)
 		);
 
