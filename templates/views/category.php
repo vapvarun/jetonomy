@@ -68,11 +68,26 @@ $jt_tree     = $jt_children ? \Jetonomy\Models\Space::top_by_category( \Jetonomy
 	'counts' => array(),
 );
 ?>
+<?php
+$jt_cards  = 'cards' === \Jetonomy\subcategory_layout();
+$jt_accent = (string) sanitize_hex_color( (string) ( ( $jt_parent ?? $category )->color ?? '' ) );
+?>
 <?php \Jetonomy\Template_Loader::breadcrumb( $crumbs ); ?>
 
 <div class="jt-two-col">
 		<main>
 			<?php \Jetonomy\Template_Loader::breadcrumb_in_main(); ?>
+			<?php if ( $jt_cards || ! empty( $category->cover_image ) ) : ?>
+				<?php
+				\Jetonomy\Template_Loader::partial(
+					'category-banner',
+					array(
+						'category' => $category,
+						'accent'   => $jt_accent,
+					)
+				);
+				?>
+			<?php else : ?>
 			<div class="jt-cat-page-row">
 				<?php if ( ! empty( $category->icon ) ) : ?>
 					<?php jetonomy_render_space_icon( (string) $category->icon, 32, 'jt-cat-page-emoji' ); ?>
@@ -85,31 +100,95 @@ $jt_tree     = $jt_children ? \Jetonomy\Models\Space::top_by_category( \Jetonomy
 				</div>
 				<?php \Jetonomy\Template_Loader::partial( 'category-follow-button', array( 'category' => $category ) ); ?>
 			</div>
+			<?php endif; ?>
 
-			<?php
-			\Jetonomy\Template_Loader::partial(
-				'category-chips',
-				array(
-					'children'      => $jt_children,
-					'spaces_by_cat' => $jt_tree['spaces'],
-					'counts'        => $jt_tree['counts'],
-					'heading_level' => 2,
-				)
-			);
-			?>
-
-			<?php if ( empty( $spaces ) && empty( $jt_children ) ) : ?>
+			<?php if ( $jt_cards ) : ?>
+				<?php
+				// Cards (2.2.2): the category's own spaces, then its sub-categories, each group under its own heading.
+				$jt_has_kids = (bool) array_filter( $jt_children, static fn( $c ) => (int) ( $jt_tree['counts'][ (int) $c->id ] ?? 0 ) > 0 );
+				?>
+				<?php if ( ! empty( $spaces ) ) : ?>
+					<section class="jt-cat-group" aria-labelledby="jt-cat-group-spaces">
+						<h2 class="jt-cat-group-title" id="jt-cat-group-spaces">
+							<?php echo esc_html( (int) $category->parent_id > 0 ? \Jetonomy\count_label( $jt_total, 'space' ) : \Jetonomy\space_label( true ) ); ?>
+						</h2>
+						<?php
+						jetonomy_render_space_grid(
+							$spaces,
+							$base,
+							'',
+							array(
+								'cards'  => true,
+								'accent' => $jt_accent,
+							)
+						);
+						\Jetonomy\Template_Loader::partial(
+							'pagination',
+							array(
+								'has_more'  => $jt_has_more,
+								'param_key' => 'spg',
+								'target'    => '.jt-space-grid',
+							)
+						);
+						?>
+					</section>
+				<?php endif; ?>
+				<?php if ( $jt_has_kids ) : ?>
+					<section class="jt-cat-group" aria-labelledby="jt-cat-group-subs">
+						<?php /* translators: %s: plural category label, lowercase (e.g. categories). */ ?>
+						<h2 class="jt-cat-group-title" id="jt-cat-group-subs"><?php echo esc_html( ucfirst( sprintf( __( 'sub%s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'category', true, true ) ) ) ); ?></h2>
+						<?php
+						\Jetonomy\Template_Loader::partial(
+							'category-cards',
+							array(
+								'children'      => $jt_children,
+								'spaces_by_cat' => $jt_tree['spaces'],
+								'counts'        => $jt_tree['counts'],
+								'accent'        => $jt_accent,
+								'parent_icon'   => (string) ( $category->icon ?? '' ),
+							)
+						);
+						?>
+					</section>
+				<?php endif; ?>
+				<?php if ( empty( $spaces ) && ! $jt_has_kids ) : ?>
+					<?php
+					\Jetonomy\Template_Loader::partial(
+						'empty-state',
+						array(
+							'icon'      => 'empty-search',
+							'icon_size' => 48,
+							/* translators: 1: plural space label; 2: singular category label. */
+							'message'   => sprintf( __( 'No %1$s in this %2$s yet.', 'jetonomy' ), \Jetonomy\space_label( true, true ), \Jetonomy\jetonomy_label( 'category', false, true ) ),
+						)
+					);
+					?>
+				<?php endif; ?>
+			<?php else : ?>
 				<?php
 				\Jetonomy\Template_Loader::partial(
-					'empty-state',
+					'category-chips',
 					array(
-						'icon'      => 'empty-search',
-						'icon_size' => 48,
-						/* translators: 1: plural space label; 2: singular category label. */
-						'message'   => sprintf( __( 'No %1$s in this %2$s yet.', 'jetonomy' ), \Jetonomy\space_label( true, true ), \Jetonomy\jetonomy_label( 'category', false, true ) ),
+						'children'      => $jt_children,
+						'spaces_by_cat' => $jt_tree['spaces'],
+						'counts'        => $jt_tree['counts'],
+						'heading_level' => 2,
 					)
 				);
 				?>
+
+				<?php if ( empty( $spaces ) && empty( $jt_children ) ) : ?>
+					<?php
+					\Jetonomy\Template_Loader::partial(
+						'empty-state',
+						array(
+							'icon'      => 'empty-search',
+							'icon_size' => 48,
+							/* translators: 1: plural space label; 2: singular category label. */
+							'message'   => sprintf( __( 'No %1$s in this %2$s yet.', 'jetonomy' ), \Jetonomy\space_label( true, true ), \Jetonomy\jetonomy_label( 'category', false, true ) ),
+						)
+					);
+					?>
 			<?php elseif ( ! empty( $spaces ) ) : ?>
 				<?php
 				// Shared with the home grid so both use one renderer: _n() for "posts"/"members"
@@ -126,6 +205,7 @@ $jt_tree     = $jt_children ? \Jetonomy\Models\Space::top_by_category( \Jetonomy
 					)
 				);
 				?>
+			<?php endif; ?>
 			<?php endif; ?>
 		</main>
 

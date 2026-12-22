@@ -916,6 +916,7 @@ abstract class Base_Controller extends WP_REST_Controller {
 			'parent_id'     => $category->parent_id ? (int) $category->parent_id : null,
 			'icon'          => $category->icon ?? '',
 			'color'         => $category->color ?? '',
+			'cover_image'   => (string) ( $category->cover_image ?? '' ),
 			'visibility'    => $category->visibility ?? 'public',
 			'sort_order'    => (int) ( $category->sort_order ?? 0 ),
 			'space_count'   => (int) ( $category->space_count ?? 0 ),

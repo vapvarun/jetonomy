@@ -265,8 +265,11 @@
 		initMediaUploaders: function() {
 			var self = this;
 
-			$(document).on('click', '#space-cover-upload', function(e) {
+			// One picker for every cover field: the space edit screen and the category add form and edit modal.
+			// Each acts on its own .jetonomy-media-upload block (hidden value, preview).
+			$(document).on('click', '#space-cover-upload, .jetonomy-cover-upload', function(e) {
 				e.preventDefault();
+				var $box = $(this).closest('.jetonomy-media-upload');
 				var frame = wp.media({
 					title: self.i18n.selectImage,
 					button: { text: self.i18n.useImage },
@@ -276,8 +279,8 @@
 
 				frame.on('select', function() {
 					var attachment = frame.state().get('selection').first().toJSON();
-					$('#space-cover-image').val(attachment.url);
-					var $preview = $('#space-cover-preview');
+					$box.find('input[type="hidden"]').first().val(attachment.url);
+					var $preview = $box.find('.jetonomy-cover-preview');
 					if ($preview.find('img').length) {
 						$preview.find('img').attr('src', attachment.url);
 					} else {
@@ -291,8 +294,9 @@
 
 			$(document).on('click', '.jetonomy-remove-cover', function(e) {
 				e.preventDefault();
-				$('#space-cover-image').val('');
-				$('#space-cover-preview').hide().find('img').attr('src', '');
+				var $box = $(this).closest('.jetonomy-media-upload');
+				$box.find('input[type="hidden"]').first().val('');
+				$box.find('.jetonomy-cover-preview').hide().find('img').attr('src', '');
 			});
 		},
 
@@ -358,6 +362,7 @@
 					parent_id: $('#cat-parent').val(),
 					icon: ($('input[name="icon"]', '#jetonomy-add-category-form').filter(':checked').val() || ''),
 					color: $('#cat-color').val(),
+					cover_image: $('#cat-cover').val(),
 					visibility: $('#cat-visibility').val()
 				}).done(function(res) {
 					if (res.success) {
@@ -393,6 +398,12 @@
 				})();
 				$('#edit-cat-visibility').val($link.data('visibility'));
 				$('#edit-cat-id').data('edit-token', $link.attr('data-edit-token') || '');
+				(function () {
+					var cover = String($link.attr('data-cover') || '');
+					var $preview = $('#edit-cat-cover').val(cover).closest('.jetonomy-media-upload').find('.jetonomy-cover-preview');
+					$preview.find('img').attr('src', cover);
+					$preview.toggle('' !== cover);
+				})();
 
 				// Re-initialize color picker in modal
 				var $color = $('#edit-cat-color');
@@ -428,6 +439,7 @@
 					description: $('#edit-cat-description').val(),
 					parent_id: $('#edit-cat-parent').val(),
 					color: $('#edit-cat-color').val(),
+					cover_image: $('#edit-cat-cover').val(),
 					visibility: $('#edit-cat-visibility').val()
 				};
 				// No chosen icon = leave the stored one alone (it may be outside the picker's set).

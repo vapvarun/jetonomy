@@ -6,7 +6,7 @@ order: 8
 
 # What's New in 2.2.2
 
-A demo community any site can show, mature spaces, tags and sharing for the mobile app, and fixes to demo removal, the moderation queue, post types and the database check.
+A demo community any site can show, category covers with a Cards layout, mature spaces, tags and sharing for the mobile app, and fixes to demo removal, the moderation queue, post types and the database check.
 
 > **Note:** Jetonomy 2.2.2 and Jetonomy Pro 2.2.2 are released together. Jetonomy Pro 2.2.2 needs Jetonomy 2.2.2 or later, so update both at the same time.
 
@@ -24,6 +24,7 @@ A demo community any site can show, mature spaces, tags and sharing for the mobi
 
 - **A demo community that reads like a real one.** The sample content is a general community: introductions, help questions with answers, show and tell, ideas, meetups and off-topic. Each sample space shows as last active when its newest post was, and the two sample hosts moderate every space. Importing it sends no email. See [Demo Content](../how-to/07-try-it-with-demo-content.md).
 - **Removing the demo asks first.** If your own topics or replies sit inside a sample space, removing the demo tells you how many and asks before deleting them, on the Dashboard, in WP-CLI and over REST.
+- **Category covers and a Cards layout.** Give any category or sub-category a cover image on **Jetonomy > Categories**. Settings > Appearance > **Subcategory Layout** > **Cards** shows a category's own spaces first, then a card per sub-category that opens its spaces in place, and gives category pages a cover banner. **Compact** stays the default, so your pages look the same after updating. See [Categories](../spaces-and-categories/00-categories.md).
 - **Mature spaces.** In a space's settings, tick **Mature content**. The website shows the space as usual; the mobile app hides it, and its topics, until a member turns on mature content in the app's settings. See [Space Settings](../spaces-and-categories/04-space-settings.md).
 - **Avatars.** Members without a profile picture show their initials again, not the Gravatar placeholder.
 - **Appointed moderators.** A moderator appointed on a space's Members tab keeps the role even when an access rule let them in.
@@ -40,6 +41,7 @@ A demo community any site can show, mature spaces, tags and sharing for the mobi
 ## For developers
 
 - **REST.** Post objects carry `url`, `tags` (`name`, `slug`) and `is_mature`; space objects carry `is_mature`. See [REST API](../developer-guide/01-rest-api.md).
+- **Category covers.** Category objects carry `cover_image`; `POST /categories` and `PATCH /categories/{id}` accept it with the same rules as a space cover. The new `subcategory_layout` setting is `compact` or `cards`.
 - **Compose block and shortcode.** The `types` attribute is gone: the space decides the post type.
 - **Your own profile.** `GET /users/me` returns `first_name`, `last_name` and `nickname`; another member's profile never carries them.
 - **Demo removal.** `DELETE /admin/demo-data` answers `409 jetonomy_demo_owner_content` until it gets `force=true`; `wp jetonomy demo-cleanup` asks, and `--yes` answers. The `jetonomy_demo_seed_extra` filter receives `poll_topics`.

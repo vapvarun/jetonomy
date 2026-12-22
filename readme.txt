@@ -266,9 +266,11 @@ Each site in a Multisite network gets its own independent community. Network act
 
 = 2.2.2 - December 2026 =
 
-A demo community any site can show, mature spaces, tags and sharing for the mobile app, and fixes to demo removal, the moderation queue, post types and the database check.
+A demo community any site can show, category covers with a Cards layout, mature spaces, tags and sharing for the mobile app, and fixes to demo removal, the moderation queue, post types and the database check.
 
 * New      - Mark a space as Mature in its settings; the mobile app hides it until a member chooses to see mature content.
+* New      - Categories and sub-categories take a cover image, shown on the category page banner.
+* New      - A Cards layout for sub-categories: each shows its cover and space count and opens its spaces in place. Compact stays the default.
 * Improve  - The demo is a general community written like real members: introductions, help questions with answers, show and tell, ideas, meetups and off-topic, with no template titles.
 * Improve  - Each demo space shows as last active when its newest topic or reply was, and the two demo hosts moderate every space.
 * Improve  - Topics in the REST API carry their tags and their page link, so the mobile app shows tags and can share a topic.
@@ -292,6 +294,7 @@ A demo community any site can show, mature spaces, tags and sharing for the mobi
 * Dev      - DELETE /admin/demo-data answers 409 jetonomy_demo_owner_content until it gets force=true; wp jetonomy demo-cleanup asks, and --yes answers.
 * Dev      - The jetonomy_demo_seed_extra filter receives poll_topics, the topics whose demo content asks for a poll.
 * Dev      - The compose-topic block and shortcode no longer take a types attribute; the space decides the post type.
+* Dev      - Category objects in the REST API carry cover_image, and create and update accept it with the same checks as a space cover.
 * Dev      - Moderation_Service::hold_because() lets a content rule say why it held a post; the reason shows through the jetonomy_held_item_notes reader.
 * Compat   - Aligned with Jetonomy Pro 2.2.2. Install both updates together.
 

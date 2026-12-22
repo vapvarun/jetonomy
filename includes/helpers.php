@@ -668,6 +668,9 @@ if ( ! function_exists( 'jetonomy_render_space_grid' ) ) {
 	 *     @type int           $excerpt_words Trim the description to this many words. Default 0 (CSS clamps it to two lines).
 	 *     @type int           $heading_level Heading level of each card title, 2 to 6. Default 3.
 	 *     @type int           $total         Since 2.2.0. True space count when $spaces is a capped preview; drives "View all N".
+	 *     @type bool          $cards         Since 2.2.2. The Cards layout: each card carries the space label, and a card
+	 *                                        without a cover shows its icon on $accent instead.
+	 *     @type string        $accent        Since 2.2.2. Hex colour behind a cover-less card's icon (the category's colour).
 	 * }
 	 */
 	function jetonomy_render_space_grid( array $spaces, string $base, string $view_all_url = '', array $args = array() ): void {
@@ -686,6 +689,8 @@ if ( ! function_exists( 'jetonomy_render_space_grid' ) ) {
 		$highlight = isset( $args['highlight'] ) && is_callable( $args['highlight'] ) ? $args['highlight'] : 'esc_html';
 		$words     = max( 0, (int) ( $args['excerpt_words'] ?? 0 ) );
 		$level     = min( 6, max( 2, (int) ( $args['heading_level'] ?? 3 ) ) );
+		$cards     = ! empty( $args['cards'] );
+		$accent    = $cards ? (string) sanitize_hex_color( (string) ( $args['accent'] ?? '' ) ) : '';
 
 		// The rendered slice only: one query each for the viewer's role
 		// (member marker), their space bans (read check) and their follows.
@@ -702,7 +707,7 @@ if ( ! function_exists( 'jetonomy_render_space_grid' ) ) {
 			\Jetonomy\Models\Subscription::warm_viewer_subscriptions( $viewer, 'space', $ids );
 		}
 
-		echo '<ul class="jt-space-grid" role="list">';
+		echo '<ul class="jt-space-grid' . ( $cards ? ' jt-space-grid--cards' : '' ) . '" role="list"' . ( '' !== $accent ? ' style="--jt-card-fallback-bg:' . esc_attr( $accent ) . '"' : '' ) . '>';
 		foreach ( $spaces as $space ) {
 			$jt_cover  = (string) ( $space->cover_image ?? '' );
 			$jt_follow = $viewer && \Jetonomy\Permissions\Permission_Engine::can( $viewer, 'read', (int) $space->id );
@@ -715,9 +720,14 @@ if ( ! function_exists( 'jetonomy_render_space_grid' ) ) {
 			/* translators: %s: the name of what is followed: a space or category name, or the space label. */
 			$jt_label_on = sprintf( __( 'Following %s', 'jetonomy' ), (string) $space->title );
 			?>
-			<li class="jt-card jt-space-card<?php echo '' !== $jt_cover ? ' jt-space-card--cover' : ''; ?>">
+			<li class="jt-card jt-space-card<?php echo '' !== $jt_cover || $cards ? ' jt-space-card--cover' : ''; ?>">
 				<?php if ( '' !== $jt_cover ) : ?>
 					<div class="jt-space-card-cover" aria-hidden="true"><img src="<?php echo esc_url( $jt_cover ); ?>" alt="" width="600" height="144" loading="lazy" decoding="async"></div>
+				<?php elseif ( $cards ) : ?>
+					<div class="jt-space-card-cover jt-card-fallback" aria-hidden="true"><?php jetonomy_render_space_icon( $space->icon ?? '', 28, 'jt-card-fallback-icon', $space->type ?? '' ); ?></div>
+				<?php endif; ?>
+				<?php if ( $cards ) : ?>
+					<span class="jt-card-label"><?php echo esc_html( \Jetonomy\space_label() ); ?></span>
 				<?php endif; ?>
 				<div class="jt-space-card-head">
 					<?php

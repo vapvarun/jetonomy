@@ -74,6 +74,27 @@ defined( 'ABSPATH' ) || exit;
 				<?php /* translators: %s: plural category label (e.g. categories). */ ?>
 				<p class="description" id="cat-color-help"><?php echo esc_html( sprintf( __( 'Shown as an accent beside top-level %s on the community home.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'category', true, true ) ) ); ?></p>
 			</div>
+			<div class="jetonomy-form-field">
+				<span class="jetonomy-form-label" id="cat-cover-label"><?php esc_html_e( 'Cover Image', 'jetonomy' ); ?></span>
+				<div class="jetonomy-media-upload" aria-labelledby="cat-cover-label">
+					<input type="hidden" id="cat-cover" class="jetonomy-cover-value" value="">
+					<div class="jetonomy-cover-preview" style="display:none;">
+						<img src="" alt="">
+						<div class="jetonomy-cover-actions">
+							<button type="button" class="button jetonomy-remove-cover">
+								<span class="dashicons dashicons-trash" aria-hidden="true"></span>
+								<?php esc_html_e( 'Remove', 'jetonomy' ); ?>
+							</button>
+						</div>
+					</div>
+					<button type="button" class="button jetonomy-cover-upload">
+						<span class="dashicons dashicons-format-image" aria-hidden="true"></span>
+						<?php esc_html_e( 'Select Cover Image', 'jetonomy' ); ?>
+					</button>
+				</div>
+				<?php /* translators: %s: singular category label, lowercase (e.g. category). */ ?>
+				<p class="description"><?php echo esc_html( sprintf( __( 'Shown on the %s page and, with the Cards layout, on its card. Without one, the icon shows on the color.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'category', false, true ) ) ); ?></p>
+			</div>
 		</div>
 		<p>
 			<button type="button" class="button button-primary" id="jetonomy-save-category"><?php /* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */ echo esc_html( sprintf( __( 'Add %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'category' ) ) ); ?></button>
@@ -188,7 +209,7 @@ defined( 'ABSPATH' ) || exit;
 							}
 							?>
 							<div class="row-actions">
-								<span class="edit"><a href="#" class="jetonomy-edit-category" data-id="<?php echo absint( $cat->id ); ?>" data-name="<?php echo esc_attr( $cat->name ); ?>" data-slug="<?php echo esc_attr( $cat->slug ); ?>" data-description="<?php echo esc_attr( $cat->description ?? '' ); ?>" data-parent="<?php echo absint( $cat->parent_id ); ?>" data-icon="<?php echo esc_attr( $cat->icon ?? '' ); ?>" data-color="<?php echo esc_attr( $cat->color ?? '' ); ?>" data-visibility="<?php echo esc_attr( $cat->visibility ); ?>" data-edit-token="<?php echo esc_attr( \Jetonomy\Models\Model::edit_token( $cat, \Jetonomy\Admin\Ajax\Categories_Handler::EDIT_FIELDS ) ); ?>"><?php esc_html_e( 'Edit', 'jetonomy' ); ?></a> | </span>
+								<span class="edit"><a href="#" class="jetonomy-edit-category" data-id="<?php echo absint( $cat->id ); ?>" data-name="<?php echo esc_attr( $cat->name ); ?>" data-slug="<?php echo esc_attr( $cat->slug ); ?>" data-description="<?php echo esc_attr( $cat->description ?? '' ); ?>" data-parent="<?php echo absint( $cat->parent_id ); ?>" data-icon="<?php echo esc_attr( $cat->icon ?? '' ); ?>" data-color="<?php echo esc_attr( $cat->color ?? '' ); ?>" data-cover="<?php echo esc_url( (string) ( $cat->cover_image ?? '' ) ); ?>" data-visibility="<?php echo esc_attr( $cat->visibility ); ?>" data-edit-token="<?php echo esc_attr( \Jetonomy\Models\Model::edit_token( $cat, \Jetonomy\Admin\Ajax\Categories_Handler::EDIT_FIELDS ) ); ?>"><?php esc_html_e( 'Edit', 'jetonomy' ); ?></a> | </span>
 								<span class="view"><a href="<?php echo esc_url( \Jetonomy\route_url( 'category', $cat->slug ) ); ?>" target="_blank"><?php esc_html_e( 'View', 'jetonomy' ); ?></a> | </span>
 								<span class="delete"><a href="#" class="jetonomy-delete-category" data-id="<?php echo absint( $cat->id ); ?>" data-name="<?php echo esc_attr( $cat->name ); ?>"><?php esc_html_e( 'Delete', 'jetonomy' ); ?></a></span>
 							</div>
@@ -314,6 +335,27 @@ defined( 'ABSPATH' ) || exit;
 					<input type="text" id="edit-cat-color" class="jetonomy-color-picker" value="" aria-describedby="edit-cat-color-help">
 					<?php /* translators: %s: plural category label (e.g. categories). */ ?>
 					<p class="description" id="edit-cat-color-help"><?php echo esc_html( sprintf( __( 'Shown as an accent beside top-level %s on the community home.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'category', true, true ) ) ); ?></p>
+				</div>
+				<div class="jetonomy-form-field">
+					<span class="jetonomy-form-label" id="edit-cat-cover-label"><?php esc_html_e( 'Cover Image', 'jetonomy' ); ?></span>
+					<div class="jetonomy-media-upload" aria-labelledby="edit-cat-cover-label">
+						<input type="hidden" id="edit-cat-cover" class="jetonomy-cover-value" value="">
+						<div class="jetonomy-cover-preview" style="display:none;">
+							<img src="" alt="">
+							<div class="jetonomy-cover-actions">
+								<button type="button" class="button jetonomy-remove-cover">
+									<span class="dashicons dashicons-trash" aria-hidden="true"></span>
+									<?php esc_html_e( 'Remove', 'jetonomy' ); ?>
+								</button>
+							</div>
+						</div>
+						<button type="button" class="button jetonomy-cover-upload">
+							<span class="dashicons dashicons-format-image" aria-hidden="true"></span>
+							<?php esc_html_e( 'Select Cover Image', 'jetonomy' ); ?>
+						</button>
+					</div>
+					<?php /* translators: %s: singular category label, lowercase (e.g. category). */ ?>
+					<p class="description"><?php echo esc_html( sprintf( __( 'Shown on the %s page and, with the Cards layout, on its card. Without one, the icon shows on the color.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'category', false, true ) ) ); ?></p>
 				</div>
 			</div>
 			<p class="jetonomy-modal__actions">

@@ -114,6 +114,7 @@ class Schema {
   description longtext,
   icon varchar(255) DEFAULT NULL,
   color varchar(50) DEFAULT NULL,
+  cover_image varchar(255) DEFAULT NULL,
   sort_order int(11) NOT NULL DEFAULT 0,
   space_count int(11) NOT NULL DEFAULT 0,
   visibility enum('public','private','hidden') NOT NULL DEFAULT 'public',

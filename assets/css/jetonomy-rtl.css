@@ -1344,6 +1344,68 @@
   .jt-cat-subs + * { margin-top: var(--jt-space-4); }
   .jt-app .jt-cat-subs + .jt-space-grid { margin-top: var(--jt-space-4); }
   @media (prefers-reduced-motion: reduce) { .jt-app .jt-cat-chip-toggle svg { transition: none; } }
+
+  /* ── Cards layout (2.2.2, Settings > Appearance > Subcategory layout) ──
+     Restyle without a template override through these variables:
+     --jt-card-label-bg / --jt-card-label-fg  the "Space" / "Subcategory" pill
+     --jt-card-radius                          corner radius of every card and the banner
+     --jt-subcat-panel-inset                   indent of the open sub-category's spaces
+     --jt-card-fallback-bg                     set per category: its colour behind a card with no cover */
+  .jt-app { --jt-card-label-bg: color-mix(in srgb, var(--jt-surface) 88%, transparent); --jt-card-label-fg: var(--jt-text); --jt-card-radius: var(--jt-radius-lg); --jt-subcat-panel-inset: var(--jt-space-4); }
+  .jt-app .jt-card-label { position: absolute; inset-block-start: var(--jt-space-2); inset-inline-start: var(--jt-space-2); z-index: 2; padding: 2px var(--jt-space-2); border-radius: var(--jt-radius-full); background: var(--jt-card-label-bg); color: var(--jt-card-label-fg); font-size: 0.75rem; font-weight: 600; line-height: 1.5; pointer-events: none; }
+  .jt-app .jt-card-label--inline { position: static; display: inline-block; background: var(--jt-bg-muted); }
+  .jt-app .jt-card-fallback { display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--jt-card-fallback-bg, var(--jt-accent)) 16%, var(--jt-surface)); color: color-mix(in srgb, var(--jt-card-fallback-bg, var(--jt-accent-ink)) 70%, var(--jt-text)); }
+  .jt-app .jt-card-fallback .jt-card-fallback-icon { color: inherit; }
+
+  /* Space cards in Cards mode: a taller cover band (or the icon on the colour), the label over it, no second icon. */
+  .jt-app .jt-space-grid--cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--jt-space-4); }
+  .jt-app .jt-space-grid--cards > .jt-space-card { border-radius: var(--jt-card-radius); }
+  .jt-app .jt-space-grid--cards .jt-space-card-cover { block-size: 112px; }
+  .jt-app .jt-space-grid--cards .jt-space-card-head > .jt-space-card-icon { display: none; }
+
+  /* Sub-category cards. Each panel follows its card in the list and spans the row; dense packing keeps the rest of the
+     row beside the card, so the spaces open right under the row at 3, 2 or 1 columns alike. */
+  .jt-app .jt-subcat-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: row dense; gap: var(--jt-space-4); }
+  .jt-app .jt-space-grid--cards + .jt-subcat-grid { margin-block-start: var(--jt-space-4); }
+  .jt-app .jt-subcat-card { position: relative; display: flex; flex-direction: column; margin: 0; padding: 0; overflow: hidden; border-radius: var(--jt-card-radius); }
+  .jt-app .jt-subcat-card.is-open { border-color: var(--jt-accent-ink); box-shadow: 0 0 0 1px var(--jt-accent-ink); }
+  .jt-app .jt-subcat-card-cover { block-size: 112px; background-color: var(--jt-bg-subtle); }
+  .jt-app .jt-subcat-card-cover img, .jt-app .jt-cat-banner-cover img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .jt-app .jt-subcat-card-body { flex: 1; padding: var(--jt-space-3) var(--jt-space-4); }
+  .jt-app .jt-subcat-card-title { margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.3; color: var(--jt-text); overflow-wrap: anywhere; }
+  .jt-app .jt-subcat-card-count { margin: var(--jt-space-1) 0 0; font-size: 0.8125rem; color: var(--jt-text-tertiary); }
+  .jt-app .jt-subcat-card-foot { display: flex; align-items: stretch; border-block-start: 1px solid var(--jt-border); }
+  .jt-app .jt-subcat-card-more { flex: 1; display: flex; align-items: center; min-block-size: var(--jt-tap); padding-inline: var(--jt-space-4); font-weight: 600; color: var(--jt-accent-ink); text-decoration: none; }
+  .jt-app .jt-subcat-card-more:hover { color: var(--jt-accent-ink-hover); text-decoration: underline; }
+  .jt-app .jt-subcat-card-more:focus-visible, .jt-app .jt-subcat-card-toggle:focus-visible { outline: 2px solid var(--jt-focus-ring); outline-offset: -2px; }
+  .jt-app button.jt-subcat-card-toggle { appearance: none; display: inline-flex; align-items: center; justify-content: center; min-inline-size: var(--jt-tap); min-block-size: var(--jt-tap); margin: 0; padding: 0 var(--jt-space-3); border: 0; border-inline-start: 1px solid var(--jt-border); border-radius: 0; background: transparent; color: var(--jt-text-secondary); font: inherit; line-height: 1; box-shadow: none; cursor: pointer; }
+  .jt-app button.jt-subcat-card-toggle:hover { background: var(--jt-bg-hover); color: var(--jt-text); }
+  .jt-app .jt-subcat-card-toggle svg { transition: transform var(--jt-dur) var(--jt-ease); }
+  .jt-app .jt-subcat-card-toggle[aria-expanded="true"] svg { transform: rotate(-180deg); }
+  .jt-app .jt-subcat-panel { grid-column: 1 / -1; margin: 0; padding: var(--jt-subcat-panel-inset); border: 1px solid var(--jt-border); border-radius: var(--jt-card-radius); background: var(--jt-bg-subtle); }
+  .jt-app .jt-subcat-panel[hidden] { display: none; }
+  .jt-app .jt-subcat-panel-title { margin: 0 0 var(--jt-space-3); font-size: 0.9375rem; font-weight: 600; color: var(--jt-text); }
+
+  /* Category page banner and its groups. */
+  .jt-app .jt-cat-banner { position: relative; margin: 0 0 var(--jt-space-5); padding: 0; overflow: hidden; border-radius: var(--jt-card-radius); }
+  .jt-app .jt-cat-banner-cover { block-size: 220px; background-color: var(--jt-bg-subtle); }
+  .jt-app .jt-cat-banner-body { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--jt-space-3); padding: var(--jt-space-4) var(--jt-space-5); }
+  .jt-app .jt-cat-banner-text { min-inline-size: 0; flex: 1 1 16rem; }
+  .jt-app .jt-cat-banner-title { margin: var(--jt-space-2) 0 0; overflow-wrap: anywhere; }
+  .jt-app .jt-cat-banner .jt-cat-page-desc { margin: var(--jt-space-1) 0 0; }
+  .jt-app .jt-cat-group + .jt-cat-group { margin-block-start: var(--jt-space-6, 32px); }
+  .jt-app .jt-cat-group-title { margin: 0 0 var(--jt-space-3); font-size: 1.125rem; font-weight: 700; color: var(--jt-text); }
+
+  @media (max-width: 1024px) {
+    .jt-app .jt-space-grid--cards, .jt-app .jt-subcat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .jt-app .jt-cat-banner-cover { block-size: 180px; }
+  }
+  @media (max-width: 640px) {
+    .jt-app .jt-space-grid--cards, .jt-app .jt-subcat-grid { grid-template-columns: minmax(0, 1fr); }
+    .jt-app .jt-cat-banner-cover { block-size: 140px; }
+    .jt-app .jt-cat-banner-body { padding: var(--jt-space-3) var(--jt-space-4); }
+  }
+  @media (prefers-reduced-motion: reduce) { .jt-app .jt-subcat-card-toggle svg { transition: none; } }
   /* No padding, and the host theme's paragraph margin zeroed: an empty
      category used to start its text 20px under the heading (8px padding + the
      theme's ~12px p margin) and sit 69px from the next section, against 12px

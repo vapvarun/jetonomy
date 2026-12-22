@@ -273,7 +273,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 - `c-anon-home.19` @guest #ui +empty: after all topics are deleted, the home welcome pulse updates immediately (here it still said 2,316 topics / 5,000 members after jt_posts=0).
 
 ### C.anon.category
-**Covers:** templates/views/category.php, includes/models/class-category.php, includes/api/class-categories-controller.php, templates/partials/breadcrumb.php, templates/partials/category-chips.php, templates/partials/category-follow-button.php
+**Covers:** templates/views/category.php, includes/models/class-category.php, includes/api/class-categories-controller.php, templates/partials/breadcrumb.php, templates/partials/category-chips.php, templates/partials/category-cards.php, templates/partials/category-banner.php, templates/partials/category-follow-button.php
 **Verified:** 9af111d9 pro:ba34f60
 **What to verify:** a category page renders its child spaces, with working links into each space. Each space card shows a Private badge and how to join. A category the visitor cannot see (it holds only hidden or unreadable spaces) is not revealed through breadcrumbs or counts.
 
@@ -1048,6 +1048,13 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 - `c-admin-category-and-space-crud.29` @admin #admin #rest !refuse card:10469967914: at 1024, open a space's Access Rules -> the Grants select sits inside its cell; PATCH the rule with grants=full -> 400 and the rule keeps its grant (PHPUnit AccessRuleAdminAjaxTest).
 - `c-admin-category-and-space-crud.30` @admin #admin #ui: the wp-admin space Settings tab and the website space-edit page both carry a "Mature content" checkbox, off by default; ticking it in one shows ticked in the other and GET /spaces/{id} reports is_mature true with every other settings key kept; unticking restores it.
 - `c-admin-category-and-space-crud.31` @admin #admin #rest: tick Mature content on a space and save -> GET /spaces/{id} answers is_mature true and the space page shows the mature notice; untick and save -> is_mature false and the notice is gone.
+- `c-admin-category-and-space-crud.32` @admin #admin #ui: on Jetonomy > Categories, pick a Cover Image for Priority Sectors in the Edit modal and save, then Remove it and save -> the preview shows the picture, the category page banner shows it, and after Remove the banner falls back to the icon on the category's colour.
+- `c-admin-category-and-space-crud.33` @member #rest !refuse: as a category manager without the upload right, PATCH /categories/<id> with cover_image set to a new URL -> 403 and the cover is unchanged; cover_image `javascript:alert(1)` -> 400.
+- `c-admin-category-and-space-crud.34` @guest #ui +setting-off: with Settings > Appearance > Subcategory Layout on Compact (the default after an update) -> the home and category pages show the sub-category chips exactly as before; no card grid and no banner on a category without a cover.
+- `c-admin-category-and-space-crud.35` @guest #ui +1440 +1024 +390: switch Subcategory Layout to Cards, open the home page -> each category shows its own spaces first, then one card per sub-category (Subcategory label, cover or icon on colour, name, N spaces, Read more, arrow); 3 cards a row at 1440, 2 at 1024, 1 at 390, no horizontal scroll.
+- `c-admin-category-and-space-crud.36` @guest #ui +keyboard: Tab to a sub-category card's arrow and press Enter -> its spaces open full width right under that card's row with aria-expanded true; opening another card closes the first; Read more opens the sub-category page.
+- `c-admin-category-and-space-crud.37` @guest #ui +hidden +empty: a sub-category whose only space is hidden, and one with no spaces -> neither gets a card, and no card count includes the hidden space.
+- `c-admin-category-and-space-crud.38` @guest #ui +dark +rtl: Cards layout in dark mode and with an RTL language -> labels, cards and the open panel stay legible and the label pill sits at the start edge.
 
 ### C.admin.user-management
 **Covers:** includes/admin/ajax/class-users-handler.php, includes/admin/views/users.php, includes/trust/class-trust-levels.php, includes/permissions/class-capabilities.php, includes/trust/class-trust-evaluator.php

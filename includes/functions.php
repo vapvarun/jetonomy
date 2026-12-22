@@ -30,6 +30,17 @@ function community_title(): string {
 }
 
 /**
+ * How a category shows its sub-categories: 'compact' (chips, the default, as before 2.2.2) or 'cards' (cover cards
+ * that open their spaces in place, and a banner on category pages). Settings > Appearance > Subcategory layout.
+ *
+ * @since 2.2.2
+ */
+function subcategory_layout(): string {
+	$settings = get_option( 'jetonomy_settings', array() );
+	return 'cards' === ( is_array( $settings ) ? ( $settings['subcategory_layout'] ?? '' ) : '' ) ? 'cards' : 'compact';
+}
+
+/**
  * The community's full name for search engines and the home page title: the
  * owner's Community Title when set, otherwise "{Site} Community" (just the
  * site name when it already ends in that word).

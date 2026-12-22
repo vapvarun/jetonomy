@@ -48,6 +48,7 @@ Fill in the Add New Category form and click **Add Category**.
 | Visibility | No | Controls who can see this category (see below) |
 | Icon | No | Choose from the built-in Lucide icon picker |
 | Color | No | A color swatch shown next to the category name in navigation |
+| Cover Image | No | A picture for the category page banner and, with the **Cards** layout, its card. Without one, the icon shows on the category's color. Since 2.2.2. |
 
 ### Visibility Options
 
@@ -84,6 +85,7 @@ Set **Parent Category** when creating or editing a category to nest it under an 
 
 - **Two levels only.** A parent must be a top-level category, and a category that has sub-categories cannot become one itself. Jetonomy rejects anything deeper in wp-admin, the REST API and WP-CLI. Imports (for example nested bbPress forums) attach deeper levels to their top-level category, so every space still arrives.
 - **On the community home,** each category lists its own spaces followed by its sub-categories as links, with how many spaces each one holds. A sub-category page shows its parent in the breadcrumb.
+- **Cards layout (2.2.2).** Settings > Appearance > **Subcategory Layout** sets how sub-categories show. **Compact** (the default, as before) is a row of chips. **Cards** shows the category's own spaces first, then one card per sub-category with its cover, name, space count, **Read more** (opens the sub-category page) and an arrow that opens its spaces right under the row, one sub-category at a time. Cards are 3 to a row on desktop, 2 on a tablet and 1 on a phone. A sub-category with no space the visitor can see gets no card. Category and sub-category pages get a banner with the cover, a Category or Subcategory label, the name, the description and **Follow**.
 - **Deleting** a category is blocked while it still has sub-categories or spaces that are not archived (locked spaces count). Move or delete them first. Archived spaces in it become uncategorised.
 - **Space counts** on a category count the spaces filed directly in it, not those in its sub-categories.
 

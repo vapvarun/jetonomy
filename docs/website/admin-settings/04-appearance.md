@@ -115,6 +115,20 @@ Adjusts the inline padding around the community canvas.
 
 > **Tip:** To make the community feel like a standalone app, set **Container Width** to Full Width and **Page Padding** to Comfortable. Community pages never show your theme's sidebar; they show Jetonomy's own sidebar. The rest of your site keeps the original theme layout.
 
+## Subcategory Layout
+
+**Setting:** `subcategory_layout`
+**Default:** `compact`
+**Options:** Compact, Cards
+**Location:** Appearance tab → Layout section
+**Since:** 2.2.2
+
+**Compact** - Each category lists its sub-categories as a row of chips, as in every version before 2.2.2. Updating keeps this.
+
+**Cards** - Each category shows its own spaces first, then a card for each sub-category with its cover image, name and space count. **Read more** opens the sub-category page; the arrow opens its spaces right under that row. Category and sub-category pages get a banner with the cover image. Set a cover on **Jetonomy > Categories** (add form or Edit). A card without a cover shows the category's icon on its color.
+
+Labels use the names you set for categories and spaces. To restyle the cards without a template override, set these CSS variables in **Custom CSS**: `--jt-card-label-bg`, `--jt-card-label-fg`, `--jt-card-radius` and `--jt-subcat-panel-inset`.
+
 ## Layout Density
 
 **Setting:** `layout_density`

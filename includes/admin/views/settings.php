@@ -1241,6 +1241,26 @@ $jetonomy_schema = \Jetonomy\Settings::schema();
 							</select>
 						</td>
 					</tr>
+					<tr>
+						<?php $jt_sub_layout = \Jetonomy\subcategory_layout(); ?>
+						<?php /* translators: %s: singular category label (e.g. Category). */ ?>
+						<th scope="row"><?php echo esc_html( sprintf( __( 'Sub%s Layout', 'jetonomy' ), \Jetonomy\jetonomy_label( 'category', false, true ) ) ); ?></th>
+						<td>
+							<fieldset>
+								<label>
+									<input type="radio" name="jetonomy_settings[subcategory_layout]" value="compact" <?php checked( $jt_sub_layout, 'compact' ); ?>>
+									<?php esc_html_e( 'Compact (a row of chips)', 'jetonomy' ); ?>
+								</label>
+								<br>
+								<label>
+									<input type="radio" name="jetonomy_settings[subcategory_layout]" value="cards" <?php checked( $jt_sub_layout, 'cards' ); ?>>
+									<?php esc_html_e( 'Cards (cover image, opens its list in place)', 'jetonomy' ); ?>
+								</label>
+								<?php /* translators: 1: singular category label, lowercase (e.g. category). 2: plural space label, lowercase (e.g. spaces). */ ?>
+								<p class="description"><?php echo esc_html( sprintf( __( 'Cards show a card for each sub%1$s, with its cover, after the %1$s\'s own %2$s, and give every %1$s page a cover banner.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'category', false, true ), \Jetonomy\space_label( true, true ) ) ); ?></p>
+							</fieldset>
+						</td>
+					</tr>
 				</table>
 			</div>
 

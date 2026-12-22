@@ -134,8 +134,8 @@ class Media_Library {
 	 * @return array{items: \WP_Post[], total: int, total_pages: int, page: int, per_page: int}
 	 */
 	public static function query( array $args = array() ): array {
-		$page       = max( 1, (int) ( $args['page'] ?? 1 ) );
-		$per_page   = min( 100, max( 1, (int) ( $args['per_page'] ?? 24 ) ) );
+		$page     = max( 1, (int) ( $args['page'] ?? 1 ) );
+		$per_page = min( 100, max( 1, (int) ( $args['per_page'] ?? 24 ) ) );
 		// WP_Query multiplies (paged - 1) * per_page itself: cap the page so that
 		// product stays an int (a huge ?page= becomes an empty page, not a warning).
 		$page       = min( $page, intdiv( JETONOMY_MAX_OFFSET, $per_page ) + 1 );
@@ -318,12 +318,13 @@ class Media_Library {
 		// 2. Inline in a post or a reply body - how the composer actually uses
 		// an upload, and what the data-loss report was about.
 		// 3. A member's avatar.
-		// 4. A space cover or icon.
+		// 4. A space or category cover or icon.
 		if ( \Jetonomy\Models\Attachment::count_links_to( $attachment_id ) > 0
 			|| \Jetonomy\Models\Post::count_content_containing( $needle ) > 0
 			|| \Jetonomy\Models\Reply::count_content_containing( $needle ) > 0
 			|| \Jetonomy\Models\UserProfile::count_avatar_containing( $needle ) > 0
 			|| \Jetonomy\Models\Space::count_images_containing( $needle ) > 0
+			|| \Jetonomy\Models\Category::count_images_containing( $needle ) > 0
 		) {
 			return true;
 		}

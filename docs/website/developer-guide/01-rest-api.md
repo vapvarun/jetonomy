@@ -44,8 +44,10 @@ Manage the top-level taxonomy that groups Spaces.
 const res  = await fetch( '/wp-json/jetonomy/v1/categories' );
 const data = await res.json();
 // data.data → array of category objects
-// { id, name, slug, description, position, space_count }
+// { id, name, slug, description, position, space_count, cover_image }
 ```
+
+Since 2.2.2 a category carries `cover_image` (an http or https URL, or an empty string). `POST /categories` and `PATCH /categories/{id}` accept it; an empty value removes the cover. A new image needs the right to upload media (`403` otherwise) and a URL that is not http or https returns `400`, the same rules as a space cover.
 
 ---
 

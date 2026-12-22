@@ -177,6 +177,12 @@ class Categories_Controller extends Base_Controller {
 			return $parent_error;
 		}
 
+		$cover = $this->cover_param( $request, '' );
+		if ( is_wp_error( $cover ) ) {
+			return $cover;
+		}
+		$data['cover_image'] = $cover;
+
 		$id = Category::create( array_filter( $data, fn( $v ) => null !== $v && '' !== $v ) );
 
 		if ( ! $id ) {
@@ -229,6 +235,13 @@ class Categories_Controller extends Base_Controller {
 		if ( null !== $request->get_param( 'sort_order' ) ) {
 			$data['sort_order'] = absint( $request->get_param( 'sort_order' ) );
 		}
+		if ( null !== $request->get_param( 'cover_image' ) ) {
+			$cover = $this->cover_param( $request, (string) ( $category->cover_image ?? '' ) );
+			if ( is_wp_error( $cover ) ) {
+				return $cover;
+			}
+			$data['cover_image'] = $cover;
+		}
 
 		if ( empty( $data ) ) {
 			return $this->validation_error( __( 'No fields provided for update.', 'jetonomy' ) );
@@ -280,6 +293,25 @@ class Categories_Controller extends Base_Controller {
 	/**
 	 * Args for create_item.
 	 */
+	/**
+	 * The cover a request asks for, with the same rules as a space cover: an http(s) URL or empty (removes it), and a
+	 * new image only from someone allowed to upload.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @param string           $current The category's stored cover ('' on create).
+	 * @return string|\WP_Error URL, '' for none, or the refusal.
+	 */
+	private function cover_param( $request, string $current ): string|\WP_Error {
+		$cover = \Jetonomy\http_url( (string) $request->get_param( 'cover_image' ) );
+		if ( null === $cover ) {
+			return \Jetonomy\invalid_url_error( 'cover_image' );
+		}
+		if ( ! \Jetonomy\Permissions\Capabilities::can_set_image( $cover, $current, get_current_user_id() ) ) {
+			return new WP_Error( 'jetonomy_forbidden', __( 'You do not have permission to upload images.', 'jetonomy' ), array( 'status' => 403 ) );
+		}
+		return $cover;
+	}
+
 	private function get_create_args(): array {
 		return array(
 			'name'        => array(
@@ -307,6 +339,11 @@ class Categories_Controller extends Base_Controller {
 			'color'       => array(
 				'type'     => 'string',
 				'required' => false,
+			),
+			'cover_image' => array(
+				'description' => 'Cover image URL (http or https). Empty removes it. Since 2.2.2.',
+				'type'        => 'string',
+				'required'    => false,
 			),
 			'visibility'  => array(
 				'type'     => 'string',
