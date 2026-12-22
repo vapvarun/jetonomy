@@ -534,8 +534,8 @@ class WPForo_Importer extends Importer {
 
 			$found[] = array(
 				'media_id' => $media_id,
-				'url'      => html_entity_decode( $url, ENT_QUOTES ),
-				'name'     => html_entity_decode( $name, ENT_QUOTES ),
+				'url'      => html_entity_decode( $url, ENT_QUOTES ), // decode-ok: attachment URL to fetch from the owner-run import; not printed.
+				'name'     => html_entity_decode( $name, ENT_QUOTES ), // decode-ok: attachment title, stored as plain text and escaped on output.
 				// The exact markup this attachment came from. We only ever remove a
 				// block we have PROVEN we replaced.
 				'block'    => $block[0],

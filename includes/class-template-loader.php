@@ -1378,7 +1378,7 @@ class Template_Loader {
 							$image_alt    = $post->title;
 
 							if ( preg_match( '/<img[^>]+src=["\']([^"\']+)["\']/i', (string) $post->content, $m ) ) {
-								$image = html_entity_decode( $m[1] );
+								$image = html_entity_decode( $m[1] ); // decode-ok: an image URL, printed only through esc_url() in og:image.
 							}
 
 							// jt_user_profiles.display_name is never written by free or

@@ -170,7 +170,7 @@ final class OG_Parser {
 	}
 
 	private function normalize_text( string $value ): string {
-		$value = html_entity_decode( $value, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		$value = html_entity_decode( $value, ENT_QUOTES | ENT_HTML5, 'UTF-8' ); // decode-ok: wp_strip_all_tags() runs next; preview text is escaped on output.
 		$value = wp_strip_all_tags( $value );
 		$value = preg_replace( '/\s+/u', ' ', $value ) ?? $value;
 		return trim( $value );

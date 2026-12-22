@@ -1084,7 +1084,7 @@ function jetonomy_content_to_plain( string $content ): string {
 	// ENT_QUOTES so &#039; and &quot; resolve too - the app showed both to the
 	// member composing a quote. ENT_HTML5 so &apos; and the named entities a
 	// pasted-in editor emits resolve rather than surviving as literals.
-	$text = html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+	$text = html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' ); // decode-ok: content_plain is plain text by contract (tags already stripped); every print escapes it.
 
 	// Tidy the newlines the substitutions above introduced, without flattening
 	// the paragraph structure a quote or an excerpt reads back.
@@ -1176,7 +1176,7 @@ function jetonomy_render_markdown_images( string $content ): string {
 		// whitespace, '<' or ')'.
 		'/!\[([^\]]*)\]\(\s*(?:<a\b[^>]*>)?\s*([^)<>\s]+)\s*(?:<\/a>)?\s*\)/i',
 		static function ( array $m ): string {
-			$url = esc_url( html_entity_decode( $m[2], ENT_QUOTES, 'UTF-8' ), array( 'http', 'https' ) );
+			$url = esc_url( html_entity_decode( $m[2], ENT_QUOTES, 'UTF-8' ), array( 'http', 'https' ) ); // decode-ok: the decoded URL goes straight into esc_url() limited to http and https.
 			if ( '' === $url ) {
 				return $m[0]; // Not a safe http(s) URL - leave the text alone.
 			}

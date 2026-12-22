@@ -58,7 +58,7 @@ class Migration_1_2_6 {
 		}
 
 		foreach ( $rows as $row ) {
-			$decoded = html_entity_decode( (string) $row->val, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+			$decoded = html_entity_decode( (string) $row->val, ENT_QUOTES | ENT_HTML5, 'UTF-8' ); // decode-ok: undoes double-encoded plain text in storage; every print escapes it.
 			if ( $decoded === $row->val ) {
 				continue;
 			}

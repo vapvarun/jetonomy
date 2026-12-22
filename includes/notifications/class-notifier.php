@@ -277,7 +277,7 @@ class Notifier {
 			rest_url( 'jetonomy/v1/auth/verify-email' )
 		);
 
-		$site_name    = wp_specialchars_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES );
+		$site_name    = wp_specialchars_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES ); // decode-ok: site name for the plain-text email and subject; the HTML part prints it with esc_html().
 		$display_name = $user->display_name ? $user->display_name : $user->user_login;
 
 		// The owner may edit the subject and the intro sentence (Settings >

@@ -179,7 +179,7 @@ if ( $jt_has_query ) {
  * @return string Safe HTML.
  */
 $jt_highlight = static function ( string $text ) use ( $jt_hl_terms ): string {
-	$text = html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+	$text = html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' ); // decode-ok: re-escaped with htmlspecialchars() before any markup is added.
 	$esc  = static fn( string $s ): string => htmlspecialchars( $s, ENT_QUOTES, 'UTF-8' );
 	// Without mbstring the highlighter cannot index characters: show the text unmarked rather than fatal.
 	if ( ! $jt_hl_terms || '' === $text || ! function_exists( 'mb_strtolower' ) ) {
