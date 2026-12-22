@@ -23,7 +23,14 @@ defined( 'ABSPATH' ) || exit;
  */
 class Shortcodes {
 
+	/**
+	 * Shortcodes that show community content. The blocks and widgets that list
+	 * topics, spaces or members render through these.
+	 */
+	private const CONTENT_TAGS = array( 'jetonomy_recent_posts', 'jetonomy_trending_posts', 'jetonomy_spaces', 'jetonomy_leaderboard', 'jetonomy_user_profile', 'jetonomy_space_members', 'jetonomy_widget' );
+
 	public static function register(): void {
+		add_filter( 'pre_do_shortcode_tag', array( __CLASS__, 'close_for_outsiders' ), 10, 2 );
 		add_shortcode( 'jetonomy_recent_posts', array( __CLASS__, 'recent_posts' ) );
 		add_shortcode( 'jetonomy_trending_posts', array( __CLASS__, 'trending_posts' ) );
 		add_shortcode( 'jetonomy_spaces', array( __CLASS__, 'spaces' ) );
@@ -32,6 +39,20 @@ class Shortcodes {
 		add_shortcode( 'jetonomy_space_members', array( __CLASS__, 'space_members' ) );
 		add_shortcode( 'jetonomy_compose_topic', array( __CLASS__, 'compose_topic' ) );
 		add_shortcode( 'jetonomy_widget', array( __CLASS__, 'widget_embed' ) );
+	}
+
+	/**
+	 * A content shortcode shows nothing to a viewer a private community keeps out.
+	 *
+	 * @param false|string $output Output so far; false lets the shortcode run.
+	 * @param string       $tag    Shortcode tag.
+	 * @return false|string
+	 */
+	public static function close_for_outsiders( $output, $tag ) {
+		if ( false !== $output || ! in_array( $tag, self::CONTENT_TAGS, true ) ) {
+			return $output;
+		}
+		return Visibility::can_view_community() ? $output : '';
 	}
 
 	/**

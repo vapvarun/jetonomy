@@ -20,6 +20,9 @@ class User_Stats_Widget extends \WP_Widget {
 	}
 
 	public function widget( $args, $instance ): void {
+		if ( ! \Jetonomy\Visibility::can_view_community() ) {
+			return; // A private community shows outsiders no forum content, title included.
+		}
 		$user_id = get_current_user_id();
 		if ( ! $user_id ) {
 			return;

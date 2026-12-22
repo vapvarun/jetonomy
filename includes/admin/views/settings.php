@@ -411,8 +411,8 @@ $jetonomy_schema = \Jetonomy\Settings::schema();
 						<td>
 							<fieldset>
 								<?php
-								// Treat a missing value as "public" — the sensible default for a new install.
-								$is_public = ! isset( $settings['guest_read'] ) || ! empty( $settings['guest_read'] );
+								// The owner's own choice; another plugin closing the site is shown below, never saved here.
+								$is_public = 'public' === \Jetonomy\Visibility::stored_mode();
 								?>
 								<label style="display:block;margin-bottom:8px;">
 									<input type="radio" name="jetonomy_settings[guest_read]" value="1" <?php checked( $is_public ); ?>>
@@ -429,6 +429,11 @@ $jetonomy_schema = \Jetonomy\Settings::schema();
 									</span>
 								</label>
 							</fieldset>
+							<?php if ( $is_public && 'private' === \Jetonomy\Visibility::get_mode() ) : ?>
+								<div class="notice notice-info inline">
+									<p><?php esc_html_e( 'Another plugin on this site has made the whole site private, so signed-out visitors are asked to log in here too. Turn that off where it was turned on to open the forums again.', 'jetonomy' ); ?></p>
+								</div>
+							<?php endif; ?>
 						</td>
 					</tr>
 					<tr>

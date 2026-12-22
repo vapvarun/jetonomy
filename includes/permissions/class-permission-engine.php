@@ -210,10 +210,10 @@ class Permission_Engine {
 	 * Internal uncached resolution — called by can().
 	 */
 	private static function resolve( int $user_id, string $action, ?int $space_id ): bool {
-		// Layer 0: a private community admits no signed-out visitor to anything.
-		// Routes that check this themselves were safe; poll, reaction and
-		// attachment reads that only asked can_read_post() were not.
-		if ( ! $user_id && 'private' === \Jetonomy\Visibility::get_mode() ) {
+		// Layer 0: a private community admits no signed-out visitor, and no member
+		// the site holds back, to anything. Routes that check this themselves were
+		// safe; poll, reaction and attachment reads that only asked can_read_post() were not.
+		if ( ! \Jetonomy\Visibility::can_view( $user_id ) ) {
 			return false;
 		}
 

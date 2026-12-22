@@ -2123,6 +2123,20 @@
   "services": [],
   "hooks_fired": [
     {
+      "name": "jetonomy_content_can_access",
+      "type": "filter",
+      "args": "bool $allowed, int $user_id",
+      "where": "includes/class-visibility.php",
+      "consumed_by": "buddynext"
+    },
+    {
+      "name": "jetonomy_require_login_for_content",
+      "type": "filter",
+      "args": "bool $required",
+      "where": "includes/class-visibility.php",
+      "consumed_by": "buddynext"
+    },
+    {
       "name": "jetonomy_admin_dashboard_after_stats",
       "type": "action",
       "args": "none",

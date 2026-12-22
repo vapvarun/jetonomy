@@ -22,6 +22,9 @@ class Active_Spaces_Widget extends \WP_Widget {
 	}
 
 	public function widget( $args, $instance ): void {
+		if ( ! \Jetonomy\Visibility::can_view_community() ) {
+			return; // A private community shows outsiders no forum content, title included.
+		}
 		$count = absint( $instance['count'] ?? 5 ) ?: 5;
 		echo $args['before_widget']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		if ( ! empty( $instance['title'] ) ) {
