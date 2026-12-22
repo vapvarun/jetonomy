@@ -515,6 +515,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 - `c-member-post-create.30` @member #rest: create a topic in a Q&A space sending type=discussion -> stored and returned as the space type (question), never the type sent.
 - `c-member-post-create.31` @member #rest: the same client_request_id sent twice, or as an Idempotency-Key header twice -> one topic; the repeat answers 200 with the same id.
 - `c-member-post-create.32` @member #ui +390 card:10629071199: open New Topic -> the + in the active New tab of the bottom bar is clearly visible on its bubble (light icon on the accent), also on hover.
+- `c-member-post-create.33` @member @member-other #rest +concurrent card:10629071199: two members create topics with the same title at the same moment -> two different slugs (the second ends -1) and each opens at its own URL.
 
 ### C.member.post-edit
 **Covers:** templates/views/single-post.php, templates/partials/edited-mark.php, includes/api/class-posts-controller.php, includes/models/class-post.php, includes/models/class-revision.php
@@ -1497,11 +1498,12 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 - `c-member-connect-app.10` @member #rest !refuse +settings-off: connect where Application Passwords are disabled -> 403 "Application passwords are not available on this site.".
 - `c-member-connect-app.11` @silenced #rest: finn connects the app -> he can connect (read-only) but cannot post through it, same as on the web.
 - `c-member-connect-app.12` @member #ui +long: Grace connects -> "You are signed in as Grace Oluwaseun Adeyemi-Whitfield (...)" wraps inside the card.
-- `c-member-connect-app.13` @member #ui +390: open the connect page at 390px -> Connect (there is no Cancel button) and the "Not you? Sign in as someone else" link are at least 40px tall and no sideways scroll.
+- `c-member-connect-app.13` @member #ui +390: open the connect page at 390px -> Connect, Cancel and the "Not you? Sign in as someone else" link are at least 40px tall and no sideways scroll.
 - `c-member-connect-app.14` @member #ui +dark: view the page in dark mode -> card and text keep contrast.
 - `c-member-connect-app.15` @member #ui +offline: click Connect while offline -> "Something went wrong. Please try again." and the button re-enables.
 - `c-member-connect-app.16` @member #ui: with BuddyNext active open /community/connect-app -> it forwards to BuddyNext's connect URL with the same query.
 - `c-member-connect-app.17` @member #ui +390: the connect page has a Cancel button and the "Not you? Sign in as someone else" link is at least 40px tall.
+- `c-member-connect-app.18` @member #ui +settings-off card:10629071199: with Pro off (the app is not enabled) open the connect page -> "The app is not available here" with the reason and a Back to the community link; no Connect button.
 
 ### C.member.link-preview
 **Covers:** includes/services/links/*.php, includes/services/links/providers/*.php

@@ -1,0 +1,157 @@
+{
+ "journey": "C.member.post-create",
+ "free": "5a10168f",
+ "pro": null,
+ "walked_at": "2026-12-22T07:28:51Z",
+ "walker": "Sonnet walker F, Jetonomy 2.2.2 release, free-only",
+ "env": {
+  "mode": "free",
+  "site": "http://localhost:8195",
+  "themes": [
+   "reign-theme"
+  ],
+  "viewports": [
+   1440,
+   390
+  ],
+  "schemes": [
+   "light",
+   "dark"
+  ],
+  "browser": "headless Chromium via chrome-devtools MCP",
+  "locale": "en_US"
+ },
+ "proposed_checks": [
+  "Two members create a topic with the same title in one space at the same moment -> the two slugs differ and both URLs open. Observed identical slugs in 2 of 3 parallel REST rounds (ids 4119/4120, 4121/4122). Not a listed check."
+ ],
+ "checks": {
+  "c-member-post-create.1": {
+   "result": "pass",
+   "evidence": "Browser: Help Desk composer \"Post Question\" lands on the topic, listed first."
+  },
+  "c-member-post-create.2": {
+   "result": "pass",
+   "evidence": "REST 201, topic present in GET list."
+  },
+  "c-member-post-create.3": {
+   "result": "pass",
+   "evidence": "Empty title: native required message, focus on title. Empty body: \"Please add some details before posting.\" REST 400 \"Post title is required.\" / \"Post content is required.\""
+  },
+  "c-member-post-create.4": {
+   "result": "pass",
+   "evidence": "Title maxlength 255 with visible \"5 characters left\"."
+  },
+  "c-member-post-create.5": {
+   "result": "pass",
+   "evidence": "Tags + Private + Schedule: \"Scheduled to publish on December 25, 2026 10:30 am\", Private badge, tags; publish action armed."
+  },
+  "c-member-post-create.6": {
+   "result": "pass",
+   "evidence": "Follower got one notification and one mail \"Fresh topic in a space you follow\" (captured with pre_wp_mail in CLI)."
+  },
+  "c-member-post-create.7": {
+   "result": "pass",
+   "evidence": "Space count 11->12, author count 20->21."
+  },
+  "c-member-post-create.8": {
+   "result": "pass",
+   "evidence": "Paste, drop and button upload each inserted the image inline."
+  },
+  "c-member-post-create.9": {
+   "result": "pass",
+   "evidence": "Upload cap removed: toolbar button hidden, paste shows \"You do not have permission to upload images.\"; cap restored."
+  },
+  "c-member-post-create.10": {
+   "result": "pass",
+   "evidence": "POST /media without cap: 403 jetonomy_forbidden, attachment count unchanged."
+  },
+  "c-member-post-create.11": {
+   "result": "pass",
+   "evidence": "Archived space /new/: notice + \"Back to 2025 Hackathon\", no form. wp-admin locked variant not tried."
+  },
+  "c-member-post-create.12": {
+   "result": "pass",
+   "evidence": "REST 403 jetonomy_space_restricted; WP-CLI create errors with same code."
+  },
+  "c-member-post-create.13": {
+   "result": "pass",
+   "evidence": "Silenced finn: \"Your account is currently silenced and cannot post.\", no form."
+  },
+  "c-member-post-create.14": {
+   "result": "pass",
+   "evidence": "REST 403 jetonomy_user_silenced."
+  },
+  "c-member-post-create.15": {
+   "result": "pass",
+   "evidence": "Space-banned omar: 403 jetonomy_user_space_banned in Off-Topic with UI notice; 201 elsewhere."
+  },
+  "c-member-post-create.16": {
+   "result": "pass",
+   "evidence": "Non-member on invite-only space: gate, no form; REST 403."
+  },
+  "c-member-post-create.17": {
+   "result": "pass",
+   "evidence": "New member 4th topic: 429 \"New members can post 3 topics a day. You can post again in about 1 day.\""
+  },
+  "c-member-post-create.18": {
+   "result": "pass",
+   "evidence": "Offline: text kept, one \"Failed to save.\", retry after reconnect created."
+  },
+  "c-member-post-create.19": {
+   "result": "pass",
+   "evidence": "Real double click created exactly one topic (two synthetic clicks in one tick can create two; see proposed check)."
+  },
+  "c-member-post-create.20": {
+   "result": "pass",
+   "evidence": "Arabic topic: h1 and body compute direction rtl via dir=auto."
+  },
+  "c-member-post-create.21": {
+   "result": "pass",
+   "evidence": "Approval space: pending banner, hidden from list and guest (404), follower notified only after approval, author notified once."
+  },
+  "c-member-post-create.22": {
+   "result": "pass",
+   "evidence": "Guest POST 401."
+  },
+  "c-member-post-create.23": {
+   "result": "pass",
+   "evidence": "390px toolbar one row, scrolls with fade mask, emoji reachable, Post Topic 44px."
+  },
+  "c-member-post-create.24": {
+   "result": "pass",
+   "evidence": "Dark editor/title contrast 10.2, toolbar icons light."
+  },
+  "c-member-post-create.25": {
+   "result": "pass",
+   "evidence": "Maxlength 255 with counter."
+  },
+  "c-member-post-create.26": {
+   "result": "pass",
+   "evidence": "One error message only."
+  },
+  "c-member-post-create.27": {
+   "result": "pass",
+   "evidence": "Arabic topic on LTR site: title and body dir=auto, computed rtl."
+  },
+  "c-member-post-create.28": {
+   "result": "pass",
+   "evidence": "Home General Discussion count 19->21 after two posts; matches live rows and space record."
+  },
+  "c-member-post-create.29": {
+   "result": "pass",
+   "evidence": "390: New Topic and Post Reply buttons hit-testable above the tab bar."
+  },
+  "c-member-post-create.30": {
+   "result": "pass",
+   "evidence": "type=discussion posted to a Q&A space stored as question."
+  },
+  "c-member-post-create.31": {
+   "result": "pass",
+   "evidence": "Same client_request_id: 201 then 200 with same id; Idempotency-Key header likewise."
+  },
+  "c-member-post-create.32": {
+   "result": "pass",
+   "evidence": "390 bottom-bar + icon white on accent bubble."
+  }
+ }
+}

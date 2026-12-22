@@ -1,0 +1,98 @@
+{
+ "journey": "C.member.connect-app",
+ "free": "5a10168f",
+ "pro": null,
+ "walked_at": "2026-12-22T07:28:51Z",
+ "walker": "Sonnet walker F, Jetonomy 2.2.2 release, free-only",
+ "env": {
+  "mode": "free",
+  "site": "http://localhost:8195",
+  "themes": [
+   "reign-theme"
+  ],
+  "viewports": [
+   1440,
+   390
+  ],
+  "schemes": [
+   "light",
+   "dark"
+  ],
+  "browser": "headless Chromium via chrome-devtools MCP",
+  "locale": "en_US"
+ },
+ "proposed_checks": [
+  "With Pro off, /community/connect-app must not offer 'Yes, connect the app' (today the click only returns 403 'The app is not available for this community').",
+  "Fix runbook .13: it says there is no Cancel button, .17 and the page say there is."
+ ],
+ "checks": {
+  "c-member-connect-app.1": {
+   "result": "pass",
+   "evidence": "\"Connect Jetonomy app to your account?\", \"You are signed in as <name> (bob)\", Yes + Cancel."
+  },
+  "c-member-connect-app.2": {
+   "result": "untested",
+   "evidence": "untested: needs Pro (free-only walk). In free mode the button is still offered and click returns 403 \"The app is not available for this community.\" (see proposed check)."
+  },
+  "c-member-connect-app.3": {
+   "result": "pass",
+   "evidence": "Guest /app/config: documented keys, pro_active false, no member data."
+  },
+  "c-member-connect-app.4": {
+   "result": "pass",
+   "evidence": "With a core application password (not app-minted): pro_active false, 5 files / 10485760."
+  },
+  "c-member-connect-app.5": {
+   "result": "untested",
+   "evidence": "untested: needs Pro (free-only walk): app cannot mint a credential. A core application password gave 401 after programmatic revoke."
+  },
+  "c-member-connect-app.6": {
+   "result": "pass",
+   "evidence": "Guest redirected to login and returned to the connect page after sign-in."
+  },
+  "c-member-connect-app.7": {
+   "result": "pass",
+   "evidence": "scheme=jetonomy: \"This connection link is not valid\"."
+  },
+  "c-member-connect-app.8": {
+   "result": "untested",
+   "evidence": "untested: needs Pro (free-only walk)"
+  },
+  "c-member-connect-app.9": {
+   "result": "untested",
+   "evidence": "untested: needs Pro (free-only walk)"
+  },
+  "c-member-connect-app.10": {
+   "result": "untested",
+   "evidence": "untested: needs Pro (free-only walk)"
+  },
+  "c-member-connect-app.11": {
+   "result": "untested",
+   "evidence": "untested: needs Pro (free-only walk)"
+  },
+  "c-member-connect-app.12": {
+   "result": "pass",
+   "evidence": "Long display name wraps at 390 (bob long name used instead of Grace)."
+  },
+  "c-member-connect-app.13": {
+   "result": "pass",
+   "evidence": "390: buttons and \"Not you?\" 44px, no sideways scroll. Runbook line says there is no Cancel; there is one (as .17 expects)."
+  },
+  "c-member-connect-app.14": {
+   "result": "pass",
+   "evidence": "Dark: heading and text contrast 12."
+  },
+  "c-member-connect-app.15": {
+   "result": "pass",
+   "evidence": "Offline click: \"Something went wrong. Please try again.\", button re-enabled."
+  },
+  "c-member-connect-app.16": {
+   "result": "untested",
+   "evidence": "BuddyNext not installed."
+  },
+  "c-member-connect-app.17": {
+   "result": "pass",
+   "evidence": "Cancel present; Not-you link 44px."
+  }
+ }
+}

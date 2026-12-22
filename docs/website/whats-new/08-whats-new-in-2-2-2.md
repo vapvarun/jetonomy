@@ -17,6 +17,8 @@ A demo community any site can show, mature spaces, tags and sharing for the mobi
 - **Display name in the app.** Edit Profile in the app shows first name, last name and nickname, so a member who picks another display name can switch back to an earlier one.
 - **Phone bottom bar.** The **+** stays visible while you are writing a new topic.
 - **Search finds exact titles.** A title with words like "about" or "what", or a question mark at the end, is found when you search it.
+- **Same-title topics.** Two topics with one title posted at the same moment each get their own address.
+- **Connect-app page.** When the app is not enabled for your community, the page says so instead of showing a Connect button.
 
 ## For site owners
 

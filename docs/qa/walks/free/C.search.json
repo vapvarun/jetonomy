@@ -1,0 +1,107 @@
+{
+ "journey": "C.search",
+ "free": "5a10168f",
+ "pro": null,
+ "walked_at": "2026-12-22T07:28:51Z",
+ "walker": "Sonnet walker F, Jetonomy 2.2.2 release, free-only",
+ "env": {
+  "mode": "free",
+  "site": "http://localhost:8195",
+  "themes": [
+   "reign-theme"
+  ],
+  "viewports": [
+   1440,
+   390
+  ],
+  "schemes": [
+   "light",
+   "dark"
+  ],
+  "browser": "headless Chromium via chrome-devtools MCP",
+  "locale": "en_US"
+ },
+ "proposed_checks": [],
+ "checks": {
+  "c-search.1": {
+   "result": "pass",
+   "evidence": "\"dark mode\": 5 highlighted results, \"Dark mode toggle in user preferences\" first."
+  },
+  "c-search.2": {
+   "result": "pass",
+   "evidence": "tag, author and date filters each narrow results; active filters shown as retained field values, removable by clearing a field or \"Clear\" (no per-filter chips)."
+  },
+  "c-search.3": {
+   "result": "pass",
+   "evidence": "Relevance, newest and votes each give the expected distinct order."
+  },
+  "c-search.4": {
+   "result": "pass",
+   "evidence": "REST sort=votes ids match UI order."
+  },
+  "c-search.5": {
+   "result": "pass",
+   "evidence": "Guest: no private results or space names."
+  },
+  "c-search.6": {
+   "result": "pass",
+   "evidence": "Private space_id 403; hidden and 99999 identical 404."
+  },
+  "c-search.7": {
+   "result": "pass",
+   "evidence": "Private reply phrase: nothing."
+  },
+  "c-search.8": {
+   "result": "pass",
+   "evidence": "Tag page excludes private titles for non-member; member sees one more."
+  },
+  "c-search.9": {
+   "result": "pass",
+   "evidence": "q=a shows \"Search query must be at least 2 characters.\"; REST 400."
+  },
+  "c-search.10": {
+   "result": "pass",
+   "evidence": "No query: \"Enter a search term above to find discussions, spaces, and tags.\", no error."
+  },
+  "c-search.11": {
+   "result": "pass",
+   "evidence": "tag only: 36 results."
+  },
+  "c-search.12": {
+   "result": "pass",
+   "evidence": "Arabic word finds Arabic topic; excerpt dir=auto computed rtl."
+  },
+  "c-search.13": {
+   "result": "pass",
+   "evidence": "154-char title result at 390: no sideways scroll."
+  },
+  "c-search.14": {
+   "result": "pass",
+   "evidence": "New topic found immediately."
+  },
+  "c-search.15": {
+   "result": "pass",
+   "evidence": "\"the\": 62 results, page 2 opens, next link present (data holds 62, not 200)."
+  },
+  "c-search.16": {
+   "result": "pass",
+   "evidence": "Deleted topic gone."
+  },
+  "c-search.17": {
+   "result": "pass",
+   "evidence": "390: scrollWidth 390."
+  },
+  "c-search.18": {
+   "result": "pass",
+   "evidence": "Dark highlight contrast 7.9."
+  },
+  "c-search.19": {
+   "result": "pass",
+   "evidence": "Long no-hit query: \"No results for\" with no 2-char hint."
+  },
+  "c-search.20": {
+   "result": "pass",
+   "evidence": "UI count equals REST meta.totals (55=55, 5=5)."
+  }
+ }
+}

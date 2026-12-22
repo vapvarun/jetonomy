@@ -172,7 +172,18 @@ class Post extends Model {
 			}
 		}
 
-		$id = static::insert( $data );
+		// Two creates of one title at once both found the slug free and stored it twice, so one topic had no URL of
+		// its own. The free-slug check and the insert run under one lock per slug.
+		$base = (string) ( $data['slug'] ?? '' );
+		$id   = \Jetonomy\with_lock(
+			'post_slug:' . $base,
+			static function () use ( &$data, $base ): int {
+				for ( $n = 1; '' !== $base && self::find_by_slug( (string) $data['slug'] ); ++$n ) {
+					$data['slug'] = $base . '-' . $n;
+				}
+				return static::insert( $data );
+			}
+		);
 
 		if ( $id > 0 ) {
 			// Only increment counters for published posts (not drafts/scheduled).

@@ -49,10 +49,11 @@ if ( class_exists( '\\BuddyNext\\App\\AppConnectService' ) ) {
 }
 
 $jt_scheme_ok = App_Connect::allowed_scheme( $jt_scheme );
+$jt_app_on    = \Jetonomy\app_enabled(); // Off (no Pro licence): the connect call would only answer 403, so offer no button.
 $jt_viewer    = wp_get_current_user();
 $jt_app_label = '' !== $jt_app_name ? $jt_app_name : __( 'the app', 'jetonomy' );
 
-if ( $jt_scheme_ok ) {
+if ( $jt_scheme_ok && $jt_app_on ) {
 	wp_enqueue_script_module(
 		'jetonomy-connect-app',
 		JETONOMY_URL . 'assets/js/connect-app.js',
@@ -68,6 +69,12 @@ if ( $jt_scheme_ok ) {
 		<?php if ( ! $jt_scheme_ok ) : ?>
 			<h1 class="jt-page-title"><?php esc_html_e( 'This connection link is not valid', 'jetonomy' ); ?></h1>
 			<p><?php esc_html_e( 'The link that opened this page did not come from an app this site recognises. Go back to the app and try connecting again.', 'jetonomy' ); ?></p>
+			<a class="jt-btn jt-btn-fill" href="<?php echo esc_url( \Jetonomy\base_url() ); ?>">
+				<?php esc_html_e( 'Back to the community', 'jetonomy' ); ?>
+			</a>
+		<?php elseif ( ! $jt_app_on ) : ?>
+			<h1 class="jt-page-title"><?php esc_html_e( 'The app is not available here', 'jetonomy' ); ?></h1>
+			<p><?php echo esc_html( \Jetonomy\app_disabled_error()->get_error_message() ); ?></p>
 			<a class="jt-btn jt-btn-fill" href="<?php echo esc_url( \Jetonomy\base_url() ); ?>">
 				<?php esc_html_e( 'Back to the community', 'jetonomy' ); ?>
 			</a>

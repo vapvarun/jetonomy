@@ -187,10 +187,21 @@ class MemberUiWalkFixesTest extends WP_UnitTestCase {
 	public function test_connect_app_screen_offers_cancel_and_a_full_size_account_switch(): void {
 		$_GET['scheme'] = \Jetonomy\Integrations\App_Connect::schemes()[0];
 		wp_set_current_user( $this->member );
+		add_filter( 'jetonomy_app_enabled', '__return_true' );
 		$html = $this->render_view( 'connect-app' );
+		remove_filter( 'jetonomy_app_enabled', '__return_true' );
 
 		$this->assertMatchesRegularExpression( '#<a class="jt-btn jt-btn-ghost" href="[^"]+">\s*Cancel\s*</a>#', $html );
 		$this->assertStringContainsString( 'class="jt-connect-app-switch"', $html );
+	}
+
+	public function test_connect_app_screen_offers_no_connect_while_the_app_is_off(): void {
+		$_GET['scheme'] = \Jetonomy\Integrations\App_Connect::schemes()[0];
+		wp_set_current_user( $this->member );
+		$html = $this->render_view( 'connect-app' );
+
+		$this->assertStringContainsString( 'The app is not available here', $html );
+		$this->assertStringNotContainsString( 'Yes, connect the app', $html );
 	}
 
 	public function test_search_explains_the_two_character_minimum_only_when_it_applies(): void {

@@ -1,0 +1,106 @@
+{
+ "journey": "C.site.host-integrations",
+ "free": "5a10168f",
+ "pro": null,
+ "walked_at": "2026-12-22T07:28:51Z",
+ "walker": "Sonnet walker F, Jetonomy 2.2.2 release, free-only",
+ "env": {
+  "mode": "free",
+  "site": "http://localhost:8195",
+  "themes": [
+   "reign-theme",
+   "twentytwentyfive"
+  ],
+  "viewports": [
+   1440,
+   390
+  ],
+  "schemes": [
+   "light",
+   "dark"
+  ],
+  "browser": "headless Chromium via chrome-devtools MCP",
+  "locale": "en_US"
+ },
+ "proposed_checks": [
+  "BuddyPress: change a linked group's privacy (space follows), save without a privacy change (space keeps its own), link a group with members (backfill with roles)."
+ ],
+ "checks": {
+  "c-site-host-integrations.1": {
+   "result": "pass",
+   "evidence": "Reign: community font follows theme (Inter); custom width 900 applied."
+  },
+  "c-site-host-integrations.2": {
+   "result": "pass",
+   "evidence": "Twenty Twenty-Five: theme font, width 900, one h1, no theme sidebar clash. BuddyX not installed, not checked."
+  },
+  "c-site-host-integrations.3": {
+   "result": "pass",
+   "evidence": "Width 900 + compact density saved; page shows 900px and data-jt-density=compact on reload; settings restored."
+  },
+  "c-site-host-integrations.4": {
+   "result": "pass",
+   "evidence": "BuddyPress Forum tab: 23 topics, 92 replies, 1027 reputation, matches /community/u/bob/."
+  },
+  "c-site-host-integrations.5": {
+   "result": "pass",
+   "evidence": "New member tab: \"No forum topics yet.\", no notice."
+  },
+  "c-site-host-integrations.6": {
+   "result": "pass",
+   "evidence": "Integrations tab with 2 checked BP checkboxes; with BuddyPress off the BP fields are absent and the tab stays."
+  },
+  "c-site-host-integrations.7": {
+   "result": "pass",
+   "evidence": "Linked group: join adds member, leave removes; backfill added existing members with mapped roles; archived space refused. Locked space not tried. Group join driven by groups_join_group."
+  },
+  "c-site-host-integrations.8": {
+   "result": "pass",
+   "evidence": "Banned non-member omar joined a group linked to Off-Topic: not added; membership restored."
+  },
+  "c-site-host-integrations.9": {
+   "result": "untested",
+   "evidence": "Fluent Community not installed."
+  },
+  "c-site-host-integrations.10": {
+   "result": "pass",
+   "evidence": "BuddyPress deactivated: community pages 200 with no error; reactivated."
+  },
+  "c-site-host-integrations.11": {
+   "result": "pass",
+   "evidence": "Reign dark: space title contrast 10.2. BuddyX not checked."
+  },
+  "c-site-host-integrations.12": {
+   "result": "pass",
+   "evidence": "390 Reign and TT25: no sideways scroll, no Jetonomy button/input under 40px on home, space, long topic (link/chip 24px not measured)."
+  },
+  "c-site-host-integrations.13": {
+   "result": "pass",
+   "evidence": "154-char title wraps, scrollWidth 390."
+  },
+  "c-site-host-integrations.14": {
+   "result": "untested",
+   "evidence": "No Arabic language pack."
+  },
+  "c-site-host-integrations.15": {
+   "result": "pass",
+   "evidence": ".maintenance: community pages 503 maintenance screen, no Jetonomy markup; file removed."
+  },
+  "c-site-host-integrations.16": {
+   "result": "pass",
+   "evidence": "front_page on: / renders community; under maintenance 503; restored."
+  },
+  "c-site-host-integrations.18": {
+   "result": "untested",
+   "evidence": "Divi not installed."
+  },
+  "c-site-host-integrations.17": {
+   "result": "untested",
+   "evidence": "BuddyX not installed."
+  },
+  "c-site-host-integrations.19": {
+   "result": "untested",
+   "evidence": "Divi not installed."
+  }
+ }
+}

@@ -1,0 +1,99 @@
+{
+ "journey": "C.gating.surfaces-agree",
+ "free": "5a10168f",
+ "pro": null,
+ "walked_at": "2026-12-22T07:28:51Z",
+ "walker": "Sonnet walker F, Jetonomy 2.2.2 release, free-only",
+ "env": {
+  "mode": "free",
+  "site": "http://localhost:8195",
+  "themes": [
+   "reign-theme"
+  ],
+  "viewports": [
+   1440,
+   390
+  ],
+  "schemes": [
+   "light",
+   "dark"
+  ],
+  "browser": "headless Chromium via chrome-devtools MCP",
+  "locale": "en_US"
+ },
+ "proposed_checks": [],
+ "checks": {
+  "c-gating-surfaces-agree.1": {
+   "result": "pass",
+   "evidence": "Invite-only message with title and description, no topics; hidden space 404 like missing."
+  },
+  "c-gating-surfaces-agree.2": {
+   "result": "pass",
+   "evidence": "Topic URL 404 same as missing topic."
+  },
+  "c-gating-surfaces-agree.3": {
+   "result": "pass",
+   "evidence": "No results."
+  },
+  "c-gating-surfaces-agree.4": {
+   "result": "pass",
+   "evidence": "Tag pages omit the titles."
+  },
+  "c-gating-surfaces-agree.5": {
+   "result": "pass",
+   "evidence": "No private titles on home, sidebar or search; private spaces appear to members in their category listing, hidden space does not."
+  },
+  "c-gating-surfaces-agree.6": {
+   "result": "pass",
+   "evidence": "Sitemap lists none; guest global updates 401."
+  },
+  "c-gating-surfaces-agree.7": {
+   "result": "pass",
+   "evidence": "posts/replies 404; space/posts/search 403; hidden and 99999 same 404."
+  },
+  "c-gating-surfaces-agree.8": {
+   "result": "pass",
+   "evidence": "Private post updates 404; public 200."
+  },
+  "c-gating-surfaces-agree.9": {
+   "result": "pass",
+   "evidence": "Preview off: \"This space is private. Log in to see it.\", no title."
+  },
+  "c-gating-surfaces-agree.10": {
+   "result": "pass",
+   "evidence": "guest_private_teasers on: \"Partner Program is private. Log in to request access.\", no topics; setting restored."
+  },
+  "c-gating-surfaces-agree.11": {
+   "result": "pass",
+   "evidence": "Member: space page, search, tag, REST all show the topic."
+  },
+  "c-gating-surfaces-agree.12": {
+   "result": "pass",
+   "evidence": "Space moderator of Moderators Room sees it on page, search, REST; bob sees none. A site-wide moderator who is not a member of the hidden room also gets 404."
+  },
+  "c-gating-surfaces-agree.13": {
+   "result": "pass",
+   "evidence": "Member removed: space, search, tag, REST all drop together."
+  },
+  "c-gating-surfaces-agree.14": {
+   "result": "pass",
+   "evidence": "Public space made private: search, post, tag, member search all drop."
+  },
+  "c-gating-surfaces-agree.15": {
+   "result": "untested",
+   "evidence": "2000 topics across private spaces not seeded."
+  },
+  "c-gating-surfaces-agree.16": {
+   "result": "pass",
+   "evidence": "Page title does not reveal the space."
+  },
+  "c-gating-surfaces-agree.17": {
+   "result": "pass",
+   "evidence": "No space name or description in guest markup."
+  },
+  "c-gating-surfaces-agree.18": {
+   "result": "pass",
+   "evidence": "Custom role without read: no Join button, no New Topic, POST members 403; role and user removed."
+  }
+ }
+}

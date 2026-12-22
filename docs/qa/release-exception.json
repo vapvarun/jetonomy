@@ -1,13 +1,14 @@
 {
-  "version": "2.2.1",
-  "approved": "2026-12-16",
+  "version": "2.2.2",
+  "approved": "2026-12-22",
   "by": "Varun Dubey (owner)",
-  "reason": "Approved by the owner in chat on 2026-12-16 (answer: Walk 44 + waive 51). Scope: the 42 journeys whose covered files changed since 2.2.0 were browser-walked by agent walkers at Free 46a7afcd / Pro 64cbeb2 (re-walk of earlier records at f5961be1, carry-forward stated per check), and the 5 touched by the final avatar fix were carried to 8635a1b4 with that diff browser-checked. 35 of the 42 are stamped. The 7 unstamped have no failing check; each holds only checks that could not run here: WPMediaVerse not installed (user-profile .18/.19, plugin-pages .19), Firefox/Safari (scheduled-post .14), no AI provider (E.ai, 15 checks), WordPress below 6.9 (abilities .14), a forced database failure (category-and-space-crud .10; qa-actions PG1/PG3/PG4 pass), and the admin-only empty global queue message (mod-queue .9, shared site queue not empty). Akismet checks ran against a local stub, not a live key. The remaining 53 journeys cover only code unchanged since 2.2.0 and are waived for this release. Not covered here: real RTL beyond the Arabic pass on one member, the BuddyX and Twenty Twenty-Five theme matrix (walked on Reign), Android and iOS store builds. Open, owner to decide: whether Revisions should hide an anonymous topic's real author from admins after the topic is permanently deleted (admin-only).",
+  "reason": "Approved by the owner in chat on 2026-12-22 (answer to Gate C: Scoped walk + exception). Scope: the journeys for what 2.2.2 changed were browser-walked by agent walkers in combo mode at Free ab0a6b35 / Pro 5496b1f on the Docker playground (Reign, BuddyPress; seeded personas stood in for the runbook's): C.search, C.anon.search, C.mod.queue-and-actions, C.member.post-create, C.member.profile-edit, C.member.connect-app, C.gating.surfaces-agree, C.gating.builder-explains-itself, C.site.host-integrations, E.custom-fields, E.pro-license-and-lockstep, E.reply-by-email. A fresh install (A1-A3, C.admin.setup-wizard with demo import and removal, section D: 43 rows) was walked at 5a10168f / 5496b1f, and 9 C journeys were walked with Pro off at 5a10168f (docs/qa/walks/free). Every walker failure was re-verified: 5 were stale runbook lines (corrected), 8 were bugs fixed after the walk (card 10629071199), each proven by a test that fails on the old code or a browser check, so the records sit at the walk commits, not HEAD. Untested and why: BuddyX, Fluent Community, Divi and multisite absent; real licence server and real Mailgun/SendGrid delivery (owner approved); Firefox, Yoast and Arabic language packs absent. The remaining journeys cover code unchanged since 2.2.1 or already proven by PHPUnit and qa-actions, and are waived for this release. Open, owner to decide: whether the 2.1.0 changelog line 'The moderation queue shows why each item is held' should be reworded (only AI holds carry a reason).",
   "walked": [
-    "42 changed journeys walked in the browser at 46a7afcd / 64cbeb2; 35 stamped (5 carried to 8635a1b4) - docs/qa/walks",
-    "wp jetonomy qa-actions: all 673 action tests passed on forums.local (Free + Pro, the six extensions UG1 needs on)",
-    "PHPUnit full suite: 2246 tests OK, 18 skipped; avatar and roster regression tests fail on the old code",
-    "Security sweep against v2.2.0: no CRITICAL, counts equal to the 2.2.0 baseline; audit-rest-routes OK Free and Pro",
-    "Mobile app simulator walk of the 2.2.1 REST changes (tags, page link, is_mature, enabled reactions)"
+    "12 changed journeys walked in the browser at ab0a6b35 / 5496b1f (combo) - docs/qa/walks",
+    "Fresh install A1-A3, setup wizard, demo import and removal, 43 D rows at 5a10168f / 5496b1f - docs/qa/walks",
+    "Free-only walk of 9 C journeys at 5a10168f: 170 pass, 0 fail, 18 untested - docs/qa/walks/free",
+    "PHPUnit full suite: 2324 tests OK, 16 skipped; new regression tests fail on the old code (AnonymousQueueMaskTest, PostSlugUniqueTest, SearchRankingTest stopwords)",
+    "wp jetonomy qa-actions: 575/575 in CI surface-smoke, 725/725 on the fresh stack, 715/725 on the playground (10 environment-only)",
+    "Security sweep against v2.2.0: no CRITICAL; audit-rest-routes OK Free and Pro; audit/security/2.2.2.md"
   ]
 }

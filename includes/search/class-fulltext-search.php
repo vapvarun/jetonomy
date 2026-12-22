@@ -772,7 +772,7 @@ class Fulltext_Search implements Search_Query_Adapter {
 		$tokens  = preg_split( '/\s+/', (string) $cleaned, -1, PREG_SPLIT_NO_EMPTY ) ?: array();
 
 		// A stopword is never indexed, so requiring it ("+about*") matched nothing, even a topic's exact title.
-		return array_values( array_filter( $tokens, static fn( $t ) => mb_strlen( $t ) >= self::MIN_TOKEN_LEN && ! in_array( mb_strtolower( $t ), self::STOPWORDS, true ) ) );
+		return array_values( array_filter( $tokens, static fn( $t ) => mb_strlen( $t ) >= self::MIN_TOKEN_LEN && ! in_array( strtolower( $t ), self::STOPWORDS, true ) ) );
 	}
 
 	/**

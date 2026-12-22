@@ -1,151 +1,151 @@
 {
- "journey": "C.member.post-create",
- "free": "ab0a6b35",
- "pro": "5496b1f",
- "walked_at": "2026-12-22T06:30:45Z",
- "walker": "Sonnet walker B, Jetonomy 2.2.2 release scoped walk",
- "env": {
-  "mode": "combo",
-  "site": "http://localhost:8195",
-  "themes": [
-   "reign-theme"
+  "journey": "C.member.post-create",
+  "free": "ab0a6b35",
+  "pro": "5496b1f",
+  "walked_at": "2026-12-22T06:30:45Z",
+  "walker": "Sonnet walker B, Jetonomy 2.2.2 release scoped walk",
+  "env": {
+    "mode": "combo",
+    "site": "http://localhost:8195",
+    "themes": [
+      "reign-theme"
+    ],
+    "viewports": [
+      1440,
+      390
+    ],
+    "schemes": [
+      "light"
+    ],
+    "browser": "headless Chromium via chrome-devtools MCP",
+    "locale": "en_US"
+  },
+  "proposed_checks": [
+    "- `c-member-post-create.30` @member #ui #rest: post in a forum, Q&A, ideas and feed space, sending a mismatched `type` -> the saved type is topic, question, idea and status from the space type.",
+    "- `c-member-post-create.31` @member #rest: POST the same client_request_id twice (and three times at once) -> one topic; the repeat answers 200 with it, an in-flight repeat answers 409 jt_request_in_progress.",
+    "- `c-member-post-create.32` @member #ui +offline: the web composer sends no client_request_id, so a submit whose response is lost and is retried can post twice -> the composer sends one id per draft.",
+    "- `c-member-post-create.33` @member #ui +390: on New Topic the active bottom-tab '+' icon stays visible on its blue bubble."
   ],
-  "viewports": [
-   1440,
-   390
-  ],
-  "schemes": [
-   "light"
-  ],
-  "browser": "headless Chromium via chrome-devtools MCP",
-  "locale": "en_US"
- },
- "proposed_checks": [
-  "- `c-member-post-create.30` @member #ui #rest: post in a forum, Q&A, ideas and feed space, sending a mismatched `type` -> the saved type is topic, question, idea and status from the space type.",
-  "- `c-member-post-create.31` @member #rest: POST the same client_request_id twice (and three times at once) -> one topic; the repeat answers 200 with it, an in-flight repeat answers 409 jt_request_in_progress.",
-  "- `c-member-post-create.32` @member #ui +offline: the web composer sends no client_request_id, so a submit whose response is lost and is retried can post twice -> the composer sends one id per draft.",
-  "- `c-member-post-create.33` @member #ui +390: on New Topic the active bottom-tab '+' icon stays visible on its blue bubble."
- ],
- "checks": {
-  "c-member-post-create.1": {
-   "result": "pass",
-   "evidence": "bob in Help Desk: button read 'Post Question', landed on /t/how-do-i-reset-my-membership-password/ with two paragraphs; listed first under Latest"
-  },
-  "c-member-post-create.2": {
-   "result": "pass",
-   "evidence": "POST /spaces/16/posts -> 201 and present in GET /spaces/16/posts"
-  },
-  "c-member-post-create.3": {
-   "result": "pass",
-   "evidence": "empty title: browser 'Please fill in this field.'; empty body: inline 'Please add some details before posting.'; REST 400 'Post title is required.' / 'Post content is required.'"
-  },
-  "c-member-post-create.4": {
-   "result": "pass",
-   "evidence": "field maxlength 255 with 'Titles can be up to 255 characters.'; REST 300 chars -> 400 jetonomy_title_too_long"
-  },
-  "c-member-post-create.5": {
-   "result": "pass",
-   "evidence": "bob picked tags, Private and Schedule 2027-03-01 10:00 in the composer -> topic shows 'Scheduled to publish on March 1, 2027 10:00 am', tag links, private marker; other member and guest get 404 on a scheduled private topic"
-  },
-  "c-member-post-create.6": {
-   "result": "pass",
-   "evidence": "alice followed Help Desk with New-topic email on: bob posted -> 1 notification row and exactly 1 wp_mail '[Jet App Test] New topic in Help Desk'; with a saved subject template it was 'Fresh from Jet App Test: a new topic'. Captured with a pre_wp_mail filter (no Mailpit on this site)"
-  },
-  "c-member-post-create.7": {
-   "result": "pass",
-   "evidence": "space topic count 12->13 and bob's profile post count 14->15 after one post"
-  },
-  "c-member-post-create.8": {
-   "result": "pass",
-   "evidence": "paste, drop and the Upload image button each inserted an inline image; all three saved on the topic"
-  },
-  "c-member-post-create.9": {
-   "result": "pass",
-   "evidence": "user with a role lacking jetonomy_upload_media (same capability path, Member role left alone for the parallel walk): no image button; paste shows 'You do not have permission to upload images.'"
-  },
-  "c-member-post-create.10": {
-   "result": "pass",
-   "evidence": "POST /media without the capability -> 403 jetonomy_forbidden"
-  },
-  "c-member-post-create.11": {
-   "result": "pass",
-   "evidence": "/s/2025-hackathon/new/ (archived fixture): 'This space is archived or locked and no longer accepts new content.' + 'Back to 2025 Hackathon', no form. wp-admin Locked variant not separately set"
-  },
-  "c-member-post-create.12": {
-   "result": "pass",
-   "evidence": "POST -> 403 jetonomy_space_restricted; `wp jetonomy post create` fails with the same message"
-  },
-  "c-member-post-create.13": {
-   "result": "pass",
-   "evidence": "finn (silenced): new-topic page shows 'Your account is currently silenced and cannot post.', no title field; same on a topic"
-  },
-  "c-member-post-create.14": {
-   "result": "pass",
-   "evidence": "POST as finn -> 403 jetonomy_user_silenced"
-  },
-  "c-member-post-create.15": {
-   "result": "pass",
-   "evidence": "omar (space_ban in Off-Topic Lounge): new/ page 'You have been banned from this space and cannot take part in it.', REST 403 jetonomy_user_space_banned; posting in General Discussion -> 201"
-  },
-  "c-member-post-create.16": {
-   "result": "pass",
-   "evidence": "bob (not in Customer Advisory Board): new/ page shows the invite-only gate, no form; REST 403 jetonomy_forbidden"
-  },
-  "c-member-post-create.17": {
-   "result": "pass",
-   "evidence": "fresh subscriber: posts 1-3 201, 4th 429 'New members can post 3 topics a day. You can post again in about 1 day.' (REST; the UI prints the same server message)"
-  },
-  "c-member-post-create.18": {
-   "result": "pass",
-   "evidence": "offline submit kept title and body and showed 'Failed to save.'; back online the same button created exactly one topic"
-  },
-  "c-member-post-create.19": {
-   "result": "pass",
-   "evidence": "real double-click on Post Topic -> one row"
-  },
-  "c-member-post-create.20": {
-   "result": "pass",
-   "evidence": "Arabic title/body: inputs and topic page compute rtl"
-  },
-  "c-member-post-create.21": {
-   "result": "pass",
-   "evidence": "space set to require approval: bob landed on the topic with 'This topic is pending review and not yet publicly visible.' and no form; guest/alice 404 and not listed; in admin queue and space mod tab count 1; after approval follower alice got exactly one new_post_in_sub"
-  },
-  "c-member-post-create.22": {
-   "result": "pass",
-   "evidence": "logged-out POST -> 401 rest_not_logged_in"
-  },
-  "c-member-post-create.23": {
-   "result": "pass",
-   "evidence": "390px: toolbar one row, scrollWidth 400>326 with fade mask and overflow auto; Post Topic hit-testable; page scrollWidth 390"
-  },
-  "c-member-post-create.24": {
-   "result": "pass",
-   "evidence": "Reign dark: editor surface and toolbar icons readable (screenshot viewed)"
-  },
-  "c-member-post-create.25": {
-   "result": "pass",
-   "evidence": "300-char title shows the 255 limit message under the field"
-  },
-  "c-member-post-create.26": {
-   "result": "pass",
-   "evidence": "offline submit -> exactly one 'Failed to save.'"
-  },
-  "c-member-post-create.27": {
-   "result": "pass",
-   "evidence": "Arabic topic on LTR site: H1 and body dir=auto, computed rtl"
-  },
-  "c-member-post-create.28": {
-   "result": "pass",
-   "evidence": "home card and space page for General Discussion both 24 -> 25 after alice posted"
-  },
-  "c-member-post-create.29": {
-   "result": "pass",
-   "evidence": "390px: Post Topic and Post Reply (36-reply topic) are above the bottom tab bar (tabs top 784) after scrollIntoView and after focus, elementFromPoint returns the button; at 1440 no extra bottom gap"
-  },
-  "c-member-post-create.33": {
-   "result": "fail",
-   "evidence": "390px New Topic page: the active bottom-tab '+' is blue on the blue bubble, nearly invisible (svg rgb ~28,114,211 on rgb 25,100,185). assets/css/jetonomy.css:3162 '.jt-mobile-tab.active svg' overrides 3160 '.jt-mobile-tab--primary.active svg { color: inherit }'"
+  "checks": {
+    "c-member-post-create.1": {
+      "result": "pass",
+      "evidence": "bob in Help Desk: button read 'Post Question', landed on /t/how-do-i-reset-my-membership-password/ with two paragraphs; listed first under Latest"
+    },
+    "c-member-post-create.2": {
+      "result": "pass",
+      "evidence": "POST /spaces/16/posts -> 201 and present in GET /spaces/16/posts"
+    },
+    "c-member-post-create.3": {
+      "result": "pass",
+      "evidence": "empty title: browser 'Please fill in this field.'; empty body: inline 'Please add some details before posting.'; REST 400 'Post title is required.' / 'Post content is required.'"
+    },
+    "c-member-post-create.4": {
+      "result": "pass",
+      "evidence": "field maxlength 255 with 'Titles can be up to 255 characters.'; REST 300 chars -> 400 jetonomy_title_too_long"
+    },
+    "c-member-post-create.5": {
+      "result": "pass",
+      "evidence": "bob picked tags, Private and Schedule 2027-03-01 10:00 in the composer -> topic shows 'Scheduled to publish on March 1, 2027 10:00 am', tag links, private marker; other member and guest get 404 on a scheduled private topic"
+    },
+    "c-member-post-create.6": {
+      "result": "pass",
+      "evidence": "alice followed Help Desk with New-topic email on: bob posted -> 1 notification row and exactly 1 wp_mail '[Jet App Test] New topic in Help Desk'; with a saved subject template it was 'Fresh from Jet App Test: a new topic'. Captured with a pre_wp_mail filter (no Mailpit on this site)"
+    },
+    "c-member-post-create.7": {
+      "result": "pass",
+      "evidence": "space topic count 12->13 and bob's profile post count 14->15 after one post"
+    },
+    "c-member-post-create.8": {
+      "result": "pass",
+      "evidence": "paste, drop and the Upload image button each inserted an inline image; all three saved on the topic"
+    },
+    "c-member-post-create.9": {
+      "result": "pass",
+      "evidence": "user with a role lacking jetonomy_upload_media (same capability path, Member role left alone for the parallel walk): no image button; paste shows 'You do not have permission to upload images.'"
+    },
+    "c-member-post-create.10": {
+      "result": "pass",
+      "evidence": "POST /media without the capability -> 403 jetonomy_forbidden"
+    },
+    "c-member-post-create.11": {
+      "result": "pass",
+      "evidence": "/s/2025-hackathon/new/ (archived fixture): 'This space is archived or locked and no longer accepts new content.' + 'Back to 2025 Hackathon', no form. wp-admin Locked variant not separately set"
+    },
+    "c-member-post-create.12": {
+      "result": "pass",
+      "evidence": "POST -> 403 jetonomy_space_restricted; `wp jetonomy post create` fails with the same message"
+    },
+    "c-member-post-create.13": {
+      "result": "pass",
+      "evidence": "finn (silenced): new-topic page shows 'Your account is currently silenced and cannot post.', no title field; same on a topic"
+    },
+    "c-member-post-create.14": {
+      "result": "pass",
+      "evidence": "POST as finn -> 403 jetonomy_user_silenced"
+    },
+    "c-member-post-create.15": {
+      "result": "pass",
+      "evidence": "omar (space_ban in Off-Topic Lounge): new/ page 'You have been banned from this space and cannot take part in it.', REST 403 jetonomy_user_space_banned; posting in General Discussion -> 201"
+    },
+    "c-member-post-create.16": {
+      "result": "pass",
+      "evidence": "bob (not in Customer Advisory Board): new/ page shows the invite-only gate, no form; REST 403 jetonomy_forbidden"
+    },
+    "c-member-post-create.17": {
+      "result": "pass",
+      "evidence": "fresh subscriber: posts 1-3 201, 4th 429 'New members can post 3 topics a day. You can post again in about 1 day.' (REST; the UI prints the same server message)"
+    },
+    "c-member-post-create.18": {
+      "result": "pass",
+      "evidence": "offline submit kept title and body and showed 'Failed to save.'; back online the same button created exactly one topic"
+    },
+    "c-member-post-create.19": {
+      "result": "pass",
+      "evidence": "real double-click on Post Topic -> one row"
+    },
+    "c-member-post-create.20": {
+      "result": "pass",
+      "evidence": "Arabic title/body: inputs and topic page compute rtl"
+    },
+    "c-member-post-create.21": {
+      "result": "pass",
+      "evidence": "space set to require approval: bob landed on the topic with 'This topic is pending review and not yet publicly visible.' and no form; guest/alice 404 and not listed; in admin queue and space mod tab count 1; after approval follower alice got exactly one new_post_in_sub"
+    },
+    "c-member-post-create.22": {
+      "result": "pass",
+      "evidence": "logged-out POST -> 401 rest_not_logged_in"
+    },
+    "c-member-post-create.23": {
+      "result": "pass",
+      "evidence": "390px: toolbar one row, scrollWidth 400>326 with fade mask and overflow auto; Post Topic hit-testable; page scrollWidth 390"
+    },
+    "c-member-post-create.24": {
+      "result": "pass",
+      "evidence": "Reign dark: editor surface and toolbar icons readable (screenshot viewed)"
+    },
+    "c-member-post-create.25": {
+      "result": "pass",
+      "evidence": "300-char title shows the 255 limit message under the field"
+    },
+    "c-member-post-create.26": {
+      "result": "pass",
+      "evidence": "offline submit -> exactly one 'Failed to save.'"
+    },
+    "c-member-post-create.27": {
+      "result": "pass",
+      "evidence": "Arabic topic on LTR site: H1 and body dir=auto, computed rtl"
+    },
+    "c-member-post-create.28": {
+      "result": "pass",
+      "evidence": "home card and space page for General Discussion both 24 -> 25 after alice posted"
+    },
+    "c-member-post-create.29": {
+      "result": "pass",
+      "evidence": "390px: Post Topic and Post Reply (36-reply topic) are above the bottom tab bar (tabs top 784) after scrollIntoView and after focus, elementFromPoint returns the button; at 1440 no extra bottom gap"
+    },
+    "c-member-post-create.32": {
+      "result": "fail",
+      "evidence": "390px New Topic page: the active bottom-tab '+' is blue on the blue bubble, nearly invisible (svg rgb ~28,114,211 on rgb 25,100,185). assets/css/jetonomy.css:3162 '.jt-mobile-tab.active svg' overrides 3160 '.jt-mobile-tab--primary.active svg { color: inherit }'"
+    }
   }
- }
 }
