@@ -84,11 +84,11 @@ Reputation points accumulate on your public profile. The leaderboard ranks membe
 
 ## Automatic Promotion
 
-A cron job runs twice daily to evaluate all members against the current requirements for levels 1-3. Any member who meets every requirement for the next level is automatically promoted.
+A cron job runs every 12 hours to evaluate all members against the current requirements for levels 1-3. Any member who meets every requirement for the next level is automatically promoted.
 
 Promotion is silent - members are not notified by default. You can add a welcome notification using the `jetonomy_trust_level_changed` action hook if you want to acknowledge promotions.
 
-Demotion works the same way. If a member's reputation falls below a threshold (for example, because posts were deleted), they are automatically moved back to the appropriate level on the next cron run.
+Levels 1 to 3 only go up automatically. A member who later falls below a level keeps it, so nobody loses abilities without warning. To lower a member's level, change it by hand on the Users screen (see the tip below).
 
 > **Tip:** You can set a member's trust level directly from **Jetonomy → Users** in the WordPress admin. Find the user and click **Change Trust Level**, then pick the level. This is a manual override that sets the level immediately - useful for elevating a known expert or correcting an edge case.
 
