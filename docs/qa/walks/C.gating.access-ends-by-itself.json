@@ -1,77 +1,78 @@
 {
   "journey": "C.gating.access-ends-by-itself",
-  "free": "9e7c0f76",
-  "pro": "1384326",
-  "walked_at": "2026-12-10T03:39:54Z",
-  "walker": "W2 (Claude)",
+  "free": "8635a1b4",
+  "pro": "64cbeb2",
+  "walked_at": "2026-12-16T15:01:04Z",
+  "walker": "QA-WE agent, Jetonomy 2.2.1 final walk",
   "env": {
     "mode": "combo",
-    "site": "http://buddynext.local",
+    "site": "https://forums.local",
     "themes": [
       "reign-theme"
     ],
     "viewports": [
-      1280,
-      390
+      390,
+      1440
     ],
     "schemes": [
-      "light"
+      "light",
+      "dark"
     ],
-    "browser": "Playwright MCP + wp-cli REST dispatch",
+    "browser": "headless Chromium via chrome-devtools MCP",
     "locale": "en_US"
   },
   "checks": {
     "c-gating-access-ends-by-itself.1": {
       "result": "pass",
-      "evidence": "Admin UI on 5576 Access Rules: Delete on the 'Role subscriber' rule + Confirm -> toast 'Access rule deleted.'"
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] Admin Access Rules tab of QA-WE Gated Plan (PMPro rule): Delete -> dialog 'Are you sure? This cannot be undone.' -> Confirm -> notice 'Access rule deleted.'."
     },
     "c-gating-access-ends-by-itself.2": {
       "result": "pass",
-      "evidence": "walk-sub2 (admitted only by that rule, no roster row) reloads /community/s/walk-private-gate/: locked 'Request to join' state, topics not listed, no New Topic."
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] bob (tier roster row admitted by the rule) opened the topic before: 200; after deleting the rule, GET of the topic URL in his session -> 404 'Page not available' with no admin action. (His roster row stayed until the queued sweep ran, about a minute; access was already closed.)"
     },
     "c-gating-access-ends-by-itself.3": {
       "result": "pass",
-      "evidence": "walk-sub2 POST /posts/7177/replies right after -> 404 jetonomy_not_found 'Topic not found.'; no reply stored."
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] bob POST /posts/3438/replies right after -> 404 jetonomy_not_found 'Topic not found.'; no reply stored."
     },
     "c-gating-access-ends-by-itself.4": {
       "result": "pass",
-      "evidence": "Set walk-bulk1's tier-14 subscription expires_at one hour in the past, ran Membership_Roster_Sync::sweep(5631) (the hourly reconcile's per-space pass, invoked by reflection so no other space is touched; the cron job itself was not waited for): roster row 1 -> 0, other tier rows kept (9); walk-bulk1 GET posts 403 jetonomy_forbidden and POST topic 403."
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] With PMPro installed: carlos's membership set expired (status expired, enddate in the past) and Membership_Roster_Sync::reconcile() (the hourly job's body) run -> his tier row was deleted and his topic URL fetch answered 404 'Page not available'. The hourly timer itself was not waited for."
     },
     "c-gating-access-ends-by-itself.5": {
       "result": "pass",
-      "evidence": "walk-sub2 bookmarks (1 for topic 7177 in 5576) and followed topic 7177 listed before; after the rule was deleted GET /bookmarks -> 0 items and GET /subscriptions no longer lists 7177/7321 (only a topic from another space remains)."
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] bob had a bookmark and subscriptions on the topic and a reply notification on his own topic there. Right after the rule delete they still listed for about a minute (his tier row not yet swept); once the queued sweep ran GET /bookmarks, /subscriptions and /notifications no longer showed them (bookmark 3438 gone, 0 QA-WE notifications); they returned when the rule was re-added. Note the short window."
     },
     "c-gating-access-ends-by-itself.6": {
       "result": "pass",
-      "evidence": "alice (roster member of 5576, not rule-admitted) GET /spaces/5576/posts -> 200 after the rule was deleted."
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] alice (manual roster row, moderator) GET /posts/3438 after the rule was deleted -> 200 and she could still post."
     },
     "c-gating-access-ends-by-itself.7": {
       "result": "pass",
-      "evidence": "walk-sub2 topic URL /t/walk-priv-seed-topic/ -> 404 page titled 'Page not available - Listora Directory (QA)', identical to a missing-topic URL (/t/definitely-missing-topic-xyz/ -> same title)."
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] bob's request for the ended topic URL -> 404 with title 'Page not available', identical to /t/zzz-missing/ (404, same title)."
     },
     "c-gating-access-ends-by-itself.8": {
       "result": "pass",
-      "evidence": "After access ended, admin replied to walk-sub2's own topic 7321 (REST 201) in a wp eval with a pre_wp_mail capture: no mail captured, no jt_notifications row for walk-sub2 on 7321, no Action Scheduler job for it (only unrelated bn_onboarding_nudge jobs). Capture was in-process; async/SMTP delivery not observed."
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] While the rule existed alice's reply over HTTP to bob's topic produced Mailpit mail 'Alice Chen replied to your topic' to bob. After the rule ended an HTTP reply from alice to his topic added no Mailpit message (total unchanged at 163)."
     },
     "c-gating-access-ends-by-itself.9": {
       "result": "pass",
-      "evidence": "Same flow as participate.13 in the browser: walk-sub1 typed a reply, the rule was deleted, Post Reply -> POST 404, .jt-toast 'Topic not found.', text kept in the editor. (Same run, not repeated.)"
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] bob typed 'QA-WE typing while access ends' in the Reply editor, the rule was deleted in the admin, he pressed Post Reply -> message 'Topic not found.' and the editor still held his text; no reply stored."
     },
     "c-gating-access-ends-by-itself.10": {
       "result": "pass",
-      "evidence": "Re-added the rule (REST, id 503): walk-sub2 GET /spaces/5576/posts -> 200 and the page lists the topics again with no Sync."
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] Re-added the PMPro rule in the admin (no Sync pressed): bob's next load of the topic -> 200 and GET /bookmarks lists 3438 again."
     },
     "c-gating-access-ends-by-itself.11": {
-      "result": "fail",
-      "evidence": "STALE RUNBOOK TEXT / behaviour: deleted the membership rule (bnp_tier_14) after Sync Members: access closed at once (walk-sub3 and walk-sub4 GET posts -> 403), but the 9 synced tier roster rows were NOT removed at once: they remained (9) and a jetonomy_sweep_space_roster Action Scheduler job was queued ('pending'); after do_action('jetonomy_sweep_space_roster', 5631) the tier rows were 0 and the 299 manual rows stayed. Removal is queued, not immediate."
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] Sync Members created tier row for bob; deleting the rule in the admin -> access closed at once (404) and the tier row was gone after the queued sweep (checked within a minute; not removed in the same millisecond as the click)."
     },
     "c-gating-access-ends-by-itself.12": {
       "result": "pass",
-      "evidence": "Same capture as .8: after access ended, a reply to the person's own topic produced no email (pre_wp_mail capture empty) and no bell row (jt_notifications count 0 for that object)."
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] After the rule ended, alice replied to bob's own topic over HTTP: no Mailpit message and no new jt_notifications row for bob (3 rows from earlier replies, unchanged)."
     },
     "c-gating-access-ends-by-itself.13": {
       "result": "pass",
-      "evidence": "walk-sub2 (rule-admitted only, 0 roster rows) saw their own follows/bookmarks from 5576 (bookmark 7177, subscriptions 7177 and 7321) while admitted, and again after the rule was re-added. walk-bulk3 (roster-only member of 5631) had a bookmark and a follow on topic 7318; after DELETE /spaces/5631/members/{id} both GET /bookmarks and GET /subscriptions returned empty. The reply notification row for walk-sub2 from 7177 was not separately inspected."
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] With a Logged In rule and no roster row bob's own follows/bookmark (3438) and reply notifications (replies 2772/2773) from the space listed over REST. In roster-only space QA-WE roster only alice's bookmark, subscription and reply notification listed while on the roster; after DELETE /spaces/308/members/30 all three were gone. (Role rule could not be used: another walker moved bob to a qa_wd_member role.)"
     }
   },
   "proposed_checks": []

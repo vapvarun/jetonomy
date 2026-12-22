@@ -435,11 +435,11 @@ class BBPress_Importer extends Importer {
 		if ( ! $ids ) {
 			return array();
 		}
-		$in = implode( ',', $ids );
+		$holders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
 
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- int list and sanitize_key()'d literals.
-		$categories = array_flip( array_map( 'intval', (array) $wpdb->get_col( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_bbp_forum_type' AND meta_value = 'category' AND post_id IN ({$in})" ) ) );
-		$has_topics = array_flip( array_map( 'intval', (array) $wpdb->get_col( "SELECT DISTINCT post_parent FROM {$wpdb->posts} WHERE post_type = 'topic' AND post_status IN (" . $this->status_sql( 'topic' ) . ") AND post_parent IN ({$in})" ) ) );
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $holders is only %d placeholders; status_sql() is sanitize_key()'d literals.
+		$categories = array_flip( array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_bbp_forum_type' AND meta_value = 'category' AND post_id IN ({$holders})", ...$ids ) ) ) );
+		$has_topics = array_flip( array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT post_parent FROM {$wpdb->posts} WHERE post_type = 'topic' AND post_status IN (" . $this->status_sql( 'topic' ) . ") AND post_parent IN ({$holders})", ...$ids ) ) ) );
 		// phpcs:enable
 		$group_root = (int) get_option( '_bbp_group_forums_root_id', 0 );
 

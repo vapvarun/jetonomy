@@ -74,8 +74,8 @@ Jetonomy imports a demo community into your site:
 
 - **Categories** to group the spaces
 - **Spaces across all four types** - Forum, Q&A, Ideas, and Feed - so you can see how each type behaves
-- **Demo users** with realistic avatars, trust level badges, and posting history
-- **Sample posts and replies** - enough content to see voting, accepted answers, tags, and notifications working in context
+- **Demo members** with bios, trust level badges and posting history. They show the default avatar, since their addresses are placeholders
+- **Topics and replies written like a real general community** (introductions, help questions, show and tell, ideas, meetups), enough to see voting, accepted answers, tags and a roadmap in context. Demo members get no email
 
 This lets you experience the full community interface as a regular member would see it, without writing any content yourself.
 

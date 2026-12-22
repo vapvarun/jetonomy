@@ -298,10 +298,20 @@ class Posts_Controller extends Base_Controller {
 			return $user_id;
 		}
 
-		$drafts = Post::list_drafts_by_user( $user_id );
-		$items  = array_map( array( $this, 'prepare_post' ), $drafts );
+		// Paged like every other list: before this, the route returned the first
+		// 20 drafts with no way to ask for the rest.
+		$pagination = $this->get_pagination( $request );
+		$offset     = (int) $pagination['offset'];
+		$drafts     = Post::list_drafts_by_user( $user_id, (int) $pagination['limit'], $offset );
+		$items      = array_map( array( $this, 'prepare_post' ), $drafts );
 
-		return new WP_REST_Response( array( 'data' => $items ), 200 );
+		return $this->paginated_response(
+			$items,
+			array(
+				'total'  => Post::count_drafts_by_user( $user_id ),
+				'offset' => $offset,
+			)
+		);
 	}
 
 	/**
@@ -456,6 +466,24 @@ class Posts_Controller extends Base_Controller {
 	 * POST /spaces/{space_id}/posts — Create a new post.
 	 */
 	public function create_item( $request ) {
+		return Idempotency::run(
+			'post:' . (int) $request->get_param( 'space_id' ), // A key reused for another space is a different create.
+			$request,
+			fn() => $this->insert_item( $request ),
+			function ( int $id ) {
+				$post = Post::find( $id );
+				return $post ? $this->prepare_post( $post ) : null;
+			}
+		);
+	}
+
+	/**
+	 * Create the topic; create_item() wraps this in the idempotency key.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return WP_REST_Response|\WP_Error
+	 */
+	private function insert_item( $request ) {
 		$user_id = $this->require_auth();
 		if ( is_wp_error( $user_id ) ) {
 			return $user_id;
@@ -526,12 +554,10 @@ class Posts_Controller extends Base_Controller {
 			}
 		}
 
-		// Derive post type from space type if not provided.
-		$type = sanitize_text_field( (string) $request->get_param( 'type' ) );
-		if ( empty( $type ) ) {
-			// One map, in \Jetonomy\compose_post_type(): an inline copy would drift from the helper.
-			$type = \Jetonomy\compose_post_type( (string) ( $space->type ?? 'forum' ) );
-		}
+		// The post type always follows the space, the same as the website's form.
+		// A client-sent type is ignored: the column only stores topic, question,
+		// idea and status, and a type that does not match the space mislabels it.
+		$type = \Jetonomy\compose_post_type( (string) ( $space->type ?? 'forum' ) );
 
 		$content_plain = jetonomy_content_to_plain( $content );
 
@@ -874,7 +900,8 @@ class Posts_Controller extends Base_Controller {
 		}
 
 		// Advanced Moderation: check updated content.
-		$check_data        = array_intersect_key( $update_data, array_flip( array( 'title', 'content' ) ) );
+		$check_data = array_intersect_key( $update_data, array_flip( array( 'title', 'content' ) ) );
+		\Jetonomy\Moderation\Moderation_Service::reset_hold_reason();
 		$moderation_action = apply_filters( 'jetonomy_check_content', null, $check_data, $space_id, $user_id );
 		if ( 'block' === $moderation_action ) {
 			return $this->validation_error( sprintf( /* translators: %s: the singular Topic or Reply label, lowercase. */ __( 'Your %s was blocked by our content policy.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', false, true ) ) );
@@ -1343,52 +1370,48 @@ class Posts_Controller extends Base_Controller {
 	 */
 	private function get_create_args(): array {
 		return array(
+			Idempotency::PARAM => Idempotency::arg(),
 			// Title is optional at the REST layer; the handler still
 			// requires it for non-Feed spaces and derives it from content
 			// for Feed spaces. Marking it `required: true` here would
 			// short-circuit the body-derived title path before reaching
 			// the handler.
-			'title'          => array(
+			'title'            => array(
 				'type'     => 'string',
 				'required' => false,
 			),
-			'content'        => array(
+			'content'          => array(
 				'type'     => 'string',
 				'required' => true,
 			),
-			'type'           => array(
-				'type'     => 'string',
-				'required' => false,
-				'enum'     => array( 'topic', 'question', 'discussion', 'announcement', 'idea', 'status' ),
-			),
-			'tags'           => array(
+			'tags'             => array(
 				'type'     => 'array',
 				'required' => false,
 				'items'    => array( 'type' => 'string' ),
 			),
-			'prefix'         => array(
+			'prefix'           => array(
 				'type'              => 'string',
 				'required'          => false,
 				'sanitize_callback' => 'sanitize_text_field',
 			),
-			'is_private'     => array(
+			'is_private'       => array(
 				'type'     => 'boolean',
 				'required' => false,
 				'default'  => false,
 			),
-			'is_anonymous'   => array(
+			'is_anonymous'     => array(
 				'type'              => 'boolean',
 				'required'          => false,
 				'default'           => false,
 				'sanitize_callback' => 'rest_sanitize_boolean',
 			),
-			'status'         => array(
+			'status'           => array(
 				'type'     => 'string',
 				'required' => false,
 				'enum'     => array( 'publish', 'draft' ),
 				'default'  => 'publish',
 			),
-			'published_at'   => array(
+			'published_at'     => array(
 				'type'              => 'string',
 				'required'          => false,
 				'sanitize_callback' => 'sanitize_text_field',
@@ -1397,7 +1420,7 @@ class Posts_Controller extends Base_Controller {
 			// link_on_create_post() in jetonomy-pro/includes/extensions/attachments/
 			// class-extension.php); declaring it makes it discoverable from the route schema.
 			// Must stay a CSV STRING: Pro's link_pending() does explode(',', $csv).
-			'attachment_ids' => array(
+			'attachment_ids'   => array(
 				'type'              => 'string',
 				'required'          => false,
 				'sanitize_callback' => 'sanitize_text_field',

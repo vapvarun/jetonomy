@@ -187,10 +187,21 @@ class MemberUiWalkFixesTest extends WP_UnitTestCase {
 	public function test_connect_app_screen_offers_cancel_and_a_full_size_account_switch(): void {
 		$_GET['scheme'] = \Jetonomy\Integrations\App_Connect::schemes()[0];
 		wp_set_current_user( $this->member );
+		add_filter( 'jetonomy_app_enabled', '__return_true' );
 		$html = $this->render_view( 'connect-app' );
+		remove_filter( 'jetonomy_app_enabled', '__return_true' );
 
 		$this->assertMatchesRegularExpression( '#<a class="jt-btn jt-btn-ghost" href="[^"]+">\s*Cancel\s*</a>#', $html );
 		$this->assertStringContainsString( 'class="jt-connect-app-switch"', $html );
+	}
+
+	public function test_connect_app_screen_offers_no_connect_while_the_app_is_off(): void {
+		$_GET['scheme'] = \Jetonomy\Integrations\App_Connect::schemes()[0];
+		wp_set_current_user( $this->member );
+		$html = $this->render_view( 'connect-app' );
+
+		$this->assertStringContainsString( 'The app is not available here', $html );
+		$this->assertStringNotContainsString( 'Yes, connect the app', $html );
 	}
 
 	public function test_search_explains_the_two_character_minimum_only_when_it_applies(): void {
@@ -244,5 +255,30 @@ class MemberUiWalkFixesTest extends WP_UnitTestCase {
 		// Online now is what the dot shows, so others still learn that.
 		$this->seen( $this->member, 30 );
 		$this->assertNotNull( $this->rest( 'GET', "/users/{$this->member}", 0 )->get_data()['last_seen_at'] );
+	}
+	/** The post type follows the space; a type sent by the client is ignored, as on the website. */
+	public function test_rest_post_type_follows_the_space(): void {
+		$forum = $this->space( 'Type forum' );
+		$qa    = $this->space( 'Type qa', array( 'type' => 'qa' ) );
+
+		$cases = array(
+			array( $forum, 'announcement', 'topic' ),
+			array( $forum, 'question', 'topic' ),
+			array( $qa, 'topic', 'question' ),
+		);
+		foreach ( $cases as $i => list( $space, $sent, $stored ) ) {
+			$res = $this->rest(
+				'POST',
+				"/spaces/{$space}/posts",
+				$this->admin,
+				array(
+					'title'   => "Type case {$i}",
+					'content' => '<p>Body</p>',
+					'type'    => $sent,
+				)
+			);
+			$this->assertSame( 201, $res->get_status(), "case {$i}" );
+			$this->assertSame( $stored, Post::find( (int) $res->get_data()['id'] )->type, "case {$i}" );
+		}
 	}
 }

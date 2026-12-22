@@ -43,8 +43,11 @@ class Asgaros_Importer extends Importer {
 		global $wpdb;
 		$p = $wpdb->prefix;
 		return array(
+			// gate-ok: source table names from $wpdb->prefix and an int board id, no member value.
 			'forums' => (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$p}forum_forums" ),
+			// gate-ok: source table names from $wpdb->prefix and an int board id, no member value.
 			'topics' => (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$p}forum_topics" ),
+			// gate-ok: source table names from $wpdb->prefix and an int board id, no member value.
 			'posts'  => (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$p}forum_posts" ),
 		);
 	}
@@ -59,6 +62,7 @@ class Asgaros_Importer extends Importer {
 		$p = $wpdb->prefix;
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// gate-ok: source table names from $wpdb->prefix and an int board id, no member value.
 		$first   = (int) $wpdb->get_var( "SELECT COUNT(DISTINCT parent_id) FROM {$p}forum_posts" );
 		$authors = (int) $wpdb->get_var(
 			"SELECT COUNT(*) FROM (
@@ -782,8 +786,11 @@ class Asgaros_Importer extends Importer {
 		$rt = \Jetonomy\table( 'replies' );
 		$st = \Jetonomy\table( 'spaces' );
 
+		// gate-ok: table identifiers only, no member value.
 		$wpdb->query( "UPDATE {$pt} p SET p.reply_count    = (SELECT COUNT(*)   FROM {$rt} r WHERE r.post_id  = p.id AND r.status = 'publish')" );
+		// gate-ok: table identifiers only, no member value.
 		$wpdb->query( "UPDATE {$st} s SET s.post_count     = (SELECT COUNT(*)   FROM {$pt} p WHERE p.space_id = s.id AND p.status = 'publish')" );
+		// gate-ok: table identifiers only, no member value.
 		$wpdb->query( "UPDATE {$pt} p SET p.last_reply_at  = (SELECT MAX(r.created_at) FROM {$rt} r WHERE r.post_id = p.id AND r.status = 'publish')" );
 
 		// spaces.post_count above backs space:{id}; a set-based UPDATE names no ids

@@ -172,7 +172,24 @@ class Post extends Model {
 			}
 		}
 
-		$id = static::insert( $data );
+		// Two creates of one title at once both found the slug free and stored it twice, so one topic had no URL of
+		// its own. The free-slug check and the insert run under one lock per slug.
+		$base = (string) ( $data['slug'] ?? '' );
+		$id   = \Jetonomy\with_lock(
+			'post_slug:' . $base,
+			static function () use ( &$data, $base ): int {
+				$n = 1;
+				while ( '' !== $base && self::find_by_slug( (string) $data['slug'] ) ) {
+					$data['slug'] = $base . '-' . $n;
+					++$n;
+				}
+				return static::insert( $data );
+			}
+		);
+
+		if ( $id > 0 && 'pending' === ( $data['status'] ?? '' ) ) {
+			\Jetonomy\Moderation\Moderation_Service::record_hold( 'post', $id );
+		}
 
 		if ( $id > 0 ) {
 			// Only increment counters for published posts (not drafts/scheduled).
@@ -357,6 +374,9 @@ class Post extends Model {
 
 		$result = parent::update( $id, $data );
 		self::reset_slug_memo();
+		if ( $result && 'pending' === ( $data['status'] ?? '' ) ) {
+			\Jetonomy\Moderation\Moderation_Service::record_hold( 'post', $id );
+		}
 
 		/*
 		 * AFTER the write, never before.
@@ -1691,7 +1711,7 @@ class Post extends Model {
 		$viewer_id = get_current_user_id();
 
 		[ $space_sql, $space_params ] = Space::content_visibility_sql( $viewer_id, $space_alias );
-		[ $priv_sql, $priv_params ]   = \Jetonomy\Search\Fulltext_Search::visibility_clause( null, 'p' );
+		[ $priv_sql, $priv_params ]   = \Jetonomy\Permissions\Read_Visibility::post_clause( null, 'p' );
 		[ $block_sql ]                = BlockedUser::exclusion_sql( $viewer_id, 'p', 'author_id' );
 
 		$sql    = '';
@@ -1744,7 +1764,7 @@ class Post extends Model {
 		// posts from private/hidden spaces (or private posts in public spaces)
 		// to viewers who aren't members / authors.
 		[ $space_vis_sql, $space_vis_params ] = \Jetonomy\Models\Space::content_visibility_sql( get_current_user_id(), 'sp' );
-		[ $priv_sql, $priv_params ]           = \Jetonomy\Search\Fulltext_Search::visibility_clause( null, 'p' );
+		[ $priv_sql, $priv_params ]           = \Jetonomy\Permissions\Read_Visibility::post_clause( null, 'p' );
 		if ( '1=1' !== $space_vis_sql ) {
 			$where .= ' AND ' . $space_vis_sql;
 			$args   = array_merge( $args, $space_vis_params );
@@ -1798,9 +1818,10 @@ class Post extends Model {
 	 * @param int    $limit       Page size (clamped 1..50).
 	 * @param int    $offset      Offset for pagination.
 	 * @param int    $window_days Only used by 'top' (default 7; 0 = all-time).
+	 * @param string $since       Only used by 'new': UTC MySQL datetime, topics created at or after it ('' = all).
 	 * @return array{posts:object[], total:int}
 	 */
-	public static function list_global_feed( int $user_id, string $sort = 'hot', int $limit = 20, int $offset = 0, int $window_days = 7 ): array {
+	public static function list_global_feed( int $user_id, string $sort = 'hot', int $limit = 20, int $offset = 0, int $window_days = 7, string $since = '' ): array {
 		$limit       = max( 1, min( 50, $limit ) );
 		$offset      = max( 0, $offset );
 		$window_days = max( 0, $window_days );
@@ -1830,6 +1851,12 @@ class Post extends Model {
 		if ( 'top' === $sort && $window_days > 0 ) {
 			$where       .= ' AND p.created_at >= DATE_SUB(NOW(), INTERVAL %d DAY)';
 			$where_args[] = $window_days;
+		}
+
+		// The app's delta fetch: only 'new' is time-ordered, so only it can say "everything newer than X".
+		if ( 'new' === $sort && '' !== $since ) {
+			$where       .= ' AND p.created_at >= %s'; // Inclusive: created_at is whole seconds, and the client upserts by id.
+			$where_args[] = $since;
 		}
 
 		// Order is built from a fixed allow-list (not user input) so direct
@@ -2036,6 +2063,32 @@ class Post extends Model {
 	 */
 	public static function valid_idea_statuses(): array {
 		return array( 'planned', 'in_progress', 'shipped', 'declined' );
+	}
+
+	/**
+	 * Topics and replies inside the given spaces that are not in the given id lists.
+	 * The demo cleanup uses it to find a site's own content inside demo spaces.
+	 *
+	 * @param int[] $space_ids Spaces to look in.
+	 * @param int[] $post_ids  Topic ids to leave out.
+	 * @param int[] $reply_ids Reply ids to leave out.
+	 * @return int Topics plus replies.
+	 */
+	public static function count_in_spaces_excluding( array $space_ids, array $post_ids, array $reply_ids ): int {
+		$space_ids = array_values( array_filter( array_map( 'intval', $space_ids ) ) );
+		if ( ! $space_ids ) {
+			return 0;
+		}
+		$db      = static::db();
+		$replies = \Jetonomy\table( 'replies' );
+		$in      = implode( ',', $space_ids );
+		$not_p   = implode( ',', array_merge( array( 0 ), array_map( 'intval', $post_ids ) ) );
+		$not_r   = implode( ',', array_merge( array( 0 ), array_map( 'intval', $reply_ids ) ) );
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names and int-cast id lists only.
+		$posts = (int) $db->get_var( 'SELECT COUNT(*) FROM ' . static::table() . " WHERE space_id IN ({$in}) AND id NOT IN ({$not_p})" );
+		$reps  = (int) $db->get_var( "SELECT COUNT(*) FROM {$replies} r INNER JOIN " . static::table() . " p ON p.id = r.post_id WHERE p.space_id IN ({$in}) AND r.id NOT IN ({$not_r})" );
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		return $posts + $reps;
 	}
 
 	/**

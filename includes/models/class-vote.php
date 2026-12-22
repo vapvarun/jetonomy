@@ -466,7 +466,7 @@ class Vote extends Model {
 		// that live in a private/hidden space (or are private posts) must not
 		// leak to non-member / non-author viewers of this user's Votes tab.
 		[ $space_vis_sql, $space_vis_params ] = \Jetonomy\Models\Space::content_visibility_sql( get_current_user_id(), 'sp' );
-		[ $priv_sql, $priv_params ]           = \Jetonomy\Search\Fulltext_Search::visibility_clause( null, 'p' );
+		[ $priv_sql, $priv_params ]           = \Jetonomy\Permissions\Read_Visibility::post_clause( null, 'p' );
 
 		$gate_sql    = '';
 		$gate_params = array();

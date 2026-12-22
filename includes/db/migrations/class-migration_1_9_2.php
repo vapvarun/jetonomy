@@ -55,6 +55,7 @@ class Migration_1_9_2 {
 				continue;
 			}
 
+			// gate-ok: DDL on our own table; table, key and column names are code constants.
 			$wpdb->query( "ALTER TABLE `{$table}` ADD KEY {$key_name} ({$columns})" );
 		}
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange

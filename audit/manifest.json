@@ -3,7 +3,7 @@
   "plugin": {
     "slug": "jetonomy",
     "name": "Jetonomy",
-    "version": "2.2.0",
+    "version": "2.2.2",
     "namespace": "Jetonomy",
     "main_file": "jetonomy.php",
     "text_domain": "jetonomy",
@@ -13,9 +13,9 @@
   },
   "rest": {
     "namespace": "jetonomy/v1",
-    "route_count": 86,
-    "method_endpoints": 118,
-    "counted_by": "Live REST index at /wp-json/jetonomy/v1 with Pro deactivated, 2026-10-31 for 2.0.7, 115 pairs after PATCH /access-rules/{rule_id}; 2.1.0 adds GET+POST /admin/settings (85 routes, 117 pairs); 2.2.0 adds POST /subscriptions/follow-all-spaces (86 routes, 118 pairs) (first derived 2026-10-06 from rest_get_server() filtered to free controller classes). route_count INCLUDES the /jetonomy/v1 index route itself (82 without it); method_endpoints counts route+method pairs. Do NOT cite the length of the endpoints array as a route count: it holds 88 entries covering 82 unique paths, because 5 paths (/users/me, /tags, /tags/{id}, /notifications/{id}, /spaces/{id}/access-rules) are listed once per method. Quoting 86 as 'routes' is the error this field exists to prevent. Pro is counted from code rather than live, because several Pro routes only register when an integration is installed.",
+    "route_count": 87,
+    "method_endpoints": 119,
+    "counted_by": "Live REST index at /wp-json/jetonomy/v1 with Pro deactivated, 2026-10-31 for 2.0.7, 115 pairs after PATCH /access-rules/{rule_id}; 2.1.0 adds GET+POST /admin/settings (85 routes, 117 pairs); 2.2.0 adds POST /subscriptions/follow-all-spaces (86 routes, 118 pairs) (first derived 2026-10-06 from rest_get_server() filtered to free controller classes). route_count INCLUDES the /jetonomy/v1 index route itself (82 without it); method_endpoints counts route+method pairs. Do NOT cite the length of the endpoints array as a route count: it holds 88 entries covering 82 unique paths, because 5 paths (/users/me, /tags, /tags/{id}, /notifications/{id}, /spaces/{id}/access-rules) are listed once per method. Quoting 86 as 'routes' is the error this field exists to prevent. Pro is counted from code rather than live, because several Pro routes only register when an integration is installed.; 2.2.2 adds GET /app/counts (87 routes, 119 pairs)",
     "endpoints": [
       {
         "route": "/app/config",
@@ -28,7 +28,20 @@
         "auth": "public",
         "capability": null,
         "ownership_check": null,
-        "audit_notes": "1.6.0 mobile API, extended 1.7.1 for anonymous-posting + attachments app parity + terms/privacy EULA screen (app-config-controller delta 2026-07-13). Public read (matches /push/vapid-key). Returns app_name (Community Title, falls back to site name), accent_color, logo_url, login_bg_url, terms_url/privacy_url/support_url (Settings -> General -> Community Setup; 2.0.4 added support_url; privacy_url falls back to get_privacy_policy_url() when unset; always strings, '' if not configured), pro_active, app_enabled (bool, default false in free -- b46c84f Pro-only mobile-app gate; jetonomy-pro flips it true via jetonomy_app_config only with a valid license, app refuses sign-in otherwise, fail closed), features{messaging,reactions,polls,badges,custom_fields,web_push,native_push,anonymous,attachments,blocking} (anonymous/attachments are ordinary Pro extension IDs; blocking is a FREE capability hardcoded true, no admin toggle -- BlockedUser model + /users/me/blocks), attachments{enabled,max_files,max_size_bytes,allowed_types,allowed_mimes} object (always emitted, enabled:false + zeroed limits when off, sourced from the SAME Extensions\\Attachments\\Settings::get() the web composer reads -- Pro listener in class-jetonomy-pro.php::gate_app_on_license()/attachments_config()). When the Pro license is invalid, gate_app_on_license() forces every Pro-derived features.* flag to false (blocking excluded) as belt-and-braces consistency. Wrapped in the jetonomy_app_config filter."
+        "audit_notes": "1.6.0 mobile API, extended 1.7.1 for anonymous-posting + attachments app parity + terms/privacy EULA screen (app-config-controller delta 2026-07-13). Public read (matches /push/vapid-key). Returns app_name (Community Title, falls back to site name), accent_color, logo_url, login_bg_url, terms_url/privacy_url/support_url (Settings -> General -> Community Setup; 2.0.4 added support_url; privacy_url falls back to get_privacy_policy_url() when unset; always strings, '' if not configured), pro_active, app_enabled (bool, default false in free -- b46c84f Pro-only mobile-app gate; 2.2.2: read from \\Jetonomy\\app_enabled() (filter jetonomy_app_enabled, Pro turns it on) and ANDed after the jetonomy_app_config filter, so the config never says on when the credential doors would refuse; app refuses sign-in otherwise, fail closed), features{messaging,reactions,polls,badges,custom_fields,web_push,native_push,anonymous,attachments,blocking} (anonymous/attachments are ordinary Pro extension IDs; blocking is a FREE capability hardcoded true, no admin toggle -- BlockedUser model + /users/me/blocks), attachments{enabled,max_files,max_size_bytes,allowed_types,allowed_mimes} object (always emitted, enabled:false + zeroed limits when off, sourced from the SAME Extensions\\Attachments\\Settings::get() the web composer reads -- Pro listener in class-jetonomy-pro.php::gate_app_on_license()/attachments_config()). When the Pro license is invalid, gate_app_on_license() forces every Pro-derived features.* flag to false (blocking excluded) as belt-and-braces consistency. Wrapped in the jetonomy_app_config filter. 2.2.2 (shared app contract, additive, flat keys kept): contract_version (int 1; bumps only when a key moves or goes), min_app_version (filter jetonomy_min_app_version, default '' = no floor, fails open), time{site_timezone,gmt_offset,server_utc}, branding{app_name,accent_color,logo_url,login_bg_url,color_scheme_default:'auto'}, legal{privacy_url,terms_url,eula_url,guidelines_url,abuse_contact} (no producer for the last three: ''), links{moderation (route_url moderation), account (get_edit_profile_url), lost_password (wp_lostpassword_url), register (wp_registration_url when users_can_register, else '')}, config_version = md5 of the payload after the jetonomy_app_config filter minus time.server_utc (App_Config_Controller::config_version(), reused as the ETag by JET-PL-05). 2.2.2 JET-PL-05: ETag = the config_version; a matching If-None-Match (strong, weak W/ or *) answers an empty 304 with the same headers (Base_Controller::etag_response(), the one helper for all four). expected_app (Pro only, JET-PL-08): the app the site expects, 'jetonomy' unless the jetonomy_pro_expected_app filter white-labels it; a Free-only site sends no key."
+      },
+      {
+        "route": "/app/counts",
+        "methods": [
+          "GET"
+        ],
+        "handler": "App_Config_Controller::get_counts",
+        "permission": "__return_true (require_auth in callback: 401 for guests)",
+        "purpose": "The app's badge counts in one call: { notifications: unread notifications, messages: unread conversations or null }",
+        "auth": "login_required",
+        "capability": null,
+        "ownership_check": null,
+        "audit_notes": "2.2.2 JET-PL-06. notifications = Notification::unread_count() (same 60s cache as /notifications/unread-count); messages null in Free, filled by Pro private-messaging through jetonomy_app_counts (Extension::viewer_unread_count(), the msg_unread cache /conversations/unread-count uses; stays null while messaging is off or dormant). 403 jetonomy_app_disabled while \\Jetonomy\\app_enabled() is false. Cache-Control: private, no-cache."
       },
       {
         "route": "/feed",
@@ -41,7 +54,7 @@
         "auth": "public",
         "capability": null,
         "ownership_check": null,
-        "audit_notes": "1.6.0 mobile API. Feed_Controller extends Posts_Controller so the post shape (incl. is_bookmarked + viewer_vote) is shared. Gating in SQL via Post::list_global_feed (member-or-public spaces, is_private=0). Standard paginated_response envelope + X-WP-Total / X-WP-TotalPages headers."
+        "audit_notes": "1.6.0 mobile API. Feed_Controller extends Posts_Controller so the post shape (incl. is_bookmarked + viewer_vote) is shared. Gating in SQL via Post::list_global_feed (member-or-public spaces, is_private=0). Standard paginated_response envelope + X-WP-Total / X-WP-TotalPages headers. 2.2.2 JET-PL-06: optional since, only with sort=new (topics created strictly after it); with hot/top it is a 400 rest_invalid_param, since those sorts are offset-ordered."
       },
       {
         "route": "/spaces",
@@ -55,7 +68,7 @@
         "auth": "public",
         "capability": null,
         "ownership_check": null,
-        "audit_notes": "GET: visibility-filtered; POST: create_permission_check enforces the Settings Who can create spaces role list (2.0.2: the jetonomy_create_spaces cap is retired). 1.4.1 A11: GET wrapped with Visibility::rest_check - responds 401 in private mode. 1.6.0: each space in the GET response carries viewer-relative is_member, viewer_role, is_subscribed (null-safe for logged-out)."
+        "audit_notes": "GET: visibility-filtered; POST: create_permission_check enforces the Settings Who can create spaces role list (2.0.2: the jetonomy_create_spaces cap is retired). 1.4.1 A11: GET wrapped with Visibility::rest_check - responds 401 in private mode. 1.6.0: each space in the GET response carries viewer-relative is_member, viewer_role, is_subscribed (null-safe for logged-out). 2.2.1: adds viewer_join_pending (request-to-join spaces, non-members). 2.2.2 JET-PL-05: ETag = md5 of the response data + viewer id; a matching If-None-Match (strong, weak W/ or *) answers an empty 304 with the same headers (Base_Controller::etag_response(), the one helper for all four)."
       },
       {
         "route": "/spaces/(?P<id>\\d+)",
@@ -216,7 +229,7 @@
         "auth": "public_with_handler",
         "capability": "create_posts",
         "ownership_check": "handler_enforces",
-        "audit_notes": "GET: space-read enforced; POST: create_posts enforced. 1.4.1 A11: GET wrapped with Visibility::rest_check - responds 401 in private mode. 1.6.0: each post in the GET response carries is_bookmarked + viewer_vote (-1|0|1), batch-resolved via enrich_viewer_state (no N+1); null-safe for logged-out."
+        "audit_notes": "GET: space-read enforced; POST: create_posts enforced. 1.4.1 A11: GET wrapped with Visibility::rest_check - responds 401 in private mode. 1.6.0: each post in the GET response carries is_bookmarked + viewer_vote (-1|0|1), batch-resolved via enrich_viewer_state (no N+1); null-safe for logged-out. 2.2.2: POST accepts client_request_id or an Idempotency-Key header (API\\Idempotency): a repeat by the same member within 24 h returns the first post with 200; a concurrent repeat gets 409 jt_request_in_progress (MySQL named lock, DB\\Lock::try_run); transient jt_idem_*, no schema."
       },
       {
         "route": "/posts/drafts",
@@ -364,7 +377,7 @@
         "auth": "public_with_handler",
         "capability": "create_replies",
         "ownership_check": "handler_enforces",
-        "audit_notes": "GET: can_read_post on the PARENT post; POST: create_replies. 1.4.1 A11: GET wrapped with Visibility::rest_check - responds 401 in private mode. 1.8.0: GET was space-read only, which left the whole thread under a trashed/pending/private post readable; it now gates on the parent post so deleting a topic takes its conversation with it. 1.9.3: reply shape now carries viewer_vote (previously post-only, so app clients seeded every reply at 0 and an upvote tap toggled the existing vote OFF) plus can_downvote; list_items warms Vote::user_votes_map for the page, so this stays one vote query rather than one per reply. 1.9.3: reply shape also carries viewer_flagged, batch-warmed via Flag::reporter_flag_map alongside the vote map."
+        "audit_notes": "GET: can_read_post on the PARENT post; POST: create_replies. 1.4.1 A11: GET wrapped with Visibility::rest_check - responds 401 in private mode. 1.8.0: GET was space-read only, which left the whole thread under a trashed/pending/private post readable; it now gates on the parent post so deleting a topic takes its conversation with it. 1.9.3: reply shape now carries viewer_vote (previously post-only, so app clients seeded every reply at 0 and an upvote tap toggled the existing vote OFF) plus can_downvote; list_items warms Vote::user_votes_map for the page, so this stays one vote query rather than one per reply. 1.9.3: reply shape also carries viewer_flagged, batch-warmed via Flag::reporter_flag_map alongside the vote map. 2.2.2: POST accepts client_request_id (same rule as topic create, API\\Idempotency)."
       },
       {
         "route": "/replies/(?P<id>\\d+)",
@@ -433,7 +446,7 @@
         "auth": "public",
         "capability": null,
         "ownership_check": null,
-        "audit_notes": "Get current user. 2.0.4 added display_name_choices (the names PATCH display_name accepts) so the mobile app offers a picker instead of free text."
+        "audit_notes": "Get current user. 2.0.4 added display_name_choices (the names PATCH display_name accepts) so the mobile app offers a picker instead of free text. 2.2.2 added notification_preferences [{type,label,web,email}] from Jetonomy\\member_notification_prefs(), the one list the profile template also renders; empty when host_owns(notification_prefs). 2.2.2 JET-PL-05: ETag = md5 of the response data + viewer id, per member, Cache-Control private; a matching If-None-Match (strong, weak W/ or *) answers an empty 304 with the same headers (Base_Controller::etag_response(), the one helper for all four). 2.2.2 also returns first_name, last_name and nickname (own account only; /users/{id} never carries them) so the app can show the parts display_name_choices are built from."
       },
       {
         "route": "/users/me",
@@ -455,11 +468,11 @@
         ],
         "handler": "Users_Controller::delete_account",
         "permission": "REST_Auth::auth_mutation('read', ['allow_banned'=>true,'allow_unverified'=>true])",
-        "purpose": "In-app account deletion (Apple Guideline 5.1.1(v) / GDPR Art. 17). Body: { password?, confirm: 'DELETE', delete_content?: bool }. Default content policy is anonymize (author_id -> 0 tombstone via the existing Privacy::on_user_delete() contract); delete_content=true opt-in hard-deletes authored posts/replies via internal rest_do_request() calls to DELETE /posts/{id} and DELETE /replies/{id} so counters + the Pro attachments cascade (jetonomy_after_delete_post/reply) stay correct. Rate-limited 5/hour/IP via the (now-shared) Base_Controller::check_rate_limit('delete_account'). Refuses manage_options users (403 jetonomy_admin_must_use_wp_admin). Multisite: defaults to remove_user_from_blog() for the current site only; wpmu_delete_user() (network-wide) only when jetonomy_delete_account_network_wide filter returns true.",
+        "purpose": "In-app account deletion (Apple Guideline 5.1.1(v) / GDPR Art. 17). Body: { password?, confirm: 'DELETE' }. Since 2.2.2 files (or reuses) core's remove_personal_data request via Privacy::request_account_deletion() and emails the link; deletes nothing itself. Privacy::finish_account_deletion() on user_request_action_confirmed (priority 20) runs every registered eraser and Privacy::delete_account() (media kept and tombstoned; multisite per jetonomy_delete_account_network_wide), then marks the request completed. Only requests flagged jetonomy_delete_account auto-finish (owner, 2026-12-20). Rate-limited 5/hour/IP. Refuses manage_options users (403 jetonomy_admin_must_use_wp_admin).",
         "auth": "logged_in (banned + pending-verification allowed)",
         "capability": null,
         "ownership_check": "self-only (require_auth)",
-        "audit_notes": "1.7.1. Attachments preserved by default (post_types_to_delete_with_user filtered to drop 'attachment', then reassigned to author_id=0) unless delete_content=true. Tombstoned (author_id=0) content now renders '[deleted]' via Author::for_display() - see hooks_fired delta."
+        "audit_notes": "2.2.2: became an erasure request (JET-PL-09). delete_content arg removed; content follows the site eraser policy. A failed email returns 500 jetonomy_delete_account_email_failed with the request kept."
       },
       {
         "route": "/users/(?P<id>\\d+)",
@@ -537,7 +550,7 @@
         "auth": "login_required",
         "capability": null,
         "ownership_check": null,
-        "audit_notes": "List user's notifications 1.4.3: gained ?filter= query arg (all|unread|mentions|replies|system)."
+        "audit_notes": "List user's notifications 1.4.3: gained ?filter= query arg (all|unread|mentions|replies|system). 2.2.2 JET-PL-06: optional since (ISO-8601 UTC, as in created_at_gmt): only rows created strictly after it, newest first, combines with filter; meta.total counts the same set; unparseable = 400 rest_invalid_param (Base_Controller::since_param() + normalize_datetime(), shared with /updates)."
       },
       {
         "route": "/notifications/unread-count",
@@ -643,7 +656,7 @@
         "auth": "public_with_handler",
         "capability": "jetonomy_manage_categories",
         "ownership_check": "callback_enforces",
-        "audit_notes": "GET: public; POST: manage_categories cap. 1.4.1 A11: GET wrapped with Visibility::rest_check - responds 401 in private mode."
+        "audit_notes": "GET: public; POST: manage_categories cap. 1.4.1 A11: GET wrapped with Visibility::rest_check - responds 401 in private mode. 2.2.2 JET-PL-05: ETag = md5 of the response data + viewer id; a matching If-None-Match (strong, weak W/ or *) answers an empty 304 with the same headers (Base_Controller::etag_response(), the one helper for all four)."
       },
       {
         "route": "/categories/(?P<id>\\d+)",
@@ -1182,7 +1195,7 @@
         ],
         "handler": "Admin_Controller::demo_data_status / import_demo_data / remove_demo_data",
         "permission": "REST_Auth::auth_mutation (closure)",
-        "purpose": "Demo data status, import (replaces an earlier set), remove; same code as the Dashboard card and wp jetonomy demo-seed/demo-cleanup",
+        "purpose": "Demo data status, import (replaces an earlier set), remove; same code as the Dashboard card and wp jetonomy demo-seed/demo-cleanup. Since 2.2.2 DELETE answers 409 jetonomy_demo_owner_content while the site's own topics or replies sit inside a demo space, unless force=true (CLI: confirm prompt, --yes)",
         "auth": "login_required",
         "capability": "manage_options",
         "ownership_check": "not_applicable",
@@ -1657,7 +1670,7 @@
       "group": "jetonomy_settings",
       "type": "array",
       "default": {},
-      "controls": "base_slug, front_page, accent_color, text_color, bg_color, bg_subtle_color, border_color, default_space_type, notification_defaults, trust_thresholds, trust_level_names, rate_limits, activity_log_retention_days, require_email_verification, frontend_space_creation_roles, reputation_points, terms_url, privacy_url, moderators_can_ban",
+      "controls": "base_slug, front_page, accent_color, subcategory_layout (2.2.2: compact|cards, read by \\\\Jetonomy\\\\subcategory_layout()), text_color, bg_color, bg_subtle_color, border_color, default_space_type, notification_defaults, trust_thresholds, trust_level_names, rate_limits, activity_log_retention_days, require_email_verification, frontend_space_creation_roles, reputation_points, terms_url, privacy_url, moderators_can_ban",
       "notes": " 1.4.3: gained reputation_points array (action_slug → int) for the new configurable-reputation settings card; sanitize_settings filters to known action slugs from Reputation::action_points_defaults(). 1.5.0: gained front_page (bool, default false) - \"Community as Homepage\"; 1.8.0: that request-filter injection (Router::maybe_serve_front_page) is GONE. It made the front page's query vars non-empty, which broke WP's own is_front_page() resolution and left the real page unqueryable — so the owner's per-page SEO on it (e.g. their Yoast title) was unreachable. Router::handle_request() now derives the home route at template_redirect via is_mapped_front_page(), leaving WP's resolution intact, and Template_Loader::set_seo_meta() defers entirely on that mapped page because a real page owns its own SEO. 1.5.0: gained the Color Palette set (text_color, bg_color, bg_subtle_color, border_color; empty = no override) - Template_Loader::palette_tokens()/palette_css() emit root token overrides whenever a palette field is set (accent_color treats its #0073aa default as a \"not set\" sentinel, which is what makes theme adoption the default); Theme_Integration light bridge subtracts palette-set tokens so explicit admin picks beat auto theme bridging. 1.7.1: gained terms_url + privacy_url (Settings -> General -> Community Setup) - consumed by GET /app/config for the mobile app's pre-login EULA screen; privacy_url falls back to get_privacy_policy_url() when unset. 1.8.0: inherit_fonts + inherit_colors REMOVED — both option keys and both checkboxes. inherit_fonts did nothing: measured byte-identical across 11 themes, because the --jt-font chain already ends in `inherit`, so the token resolves empty and .jt-app inherits the theme font either way — a checkbox governing a font setting that does not exist. inherit_colors was worse than dead: checked by default, it made palette_tokens() return empty, so an owner who picked an accent had it silently discarded, and the first Save destroyed a colour that had been applying (the key was absent, so the runtime had read it as unchecked). Theme adoption is now unconditional via the chains in jetonomy.css; the accent field is the single override. 2.1.0: one writer for every entry point. Jetonomy\\Settings::sanitize() holds the form sanitizer (Admin::sanitize_settings keeps only the role-caps branch and delegates); Settings::schema() is the allowlist (filter jetonomy_settings_schema) read by GET/POST /admin/settings and wp jetonomy config set, which before 2.1.0 stored values unsanitized. Settings::write() fills a touched section from the stored values so a one-key write never resets its neighbours. jetonomy_settings_updated fires on every write (update/add_option hook) with source form|rest|cli. 2.1.0: gained moderators_can_ban (bool, default false, Permissions tab, manage_options only): Permission_Engine::moderators_can_ban() / can_space_ban() let a space moderator issue and lift space bans in their space; Restriction::actor_may_restrict( target, actor, ?space_id ) keeps their targets to roster members/viewers who are not the space author. DELETE /moderation/ban/{id} gate moved to auth_mutation(read) so space admins can lift their own space bans (Moderation_Permissions::lift_error decides). Also gained sidebar_widgets (Appearance)."
     },
     {
@@ -1811,7 +1824,7 @@
   "tables": [
     {
       "name": "{prefix}jt_categories",
-      "purpose": "Categories/sections. Two levels (top-level + sub-categories), enforced by Category::parent_error(); a hidden parent hides its branch (Category::listing_visibility_sql).",
+      "purpose": "Categories/sections. Two levels (top-level + sub-categories), enforced by Category::parent_error(); a hidden parent hides its branch (Category::listing_visibility_sql).; cover_image (2.2.2, nullable URL): page banner and Cards-layout card; counted as in use by Media_Library via Category::count_images_containing()",
       "migrations": [
         {
           "version": "2.0.1",
@@ -1886,7 +1899,7 @@
     },
     {
       "name": "{prefix}jt_activity_log",
-      "purpose": "Activity audit log"
+      "purpose": "Activity audit log; also holds why a post was held (action held, 2.2.2). Keys: user_created, created, object_lookup (object_type, object_id)"
     },
     {
       "name": "{prefix}jt_restrictions",
@@ -2351,6 +2364,30 @@
       "notes": "1.6.0. Filters the GET /app/config payload (branding + feature flags) so Pro / site owners can override white-label branding or force-flag a feature."
     },
     {
+      "name": "jetonomy_app_counts",
+      "type": "filter",
+      "args": "array $counts {notifications:int, messages:int|null}, int $user_id",
+      "where": "includes/api/class-app-config-controller.php get_counts()",
+      "consumed_by": "jetonomy-pro private-messaging (fills messages)",
+      "notes": "2.2.2 JET-PL-06. GET /app/counts payload; Free sends messages null."
+    },
+    {
+      "name": "jetonomy_min_app_version",
+      "type": "filter",
+      "args": "string $version = ''",
+      "where": "api/class-app-config-controller.php min_app_version()",
+      "consumed_by": null,
+      "notes": "Lowest app version the site supports, sent as /app/config min_app_version; an older app build asks the member to update. '' = no floor (2.2.2)."
+    },
+    {
+      "name": "jetonomy_app_enabled",
+      "type": "filter",
+      "args": "bool $enabled = false",
+      "where": "functions.php app_enabled()",
+      "consumed_by": "jetonomy-pro",
+      "notes": "2.2.2. Whether the mobile app may sign in. Off by default; Jetonomy Pro turns it on. /app/config app_enabled and every door that issues an app credential (POST /auth/login with issue_app_password, POST /auth/app-connect, core's authorize screen for the jetonomyapp scheme, the scheme handed to BuddyNext's bridge) read this one answer and refuse with 403 jetonomy_app_disabled when false."
+    },
+    {
       "name": "jetonomy_app_connect_bridge",
       "type": "filter",
       "args": "$info (array{owner, connect_url, connect_schemes})",
@@ -2364,7 +2401,7 @@
       "args": "$schemes (string[], default [\"jetonomyapp\"])",
       "where": "includes/integrations/class-app-connect.php (App_Connect::schemes)",
       "consumed_by": null,
-      "notes": "1.8.2. Custom URL schemes Jetonomy's app-connect flow may deliver an Application Password to. Sibling Wbcom apps register their scheme here, mirroring the buddynext_app_connect_schemes seam Jetonomy itself joins. Wbcom App Auth standard (docs/standards/app-auth.md)."
+      "notes": "1.8.2. Custom URL schemes Jetonomy's app-connect flow may deliver an Application Password to. Sibling Wbcom apps register their scheme here, mirroring the buddynext_app_connect_schemes seam Jetonomy itself joins. Wbcom App Auth standard (docs/standards/app-auth.md). 2.2.2: the same list scopes the core-door reconnect rule. App_Connect hooks core's wp_authorize_application_password_request_errors (marks, for 15 minutes, an authorize screen whose success_url uses one of these schemes) and wp_create_application_password (then retires the member's older credentials with the same per-install app_id). App_Connect::retire_app_passwords() is the one rule both doors use (Auth_Controller::mint_app_password calls it too). A third-party app, whose app_id core lets repeat across devices, is never touched."
     },
     {
       "name": "jetonomy_attachment_card",
@@ -2643,7 +2680,8 @@
       "type": "filter",
       "args": "delta, admin_id, u, demo, now",
       "where": "includes/admin/ajax/class-demo-seeder.php",
-      "consumed_by": "jetonomy-pro"
+      "consumed_by": "jetonomy-pro",
+      "notes": "Since 2.2.2 demo carries poll_topics (post id => question, options, created_by) for the topics whose content asks for a poll; Pro seeds polls only there. Not stored in the manifest option."
     },
     {
       "name": "jetonomy_display_name_choices",
@@ -2843,9 +2881,9 @@
     {
       "name": "jetonomy_held_item_notes",
       "type": "filter",
-      "args": "$notes, $kind, $ids",
-      "where": "templates/views/moderation.php",
-      "consumed_by": null
+      "args": "$notes, $kind, $ids, $audience",
+      "where": "includes/moderation/class-moderation-service.php held_notes() (all queues, REST queue, author notice and notification). Ids the filter leaves out fall back to the reason recorded at hold time (2.2.2): Moderation_Service::hold_because() during screening, record_hold() from Post/Reply create and update, stored as a jt_activity_log 'held' row (user_id 0) and read by ActivityLog::hold_reasons() on the object_lookup index; a moderator's newer moderated_* row outranks it",
+      "consumed_by": "jetonomy-pro (AI Usage_Tracker::held_notes; Advanced Moderation calls hold_because('rule', type))"
     },
     {
       "name": "jetonomy_home_member_hint",
@@ -3731,6 +3769,33 @@
       "consumed_by": []
     },
     {
+      "name": "jetonomy_ability_create_refusal",
+      "type": "filter",
+      "args": "refusal, kind, space_id, input",
+      "where": "includes/class-abilities.php refused_create() (create-space and create-post abilities, since 2.2.2)",
+      "consumed_by": ["jetonomy-pro custom-fields require_fields_for_ability"]
+    },
+    {
+      "name": "jetonomy_search_extra_post_ids",
+      "type": "filter",
+      "args": "ids, q",
+      "where": "includes/search/class-fulltext-search.php post_match() (topic search and count, since 2.2.2)",
+      "consumed_by": ["jetonomy-pro custom-fields search_field_values"]
+    },
+    {
+      "name": "jetonomy_post_card_time",
+      "type": "filter",
+      "args": "time, post, context",
+      "where": "includes/functions.php post_card_time() (topic row 'list' and feed card 'feed', since 2.2.2)",
+      "consumed_by": []
+    },
+    {
+      "name": "jetonomy_show_topic_views_in_lists",
+      "type": "filter",
+      "where": "includes/functions.php echo_topic_views() (topic row and feed card, since 2.2.2)",
+      "consumed_by": []
+    },
+    {
       "name": "jetonomy_sidebar_about_after_meta",
       "type": "action",
       "args": "space_id",
@@ -4520,6 +4585,22 @@
       "keep_on_deactivate": true
     },
     {
+      "hook": "jetonomy_bp_sync_group_members",
+      "requires": "buddypress",
+      "schedule": "async, when a BuddyPress group is linked to a space; chains one run per 200 group members",
+      "purpose": "Add a linked group's existing members to the space (admin and moderator roles kept, add-only)",
+      "handler": "Integrations\\BuddyPress::sync_group_members",
+      "keep_on_deactivate": false
+    },
+    {
+      "hook": "jetonomy_bp_backfill_pairs",
+      "requires": "buddypress",
+      "schedule": "async, once on the 2.2.2 update; chains one run per 100 paired groups",
+      "purpose": "Queue the member backfill for every BuddyPress group paired before linking backfilled members",
+      "handler": "Integrations\\BuddyPress::backfill_existing_pairs",
+      "keep_on_deactivate": false
+    },
+    {
       "hook": "jetonomy_sweep_space_roster",
       "schedule": "async, when an access rule of a space is removed",
       "purpose": "Re-check the space's members against its remaining access rules",
@@ -4783,6 +4864,10 @@
     }
   },
   "generated": {
+    "delta_2026_12_22_2_2_2_gates": "2.2.2 release gates: no route, hook, table, capability, block, shortcode, CLI command or cron hook added or removed. The two BuddyPress cron hooks carry requires: buddypress (listened to only with BuddyPress; bin/check-surfaces.php skips them without it). Queries in the demo seeder, the bbPress importer and two migrations now use prepare() placeholders; entity decodes carry decode-ok reasons.",
+    "delta_2026_12_22_2_2_2_release": "2.2.2 release: version 2.2.2. Free 2.2.1 was never tagged, so its changes ship in 2.2.2 (readme blocks merged, What's New page renamed, REST docs say Since 2.2.2). GET /users/me name parts (card 10628882183) are recorded on that route.",
+    "delta_2026_12_22_2_2_2_demo": "2.2.2 demo content (card 10478663342). Demo_Content is a general community: 17 spaces, 109 written topics with their own replies, answers and 3 polls; topic_pool() and accepted_answers() removed. Demo_Seeder: seed() mutes jetonomy_send_instant_email and pre_wp_mail for its run (try/finally); permanent pre_wp_mail filter Demo_Seeder::skip_demo_mail drops mail whose every recipient is a *.demo@jetonomy.local address (registered in Jetonomy::register_hooks); new owner_content_in_demo_spaces() / owner_content_warning() (model Post::count_in_spaces_excluding) back the DELETE /admin/demo-data 409 and the demo-cleanup prompt; hosts join every space as moderator; space last_activity_at set to its newest backdated topic or reply. No route, table, option or capability added.",
+    "delta_2026_12_16_2_2_1": "2.2.1 reconciliation against v2.2.0..HEAD. No REST route, AJAX handler, hook, table, capability, block, shortcode, CLI command or cron hook added or removed. Post objects gained url, tags{name,slug} and is_mature; space objects gained is_mature (new Space::is_mature(), space setting 'mature', saved by Spaces_Handler SETTINGS_FIELDS and the website space-edit form). The compose-topic block and shortcode lost their types attribute (the space decides the post type); shortcodes[] already lists space_id only. Schema int widths aligned so MariaDB and MySQL < 8.0.17 stop re-running ALTER.",
     "delta_2026_10_06_2_0_1": "2.0.1 release reconciliation, re-derived from source and the live site. REST: 83 routes / 113 method endpoints (+GET/POST/DELETE /admin/demo-data). AJAX: 44 (-jetonomy_cleanup_sample_data, superseded by Demo_Seeder::remove() behind REST). Hooks: +jetonomy_breadcrumb_placement, +jetonomy_community_notification_read, +jetonomy_search_adapter, +jetonomy_email_from_email, +jetonomy_email_from_name; jetonomy_search_query_args now fires from Fulltext_Search::query() and its return value is used; jetonomy_post_updated / jetonomy_reply_updated also fire from wp-admin edits. New interface Adapters\\Search_Query_Adapter and class Search\\Search_Indexer. Unchanged: 23 tables, 23 capabilities, 8 blocks, 8 shortcodes, 8 cron hooks, 16 CLI groups, 15 admin pages. qa-actions 469 pass + 1 environment skip.",
     "delta_2026_08_20_1_9_4": "1.9.4 branch cut. plugin.version corrected to 1.9.4 - it had lagged at 1.9.1 for two releases because the release process bumps the header/constant/readme Stable tag (which build-release.sh triangulates) and never this field. Bumping it is now part of the release checklist. No surface changed at the cut: the 1.9.3 reconciliation (delta_2026_08_18_1_9_3) remains accurate - 80 REST routes, 43 AJAX, 225 hooks, 22 tables, 23 capabilities, 8 blocks, 8 shortcodes, 14 CLI commands, 6 cron hooks, 15 admin pages. Verified on 2026-08-20 against wp jetonomy qa-actions = 286/286 on buddynext.local. CLI GAP CLOSED: `jetonomy privacy` (subcommands scan, purge-orphans; Privacy_Command, registered at class-cli-dispatcher.php:47) was live but absent from wp_cli[] - the dispatcher has 14 subject roots, this file listed 13 plus the bare `jetonomy` catch-all. Verified live via `wp jetonomy privacy --help` on buddynext.local 2026-08-20.",
     "delta_2026_08_18_1_9_3": "1.9.3 reconciliation. Re-derived every jetonomy_* hook fired across includes/ and compared it to hooks_fired: 170 fired in includes (the remainder fire from templates/), ZERO missing from this file. Eleven hooks were added this release and each was recorded in the commit that introduced it: jetonomy_resolve_mention_handles, jetonomy_user_display_name, jetonomy_display_name_choices, jetonomy_reserved_display_names, jetonomy_user_handle, jetonomy_schema, jetonomy_space_purge_batch, plus jetonomy_space_transferred and jetonomy_space_purged. REST route count unchanged at 80 - DELETE /spaces/{id} gained a mode arg and POST/PATCH /spaces gained sort_order, but no route was added or removed. Tables, capabilities, blocks, shortcodes, CLI commands, cron hooks and admin pages all unchanged.",

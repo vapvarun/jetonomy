@@ -128,56 +128,54 @@ class Fulltext_Search implements Search_Query_Adapter {
 	}
 
 	/**
-	 * Private-post visibility guard, shared by every search query path.
+	 * Kept for search adapters written against 2.2.0 and earlier.
 	 *
-	 * Returns a [ where_fragment, params ] pair that excludes private posts the
-	 * current viewer is not allowed to see. This is the single source of truth
-	 * for search visibility — query() applies it to posts and replies, and every
-	 * entry point (REST, the search page, the app, Abilities) runs query(), so no path can leak a
-	 * private post (the bug this closes: a filtered or unfiltered search returned
-	 * other members' private posts because only the REST controller carried the
-	 * guard).
+	 * @deprecated 2.2.2 Use \Jetonomy\Permissions\Read_Visibility::post_clause().
 	 *
-	 * @param int|null $space_id Space context, or null for a global search.
-	 * @param string   $alias    Table alias for the posts table (e.g. 'p'); '' if unaliased.
-	 * @return array{0:string,1:array} Empty fragment when the viewer is privileged in the space.
+	 * @param int|null $space_id Space context.
+	 * @param string   $alias    Posts table alias.
+	 * @return array{0:string,1:array}
 	 */
 	public static function visibility_clause( ?int $space_id, string $alias = '' ): array {
-		$col       = '' !== $alias ? $alias . '.' : '';
-		$viewer_id = get_current_user_id();
-
-		$is_privileged = $space_id
-			&& \Jetonomy\Permissions\Permission_Engine::is_space_privileged( $viewer_id, $space_id );
-		if ( $is_privileged ) {
-			return array( '', array() );
-		}
-
-		if ( $viewer_id > 0 ) {
-			return array( "({$col}is_private = 0 OR {$col}author_id = %d)", array( $viewer_id ) );
-		}
-
-		return array( "{$col}is_private = 0", array() );
+		return \Jetonomy\Permissions\Read_Visibility::post_clause( $space_id, $alias );
 	}
 
 	/**
-	 * Private-reply guard for reply search, the SQL twin of
-	 * Permission_Engine::can_read_reply(): a private reply is found only by its
-	 * author, the topic author, space staff and site admins. Expects aliases
-	 * r (replies) and p (posts).
+	 * Kept for search adapters written against 2.2.0 and earlier.
 	 *
-	 * @param int|null $space_id Space context, or null for a global search.
-	 * @return array{0:string,1:array} Empty fragment when the viewer may read every private reply.
+	 * @deprecated 2.2.2 Use \Jetonomy\Permissions\Read_Visibility::reply_clause().
+	 *
+	 * @param int|null $space_id Space context.
+	 * @return array{0:string,1:array}
 	 */
 	public static function reply_visibility_clause( ?int $space_id ): array {
-		$viewer_id = get_current_user_id();
-		if ( user_can( $viewer_id, 'manage_options' )
-			|| ( $space_id && \Jetonomy\Permissions\Permission_Engine::is_space_privileged( $viewer_id, $space_id ) ) ) {
-			return array( '', array() );
+		return \Jetonomy\Permissions\Read_Visibility::reply_clause( $space_id );
+	}
+
+	/**
+	 * The topic MATCH predicate plus any topics an extension found another way (Pro's searchable custom fields), so
+	 * search and count agree. Extra ids still pass every other WHERE guard (status, visibility, space, blocks).
+	 *
+	 * @param string $q Raw query.
+	 * @return array{0:string,1:array,2:bool} [ sql, params, used_like ]
+	 */
+	private static function post_match( string $q ): array {
+		[ $sql, $params, $used_like ] = self::match_predicate( array( 'p.title', 'p.content_plain' ), $q );
+		/**
+		 * Filters extra topic ids that match a search, for text Jetonomy does not index (for example Pro's
+		 * searchable custom fields). Capped at 200 ids; every other search guard still applies to them.
+		 *
+		 * @since 2.2.2
+		 *
+		 * @param int[]  $ids Topic ids.
+		 * @param string $q   The search query.
+		 */
+		$extra = array_slice( array_values( array_filter( array_map( 'intval', (array) apply_filters( 'jetonomy_search_extra_post_ids', array(), $q ) ) ) ), 0, 200 );
+		if ( $extra ) {
+			$sql    = '(' . $sql . ' OR p.id IN (' . implode( ',', array_fill( 0, count( $extra ), '%d' ) ) . '))';
+			$params = array_merge( $params, $extra );
 		}
-		if ( $viewer_id > 0 ) {
-			return array( '(r.is_private = 0 OR r.author_id = %d OR p.author_id = %d)', array( $viewer_id, $viewer_id ) );
-		}
-		return array( 'r.is_private = 0', array() );
+		return array( $sql, $params, $used_like );
 	}
 
 	/**
@@ -216,7 +214,7 @@ class Fulltext_Search implements Search_Query_Adapter {
 		$params    = array();
 		if ( '' !== $q ) {
 			$boolean_q                                = self::build_boolean_query( $q );
-			[ $match_sql, $match_params, $used_like ] = self::match_predicate( array( 'p.title', 'p.content_plain' ), $q );
+			[ $match_sql, $match_params, $used_like ] = self::post_match( $q );
 			$where[]                                  = $match_sql;
 			$params                                   = $match_params;
 		} elseif ( 'relevance' === $sort ) {
@@ -226,7 +224,7 @@ class Fulltext_Search implements Search_Query_Adapter {
 
 		// Private post visibility: exclude private posts unless viewer is author or
 		// privileged. Shared guard (single source of truth) — see Fulltext_Search.
-		[ $vis_sql, $vis_params ] = self::visibility_clause( $space_id, 'p' );
+		[ $vis_sql, $vis_params ] = \Jetonomy\Permissions\Read_Visibility::post_clause( $space_id, 'p' );
 		if ( '' !== $vis_sql ) {
 			$where[] = $vis_sql;
 			$params  = array_merge( $params, $vis_params );
@@ -367,12 +365,12 @@ class Fulltext_Search implements Search_Query_Adapter {
 		$r_params                                       = $r_match_params;
 
 		// Private post visibility for replies — shared guard (single source of truth).
-		[ $r_vis_sql, $r_vis_params ] = self::visibility_clause( $space_id, 'p' );
+		[ $r_vis_sql, $r_vis_params ] = \Jetonomy\Permissions\Read_Visibility::post_clause( $space_id, 'p' );
 		if ( '' !== $r_vis_sql ) {
 			$r_where[] = $r_vis_sql;
 			$r_params  = array_merge( $r_params, $r_vis_params );
 		}
-		[ $r_priv_sql, $r_priv_params ] = self::reply_visibility_clause( $space_id );
+		[ $r_priv_sql, $r_priv_params ] = \Jetonomy\Permissions\Read_Visibility::reply_clause( $space_id );
 		if ( '' !== $r_priv_sql ) {
 			$r_where[] = $r_priv_sql;
 			$r_params  = array_merge( $r_params, $r_priv_params );
@@ -564,13 +562,13 @@ class Fulltext_Search implements Search_Query_Adapter {
 		$where  = array( "p.status = 'publish'" );
 		$params = array();
 		if ( '' !== $q ) {
-			[ $match_sql, $match_params ] = self::match_predicate( array( 'p.title', 'p.content_plain' ), $q );
+			[ $match_sql, $match_params ] = self::post_match( $q );
 			$where[]                      = $match_sql;
 			$params                       = $match_params;
 		}
 
 		// Shared visibility guard (single source of truth) — see Fulltext_Search.
-		[ $vis_sql, $vis_params ] = self::visibility_clause( $space_id, 'p' );
+		[ $vis_sql, $vis_params ] = \Jetonomy\Permissions\Read_Visibility::post_clause( $space_id, 'p' );
 		if ( '' !== $vis_sql ) {
 			$where[] = $vis_sql;
 			$params  = array_merge( $params, $vis_params );
@@ -649,12 +647,12 @@ class Fulltext_Search implements Search_Query_Adapter {
 		$r_params                                       = $r_match_params;
 
 		// Shared visibility guard (single source of truth) — see Fulltext_Search.
-		[ $r_vis_sql, $r_vis_params ] = self::visibility_clause( $space_id, 'p' );
+		[ $r_vis_sql, $r_vis_params ] = \Jetonomy\Permissions\Read_Visibility::post_clause( $space_id, 'p' );
 		if ( '' !== $r_vis_sql ) {
 			$r_where[] = $r_vis_sql;
 			$r_params  = array_merge( $r_params, $r_vis_params );
 		}
-		[ $r_priv_sql, $r_priv_params ] = self::reply_visibility_clause( $space_id );
+		[ $r_priv_sql, $r_priv_params ] = \Jetonomy\Permissions\Read_Visibility::reply_clause( $space_id );
 		if ( '' !== $r_priv_sql ) {
 			$r_where[] = $r_priv_sql;
 			$r_params  = array_merge( $r_params, $r_priv_params );
@@ -770,11 +768,17 @@ class Fulltext_Search implements Search_Query_Adapter {
 	 * @return string[]
 	 */
 	public static function query_terms( string $query ): array {
-		$cleaned = preg_replace( '/[+\-<>()~*"@]/', ' ', $query );
+		$cleaned = preg_replace( '/[+\-<>()~*"@?!.,;:]/', ' ', $query );
 		$tokens  = preg_split( '/\s+/', (string) $cleaned, -1, PREG_SPLIT_NO_EMPTY ) ?: array();
 
-		return array_values( array_filter( $tokens, static fn( $t ) => mb_strlen( $t ) >= self::MIN_TOKEN_LEN ) );
+		// A stopword is never indexed, so requiring it ("+about*") matched nothing, even a topic's exact title.
+		return array_values( array_filter( $tokens, static fn( $t ) => mb_strlen( $t ) >= self::MIN_TOKEN_LEN && ! in_array( strtolower( $t ), self::STOPWORDS, true ) ) );
 	}
+
+	/**
+	 * InnoDB's default FULLTEXT stopwords that reach MIN_TOKEN_LEN (MariaDB and MySQL share the list).
+	 */
+	private const STOPWORDS = array( 'about', 'from', 'that', 'this', 'what', 'when', 'where', 'will', 'with' );
 
 	/**
 	 * Shortest token the FULLTEXT index will actually match.

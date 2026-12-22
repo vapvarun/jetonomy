@@ -45,13 +45,29 @@ class Auth_Controller extends Base_Controller {
 					'callback'            => array( $this, 'login' ),
 					'permission_callback' => REST_Auth::auth_public_write(),
 					'args'                => array(
+						// The login and password, by these names (the site's login block) or by the shared app
+						// login's (`user` or `username`, `password`); checked for empty in the handler.
 						'user_login'         => array(
-							'required'          => true,
+							'required'          => false,
 							'type'              => 'string',
 							'sanitize_callback' => 'sanitize_text_field',
 						),
 						'user_password'      => array(
-							'required' => true,
+							'required' => false,
+							'type'     => 'string',
+						),
+						'user'               => array(
+							'required'          => false,
+							'type'              => 'string',
+							'sanitize_callback' => 'sanitize_text_field',
+						),
+						'username'           => array(
+							'required'          => false,
+							'type'              => 'string',
+							'sanitize_callback' => 'sanitize_text_field',
+						),
+						'password'           => array(
+							'required' => false,
 							'type'     => 'string',
 						),
 						'remember'           => array(
@@ -327,6 +343,11 @@ class Auth_Controller extends Base_Controller {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function login( WP_REST_Request $request ) {
+		// An app sign-in on a site the app is off for is refused before any sign-in happens.
+		if ( (bool) $request->get_param( 'issue_app_password' ) && ! \Jetonomy\app_enabled() ) {
+			return \Jetonomy\app_disabled_error();
+		}
+
 		if ( ! self::check_rate_limit( 'login' ) ) {
 			return new WP_Error(
 				'jetonomy_rate_limited',
@@ -335,8 +356,9 @@ class Auth_Controller extends Base_Controller {
 			);
 		}
 
-		$user_login    = (string) $request->get_param( 'user_login' );
-		$user_password = (string) $request->get_param( 'user_password' );
+		// The site's own names first, then the shared app login's (kit LoginScreen sends user, username, password).
+		$user_login    = (string) ( $request->get_param( 'user_login' ) ?: $request->get_param( 'user' ) ?: $request->get_param( 'username' ) );
+		$user_password = (string) ( $request->get_param( 'user_password' ) ?: $request->get_param( 'password' ) );
 		$remember      = (bool) $request->get_param( 'remember' );
 
 		if ( '' === $user_login || '' === $user_password ) {
@@ -360,6 +382,10 @@ class Auth_Controller extends Base_Controller {
 			);
 		}
 
+		// The password field takes the account password only, as wp-login.php does. On a REST request core would also
+		// accept an application password here, so a revocable app credential could open a web session and mint a
+		// fresh credential that outlives its own revoke.
+		add_filter( 'application_password_is_api_request', '__return_false', PHP_INT_MAX );
 		$user = wp_signon(
 			array(
 				'user_login'    => $user_login,
@@ -368,6 +394,7 @@ class Auth_Controller extends Base_Controller {
 			),
 			is_ssl()
 		);
+		remove_filter( 'application_password_is_api_request', '__return_false', PHP_INT_MAX );
 
 		if ( is_wp_error( $user ) ) {
 			// Preserve Jetonomy-specific authenticate-filter errors so the
@@ -434,6 +461,10 @@ class Auth_Controller extends Base_Controller {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function app_connect( WP_REST_Request $request ) {
+		if ( ! \Jetonomy\app_enabled() ) {
+			return \Jetonomy\app_disabled_error();
+		}
+
 		$user_id = get_current_user_id();
 
 		$scheme = (string) $request->get_param( 'scheme' );
@@ -534,16 +565,8 @@ class Auth_Controller extends Base_Controller {
 			$args['app_id'] = $app_id;
 		}
 
-		foreach ( (array) \WP_Application_Passwords::get_user_application_passwords( $user_id ) as $existing ) {
-			if ( empty( $existing['uuid'] ) ) {
-				continue;
-			}
-			$same_app  = isset( $args['app_id'] ) && (string) $existing['app_id'] === (string) $args['app_id'];
-			$same_name = ! isset( $args['app_id'] ) && (string) $existing['name'] === $label;
-			if ( $same_app || $same_name ) {
-				\WP_Application_Passwords::delete_application_password( $user_id, (string) $existing['uuid'] );
-			}
-		}
+		// A reconnect replaces the install's old credential instead of stacking a new one beside it.
+		\Jetonomy\Integrations\App_Connect::retire_app_passwords( $user_id, $args['app_id'] ?? '', isset( $args['app_id'] ) ? '' : $label );
 
 		$created = \WP_Application_Passwords::create_new_application_password( $user_id, $args );
 		if ( is_wp_error( $created ) ) {

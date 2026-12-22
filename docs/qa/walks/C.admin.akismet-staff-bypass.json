@@ -1,68 +1,68 @@
 {
   "journey": "C.admin.akismet-staff-bypass",
-  "free": "9e7c0f76",
-  "pro": "1384326",
-  "walked_at": "2026-12-10T03:37:18Z",
-  "walker": "W1 (Claude)",
+  "free": "8635a1b4",
+  "pro": "64cbeb2",
+  "walked_at": "2026-12-16T15:01:04Z",
+  "walker": "QA-WE agent, Jetonomy 2.2.1 final walk",
   "env": {
     "mode": "combo",
-    "site": "http://buddynext.local",
+    "site": "https://forums.local",
     "themes": [
       "reign-theme"
     ],
     "viewports": [
-      1280
+      1440
     ],
     "schemes": [
       "light"
     ],
-    "browser": "chrome-devtools MCP",
+    "browser": "headless Chromium via chrome-devtools MCP",
     "locale": "en_US"
   },
   "checks": {
     "c-admin-akismet-staff-bypass.1": {
-      "result": "blocked",
-      "evidence": "Akismet is not installed on this site (wp-content/plugins has no akismet; wp plugin list shows none) so no Akismet check can be observed."
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] Admin POST topic containing the Akismet test string in Help-style public space 49 -> 201 publish, 0 Akismet requests logged. Method: Akismet 5.x installed from wp.org with a dummy key and a temporary mu-plugin that logged and answered rest.akismet.com requests (no live Akismet; spam verdict = the test string); all removed afterwards. Posted through rest_do_request as that user, not by typing in the browser."
     },
     "c-admin-akismet-staff-bypass.2": {
-      "result": "blocked",
-      "evidence": "Akismet not installed; cannot observe 'no Akismet call'. Installing/activating it on the shared site is out of scope."
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] test_editor reply in Help Desk containing the test string -> 201 publish, 0 Akismet requests. Method: Akismet 5.x installed from wp.org with a dummy key and a temporary mu-plugin that logged and answered rest.akismet.com requests (no live Akismet; spam verdict = the test string); all removed afterwards. Posted through rest_do_request as that user, not by typing in the browser."
     },
     "c-admin-akismet-staff-bypass.3": {
-      "result": "blocked",
-      "evidence": "Akismet not installed."
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] test_moderator reply in Bug Reports with the test string -> 201 publish, 0 Akismet requests. Method: Akismet 5.x installed from wp.org with a dummy key and a temporary mu-plugin that logged and answered rest.akismet.com requests (no live Akismet; spam verdict = the test string); all removed afterwards. Posted through rest_do_request as that user, not by typing in the browser."
     },
     "c-admin-akismet-staff-bypass.4": {
-      "result": "blocked",
-      "evidence": "Akismet not installed."
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] test_moderator topic in General Discussion (only the site Moderate capability) with the test string -> 201 publish, 0 requests. Method: Akismet 5.x installed from wp.org with a dummy key and a temporary mu-plugin that logged and answered rest.akismet.com requests (no live Akismet; spam verdict = the test string); all removed afterwards. Posted through rest_do_request as that user, not by typing in the browser."
     },
     "c-admin-akismet-staff-bypass.5": {
-      "result": "blocked",
-      "evidence": "Akismet not installed (and no API key), so the spam test string cannot be held; bob posting it would simply publish."
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] A trust level 1 member (qa_we_m7) topic with the test string -> 201 with status spam (1 Akismet request answered 'true'); the author can read it (200, status spam) and a guest gets 404. (test_subscriber hit the 429 rate limit, so a fresh member was used.) Method: Akismet 5.x installed from wp.org with a dummy key and a temporary mu-plugin that logged and answered rest.akismet.com requests (no live Akismet; spam verdict = the test string); all removed afterwards. Posted through rest_do_request as that user, not by typing in the browser."
     },
     "c-admin-akismet-staff-bypass.6": {
-      "result": "blocked",
-      "evidence": "Akismet not installed; 'Akismet called once' cannot be observed."
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] A member's normal reply -> 201 publish and exactly 1 comment-check request. Method: Akismet 5.x installed from wp.org with a dummy key and a temporary mu-plugin that logged and answered rest.akismet.com requests (no live Akismet; spam verdict = the test string); all removed afterwards. Posted through rest_do_request as that user, not by typing in the browser."
     },
     "c-admin-akismet-staff-bypass.7": {
-      "result": "blocked",
-      "evidence": "Akismet not installed."
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] test_moderator (editor with Moderate) topic with the spam string in Help Desk, not a space moderator there -> 201 publish, 0 requests. Method: Akismet 5.x installed from wp.org with a dummy key and a temporary mu-plugin that logged and answered rest.akismet.com requests (no live Akismet; spam verdict = the test string); all removed afterwards. Posted through rest_do_request as that user, not by typing in the browser."
     },
     "c-admin-akismet-staff-bypass.8": {
       "result": "pass",
-      "evidence": "Akismet is not installed/active here (the 'deactivated' state). bob POST topic in General Discussion -> 201 status 'publish' (topic 7320), no error or notice."
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] With Akismet deactivated, bob POST topic (even with the test string) -> 201 publish, no error or notice. Method: Akismet 5.x installed from wp.org with a dummy key and a temporary mu-plugin that logged and answered rest.akismet.com requests (no live Akismet; spam verdict = the test string); all removed afterwards. Posted through rest_do_request as that user, not by typing in the browser."
     },
     "c-admin-akismet-staff-bypass.9": {
-      "result": "blocked",
-      "evidence": "Akismet not installed, so an Akismet API timeout cannot be induced."
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] Akismet transport forced to a WP_Error timeout ('cURL error 28'): a member reply -> 201 publish (fails open, 3 retries logged), no fatal. Method: Akismet 5.x installed from wp.org with a dummy key and a temporary mu-plugin that logged and answered rest.akismet.com requests (no live Akismet; spam verdict = the test string); all removed afterwards. Posted through rest_do_request as that user, not by typing in the browser."
     },
     "c-admin-akismet-staff-bypass.10": {
-      "result": "blocked",
-      "evidence": "Per the check itself: no Akismet plugin and therefore no wordpress_api_key; checks 1-7 and 9 are untested. (I did not read the option value.)"
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] wp option get wordpress_api_key was empty at the start (so no live Akismet is possible); key set to a dummy for the stubbed run and deleted again."
     },
     "c-admin-akismet-staff-bypass.11": {
-      "result": "blocked",
-      "evidence": "Needs Akismet active without a key; Akismet is not installed here."
+      "result": "pass",
+      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] Akismet active with no key: Settings > Anti-Spam says 'Akismet is active but has no API key, so new topics and replies are not checked for spam.' with an Add an Akismet API key link. Method: Akismet 5.x installed from wp.org with a dummy key and a temporary mu-plugin that logged and answered rest.akismet.com requests (no live Akismet; spam verdict = the test string); all removed afterwards. Posted through rest_do_request as that user, not by typing in the browser."
     }
   },
   "proposed_checks": []

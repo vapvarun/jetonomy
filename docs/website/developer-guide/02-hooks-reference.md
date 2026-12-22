@@ -114,8 +114,8 @@ add_action( 'jetonomy_loaded', function ( \Jetonomy\Jetonomy $jetonomy ) {
 | `jetonomy_join_request_created`<br>_action_ | - | `request_id` | `includes/cli/journeys/class-member-journey.php` |
 | `jetonomy_join_request_denied`<br>_action_ | - | - | `includes/models/class-join-request.php` |
 | `jetonomy_max_space_pins`<br>_filter_ | - | - | `includes/api/class-posts-controller.php` |
-| `jetonomy_membership_activated`<br>_action_ | - | `user_id, level_id, adapter` | `includes/adapters/class-member-press-adapter.php` |
-| `jetonomy_membership_deactivated`<br>_action_ | - | `user_id, level_id, adapter` | `includes/adapters/class-member-press-adapter.php` |
+| `jetonomy_membership_activated`<br>_action_ | A membership adapter granted the member a level: a plan, a subscription, a group or a course enrolment, free or paid. It means access, not payment; to act only on bought levels, check `\Jetonomy\Adapters\Adapter_Registry::membership_level_is_purchase( $level_id )`. | `user_id, level_id, adapter` | `includes/adapters/class-member-press-adapter.php` |
+| `jetonomy_membership_deactivated`<br>_action_ | The member lost a level an adapter had granted (lapsed, cancelled, unenrolled). The counterpart of `jetonomy_membership_activated`. | `user_id, level_id, adapter` | `includes/adapters/class-member-press-adapter.php` |
 | `jetonomy_new_space_fields`<br>_action_ | Fires inside the create-space form, after the built-in fields. | - | `templates/views/new-space.php` |
 | `jetonomy_post_list_results_for_space`<br>_filter_ | Lets Pro extensions (site-announcements / super-sticky) inject cross-space pinned posts at the top of every space's view without each space… | `$results, $space_id, $user_id, $is_privileged, $sort, $offset` | `includes/models/class-post.php` |
 | `jetonomy_pro_ai_member_hourly_limit`<br>_filter_ ·_Pro_ | Filter the per-user hourly AI request limit. | - | `includes/extensions/ai/class-extension.php` |
@@ -185,7 +185,7 @@ Owners rename the built-in nouns under Settings > General > Terminology (Space, 
 | `jetonomy_after_create_flag`<br>_action_ | - | - | `includes/api/class-moderation-controller.php` |
 | `jetonomy_after_resolve_flag`<br>_action_ | - | - | `includes/moderation/class-moderation-service.php` |
 | `jetonomy_content_moderated`<br>_action_ | - | `action, type, id, moderator_id` | `includes/moderation/class-moderation-service.php` |
-| `jetonomy_held_item_notes`<br>_filter_ | Why items on the moderation queue are held or marked as spam, one call per page of held items. Return `item_id => sentence`; the sentence is shown in a box under the item. Jetonomy Pro's AI review answers it; return the array you were given when you have nothing to add. | `$notes (array<int,string>), $kind ('post' or 'reply'), $ids (int[])` | `templates/views/moderation.php`, `templates/views/space-moderation.php` |
+| `jetonomy_held_item_notes`<br>_filter_ | Why items were held or marked as spam, one call per page of items. Return `item_id => sentence`. With `$audience` `'moderator'` the sentence shows under the item in every queue (front end, space, wp-admin) and as `held_note` in `GET /moderation/queue`; with `'author'` (since 2.2.2) it is the plain reason told to the member who wrote it, on their held topic and in the notification of an automatic hold. Jetonomy Pro's AI review answers it; return the array you were given when you have nothing to add. | `$notes (array<int,string>), $kind ('post' or 'reply'), $ids (int[]), $audience ('moderator' or 'author')` | `includes/moderation/class-moderation-service.php` |
 | `jetonomy_flag_created`<br>_action_ | - | `flag_id` | `includes/api/class-posts-controller.php` |
 | `jetonomy_flag_resolved`<br>_action_ | - | `flag_id, action` | `includes/moderation/class-moderation-service.php` |
 | `jetonomy_moderation_flag_resolution`<br>_filter_ | Filter the status applied to an object's pending flags when it is moderated directly (outside the flag-resolution flow). | `flag_status, action, type, id, user_id` | `includes/moderation/class-moderation-service.php` |
@@ -252,6 +252,10 @@ Owners rename the built-in nouns under Settings > General > Terminology (Space, 
 | `jetonomy_show_sidebar_managed_by`<br>_filter_ | - | - | `templates/partials/sidebar.php` |
 | `jetonomy_show_sidebar_popular_tags`<br>_filter_ | Hide the Popular Tags widget. Called only when the owner has it switched on (since 2.1.0). | - | `templates/partials/sidebar.php` |
 | `jetonomy_show_sidebar_trending`<br>_filter_ | Hide the Trending widget. Called only when the owner has it switched on (since 2.1.0). | - | `templates/partials/sidebar.php` |
+| `jetonomy_ability_create_refusal`<br>_filter_ | Return a WP_Error to stop the create-space or create-post ability. Pro answers it with any Required custom field, since an ability cannot fill one (since 2.2.2). | `refusal, kind, space_id, input` | `includes/class-abilities.php` |
+| `jetonomy_search_extra_post_ids`<br>_filter_ | Add topic ids that match a search through text Jetonomy does not index, such as Pro's searchable custom fields. Capped at 200; every other search guard still applies (since 2.2.2). | `ids, q` | `includes/search/class-fulltext-search.php` |
+| `jetonomy_post_card_time`<br>_filter_ | The time a topic card shows, as a UTC MySQL datetime. Default is when the topic was created; return `$post->last_reply_at` to show the latest activity, which the Latest sort follows (since 2.2.2). | `time, post, context` | `includes/functions.php` |
+| `jetonomy_show_topic_views_in_lists`<br>_filter_ | Return false to hide the view count on topic rows and feed cards. The topic page keeps it (since 2.2.2). | `show, post` | `includes/functions.php` |
 | `jetonomy_sidebar_about_after_meta`<br>_action_ | Fires inside the sidebar About card, after the meta tags. | `space_id` | `templates/partials/sidebar.php` |
 | `jetonomy_sidebar_after`<br>_action_ | Fires at the bottom of the Jetonomy sidebar, after all widgets render. | - | `templates/partials/sidebar.php` |
 | `jetonomy_sidebar_after_about`<br>_action_ | Fires in the sidebar immediately after the "About" space card closes. | - | `templates/partials/sidebar.php` |
@@ -320,6 +324,8 @@ Owners rename the built-in nouns under Settings > General > Terminology (Space, 
 | Hook | What it does | Args | Source |
 |---|---|---|---|
 | `jetonomy_app_config`<br>_filter_ | Filter the mobile app config payload (branding + feature flags) served by `GET /app/config`. Pro consumes it to set `app_enabled` and inject white-label branding. Since 1.6.0. | `data, request` | `includes/api/class-app-config-controller.php` |
+| `jetonomy_app_enabled`<br>_filter_ | Whether the mobile app may sign in to this site. Off by default; Jetonomy Pro turns it on. `GET /app/config` reports it as `app_enabled`, and while it is false app sign-in, the app-connect exchange and WordPress's authorize screen for the app refuse with `403 jetonomy_app_disabled`. Since 2.2.2. | `enabled` | `includes/functions.php` |
+| `jetonomy_min_app_version`<br>_filter_ | Lowest app version the site supports, sent as `min_app_version` in `GET /app/config`. An older app build asks the member to update. Default `''` (no floor). Since 2.2.2. | `version` | `includes/api/class-app-config-controller.php` |
 | `jetonomy_rest_prepare_notification`<br>_filter_ | Filter the REST response data for a single notification. | `response, notification` | `includes/api/class-notifications-controller.php` |
 | `jetonomy_rest_prepare_post`<br>_filter_ | Filter the REST response data for a single post. | `response, post` | `includes/api/class-posts-controller.php` |
 | `jetonomy_rest_prepare_reply`<br>_filter_ | Filter the REST response data for a single reply. | `response, reply` | `includes/api/class-replies-controller.php` |

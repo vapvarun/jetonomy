@@ -1,0 +1,91 @@
+{
+ "journey": "C.gating.builder-explains-itself",
+ "free": "5a10168f",
+ "pro": null,
+ "walked_at": "2026-12-22T07:28:51Z",
+ "walker": "Sonnet walker F, Jetonomy 2.2.2 release, free-only",
+ "env": {
+  "mode": "free",
+  "site": "http://localhost:8195",
+  "themes": [
+   "reign-theme"
+  ],
+  "viewports": [
+   1440,
+   390
+  ],
+  "schemes": [
+   "light",
+   "dark"
+  ],
+  "browser": "headless Chromium via chrome-devtools MCP",
+  "locale": "en_US"
+ },
+ "proposed_checks": [],
+ "checks": {
+  "c-gating-builder-explains-itself.1": {
+   "result": "pass",
+   "evidence": "Intro/empty state: a rule lets more people in; visibility and join policy decide who gets in. Note: a Role rule on a public space switches it to Private (message says so)."
+  },
+  "c-gating-builder-explains-itself.2": {
+   "result": "pass",
+   "evidence": "Each selectable type shows a \"Matches ...\" sentence and placeholder example (subscriber, edit_posts, 2). Membership is disabled without a membership plugin."
+  },
+  "c-gating-builder-explains-itself.3": {
+   "result": "pass",
+   "evidence": "No value box for Everyone and Logged In."
+  },
+  "c-gating-builder-explains-itself.4": {
+   "result": "pass",
+   "evidence": "Trust level empty/0/9 refused \"Choose a trust level from 1 to 5.\" (REST)."
+  },
+  "c-gating-builder-explains-itself.5": {
+   "result": "pass",
+   "evidence": "ghost_role refused \"Choose a role that exists on this site.\""
+  },
+  "c-gating-builder-explains-itself.6": {
+   "result": "pass",
+   "evidence": "Empty capability/membership \"Enter a value for this rule.\", none created."
+  },
+  "c-gating-builder-explains-itself.7": {
+   "result": "pass",
+   "evidence": "REST 400 with same messages; list empty."
+  },
+  "c-gating-builder-explains-itself.8": {
+   "result": "pass",
+   "evidence": "Editor space admin: 403 \"Only site administrators can manage access rules for this space.\" + Back to Help Desk; no builder."
+  },
+  "c-gating-builder-explains-itself.9": {
+   "result": "pass",
+   "evidence": "Member POST 403."
+  },
+  "c-gating-builder-explains-itself.10": {
+   "result": "pass",
+   "evidence": "390: stacked, no sideways scroll, value and Add button 40px."
+  },
+  "c-gating-builder-explains-itself.11": {
+   "result": "pass",
+   "evidence": "OS dark: wp-admin stays light, text readable."
+  },
+  "c-gating-builder-explains-itself.12": {
+   "result": "untested",
+   "evidence": "No Arabic language pack on the site."
+  },
+  "c-gating-builder-explains-itself.13": {
+   "result": "pass",
+   "evidence": "Preview \"recorded as Member\"; Space Role column Member (Viewer for Read); REST full/admin stored participate/member."
+  },
+  "c-gating-builder-explains-itself.14": {
+   "result": "pass",
+   "evidence": "Public open + Logged In: toast and standing warning name Who Can Post/Reply, on add and on grant change."
+  },
+  "c-gating-builder-explains-itself.15": {
+   "result": "pass",
+   "evidence": "Approval public + Participate and private + Read: plain \"Rule added\" toast."
+  },
+  "c-gating-builder-explains-itself.16": {
+   "result": "pass",
+   "evidence": "Confirm says \"read and report posts and replies\" for Read, \"read, post, reply, vote and report\" for Participate."
+  }
+ }
+}

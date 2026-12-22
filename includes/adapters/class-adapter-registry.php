@@ -234,6 +234,19 @@ class Adapter_Registry {
 	}
 
 	/**
+	 * For the site owner: why a level that still exists lets nobody in right now (closed on the provider's side),
+	 * or '' when the adapter has nothing to say, in which case an unavailable level is a deleted one. Adapters may
+	 * implement an optional `level_closed_note( string $level_id ): string`.
+	 *
+	 * @param string $level_id Stored rule value.
+	 */
+	public static function membership_level_closed_note( string $level_id ): string {
+		$adapter_id = '' !== $level_id ? self::level_owner( $level_id )['adapter'] : '';
+		$adapter    = self::$membership[ $adapter_id ] ?? null;
+		return $adapter && method_exists( $adapter, 'level_closed_note' ) ? (string) $adapter->level_closed_note( $level_id ) : '';
+	}
+
+	/**
 	 * Where a visitor goes to BUY the membership level a space requires.
 	 *
 	 * Telling somebody "this needs the VIP tier" without a way to get it is
@@ -350,11 +363,15 @@ class Adapter_Registry {
 	 */
 	public static function get_search_query(): Search_Query_Adapter {
 		$adapter = self::get_search();
-		if ( $adapter instanceof Search_Query_Adapter ) {
-			return $adapter;
+		if ( ! $adapter instanceof Search_Query_Adapter ) {
+			$adapter = self::$search['fulltext'] ?? null;
 		}
-		$builtin = self::$search['fulltext'] ?? null;
-		return $builtin instanceof Search_Query_Adapter ? $builtin : new \Jetonomy\Search\Fulltext_Search();
+		if ( ! $adapter instanceof Search_Query_Adapter ) {
+			return new \Jetonomy\Search\Fulltext_Search();
+		}
+		// Only the exact built-in engine applies the read rules in its own SQL; any other is re-checked, whatever id
+		// it was registered under.
+		return \Jetonomy\Search\Fulltext_Search::class === get_class( $adapter ) ? $adapter : new \Jetonomy\Search\Readable_Search( $adapter );
 	}
 
 	public static function get_all_membership(): array {

@@ -41,6 +41,12 @@ The post author receives a notification when their post is approved or rejected.
 
 > **Tip:** Enable this for your early community days when you want to review every submission, then turn it off once you trust your membership base.
 
+### Mature Content
+
+**Default:** Off
+
+Marks the space as mature. The website shows it as usual. The mobile app hides the space and its topics until a member turns on **Show mature content** in the app's settings and confirms. App stores expect this for adult or sensitive communities. The switch is on the space's **Settings** tab in wp-admin and on the space's edit page on the website.
+
 ### Allow Voting
 
 **Default:** On (inherits from global)

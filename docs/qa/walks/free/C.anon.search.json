@@ -1,0 +1,91 @@
+{
+ "journey": "C.anon.search",
+ "free": "5a10168f",
+ "pro": null,
+ "walked_at": "2026-12-22T07:28:51Z",
+ "walker": "Sonnet walker F, Jetonomy 2.2.2 release, free-only",
+ "env": {
+  "mode": "free",
+  "site": "http://localhost:8195",
+  "themes": [
+   "reign-theme"
+  ],
+  "viewports": [
+   1440,
+   390
+  ],
+  "schemes": [
+   "light",
+   "dark"
+  ],
+  "browser": "headless Chromium via chrome-devtools MCP",
+  "locale": "en_US"
+ },
+ "proposed_checks": [],
+ "checks": {
+  "c-anon-search.1": {
+   "result": "pass",
+   "evidence": "Guest \"dark mode\": relevant ordered results."
+  },
+  "c-anon-search.2": {
+   "result": "pass",
+   "evidence": "\"0 results No results for\", no error."
+  },
+  "c-anon-search.3": {
+   "result": "pass",
+   "evidence": "Private/hidden-space phrase: 0 results."
+  },
+  "c-anon-search.4": {
+   "result": "pass",
+   "evidence": "REST same: 200 empty."
+  },
+  "c-anon-search.5": {
+   "result": "pass",
+   "evidence": "Private reply phrase: nothing (UI and REST)."
+  },
+  "c-anon-search.6": {
+   "result": "pass",
+   "evidence": "Partner Program title visible to member alice, not to bob/hana/guest (alice used as the member; bob is not a member on this site)."
+  },
+  "c-anon-search.7": {
+   "result": "pass",
+   "evidence": "\"/\" opens overlay, suggestions after 2 chars, full page via Enter."
+  },
+  "c-anon-search.8": {
+   "result": "pass",
+   "evidence": "Long title result at 390 wraps, term highlighted."
+  },
+  "c-anon-search.9": {
+   "result": "pass",
+   "evidence": "Arabic search finds topic, rtl."
+  },
+  "c-anon-search.10": {
+   "result": "pass",
+   "evidence": "New topic searchable immediately."
+  },
+  "c-anon-search.11": {
+   "result": "pass",
+   "evidence": "q=a and empty: 400 \"Search query must be at least 2 characters.\""
+  },
+  "c-anon-search.12": {
+   "result": "pass",
+   "evidence": "Deleted topic gone from REST and UI."
+  },
+  "c-anon-search.13": {
+   "result": "pass",
+   "evidence": "390: form and cards fit."
+  },
+  "c-anon-search.14": {
+   "result": "pass",
+   "evidence": "Enter in overlay opened /community/search/?q=dark%20mode."
+  },
+  "c-anon-search.15": {
+   "result": "pass",
+   "evidence": "Overlay and results page list the same 5 in the same order (checked with \"dark mode\"; the runbook title does not exist on this site)."
+  },
+  "c-anon-search.16": {
+   "result": "pass",
+   "evidence": "hana: no Partner Program result."
+  }
+ }
+}

@@ -97,7 +97,13 @@ it, and each list is paginated.
 
 ### Why an item is held
 
-Since 2.1.0, when something can explain why an item is waiting, the queue shows that sentence in a box under the item, on the **Awaiting approval** and **Trash** lists, both on the front-end queue and in a space's own queue. Jetonomy Pro's AI review is the built-in source: it keeps the reason behind each held or spam verdict (see [AI](../pro-features/13-ai.md)). Without Pro, or for items held by the space's *require approval* setting or by a person, no box is shown. Developers can supply notes with the `jetonomy_held_item_notes` filter.
+Since 2.1.0, when something can explain why an item is waiting, the queue shows that sentence in a box under the item, on the **Awaiting approval** and **Trash** lists, on the front-end queue, in a space's own queue and (since 2.2.2) on the wp-admin **Moderation** screen and in the REST queue the apps use. Since 2.2.2 the member who wrote the item is told the reason too: in the notification of an automatic hold, and under the "pending review" notice on their held topic. The reasons come from three places:
+
+- **The space reviews new posts** (its *require approval* setting): "Held because this space reviews new topics before they appear." (with the site's own labels) Since 2.2.2.
+- **A Jetonomy Pro Auto-Rule** set to Hold: the kind of rule, for example "Held by a moderation rule: it has more links than the community allows." Since 2.2.2.
+- **Jetonomy Pro's AI review:** the reason behind each held or spam verdict (see [AI](../pro-features/13-ai.md)). When the AI gave a reason, it is the one shown.
+
+An item a moderator held by hand shows no box, even if it was held automatically before. Developers can supply notes with the `jetonomy_held_item_notes` filter, and a custom content rule can record why it held a post with `Moderation_Service::hold_because( 'rule', '<rule type>' )`.
 
 > **New in 1.9.4:** the **Awaiting approval** tab. Before this, content held by
 > *require approval* never appeared in the front-end queue at all - it only

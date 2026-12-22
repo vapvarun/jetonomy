@@ -21,6 +21,12 @@ use WP_REST_Response;
 
 class App_Config_Controller extends Base_Controller {
 
+	/**
+	 * The shared app config contract this payload speaks. Adding keys never bumps it;
+	 * only moving or removing one does, which tells an older app build to ask for an update.
+	 */
+	private const CONTRACT_VERSION = 1;
+
 	protected $rest_base = 'app/config';
 
 	/**
@@ -38,6 +44,60 @@ class App_Config_Controller extends Base_Controller {
 				'permission_callback' => '__return_true',
 			)
 		);
+
+		register_rest_route(
+			$this->namespace,
+			'/app/counts',
+			array(
+				'methods'             => \WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'get_counts' ),
+				// Read route: the signed-in check is in the callback (401), as on /notifications.
+				'permission_callback' => '__return_true',
+			)
+		);
+	}
+
+	/**
+	 * GET /app/counts: the app's badges in one call, { notifications, messages }.
+	 *
+	 * `messages` is null when private messaging is not available here; Pro fills it through jetonomy_app_counts.
+	 * Refused like every app door while the app is off for this site.
+	 */
+	public function get_counts(): WP_REST_Response|\WP_Error {
+		$user_id = $this->require_auth();
+		if ( is_wp_error( $user_id ) ) {
+			return $user_id;
+		}
+		if ( ! \Jetonomy\app_enabled() ) {
+			return \Jetonomy\app_disabled_error();
+		}
+
+		/**
+		 * Filter the app's badge counts.
+		 *
+		 * @since 2.2.2
+		 *
+		 * @param array<string,int|null> $counts  { notifications: unread notifications, messages: unread conversations, null = no messaging }.
+		 * @param int                    $user_id The signed-in member.
+		 */
+		$counts = (array) apply_filters(
+			'jetonomy_app_counts',
+			array(
+				'notifications' => \Jetonomy\Models\Notification::unread_count( $user_id ),
+				'messages'      => null,
+			),
+			$user_id
+		);
+
+		$response = new WP_REST_Response(
+			array(
+				'notifications' => (int) ( $counts['notifications'] ?? 0 ),
+				'messages'      => isset( $counts['messages'] ) ? (int) $counts['messages'] : null,
+			),
+			200
+		);
+		$response->header( 'Cache-Control', 'private, no-cache' );
+		return $response;
 	}
 
 	/**
@@ -58,8 +118,11 @@ class App_Config_Controller extends Base_Controller {
 		$features = $this->feature_flags( $settings );
 
 		$data = array(
-			'app_name'     => $app_name,
-			'space_label'  => array(
+			'contract_version' => self::CONTRACT_VERSION,
+			// Fails open: '' means no floor, so a typo never walls members off behind an update that does not exist.
+			'min_app_version'  => $this->min_app_version(),
+			'app_name'         => $app_name,
+			'space_label'      => array(
 				// Back-compat: the app read space_label before the other nouns
 				// became renamable. Kept so older app builds keep working.
 				'singular' => \Jetonomy\space_label(),
@@ -67,27 +130,24 @@ class App_Config_Controller extends Base_Controller {
 			),
 			// Every renamable product noun (Settings -> Terminology) so the app
 			// renders the same labels as web, not hardcoded English nouns.
-			'labels'       => $this->noun_labels(),
-			'accent_color' => $branding['accent_color'],
-			'logo_url'     => $branding['logo_url'],
-			'login_bg_url' => $branding['login_bg_url'],
+			'labels'           => $this->noun_labels(),
+			'accent_color'     => $branding['accent_color'],
+			'logo_url'         => $branding['logo_url'],
+			'login_bg_url'     => $branding['login_bg_url'],
 			// Pre-login EULA screen (Apple Guideline 1.2). Always a string
 			// ('' = not configured) so the app can do a simple truthiness check.
-			'terms_url'    => $this->terms_url( $settings ),
-			'privacy_url'  => $this->privacy_url( $settings ),
-			'support_url'  => \Jetonomy\absolute_url( (string) ( $settings['support_url'] ?? '' ) ) ?? '',
+			'terms_url'        => $this->terms_url( $settings ),
+			'privacy_url'      => $this->privacy_url( $settings ),
+			'support_url'      => \Jetonomy\absolute_url( (string) ( $settings['support_url'] ?? '' ) ) ?? '',
 			// Dark mode follows the device/OS theme in the app — phantom dark_mode_default removed (no admin producer).
-			'pro_active'   => $pro_active,
-			// Pro-only gate. The Jetonomy mobile app is a Pro benefit, so this
-			// defaults to false here in free. Jetonomy Pro flips it true via the
-			// `jetonomy_app_config` filter below, and only when the site holds a
-			// valid Pro license. When false, the app shows a "requires Jetonomy
-			// Pro" screen and refuses to sign in, so the app never runs against a
-			// free-only (or unlicensed) install. Fail closed.
-			'app_enabled'  => false,
-			'features'     => $features,
+			'pro_active'       => $pro_active,
+			// Pro-only gate: \Jetonomy\app_enabled(), the same answer every
+			// credential door reads. When false the app refuses to sign in and
+			// the doors refuse too. Fail closed.
+			'app_enabled'      => \Jetonomy\app_enabled(),
+			'features'         => $features,
 			// The report dialog's reasons and note limit, from the same list web uses.
-			'flag_reasons' => array_map(
+			'flag_reasons'     => array_map(
 				static fn ( string $value, string $label ): array => array(
 					'value' => $value,
 					'label' => $label,
@@ -100,7 +160,7 @@ class App_Config_Controller extends Base_Controller {
 			// the defaults with enabled reflecting the flag; the Pro attachments
 			// extension overrides the limits (and enabled) via the
 			// jetonomy_app_config filter when it is active and licensed.
-			'attachments'  => array(
+			'attachments'      => array(
 				'enabled'        => $features['attachments'],
 				'max_files'      => 5,
 				'max_size_bytes' => 10 * 1024 * 1024,
@@ -113,7 +173,28 @@ class App_Config_Controller extends Base_Controller {
 			// ~60% of sites also running BuddyNext, connect_url is BN's
 			// bridge, so the app inherits the site's real login (social,
 			// two-factor) with zero app-side logic.
-			'auth'         => \Jetonomy\Integrations\App_Connect::auth_block(),
+			'auth'             => \Jetonomy\Integrations\App_Connect::auth_block(),
+			// The shared app contract blocks (same shape every Wbcom plugin sends). The flat keys above stay for
+			// app builds that read them.
+			'time'             => $this->time(),
+			'branding'         => array(
+				'app_name'             => $app_name,
+				'accent_color'         => $branding['accent_color'],
+				'logo_url'             => $branding['logo_url'],
+				'login_bg_url'         => $branding['login_bg_url'],
+				// The app follows the device theme; the site has no default scheme setting.
+				'color_scheme_default' => 'auto',
+			),
+			'legal'            => array(
+				'privacy_url'    => $this->privacy_url( $settings ),
+				'terms_url'      => $this->terms_url( $settings ),
+				// The terms members agree to in the app (the kit login's "I agree"): the site's Terms of Service setting.
+				'eula_url'       => $this->terms_url( $settings ),
+				// No setting produces these yet: '' is an honest "not set", never an invented URL.
+				'guidelines_url' => '',
+				'abuse_contact'  => '',
+			),
+			'links'            => $this->links(),
 		);
 
 		/**
@@ -126,6 +207,11 @@ class App_Config_Controller extends Base_Controller {
 		 */
 		$data = apply_filters( 'jetonomy_app_config', $data, $request );
 
+		// The config never says the app is on when the doors would refuse it.
+		$data['app_enabled'] = ! empty( $data['app_enabled'] ) && \Jetonomy\app_enabled();
+
+		$data['config_version'] = self::config_version( $data );
+
 		$response = new WP_REST_Response( $data, 200 );
 		// Client-tier caching only: the payload is public,
 		// shared, and read once per app launch PRE-LOGIN — a client cache
@@ -133,7 +219,74 @@ class App_Config_Controller extends Base_Controller {
 		// save three autoloaded option reads. No server cache on top
 		// (ownership map: one tier per datum).
 		$response->header( 'Cache-Control', 'public, max-age=300' );
-		return $response;
+		return $this->etag_response( $request, $response, $data['config_version'] );
+	}
+
+	/**
+	 * A hash of the final payload, so the app can tell when anything an owner changed reaches it.
+	 *
+	 * Taken after the jetonomy_app_config filter, so Pro and site-owner changes count too. The server clock and
+	 * the hash itself are left out, or it would change on every request.
+	 *
+	 * @param array $data The filtered config payload.
+	 * @return string
+	 */
+	public static function config_version( array $data ): string {
+		unset( $data['config_version'] );
+		if ( isset( $data['time'] ) && is_array( $data['time'] ) ) {
+			unset( $data['time']['server_utc'] );
+		}
+		return md5( (string) wp_json_encode( $data ) );
+	}
+
+	/**
+	 * Lowest app version this site supports, '' for none.
+	 *
+	 * @return string
+	 */
+	private function min_app_version(): string {
+		/**
+		 * Filter the lowest app version this site supports. An older app build asks the member to update.
+		 *
+		 * @since 2.2.2
+		 *
+		 * @param string $version Semantic version such as '1.2.0', or '' for no floor.
+		 */
+		return (string) apply_filters( 'jetonomy_min_app_version', '' );
+	}
+
+	/**
+	 * The site's clock: the owner's timezone and the server's current UTC instant.
+	 *
+	 * @return array{site_timezone:string,gmt_offset:float,server_utc:string}
+	 */
+	private function time(): array {
+		return array(
+			'site_timezone' => (string) get_option( 'timezone_string', '' ),
+			'gmt_offset'    => (float) get_option( 'gmt_offset', 0 ),
+			'server_utc'    => gmdate( 'Y-m-d\TH:i:s\Z' ),
+		);
+	}
+
+	/**
+	 * Website pages the app hands a member off to. The app never builds these: the base slug and the
+	 * account pages are the site's to decide.
+	 *
+	 * Read through core's own URL functions, so a plugin that moves the site's account, lost-password or
+	 * registration page (BuddyNext, BuddyPress, a membership plugin) is followed with no extra code. The same
+	 * for every visitor, because this payload is public and cached.
+	 *
+	 * @return array{moderation:string,account:string,lost_password:string,register:string}
+	 */
+	private function links(): array {
+		return array(
+			'moderation'    => \Jetonomy\route_url( 'moderation' ),
+			// Password and two-factor live on the site's profile page. Asked for user 0: get_edit_profile_url() would
+			// use the signed-in member, and a host's per-member URL must never sit in this shared, cached response.
+			'account'       => (string) apply_filters( 'edit_profile_url', admin_url( 'profile.php' ), 0, 'admin' ), // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's own filter.
+			'lost_password' => (string) wp_lostpassword_url(),
+			'register'      => get_option( 'users_can_register' ) ? (string) wp_registration_url() : '',
+		);
 	}
 
 	/**
@@ -150,6 +303,12 @@ class App_Config_Controller extends Base_Controller {
 		$accent   = \Jetonomy\Settings::accent_color( $settings );
 		$logo     = \Jetonomy\absolute_url( (string) ( $settings['logo_url'] ?? '' ) ) ?? '';
 		$login_bg = '';
+
+		if ( '' === $logo ) {
+			// No Jetonomy logo: use the WordPress Site Icon (Customizer > Site
+			// Identity), the square mark the app shows beside the community name.
+			$logo = (string) get_site_icon_url( 192 );
+		}
 
 		return array(
 			'accent_color' => $accent,

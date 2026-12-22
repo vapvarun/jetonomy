@@ -1,0 +1,103 @@
+{
+ "journey": "C.member.profile-edit",
+ "free": "5a10168f",
+ "pro": null,
+ "walked_at": "2026-12-22T07:28:51Z",
+ "walker": "Sonnet walker F, Jetonomy 2.2.2 release, free-only",
+ "env": {
+  "mode": "free",
+  "site": "http://localhost:8195",
+  "themes": [
+   "reign-theme"
+  ],
+  "viewports": [
+   1440,
+   390
+  ],
+  "schemes": [
+   "light",
+   "dark"
+  ],
+  "browser": "headless Chromium via chrome-devtools MCP",
+  "locale": "en_US"
+ },
+ "proposed_checks": [],
+ "checks": {
+  "c-member-profile-edit.1": {
+   "result": "pass",
+   "evidence": "Display name and bio saved and shown on profile and topic author line."
+  },
+  "c-member-profile-edit.2": {
+   "result": "pass",
+   "evidence": "wp-admin Biographical Info equals community bio."
+  },
+  "c-member-profile-edit.3": {
+   "result": "pass",
+   "evidence": "wp-admin bio change shows on profile."
+  },
+  "c-member-profile-edit.4": {
+   "result": "pass",
+   "evidence": "Valid name part 200; unrelated name 400 jetonomy_invalid_display_name."
+  },
+  "c-member-profile-edit.5": {
+   "result": "pass",
+   "evidence": "nickname=admin then display admin: 400."
+  },
+  "c-member-profile-edit.6": {
+   "result": "pass",
+   "evidence": "Avatar upload with crop shows in header and topic (replies not separately checked)."
+  },
+  "c-member-profile-edit.7": {
+   "result": "pass",
+   "evidence": "Without upload cap: \"Your Gravatar is used as your photo.\", no file control."
+  },
+  "c-member-profile-edit.8": {
+   "result": "pass",
+   "evidence": "Avatar POST 403."
+  },
+  "c-member-profile-edit.9": {
+   "result": "pass",
+   "evidence": "Join request answer row listed, email on by default."
+  },
+  "c-member-profile-edit.10": {
+   "result": "pass",
+   "evidence": "Opt-out persists; later approval created the notification and sent no mail."
+  },
+  "c-member-profile-edit.11": {
+   "result": "pass",
+   "evidence": "Another member opening the edit URL gets their own form."
+  },
+  "c-member-profile-edit.12": {
+   "result": "pass",
+   "evidence": "Empty display_name keeps the old one."
+  },
+  "c-member-profile-edit.13": {
+   "result": "pass",
+   "evidence": "207-char first name and 2027-char bio saved; profile at 390 has no sideways scroll."
+  },
+  "c-member-profile-edit.14": {
+   "result": "pass",
+   "evidence": "Remove avatar falls back to default avatar."
+  },
+  "c-member-profile-edit.15": {
+   "result": "pass",
+   "evidence": "Offline save: \"Failed to save profile.\", text kept."
+  },
+  "c-member-profile-edit.16": {
+   "result": "untested",
+   "evidence": "untested: needs Pro (free-only walk)"
+  },
+  "c-member-profile-edit.17": {
+   "result": "pass",
+   "evidence": "390 dark: contrast 12 / 10.2, scrollWidth 390."
+  },
+  "c-member-profile-edit.18": {
+   "result": "pass",
+   "evidence": "Silenced finn edits bio: 200 and shown; silence lifted."
+  },
+  "c-member-profile-edit.19": {
+   "result": "pass",
+   "evidence": "Username set as display, first/last option stays selectable and saves back."
+  }
+ }
+}

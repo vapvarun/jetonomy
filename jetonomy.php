@@ -3,7 +3,7 @@
  * Plugin Name: Jetonomy
  * Plugin URI:  https://store.wbcomdesigns.com/jetonomy/
  * Description: Next-gen discussion platform for WordPress - forums, Q&A, and more.
- * Version:     2.2.0
+ * Version:     2.2.2
  * Requires at least: 6.7
  * Requires PHP: 8.1
  * Author:      Wbcom Designs
@@ -32,7 +32,7 @@ if ( version_compare( PHP_VERSION, '8.1', '<' ) ) {
 	return;
 }
 
-define( 'JETONOMY_VERSION', '2.2.0' );
+define( 'JETONOMY_VERSION', '2.2.2' );
 // Schema milestone, deliberately ahead of JETONOMY_VERSION, and it has to be.
 //
 // The rule_lookup index is now in CREATE TABLE, so a fresh install gets it from
@@ -51,7 +51,7 @@ define( 'JETONOMY_VERSION', '2.2.0' );
 // upgrade block and Migration_1_9_3 never ran there. Keep this in step with
 // the newest key in Migrator::get_migrations() or the newest migration is
 // silently dead on exactly the sites that need it.
-define( 'JETONOMY_DB_VERSION', '2.2.0' ); // Schema milestone, not the release number (see Migrator::get_migrations()).
+define( 'JETONOMY_DB_VERSION', '2.2.2.1' ); // Schema milestone, not the release number (see Migrator::get_migrations()).
 define( 'JETONOMY_FILE', __FILE__ );
 define( 'JETONOMY_DIR', plugin_dir_path( __FILE__ ) );
 define( 'JETONOMY_URL', plugin_dir_url( __FILE__ ) );
@@ -1084,7 +1084,7 @@ function jetonomy_content_to_plain( string $content ): string {
 	// ENT_QUOTES so &#039; and &quot; resolve too - the app showed both to the
 	// member composing a quote. ENT_HTML5 so &apos; and the named entities a
 	// pasted-in editor emits resolve rather than surviving as literals.
-	$text = html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+	$text = html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' ); // decode-ok: content_plain is plain text by contract (tags already stripped); every print escapes it.
 
 	// Tidy the newlines the substitutions above introduced, without flattening
 	// the paragraph structure a quote or an excerpt reads back.
@@ -1176,7 +1176,7 @@ function jetonomy_render_markdown_images( string $content ): string {
 		// whitespace, '<' or ')'.
 		'/!\[([^\]]*)\]\(\s*(?:<a\b[^>]*>)?\s*([^)<>\s]+)\s*(?:<\/a>)?\s*\)/i',
 		static function ( array $m ): string {
-			$url = esc_url( html_entity_decode( $m[2], ENT_QUOTES, 'UTF-8' ), array( 'http', 'https' ) );
+			$url = esc_url( html_entity_decode( $m[2], ENT_QUOTES, 'UTF-8' ), array( 'http', 'https' ) ); // decode-ok: the decoded URL goes straight into esc_url() limited to http and https.
 			if ( '' === $url ) {
 				return $m[0]; // Not a safe http(s) URL - leave the text alone.
 			}

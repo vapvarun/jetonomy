@@ -375,7 +375,7 @@ abstract class Importer {
 	 * @param string|null $text Source value.
 	 */
 	protected static function plain_text( ?string $text ): string {
-		return wp_strip_all_tags( html_entity_decode( (string) $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+		return wp_strip_all_tags( html_entity_decode( (string) $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ); // decode-ok: wp_strip_all_tags() runs after the decode, so the result is plain text.
 	}
 
 	/**
@@ -942,7 +942,7 @@ abstract class Importer {
 		$seen       = array();
 
 		foreach ( array_unique( $matches[1] ) as $found ) {
-			$raw_url = html_entity_decode( $found, ENT_QUOTES, 'UTF-8' );
+			$raw_url = html_entity_decode( $found, ENT_QUOTES, 'UTF-8' ); // decode-ok: a URL matched against the uploads path; not printed.
 
 			// Match on the path: the body may carry a protocol-relative URL (wpForo
 			// writes those) or an http:// one on a site now on https.

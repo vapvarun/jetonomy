@@ -40,4 +40,37 @@ class LinkPreviewRefusalTest extends WP_UnitTestCase {
 		$this->assertSame( $shapes[0], $shapes[1], 'no DNS and loopback answer alike' );
 		$this->assertSame( $shapes[0], $shapes[2], 'no DNS and cloud metadata answer alike' );
 	}
+
+	/**
+	 * The fetch path behind a URL the guard accepts, with its three filters.
+	 *
+	 * @covers-existing
+	 */
+	public function test_a_public_url_runs_the_fetch_and_its_filters(): void {
+		$seen = array();
+		foreach ( array( 'jetonomy_link_preview_providers', 'jetonomy_link_preview_user_agent', 'jetonomy_link_preview_data' ) as $hook ) {
+			add_filter(
+				$hook,
+				function ( $value ) use ( $hook, &$seen ) {
+					$seen[] = $hook;
+					return $value;
+				}
+			);
+		}
+		// A public IP literal needs no DNS; the response is canned, so nothing leaves the box.
+		add_filter(
+			'pre_http_request',
+			fn() => array(
+				'headers'  => array( 'content-type' => 'text/html' ),
+				'body'     => '<html><head><title>Canned page</title><meta property="og:title" content="Canned page"></head><body></body></html>',
+				'response' => array( 'code' => 200, 'message' => 'OK' ),
+				'cookies'  => array(),
+			)
+		);
+
+		$data = $this->preview( 'http://93.184.215.14/page' )->get_data();
+
+		$this->assertSame( 'Canned page', $data['title'] );
+		$this->assertSame( array( 'jetonomy_link_preview_providers', 'jetonomy_link_preview_user_agent', 'jetonomy_link_preview_data' ), array_values( array_unique( $seen ) ) );
+	}
 }

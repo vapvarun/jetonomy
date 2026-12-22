@@ -1,12 +1,12 @@
 {
   "journey": "C.member.reply-quote",
-  "free": "74528ddd",
-  "pro": "69d28a8",
-  "walked_at": "2026-11-10T11:47:26.722936Z",
-  "walker": "release 2.0.7 free walk wave 11 (Sonnet)",
+  "free": "46a7afcd",
+  "pro": "64cbeb2",
+  "walked_at": "2026-12-16T14:52:03Z",
+  "walker": "QA-WD agent, Jetonomy 2.2.1 release walk",
   "env": {
-    "mode": "free stack, Pro inactive",
-    "site": "http://localhost:8912",
+    "mode": "combo",
+    "site": "https://forums.local",
     "themes": [
       "reign-theme"
     ],
@@ -15,80 +15,67 @@
       390
     ],
     "schemes": [
-      "light",
-      "dark"
+      "light"
     ],
-    "browser": "Chromium via Playwright MCP",
-    "locale": "en_US (ar for RTL checks)"
+    "browser": "headless Chromium via chrome-devtools MCP",
+    "locale": "en_US"
   },
   "checks": {
     "c-member-reply-quote.1": {
       "result": "pass",
-      "evidence": "bob on a Show & Tell topic clicked the icon-only Quote (aria-label Quote) on alice's reply 1478 -> composer prefilled with <blockquote class=jt-quote><cite>Alice Chen</cite> + her text; typed a line and Post Reply -> reply 1559 renders the blockquote (3px inline-start bar, padding 16px) with Alice Chen attribution.",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/rq1-posted.png"
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob clicked Quote on alice's reply 1659: composer prefilled with <blockquote class=jt-quote><cite>Alice Chen</cite>...; posted -> reply 2677 renders the blockquote with her cite and text preserved."
     },
     "c-member-reply-quote.2": {
       "result": "pass",
-      "evidence": "Clicked Reply on 1478 -> chip 'Replying to / Alice Chen / quoted first line / x'; posted -> reply 1561 shows 'in reply to Alice Chen' linking to #reply-1478 (DB parent_id=1478).",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/rq2-chip.png"
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Reply on alice's reply: composer chip reads 'Replying to | Alice Chen | “This deserves more votes. It is a small change with an outsized impact on day-to…”'; the posted quote-reply (parent_id 1659) shows 'in reply to Alice Chen' linking to #reply-1659 and her profile."
     },
     "c-member-reply-quote.3": {
       "result": "pass",
-      "evidence": "Clicked the chip's cancel -> chip gone; posted -> reply 1560 has no 'in reply to' and DB parent_id is NULL."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Clicked the 'Cancel reply' control on the chip: chip disappeared; posting then stored parent_id NULL (reply 2678)."
     },
     "c-member-reply-quote.4": {
       "result": "pass",
-      "evidence": "Seeded bob reply 1562 (ul of 3 items, pre/code block, 130-char URL); Quote -> editor keeps ul, pre and linked URL; posted reply 1563 keeps all three inside the blockquote. 1440: docSW 1440, no overflow (overflow-wrap anywhere). 390: docSW 390 and the pre scrolls inside itself (overflow-x auto), nothing spills.",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/rq4-390.png"
+      "evidence": "bob's reply with intro paragraph, 2-item list, code block and a 100-char URL; Quote puts blockquote.jt-quote in the editor keeping ul/li, pre/code and the link; at 390 the quote and editor do not overflow (scrollWidth 390)."
     },
     "c-member-reply-quote.5": {
       "result": "pass",
-      "evidence": "bob on closed /announcements/t/scheduled-maintenance-on-saturday-what-to-expect/: reply buttons are only Vote up / Vote down / Report, no Quote, no Reply, no composer; Closed pill shown.",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/rq5-closed.png"
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob on closed topics 490/492: no Quote or Reply buttons and no composer."
     },
     "c-member-reply-quote.6": {
       "result": "pass",
-      "evidence": "Guest on reply 1478: only the Log in to vote control, no Quote or Reply buttons rendered.",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/rq6-guest.png"
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Guest on a topic with replies: replies carry no Quote or Reply buttons at all (hidden); the login prompt link is wp-login.php?redirect_to=<topic>."
     },
     "c-member-reply-quote.7": {
       "result": "pass",
-      "evidence": "Created a real member, replied, then wp_delete_user -> reply 1564 author_id 0. Card shows '[deleted]' as author; Quote prefilled <cite>[deleted]</cite> with the text, not blank.",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/rq7-deleted.png"
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Quote on a reply by a deleted account (reply 2422): the cite reads '[deleted]', not blank."
     },
     "c-member-reply-quote.8": {
       "result": "pass",
-      "evidence": "bob made private reply 1565 on his topic. bob sees it with Private badge and no Quote; alice (member_b) sees only 'Private reply, visible to the topic author and moderators.' with no buttons, and the private text is absent from her page HTML and from GET /posts/390/replies.",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/rq8-alice.png"
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob's private reply 2737 and a reply that quotes it (parent 2737, 2738): both come back is_private=true with empty content for alice and for guest (tombstone), never the quoted text."
     },
     "c-member-reply-quote.9": {
       "result": "pass",
-      "evidence": "Site language ar (html dir=rtl). Quoted aisha's Arabic reply 1236 and posted 1567 -> blockquote direction rtl, border bar on the right (3px right, 0 left), Arabic text right-aligned.",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/rq9-rtl.png"
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Quoted Aisha's Arabic reply on an LTR site: blockquote direction rtl (dir=auto), cite stays ltr, text-align start; the posted Arabic reply paragraph also renders rtl."
     },
     "c-member-reply-quote.10": {
       "result": "pass",
-      "evidence": "Reign dark toggle on: blockquote bg rgb(52,55,63) on page rgb(35,38,47); text contrast 7.4:1, cite 6.13:1, bar vs quote 6.13:1 and vs page 7.78:1.",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/rq10-dark.png"
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Dark mode: quote bar border-left 3px oklch(0.79) light grey on dark bg, text oklch(0.84), quote background dark surface; clearly visible."
     },
     "c-member-reply-quote.11": {
       "result": "pass",
-      "evidence": "Decision observed: Quote posts a threaded reply, DB parent_id=1478 for reply 1559, and it renders 'in reply to Alice Chen' like Reply. Behaviour matches the line's 'today parent_id is set'."
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Quote posts as a threaded reply: parent_id is set to the quoted reply (1659), same as Reply - 'decide' option 2 is what the code does today."
     },
     "c-member-reply-quote.12": {
       "result": "pass",
-      "evidence": "Dark quote bar rgb(185,186,188) measured 6.13:1 vs the quote background and 7.78:1 vs the page (>=3:1 UI border).",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/rq10-dark.png"
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Dark mode quote bar is oklch L 0.79 on a dark surface (L about 0.27), well above the old 12%-white bar."
     },
     "c-member-reply-quote.13": {
       "result": "pass",
-      "evidence": "Guest on reply 1564 (deleted account) shows '[deleted]' with no OP badge; the same topic's author replies show OP.",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/rq6-guest.png"
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Reply 2422 from a deleted account shows [deleted] with .jt-avatar-anon and no OP badge."
     },
     "c-member-reply-quote.14": {
       "result": "pass",
-      "evidence": "Private reply 1565 (bob's own) and private reply 1566 (alice's, readable by topic author bob): bob's buttons are Reply / More options / Edit / Make Public / Delete and Vote up / Vote down / Reply / Report respectively - no Quote on either.",
-      "screenshot": "/Users/varundubey/Documents/work-artifacts/screenshots/w11/rq14-bob.png"
+      "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob's own private reply: action row has Reply, More options, Edit, Make Public, Delete, React - no Quote. As test_moderator, the private reply 2475 renders only its tombstone label, no buttons."
     }
   },
   "proposed_checks": []

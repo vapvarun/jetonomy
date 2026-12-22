@@ -553,4 +553,19 @@ class ModerationWalkFixesTest extends WP_UnitTestCase {
 		);
 		return (string) ob_get_clean();
 	}
+
+	/** A held reply in the moderation queue carries its open report count, like a held post. */
+	public function test_queue_rows_carry_pending_report_count_for_replies(): void {
+		$space = $this->space();
+		$post  = $this->topic( $space, $this->author );
+		$reply = $this->reply( $post, $this->author, array( 'status' => 'pending' ) );
+		$this->flag( 'reply', $reply, $this->reporter );
+		$this->flag( 'reply', $reply, $this->moderator, 'offensive' );
+
+		$rows = $this->rest( 'GET', '/moderation/queue', array( 'type' => 'reply' ), $this->admin )->get_data()['data'];
+		$row  = current( array_filter( $rows, static fn( $r ) => (int) $r->id === $reply ) );
+
+		$this->assertNotFalse( $row, 'held reply is in the queue' );
+		$this->assertSame( 2, (int) ( $row->flag_count ?? 0 ) );
+	}
 }

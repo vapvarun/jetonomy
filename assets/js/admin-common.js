@@ -83,8 +83,8 @@
 			rulePreview: {
 				whoFallback: __( 'People who match this rule', 'jetonomy' ),
 				chooseType:  __( 'Choose who this rule lets in. Nothing changes until you add the rule.', 'jetonomy' ),
-				/* translators: 1: who the rule matches (e.g. "Everyone"), 2: space label, lowercase. */
-				confirmOpen: __( '%1$s will be let in to this private %2$s and can take part right away. Continue?', 'jetonomy' ),
+				/* translators: 1: who the rule matches (e.g. "Everyone"), 2: space label, lowercase, 3: what they may do (e.g. "read and report posts and replies"). */
+				confirmOpen: __( '%1$s will be let in to this private %2$s and can %3$s right away. Continue?', 'jetonomy' ),
 				confirmOpenLabel: __( 'Add rule', 'jetonomy' ),
 				/* translators: %s: the rule in plain words, e.g. "Everyone can read, post, reply, vote and report." */
 				added:       __( 'Rule added: %s', 'jetonomy' ),
@@ -265,8 +265,11 @@
 		initMediaUploaders: function() {
 			var self = this;
 
-			$(document).on('click', '#space-cover-upload', function(e) {
+			// One picker for every cover field: the space edit screen and the category add form and edit modal.
+			// Each acts on its own .jetonomy-media-upload block (hidden value, preview).
+			$(document).on('click', '#space-cover-upload, .jetonomy-cover-upload', function(e) {
 				e.preventDefault();
+				var $box = $(this).closest('.jetonomy-media-upload');
 				var frame = wp.media({
 					title: self.i18n.selectImage,
 					button: { text: self.i18n.useImage },
@@ -276,8 +279,8 @@
 
 				frame.on('select', function() {
 					var attachment = frame.state().get('selection').first().toJSON();
-					$('#space-cover-image').val(attachment.url);
-					var $preview = $('#space-cover-preview');
+					$box.find('input[type="hidden"]').first().val(attachment.url);
+					var $preview = $box.find('.jetonomy-cover-preview');
 					if ($preview.find('img').length) {
 						$preview.find('img').attr('src', attachment.url);
 					} else {
@@ -291,8 +294,9 @@
 
 			$(document).on('click', '.jetonomy-remove-cover', function(e) {
 				e.preventDefault();
-				$('#space-cover-image').val('');
-				$('#space-cover-preview').hide().find('img').attr('src', '');
+				var $box = $(this).closest('.jetonomy-media-upload');
+				$box.find('input[type="hidden"]').first().val('');
+				$box.find('.jetonomy-cover-preview').hide().find('img').attr('src', '');
 			});
 		},
 
@@ -358,6 +362,7 @@
 					parent_id: $('#cat-parent').val(),
 					icon: ($('input[name="icon"]', '#jetonomy-add-category-form').filter(':checked').val() || ''),
 					color: $('#cat-color').val(),
+					cover_image: $('#cat-cover').val(),
 					visibility: $('#cat-visibility').val()
 				}).done(function(res) {
 					if (res.success) {
@@ -393,6 +398,12 @@
 				})();
 				$('#edit-cat-visibility').val($link.data('visibility'));
 				$('#edit-cat-id').data('edit-token', $link.attr('data-edit-token') || '');
+				(function () {
+					var cover = String($link.attr('data-cover') || '');
+					var $preview = $('#edit-cat-cover').val(cover).closest('.jetonomy-media-upload').find('.jetonomy-cover-preview');
+					$preview.find('img').attr('src', cover);
+					$preview.toggle('' !== cover);
+				})();
 
 				// Re-initialize color picker in modal
 				var $color = $('#edit-cat-color');
@@ -428,6 +439,7 @@
 					description: $('#edit-cat-description').val(),
 					parent_id: $('#edit-cat-parent').val(),
 					color: $('#edit-cat-color').val(),
+					cover_image: $('#edit-cat-cover').val(),
 					visibility: $('#edit-cat-visibility').val()
 				};
 				// No chosen icon = leave the stored one alone (it may be outside the picker's set).
@@ -796,6 +808,7 @@
 				settings.who_can_post = whoCanPost || '';
 				settings.who_can_reply = whoCanReply || '';
 				settings.require_approval = requireApproval ? '1' : '0';
+				settings.mature = $('#ss-mature').is(':checked') ? '1' : '0';
 				settings.allow_voting = allowVoting ? '1' : '0';
 				// Save null when empty so Space::get_posts_per_page() can resolve via the
 				// space → global → 20 fallback chain. Coercing empty to 20 here would
@@ -1285,7 +1298,8 @@
 				var opensAll  = ('everyone' === ruleType || 'logged_in' === ruleType) && '1' === String($btn.data('private'));
 				var asked     = opensAll
 					? self.confirmAsync(
-						(i18n.confirmOpen || '').replace('%1$s', $('#rule-type option:selected').text()).replace('%2$s', SPACE),
+						(i18n.confirmOpen || '').replace('%1$s', $('#rule-type option:selected').text()).replace('%2$s', SPACE)
+							.replace('%3$s', ((i18n.grants || {})[$('#rule-grants').val()]) || (i18n.grants || {}).read || ''),
 						{ confirmLabel: i18n.confirmOpenLabel }
 					)
 					: Promise.resolve(true);

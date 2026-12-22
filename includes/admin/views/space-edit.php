@@ -592,8 +592,11 @@ $edit_url   = admin_url( 'admin.php?page=jetonomy-spaces&action=edit&space_id=' 
 						'variant' => 'compact',
 						'icon'    => 'lock',
 						'title'   => __( 'No access rules', 'jetonomy' ),
-						/* translators: %s: the singular space label, lowercase (e.g. space, group). */
-						'body'    => sprintf( __( 'Only this %s\'s visibility and join policy decide who gets in. Add a rule to let more people in by role, capability, trust level or membership.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
+						'body'    => 'public' === ( $space->visibility ?? '' )
+							/* translators: 1: the singular space label, lowercase (e.g. space, group). 2: plural member label, lowercase (e.g. members). */
+							? sprintf( __( 'This %1$s is Public, so everyone can read it. Adding a role, capability, trust level or membership rule switches it to Private: then only its %2$s and people who match a rule get in.', 'jetonomy' ), \Jetonomy\space_label( false, true ), \Jetonomy\jetonomy_label( 'member', true, true ) )
+							/* translators: %s: the singular space label, lowercase (e.g. space, group). */
+							: sprintf( __( 'Only this %s\'s visibility and join policy decide who gets in. Add a rule to let more people in by role, capability, trust level or membership.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
 					),
 					'cell'      => static function ( $rule, string $key ) use ( $space ): void {
 						// Membership rules store a raw level id; the adapter
@@ -615,7 +618,12 @@ $edit_url   = admin_url( 'admin.php?page=jetonomy-spaces&action=edit&space_id=' 
 								break;
 							case 'value':
 								echo esc_html( $display_value );
-								if ( 'membership' === $rule->rule_type && ! empty( $rule->rule_value ) && ! \Jetonomy\Adapters\Adapter_Registry::membership_level_available( (string) $rule->rule_value ) ) {
+								$jt_closed = 'membership' === $rule->rule_type && ! empty( $rule->rule_value ) ? \Jetonomy\Adapters\Adapter_Registry::membership_level_closed_note( (string) $rule->rule_value ) : '';
+								if ( '' !== $jt_closed ) {
+									// Still there, closed for now: keep the rule, it lets people back in once reopened.
+									echo ' <span class="jt-rule-unavailable">' . esc_html__( 'Closed for now', 'jetonomy' ) . '</span>';
+									echo '<span class="description jt-rule-unavailable__why">' . esc_html( $jt_closed ) . '</span>';
+								} elseif ( 'membership' === $rule->rule_type && ! empty( $rule->rule_value ) && ! \Jetonomy\Adapters\Adapter_Registry::membership_level_available( (string) $rule->rule_value ) ) {
 									$jt_kind = (string) ( $described['kind'] ?? '' );
 									echo ' <span class="jt-rule-unavailable">' . esc_html(
 										'' !== $jt_kind
@@ -751,6 +759,15 @@ $edit_url   = admin_url( 'admin.php?page=jetonomy-spaces&action=edit&space_id=' 
 							<label>
 								<input type="checkbox" id="ss-require-approval" value="1" <?php checked( ! empty( $space_settings['require_approval'] ) ); ?>>
 								<?php /* translators: 1: topic label, plural lowercase. 2: reply label, plural lowercase. */ echo esc_html( sprintf( __( 'New %1$s and %2$s require moderator approval before publishing', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', true, true ), \Jetonomy\jetonomy_label( 'reply', true, true ) ) ); ?>
+							</label>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Mature Content', 'jetonomy' ); ?></th>
+						<td>
+							<label>
+								<input type="checkbox" id="ss-mature" value="1" <?php checked( ! empty( $space_settings['mature'] ) ); ?>>
+								<?php esc_html_e( 'Mark as mature. The mobile app keeps it hidden until a reader turns on mature content.', 'jetonomy' ); ?>
 							</label>
 						</td>
 					</tr>

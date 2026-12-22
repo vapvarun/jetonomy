@@ -138,6 +138,12 @@
       "permission_callback": "REST_Auth::auth_mutation(caps=manage_options; opts=)",
       "reason": "auth_mutation(manage_options): stricter than the settings form's delegated jetonomy_manage_settings, because an app token reaches further than a logged-in screen. Only keys in Settings::schema() are accepted (unknown key 400), every value goes through the form's sanitizer, secrets are masked. Observed: a subscriber and a jetonomy_manage_settings delegate are refused 403, an administrator passes (SettingsWriteRouteTest)."
     },
+    "GET /jetonomy/v1/app/counts": {
+      "audience": "public",
+      "permission_callback": "__return_true",
+      "reason": "__return_true gate; observed signed out: 401 from the handler. Member-only in practice: the counts are the caller's own unread notifications and conversations; 403 while the app is off.",
+      "observed_anon": 401
+    },
     "GET /jetonomy/v1/app/config": {
       "audience": "public",
       "permission_callback": "__return_true",

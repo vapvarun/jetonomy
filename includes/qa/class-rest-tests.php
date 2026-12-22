@@ -787,6 +787,7 @@ class REST_Tests {
 			return is_array( $d ) ? (string) ( $d['code'] ?? '' ) : '';
 		};
 		$bn_owns_bridge = class_exists( '\\BuddyNext\\App\\AppConnectService' );
+		add_filter( 'jetonomy_app_enabled', '__return_true', 98 ); // An app door: judged with the app on (a Free-only site has it off).
 		$r              = $this->rest( 'POST', '/auth/app-connect', array( 'scheme' => 'nope', 'bridge_token' => 'nope' ), $this->admin_id );
 		$code           = $err_code( $r );
 
@@ -817,6 +818,20 @@ class REST_Tests {
 				"HTTP {$r2->get_status()} code={$code2}"
 			);
 		}
+		remove_filter( 'jetonomy_app_enabled', '__return_true', 98 );
+
+		// 31c. Core's authorize-application door: a reconnect of one of our app installs replaces its old credential, and
+		// a third-party app (whose app_id core allows to be the same on every device) keeps all of its credentials.
+		$this->test_core_door_reconnect();
+
+		// 31d. Every door that issues an app credential reads \Jetonomy\app_enabled(), the same answer as /app/config.
+		$this->test_app_off_doors();
+
+		// 31e. The password field takes the account password only, never an application password.
+		$this->test_app_password_is_not_a_password();
+
+		// 31f. Both erase paths leave no row pointing at the member, in every table either path covers (Free + Pro).
+		$this->test_erase_leaves_no_row();
 
 		// 32. Space RSS feed (1.5.0) — loopback HTTP because the feed is a
 		// rewrite route, not REST. A public space serves RSS 2.0; a private/
@@ -1191,6 +1206,36 @@ class REST_Tests {
 			'missing accent_color / features block'
 		);
 
+		// I1b-I1d: the shared app contract keys the kit gate reads, and a config_version that moves only on a real change.
+		$this->check(
+			'I1b: config carries contract_version, min_app_version, time, branding, legal and links in the shared shape',
+			is_array( $data )
+				&& 1 === ( $data['contract_version'] ?? null )
+				&& is_string( $data['min_app_version'] ?? null )
+				&& is_array( $data['time'] ?? null ) && isset( $data['time']['site_timezone'], $data['time']['gmt_offset'], $data['time']['server_utc'] )
+				&& is_array( $data['branding'] ?? null ) && isset( $data['branding']['app_name'], $data['branding']['accent_color'], $data['branding']['color_scheme_default'] )
+				&& is_array( $data['legal'] ?? null ) && array_key_exists( 'privacy_url', $data['legal'] ) && ( $data['legal']['terms_url'] ?? null ) === ( $data['legal']['eula_url'] ?? false )
+				&& is_array( $data['links'] ?? null ) && \Jetonomy\route_url( 'moderation' ) === ( $data['links']['moderation'] ?? '' ) && wp_lostpassword_url() === ( $data['links']['lost_password'] ?? '' ),
+			wp_json_encode( array_intersect_key( (array) $data, array_flip( array( 'contract_version', 'time', 'branding', 'legal', 'links' ) ) ) )
+		);
+		$as_member = $data['links']['account'] ?? '';
+		$visitor   = wp_get_current_user()->ID;
+		wp_set_current_user( 0 );
+		$as_guest = $this->rest( 'GET', '/app/config' )->get_data();
+		wp_set_current_user( $visitor );
+		$this->check( 'I1e: the public, cached config is the same for a signed-in member and a guest', '' !== $as_member && $as_member === ( $as_guest['links']['account'] ?? null ) && ( $data['config_version'] ?? '' ) === ( $as_guest['config_version'] ?? null ), $as_member . ' / ' . ( $as_guest['links']['account'] ?? '' ) );
+		$v1    = (string) ( $data['config_version'] ?? '' );
+		$again = $this->rest( 'GET', '/app/config' )->get_data();
+		$this->check( 'I1c: config_version is a hash that holds between requests (the server clock is not part of it)', 32 === strlen( $v1 ) && $v1 === ( $again['config_version'] ?? '' ), $v1 . ' / ' . ( $again['config_version'] ?? '' ) );
+		$change = static function ( array $config ): array {
+			$config['app_name'] = 'QA renamed community';
+			return $config;
+		};
+		add_filter( 'jetonomy_app_config', $change );
+		$changed = $this->rest( 'GET', '/app/config' )->get_data();
+		remove_filter( 'jetonomy_app_config', $change );
+		$this->check( 'I1d: config_version changes when the filtered payload changes', '' !== $v1 && ( $changed['config_version'] ?? $v1 ) !== $v1 );
+
 		// I2: GET /feed — global cross-space home feed (default sort=hot).
 		$r    = $this->rest( 'GET', '/feed' );
 		$data = $r->get_data();
@@ -1204,6 +1249,633 @@ class REST_Tests {
 		// I4: GET /feed?sort=top — windowed top sort is accepted.
 		$r = $this->rest( 'GET', '/feed', array( 'sort' => 'top' ) );
 		$this->check( 'I4: GET /feed?sort=top â 200', 200 === $r->get_status(), "HTTP {$r->get_status()}" );
+
+		$this->test_app_deltas();
+		$this->test_etags();
+
+		// EA1: the app is Pro-only, so only Pro names the app the site expects (JET-PL-08).
+		$expected = $this->rest( 'GET', '/app/config' )->get_data()['expected_app'] ?? null;
+		$this->check( 'EA1: /app/config names the expected app (jetonomy unless white-labelled) with Pro active, and sends no key without Pro', defined( 'JETONOMY_PRO_VERSION' ) ? apply_filters( 'jetonomy_pro_expected_app', 'jetonomy' ) === $expected : null === $expected, wp_json_encode( $expected ) );
+	}
+
+	/**
+	 * DL1-DL6: the app's cheap refresh, `since` on /notifications and /feed?sort=new, and GET /app/counts (JET-PL-06).
+	 */
+	private function test_app_deltas(): void {
+		$was   = get_current_user_id();
+		$uid   = $this->test_user_id;
+		$all   = $this->rest( 'GET', '/notifications', array( 'limit' => 100 ), $uid )->get_data();
+		$rows  = (array) ( $all['data'] ?? array() );
+		$early = $this->rest( 'GET', '/notifications', array( 'since' => '2000-01-01T00:00:00Z' ), $uid )->get_data();
+		$head  = (string) ( $rows[0]['created_at_gmt'] ?? '2000-01-01T00:00:00Z' );
+		$after = (array) ( $this->rest( 'GET', '/notifications', array( 'since' => $head ), $uid )->get_data()['data'] ?? array() );
+		$newer = array_filter( $after, static fn( $n ) => strcmp( (string) $n['created_at_gmt'], $head ) >= 0 );
+		$this->check(
+			'DL1: /notifications?since returns only rows at or after it (whole seconds, so a same-second row is not lost), and an early since returns the full total',
+			( $early['meta']['total'] ?? -1 ) === ( $all['meta']['total'] ?? -2 ) && count( $newer ) === count( $after ),
+			'total ' . ( $all['meta']['total'] ?? '?' ) . ' / since-early ' . ( $early['meta']['total'] ?? '?' ) . ' / after-head ' . count( $after )
+		);
+
+		$bad = $this->rest( 'GET', '/notifications', array( 'since' => 'not-a-time' ), $uid );
+		$this->check( 'DL2: an unparseable since is 400 rest_invalid_param', 400 === $bad->get_status() && 'rest_invalid_param' === ( $bad->get_data()['code'] ?? '' ), "HTTP {$bad->get_status()}" );
+
+		$feed  = (array) ( $this->rest( 'GET', '/feed', array( 'sort' => 'new' ), $uid )->get_data()['data'] ?? array() );
+		$older = (string) ( $feed[ count( $feed ) - 1 ]['created_at_gmt'] ?? '2000-01-01T00:00:00Z' );
+		// since is inclusive: one second past the page's oldest row must drop exactly the page rows older than that.
+		$since = gmdate( 'Y-m-d\\TH:i:s\\Z', (int) strtotime( $older ) + 1 );
+		$want  = count( array_filter( $feed, static fn( $p ) => strcmp( (string) $p['created_at_gmt'], $since ) >= 0 ) );
+		$delta = (array) ( $this->rest( 'GET', '/feed', array( 'sort' => 'new', 'since' => $since ), $uid )->get_data()['data'] ?? array() );
+		$ok    = array() === array_filter( $delta, static fn( $p ) => strcmp( (string) $p['created_at_gmt'], $since ) < 0 );
+		$this->check( 'DL3: /feed?sort=new&since returns only topics created at or after it', $feed && $ok && count( $delta ) === $want, count( $feed ) . ' -> ' . count( $delta ) . " (want {$want})" );
+
+		$hot = $this->rest( 'GET', '/feed', array( 'since' => $older ), $uid );
+		$this->check( 'DL4: since with an offset-ordered sort (hot) is 400, never silently ignored', 400 === $hot->get_status() && 'rest_invalid_param' === ( $hot->get_data()['code'] ?? '' ), "HTTP {$hot->get_status()}" );
+
+		add_filter( 'jetonomy_app_enabled', '__return_true', 98 ); // An app route: judged with the app on.
+		$guest = $this->rest( 'GET', '/app/counts', array(), 0 );
+		$c     = $this->rest( 'GET', '/app/counts', array(), $uid );
+		$cd    = (array) $c->get_data();
+		$bell  = (int) ( $this->rest( 'GET', '/notifications/unread-count', array(), $uid )->get_data()['count'] ?? -1 );
+		// With messaging off the route is not registered at all, and /app/counts answers null.
+		$msg   = isset( rest_get_server()->get_routes()['/jetonomy/v1/conversations/unread-count'] ) ? $this->rest( 'GET', '/conversations/unread-count', array(), $uid ) : null;
+		$want  = $msg && 200 === $msg->get_status() ? (int) ( $msg->get_data()['data']['unread_count'] ?? -1 ) : null;
+		$this->check(
+			'DL5: /app/counts is 401 for a guest; for a member it matches /notifications/unread-count and /conversations/unread-count (null when messaging is off)',
+			401 === $guest->get_status() && 200 === $c->get_status() && ( $cd['notifications'] ?? null ) === $bell && array_key_exists( 'messages', $cd ) && $cd['messages'] === $want,
+			"guest {$guest->get_status()} member {$c->get_status()} " . wp_json_encode( $cd ) . " bell {$bell} msg " . wp_json_encode( $want )
+		);
+		remove_filter( 'jetonomy_app_enabled', '__return_true', 98 );
+
+		add_filter( 'jetonomy_app_enabled', '__return_false', 99 );
+		$off = $this->rest( 'GET', '/app/counts', array(), $uid );
+		remove_filter( 'jetonomy_app_enabled', '__return_false', 99 );
+		wp_set_current_user( $was );
+		$this->check( 'DL6: app off → /app/counts is refused 403 jetonomy_app_disabled', 403 === $off->get_status() && 'jetonomy_app_disabled' === ( $off->get_data()['code'] ?? '' ), "HTTP {$off->get_status()}" );
+	}
+
+	/**
+	 * ET1-ET4: ETag + 304 on the routes the app re-reads on focus (JET-PL-05).
+	 */
+	private function test_etags(): void {
+		$was  = get_current_user_id();
+		$send = static function ( string $route, string $tag = '' ): \WP_REST_Response {
+			$request = new \WP_REST_Request( 'GET', '/jetonomy/v1' . $route );
+			if ( '' !== $tag ) {
+				$request->set_header( 'If-None-Match', $tag );
+			}
+			return rest_ensure_response( rest_do_request( $request ) );
+		};
+
+		$config = $send( '/app/config' );
+		$tag    = (string) ( $config->get_headers()['ETag'] ?? '' );
+		$replay = $send( '/app/config', $tag );
+		$this->check( 'ET1: /app/config ETag is its config_version; a replay is an empty 304', '"' . ( $config->get_data()['config_version'] ?? '' ) . '"' === $tag && 304 === $replay->get_status() && null === $replay->get_data(), "{$tag} -> HTTP {$replay->get_status()}" );
+
+		wp_set_current_user( $this->test_user_id );
+		$ok = true;
+		foreach ( array( '/spaces', '/categories' ) as $route ) {
+			$tag = (string) ( $send( $route )->get_headers()['ETag'] ?? '' );
+			$ok  = $ok && '' !== $tag && 304 === $send( $route, $tag )->get_status() && 200 === $send( $route, '"stale"' )->get_status();
+		}
+		$this->check( 'ET2: /spaces and /categories answer 304 on their ETag and 200 on a stale one', $ok );
+
+		$me     = $send( '/users/me' );
+		$tag    = (string) ( $me->get_headers()['ETag'] ?? '' );
+		$replay = $send( '/users/me', $tag );
+		$this->check( 'ET3: /users/me replays as a private 304', 304 === $replay->get_status() && str_contains( (string) ( $replay->get_headers()['Cache-Control'] ?? '' ), 'private' ), "HTTP {$replay->get_status()}" );
+
+		wp_set_current_user( $this->admin_id );
+		$other = $send( '/users/me', $tag );
+		$this->check( "ET4: another member sending that /users/me ETag gets their own 200, never a 304", 200 === $other->get_status() && (int) ( $other->get_data()['user_id'] ?? 0 ) === $this->admin_id, "HTTP {$other->get_status()}" );
+		wp_set_current_user( $was );
+	}
+
+	/**
+	 * CN1-CN3: core's authorize-application door replaces an app install's earlier credential, only for our apps.
+	 */
+	/**
+	 * ID1-ID6: the idempotency key on topic and reply creates (Idempotency::run).
+	 *
+	 * @param int $post_id A topic the test user may reply to.
+	 */
+	private function test_idempotent_create( int $post_id ): void {
+		global $wpdb;
+		// The admin is the main sender, so the test member's new-member topic limit stays for the approval tests.
+		$uid   = 1;
+		// Posting earns the admin reputation and deleting the topic keeps it (by design), so give it back at the end.
+		$rep_was = (int) ( \Jetonomy\Models\UserProfile::find_by_user( $uid )->reputation ?? 0 );
+		$posts = \Jetonomy\table( 'posts' );
+		$key   = 'qa-idem-' . wp_generate_password( 12, false );
+		$title = 'QA idempotent ' . $key;
+		$body  = array(
+			'title'             => $title,
+			'content'           => '<p>Sent twice.</p>',
+			'type'              => 'discussion',
+			'client_request_id' => $key,
+		);
+		$route = '/spaces/' . $this->space->id . '/posts';
+		$count = static fn() => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$posts} WHERE title = %s", $title ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+		$first  = $this->rest( 'POST', $route, $body, $uid );
+		$second = $this->rest( 'POST', $route, $body, $uid );
+		$id     = (int) ( $first->get_data()['id'] ?? 0 );
+		if ( $id ) {
+			$this->cleanup[] = array( 'type' => 'post_rest', 'id' => $id );
+		}
+		$this->check(
+			'ID1: the same client_request_id twice creates one topic; the repeat returns it with 200',
+			201 === $first->get_status() && 200 === $second->get_status() && $id && (int) ( $second->get_data()['id'] ?? 0 ) === $id && 1 === $count(),
+			"first {$first->get_status()} second {$second->get_status()} rows {$count()}"
+		);
+
+		// The key is the member's own: another member sending the same id creates their own topic.
+		// The member's topic counter is put back after, so the approval tests keep their daily allowance.
+		$rate_key  = 'jetonomy_rate_' . $this->test_user_id . '_create_posts';
+		$rate_was  = get_transient( $rate_key );
+		$other = $this->rest( 'POST', $route, array_merge( $body, array( 'title' => $title . ' member' ) ), $this->test_user_id );
+		false === $rate_was ? delete_transient( $rate_key ) : set_transient( $rate_key, $rate_was, DAY_IN_SECONDS );
+		$oid   = (int) ( $other->get_data()['id'] ?? 0 );
+		if ( $oid ) {
+			$this->cleanup[] = array( 'type' => 'post_rest', 'id' => $oid );
+		}
+		wp_set_current_user( $this->test_user_id );
+		$this->check( 'ID2: the same id from another member is a new topic', 201 === $other->get_status() && $oid !== $id, "HTTP {$other->get_status()}" );
+
+		if ( $post_id ) {
+			$reply = array(
+				'content'           => '<p>Reply sent twice.</p>',
+				'client_request_id' => $key,
+			);
+			$r1    = $this->rest( 'POST', '/posts/' . $post_id . '/replies', $reply, $uid );
+			$r2    = $this->rest( 'POST', '/posts/' . $post_id . '/replies', $reply, $uid );
+			$rid   = (int) ( $r1->get_data()['id'] ?? 0 );
+			if ( $rid ) {
+				$this->cleanup[] = array( 'type' => 'reply_rest', 'id' => $rid );
+			}
+			$this->check(
+				'ID3: a reply with the same id twice is one reply (the key is scoped per route, so the topic key does not collide)',
+				201 === $r1->get_status() && 200 === $r2->get_status() && $rid && (int) ( $r2->get_data()['id'] ?? 0 ) === $rid,
+				"first {$r1->get_status()} second {$r2->get_status()}"
+			);
+		}
+
+		// While another connection holds the create window, a repeat is refused with 409, not created.
+		$held = new \wpdb( DB_USER, DB_PASSWORD, DB_NAME, DB_HOST );
+		$lock = 'jt_' . md5( $wpdb->prefix . 'idem_' . md5( 'post:' . (int) $this->space->id . '|' . $uid . '|' . $key . '-busy' ) );
+		$got  = 1 === (int) $held->get_var( $held->prepare( 'SELECT GET_LOCK(%s, 0)', $lock ) );
+		$busy = $this->rest( 'POST', $route, array_merge( $body, array( 'client_request_id' => $key . '-busy' ) ), $uid );
+		$held->query( $held->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+		$held->close();
+		$this->check(
+			'ID4: a repeat while the first is still running gets 409 jt_request_in_progress and creates nothing',
+			$got && 409 === $busy->get_status() && 'jt_request_in_progress' === ( $busy->get_data()['code'] ?? '' ) && 1 === $count(),
+			"lock {$got} HTTP {$busy->get_status()} rows {$count()}"
+		);
+
+		// A topic deleted since the first send: the retry creates it again instead of returning nothing.
+		if ( $id ) {
+			\Jetonomy\Models\Post::delete( $id );
+			$again = $this->rest( 'POST', $route, $body, $uid );
+			$aid   = (int) ( $again->get_data()['id'] ?? 0 );
+			if ( $aid ) {
+				$this->cleanup[] = array( 'type' => 'post_rest', 'id' => $aid );
+			}
+			$this->check( 'ID5: a retry after the topic was deleted creates it again', 201 === $again->get_status() && $aid && $aid !== $id, "HTTP {$again->get_status()}" );
+		}
+
+		$bad = $this->rest( 'POST', $route, array_merge( $body, array( 'client_request_id' => 'no spaces!' ) ), $uid );
+		$this->check( 'ID6: an id that is not 8-64 letters, digits, - or _ is refused with 400', 400 === $bad->get_status(), "HTTP {$bad->get_status()}" );
+
+		// The shared app kit's outbox sends the key as an Idempotency-Key header instead of a body field.
+		$hkey   = wp_generate_uuid4();
+		wp_set_current_user( $uid );
+		$h1 = rest_do_request( ( static function () use ( $route, $title, $hkey ) {
+			$req = new \WP_REST_Request( 'POST', '/jetonomy/v1' . $route );
+			$req->set_body_params( array( 'title' => $title . ' header', 'content' => '<p>Header key.</p>', 'type' => 'discussion' ) );
+			$req->set_header( 'Idempotency-Key', $hkey );
+			return $req;
+		} )() );
+		$h2 = rest_do_request( ( static function () use ( $route, $title, $hkey ) {
+			$req = new \WP_REST_Request( 'POST', '/jetonomy/v1' . $route );
+			$req->set_body_params( array( 'title' => $title . ' header', 'content' => '<p>Header key.</p>', 'type' => 'discussion' ) );
+			$req->set_header( 'Idempotency-Key', $hkey );
+			return $req;
+		} )() );
+		$hid = (int) ( $h1->get_data()['id'] ?? 0 );
+		if ( $hid ) {
+			$this->cleanup[] = array( 'type' => 'post_rest', 'id' => $hid );
+		}
+		$this->check(
+			'ID7: the same Idempotency-Key header twice (the app kit outbox) creates one topic; the repeat returns it with 200',
+			201 === $h1->get_status() && 200 === $h2->get_status() && $hid && (int) ( $h2->get_data()['id'] ?? 0 ) === $hid,
+			"first {$h1->get_status()} second {$h2->get_status()}"
+		);
+		$bad_req = new \WP_REST_Request( 'POST', '/jetonomy/v1' . $route );
+		$bad_req->set_body_params( array( 'title' => $title . ' bad header', 'content' => '<p>x</p>', 'type' => 'discussion' ) );
+		$bad_req->set_header( 'Idempotency-Key', 'no spaces!' );
+		$hb = rest_do_request( $bad_req );
+		$this->check( 'ID8: a malformed Idempotency-Key header is refused with 400 and creates nothing', 400 === $hb->get_status(), "HTTP {$hb->get_status()}" );
+		$rep_now = (int) ( \Jetonomy\Models\UserProfile::find_by_user( $uid )->reputation ?? 0 );
+		if ( $rep_now !== $rep_was ) {
+			\Jetonomy\Models\UserProfile::_apply_reputation_delta( $uid, $rep_was - $rep_now );
+		}
+		wp_set_current_user( $this->test_user_id );
+	}
+
+	/**
+	 * Run a deleted member's queued erase now. The erase is a queued job, and Action Scheduler's own runner only fires
+	 * after this request ends (or WP-Cron holds it), so a test reads the finished erase on every site.
+	 *
+	 * @param int $uid Deleted member.
+	 */
+	private function drain_erase_job( int $uid ): void {
+		$erase_hook = \Jetonomy\Privacy::ERASE_HOOK;
+		$erase_args = array( $uid, get_current_blog_id(), 1 );
+		for ( $slice = 0; $slice < 50; $slice++ ) {
+			\Jetonomy\Queue::cancel( $erase_hook, $erase_args );
+			do_action_ref_array( $erase_hook, $erase_args );
+			$next = array_values( array_filter( \Jetonomy\Queue::pending_args( $erase_hook ), static fn( $a ) => (int) ( $a[0] ?? 0 ) === $uid ) );
+			if ( ! $next ) {
+				break;
+			}
+			$erase_args = $next[0];
+		}
+	}
+
+	/**
+	 * ER1-ER2: plant a row for a throwaway member in every column the erase covers (Privacy_Backfill::columns(), the
+	 * one list Free and Pro both feed), run the personal-data erasers, then wp_delete_user(), and expect no row left
+	 * that points at the member. Reading the live list means a table added later is covered without touching this test.
+	 */
+	private function test_erase_leaves_no_row(): void {
+		global $wpdb;
+		$columns = \Jetonomy\Privacy_Backfill::columns();
+
+		// Cleared only when the ACCOUNT goes, by design: an erasure keeps the account, so other members' blocks of it
+		// and Pro's "created by" pointers on site-owned records still name a live member.
+		$delete_only = array( table( 'blocked_users' ) . '.blocked_id' );
+		if ( class_exists( '\Jetonomy_Pro\Privacy' ) ) {
+			$ref = new \ReflectionClassConstant( '\Jetonomy_Pro\Privacy', 'PRO_NULLIFY_TABLES' );
+			foreach ( (array) $ref->getValue() as $pair ) {
+				$delete_only[] = $wpdb->prefix . 'jt_pro_' . $pair[0] . '.' . $pair[1];
+			}
+		}
+
+		$run = function ( bool $delete_account ) use ( $wpdb, $columns, $delete_only ): array {
+			$email = 'jt-qa-erase-' . wp_generate_password( 8, false ) . '@example.com';
+			$uid   = (int) wp_insert_user(
+				array(
+					'user_login' => 'jt_qa_erase_' . wp_generate_password( 8, false ),
+					'user_email' => $email,
+					'user_pass'  => wp_generate_password( 20 ),
+					'role'       => 'subscriber',
+				)
+			);
+			$planted = array();
+			$failed  = array();
+			foreach ( $columns as $c ) {
+				$row = $this->plant_row( $c['table'], $c['column'], $c['where'], $uid );
+				if ( null === $row ) {
+					$failed[] = $c['table'] . '.' . $c['column'] . ': ' . $wpdb->last_error;
+					continue;
+				}
+				$planted[] = $c + array( 'pk' => $row );
+			}
+
+			if ( $delete_account ) {
+				require_once ABSPATH . 'wp-admin/includes/user.php';
+				wp_delete_user( $uid );
+				$this->drain_erase_job( $uid );
+			} else {
+				foreach ( (array) apply_filters( 'wp_privacy_personal_data_erasers', array() ) as $eraser ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's own filter.
+					for ( $page = 1; $page <= 50; $page++ ) {
+						$res = call_user_func( $eraser['callback'], $email, $page );
+						if ( ! is_array( $res ) || ! empty( $res['done'] ) ) {
+							break;
+						}
+					}
+				}
+			}
+
+			$left = array();
+			foreach ( $planted as $c ) {
+				$key = $c['table'] . '.' . $c['column'];
+				if ( ! $delete_account && in_array( $key, $delete_only, true ) ) {
+					continue;
+				}
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table and column come from the plugin's own list.
+				$n = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$c['table']} WHERE {$c['column']} = %d" . ( '' !== $c['where'] ? " AND {$c['where']}" : '' ), $uid ) );
+				if ( $n > 0 ) {
+					$left[] = $key;
+				}
+			}
+
+			// Remove what was planted, whatever the erase did to it (anonymized rows stay behind by design).
+			foreach ( $planted as $c ) {
+				// The erase hands a planted space to a site admin, so purge it the real way: a raw row delete left that
+				// hand-over membership and its activity row behind on every run.
+				if ( \Jetonomy\table( 'spaces' ) === $c['table'] && ! empty( $c['pk']['id'] ) ) {
+					\Jetonomy\Space_Purge::purge( (int) $c['pk']['id'] );
+					continue;
+				}
+				$wpdb->delete( $c['table'], $c['pk'] ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+			}
+			if ( ! $delete_account ) {
+				require_once ABSPATH . 'wp-admin/includes/user.php';
+				wp_delete_user( $uid );
+				$this->drain_erase_job( $uid );
+			}
+			return array( count( $planted ), $left, $failed );
+		};
+
+		foreach ( array( false, true ) as $delete_account ) {
+			[ $count, $left, $failed ] = $run( $delete_account );
+			$label = $delete_account ? 'ER2: wp_delete_user()' : 'ER1: the personal-data erasers';
+			$this->check( "{$label} leave no row pointing at the member ({$count} columns planted)", $count > 0 && ! $left && ! $failed, 'left: ' . implode( ', ', $left ) . ( $failed ? ' | not planted: ' . implode( '; ', $failed ) : '' ) );
+		}
+	}
+
+	/**
+	 * Insert one row whose $column names the member, filling every other required column from the table's own schema.
+	 *
+	 * @param string $table  Full table name.
+	 * @param string $column Column that holds the member's id.
+	 * @param string $where  Extra condition from the column list, as "col = 'value'" (field_values: object_type).
+	 * @param int    $uid    Member.
+	 * @return array<string,mixed>|null Primary-key values of the new row, or null when the insert failed.
+	 */
+	private function plant_row( string $table, string $column, string $where, int $uid ): ?array {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- the plugin's own table name.
+		$cols = $wpdb->get_results( "SHOW COLUMNS FROM {$table}" );
+		if ( ! $cols ) {
+			return null;
+		}
+		$data = array();
+		$pk   = array();
+		foreach ( $cols as $col ) {
+			$name = $col->Field; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- MySQL's own key.
+			$type = strtolower( (string) $col->Type ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+			if ( 'PRI' === $col->Key ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+				$pk[] = $name;
+			}
+			if ( false !== strpos( (string) $col->Extra, 'auto_increment' ) ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+				continue;
+			}
+			if ( $name === $column ) {
+				$data[ $name ] = $uid;
+			} elseif ( preg_match( '/^enum\((.+?)\)/', $type, $m ) ) {
+				$data[ $name ] = trim( explode( ',', $m[1] )[0], "'" );
+			} elseif ( preg_match( '/int|decimal|float|double/', $type ) ) {
+				$data[ $name ] = wp_rand( 100000000, 2000000000 ); // Distinct, so no unique key collides with real rows.
+			} elseif ( preg_match( '/date|time/', $type ) ) {
+				$data[ $name ] = current_time( 'mysql', true );
+			} elseif ( 'json' === $type ) {
+				$data[ $name ] = '{}';
+			} else {
+				$len           = preg_match( '/\((\d+)\)/', $type, $m ) ? (int) $m[1] : 64;
+				$data[ $name ] = substr( 'q' . wp_generate_password( 19, false ), 0, max( 1, $len ) );
+			}
+		}
+		if ( preg_match( "/^\s*([a-z_]+)\s*=\s*'([^']*)'\s*$/", $where, $m ) ) {
+			$data[ $m[1] ] = $m[2];
+		}
+		if ( false === $wpdb->insert( $table, $data ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+			return null;
+		}
+		$keys = array();
+		foreach ( $pk as $name ) {
+			$keys[ $name ] = $data[ $name ] ?? (int) $wpdb->insert_id;
+		}
+		return $keys;
+	}
+
+	/**
+	 * AP1-AP3: an application password typed into /auth/login's password field is refused like a wrong password.
+	 */
+	private function test_app_password_is_not_a_password(): void {
+		$pass = wp_generate_password( 20 );
+		$uid  = wp_insert_user(
+			array(
+				'user_login' => 'qa_apppw_' . wp_generate_password( 6, false ),
+				'user_email' => 'qa-apppw-' . wp_generate_password( 6, false ) . '@example.com',
+				'user_pass'  => $pass,
+				'role'       => 'subscriber',
+			)
+		);
+		if ( is_wp_error( $uid ) ) {
+			$this->check( 'AP: throwaway member created', false, $uid->get_error_message() );
+			return;
+		}
+		// A live app request is a REST request on an app-password-capable site; WP-CLI is neither, so say so, as a real
+		// request would. Without this the old code could not show the hole.
+		add_filter( 'application_password_is_api_request', '__return_true' );
+		add_filter( 'wp_is_application_passwords_available', '__return_true' );
+		add_filter( 'jetonomy_app_enabled', '__return_true', 98 );
+
+		$created = \WP_Application_Passwords::create_new_application_password( $uid, array( 'name' => 'QA phone' ) );
+		$app_pw  = is_array( $created ) ? (string) $created[0] : '';
+		$login   = get_userdata( $uid )->user_login;
+		$count   = static fn() => count( \WP_Application_Passwords::get_user_application_passwords( $uid ) );
+		$sign    = function ( string $password, bool $mint ) use ( $login ) {
+			$r = $this->rest(
+				'POST',
+				'/auth/login',
+				array(
+					'user_login'         => $login,
+					'user_password'      => $password,
+					'issue_app_password' => $mint,
+				),
+				0
+			);
+			wp_set_current_user( 0 );
+			return $r;
+		};
+
+		$web = $sign( $app_pw, false );
+		$this->check( 'AP1: an application password as the password does not start a web session (refused like a wrong password)', '' !== $app_pw && 200 !== $web->get_status() && 'jetonomy_invalid_credentials' === ( $web->get_data()['code'] ?? '' ), "HTTP {$web->get_status()}" );
+
+		$mint = $sign( $app_pw, true );
+		$this->check( 'AP2: an application password as the password mints no new credential', 200 !== $mint->get_status() && 1 === $count(), "HTTP {$mint->get_status()} passwords {$count()}" );
+
+		$real = $sign( $pass, false );
+		$this->check( 'AP3: the account password still signs in', 200 === $real->get_status(), "HTTP {$real->get_status()}" );
+
+		// AP4-AP5: the shared app login (kit LoginScreen) sends user, username and password, not user_login / user_password.
+		// AP1-AP3 used most of this minute's five sign-ins; start a fresh window so the 429 does not mask the answer.
+		delete_transient( 'jt_auth_login_' . md5( \Jetonomy\client_ip() ?: 'unknown' ) );
+		$kit = $this->rest(
+			'POST',
+			'/auth/login',
+			array(
+				'user'               => $login,
+				'username'           => $login,
+				'password'           => $pass,
+				'issue_app_password' => true,
+				'device_name'        => 'QA phone',
+			),
+			0
+		);
+		wp_set_current_user( 0 );
+		$minted = $kit->get_data()['app_password'] ?? array();
+		$this->check( 'AP4: the shared app login field names sign in and mint an app password for that member', 200 === $kit->get_status() && $login === ( $minted['username'] ?? '' ) && '' !== ( $minted['password'] ?? '' ), "HTTP {$kit->get_status()}" );
+		$empty = $this->rest( 'POST', '/auth/login', array( 'user' => $login, 'password' => '' ), 0 );
+		wp_set_current_user( 0 );
+		$this->check( 'AP5: an empty password under the app field names is still 400 jetonomy_missing_credentials', 400 === $empty->get_status() && 'jetonomy_missing_credentials' === ( $empty->get_data()['code'] ?? '' ), "HTTP {$empty->get_status()}" );
+
+		remove_filter( 'application_password_is_api_request', '__return_true' );
+		remove_filter( 'wp_is_application_passwords_available', '__return_true' );
+		remove_filter( 'jetonomy_app_enabled', '__return_true', 98 );
+		require_once ABSPATH . 'wp-admin/includes/user.php';
+		wp_delete_user( $uid );
+		wp_set_current_user( $this->admin_id );
+	}
+
+	/**
+	 * AO1-AO7: with the app off (a Free-only site), /app/config says so and no door issues an app credential.
+	 */
+	private function test_app_off_doors(): void {
+		$on        = \Jetonomy\app_enabled();
+		$free_only = ! defined( 'JETONOMY_PRO_VERSION' );
+		$this->check( 'AO1: /app/config reports the helper\'s app state, and a Free-only site has the app off', $on === ( $this->rest( 'GET', '/app/config' )->get_data()['app_enabled'] ?? null ) && ! ( $free_only && $on ), ( $on ? 'on' : 'off' ) . ( $free_only ? ' (Free only)' : ' (Pro)' ) );
+
+		$pass = wp_generate_password( 20 );
+		$uid  = wp_insert_user(
+			array(
+				'user_login' => 'qa_app_off_' . wp_generate_password( 6, false ),
+				'user_email' => 'qa-app-off-' . wp_generate_password( 6, false ) . '@example.com',
+				'user_pass'  => $pass,
+				'role'       => 'subscriber',
+			)
+		);
+		if ( is_wp_error( $uid ) ) {
+			$this->check( 'AO: throwaway member created', false, $uid->get_error_message() );
+			return;
+		}
+		$login = get_userdata( $uid )->user_login;
+		$count = static fn() => count( \WP_Application_Passwords::get_user_application_passwords( $uid ) );
+		$sign  = function () use ( $login, $pass ) {
+			return $this->rest(
+				'POST',
+				'/auth/login',
+				array(
+					'user_login'         => $login,
+					'user_password'      => $pass,
+					'issue_app_password' => true,
+					'device_name'        => 'QA phone',
+					'app_id'             => 'jetonomy',
+				),
+				0
+			);
+		};
+
+		add_filter( 'jetonomy_app_enabled', '__return_false', 99 );
+
+		$this->check( 'AO2: app off → /app/config app_enabled is false even though Pro set it true', false === ( $this->rest( 'GET', '/app/config' )->get_data()['app_enabled'] ?? null ) );
+
+		$r = $sign();
+		wp_set_current_user( 0 );
+		$this->check(
+			'AO3: app off → password sign-in asking for an app password is refused 403 jetonomy_app_disabled and mints nothing',
+			403 === $r->get_status() && 'jetonomy_app_disabled' === ( $r->get_data()['code'] ?? '' ) && 0 === $count(),
+			"HTTP {$r->get_status()} passwords {$count()}"
+		);
+
+		// Called directly: on a BuddyNext site the route is not registered (BN owns the bridge), the gate must still hold.
+		$req = new \WP_REST_Request( 'POST', '/jetonomy/v1/auth/app-connect' );
+		$req->set_body_params( array( 'scheme' => 'jetonomyapp', 'bridge_token' => 'x' ) );
+		wp_set_current_user( $uid );
+		$ex = ( new \Jetonomy\API\Auth_Controller() )->app_connect( $req );
+		$this->check( 'AO4: app off → the app-connect exchange is refused 403 before the bridge token is read', is_wp_error( $ex ) && 'jetonomy_app_disabled' === $ex->get_error_code() && 0 === $count() );
+
+		$core = function ( string $success_url ) {
+			return wp_is_authorize_application_password_request_valid(
+				array(
+					'app_name'    => 'QA',
+					'app_id'      => wp_generate_uuid4(),
+					'success_url' => $success_url,
+				),
+				wp_get_current_user()
+			);
+		};
+		$ours  = $core( 'jetonomyapp://auth' );
+		$third = $core( 'https://example.com/callback' );
+		$this->check(
+			'AO5: app off → core\'s authorize screen refuses the Jetonomy app, and still lets a third-party app through',
+			is_wp_error( $ours ) && in_array( 'jetonomy_app_disabled', $ours->get_error_codes(), true ) && true === $third,
+			is_wp_error( $ours ) ? implode( ',', $ours->get_error_codes() ) : 'allowed'
+		);
+
+		$bn = (array) apply_filters( 'buddynext_app_connect_schemes', array() );
+		$this->check( 'AO6: app off → the Jetonomy scheme is not handed to BuddyNext\'s bridge', ! in_array( 'jetonomyapp', $bn, true ), implode( ',', $bn ) );
+
+		remove_filter( 'jetonomy_app_enabled', '__return_false', 99 );
+
+		if ( $on ) {
+			add_filter( 'wp_is_application_passwords_available', '__return_true' ); // Core offers them only on HTTPS or a local site; AO7 tests the app switch.
+			$r = $sign();
+			remove_filter( 'wp_is_application_passwords_available', '__return_true' );
+			wp_set_current_user( 0 );
+			$this->check( 'AO7: app on again → the same sign-in gets its app password', 200 === $r->get_status() && ! empty( $r->get_data()['app_password'] ) && 1 === $count(), "HTTP {$r->get_status()} passwords {$count()}" );
+		}
+
+		require_once ABSPATH . 'wp-admin/includes/user.php';
+		wp_delete_user( $uid );
+		wp_set_current_user( $this->admin_id );
+	}
+
+	private function test_core_door_reconnect(): void {
+		if ( ! wp_is_application_passwords_available_for_user( $this->admin_id ) ) {
+			$this->skip( 'CN1: core-door reconnect', 'application passwords unavailable' );
+			return;
+		}
+		$user    = get_userdata( $this->admin_id );
+		$connect = static function ( string $app_id, string $success_url, string $name ) use ( $user ): array {
+			// What wp-admin/authorize-application.php does: validate the request, then create the credential.
+			wp_is_authorize_application_password_request_valid(
+				array(
+					'app_name'    => $name,
+					'app_id'      => $app_id,
+					'success_url' => $success_url,
+				),
+				$user
+			);
+			$created = \WP_Application_Passwords::create_new_application_password(
+				$user->ID,
+				array(
+					'name'   => $name,
+					'app_id' => $app_id,
+				)
+			);
+			return is_wp_error( $created ) ? array() : $created[1];
+		};
+		$live    = static function ( string $uuid ) use ( $user ): bool {
+			return null !== \WP_Application_Passwords::get_user_application_password( $user->ID, $uuid );
+		};
+
+		$ours  = wp_generate_uuid4();
+		$first = $connect( $ours, 'jetonomyapp://auth', 'QA Jetonomy core door 1' );
+		$again = $connect( $ours, 'jetonomyapp://auth', 'QA Jetonomy core door 2' );
+		$this->check( 'CN1: reconnecting our app through core\'s door removes the old credential', ! empty( $first['uuid'] ) && ! $live( $first['uuid'] ) );
+		$this->check( 'CN2: the new credential stays', ! empty( $again['uuid'] ) && $live( $again['uuid'] ) );
+
+		// Other plugins may prune by app_id for every app, so this checks Jetonomy's own rule: a request that hands the
+		// credential to a scheme we do not ship sets no replace marker, so Jetonomy retires nothing for it.
+		$theirs = wp_generate_uuid4();
+		$key    = ( new \ReflectionMethod( \Jetonomy\Integrations\App_Connect::class, 'core_connect_key' ) )->invoke( null, $user->ID, $theirs );
+		wp_is_authorize_application_password_request_valid(
+			array(
+				'app_name'    => 'QA third-party app',
+				'app_id'      => $theirs,
+				'success_url' => 'https://example.test/callback',
+			),
+			$user
+		);
+		$this->check( 'CN3: a third-party app (same app_id on every device, not our scheme) is never marked for replacing', false === get_transient( $key ) );
+
+		if ( ! empty( $again['uuid'] ) ) {
+			\WP_Application_Passwords::delete_application_password( $user->ID, $again['uuid'] );
+		}
 	}
 
 	/**
@@ -1301,6 +1973,9 @@ class REST_Tests {
 				$this->cleanup[] = array( 'type' => 'reply_rest', 'id' => $sub_reply_id );
 			}
 		}
+
+		// ID1-ID6: client_request_id makes a retried create return the first result instead of a second row.
+		$this->test_idempotent_create( $sub_post_id );
 
 		// H37: Subscriber can vote on a post (the admin-created test post).
 		if ( $this->post_id ) {
@@ -2086,34 +2761,42 @@ class REST_Tests {
 		$r = $this->rest( 'DELETE', '/users/me', array( 'confirm' => 'DELETE' ), $this->admin_id );
 		$this->check( 'K3: admin DELETE /users/me → 403', 403 === $r->get_status(), "HTTP {$r->get_status()}" );
 
-		// K4: correct password + confirm → 200, default anonymize policy.
-		$r    = $this->rest(
-			'DELETE',
-			'/users/me',
-			array(
-				'password' => $password,
-				'confirm'  => 'DELETE',
-			),
-			$uid
+		// K4: correct password + confirm → 200: WordPress's erasure request is filed and emailed; nothing is deleted yet.
+		// Mail is stubbed: WP-CLI's PHP may have no working mailer, and this group tests the request, not delivery.
+		add_filter( 'pre_wp_mail', '__return_true' );
+		$send = function () use ( $password, $uid ) {
+			return $this->rest(
+				'DELETE',
+				'/users/me',
+				array(
+					'password' => $password,
+					'confirm'  => 'DELETE',
+				),
+				$uid
+			);
+		};
+		$r          = $send();
+		$data       = $r->get_data();
+		$request_id = (int) ( $data['request_id'] ?? 0 );
+		$request    = $request_id ? wp_get_user_request( $request_id ) : null;
+		$this->check( 'K4: DELETE /users/me → 200 with a pending erasure request', 200 === $r->get_status() && ! empty( $data['requested'] ) && empty( $data['deleted'] ) && 'request-pending' === ( $data['status'] ?? '' ), "HTTP {$r->get_status()} status=" . ( $data['status'] ?? '' ) );
+		$this->check(
+			'K4b: the request is core\'s remove_personal_data for the member\'s email, marked as started from the app',
+			$request && 'remove_personal_data' === $request->action_name && $request->email === get_userdata( $uid )->user_email && ! empty( $request->request_data[ \Jetonomy\Privacy::APP_DELETE_FLAG ] )
 		);
-		$data = $r->get_data();
-		$this->check( 'K4: DELETE /users/me → 200', 200 === $r->get_status(), "HTTP {$r->get_status()}" );
-		$this->check( 'K4: response confirms deletion', ! empty( $data['deleted'] ), 'deleted flag not set' );
-		$this->check( 'K4: content_policy = anonymized (default)', 'anonymized' === ( $data['content_policy'] ?? '' ), 'content_policy=' . ( $data['content_policy'] ?? '' ) );
+		wp_cache_delete( $uid, 'users' );
+		$this->check( 'K4c: nothing is deleted before the member confirms', (bool) get_userdata( $uid ) && ( ! $post_id || $uid === (int) \Jetonomy\Models\Post::find( $post_id )->author_id ) );
+		delete_transient( 'jt_auth_delete_account_' . md5( \Jetonomy\client_ip() ?: 'unknown' ) );
+		$again = $send();
+		$this->check( 'K4d: asking again reuses the same request instead of filing a second one', 200 === $again->get_status() && (int) ( $again->get_data()['request_id'] ?? 0 ) === $request_id, 'request_id=' . (int) ( $again->get_data()['request_id'] ?? 0 ) );
 
-		// The erase is a queued job, and Action Scheduler's own runner only fires after this request ends (or WP-Cron
-		// holds it): run this member's slices now, so K6-K9 read the finished erase on every site.
-		$erase_hook = \Jetonomy\Privacy::ERASE_HOOK;
-		$erase_args = array( $uid, get_current_blog_id(), 1 );
-		for ( $slice = 0; $slice < 50; $slice++ ) {
-			\Jetonomy\Queue::cancel( $erase_hook, $erase_args );
-			do_action_ref_array( $erase_hook, $erase_args );
-			$next = array_values( array_filter( \Jetonomy\Queue::pending_args( $erase_hook ), static fn( $a ) => (int) ( $a[0] ?? 0 ) === $uid ) );
-			if ( ! $next ) {
-				break;
-			}
-			$erase_args = $next[0];
-		}
+		// The member opens the confirmation link: core marks it confirmed, Jetonomy erases and deletes the account.
+		wp_set_current_user( 0 );
+		do_action( 'user_request_action_confirmed', $request_id ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's own action, fired as its confirm link does.
+		clean_post_cache( $request_id );
+		$this->check( 'K4e: confirming finishes the request without the site owner (request-completed)', 'request-completed' === get_post_status( $request_id ), (string) get_post_status( $request_id ) );
+
+		$this->drain_erase_job( $uid );
 
 		// K5: the WP account is gone. Checked against the DB row directly, not
 		// just get_userdata() — core's wp_delete_user() does not check the
@@ -2155,6 +2838,33 @@ class REST_Tests {
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$votes_after = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$votes_tbl} WHERE user_id = %d", $uid ) );
 		$this->check( 'K9: votes purged', 0 === $votes_after, "votes_after={$votes_after}" );
+
+		// K10: an erasure request the site owner filed (not from the app) still waits for the owner.
+		$other_email = 'jt-qa-del-owner-' . $ts . '@test.local';
+		$other       = (int) wp_insert_user(
+			array(
+				'user_login' => 'jt_qa_del_owner_' . $ts,
+				'user_pass'  => wp_generate_password( 20 ),
+				'user_email' => $other_email,
+				'role'       => 'subscriber',
+			)
+		);
+		$owner_req   = wp_create_user_request( $other_email, 'remove_personal_data' );
+		if ( $other && ! is_wp_error( $owner_req ) ) {
+			do_action( 'user_request_action_confirmed', $owner_req ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's own action.
+			clean_post_cache( $owner_req );
+			wp_cache_delete( $other, 'users' );
+			$this->check( 'K10: a request the site owner filed is not finished automatically', (bool) get_userdata( $other ) && 'request-confirmed' === get_post_status( $owner_req ), (string) get_post_status( $owner_req ) );
+			wp_delete_post( $owner_req, true );
+			require_once ABSPATH . 'wp-admin/includes/user.php';
+			wp_delete_user( $other );
+		} else {
+			$this->check( 'K10: owner-filed fixture created', false );
+		}
+		if ( $request_id ) {
+			wp_delete_post( $request_id, true );
+		}
+		remove_filter( 'pre_wp_mail', '__return_true' );
 
 		// Cleanup — the fixture rows are now anonymized (author_id = 0), not
 		// owned by any session, so remove them via the models rather than REST.

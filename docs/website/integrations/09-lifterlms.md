@@ -26,7 +26,7 @@ Jetonomy Pro detects LifterLMS automatically when both plugins are active. A **L
 4. Select the course, set the **Access level** to **Participate**.
 5. Click **Add Rule**.
 
-LifterLMS memberships also appear in the search - select a membership to gate a space by membership level instead of individual course enrollment. For what each **Access level** means, see [Access level](01-memberpress.md#access-level).
+LifterLMS memberships also appear in the search - select a membership to gate a space by membership level instead of individual course enrollment. For what each **Access level** means, see [Access level](01-memberpress.md#access-level). A visitor without it sees the membership's name and that access lasts while the membership is active (2.2.2); a course reads as something they join.
 
 ## Syncing Existing Students
 

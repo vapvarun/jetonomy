@@ -37,6 +37,8 @@ class AppConnectBridgeTest extends WP_UnitTestCase {
 
 	public function set_up(): void {
 		parent::set_up();
+		// These tests cover how a credential is issued; the app-on gate itself is AppLicenceGateTest.
+		add_filter( 'jetonomy_app_enabled', '__return_true' );
 		Schema::create_tables();
 
 		global $wp_rest_server;
@@ -58,6 +60,7 @@ class AppConnectBridgeTest extends WP_UnitTestCase {
 		remove_all_filters( 'jetonomy_app_connect_schemes' );
 		global $wp_rest_server;
 		$wp_rest_server = null;
+		remove_filter( 'jetonomy_app_enabled', '__return_true' );
 		parent::tear_down();
 	}
 

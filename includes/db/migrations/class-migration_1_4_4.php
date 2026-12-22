@@ -24,8 +24,10 @@ class Migration_1_4_4 {
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		// Add the column if an earlier install doesn't have it yet.
+		// gate-ok: DDL on our own table; table, key and column names are code constants.
 		$has_column = $wpdb->get_results( "SHOW COLUMNS FROM {$posts} LIKE 'flag_count'" );
 		if ( empty( $has_column ) ) {
+			// gate-ok: DDL on our own table; table, key and column names are code constants.
 			$wpdb->query( "ALTER TABLE {$posts} ADD COLUMN flag_count int(11) NOT NULL DEFAULT 0 AFTER view_count" );
 		}
 

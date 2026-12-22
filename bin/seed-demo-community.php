@@ -8,7 +8,13 @@
  * what an owner actually sees: long lists, missing avatars, empty counts,
  * awkward labels. This loads Jetonomy's own demo community (the one site
  * owners get from Setup -> Load demo data: 19 members with bios, 4 categories,
- * 20 spaces, ~220 topics over 90 days) and adds the shapes it lacks:
+ * 17 spaces, ~110 topics over 90 days) and adds the shapes it lacks:
+ *
+ *   - The QA fixture spaces the smoke runbook and walks name (Help Desk,
+ *     Troubleshooting, Bug Reports, General Discussion, Feature Requests,
+ *     Off-Topic Lounge, Insiders / Beta) in three fixture categories. Since
+ *     2.2.2 the shipped demo is a general community without them, so this
+ *     script creates them, with the demo members joined.
  *
  *   - Subcategories: Community > Local Chapters (14 city spaces, uneven, 5
  *     empty) and Product & Engineering > Labs (one archived space).
@@ -144,8 +150,35 @@ $post     = static function ( int $sid, int $author, string $title, string $body
 	return (int) $pid;
 };
 
+// 0. QA fixture categories and spaces the walks name (not in the shipped demo since 2.2.2).
+$fixture_cat = static function ( string $name, string $slug ) use ( $cat_id ) {
+	return $cat_id( $name ) ?: (int) Category::create( array( 'name' => $name, 'slug' => $slug, 'description' => 'QA fixture category.', 'visibility' => 'public' ) );
+};
+$fixture_cats = array(
+	'Community'             => $fixture_cat( 'Community', 'community' ),
+	'Product & Engineering' => $fixture_cat( 'Product & Engineering', 'product-engineering' ),
+	'Help & Support'        => $fixture_cat( 'Help & Support', 'help-support' ),
+);
+$fixture_spaces = array(
+	// title, slug, type, category, visibility, join policy.
+	array( 'General Discussion', 'general-discussion', 'forum', 'Community', 'public', 'open' ),
+	array( 'Off-Topic Lounge', 'off-topic-lounge', 'forum', 'Community', 'public', 'open' ),
+	array( 'Feature Requests', 'feature-requests', 'ideas', 'Product & Engineering', 'public', 'open' ),
+	array( 'Bug Reports', 'bug-reports', 'qa', 'Product & Engineering', 'public', 'open' ),
+	array( 'Help Desk', 'help-desk', 'qa', 'Help & Support', 'public', 'open' ),
+	array( 'Troubleshooting', 'troubleshooting', 'qa', 'Help & Support', 'public', 'open' ),
+	array( 'Insiders / Beta', 'insiders-beta', 'forum', 'Help & Support', 'private', 'approval' ),
+);
+foreach ( $fixture_spaces as [ $title, $slug, $type, $cat, $vis, $join ] ) {
+	$sid     = $make_space( array( 'title' => $title, 'slug' => $slug, 'type' => $type, 'category_id' => $fixture_cats[ $cat ], 'visibility' => $vis, 'join_policy' => $join, 'description' => "QA fixture space: {$title}." ) );
+	$joiners = 'private' === $vis ? array_slice( $members, 0, 6 ) : $members; // As the old demo: six insiders, everyone else in public spaces.
+	foreach ( $joiners as $mid ) {
+		SpaceMember::add( $sid, $mid, 'member', 'manual' );
+	}
+}
+
 // 1. Subcategory with a long list: Community > Local Chapters, 14 city spaces.
-$community = $cat_id( 'Community' );
+$community = $fixture_cats['Community'];
 $sub_cat   = static function ( string $name, int $parent, array $d ) use ( $cat_id ) {
 	$id = $cat_id( $name );
 	if ( $id ) {

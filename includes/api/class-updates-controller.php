@@ -100,7 +100,7 @@ class Updates_Controller extends Base_Controller {
 		}
 
 		if ( 'post' === $scope ) {
-			$data = Reply::ids_since( $id, $since_dt );
+			$data = Reply::ids_since( $id, $since_dt, get_current_user_id() );
 		} else {
 			// Space scope needs read access to that space (404 like a missing one);
 			// the global feed carries only published topic and reply activity in
@@ -139,34 +139,5 @@ class Updates_Controller extends Base_Controller {
 		$response->header( 'Cache-Control', 'no-cache' );
 
 		return $response;
-	}
-
-	/**
-	 * Normalize an ISO 8601 or MySQL datetime string to MySQL datetime format.
-	 *
-	 * Returns null if the value cannot be parsed.
-	 *
-	 * @param mixed $value
-	 * @return string|null
-	 */
-	private function normalize_datetime( mixed $value ): ?string {
-		if ( empty( $value ) ) {
-			return null;
-		}
-
-		$value = (string) $value;
-
-		// Already MySQL datetime format: YYYY-MM-DD HH:MM:SS.
-		if ( preg_match( '/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $value ) ) {
-			return $value;
-		}
-
-		// Try parsing as ISO 8601 (e.g. 2026-03-18T12:00:00Z or with offset).
-		$timestamp = strtotime( $value );
-		if ( false === $timestamp ) {
-			return null;
-		}
-
-		return gmdate( 'Y-m-d H:i:s', $timestamp );
 	}
 }

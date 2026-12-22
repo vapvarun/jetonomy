@@ -201,6 +201,24 @@ class Replies_Controller extends Base_Controller {
 	 * POST /posts/{post_id}/replies — Create a new reply.
 	 */
 	public function create_item( $request ) {
+		return Idempotency::run(
+			'reply:' . (int) $request->get_param( 'post_id' ), // A key reused for another topic is a different create.
+			$request,
+			fn() => $this->insert_item( $request ),
+			function ( int $id ) {
+				$reply = Reply::find( $id );
+				return $reply ? $this->prepare_reply( $reply ) : null;
+			}
+		);
+	}
+
+	/**
+	 * Create the reply; create_item() wraps this in the idempotency key.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return WP_REST_Response|\WP_Error
+	 */
+	private function insert_item( $request ) {
 		$user_id = $this->require_auth();
 		if ( is_wp_error( $user_id ) ) {
 			return $user_id;
@@ -465,6 +483,7 @@ class Replies_Controller extends Base_Controller {
 				return $this->validation_error( sprintf( /* translators: %s: the singular Reply label. */ __( '%s content is required.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply' ) ) );
 			}
 
+			\Jetonomy\Moderation\Moderation_Service::reset_hold_reason();
 			$moderation_action = apply_filters( 'jetonomy_check_content', null, array( 'content' => $content ), $space_id, $user_id );
 			if ( 'block' === $moderation_action ) {
 				return $this->validation_error( sprintf( /* translators: %s: the singular Topic or Reply label, lowercase. */ __( 'Your %s was blocked by our content policy.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply', false, true ) ) );
@@ -938,28 +957,29 @@ class Replies_Controller extends Base_Controller {
 	 */
 	private function get_create_args(): array {
 		return array(
-			'content'        => array(
+			Idempotency::PARAM => Idempotency::arg(),
+			'content'          => array(
 				'type'     => 'string',
 				'required' => true,
 			),
-			'parent_id'      => array(
+			'parent_id'        => array(
 				'type'     => 'integer',
 				'required' => false,
 				'minimum'  => 1,
 			),
-			'is_anonymous'   => array(
+			'is_anonymous'     => array(
 				'type'              => 'boolean',
 				'required'          => false,
 				'default'           => false,
 				'sanitize_callback' => 'rest_sanitize_boolean',
 			),
-			'is_private'     => array(
+			'is_private'       => array(
 				'type'              => 'boolean',
 				'required'          => false,
 				'default'           => false,
 				'sanitize_callback' => 'rest_sanitize_boolean',
 			),
-			'published_at'   => array(
+			'published_at'     => array(
 				'type'              => 'string',
 				'required'          => false,
 				'sanitize_callback' => 'sanitize_text_field',
@@ -968,7 +988,7 @@ class Replies_Controller extends Base_Controller {
 			// (class-extension.php link_on_create_reply()); declaring it makes it discoverable
 			// from the route schema. Must stay a CSV STRING: Pro's link_pending() does
 			// explode(',', $csv), not an array walk.
-			'attachment_ids' => array(
+			'attachment_ids'   => array(
 				'type'              => 'string',
 				'required'          => false,
 				'sanitize_callback' => 'sanitize_text_field',

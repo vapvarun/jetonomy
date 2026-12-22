@@ -64,7 +64,9 @@ class Template_Loader {
 				if ( count( $mod_space_ids ) === 1 ) {
 					$mod_first = \Jetonomy\Models\Space::find( (int) $mod_space_ids[0] );
 					if ( $mod_first ) {
-						wp_safe_redirect( route_url( 'space-moderation', $mod_first->slug ) );
+						// Keep the tab a link asked for (?view=approvals from a notice or the header badge).
+						$mod_keep = array_intersect_key( wp_unslash( $_GET ), array_flip( array( 'view', 'status' ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+						wp_safe_redirect( add_query_arg( array_map( 'sanitize_key', $mod_keep ), route_url( 'space-moderation', $mod_first->slug ) ) );
 						exit;
 					}
 				}
@@ -1106,7 +1108,7 @@ class Template_Loader {
 			return $label;
 		}
 
-		/* translators: 1: compose action e.g. "Ask a Question", 2: space name. */
+		/* translators: 1: compose action (e.g. "Ask a Question") or plural space label (e.g. Spaces), 2: space or sub-category name. */
 		return sprintf( __( '%1$s in %2$s', 'jetonomy' ), $label, self::seo_display_name( 'new-post', $slug, $slug_pretty ) );
 	}
 
@@ -1378,7 +1380,7 @@ class Template_Loader {
 							$image_alt    = $post->title;
 
 							if ( preg_match( '/<img[^>]+src=["\']([^"\']+)["\']/i', (string) $post->content, $m ) ) {
-								$image = html_entity_decode( $m[1] );
+								$image = html_entity_decode( $m[1] ); // decode-ok: an image URL, printed only through esc_url() in og:image.
 							}
 
 							// jt_user_profiles.display_name is never written by free or

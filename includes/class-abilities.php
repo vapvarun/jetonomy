@@ -128,11 +128,6 @@ class Abilities {
 							'required'    => true,
 							'minLength'   => 1,
 						),
-						'type'       => array(
-							'type'        => 'string',
-							'description' => 'Post type.',
-							'enum'        => array( 'topic', 'question', 'discussion', 'announcement' ),
-						),
 						'tags'       => array(
 							'type'        => 'array',
 							'description' => 'Tag names to attach.',
@@ -1203,22 +1198,37 @@ class Abilities {
 	 *  Execute Callbacks
 	 * ══════════════════════════════════════════════*/
 
+	/**
+	 * Ask extensions whether an ability may create this topic or space. The REST and admin forms carry extra input
+	 * (Pro's required custom fields) that an ability cannot, so each extension that guards those forms answers here too.
+	 *
+	 * @param string   $kind     'post' or 'space'.
+	 * @param int|null $space_id Space the topic goes in; null for a space.
+	 * @param array    $input    The ability's input.
+	 * @return WP_Error|null The refusal, or null to go ahead.
+	 */
+	private static function refused_create( string $kind, ?int $space_id, array $input ): ?WP_Error {
+		/**
+		 * Filters whether a Jetonomy ability may create a topic or a space. Return a WP_Error to refuse.
+		 *
+		 * @since 2.2.2
+		 *
+		 * @param WP_Error|null $refusal  Null to allow.
+		 * @param string        $kind     'post' or 'space'.
+		 * @param int|null      $space_id Space the topic goes in; null for a space.
+		 * @param array         $input    The ability's input.
+		 */
+		$refusal = apply_filters( 'jetonomy_ability_create_refusal', null, $kind, $space_id, $input );
+		return $refusal instanceof WP_Error ? $refusal : null;
+	}
+
 	public function execute_create_post( $input ) {
 		$user_id  = get_current_user_id();
 		$space_id = (int) $input['space_id'];
 		$title    = sanitize_text_field( $input['title'] );
 		$content  = wp_kses_post( $input['content'] );
 
-		/*
-		 * Leave type empty when the caller did not set one and let
-		 * Post::create() derive it from the space.
-		 *
-		 * The type map lives in \Jetonomy\compose_post_type() so an agent creating a post
-		 * writes the same data as a person (including the structured-data type
-		 * Schema_Markup keys off). Do not re-add a local branch here.
-		 */
-		$type = sanitize_text_field( $input['type'] ?? '' );
-
+		// No type: Post::create() derives it from the space, as for a person.
 		$slug       = sanitize_title( $title );
 		$is_private = ! empty( $input['is_private'] ) ? 1 : 0;
 		$data       = array(
@@ -1228,7 +1238,6 @@ class Abilities {
 			'slug'          => $slug,
 			'content'       => $content,
 			'content_plain' => \jetonomy_content_to_plain( $content ),
-			'type'          => $type,
 			'is_private'    => $is_private,
 		);
 
@@ -1236,6 +1245,11 @@ class Abilities {
 		$trust = (int) ( UserProfile::find_or_create( $user_id )->trust_level ?? 0 );
 		if ( ! \Jetonomy\Permissions\Rate_Limiter::check( $user_id, 'create_posts', $trust ) ) {
 			return \Jetonomy\Permissions\Rate_Limiter::error( $user_id, 'create_posts', $trust );
+		}
+
+		$refused = self::refused_create( 'post', $space_id, $input );
+		if ( $refused ) {
+			return $refused;
 		}
 
 		// Same content rules + require_approval as the REST create path.
@@ -1564,6 +1578,11 @@ class Abilities {
 
 		if ( ! empty( $input['category_id'] ) ) {
 			$data['category_id'] = (int) $input['category_id'];
+		}
+
+		$refused = self::refused_create( 'space', null, $input );
+		if ( $refused ) {
+			return $refused;
 		}
 
 		$space_id = Space::create( $data );

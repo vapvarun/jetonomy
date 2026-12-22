@@ -127,6 +127,7 @@ function get_current_user_id(): int { return 0; }
 
 function wp_next_scheduled( string $h, array $args = array() ) { return false; }
 function wp_schedule_event( ...$a ): bool { return true; }
+function wp_schedule_single_event( ...$a ): bool { return true; } // Migration_2_2_2 queues the BuddyPress backfill on first boot.
 function wp_clear_scheduled_hook( ...$a ): bool { return true; }
 function wp_unschedule_hook( ...$a ) { return 0; }
 function cache_users( ...$a ): void {}

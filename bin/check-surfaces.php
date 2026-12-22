@@ -144,7 +144,16 @@ jt_surface_check(
 echo "\n== Cron ==\n";
 // A scheduled hook with no callback fails silently forever: Action Scheduler /
 // WP-Cron fire it, nothing runs, and no error is raised.
-foreach ( jt_manifest_names( $jt_manifest, 'cron', 'hook', 'name' ) as $hook ) {
+// A hook marked "requires": "buddypress" in the manifest is listened to only while BuddyPress is active.
+foreach ( (array) ( $jt_manifest['cron'] ?? array() ) as $jt_cron ) {
+	$hook = is_array( $jt_cron ) ? (string) ( $jt_cron['hook'] ?? $jt_cron['name'] ?? '' ) : (string) $jt_cron;
+	if ( '' === $hook ) {
+		continue;
+	}
+	if ( is_array( $jt_cron ) && 'buddypress' === ( $jt_cron['requires'] ?? '' ) && ! function_exists( 'buddypress' ) ) {
+		echo "  skip  cron hook {$hook} - needs BuddyPress, not active\n";
+		continue;
+	}
 	jt_surface_check( "cron hook {$hook} has a callback", (bool) has_action( $hook ), 'nothing is listening' );
 }
 

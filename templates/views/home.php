@@ -131,6 +131,7 @@ if ( ! is_user_logged_in() ) :
 				$jt_tree          = \Jetonomy\Models\Space::top_by_category( \Jetonomy\Models\Space::preview_limit() );
 				$jt_spaces_by_cat = $jt_tree['spaces'];
 				$jt_children      = \Jetonomy\Models\Category::children_by_parent();
+				$jt_cards         = 'cards' === \Jetonomy\subcategory_layout();
 				?>
 				<?php
 				// One IN-query for every category's follow state, so the buttons below cost nothing each.
@@ -165,18 +166,48 @@ if ( ! is_user_logged_in() ) :
 								<span class="jt-cat-desc"><?php echo esc_html( $category->description ); ?></span>
 							<?php endif; ?>
 						</div>
-						<?php
-						\Jetonomy\Template_Loader::partial(
-							'category-chips',
-							array(
-								'children'      => $jt_children[ (int) $category->id ] ?? array(),
-								'spaces_by_cat' => $jt_spaces_by_cat,
-								'counts'        => $jt_tree['counts'],
-							)
-						);
-						?>
-						<?php if ( ! empty( $spaces ) || empty( $jt_children[ (int) $category->id ] ) ) : ?>
-							<?php jetonomy_render_space_grid( $spaces, $base, \Jetonomy\route_url( 'category', $category->slug ), array( 'total' => $jt_tree['counts'][ (int) $category->id ] ?? 0 ) ); ?>
+						<?php if ( $jt_cards ) : ?>
+							<?php
+							// Cards (2.2.2): the category's own spaces first, then its sub-categories; an empty group is left out.
+							$jt_kids     = $jt_children[ (int) $category->id ] ?? array();
+							$jt_has_kids = (bool) array_filter( $jt_kids, static fn( $c ) => (int) ( $jt_tree['counts'][ (int) $c->id ] ?? 0 ) > 0 );
+							if ( ! empty( $spaces ) || ! $jt_has_kids ) {
+								jetonomy_render_space_grid(
+									$spaces,
+									$base,
+									\Jetonomy\route_url( 'category', $category->slug ),
+									array(
+										'total'  => $jt_tree['counts'][ (int) $category->id ] ?? 0,
+										'cards'  => true,
+										'accent' => (string) $jt_accent,
+									)
+								);
+							}
+							\Jetonomy\Template_Loader::partial(
+								'category-cards',
+								array(
+									'children'      => $jt_kids,
+									'spaces_by_cat' => $jt_spaces_by_cat,
+									'counts'        => $jt_tree['counts'],
+									'accent'        => (string) $jt_accent,
+									'parent_icon'   => (string) ( $category->icon ?? '' ),
+								)
+							);
+							?>
+						<?php else : ?>
+							<?php
+							\Jetonomy\Template_Loader::partial(
+								'category-chips',
+								array(
+									'children'      => $jt_children[ (int) $category->id ] ?? array(),
+									'spaces_by_cat' => $jt_spaces_by_cat,
+									'counts'        => $jt_tree['counts'],
+								)
+							);
+							?>
+							<?php if ( ! empty( $spaces ) || empty( $jt_children[ (int) $category->id ] ) ) : ?>
+								<?php jetonomy_render_space_grid( $spaces, $base, \Jetonomy\route_url( 'category', $category->slug ), array( 'total' => $jt_tree['counts'][ (int) $category->id ] ?? 0 ) ); ?>
+							<?php endif; ?>
 						<?php endif; ?>
 					</section>
 				<?php endforeach; ?>

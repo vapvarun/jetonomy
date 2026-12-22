@@ -3,7 +3,7 @@ Contributors: wbcomdesigns, vapvarun
 Tags: forum, community, discussion, Q&A, bbpress alternative
 Requires at least: 6.7
 Tested up to: 7.1
-Stable tag: 2.2.0
+Stable tag: 2.2.2
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -125,9 +125,9 @@ The trust level system is your best spam defense. New accounts can post, but the
 - FULLTEXT indexes for instant search
 
 **Developer Tools**
-- 86 REST routes (118 method-endpoints) at `/wp-json/jetonomy/v1/`
+- 87 REST routes (119 method-endpoints) at `/wp-json/jetonomy/v1/`
 - 19 abilities registered with the WordPress Abilities API (WP 6.9+)
-- 295 action hooks and filters for customization (130 actions, 164 filters)
+- 302 action hooks and filters for customization (131 actions, 171 filters)
 - WP-CLI commands for trust level management and imports
 - Template overrides: drop files in `your-theme/jetonomy/` to override any view
 - RTL stylesheet included
@@ -256,13 +256,47 @@ Jetonomy sends email using WordPress's built-in `wp_mail()` function, so any SMT
 
 = Can developers extend Jetonomy? =
 
-Absolutely. Jetonomy has 86 REST routes / 118 method-endpoints (145 routes across the pair with Pro), 19 WordPress Abilities (WP 6.9+), 295 action hooks and filters, WP-CLI commands, and full template override support. The adapter pattern makes it straightforward to integrate external services. See the [Hooks Reference](https://store.wbcomdesigns.com/jetonomy/docs/) for the full list.
+Absolutely. Jetonomy has 87 REST routes / 119 method-endpoints (146 routes across the pair with Pro), 19 WordPress Abilities (WP 6.9+), 302 action hooks and filters, WP-CLI commands, and full template override support. The adapter pattern makes it straightforward to integrate external services. See the [Hooks Reference](https://store.wbcomdesigns.com/jetonomy/docs/) for the full list.
 
 = Does it support WordPress Multisite? =
 
 Each site in a Multisite network gets its own independent community. Network activation works. Tables are created per-site with the standard table prefix. There is no cross-site feed functionality in the free version.
 
 == Changelog ==
+
+= 2.2.2 - December 2026 =
+
+A demo community any site can show, category covers with a Cards layout, mature spaces, tags and sharing for the mobile app, and fixes to demo removal, the moderation queue, post types and the database check.
+
+* New      - Mark a space as Mature in its settings; the mobile app hides it until a member chooses to see mature content.
+* New      - Categories and sub-categories take a cover image, shown on the category page banner.
+* New      - A Cards layout for sub-categories: each shows its cover and space count and opens its spaces in place. Compact stays the default.
+* Improve  - The demo is a general community written like real members: introductions, help questions with answers, show and tell, ideas, meetups and off-topic, with no template titles.
+* Improve  - Each demo space shows as last active when its newest topic or reply was, and the two demo hosts moderate every space.
+* Improve  - Topics in the REST API carry their tags and their page link, so the mobile app shows tags and can share a topic.
+* Improve  - The moderation queue says why a post is held when its space reviews new posts or a moderation rule held it, not only after AI review.
+* Fix      - The app can now show your first name, last name and nickname, so you can switch back to an earlier display name.
+* Fix      - Importing the demo sends no email, from Jetonomy or any other plugin, and mail to demo members is never sent later.
+* Fix      - Removing the demo asks first when your own topics or replies are inside a demo space, on the Dashboard, in WP-CLI and over REST.
+* Fix      - Members without a profile picture show their initials again, not the Gravatar placeholder.
+* Fix      - A moderator appointed on a space's Members tab keeps the role even when an access rule let them in.
+* Fix      - A reported reply waiting in the moderation queue shows how many open reports it has.
+* Fix      - A topic created through the REST API or an ability always takes its space's post type, so it is never stored with a blank or wrong type.
+* Fix      - On MariaDB and MySQL before 8.0.17, the database check no longer rebuilds two invite-link columns on every run.
+* Fix      - On WordPress 6.7 and 6.8, the database check no longer rebuilds 24 status and type columns on every run.
+* Fix      - A moderator of a single space who opens the Awaiting approval link lands on that tab, not on an empty Flags tab.
+* Fix      - On phones, the + in the bottom bar stays visible while you are writing a new topic.
+* Fix      - Searching a topic's exact title finds it even when the title has words like "about" or "what", or ends with a question mark.
+* Fix      - Two topics with the same title posted at the same moment get their own web addresses.
+* Fix      - With the app not enabled, the connect-app page says so instead of offering a Connect button that fails.
+* Fix      - Adding an Everyone or Logged In rule to a private space now asks with what the rule really allows, such as read only.
+* Security - The moderation queue API no longer sends the username, profile link or id of an anonymous author to staff who may not reveal them.
+* Dev      - DELETE /admin/demo-data answers 409 jetonomy_demo_owner_content until it gets force=true; wp jetonomy demo-cleanup asks, and --yes answers.
+* Dev      - The jetonomy_demo_seed_extra filter receives poll_topics, the topics whose demo content asks for a poll.
+* Dev      - The compose-topic block and shortcode no longer take a types attribute; the space decides the post type.
+* Dev      - Category objects in the REST API carry cover_image, and create and update accept it with the same checks as a space cover.
+* Dev      - Moderation_Service::hold_because() lets a content rule say why it held a post; the reason shows through the jetonomy_held_item_notes reader.
+* Compat   - Aligned with Jetonomy Pro 2.2.2. Install both updates together.
 
 = 2.2.0 - December 2026 =
 

@@ -378,11 +378,49 @@ class Moderation_Controller extends Base_Controller {
 		);
 		$page = array_slice( $merged, $pagination['offset'], $pagination['limit'] );
 
+		// Open report count per row. Replies have no flag_count column (only
+		// jt_posts keeps that counter), so a reported reply showed no badge.
+		// One grouped query for the page, the same count for posts and replies.
+		$reports = Flag::pending_summary(
+			array_map(
+				static fn( $row ) => (object) array(
+					'object_type' => $row->object_type,
+					'object_id'   => (int) $row->id,
+				),
+				$page
+			)
+		);
+		foreach ( $page as $row ) {
+			$row->flag_count = $reports[ $row->object_type . ':' . (int) $row->id ]['count'] ?? 0;
+		}
+
+		// Why each item was held (Jetonomy Pro's AI review), one lookup per kind for the page; '' when nothing knows.
+		$notes = array();
+		foreach ( array( 'post', 'reply' ) as $kind ) {
+			$ids            = array_map( static fn( $row ) => (int) $row->id, array_filter( $page, static fn( $row ) => $kind === $row->object_type ) );
+			$notes[ $kind ] = Moderation_Service::held_notes( $kind, $ids );
+		}
+		foreach ( $page as $row ) {
+			$row->held_note = $notes[ $row->object_type ][ (int) $row->id ] ?? '';
+		}
+
 		// Name the author. The raw rows carry only author_id, so every client was
 		// rendering "post by unknown" — a moderation queue that cannot tell you who
 		// wrote the thing you are about to approve, spam or trash is close to
 		// useless, and the decision often turns on exactly that. Batch-loaded via
 		// the shared helper: one query for the page, never a get_userdata() per row.
+		foreach ( $page as $row ) {
+			// The raw row goes out as-is, so a masked anonymous author loses the id too, and enrichment then loads no one.
+			if ( ! empty( $row->is_anonymous ) && isset( $row->author_id ) && 0 === \Jetonomy\Author::for_display( (int) $row->author_id, $row )['id'] ) {
+				// Any other column that holds the author's id names them as well (their own edit, their own last reply).
+				foreach ( array( 'edited_by', 'last_reply_by' ) as $col ) {
+					if ( isset( $row->$col ) && (int) $row->$col === (int) $row->author_id ) {
+						$row->$col = 0;
+					}
+				}
+				$row->author_id = 0;
+			}
+		}
 		$page = $this->enrich_with_author( $page );
 
 		$response = $this->paginated_response(

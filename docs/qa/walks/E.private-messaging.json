@@ -1,157 +1,159 @@
 {
-  "journey": "E.private-messaging",
-  "free": "9e7c0f76",
-  "pro": "1384326",
-  "walked_at": "2026-12-10T03:44:52Z",
-  "walker": "W4 (Claude)",
-  "env": {
-    "mode": "combo",
-    "site": "http://localhost:8898 (Docker smoke-b1)",
-    "themes": [
-      "default"
-    ],
-    "viewports": [
-      1280
-    ],
-    "schemes": [
-      "light"
-    ],
-    "browser": "none (curl + wp-cli + REST)",
-    "locale": "en_US"
+ "journey": "E.private-messaging",
+ "free": "46a7afcd",
+ "pro": "64cbeb2",
+ "walked_at": "2026-12-16T14:53:40Z",
+ "walker": "QA-WE agent, Jetonomy 2.2.1 final walk",
+ "env": {
+  "mode": "combo",
+  "site": "https://forums.local",
+  "themes": [
+   "reign-theme"
+  ],
+  "viewports": [
+   390,
+   1440
+  ],
+  "schemes": [
+   "light",
+   "dark"
+  ],
+  "browser": "headless Chromium via chrome-devtools MCP",
+  "locale": "en_US"
+ },
+ "checks": {
+  "e-private-messaging.1": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Fresh user qawc_fresh (no conversations) at /community/messages/ in the browser: list reads \"No conversations yet.\", right pane \"Select a conversation or start a new one\", tabs Active and Archived present."
   },
-  "checks": {
-    "e-private-messaging.1": {
-      "result": "pass",
-      "evidence": "Server-rendered /community/messages/ HTML as test_subscriber (a member with zero conversations; bob has a seeded thread with theo on this stack): contains 'No conversations yet.', 'Select a conversation or start a new one', and Active and Archived tabs. Persona substituted for bob."
-    },
-    "e-private-messaging.2": {
-      "result": "blocked",
-      "evidence": "NEEDS BROWSER: Click-through compose + 'Send Message' + list row time not run. REST part verified: bob POST /conversations {recipient_ids:[9], message:'Hi Alice, saw your answer...'} -> 201, conversation_id 3, sender bob, last_message_preview set. Prereqs fixed on stack: removed a stale bob-blocks-alice row (jt_blocked_users 10->9) and joined alice to space 11 so they share a space."
-    },
-    "e-private-messaging.3": {
-      "result": "blocked",
-      "evidence": "NEEDS BROWSER: Bold row, header badge and badge dropping without reload need a browser. REST part: alice GET /conversations lists conv 3 unread=true, unread-count 1; after GET /conversations/3/messages unread-count 0."
-    },
-    "e-private-messaging.4": {
-      "result": "pass",
-      "evidence": "alice GET /conversations/unread-count twice within 30s -> 1 and 1; after opening the thread (GET /conversations/3/messages) -> 0; list flag unread true before."
-    },
-    "e-private-messaging.5": {
-      "result": "blocked",
-      "evidence": "NEEDS BROWSER: 'appears at once' and badge need a browser. REST part: alice POST /conversations/3/messages -> 201; bob unread-count 1; bob conversations list shows conv 3 first (3,2) with unread=true."
-    },
-    "e-private-messaging.6": {
-      "result": "pass",
-      "evidence": "bob POST /conversations to alice again -> HTTP 200, reused:true, conversation_id 3 (no second thread); message appended."
-    },
-    "e-private-messaging.7": {
-      "result": "pass",
-      "evidence": "Exact: recipient_ids only -> 400 rest_missing_callback_param 'Missing parameter(s): message'; message '' -> 400 jetonomy_validation 'Message content is required.'; no recipient_ids -> 400 rest_missing_callback_param; recipient_ids [] -> 'At least one recipient is required.'; [99999] -> 'No valid recipients provided.'"
-    },
-    "e-private-messaging.8": {
-      "result": "pass",
-      "evidence": "omar (trust 0) POST /conversations -> 403 jetonomy_insufficient_trust 'You need a higher trust level to send messages. Participate in the community first.'; GET /messaging/recipient-suggestions?q=Bob as omar returns the identical error text (picker and send match). Verified via REST, not by clicking the picker."
-    },
-    "e-private-messaging.9": {
-      "result": "pass",
-      "evidence": "test_moderator (global mod) started conversation 4 with omar (trust 0); omar POST /conversations/4/messages -> 201."
-    },
-    "e-private-messaging.10": {
-      "result": "pass",
-      "evidence": "bob POST /conversations to hana (24, shares no space) -> 403 jetonomy_messaging_not_connected 'You can only message people you share at least one space with.'; /messaging/recipient-suggestions?q=Han does not list hana (returned aisha, test_editor)."
-    },
-    "e-private-messaging.11": {
-      "result": "pass",
-      "evidence": "admin POST /conversations to hana -> 201 conversation 5."
-    },
-    "e-private-messaging.12": {
-      "result": "blocked",
-      "evidence": "NEEDS BROWSER: 'Block user' menu item flipping to 'Unblock user' needs a browser. REST part: bob POST /conversations/3/block {blocked:true} -> top is_blocked true; alice POST message -> 403 jetonomy_blocked 'You can no longer send messages in this conversation.'; bob got no new jt_notifications row from the blocked attempt (only the earlier legitimate one)."
-    },
-    "e-private-messaging.13": {
-      "result": "pass",
-      "evidence": "alice POST /users/me/blocks {user_id:10} -> blocked; bob POST /conversations to alice -> 403 jetonomy_messaging_blocked 'You cannot start a conversation with this person.'; bob POST /conversations/3/messages -> 403 jetonomy_blocked; old thread not reopened. Unblocked afterwards (DELETE /users/me/blocks/10)."
-    },
-    "e-private-messaging.14": {
-      "result": "blocked",
-      "evidence": "NEEDS BROWSER: Menu label flipping to 'Unmute notifications' needs a browser. REST/server part verified: bob mute -> alice message created no new message notification; after unmute + read, next message notified (+1); second message in the same unread burst did not notify (burst of b1,b2,b3 gave +1); a message that arrived muted and unread kept the later one quiet until bob read, then notified again. Note: same-second read/send timestamps can notify twice (documented ponytail limit in is_first_unread). Email for muted not separately captured."
-    },
-    "e-private-messaging.15": {
-      "result": "blocked",
-      "evidence": "NEEDS BROWSER: Archived tab UI and 'No archived conversations.' text need a browser. REST: POST /conversations/3/archive {archived:true} -> thread absent from filter=active, present in filter=archived; a new message from alice moved it back (archived list empty, active [3,2]) consistently with the flag."
-    },
-    "e-private-messaging.16": {
-      "result": "blocked",
-      "evidence": "NEEDS BROWSER: Menu click and page copy need a browser. Server part: group conv 6 (bob, maya, alice); bob POST /leave -> 200; bob list no longer has it; maya sees system message 'Bob Martinez left the conversation.' (runbook text says 'Bob left the conversation.' - full display name used; check wording); bob GET /conversations/6 -> 404 jetonomy_not_found 'Conversation not found.'; page /community/messages/6/ as bob shows 'You are not a participant in this conversation.'"
-    },
-    "e-private-messaging.17": {
-      "result": "pass",
-      "evidence": "bob POST /conversations/3/leave on a direct thread -> 400 'Only group conversations can be left.'; POST /conversations/6/block on the group -> 400 'Only direct conversations can be blocked. To leave a group, use the leave action.'"
-    },
-    "e-private-messaging.18": {
-      "result": "pass",
-      "evidence": "maya GET /conversations/3 and /conversations/3/messages -> 404 jetonomy_not_found 'Conversation not found.'; nonexistent id 99999 (both routes) -> identical 404 body."
-    },
-    "e-private-messaging.19": {
-      "result": "blocked",
-      "evidence": "NEEDS BROWSER: Composer text kept needs a browser. REST part: finn (silenced) POST /conversations/7/messages in an admin-started thread -> 403 jetonomy_user_silenced 'Your account is currently silenced and cannot post.'"
-    },
-    "e-private-messaging.20": {
-      "result": "pass",
-      "evidence": "finn POST /conversations (new thread to bob) -> 403 jetonomy_user_silenced, same text; jt_pro_conversations stayed 7 and jt_pro_messages 26 before and after."
-    },
-    "e-private-messaging.21": {
-      "result": "blocked",
-      "evidence": "NEEDS BROWSER: Wrapping at 1440/390 and ellipsised preview need a browser. REST: 1,482-char message with an 80-char unbroken URL and a blank line stored in full (content_plain length 1482)."
-    },
-    "e-private-messaging.22": {
-      "result": "blocked",
-      "evidence": "NEEDS BROWSER: RTL bubble alignment needs a browser. Not run."
-    },
-    "e-private-messaging.23": {
-      "result": "pass",
-      "evidence": "Sent `if (a < b && c > d) { print(\"5 < 6\"); }` as bob: DB content and REST content_plain are the literal text; rendered thread page HTML carries it once-escaped (`a &lt; b &amp;&amp; c &gt; d`), which a browser shows as the literal text (not double-escaped, not stripped)."
-    },
-    "e-private-messaging.24": {
-      "result": "blocked",
-      "evidence": "NEEDS BROWSER: 'Load older messages' click and scroll position need a browser. Server part: conv 3 with 60+ messages: GET /messages returns 30 with has_more true; page HTML renders a 'Load older messages' control. List 'Page 1 of N' not run (needs more than a page of conversations)."
-    },
-    "e-private-messaging.25": {
-      "result": "pass",
-      "evidence": "Created walk-gone, admin started conv 8, deleted the user: conversation title and participant name read 'Deleted User', avatar is the gravatar mystery-man default, page /community/messages/8/ shows 'Deleted User'; admin POST message -> 201 (sending still allowed); no jetonomy notices in debug.log (only wp-cli Colors.php deprecations from the harness)."
-    },
-    "e-private-messaging.26": {
-      "result": "blocked",
-      "evidence": "NEEDS BROWSER: 390px layout and dark mode need a browser. Not run."
-    },
-    "e-private-messaging.27": {
-      "result": "pass",
-      "evidence": "With wp_mail captured (mu-plugin pre_wp_mail on this stack): alice sent 3 messages in a row while bob had read the thread -> exactly 1 email captured ('[B1 upgrade] Alice Chen: ... Private Message'); after bob opened the thread, unread message notifications for bob = 0 (bell cleared)."
-    },
-    "e-private-messaging.28": {
-      "result": "blocked",
-      "evidence": "NEEDS BROWSER: Offline send needs a browser. Not run."
-    },
-    "e-private-messaging.29": {
-      "result": "blocked",
-      "evidence": "NEEDS BROWSER: Two-tab polling needs a browser. Not run."
-    },
-    "e-private-messaging.30": {
-      "result": "pass",
-      "evidence": "Logged-out GET /conversations and /conversations/unread-count -> 401 rest_forbidden; /community/messages/ -> 302 to wp-login.php?redirect_to=..."
-    },
-    "e-private-messaging.31": {
-      "result": "blocked",
-      "evidence": "NEEDS BROWSER: Browser-only pieces (failed send keeps text, list/title display) not run. Server parts verified: literal text kept (check 23), blocked sender gets 403 in existing thread (12/13), deleted account reads 'Deleted User' (25)."
-    },
-    "e-private-messaging.32": {
-      "result": "pass",
-      "evidence": "bob POST /conversations/3/block {blocked:false} -> is_blocked false; bare POST (empty body) -> is_blocked true and alice send 403; {blocked:false} again -> false and alice send 201."
-    },
-    "e-private-messaging.33": {
-      "result": "blocked",
-      "evidence": "NEEDS BROWSER: Menu content needs a browser. Not run."
-    }
+  "e-private-messaging.2": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob: New, typed \"Ali\", clicked suggestion Alice Chen, Send Message -> opened /community/messages/9990005/ with the message shown as \"You\" at 1:08 pm; list row shows \"Alice Chen QA-WC Hi Alice...\". Note: pressing Send with the typed text \"Ali\" still in the box without picking the suggestion gives \"User not found: Ali\" (expected)."
   },
-  "proposed_checks": []
+  "e-private-messaging.3": {
+   "result": "pass",
+   "evidence": "bob sent alice a message in conversation 9990005; alice's Messages list had 7 unread rows (header badge 7) with Bob Martinez's row bold (unread class, weight 800). Clicking it opened the thread in the same document (no reload) and the badge dropped to 6 and the row lost the unread class: it drops by that one thread; she had other unread threads so 0 was not expected."
+  },
+  "e-private-messaging.4": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] alice REST unread-count: 1 before reading, GET messages then 0 after (rest_do_request as alice)."
+  },
+  "e-private-messaging.5": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] alice POST message \"Thanks Bob, it was WP Mail SMTP with the Brevo preset\" -> 201; bob unread-count 1. Conversation reorder not seen in UI."
+  },
+  "e-private-messaging.6": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob POST /conversations to alice again -> 200 with conversation_id 9990005 (same thread, no second thread) and message appended."
+  },
+  "e-private-messaging.7": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] no message -> 400 rest_missing_callback_param \"Missing parameter(s): message\"; empty message -> 400 jetonomy_validation \"Message content is required.\"; no recipient_ids -> 400 rest_missing_callback_param; empty list -> \"At least one recipient is required.\"; id 99999 -> \"No valid recipients provided.\""
+  },
+  "e-private-messaging.8": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] qawc_fresh (trust level 0) clicked New message in the browser: the form shows \"You need a higher trust level to send messages. Participate in the community first.\" in a status region and only Cancel is offered; REST returned 403 jetonomy_insufficient_trust (earlier, omar)."
+  },
+  "e-private-messaging.9": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] test_moderator started a thread with omar (TL0); omar replied -> 201."
+  },
+  "e-private-messaging.10": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Created QA user qawc_stranger (no spaces): bob POST /conversations -> 403 jetonomy_messaging_not_connected \"You can only message people you share at least one space with.\"; /messaging/recipient-suggestions?q=qawc -> []. (test_subscriber shares spaces 49,52,57 with bob so is not a stranger.)"
+  },
+  "e-private-messaging.11": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] admin POST /conversations to qawc_stranger -> 201."
+  },
+  "e-private-messaging.12": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob in the conversation menu: Block user -> confirm dialog \"Block this user? ...\" -> Confirm -> control flips to \"Unblock user\"; REST: alice then gets 403 jetonomy_blocked \"You can no longer send messages in this conversation.\"; unblocked afterwards. Blocker-notification absence not inspected."
+  },
+  "e-private-messaging.13": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] With bob having blocked alice: bob POST /conversations to alice -> 403 jetonomy_messaging_blocked \"You cannot start a conversation with this person.\"; alice POST to existing thread -> 403 jetonomy_blocked. (Direction run was bob-blocks-alice; the check text has alice blocking bob, same gate mirrored.)"
+  },
+  "e-private-messaging.14": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob muted the thread (UI toggled to Unmute notifications), alice sent over HTTP: bob got no new bell row and no Mailpit email; after unmute and bob reading the thread, alice's next message created one bell row and one email \"Alice Chen: QA-WC after unmute\"."
+  },
+  "e-private-messaging.15": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Archive conversation in the UI -> thread gone from /community/messages/ and present in ?filter=archived; Unarchive restores. \"No archived conversations.\" empty text not confirmed."
+  },
+  "e-private-messaging.16": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] UI: bob opened a 3-person group, More actions > Leave conversation > Confirm -> thread gone from his list; maya sees system line \"Bob Martinez left the conversation.\"; bob's REST GET -> 404 \"Conversation not found.\"; opening /community/messages/{id}/ as bob -> HTTP 403 page \"You are not a participant in this conversation.\""
+  },
+  "e-private-messaging.17": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob leave on direct -> 400 \"Only group conversations can be left.\"; block on group -> 400 \"Only direct conversations can be blocked. To leave a group, use the leave action.\""
+  },
+  "e-private-messaging.18": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] maya GET /conversations/9990005 and /messages -> 404 jetonomy_not_found \"Conversation not found.\"; nonexistent id 88888 -> identical 404."
+  },
+  "e-private-messaging.19": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] finn POST to an existing thread (invited by test_moderator) -> 403 jetonomy_user_silenced \"Your account is currently silenced and cannot post.\"; no new message stored. UI composer text retention not walked."
+  },
+  "e-private-messaging.20": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] finn POST /conversations -> 403 jetonomy_user_silenced; no conversation created."
+  },
+  "e-private-messaging.21": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob sent a 1300-char message with a 79-char unbroken URL and a paragraph break; at 390px dark: document scrollWidth 390 = viewport, bubble 249px wide with scrollWidth = clientWidth (wraps). 1440 not separately measured; list preview ellipsis not measured."
+  },
+  "e-private-messaging.22": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Arabic message \"مرحبا، هل يمكنك مساعدتي في إعدادات البريد؟\" in bob's thread with omar: bubble has dir=auto and computed direction rtl; the list row's preview is dir=auto/rtl while the row layout stays ltr (document ltr), so the layout does not flip."
+  },
+  "e-private-messaging.23": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Sent `if (a < b && c > d) { print(\"5 < 6\"); }`: UI shows the literal text intact. API stores content HTML-escaped and content_plain raw."
+  },
+  "e-private-messaging.24": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] 60 messages sent over HTTP into one thread: opening it shows 50 with \"Load older messages\"; clicking prepends the 13 older ones (63 total), scroll position preserved (scrollTop = added height), the button then hides. After creating 52 more group conversations the list shows \"Page 1 of 2\"."
+  },
+  "e-private-messaging.25": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Other participant's account deleted: list row and thread header read \"Deleted User\"; bob sending to the thread still works (message appended and shown); no debug.log created."
+  },
+  "e-private-messaging.26": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] 390px: list and conversation are separate screens with a back control (\"Back\" visible); dark mode via the header toggle: body rgb(35,38,47), bubble uses a theme colour with readable text, no horizontal overflow. Keyboard-overlap of the composer not testable headless."
+  },
+  "e-private-messaging.27": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Sent via real HTTP (application password): bob's burst of 3 messages to maya produced exactly one Mailpit email \"Bob Martinez: QA-WC mail burst 1\" (messages 2 and 3 none); maya reading the thread cleared her unread message bell row (1 -> 0)."
+  },
+  "e-private-messaging.28": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Network set to Offline in the browser: pressing Send gave \"Failed to send message.\", no sent bubble was added (10 stayed 10) and the typed text \"QA-WC offline attempt\" stayed in the box."
+  },
+  "e-private-messaging.29": {
+   "result": "pass",
+   "evidence": "alice had the thread open in two tabs; bob posted 'QA-WE concurrent tabs message' over REST (201). Tab A over 20 s idle made 0 network requests (no polling) and the message did not appear on its own; firing focus/visibilitychange only refreshed /notifications/unread-count (badge 6). After a refresh of each tab the message shows exactly once in each (one bubble plus the list preview line) and both badges read 6 = the server unread-count (6)."
+  },
+  "e-private-messaging.30": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Guest GET /conversations and /conversations/unread-count -> 401; /community/messages/ answers 302 to wp-login.php?redirect_to=...messages."
+  },
+  "e-private-messaging.31": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Literal \"a < b && c > d\" posted and read back intact (see 23); blocked sender refused (12); Deleted User name not walked."
+  },
+  "e-private-messaging.32": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] bob POST /conversations/{id}/block with blocked:false unblocks (is_blocked false in participants); block with blocked:true blocks."
+  },
+  "e-private-messaging.33": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] The group thread More actions menu offers Leave conversation (used in check 16), for a participant who is not the last list row."
+  }
+ },
+ "proposed_checks": []
 }

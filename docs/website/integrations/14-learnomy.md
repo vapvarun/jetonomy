@@ -53,7 +53,7 @@ A course, a cohort and a Learnomy Space each carry the same **Community** switch
 
 **A membership plan has no switch**, because a plan is not a place - it is a thing people hold. Gate a space by a plan from the space's own Access Rules instead.
 
-**Turning the switch off hides the room; it never deletes it.** Everything posted stays, and the people in it keep what they wrote. Turn it back on and it returns.
+**Turning the switch off closes the room; it never deletes it.** The links go away and the learners the object let in (enrolled students, cohort members, Space seats) lose access at once, even from an old link or the app. People who joined the space themselves, its staff and site moderators keep access. Everything posted stays. Turn it back on and everyone the object admits is let back in.
 
 You will also see a **Linked community** panel on these screens. That is the occasional case: pointing this object at a community that already exists, rather than making a new one. The switch above it is the decision; the panel is only for reusing something you built earlier.
 
@@ -129,6 +129,7 @@ New enrollments, subscriptions, and removals are handled automatically after the
 | Student added to a cohort | Given access to spaces gated on that cohort |
 | Student removed from a cohort | Removed from spaces gated on that cohort |
 | Cohort marked completed or archived | **Nothing** - members keep the space |
+| **Community** switched off on the course, cohort or Space | Access closed for everyone it admitted; it comes back when switched on |
 
 On each add or remove, Jetonomy fires `jetonomy_membership_activated` or `jetonomy_membership_deactivated` with the source set to `learnomy`. Content the member created in the space stays in place - only access is revoked.
 

@@ -54,9 +54,9 @@ The composer has two modes, set with the **mode** attribute (block sidebar contr
 
 If you choose Fixed mode but the space is missing or the member cannot post in it, the box quietly falls back to Picker mode rather than showing an error.
 
-### Limiting the Post Types
+### Post Type
 
-The **types** attribute controls which kinds of topic the box can create. By default it allows `topic,question,idea`. Remove any you do not want to offer on that page. (The actual post type a member ends up creating still follows the space type - see [Creating Topics](01-creating-topics.md#post-type-is-derived-automatically).)
+The box creates the kind of post that matches the space it posts into: a question in a Q&A space, an idea in an Ideas space, a status in a feed space and a topic everywhere else. See [Creating Topics](01-creating-topics.md#post-type-is-derived-automatically).
 
 ## What Logged-Out Visitors See
 

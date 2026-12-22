@@ -44,8 +44,10 @@ Manage the top-level taxonomy that groups Spaces.
 const res  = await fetch( '/wp-json/jetonomy/v1/categories' );
 const data = await res.json();
 // data.data → array of category objects
-// { id, name, slug, description, position, space_count }
+// { id, name, slug, description, position, space_count, cover_image }
 ```
+
+Since 2.2.2 a category carries `cover_image` (an http or https URL, or an empty string). `POST /categories` and `PATCH /categories/{id}` accept it; an empty value removes the cover. A new image needs the right to upload media (`403` otherwise) and a URL that is not http or https returns `400`, the same rules as a space cover.
 
 ---
 
@@ -97,13 +99,16 @@ const data = await res.json();
 
 **Viewer-relative fields (added in 1.6.0)**
 
-Every space object - in both the list and the single-space response - carries three fields that describe the calling user's relationship to the space. They are null-safe for logged-out callers (`is_member` and `is_subscribed` return `false`, `viewer_role` returns `null`).
+Every space object - in both the list and the single-space response - carries fields that describe the calling user's relationship to the space. They are null-safe for logged-out callers (`is_member` and `is_subscribed` return `false`, `viewer_role` returns `null`).
 
 | Field | Type | Description |
 |-------|------|-------------|
 | `is_member` | boolean | Whether the current user is a member of this space |
 | `viewer_role` | string \| null | The space role the current user holds (for example `moderator` or `member`), or `null` when they are not a member |
 | `is_subscribed` | boolean | Whether the current user is subscribed to this space for new-content notifications |
+| `viewer_join_pending` | boolean | Since 2.2.2. Whether the current user has a join request waiting on this request-to-join space. `false` for members, logged-out callers and open or invite-only spaces |
+
+Since 2.2.2 every space object also carries `is_mature` (boolean): the owner marked the space mature (setting `mature`). The mobile app hides mature spaces until a member opts in.
 
 ---
 
@@ -151,7 +156,6 @@ await fetch( `/wp-json/jetonomy/v1/spaces/${spaceId}/posts`, {
     body: JSON.stringify({
         title:   'How do I configure caching?',
         content: '<p>Looking for recommendations...</p>',
-        type:    'question',     // discussion | question | idea
         tags:    ['caching', 'performance'],
         status:  'publish',      // or 'draft'
     }),
@@ -186,6 +190,14 @@ Every post object - in the space listing, the global feed, and the single-post r
 |-------|------|-------------|
 | `is_bookmarked` | boolean | Whether the current user has bookmarked this post (`false` when logged out) |
 | `viewer_vote` | integer | The current user's vote on this post: `1` (up), `-1` (down), or `0` (no vote / logged out) |
+
+**App fields (added in 2.2.2)**
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `url` | string | The topic's page on the website, for sharing |
+| `tags` | array | The topic's tags, each `{ "name", "slug" }`, as the website shows them. List responses load them in one query per page |
+| `is_mature` | boolean | The topic's space is marked mature (space setting `mature`) |
 
 ---
 
@@ -475,14 +487,14 @@ Only members with reputation above 0 are ranked, highest first. Members with the
 
 | Method | Route | Auth | Description |
 |--------|-------|------|-------------|
-| GET | `/users/me` | Logged in | Get the current user's profile |
+| GET | `/users/me` | Logged in | Get the current user's profile, including `display_name_choices` and the `first_name`, `last_name` and `nickname` they are built from (own account only) |
 | PATCH | `/users/me` | Logged in (own account) | Update the current user's profile |
 | GET | `/users/{id}` | Public | Get a user's public profile. Read-only - there is no PATCH on this route, not even for administrators. A profile is edited only by its owner through `PATCH /users/me`. |
 | GET | `/users/by-login/{login}` | Public | Look up a user by username (may contain @ or spaces; URL-encode it) |
 | GET | `/users/{id}/posts` | Public | List posts by this user |
 | GET | `/users/suggest` | Public | Typeahead - suggest users by name or login prefix |
 | GET | `/users` | Moderator | List community members. Moderator-only - the public directory is `/users/suggest`. |
-| DELETE | `/users/me` | Logged in (own account) | Delete the current account. Anonymises the member's content by default; pass `delete_content: true` to erase it. Refuses accounts holding `manage_options`, and is rate limited to 5 per hour per IP. |
+| DELETE | `/users/me` | Logged in (own account) | Start deleting the current account: files WordPress's erasure request and emails the confirmation link; the account is erased and deleted when the member opens it (since 2.2.2). Refuses accounts holding `manage_options`, and is rate limited to 5 per hour per IP. |
 | GET | `/users/me/blocks` | Logged in | List the members this member has blocked |
 | POST | `/users/me/blocks` | Logged in | Block a member. Their content is hidden from this member's view. |
 | DELETE | `/users/me/blocks/{user_id}` | Logged in | Unblock a member |
@@ -586,7 +598,7 @@ These endpoints require the `manage_options` capability (administrators only).
 | POST | `/admin/users/trust-level` | `jetonomy_manage_users` | Manually set a user's trust level. Non-admins cannot change their own level, an administrator's or a moderator's (skipped as `forbidden`). |
 | GET | `/admin/demo-data` | Admin (`manage_options`) | Whether demo data is loaded: `{ active, counts: { users, categories, spaces, posts, replies } }` |
 | POST | `/admin/demo-data` | Admin (`manage_options`) | Import the demo community (replaces an earlier demo set). Body `confirm: true` is required (`400` without it). While the community has spaces or topics of its own the answer is `409` (`jetonomy_demo_real_content`) unless the body also sends `force: true`. Returns `201` with the same shape plus `message` |
-| DELETE | `/admin/demo-data` | Admin (`manage_options`) | Remove the demo data; your own content is untouched. Body `confirm: true` is required (`400` without it). `404` when there is none |
+| DELETE | `/admin/demo-data` | Admin (`manage_options`) | Remove the demo data. Body `confirm: true` is required (`400` without it). `404` when there is none. Your spaces, topics and members outside the demo spaces are untouched, but the demo spaces go with everything in them: when your own topics or replies were posted inside one, the answer is `409` (`jetonomy_demo_owner_content`, the message gives the count) unless the body also sends `force: true`. Since 2.2.2 |
 | GET | `/admin/settings` | Admin (`manage_options`) | Every setting the API can change, as the site uses it: `{ settings: { key: value } }`. A setting the site never saved reads as its default (since 2.1.0 never `null`), so a body read here can be posted back. `reputation_points` reads as the points every action gives (the defaults with the site's overrides on top), and every map-valued setting (`reputation_points`, `rate_limits`, `trust_thresholds`, `notification_defaults`) is a JSON object, never `[]`. Secrets (`captcha_secret_key`, `fb_app_secret`) read as `"********"` when set. This returns more keys (64 today) than one POST accepts (50), so posting the whole GET body back answers `400`: send only the keys you change, or split a full copy into two POSTs. Since 2.1.0 |
 | POST | `/admin/settings` | Admin (`manage_options`) | Change settings. Body `{ "settings": { "accent_color": "#336699" } }`, at most 50 keys. Each value goes through the same sanitizer as Jetonomy > Settings, so HTML is stripped. Strings have a length cap (text 1,000 characters, addresses 2,048, `custom_css` 65,535), lists an item cap (50 items of up to 200 characters for `trust_level_names` and `frontend_space_creation_roles`, 20 for `sidebar_widgets`) and numbers the range the settings screen allows; a value outside any of them answers `400`. An on/off setting takes `true`/`false`, `1`/`0`, `"1"`/`"0"` or `"true"`/`"false"` in any letter case (`"FALSE"`, `"True"`; also inside `notification_defaults`), and anything else, `null` included, answers `400`. A number setting takes a JSON number or a string of digits with an optional minus (`"12"`, `"-3"`); `"abc"`, `"5abc"`, `"0x1A"`, `"false"` or `true` answers `400` (`rest_invalid_param`), never a silent 0 or 5. In `reputation_points` an empty string `""` puts that action back on its default. An unknown key (`jetonomy_unknown_setting`), a value outside the key's schema (`rest_invalid_param`) or more than 50 keys answers `400` and writes nothing. Sending exactly `"********"` for a secret keeps the stored one; any other all-asterisk value answers `400`. Returns `{ settings, notices }`: the cleaned values of the keys sent, and a notice for every value that was refused and kept its old one (`jetonomy_invalid_<key>` for an address, `jetonomy_setting_not_stored` otherwise). When every value sent is refused nothing is saved. Writes are serialised: a write waits up to 5 seconds for another one to finish, then answers `503` (`jetonomy_settings_busy`) without saving. Fires `jetonomy_settings_updated` with only the keys whose value changed. Stricter than the form on purpose: a `jetonomy_manage_settings` delegate can save the form but not call this route. The role capability mapping is not reachable here. Since 2.1.0 |
 
@@ -611,6 +623,8 @@ Public - the app reads it on connect to theme itself per site before a user sign
 
 Dark mode is not part of this payload - the app follows the device/OS theme.
 
+When the Pro Reactions extension is active, `reactions` lists the reactions the site has switched on, in the site's order, each with `slug`, `label` and `emoji`. The app's reaction picker offers exactly these. The key is absent when the extension is off.
+
 ```json
 {
   "app_name":     "Course Academy",
@@ -628,7 +642,11 @@ Dark mode is not part of this payload - the app follows the device/OS theme.
     "custom_fields": true,
     "web_push":      true,
     "native_push":   true
-  }
+  },
+  "reactions": [
+    { "slug": "thumbsup", "label": "Like", "emoji": "👍" },
+    { "slug": "heart",    "label": "Love", "emoji": "❤️" }
+  ]
 }
 ```
 
@@ -823,7 +841,7 @@ const data = await res.json();
 
 | Method | Route | Auth | Description |
 |--------|-------|------|-------------|
-| POST | `/reply-by-email/inbound` | Signature (webhook) | Inbound webhook endpoint for processing email replies - validated by a signature inside the callback, not a user session |
+| POST | `/reply-by-email/inbound` | URL key or Mailgun signature | Inbound webhook for email replies (Mailgun routes, SendGrid Inbound Parse). Accepted with the `?key=` shown on the settings screen, or a valid Mailgun signature when a Mailgun signing key is saved; anything else answers `403`. Not a user session |
 
 ### Advanced Moderation (`advanced-moderation` extension)
 

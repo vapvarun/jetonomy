@@ -1,0 +1,151 @@
+{
+ "journey": "C.mod.queue-and-actions",
+ "free": "5a10168f",
+ "pro": null,
+ "walked_at": "2026-12-22T07:28:51Z",
+ "walker": "Sonnet walker F, Jetonomy 2.2.2 release, free-only",
+ "env": {
+  "mode": "free",
+  "site": "http://localhost:8195",
+  "themes": [
+   "reign-theme"
+  ],
+  "viewports": [
+   1440,
+   390
+  ],
+  "schemes": [
+   "light",
+   "dark"
+  ],
+  "browser": "headless Chromium via chrome-devtools MCP",
+  "locale": "en_US"
+ },
+ "proposed_checks": [],
+ "checks": {
+  "c-mod-queue-and-actions.1": {
+   "result": "pass",
+   "evidence": "Moderation Overview with tabs Flags / Awaiting approval / Trash / Banned members and sidebar."
+  },
+  "c-mod-queue-and-actions.2": {
+   "result": "pass",
+   "evidence": "Topics/Replies filter and status select; pager keeps kind and pg."
+  },
+  "c-mod-queue-and-actions.3": {
+   "result": "pass",
+   "evidence": "Approve: card leaves without reload, topic published, author notified once."
+  },
+  "c-mod-queue-and-actions.4": {
+   "result": "pass",
+   "evidence": "Reject confirm text, moves to trash; appears in Trash with Restore; REST trash 200."
+  },
+  "c-mod-queue-and-actions.5": {
+   "result": "pass",
+   "evidence": "Spam with confirm, listed under spam only; rep -20; POST /moderation/spam/post 200."
+  },
+  "c-mod-queue-and-actions.6": {
+   "result": "pass",
+   "evidence": "Trash/restore rep 1064->1044->1064, public 200."
+  },
+  "c-mod-queue-and-actions.7": {
+   "result": "pass",
+   "evidence": "Delete permanently confirm text; post and reply rows gone (dark)."
+  },
+  "c-mod-queue-and-actions.8": {
+   "result": "pass",
+   "evidence": "Bulk approve 3 ids: 200, all ok and published; bogus action 400 rest_invalid_param; items [] \"items must be a non-empty array.\""
+  },
+  "c-mod-queue-and-actions.9": {
+   "result": "untested",
+   "evidence": "\"No topics are waiting for approval.\" and \"No topics in the trash.\" seen; site-wide empty Flags not reachable without resolving 4 seeded flags; reply trash empty state not seen."
+  },
+  "c-mod-queue-and-actions.10": {
+   "result": "pass",
+   "evidence": "61 held: Page 1 of 3, Next works, badge true total."
+  },
+  "c-mod-queue-and-actions.11": {
+   "result": "pass",
+   "evidence": "Space moderator sees only own spaces flags."
+  },
+  "c-mod-queue-and-actions.12": {
+   "result": "pass",
+   "evidence": "Approve a held topic outside scope: 403 identical to missing id; stays pending."
+  },
+  "c-mod-queue-and-actions.13": {
+   "result": "pass",
+   "evidence": "Member /community/mod/ 403 \"You do not have permission to view this page.\"; REST 403."
+  },
+  "c-mod-queue-and-actions.14": {
+   "result": "pass",
+   "evidence": "Guest redirected to login; REST 401."
+  },
+  "c-mod-queue-and-actions.15": {
+   "result": "pass",
+   "evidence": "Silenced composer replaced; Lift restriction then same reply 201."
+  },
+  "c-mod-queue-and-actions.16": {
+   "result": "pass",
+   "evidence": "Space page \"Moderation queue\" link with count -> ?view=approvals."
+  },
+  "c-mod-queue-and-actions.17": {
+   "result": "pass",
+   "evidence": "Space flag cards show title and flagged text."
+  },
+  "c-mod-queue-and-actions.18": {
+   "result": "pass",
+   "evidence": "Anonymous held card \"by Anonymous\", approved and published."
+  },
+  "c-mod-queue-and-actions.19": {
+   "result": "pass",
+   "evidence": "IP ban listed, Lift removes."
+  },
+  "c-mod-queue-and-actions.20": {
+   "result": "pass",
+   "evidence": "390: stacked, 44px buttons, no sideways scroll."
+  },
+  "c-mod-queue-and-actions.21": {
+   "result": "pass",
+   "evidence": "Second moderator Reject: \"This topic was already handled by a moderator. Reload to see where it is now.\"; stays published, one notification."
+  },
+  "c-mod-queue-and-actions.22": {
+   "result": "pass",
+   "evidence": "Offline Approve: \"Network error. Please try again.\", card stays, then works once."
+  },
+  "c-mod-queue-and-actions.23": {
+   "result": "untested",
+   "evidence": "untested: needs Pro (free-only walk)"
+  },
+  "c-mod-queue-and-actions.24": {
+   "result": "pass",
+   "evidence": "Approve, Spam, Reject on card."
+  },
+  "c-mod-queue-and-actions.25": {
+   "result": "pass",
+   "evidence": "409 jetonomy_already_handled for from=pending; direct action without from allowed."
+  },
+  "c-mod-queue-and-actions.26": {
+   "result": "pass",
+   "evidence": "Guest REST 401 jetonomy_unauthorized."
+  },
+  "c-mod-queue-and-actions.27": {
+   "result": "pass",
+   "evidence": "Spam view lists spam only; status filter persisted after approving an item."
+  },
+  "c-mod-queue-and-actions.28": {
+   "result": "pass",
+   "evidence": "Held reply with open report shows flag_count 1."
+  },
+  "c-mod-queue-and-actions.29": {
+   "result": "pass",
+   "evidence": "Single-space moderator /community/mod/?view=approvals redirects to the space queue, Awaiting approval active."
+  },
+  "c-mod-queue-and-actions.30": {
+   "result": "pass",
+   "evidence": "GET /moderation/queue for staff non-admin: anonymous author_id 0, empty login/avatar/profile_url, \"Anonymous\"."
+  },
+  "c-mod-queue-and-actions.31": {
+   "result": "untested",
+   "evidence": "untested: needs Pro (free-only walk); Free part observed: held_note empty and no reason line on approval-held cards."
+  }
+ }
+}

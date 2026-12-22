@@ -355,27 +355,35 @@ class Users_Controller extends Base_Controller {
 			array_merge(
 				$this->prepare_profile( $profile ),
 				array(
-					'user_login'           => $wp_user->user_login,
-					'email'                => $wp_user->user_email,
-					'display_name'         => \Jetonomy\user_display_name( $wp_user ),
+					'user_login'               => $wp_user->user_login,
+					'email'                    => $wp_user->user_email,
+					'display_name'             => \Jetonomy\user_display_name( $wp_user ),
 					// The names PATCH display_name accepts, so a client can offer a picker.
-					'display_name_choices' => array_values( \Jetonomy\display_name_choices( $wp_user ) ),
-					'trust_level_name'     => Trust_Levels::name( $trust_level ),
-					'trust_level_label'    => Trust_Levels::label( $trust_level ),
-					'spaces_joined_count'  => $spaces_count,
-					'settings'             => UserProfile::get_settings( $user_id ),
-					'email_opt_out'        => (bool) get_user_meta( $user_id, 'jetonomy_email_opt_out', true ),
-					'show_online'          => ! UserProfile::hides_online( $user_id ),
+					'display_name_choices'     => array_values( \Jetonomy\display_name_choices( $wp_user ) ),
+					// The parts those choices are built from, so a client can show and edit them (PATCH takes all three):
+					// without them a member who picks another name cannot rebuild the old one in the app.
+					'first_name'               => (string) get_user_meta( $user_id, 'first_name', true ),
+					'last_name'                => (string) get_user_meta( $user_id, 'last_name', true ),
+					'nickname'                 => (string) get_user_meta( $user_id, 'nickname', true ),
+					'trust_level_name'         => Trust_Levels::name( $trust_level ),
+					'trust_level_label'        => Trust_Levels::label( $trust_level ),
+					'spaces_joined_count'      => $spaces_count,
+					'settings'                 => UserProfile::get_settings( $user_id ),
+					'email_opt_out'            => (bool) get_user_meta( $user_id, 'jetonomy_email_opt_out', true ),
+					// The rows the member's notification settings offer (website and app alike), with their current
+					// values; PATCH notification_preferences saves them. Empty when a host (BuddyNext) owns the choices.
+					'notification_preferences' => \Jetonomy\host_owns( 'notification_prefs' ) ? array() : \Jetonomy\member_notification_prefs( $user_id ),
+					'show_online'              => ! UserProfile::hides_online( $user_id ),
 					// What this member may actually do. A headless client cannot
 					// call user_can(), so without this the app has no way to know
 					// an administrator IS an administrator — every moderation and
 					// admin surface stays hidden even from the site owner. The
 					// server remains the real gate (each admin route still checks
 					// the cap); this only tells the client what to render.
-					'is_admin'             => user_can( $user_id, 'manage_options' ),
-					'capabilities'         => \Jetonomy\Permissions\Capabilities::map_for_user( $user_id ),
+					'is_admin'                 => user_can( $user_id, 'manage_options' ),
+					'capabilities'             => \Jetonomy\Permissions\Capabilities::map_for_user( $user_id ),
 					// Same gate POST /spaces enforces (admin-saved creation roles), so clients render the control from the answer.
-					'can_create_spaces'    => \Jetonomy\Permissions\Capabilities::can_create_space_frontend( (int) $user_id ),
+					'can_create_spaces'        => \Jetonomy\Permissions\Capabilities::can_create_space_frontend( (int) $user_id ),
 				)
 			),
 			200
@@ -384,7 +392,7 @@ class Users_Controller extends Base_Controller {
 		// constantly; a short private cache absorbs the churn without a
 		// server-side payload cache stacking over the row caches.
 		$response->header( 'Cache-Control', 'private, max-age=30' );
-		return $response;
+		return $this->etag_response( $request, $response );
 	}
 
 	/**
@@ -674,25 +682,14 @@ class Users_Controller extends Base_Controller {
 	}
 
 	/**
-	 * DELETE /users/me — Permanently delete the authenticated user's account.
+	 * DELETE /users/me — "Delete my account": files WordPress's own erasure request.
 	 *
-	 * Apple Guideline 5.1.1(v) / GDPR Art. 17. Body:
-	 *   { password?: string, confirm: "DELETE", delete_content?: bool }
-	 *
-	 * Content policy defaults to ANONYMIZE, not hard-delete. This is already
-	 * the plugin's shipped, tested contract — Privacy::erase_data() (GDPR
-	 * eraser) and Privacy::on_user_delete() (this route, via wp_delete_user())
-	 * both reassign authored posts/replies/revisions to the author_id = 0
-	 * tombstone rather than deleting the rows. A hard-deleting account-delete
-	 * route would contradict the plugin's own eraser, and hard-delete also
-	 * destroys OTHER members' data: deleting a member's topic deletes the
-	 * thread N other members replied in, orphaning their replies and
-	 * drifting the denormalized counters. Apple's requirement is to delete
-	 * the ACCOUNT, not the content; GDPR Art. 17 covers personal data, and
-	 * pseudonymized (author_id = 0) content satisfies it — Art. 17(3)
-	 * additionally permits retention for freedom of expression. `delete_content:
-	 * true` is an explicit, non-default opt-in for a member who wants their
-	 * own posts/replies actually removed too.
+	 * Apple Guideline 5.1.1(v) / GDPR Art. 17. Body: { password?: string, confirm: "DELETE" }. Since 2.2.2 this call
+	 * deletes nothing itself: it files (or reuses) the core remove_personal_data request and emails the member the
+	 * confirmation link. When they open it, Privacy::finish_account_deletion() runs every registered eraser and deletes
+	 * the account, without waiting for the site owner (Apple requires app-started deletion to complete). Content
+	 * follows the site's eraser policy (anonymized to the [deleted] tombstone by default); the member's own
+	 * delete-content choice went with the immediate delete (owner decision, 2026-12-20).
 	 *
 	 * @param WP_REST_Request $request
 	 * @return WP_REST_Response|WP_Error
@@ -754,176 +751,34 @@ class Users_Controller extends Base_Controller {
 			}
 		}
 
-		$delete_content = (bool) $request->get_param( 'delete_content' );
-
-		if ( $delete_content ) {
-			$this->hard_delete_authored_content( $user_id );
-		}
-
-		// Preserve uploaded media by default. wp_delete_user( $uid, null )
-		// would otherwise hard-delete every 'attachment' post this user
-		// owns (core default: delete_with_user = true for attachments) even
-		// though their (anonymized, surviving) replies still reference those
-		// images. Captured before the delete call, reassigned afterward.
-		$attachment_ids = array();
-		if ( ! $delete_content ) {
-			$attachment_ids = get_posts(
-				array(
-					'post_type'              => 'attachment',
-					'author'                 => $user_id,
-					'post_status'            => 'any',
-					'fields'                 => 'ids',
-					'posts_per_page'         => -1,
-					'no_found_rows'          => true,
-					'update_post_meta_cache' => false,
-					'update_post_term_cache' => false,
-				)
-			);
-			add_filter( 'post_types_to_delete_with_user', array( $this, 'exclude_attachments_from_user_delete' ) );
-		}
-
-		$deleted = $this->delete_wp_account( $user_id );
-
-		if ( ! $delete_content ) {
-			remove_filter( 'post_types_to_delete_with_user', array( $this, 'exclude_attachments_from_user_delete' ) );
-			$this->reassign_attachments_to_tombstone( $attachment_ids );
-		}
-
-		if ( ! $deleted ) {
+		// WordPress's own erasure request: the member confirms from the email, and the account is erased and deleted
+		// then (Privacy::finish_account_deletion). Nothing is deleted by this call (owner, 2026-12-20).
+		$filed = \Jetonomy\Privacy::request_account_deletion( $wp_user );
+		if ( is_wp_error( $filed ) ) {
+			// The request is kept when only the email failed, so trying again resends it.
+			$mail = 'privacy_email_error' === $filed->get_error_code();
 			return new WP_Error(
-				'jetonomy_delete_account_failed',
-				__( "We couldn't delete your account. Please try again or contact support.", 'jetonomy' ),
+				$mail ? 'jetonomy_delete_account_email_failed' : 'jetonomy_delete_account_failed',
+				$mail
+					? __( "We couldn't send the confirmation email. Please try again in a moment, or contact the site owner.", 'jetonomy' )
+					: __( "We couldn't start deleting your account. Please try again or contact the site owner.", 'jetonomy' ),
 				array( 'status' => 500 )
 			);
 		}
 
-		// End the session — the account (and any cookie tied to it) is gone.
-		wp_clear_auth_cookie();
-
+		$completed = 'request-completed' === $filed['status'];
 		return new WP_REST_Response(
 			array(
-				'deleted'        => true,
-				'user_id'        => $user_id,
-				'content_policy' => $delete_content ? 'deleted' : 'anonymized',
+				'deleted'    => $completed,
+				'requested'  => true,
+				'status'     => $filed['status'],
+				'request_id' => $filed['request_id'],
+				'message'    => $completed
+					? __( 'Your account has been deleted.', 'jetonomy' )
+					: __( 'We sent a confirmation link to your email address. Your account and your data are deleted as soon as you open it.', 'jetonomy' ),
 			),
 			200
 		);
-	}
-
-	/**
-	 * Hard-delete every post/reply this user authored — the `delete_content:
-	 * true` opt-in only. Routed through the SAME REST endpoints a member uses
-	 * to delete their own content one at a time (DELETE /posts/{id},
-	 * DELETE /replies/{id}) via an internal rest_do_request(), rather than
-	 * calling Post::delete() / Reply::delete() directly. Those controllers
-	 * are the only place that both decrements space/user counters
-	 * (Post::update()/Reply::update() detect the publish→trash transition)
-	 * AND fires jetonomy_after_delete_post / jetonomy_after_delete_reply,
-	 * which the Pro attachments extension listens to for its own cleanup —
-	 * calling the bare model delete() would silently skip both.
-	 */
-	private function hard_delete_authored_content( int $user_id ): void {
-		// Scale note: this loop is synchronous inside the account-deletion
-		// request, one rest_do_request() per authored row. Fine for a typical
-		// member; a heavy contributor with thousands of posts could push the
-		// request close to PHP's execution-time limit. delete_content is an
-		// explicit, non-default opt-in — acceptable for v1. If this becomes a
-		// real-world timeout, move it to a background job (Action Scheduler)
-		// per the plugin's background-jobs standard rather than inlining a
-		// batch/cursor here.
-		foreach ( \Jetonomy\Models\Post::ids_by_author( $user_id ) as $post_id ) {
-			rest_do_request( new WP_REST_Request( 'DELETE', '/jetonomy/v1/posts/' . $post_id ) );
-		}
-
-		foreach ( \Jetonomy\Models\Reply::ids_by_author( $user_id ) as $reply_id ) {
-			rest_do_request( new WP_REST_Request( 'DELETE', '/jetonomy/v1/replies/' . $reply_id ) );
-		}
-	}
-
-	/**
-	 * Delete (or, on multisite, remove-from-site) the WP account itself.
-	 *
-	 * Single-site: wp_delete_user(). Multisite: defaults to
-	 * remove_user_from_blog() for JUST this site — wp_delete_user() would
-	 * remove the account from the ENTIRE network, which is almost never what
-	 * a single community site owner wants or is authorized to decide for a
-	 * shared network account. A network that genuinely owns its users (one
-	 * community = one network) can opt into the network-wide delete via the
-	 * `jetonomy_delete_account_network_wide` filter.
-	 *
-	 * Both remove_user_from_blog() and wpmu_delete_user() are hooked to
-	 * Jetonomy's Privacy::on_user_delete() (both free and Pro — see
-	 * class-privacy.php), so table cleanup happens automatically regardless
-	 * of which path runs.
-	 *
-	 * @param int $user_id
-	 * @return bool
-	 */
-	private function delete_wp_account( int $user_id ): bool {
-		if ( is_multisite() ) {
-			/**
-			 * Whether account deletion should remove the member from the
-			 * ENTIRE multisite network rather than just the current site.
-			 * Default false: a shared network account is not this site's to
-			 * fully delete. Flip to true only when this community owns the
-			 * whole network (one community = one network).
-			 *
-			 * @since 1.7.1
-			 * @param bool $network_wide Default false.
-			 * @param int  $user_id      Account being deleted.
-			 */
-			$network_wide = (bool) apply_filters( 'jetonomy_delete_account_network_wide', false, $user_id );
-
-			if ( $network_wide ) {
-				if ( ! function_exists( 'wpmu_delete_user' ) ) {
-					require_once ABSPATH . 'wp-admin/includes/ms.php';
-				}
-				return (bool) wpmu_delete_user( $user_id );
-			}
-
-			$result = remove_user_from_blog( $user_id, get_current_blog_id() );
-			return ! is_wp_error( $result );
-		}
-
-		if ( ! function_exists( 'wp_delete_user' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/user.php';
-		}
-		return (bool) wp_delete_user( $user_id );
-	}
-
-	/**
-	 * `post_types_to_delete_with_user` filter callback — strips 'attachment'
-	 * so wp_delete_user()/wpmu_delete_user() leave the leaver's uploaded
-	 * media in place. Public: WP's call_user_func() invokes filter callbacks
-	 * from outside the class, which fails on private/protected methods.
-	 */
-	public function exclude_attachments_from_user_delete( array $post_types ): array {
-		return array_values( array_diff( $post_types, array( 'attachment' ) ) );
-	}
-
-	/**
-	 * Reassign the leaver's preserved attachments to the author_id = 0
-	 * tombstone (same convention as ANON_TABLES) so their surviving,
-	 * anonymized posts/replies keep working images instead of pointing at a
-	 * deleted account.
-	 *
-	 * @param int[] $attachment_ids
-	 */
-	private function reassign_attachments_to_tombstone( array $attachment_ids ): void {
-		if ( empty( $attachment_ids ) ) {
-			return;
-		}
-
-		global $wpdb;
-		$ids          = array_map( 'absint', $attachment_ids );
-		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->posts} SET post_author = 0 WHERE ID IN ({$placeholders})", ...$ids ) );
-
-		foreach ( $ids as $id ) {
-			clean_post_cache( $id );
-		}
 	}
 
 	/**
@@ -931,18 +786,13 @@ class Users_Controller extends Base_Controller {
 	 */
 	private function get_delete_account_args(): array {
 		return array(
-			'password'       => array(
+			'password' => array(
 				'type'     => 'string',
 				'required' => false,
 			),
-			'confirm'        => array(
+			'confirm'  => array(
 				'type'     => 'string',
 				'required' => true,
-			),
-			'delete_content' => array(
-				'type'     => 'boolean',
-				'required' => false,
-				'default'  => false,
 			),
 		);
 	}

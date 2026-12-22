@@ -73,4 +73,31 @@ class ProfileSaveAtomicTest extends WP_UnitTestCase {
 		$this->assertSame( 'Robert Lee', get_userdata( $user_id )->display_name );
 		$this->assertSame( 'Lee', get_user_meta( $user_id, 'last_name', true ) );
 	}
+
+	public function test_get_me_returns_the_name_parts_a_member_can_rebuild_a_name_from(): void {
+		$user_id = self::factory()->user->create( array( 'display_name' => 'Jordan Ellis', 'first_name' => '', 'last_name' => '', 'nickname' => 'alice' ) );
+		wp_set_current_user( $user_id );
+
+		$this->assertSame( 200, $this->patch( array( 'display_name' => 'alice' ) )->get_status() );
+		$me = $this->server->dispatch( new WP_REST_Request( 'GET', '/jetonomy/v1/users/me' ) )->get_data();
+		$this->assertNotContains( 'Jordan Ellis', $me['display_name_choices'], 'the old name is gone from the list' );
+		$this->assertSame( array( '', '', 'alice' ), array( $me['first_name'], $me['last_name'], $me['nickname'] ) );
+
+		// The way back: the parts the app now shows, saved with the name in one request.
+		$res = $this->patch( array( 'first_name' => 'Jordan', 'last_name' => 'Ellis', 'display_name' => 'Jordan Ellis' ) );
+		$this->assertSame( 200, $res->get_status() );
+		$this->assertSame( 'Jordan Ellis', get_userdata( $user_id )->display_name );
+	}
+
+	/** @covers-existing The negative case: another member never saw these fields, before or after. */
+	public function test_another_members_profile_never_carries_their_name_parts(): void {
+		$other = self::factory()->user->create( array( 'first_name' => 'Secret', 'last_name' => 'Surname', 'nickname' => 'sneaky' ) );
+		wp_set_current_user( self::factory()->user->create() );
+
+		$data = $this->server->dispatch( new WP_REST_Request( 'GET', "/jetonomy/v1/users/{$other}" ) )->get_data();
+		$this->assertIsArray( $data );
+		foreach ( array( 'first_name', 'last_name', 'nickname' ) as $key ) {
+			$this->assertArrayNotHasKey( $key, $data, "{$key} is the member's own data" );
+		}
+	}
 }

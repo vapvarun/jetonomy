@@ -148,7 +148,7 @@ class Embeds {
 			$parts[ $i ] = preg_replace_callback(
 				'#(https?://[^\s<>"\']+)#i',
 				static function ( $matches ) {
-					$url = html_entity_decode( trim( $matches[1] ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+					$url = html_entity_decode( trim( $matches[1] ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ); // decode-ok: a URL, then esc_url()/esc_html() or oEmbed; never printed raw.
 
 					// Strip trailing punctuation that's almost certainly
 					// sentence-terminator, not part of the URL: . , ; : ! ? ) ] }
@@ -316,7 +316,7 @@ class Embeds {
 		return (string) preg_replace_callback(
 			'#&lt;blockquote\b[^&]*?tiktok-embed.*?&lt;/blockquote&gt;(\s*&lt;script[^&]*?&gt;\s*&lt;/script&gt;)?#is',
 			static function ( $matches ) {
-				$decoded = html_entity_decode( $matches[0], ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+				$decoded = html_entity_decode( $matches[0], ENT_QUOTES | ENT_HTML5, 'UTF-8' ); // decode-ok: read only to extract a numeric TikTok id; nothing decoded is printed.
 				$id      = '';
 				if ( preg_match( '#\bdata-video-id="(\d+)"#i', $decoded, $m ) ) {
 					$id = $m[1];

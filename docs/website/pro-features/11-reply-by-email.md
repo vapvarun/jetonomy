@@ -41,7 +41,7 @@ Until it is set up, no reply address is added to notification emails, so members
 | Field | Description |
 |-------|-------------|
 | **Email Domain** | The domain used in Reply-To addresses, for example `reply.yoursite.com`. Defaults to your site's domain. Mail sent to this domain must be delivered to the mailbox or provider you set up below. |
-| **Inbound Method** | **IMAP Polling (WP-Cron, every 5 minutes)** or **Inbound Webhook (SendGrid / Mailgun)**. |
+| **Inbound Method** | **IMAP Polling (WP-Cron, every 5 minutes)** or **Inbound Webhook (Mailgun or SendGrid)**. |
 
 ### Method 1: IMAP Polling
 
@@ -57,16 +57,21 @@ Jetonomy logs in to a mailbox that receives mail for your Email Domain and check
 
 ### Method 2: Inbound Webhook
 
-Your mail provider receives the mail and forwards it to your site. See **Provider support** below before choosing this method.
+Your mail provider receives the mail for your Email Domain and forwards it to your site. Mailgun and SendGrid both work.
 
-1. Choose **Inbound Webhook (SendGrid / Mailgun)** and save.
-2. Copy the **Inbound Webhook URL**. It looks like `https://yoursite.com/wp-json/jetonomy/v1/reply-by-email/inbound`.
-3. In your provider's account, point inbound parsing for your Email Domain at that URL.
-4. Copy the **Webhook Secret** shown on the settings screen into your provider's signing setup.
+1. Choose **Inbound Webhook (Mailgun or SendGrid)** and save.
+2. Copy the whole **Inbound Webhook URL**. It looks like `https://yoursite.com/wp-json/jetonomy/v1/reply-by-email/inbound?key=...`. The key at the end is created for you once and never changes when you save.
+3. Point your provider at that URL:
+   - **SendGrid:** Settings > Inbound Parse > Add Host & URL. Choose your Email Domain and paste the URL as the Destination URL. Leave "Send raw" unticked.
+   - **Mailgun:** Receiving > Routes > Create Route. Match the recipients of your Email Domain, choose **Forward**, and paste the URL.
+4. Optional, Mailgun only: copy the **HTTP webhook signing key** from Mailgun (Sending > Webhooks) into **Mailgun Signing Key** and save. Jetonomy then also checks the signature Mailgun puts on every delivery.
 
-The Webhook Secret is required: Jetonomy rejects any webhook request that is not signed with it. Jetonomy creates the secret for you and never changes it when you save.
+Jetonomy refuses any webhook request that has neither the key from the URL nor, when you saved a Mailgun signing key, a valid Mailgun signature. Mailgun signatures older than 15 minutes are refused too, so an old delivery cannot be replayed.
 
-> **Provider support.** Webhook mode accepts only requests signed with the Webhook Secret shown on the screen. Mailgun signs inbound mail with its own signing key, which you cannot replace, and SendGrid Inbound Parse does not sign inbound mail at all, so neither can pass this check yet. If your mail goes through Mailgun or SendGrid, use **Method 1: IMAP Polling** for now.
+| Field | What to enter |
+|---|---|
+| **Inbound Webhook URL** | Shown, not edited. Paste the whole address, key included, into your provider. |
+| **Mailgun Signing Key** | Optional. Mailgun's HTTP webhook signing key. Leave it blank when saving to keep the saved key, or tick **Remove the saved key** to clear it. Leave it empty for SendGrid, which does not sign inbound mail. |
 
 ## Email Parsing
 
@@ -74,7 +79,7 @@ Jetonomy parses the incoming email using these rules:
 
 1. **Quoted lines removed** - Lines that begin with `>` (standard email quoting) are dropped, so the reply contains only the new text the member typed.
 2. **Signature removed** - Everything after a standard `-- ` signature separator line is dropped.
-3. **Plain text only** - Jetonomy reads the plain text part of the email. Blank lines become paragraph breaks.
+3. **Plain text first** - Jetonomy reads the plain text part of the email. Blank lines become paragraph breaks. An email sent with only an HTML part is turned into plain text, and its quoted history is dropped.
 4. **Attachments ignored** - Images and files in reply emails are not processed.
 
 The reply goes through the same `wp_kses_post` sanitization as any other reply before it is saved. An email with no text left after cleanup is rejected.
@@ -84,7 +89,9 @@ The reply goes through the same `wp_kses_post` sanitization as any other reply b
 - Each Reply-To address holds a signed token tied to one member and one topic. Jetonomy checks the signature before creating any reply, so a guessed address cannot post as another member.
 - Tokens expire after 7 days. Notification emails older than 7 days cannot be replied to by email.
 - Each member can post at most 10 replies by email per hour.
-- The webhook route is public, so its signature check is the only access control. Keep your Webhook Secret private.
+- The same email is posted only once. Mail providers resend when a site answers slowly, so Jetonomy remembers each email it has posted for 3 days and answers a repeat without posting it again.
+- Reply-To addresses stay short and work in any letter case, so a mail server that lowercases addresses does not break them. Addresses in emails sent before this version keep working until they expire.
+- The webhook route is public, so the key in its URL (and the Mailgun signature, when you saved a signing key) is its only access control. Keep the Inbound Webhook URL private.
 
 ## What's Next?
 

@@ -28,6 +28,92 @@ use Jetonomy\Trust\Reputation;
 class Moderation_Service {
 
 	/**
+	 * Why the content now being screened is held: set while screening, written by the model once the held row exists.
+	 *
+	 * @var array{code:string,detail:string}|null
+	 */
+	private static ?array $hold_reason = null;
+
+	/**
+	 * Say why the content being screened is held. Free sets 'space_review'; Pro's moderation rules set 'rule' with the
+	 * rule type (keyword, regex, link_limit, new_user, spam_score). Read back by held_notes().
+	 *
+	 * @since 2.2.2
+	 *
+	 * @param string $code   Reason code.
+	 * @param string $detail Extra detail, such as the rule type.
+	 */
+	public static function hold_because( string $code, string $detail = '' ): void {
+		self::$hold_reason = array(
+			'code'   => sanitize_key( $code ),
+			'detail' => sanitize_key( $detail ),
+		);
+	}
+
+	/**
+	 * Forget a reason from an earlier screening in this request.
+	 *
+	 * @since 2.2.2
+	 */
+	public static function reset_hold_reason(): void {
+		self::$hold_reason = null;
+	}
+
+	/**
+	 * Record why a just-held post or reply is held (one activity row), when the screening said why.
+	 *
+	 * Called by Post and Reply on a write that leaves the row pending.
+	 *
+	 * @since 2.2.2
+	 *
+	 * @param string $kind 'post' or 'reply'.
+	 * @param int    $id   Its id.
+	 */
+	public static function record_hold( string $kind, int $id ): void {
+		if ( null === self::$hold_reason || $id <= 0 ) {
+			return;
+		}
+		ActivityLog::log( 0, 'held', $kind, $id, self::$hold_reason );
+		self::$hold_reason = null;
+	}
+
+	/**
+	 * The sentence for a recorded hold reason.
+	 *
+	 * @param array<string,mixed> $reason   Stored code and detail.
+	 * @param string              $audience 'moderator' or 'author'.
+	 */
+	private static function hold_sentence( array $reason, string $audience ): string {
+		$code = (string) ( $reason['code'] ?? '' );
+		if ( 'space_review' === $code ) {
+			$space = \Jetonomy\space_label( false, true );
+			$posts = \Jetonomy\jetonomy_label( 'topic', true, true );
+			return 'author' === $audience
+				/* translators: 1: singular space label, lowercase (e.g. space). 2: plural topic label, lowercase (e.g. topics). */
+				? sprintf( __( 'This %1$s reviews new %2$s before they appear.', 'jetonomy' ), $space, $posts )
+				/* translators: 1: singular space label, lowercase (e.g. space). 2: plural topic label, lowercase (e.g. topics). */
+				: sprintf( __( 'Held because this %1$s reviews new %2$s before they appear.', 'jetonomy' ), $space, $posts );
+		}
+		if ( 'rule' === $code ) {
+			$rules = array(
+				'keyword'    => __( 'it contains a word the community filters', 'jetonomy' ),
+				'regex'      => __( 'it matches a pattern the community filters', 'jetonomy' ),
+				'link_limit' => __( 'it has more links than the community allows', 'jetonomy' ),
+				/* translators: %s: plural member label, lowercase (e.g. members). */
+				'new_user'   => sprintf( __( 'what new %s write is reviewed first', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', true, true ) ),
+				'spam_score' => __( 'it looks like spam', 'jetonomy' ),
+			);
+			$why   = $rules[ (string) ( $reason['detail'] ?? '' ) ] ?? __( 'a moderation rule asked for review', 'jetonomy' );
+			return 'author' === $audience
+				/* translators: %s: why a moderation rule held the post, e.g. "it has more links than the community allows". */
+				? sprintf( __( 'Held for review because %s.', 'jetonomy' ), $why )
+				/* translators: %s: why a moderation rule held the post, e.g. "it has more links than the community allows". */
+				: sprintf( __( 'Held by a moderation rule: %s.', 'jetonomy' ), $why );
+		}
+		return '';
+	}
+
+	/**
 	 * List pending flags the user is allowed to see.
 	 *
 	 * Three call shapes:
@@ -771,6 +857,7 @@ class Moderation_Service {
 	 * @return array{status: string, flag: bool}|WP_Error WP_Error when a rule blocks it.
 	 */
 	public static function screen_new_content( string $type, array $data, int $space_id, int $author_id ) {
+		self::reset_hold_reason();
 		$status = (string) ( $data['status'] ?? 'publish' );
 		if ( 'draft' === $status ) {
 			return array(
@@ -805,12 +892,47 @@ class Moderation_Service {
 			&& ! empty( Space::get_settings( $space_id )['require_approval'] )
 			&& ! \Jetonomy\Permissions\Permission_Engine::is_space_privileged( $author_id, $space_id ) ) {
 			$status = 'pending';
+			self::hold_because( 'space_review' );
 		}
 
 		return array(
 			'status' => $status,
 			'flag'   => 'flag' === $action,
 		);
+	}
+
+	/**
+	 * Why each held, spam or trashed item was moved, when something knows: Jetonomy Pro's AI review first, then the
+	 * reason recorded when it was held (the space reviews new posts, or a moderation rule).
+	 *
+	 * The one reader behind every queue (front end, space, wp-admin, REST) and the author's notice and notification.
+	 *
+	 * @param string $kind     'post' or 'reply'.
+	 * @param int[]  $ids      Item ids, one call per page.
+	 * @param string $audience 'moderator' (full sentence) or 'author' (the plain reason, for the member who wrote it).
+	 * @return array<int,string> Item id => sentence; items with no note are absent.
+	 */
+	public static function held_notes( string $kind, array $ids, string $audience = 'moderator' ): array {
+		$ids = array_values( array_filter( array_map( 'intval', $ids ) ) );
+		if ( ! $ids ) {
+			return array();
+		}
+		/**
+		 * Notes to show on held or spam items.
+		 *
+		 * @since 2.1.0
+		 * @since 2.2.2 $audience added.
+		 * @param array<int,string> $notes    Item id => sentence (empty by default).
+		 * @param string            $kind     'post' or 'reply'.
+		 * @param int[]             $ids      Ids of the items.
+		 * @param string            $audience 'moderator' or 'author'.
+		 */
+		$notes   = (array) apply_filters( 'jetonomy_held_item_notes', array(), $kind, $ids, $audience );
+		$missing = array_values( array_diff( $ids, array_keys( $notes ) ) );
+		foreach ( $missing ? ActivityLog::hold_reasons( $kind, $missing ) : array() as $id => $reason ) {
+			$notes[ $id ] = self::hold_sentence( $reason, $audience );
+		}
+		return array_filter( array_map( 'strval', $notes ), static fn( $n ) => '' !== trim( $n ) );
 	}
 
 	/**
@@ -1004,6 +1126,7 @@ class Moderation_Service {
 				&& ! empty( $row->published_at ) ) {
 				Post::publish_draft( $id, false );
 			} else {
+				// An approved topic keeps its submit date (owner, 2026-12-22): it is not re-dated to the approval.
 				Post::update( $id, array( 'status' => $new_status ) );
 			}
 		} else {

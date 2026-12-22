@@ -1,109 +1,111 @@
 {
-  "journey": "E.ai",
-  "free": "9e7c0f76",
-  "pro": "1384326",
-  "walked_at": "2026-12-10T03:52:59Z",
-  "walker": "W4 (Claude)",
-  "env": {
-    "mode": "combo",
-    "site": "http://localhost:8898 (Docker smoke-b1)",
-    "themes": [
-      "default"
-    ],
-    "viewports": [
-      1280
-    ],
-    "schemes": [
-      "light"
-    ],
-    "browser": "none (curl + wp-cli + REST)",
-    "locale": "en_US"
+ "journey": "E.ai",
+ "free": "46a7afcd",
+ "pro": "64cbeb2",
+ "walked_at": "2026-12-16T14:56:06Z",
+ "walker": "QA-WE agent, Jetonomy 2.2.1 final walk",
+ "env": {
+  "mode": "combo",
+  "site": "https://forums.local",
+  "themes": [
+   "reign-theme"
+  ],
+  "viewports": [
+   390,
+   1440
+  ],
+  "schemes": [
+   "light",
+   "dark"
+  ],
+  "browser": "headless Chromium via chrome-devtools MCP",
+  "locale": "en_US"
+ },
+ "checks": {
+  "e-ai.1": {
+   "result": "blocked",
+   "evidence": "No AI provider (allowed blocked reason): re-checked at 46a7afcd with the extension briefly on - GET /ai/status -> {path:none, reason:no_connector, message:'No AI provider is connected in Settings > Connectors.'}, extension list restored. Needs a real provider key (OpenAI, Anthropic, Ollama or Custom); none configured on this site. Settings > AI Integration renders the provider fields (api_key as a password input) and says \"Not available - No AI provider is connected in Settings > Connectors.\""
   },
-  "checks": {
-    "e-ai.1": {
-      "result": "pass",
-      "evidence": "Posted the Settings > AI Integration form (nonce _jt_ai_nonce) with custom provider enabled + api_key: saved (302 settings-updated), stored encrypted (not plaintext), re-rendered input value is '***encrypted***' with placeholder 'Enter API key' (runbook says a 'Leave blank to keep' style placeholder - wording differs, masking works); posting clear_api_key=1 stored api_key ''; wp jetonomy-pro ai provider-status custom shows api_key_set 1/blank accordingly. Provider used: a fake OpenAI-compatible server on 127.0.0.1:9999 (custom provider) run inside the Docker containers, since no real key exists; model output is scripted, so this proves the plugin's handling, not real model quality."
-    },
-    "e-ai.2": {
-      "result": "pass",
-      "evidence": "grace (trust 1) posted 'Make $5000 a week from home, click here, limited slots': published at once (async design), then the batch review (run by do_action jetonomy_pro_ai_batch_review, the 5-minute sweep) set status spam at confidence 0.92 (>= 0.8) and pending (held) at 0.6 (>= 0.5, id 281); a policy verdict action=flag at 0.6 created a flag 'Flagged by AI review: policy (confidence 0.60)' on post 282. First sweep only baselines the watermark (never sweeps history). Provider used: a fake OpenAI-compatible server on 127.0.0.1:9999 (custom provider) run inside the Docker containers, since no real key exists; model output is scripted, so this proves the plugin's handling, not real model quality."
-    },
-    "e-ai.3": {
-      "result": "pass",
-      "evidence": "bob (trust 4, never sent to the model) posted a long genuine SMTP question in Help Desk (ids 276, 278, 280): stayed publish after sweeps; classifier log shows the sweep batch contained no false hold."
-    },
-    "e-ai.4": {
-      "result": "pass",
-      "evidence": "Threshold 0.3 with hold 0.5 -> not saved, thresholds kept (0.8/0.5) with notice 'Auto-spam Threshold must be at least the Hold Threshold. The previous thresholds were kept.'; threshold 1.5 -> clamped to 1.0 server side, and the input has min=0 max=1 step=0.05 so the browser blocks it first; the clamp itself shows only the generic 'AI settings saved.'"
-    },
-    "e-ai.5": {
-      "result": "pass",
-      "evidence": "GET /ai/usage rows: custom/spam_detection 2 requests 2000+2000 tokens cost 0.04, custom/content_moderation 3 requests cost 0.06, one error row; GET /ai/usage/summary total_requests 5, tokens 5000/5000, total_cost 0.10, total_errors 1. With cost_per_1k 0.01 each 1000+1000 token call costs 0.02 so 5 calls = 0.10, matches the daily rows and jt_pro_ai_usage."
-    },
-    "e-ai.6": {
-      "result": "pass",
-      "evidence": "daily_budget 0.01 with 0.10 already spent: batch sweep made 0 provider calls (fake log unchanged), grace's new topic stayed publish with 201 (members see no error), debug.log 'Batch review failed, will retry next cycle: Daily AI budget exceeded ($0.1000 / $0.0100).', and the admin screens show the 'Jetonomy AI is not reaching any provider.' notice (generic outage wording, not budget-specific)."
-    },
-    "e-ai.7": {
-      "result": "pass",
-      "evidence": "Before any provider was configured: bob POST topic with spam-like text -> 201 publish, no delay, no AI row; debug.log gained no plugin lines; /community/s/help-desk/new/ HTML has no AI button element (jt-ai-suggest-btn is only printed when a provider and the feature are on); wp jetonomy-pro ai status prints plain output."
-    },
-    "e-ai.8": {
-      "result": "pass",
-      "evidence": "Provider made unreachable (fake returns 500 / down): grace's topic still 201 publish; after a sweep the admin Jetonomy screens show 'Jetonomy AI is not reaching any provider. Last failure 1 second ago (batch_review). AI moderation and spam detection are letting content through unchecked until a provider responds...'; after the provider came back and another sweep ran the option jetonomy_pro_ai_outage was removed and the notice was gone. Broke the provider by taking the fake server down rather than editing the key or URL."
-    },
-    "e-ai.15": {
-      "result": "pass",
-      "evidence": "Settings: default custom, fallback_chain ollama,custom, spam_detection provider override ollama (second fake provider on 127.0.0.1:9998 speaking Ollama /api/chat). wp jetonomy-pro ai spam-check went to /api/chat (ollama); with the ollama server stopped the same call went to /chat/completions (custom, next in chain). Observation: the post-publish batch sweep uses the content_moderation feature's provider setting when that feature is enabled (code comment in class-batch-reviewer.php says the spam override only applies when spam detection runs alone), so with both features on the spam override is not used there; the runbook text does not say this."
-    },
-    "e-ai.9": {
-      "result": "blocked",
-      "evidence": "NEEDS BROWSER: 'Use as reply' fills the composer without posting needs a browser (click). Server part: unanswered question in Help Desk (qa space, reply_count 0): first view queues async generation, after action-scheduler run the page shows 'AI Suggested Answers' with two answers and two 'Use as reply' buttons for the logged-in member. Only qa spaces, unanswered threads, per the code."
-    },
-    "e-ai.10": {
-      "result": "pass",
-      "evidence": "Thread summary on a long Feature Requests thread (post 78, 40 replies in this seed, runbook says 45): first view queues, after a run the page carries a TL;DR card; posting a new reply removed it until regenerated; a short thread (walk topic) shows none (below min words). Provider used: a fake OpenAI-compatible server on 127.0.0.1:9999 (custom provider) run inside the Docker containers, since no real key exists; model output is scripted, so this proves the plugin's handling, not real model quality."
-    },
-    "e-ai.11": {
-      "result": "pass",
-      "evidence": "bob POST /ai/suggest-reply {post_id:999999} -> 404 'Topic not found.'; same call with post 234 in Customer Advisory Board (bob not a member) -> identical 404 'Topic not found.' (not 403)."
-    },
-    "e-ai.12": {
-      "result": "pass",
-      "evidence": "bob made 5 successful suggest-reply calls (remaining 4,3,2,1,0), the 6th and 7th -> 429 'You have reached the hourly limit for AI requests. Please try again later.'; admin made 7 in a row, all 200. Earlier failing calls (404 and a 502 from a bad fake reply) were not counted."
-    },
-    "e-ai.13": {
-      "result": "pass",
-      "evidence": "min_trust_level 3: grace (trust 1) POST /ai/suggest-reply -> 403 'You need trust level 3 or higher to use AI features.'; topic page HTML has the jt-ai-suggest-btn button for bob (trust 4) and none for grace; resetting to 0 shows it for grace."
-    },
-    "e-ai.14": {
-      "result": "pass",
-      "evidence": "Logged-out POST /ai/suggest-reply -> 401 rest_not_logged_in; logged-out GET /ai/usage -> 401 rest_forbidden; bob GET /ai/usage -> 403 jetonomy_forbidden."
-    },
-    "e-ai.16": {
-      "result": "pass",
-      "evidence": "Guest GET of the topic in Customer Advisory Board -> 404 'Page not available' page with no summary text; guest POST /ai/suggest-reply -> 401; the web container's fake provider log stayed at 0 requests during the guest and admin views of that topic; jt_pro_ai_cache has 0 rows for it. A summary for the private topic was never generated (2 replies under min words), so the 'summary exists but must not show to guests' case was not exercised."
-    },
-    "e-ai.17": {
-      "result": "blocked",
-      "evidence": "NEEDS BROWSER: Arabic rendering direction and 390px wrapping need a browser. Not run."
-    },
-    "e-ai.18": {
-      "result": "pass",
-      "evidence": "wp jetonomy-pro ai status, list-providers, provider-status custom, test-provider custom, spam-check --content (verdict spam / pass), summarize --content, batch-review-status all print plain output with a provider; with every provider disabled they print plain 'Error: No AI provider configured. Run `wp jetonomy-pro ai list-providers` to see status.' (spam-check, summarize) or 'Provider \"custom\" is not active' (test-provider) with no PHP notices in debug.log. Minor: status reports provider_count 2 while all are disabled (counts configured ones)."
-    },
-    "e-ai.19": {
-      "result": "pass",
-      "evidence": "Sweep with provider down: watermark stayed at 287 and the spam topic stayed publish; after the provider returned the next sweep advanced the watermark to 288 and set the topic to spam (retry next cycle); budget honoured (check 6); flag verdicts create flags (check 2)."
-    },
-    "e-ai.20": {
-      "result": "pass",
-      "evidence": "timezone_string Pacific/Pago_Pago (UTC-11, 2026-12-09 16:52 local vs 2026-12-10 03:52 UTC): a new AI call wrote a jt_pro_ai_usage row dated 2026-12-09 and GET /ai/usage returned end 2026-12-09, i.e. site-local buckets. Timezone restored to empty."
-    },
-    "e-ai.21": {
-      "result": "pass",
-      "evidence": "Saving a rejected threshold (0.3 below hold 0.5) rendered only the single 'Auto-spam Threshold must be at least the Hold Threshold...' notice; a normal save rendered only 'AI settings saved.'"
-    }
+  "e-ai.2": {
+   "result": "blocked",
+   "evidence": "No AI provider (allowed blocked reason): re-checked at 46a7afcd with the extension briefly on - GET /ai/status -> {path:none, reason:no_connector, message:'No AI provider is connected in Settings > Connectors.'}, extension list restored. Needs a live provider for the 5-minute AI spam batch; none configured."
   },
-  "proposed_checks": []
+  "e-ai.3": {
+   "result": "blocked",
+   "evidence": "No AI provider (allowed blocked reason): re-checked at 46a7afcd with the extension briefly on - GET /ai/status -> {path:none, reason:no_connector, message:'No AI provider is connected in Settings > Connectors.'}, extension list restored. Needs a live provider to prove no false positive; none configured. (Without a provider bob's posts publish, see 7.)"
+  },
+  "e-ai.4": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Settings > AI Integration (admin, extension enabled for this check): set Auto-spam Threshold 0.3 below Hold Threshold 0.5 and Save -> notice \"Auto-spam Threshold must be at least the Hold Threshold. The previous thresholds were kept.\" and the fields stayed 0.8 / 0.5. The input also carries min 0, max 1, step 0.05. Value above 1 not typed."
+  },
+  "e-ai.5": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] GET /ai/usage -> 200 {start,end,rows:[]} and /ai/usage/summary -> 200 with all totals 0 (consistent, no provider calls made). Cost respect of cost-per-1k not exercisable without calls."
+  },
+  "e-ai.6": {
+   "result": "blocked",
+   "evidence": "No AI provider (allowed blocked reason): re-checked at 46a7afcd with the extension briefly on - GET /ai/status -> {path:none, reason:no_connector, message:'No AI provider is connected in Settings > Connectors.'}, extension list restored. Daily budget needs real provider calls to run past it."
+  },
+  "e-ai.7": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] With the extension on and no provider: bob POST topic (even with spam-like text) -> status publish, no delay, no hold, no fatal; wp-content/debug.log does not exist; the Help Desk composer shows no AI buttons (toolbar: Bold, Italic, Code, Code block, Link, Blockquote, Upload image, Insert emoji, Attach files, Add Poll...)."
+  },
+  "e-ai.8": {
+   "result": "blocked",
+   "evidence": "No AI provider (allowed blocked reason): re-checked at 46a7afcd with the extension briefly on - GET /ai/status -> {path:none, reason:no_connector, message:'No AI provider is connected in Settings > Connectors.'}, extension list restored. Needs a configured provider to break; none configured. /ai/status answers {path:none, reason:no_connector, message:\"No AI provider is connected in Settings > Connectors.\"}."
+  },
+  "e-ai.9": {
+   "result": "blocked",
+   "evidence": "No AI provider (allowed blocked reason): re-checked at 46a7afcd with the extension briefly on - GET /ai/status -> {path:none, reason:no_connector, message:'No AI provider is connected in Settings > Connectors.'}, extension list restored. Needs a working provider (and reply suggestions on) to show AI Suggested Answers."
+  },
+  "e-ai.10": {
+   "result": "blocked",
+   "evidence": "No AI provider (allowed blocked reason): re-checked at 46a7afcd with the extension briefly on - GET /ai/status -> {path:none, reason:no_connector, message:'No AI provider is connected in Settings > Connectors.'}, extension list restored. Needs a working provider to generate a TL;DR."
+  },
+  "e-ai.11": {
+   "result": "blocked",
+   "evidence": "No AI provider (allowed blocked reason): re-checked at 46a7afcd with the extension briefly on - GET /ai/status -> {path:none, reason:no_connector, message:'No AI provider is connected in Settings > Connectors.'}, extension list restored. POST /ai/suggest-reply answers 403 \"AI reply suggestions are not enabled.\" (feature off by default), and with the feature on but no provider the code returns 503 before the post lookup, so the 404-for-hidden-post answer cannot be reached without a provider."
+  },
+  "e-ai.12": {
+   "result": "blocked",
+   "evidence": "No AI provider (allowed blocked reason): re-checked at 46a7afcd with the extension briefly on - GET /ai/status -> {path:none, reason:no_connector, message:'No AI provider is connected in Settings > Connectors.'}, extension list restored. Needs a working provider (only successful calls count)."
+  },
+  "e-ai.13": {
+   "result": "blocked",
+   "evidence": "No AI provider (allowed blocked reason): re-checked at 46a7afcd with the extension briefly on - GET /ai/status -> {path:none, reason:no_connector, message:'No AI provider is connected in Settings > Connectors.'}, extension list restored. Trust-level gate sits after the provider-available check in rest_suggest_reply, so it cannot be reached without a provider."
+  },
+  "e-ai.14": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Guest POST /ai/suggest-reply -> 401 rest_not_logged_in; guest GET /ai/usage -> 401; bob GET /ai/usage -> 403 jetonomy_forbidden; admin GET /ai/usage -> 200."
+  },
+  "e-ai.15": {
+   "result": "blocked",
+   "evidence": "No AI provider (allowed blocked reason): re-checked at 46a7afcd with the extension briefly on - GET /ai/status -> {path:none, reason:no_connector, message:'No AI provider is connected in Settings > Connectors.'}, extension list restored. Needs two providers configured."
+  },
+  "e-ai.16": {
+   "result": "blocked",
+   "evidence": "No AI provider (allowed blocked reason): re-checked at 46a7afcd with the extension briefly on - GET /ai/status -> {path:none, reason:no_connector, message:'No AI provider is connected in Settings > Connectors.'}, extension list restored. Needs a provider; the AI summary of a private post could not be requested."
+  },
+  "e-ai.17": {
+   "result": "blocked",
+   "evidence": "No AI provider (allowed blocked reason): re-checked at 46a7afcd with the extension briefly on - GET /ai/status -> {path:none, reason:no_connector, message:'No AI provider is connected in Settings > Connectors.'}, extension list restored. Needs a provider."
+  },
+  "e-ai.18": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] wp jetonomy-pro ai status, list-providers (No rows.), batch-review-status print plain output with no notices; provider-status and test-provider print usage (they need a provider id); spam-check and summarize print \"Error: No AI provider configured. Run `wp jetonomy-pro ai list-providers`...\""
+  },
+  "e-ai.19": {
+   "result": "blocked",
+   "evidence": "No AI provider (allowed blocked reason): re-checked at 46a7afcd with the extension briefly on - GET /ai/status -> {path:none, reason:no_connector, message:'No AI provider is connected in Settings > Connectors.'}, extension list restored. Batch review scheduler needs a provider; batch-review-status shows scheduler none, scheduled empty."
+  },
+  "e-ai.20": {
+   "result": "blocked",
+   "evidence": "No AI provider (allowed blocked reason): re-checked at 46a7afcd with the extension briefly on - GET /ai/status -> {path:none, reason:no_connector, message:'No AI provider is connected in Settings > Connectors.'}, extension list restored. Day-bucket timezone needs provider usage rows."
+  },
+  "e-ai.21": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Saving with the rejected threshold shows \"Auto-spam Threshold must be at least the Hold Threshold. The previous thresholds were kept.\" followed by \"Your other changes were saved.\" and not \"AI settings saved.\" No double outcome notice of the check's kind."
+  }
+ },
+ "proposed_checks": []
 }

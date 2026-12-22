@@ -1962,6 +1962,8 @@ const { state, actions } = store( 'jetonomy', {
             settings.prefixes = prefixes;
             const reqApproval = form.querySelector( '#jt-se-require-approval' );
             settings.require_approval = reqApproval && reqApproval.checked ? 1 : 0;
+            const mature = form.querySelector( '#jt-se-mature' );
+            settings.mature = mature && mature.checked ? 1 : 0;
             payload.settings = settings;
 
             const res = yield window.jetonomyRest.restFetch( '/spaces/' + form.dataset.jtSpaceId, {
@@ -4508,7 +4510,6 @@ const { state, actions } = store( 'jetonomy', {
             const payload = {
                 title,
                 content,
-                type: ctx.postType,
                 tags,
                 status: postStatus,
                 prefix,
@@ -4516,6 +4517,14 @@ const { state, actions } = store( 'jetonomy', {
             };
             if ( publishedAt ) payload.published_at = publishedAt;
             if ( captchaToken ) payload.captcha_token = captchaToken;
+            // One id per submit until it succeeds: a retry after a lost response returns the same topic, never a second
+            // copy. Cleared on success, so the next save from this form (a draft, then Publish) is a new request.
+            if ( ! form.dataset.jtRequestId ) {
+                form.dataset.jtRequestId = ( window.crypto && typeof window.crypto.randomUUID === 'function' )
+                    ? window.crypto.randomUUID()
+                    : Date.now().toString( 36 ) + Math.random().toString( 36 ).slice( 2, 12 );
+            }
+            payload.client_request_id = form.dataset.jtRequestId;
 
             // Pro custom-field inputs collected via the shared collector
             // (window.jetonomyCollectCustomFields). Empty when the extension is off
@@ -4566,6 +4575,7 @@ const { state, actions } = store( 'jetonomy', {
             }
 
             // ── Success ───────────────────────────────────────────────────────
+            delete form.dataset.jtRequestId;
             const data    = result.data || {};
             const dataId  = data.id || data.data?.id;
             const status  = data.status || data.data?.status || 'publish';
@@ -4951,7 +4961,9 @@ const { state, actions } = store( 'jetonomy', {
         // off when nothing new arrives, so an abandoned tab stops hammering
         // /updates. Resets to the fast cadence on activity or when refocused.
         initReplyPolling() {
-            const repliesSection = document.getElementById( 'jt-replies-container' );
+            // The element carrying data-wp-init (.jt-replies-section): present with or without replies, so a topic
+            // with none yet still hears about the first one.
+            const repliesSection = getElement()?.ref;
             if ( ! repliesSection || ! state.currentPostId ) return;
 
             const MIN_INTERVAL = 15000;   // active cadence
@@ -4959,11 +4971,18 @@ const { state, actions } = store( 'jetonomy', {
             let interval  = MIN_INTERVAL;
             let lastCheck = Date.now();
             let timer     = null;
+            let stopped   = false;
+            // Screen readers hear about new replies here; the banner itself is a sticky button, which a live
+            // wrapper would un-stick. Created before any text lands in it, so the first change is announced.
+            const live = document.createElement( 'p' );
+            live.className = 'jt-sr-only';
+            live.setAttribute( 'role', 'status' );
+            repliesSection.appendChild( live );
 
             const schedule = () => {
                 clearTimeout( timer );
-                // Paused while hidden; the visibilitychange handler resumes it.
-                if ( document.hidden ) return;
+                // Paused while hidden; the visibilitychange handler resumes it. Stopped once the topic is left.
+                if ( stopped || document.hidden ) return;
                 timer = setTimeout( poll, interval );
             };
 
@@ -4980,17 +4999,19 @@ const { state, actions } = store( 'jetonomy', {
                         if ( newReplies > 0 ) {
                             let banner = document.querySelector( '.jt-new-replies-banner' );
                             if ( ! banner ) {
-                                banner = document.createElement( 'div' );
-                                banner.className = 'jt-new-replies-banner';
+                                banner = document.createElement( 'button' );
+                                banner.type = 'button';
+                                banner.className = 'jt-new-replies-banner jt-btn-fill';
                                 banner.addEventListener( 'click', () => {
                                     window.location.reload();
                                 } );
-                                repliesSection.parentElement.appendChild( banner );
+                                repliesSection.appendChild( banner );
                             }
                             banner.textContent = state.replyNoun
                                 ? ( state.i18n?.newRepliesRenamed || 'New replies. Click to refresh.' )
                                 // jt-terms-ok: only reached when the reply noun is not renamed (full plural forms).
                                 : /* translators: %s: number of new replies. */ _n( '%s new reply. Click to refresh.', '%s new replies. Click to refresh.', newReplies, 'jetonomy' ).replace( '%s', String( newReplies ) );
+                            live.textContent = banner.textContent;
                             interval = MIN_INTERVAL;                      // activity -> fast again
                         } else {
                             interval = Math.min( interval * 2, MAX_INTERVAL ); // idle -> back off
@@ -5007,17 +5028,23 @@ const { state, actions } = store( 'jetonomy', {
                 schedule();
             };
 
-            document.addEventListener( 'visibilitychange', () => {
-                if ( document.hidden ) {
-                    clearTimeout( timer );           // pause; no work in the background
-                } else {
-                    clearTimeout( timer );
+            const onVisibility = () => {
+                clearTimeout( timer );               // pause; no work in the background
+                if ( ! document.hidden && ! stopped ) {
                     interval = MIN_INTERVAL;         // resume fast + catch up now
                     poll();
                 }
-            } );
+            };
+            document.addEventListener( 'visibilitychange', onVisibility );
 
             schedule();
+
+            // data-wp-init runs this as cleanup when the replies section unmounts (client-side navigation away).
+            return () => {
+                stopped = true;
+                clearTimeout( timer );
+                document.removeEventListener( 'visibilitychange', onVisibility );
+            };
         },
     },
 } );

@@ -205,6 +205,19 @@ class AdminQaWalkFixesTest extends WP_Ajax_UnitTestCase {
 		$this->assertStringNotContainsString( 'Grace Qawalk', $html );
 	}
 
+	/** Basecamp 10541829024: a page past the end of a moderation tab shows its last page, not an empty list. */
+	public function test_a_moderation_page_past_the_end_shows_the_last_page(): void {
+		Restriction::ban( $this->member(), 'ip_ban', $this->admin, null, self::IP );
+
+		$_GET = array(
+			'tab'          => 'banned',
+			'paged_banned' => '9',
+		);
+		ob_start();
+		( new Admin() )->render_moderation();
+		$this->assertStringContainsString( '<code>' . self::IP . '</code>', (string) ob_get_clean() );
+	}
+
 	public function test_rest_ban_list_returns_an_ip_ban_as_its_address(): void {
 		do_action( 'rest_api_init' );
 		Restriction::ban( $this->member(), 'ip_ban', $this->admin, null, self::IP );

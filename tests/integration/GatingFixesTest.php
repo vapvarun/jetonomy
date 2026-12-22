@@ -246,6 +246,28 @@ class GatingFixesTest extends WP_UnitTestCase {
 		$this->assertSame( 'manual', SpaceMember::find_source( $space, $this->member ), 'the next sweep must not remove a person added by hand' );
 	}
 
+	// A moderator appointed on the Members tab keeps the role over a synced row.
+	public function test_promoting_a_synced_member_on_the_members_tab_keeps_the_role(): void {
+		$space = $this->space();
+		$this->rule( $space, 'logged_in' );
+		SpaceMember::add( $space, $this->member, 'member', 'tier' );
+		$demoted = $this->user();
+		SpaceMember::add( $space, $demoted, 'member', 'tier' );
+
+		$patch = $this->rest( 'PATCH', "/spaces/{$space}/members/{$this->member}", array( 'role' => 'moderator' ), self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$this->assertSame( 200, $patch->get_status() );
+		\Jetonomy\Cache::flush();
+		$this->assertSame( 'moderator', SpaceMember::get_role( $space, $this->member ), 'the appointment is not capped at what the rule grants' );
+
+		SpaceMember::add( $space, $this->member, 'member', 'tier' );
+		\Jetonomy\Cache::flush();
+		$this->assertSame( 'moderator', SpaceMember::get_role( $space, $this->member ), 'the next sync keeps it' );
+		$this->assertSame( 'manual', SpaceMember::find_source( $space, $this->member ) );
+
+		SpaceMember::set_role( $space, $demoted, 'viewer' );
+		$this->assertSame( 'tier', SpaceMember::find_source( $space, $demoted ), 'a demotion still ends with the plan' );
+	}
+
 	// 1: once access ends, a reply to the person's own topic sends no email.
 	public function test_no_reply_email_after_access_ended(): void {
 		$space = $this->space();

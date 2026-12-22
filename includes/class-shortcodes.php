@@ -590,7 +590,7 @@ class Shortcodes {
 	}
 
 	/**
-	 * [jetonomy_compose_topic mode="picker|fixed" space_id="" types="topic,question,idea"]
+	 * [jetonomy_compose_topic mode="picker|fixed" space_id=""]
 	 *
 	 * Inline topic composer usable on any WordPress page or page-builder canvas.
 	 * In `picker` mode shows a <select> of spaces the current user is a member
@@ -603,7 +603,6 @@ class Shortcodes {
 			array(
 				'mode'     => 'picker',
 				'space_id' => 0,
-				'types'    => 'topic,question,idea',
 			),
 			$atts,
 			'jetonomy_compose_topic'
@@ -611,15 +610,6 @@ class Shortcodes {
 
 		$mode     = in_array( $atts['mode'], array( 'fixed', 'picker' ), true ) ? $atts['mode'] : 'picker';
 		$space_id = absint( $atts['space_id'] );
-		$types    = array_values(
-			array_filter(
-				array_map( 'trim', explode( ',', (string) $atts['types'] ) )
-			)
-		);
-		if ( empty( $types ) ) {
-			$types = array( 'topic', 'question', 'idea' );
-		}
-
 		$space    = null;
 		$postable = array();
 
@@ -697,7 +687,6 @@ class Shortcodes {
 				'space_id'    => $space_id,
 				'space'       => $space,
 				'postable'    => $postable,
-				'types'       => $types,
 				'restriction' => $restriction,
 			)
 		);

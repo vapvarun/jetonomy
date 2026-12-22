@@ -4,7 +4,7 @@
   "name": "Jetonomy",
   "version_constant": "JETONOMY_VERSION",
   "main_file": "jetonomy.php",
-  "base_url": "http://forums.local",
+  "base_url": "https://forums.local",
   "wp_path": null,
   "autologin_param": "autologin",
   "rest_namespace": "jetonomy/v1",
@@ -50,11 +50,11 @@
       "A_fresh_install",
       "C_core_flows",
       "D_regression_guards",
-      "E_pro_smoke",
-      "S_pro_supplements"
+      "E_pro_smoke"
     ],
     "min_pass_per_required_section": 1,
-    "why": "The build gate previously checked only that `failures` held no 'from' entries plus a version match, so a run that skipped 47 of 84 checks - including every Pro check - still satisfied it. Absence of failures is not coverage."
+    "why": "The build gate previously checked only that `failures` held no 'from' entries plus a version match, so a run that skipped 47 of 84 checks - including every Pro check - still satisfied it. Absence of failures is not coverage.",
+    "why_no_s_section": "S_pro_supplements was dropped on 2026-12-16: the Pro runbook was merged into this one on 2026-10-16 (jetonomy-pro 258b75f), so its checks are section E, which stays required. A required section that no runbook defines can only be met by inventing counts."
   },
   "personas": {
     "admin": {
@@ -287,7 +287,7 @@
         "persona": "anonymous"
       },
       {
-        "url": "/community/s/announcements/t/welcome-to-the-community-s220t1/",
+        "url": "/community/s/announcements/t/welcome-to-the-community-s42t1/",
         "persona": "anonymous"
       },
       {
@@ -330,7 +330,7 @@
       {
         "id": "topic",
         "persona": "member",
-        "url": "/community/s/announcements/t/welcome-to-the-community-s220t1/",
+        "url": "/community/s/announcements/t/welcome-to-the-community-s42t1/",
         "kind": "front",
         "root": ".jt-app"
       },

@@ -186,7 +186,6 @@ if ( function_exists( 'wp_interactivity_state' ) ) {
 						'spaceId'       => (int) $space->id,
 						'spaceSlug'     => $space->slug,
 						'spaceType'     => (string) ( $space->type ?? '' ),
-						'postType'      => $post_type,
 						'postStatus'    => 'publish',
 						'showScheduler' => false,
 					)
@@ -195,7 +194,6 @@ if ( function_exists( 'wp_interactivity_state' ) ) {
 			?>
 			">
 		<input type="hidden" name="space_id" value="<?php echo (int) $space->id; ?>">
-		<input type="hidden" name="type" value="<?php echo esc_attr( $post_type ); ?>">
 
 		<?php
 		// Hand the full field set off to the shared partial. Flags here

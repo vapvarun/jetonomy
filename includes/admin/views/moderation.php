@@ -16,6 +16,7 @@
  * @var int      $total_banned
  * @var object[] $pending_posts
  * @var object[] $pending_replies
+ * @var array<string,array<int,string>> $held_notes Why an item was held, by kind then id.
  * @var object[] $pending_flags
  * @var object[] $banned_users
  *
@@ -130,12 +131,15 @@ $active_tab = sanitize_text_field( $_GET['tab'] ?? 'posts' );
 								'data-id'   => (int) $p->id,
 							);
 						},
-						'cell'      => static function ( $p, string $key ): void {
+						'cell'      => static function ( $p, string $key ) use ( $held_notes ): void {
 							switch ( $key ) {
 								case 'title':
 									echo '<strong>' . esc_html( $p->title ) . '</strong>';
 									if ( $p->content ) {
 										echo '<p class="description jetonomy-content-preview">' . esc_html( wp_trim_words( wp_strip_all_tags( $p->content ), 20 ) ) . '</p>';
+									}
+									if ( isset( $held_notes['post'][ (int) $p->id ] ) ) {
+										echo '<p class="description jetonomy-held-note">' . esc_html( $held_notes['post'][ (int) $p->id ] ) . '</p>';
 									}
 									break;
 								case 'author':
@@ -245,10 +249,13 @@ $active_tab = sanitize_text_field( $_GET['tab'] ?? 'posts' );
 								'data-id'   => (int) $r->id,
 							);
 						},
-						'cell'      => static function ( $r, string $key ): void {
+						'cell'      => static function ( $r, string $key ) use ( $held_notes ): void {
 							switch ( $key ) {
 								case 'content':
 									echo '<p class="description jetonomy-content-preview">' . esc_html( wp_trim_words( wp_strip_all_tags( $r->content ?? '' ), 30 ) ) . '</p>';
+									if ( isset( $held_notes['reply'][ (int) $r->id ] ) ) {
+										echo '<p class="description jetonomy-held-note">' . esc_html( $held_notes['reply'][ (int) $r->id ] ) . '</p>';
+									}
 									break;
 								case 'author':
 									echo esc_html( \Jetonomy\Author::for_display( (int) $r->author_id, $r )['name'] );

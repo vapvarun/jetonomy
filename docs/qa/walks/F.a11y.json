@@ -1,98 +1,95 @@
 {
-  "journey": "F.a11y",
-  "free": "e0208e24",
-  "pro": "44fcc6e",
-  "walked_at": "2026-11-10T13:20:00Z",
-  "walker": "release 2.0.7 free walk wave 13 (Sonnet)",
-  "env": {
-    "mode": "free stack with Pro active (all 17 extensions)",
-    "site": "http://localhost:8912",
-    "themes": [
-      "reign-theme"
-    ],
-    "viewports": [
-      1440,
-      390
-    ],
-    "schemes": [
-      "light",
-      "dark"
-    ],
-    "browser": "Chromium via Playwright MCP (touch context hasTouch+isMobile for 390 tap targets)",
-    "locale": "en_US (ar for f-a11y.14)"
+ "journey": "F.a11y",
+ "free": "46a7afcd",
+ "pro": "64cbeb2",
+ "walked_at": "2026-12-16T14:57:31Z",
+ "walker": "QA-WE agent, Jetonomy 2.2.1 final walk",
+ "env": {
+  "mode": "combo",
+  "site": "https://forums.local",
+  "themes": [
+   "reign-theme"
+  ],
+  "viewports": [
+   390,
+   1440
+  ],
+  "schemes": [
+   "light",
+   "dark"
+  ],
+  "browser": "headless Chromium via chrome-devtools MCP",
+  "locale": "en_US"
+ },
+ "checks": {
+  "f-a11y.1": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Guest HTML of /community/: the first focusable link after the theme header chrome is <a class=\"skip-link screen-reader-text\" href=\"#content\">Skip to content</a>, and <main id=\"content\"> exists. Logged in as bob the first Tab lands on the WP toolbar \"Skip toolbar\" link, then \"Skip to content\". Note: the page has two nested <main> elements (the Reign theme's #content main and the plugin's inner main), a duplicate main landmark."
   },
-  "checks": {
-    "f-a11y.1": {
-      "result": "pass",
-      "evidence": "Guest, /community/ fresh load: Tab 1 = 'Skip to content' (href #content, visible), Tab 2/3 = site title / Home. Enter on it -> hash #content (main#content); next Tab lands on the first link inside main."
-    },
-    "f-a11y.2": {
-      "result": "pass",
-      "evidence": "bob on a topic (160 stops) and a space listing (120 stops) in light, then topic (150 stops) in dark (body rgb(35,38,47)); outline read after a 190ms settle: 0 stops without outline or box-shadow ring (WP admin bar excluded). Tab order runs skip link, header, community nav, notifications, font control, then content in reading order."
-    },
-    "f-a11y.3": {
-      "result": "pass",
-      "evidence": "Topic page, bob: theme toggle 'Light mode (click to switch to dark)' aria-pressed; Font size A/A+/A++ named, aria-pressed; Notifications aria-expanded; Share aria-expanded; Bookmark aria-pressed; Vote up/down aria-pressed; Report, Quote, More options (aria-haspopup=menu, aria-expanded); composer Link, Upload Image, Insert emoji (aria-expanded), Attach files; New Topic toolbar Bold, Italic, Code, Code block (aria-pressed), Link, Blockquote, Upload image, Insert emoji, Attach files all named. With Anonymous Posting on for the space: reply toolbar 'Reply anonymously' aria-pressed false -> true -> false, New Topic shows labelled 'Post anonymously' checkbox. Space setting restored."
-    },
-    "f-a11y.4": {
-      "result": "pass",
-      "evidence": "Reply editor: role=textbox, name 'Reply editor'. New Topic: textbox 'Title', textbox 'Content', with Add Poll open textboxes 'Question', 'Option 1', 'Option 2' all resolve by accessible name."
-    },
-    "f-a11y.5": {
-      "result": "pass",
-      "evidence": "Vote cluster role=group aria-labelledby id + score node, name 'Votes: 0' -> after Vote up 'Votes: 1', button aria-pressed true, label 'Remove your upvote', back to 'Vote up' on removal. Server-rendered chips resolve as button 'Love 2' (aria-pressed false) and 'Rocket 1' (pressed true); chip created live by reacting Haha resolves as button 'Haha 1' pressed=true; toggled off afterwards."
-    },
-    "f-a11y.6": {
-      "result": "pass",
-      "evidence": "bob, Enter on a REPLY's Report: role=dialog aria-modal, labelled 'Why are you reporting this reply?', contains role=radiogroup with the same label, focus on first radio (spam), 25 Tabs never leave the dialog, Escape closes it and focus returns to that Report button (same on the topic Report)."
-    },
-    "f-a11y.7": {
-      "result": "pass",
-      "evidence": "test_moderator: approvals Approve/Spam/Reject each aria-describedby the topic title ('Evening harbour shots...'); banned list 'Lift restriction' describedby the member name (Kai Brennan, Omar Haddad, Finn O'Brien); space queue Remove/Dismiss describedby the content title; dashboard 'Review in queue' links each aria-describedby ids (title and excerpt) that all exist. Remove opened by keyboard Enter is a role=dialog aria-modal ('Remove this reply on ...?'), focus on Cancel, Escape closes and focus returns to Remove, 0 native alert/confirm dialogs. Topic More options (Enter): role=menu with menuitems."
-    },
-    "f-a11y.8": {
-      "result": "pass",
-      "evidence": "Share and notification panel, Enter and Space both open (aria-expanded true) and move focus to first item (Copy link / Mark all read); ArrowDown -> Twitter / X, first notification link; ArrowUp back; Escape closes (aria-expanded false) and focus returns to the trigger."
-    },
-    "f-a11y.9": {
-      "result": "pass",
-      "evidence": "Contrast computed over every text node in #content (206 / 193 / 202 nodes on space, topic, Announcements space), fixtures: announced topic, pinned topic, closed topic, blocked author (Content hidden because you blocked this user.). Light (body rgb(250,251,253)): 0 failures; Announcement pill now 7.64:1 (was 3.71), Pinned 7.64, Closed 5.95, blocked line 6.32, placeholders 18.88. Dark (rgb(35,38,47)): 0 failures on the same three pages, pills present. Fixtures restored."
-    },
-    "f-a11y.10": {
-      "result": "fail",
-      "evidence": "Touch context 390x844 hasTouch+isMobile ((hover: none) true). PASS parts: docSW 390 on topic, space, composer, home, profile; root font 200% -> docSW 390 on topic and New Topic; desktop A++ takes reply text 15.94 -> 18px and h1 25.5 -> 28.8 while theme title 36px and menu 16px stay unchanged and the font control is hidden at 390; '.jt-in-reply-to' now measures 40px (strict elementFromPoint span, ::after 40px) and breadcrumb Home 40px. FAIL: Pro poll builder on New Topic at 390 touch: 'Remove poll' (92x20) and '+ Add option' (97x20) have no ::after hit area (vertical span 20px, elementFromPoint 30px above returns .jt-compose-extras / INPUT). Also sidebar 'Top Members' name links are 17px tall with a 23px vertical hit span (the row div is hit above/below, 40px ::after is not reaching), Popular Tags chips reach only ~33px (neighbouring chips overlap their 40px areas), Trending titles are two-line inline links (centre of the box is the gap between lines). Product bug: poll builder links are the clear sub-40 controls; sidebar widgets are lower severity. Screenshots: topic-390.png, sidebar-390.png."
-    },
-    "f-a11y.11": {
-      "result": "pass",
-      "evidence": "Admin Badges, keyboard: Award then confirm -> 'Badge awarded.' role=dialog with OK, focus on OK; Revoke -> 'Badge revoked.' same, focus on OK. New Topic poll with question but no options: role=alert and role=status 'Question and at least 2 options required.', focus on empty Option 1, aria-invalid=true, aria-describedby jt-field-error-1 -> that text. Settings > Reactions Save: 'Reaction settings saved.' is div.notice.notice-success.settings-error is-dismissible ordinary page content after reload (no role/aria-live on it). Badge revoked after awarding (net zero)."
-    },
-    "f-a11y.12": {
-      "result": "pass",
-      "evidence": "finn (silenced): /feature-requests/new/ and a topic page render 0 editors (no contenteditable, no textarea, no submit button) and plain visible text 'Your account is currently silenced and cannot post.' (p.jt-notice.jt-notice-warning on the topic, div.jt-empty-text on New Topic), in the accessibility tree, not only a coloured banner. Screenshot silenced.png."
-    },
-    "f-a11y.13": {
-      "result": "pass",
-      "evidence": "Topic, profile, Edit Profile: nav aria-label='Breadcrumb', last item span aria-current=page (topic title / Bob Martinez / Edit Profile); exactly one h1 each and no skipped heading levels (topic h1,h2 Replies,h3 Your Reply,h2 ...; profile h1,h2 Badges,h2 Profile Details,h2 ...)."
-    },
-    "f-a11y.14": {
-      "result": "pass",
-      "evidence": "Site language ar (html dir=rtl lang=ar), bob keyboard only: 68 Tabs from page top to Title, typed Arabic title, 10 Tabs to editor, typed body, 6 Tabs to Submit Idea, Enter -> topic created. On another topic: 53 Tabs to Vote up, Enter toggled pressed true / 'Remove your upvote', Enter again removed; 99 Tabs to Reply editor, typed, 2 Tabs to Post Reply, Enter -> reply posted; 71 Tabs to a reply's Report, Enter -> dialog focus on first radio (spam), ArrowDown -> offensive, Tab to Report, Enter -> 'Reported. Thank you.' and focus back on Report. Fixtures (2 topics, 2 replies, 1 flag) deleted, recount run, locale restored to en_US."
-    },
-    "f-a11y.15": {
-      "result": "pass",
-      "evidence": "Fixture profile field 'Camera body' (bob value) created and removed afterwards. /community/u/bob/: H1, H2 Badges, H2 Profile Details, then sidebar H2s - no skipped level. Edit Profile: H1, H2 More about you, sidebar H2s - no skip. New Topic with Add Poll open: H1 Share an Idea, H2 Poll - no skip."
-    },
-    "f-a11y.16": {
-      "result": "pass",
-      "evidence": "bob /community/u/bob/edit/ notification preferences: 21 checkboxes, 21 unique accessible names, each naming type and channel ('Reply to my topic Web', 'Reply to my topic Email', '@Mention Web' ...), 0 empty."
-    },
-    "f-a11y.17": {
-      "result": "pass",
-      "evidence": "test_moderator: dashboard 'Review in queue' links (8) each have aria-describedby (single id for replies, 'title excerpt' id pair for topics); every id exists in the same row. Topic More options opened with Enter: aria-haspopup=menu, list role=menu with 7 menuitem children (Edit, Make Private, Pin to space, Close topic, Move, Merge, Delete), focus on Edit, Escape closes (aria-expanded false), focus returns to the trigger."
-    }
+  "f-a11y.2": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Keyboard-focus ring sampled across every ~5th focusable element (72 of 359) on a topic page as bob, with the focus-visible state forced and measured 230ms after focus (after the 150ms transition): every element shows an outline or box-shadow of at least 2px in light and in dark; the only element without one is \"Close search\", which sits in the search overlay that is visibility:hidden. Real Tab presses also landed on the skip link, header controls and form fields in order (composer Tab order title, tags, toolbar, editor, attach, poll, private, cancel, post)."
   },
-  "proposed_checks": [],
-  "extra_findings": [
-    "Admin Badges Award/Revoke dialog (Pro, wp-admin jetonomy-pro-badges): the user search results are plain divs (.award-user-option, no tabindex/role); Tab from the search field goes to Cancel, Enter in the field selects nothing, Confirm stays disabled, so a keyboard-only admin cannot pick the user. Mouse click works."
-  ]
+  "f-a11y.3": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] On a topic page as bob: 203 visible buttons in main/header/nav, 0 without an accessible name; vote controls read \"Vote up\"/\"Vote down\" with aria-pressed; theme, font-size (aria-pressed), notifications, report and reaction controls carry labels; 81 elements carry aria-expanded or aria-pressed. The anonymous toggle was not on screen."
+  },
+  "f-a11y.4": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] New topic composer (Help Desk): textbox named \"Title\", the editor is the textbox \"Content\" (multiline), poll fields are named \"Question\", \"Option 1\", \"Option 2\"."
+  },
+  "f-a11y.5": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Server-rendered reaction chip reads \"Like 👍 13\" with aria-pressed false and the user's chip \"Celebrate 🎉 1\" aria-pressed true; the chip built the moment a reaction is added reads \"Like👍1\" with aria-pressed true (name and count present, emoji glued to the text). Vote score announcement not inspected."
+  },
+  "f-a11y.6": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Report on a reply opens a role=dialog (aria-modal true, labelled by the title), focus moves to the first radio reason, Escape closes it and focus returns to the Report button. Tab containment not tested; the radio group has no separate aria-label of its own."
+  },
+  "f-a11y.7": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Mod queue as test_moderator: Approve, Spam and Reject buttons carry aria-describedby pointing at the item title (\"QA-WC alice mixed case\"), are real buttons in tab order; Reject opens a real role=dialog aria-modal \"Reject this submission? It moves to trash.\" with focus inside, Escape closes it and focus returns to Reject; no window.alert or window.confirm fired. The accessible name of each button is only the verb; the target is in the accessible description."
+  },
+  "f-a11y.8": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Notification panel: Space on the bell opens it with focus moved inside, ArrowDown moves between its buttons, Escape closes it and focus returns to the bell. Share: Enter opens the menu with focus on \"Copy link\", ArrowDown moves to \"Twitter / X\", Escape closes it and focus returns to Share."
+  },
+  "f-a11y.9": {
+   "result": "pass",
+   "evidence": "Measured with Reign's real dark signal (html data-bx-mode=dark, which sets body.jt-dark) and canvas colour conversion (no hand-parsed oklch). New Topic placeholders in dark: title and tags rgb(205,203,204) on the input rgb(47,49,58) = 8.0:1, composer 'Write your topic...' the same, header search rgb(136,136,136) on rgb(24,29,36) = 4.8:1; light: 7.3:1 and 5.7:1. The earlier 3.6:1 reading came from a scheme that did not set body.jt-dark, not the product (proposal rejected as a measurement artifact). Full scan of every visible text element (WCAG 4.5:1, 3:1 large) in dark and light on the Announcements listing (pinned/closed labels, pills; 205 elements), the Theo announcement topic (cards, badges; 150) and a topic with a blocked author's reply showing 'Content hidden because you blocked this user.' (159): 0 failures in both modes. The block was removed afterwards."
+  },
+  "f-a11y.10": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] 390px: all 200 buttons are at least 40px in height or width; the only controls under 40px are inline text links (breadcrumbs, author names, 30px avatars). Zooming to 200% (195px viewport) gives scrollWidth 195, no horizontal page scroll, though some clipped children (bottom tab button, truncated links) extend past the edge behind overflow:hidden. Desktop header font-size control: Extra large raised reply text 17 to 19.2px and the topic title 25.5 to 28.8px while the theme header nav stayed 36px."
+  },
+  "f-a11y.11": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] The page carries role=status, role=alert and aria-live regions; the composer error \"Question and at least 2 options required.\" appeared in a role=alert region; the admin notice after a settings save is plain page content. Linking of form errors to fields with aria-describedby was not inspected."
+  },
+  "f-a11y.15": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Headings: profile with badges h1 > h2 \"Badges\"; Edit Profile h1 > h2 \"Crop your photo\"; New topic with the poll builder open h1 > h2 \"Poll\"; no skipped level. \"Profile Details\" and \"More about you\" could not be checked because the custom-field extension had no active field by then."
+  },
+  "f-a11y.12": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] finn (silenced) opening New topic: the page shows \"Your account is currently silenced and cannot post.\" as page text with a Back to Space link in place of the composer (no coloured-only banner); it is plain page content (no role=alert), so it is read as normal content on load."
+  },
+  "f-a11y.13": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Topic page: <nav aria-label=\"Breadcrumb\"> with aria-current=\"page\" on the current item; exactly one h1; heading levels never skip (profile, edit profile, new topic with poll, topic page). Two <main> elements nested (see check 1)."
+  },
+  "f-a11y.14": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] RTL (html dir=rtl lang=ar, enabled for one QA user only through a temporary mu-plugin, now removed): keyboard only, a new topic with Arabic title and body was created (Tab order title, tags, toolbar, editor, attach, poll, private, cancel, Post Topic, Enter); on a reply, Enter on Vote up set aria-pressed true and Enter again undid it; Enter on Report opened the dialog with focus on the first reason, ArrowDown changed the reason, Tab reached the textarea and the Report button, Enter showed \"Reported. Thank you.\"; a reply was posted by typing in the editor, Tab Tab to Post Reply and Enter. The flag was dismissed afterwards."
+  },
+  "f-a11y.16": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Edit Profile notification settings: 22 toggles, each aria-labelledby a row label plus a column label (\"Reply to my topic Web\", \"Reply to my topic Email\", ...), all unique."
+  },
+  "f-a11y.17": {
+   "result": "pass",
+   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] As test_moderator: More options (aria-haspopup=menu) opens with Enter, focus moves into the role=menu (items Edit, Make Private, Pin to space, Close topic, Move, Merge, Delete as menuitems), ArrowDown moves, Escape closes and focus returns to the trigger; the flagged-content \"Review in queue\" links each carry aria-describedby naming the topic."
+  }
+ },
+ "proposed_checks": []
 }

@@ -214,6 +214,7 @@ class Settings {
 			'bg_subtle_color'               => $s( 'appearance', 'string', array( 'pattern' => '^(#([0-9a-fA-F]{3}){1,2})?$' ) ),
 			'border_color'                  => $s( 'appearance', 'string', array( 'pattern' => '^(#([0-9a-fA-F]{3}){1,2})?$' ) ),
 			'layout_density'                => $s( 'appearance', 'string' ),
+			'subcategory_layout'            => $s( 'appearance', 'string', array( 'enum' => array( 'compact', 'cards' ) ) ),
 			'custom_css'                    => $s( 'appearance', 'string', array( 'maxLength' => 65535 ) ),
 			'container_width'               => $s( 'appearance', 'string', array( 'enum' => array( 'theme', 'full', 'custom' ) ) ),
 			'container_width_custom'        => $s( 'appearance', 'integer', $int( 600, 2400 ) ),
@@ -1003,6 +1004,9 @@ class Settings {
 			$raw_width                       = sanitize_key( (string) ( $input['container_width'] ?? 'theme' ) );
 			$clean['container_width']        = in_array( $raw_width, array( 'theme', 'full', 'custom' ), true ) ? $raw_width : 'theme';
 			$clean['container_width_custom'] = self::int_setting( $input['container_width_custom'] ?? null, $existing['container_width_custom'] ?? null, 1280, 600, 2400, 'container_width_custom', __( 'Custom width', 'jetonomy' ) );
+
+			// A save that does not carry the field (another surface's Appearance save) keeps the stored choice.
+			$clean['subcategory_layout'] = 'cards' === sanitize_key( (string) ( $input['subcategory_layout'] ?? ( $existing['subcategory_layout'] ?? '' ) ) ) ? 'cards' : 'compact';
 
 			$raw_padding             = sanitize_key( (string) ( $input['padding_preset'] ?? 'theme' ) );
 			$clean['padding_preset'] = in_array( $raw_padding, array( 'theme', 'none', 'comfortable' ), true ) ? $raw_padding : 'theme';

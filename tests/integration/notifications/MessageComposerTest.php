@@ -353,4 +353,14 @@ class MessageComposerTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'geantwortet', $to_follower[0]['message'] . $to_follower[0]['subject'] );
 		$this->assertStringNotContainsString( 'replied in', $to_follower[0]['message'] );
 	}
+
+	/** Basecamp 10626968735: a badge row stored with no sentence reads as the website shows it, not as empty text. */
+	public function test_a_badge_row_with_no_stored_sentence_is_not_empty(): void {
+		$user  = $this->user( 'badgeholder' );
+		$empty = (object) array( 'user_id' => $user, 'type' => 'badge_earned', 'object_type' => 'badge', 'object_id' => 3, 'message' => '' );
+		$this->assertSame( 'You earned a badge', Message_Composer::compose( $empty ) );
+
+		$named = (object) array( 'user_id' => $user, 'type' => 'badge_earned', 'object_type' => 'badge', 'object_id' => 3, 'message' => 'You earned the Helper badge.' );
+		$this->assertSame( 'You earned the Helper badge.', Message_Composer::compose( $named ), 'a stored sentence is kept' );
+	}
 }

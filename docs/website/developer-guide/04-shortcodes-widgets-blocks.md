@@ -167,7 +167,6 @@ Lets signed-in members start a new topic from **any** WordPress page, post, or p
 |-----------|------|---------|-------------|
 | `mode` | string | `picker` | `picker` (show a space select) or `fixed` (post to one space) |
 | `space_id` | int or slug | `0` | Space ID or slug to post into. Only used when `mode="fixed"`. A value that matches no space shows a notice to editors; a space the viewer cannot post in degrades to the picker at render time. |
-| `types` | CSV | `topic,question,idea` | Allowed post types for this embed |
 
 ```
 [jetonomy_compose_topic mode="picker"]
@@ -391,14 +390,13 @@ Gutenberg equivalent of `[jetonomy_compose_topic]`. Drop it on any page, post, o
 |-----------|------|---------|-------------|
 | `mode` | string | `picker` | `picker` or `fixed` |
 | `spaceId` | number | `0` | Space ID (fixed mode only) |
-| `types` | string | `topic,question,idea` | Allowed post types |
 
 **Editor experience**
 
 ![Compose Topic block in the Gutenberg editor](../images/developer-guide/compose-topic-block-editor.webp)
 
 - The block editor shows a **static preview** (no live REST calls) - safe to drop into any page without hitting the server.
-- Inspector controls: Mode select (picker / fixed), Space ID (visible only when Mode is fixed), Allowed types (comma-separated).
+- Inspector controls: Mode select (picker / fixed), Space ID (visible only when Mode is fixed).
 - Falls back to picker mode at render time if the fixed `spaceId` doesn't resolve to a space the viewer can post in - so themes/pages that were built before a space was deleted keep working instead of 500'ing.
 
 **Rendering**

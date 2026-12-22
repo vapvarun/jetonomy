@@ -75,7 +75,7 @@ class Feed {
 		?>
 <rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom">
 <channel>
-	<title><?php echo self::xml( wp_specialchars_decode( (string) $space->title, ENT_QUOTES ) . ' – ' . get_bloginfo( 'name' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- xml() returns esc_xml(). ?></title>
+	<title><?php echo self::xml( wp_specialchars_decode( (string) $space->title, ENT_QUOTES ) . ' – ' . get_bloginfo( 'name' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- xml() returns esc_xml(). decode-ok: plain title for RSS, printed through xml() (esc_xml). ?></title>
 	<link><?php echo esc_url( $space_url ); ?></link>
 	<atom:link href="<?php echo esc_url( $self_url ); ?>" rel="self" type="application/rss+xml" />
 	<description><?php echo self::xml( wp_strip_all_tags( (string) ( $space->description ?? '' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- xml() returns esc_xml(). ?></description>
@@ -89,7 +89,7 @@ class Feed {
 			$excerpt  = wp_trim_words( (string) ( $post->content_plain ?? \jetonomy_content_to_plain( (string) $post->content ) ), 55 );
 			?>
 	<item>
-		<title><?php echo self::xml( wp_specialchars_decode( (string) $post->title, ENT_QUOTES ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- xml() returns esc_xml(). ?></title>
+		<title><?php echo self::xml( wp_specialchars_decode( (string) $post->title, ENT_QUOTES ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- xml() returns esc_xml(). decode-ok: plain title for RSS, printed through xml() (esc_xml). ?></title>
 		<link><?php echo esc_url( $post_url ); ?></link>
 		<guid isPermaLink="true"><?php echo esc_url( $post_url ); ?></guid>
 		<pubDate><?php echo self::xml( self::rss_date( (string) $post->created_at ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- xml() returns esc_xml(). ?></pubDate>
@@ -158,7 +158,7 @@ class Feed {
 		}
 		printf(
 			'<link rel="alternate" type="application/rss+xml" title="%s" href="%s" />' . "\n",
-			esc_attr( wp_specialchars_decode( (string) $space->title, ENT_QUOTES ) . ' – RSS' ),
+			esc_attr( wp_specialchars_decode( (string) $space->title, ENT_QUOTES ) . ' – RSS' ), // decode-ok: plain title, then esc_attr().
 			esc_url( route_url( 'space-feed', rawurlencode( (string) $space->slug ) ) )
 		);
 	}

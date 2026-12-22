@@ -198,6 +198,10 @@ Example response fragment (`GET /posts/{id}`), showing the 1.8.0 `attachments` s
 }
 ```
 
+#### Safe retries: `client_request_id` (since 2.2.2)
+
+`POST /spaces/{space_id}/posts` and `POST /posts/{post_id}/replies` accept an optional `client_request_id`: 8 to 64 letters, digits, `-` or `_` (a UUID works), or the same value in an `Idempotency-Key` header, which is how the shared app kit's offline outbox sends it. Send a new id for each thing the member writes, and the same id when you retry it. For 24 hours, a repeat from the same member with the same id returns the first topic or reply with `200` instead of creating another one. A repeat that arrives while the first is still being saved gets `409 jt_request_in_progress`: wait a moment and retry. If the item was deleted in the meantime, the retry creates it again. Without the id, creates work as before.
+
 ### Replies
 
 Threaded, up to 3 levels via `parent_id`, nested under a post for create/list.
@@ -231,14 +235,15 @@ GET    /users/suggest              @mention typeahead (login required)
 ```bash
 curl -X DELETE https://your-site.com/wp-json/jetonomy/v1/users/me \
   -H "Content-Type: application/json" -H "X-WP-Nonce: $NONCE" --cookie "$COOKIES" \
-  -d '{"password":"correct horse battery staple","confirm":"DELETE","delete_content":false}'
+  -d '{"password":"correct horse battery staple","confirm":"DELETE"}'
 ```
 
 ```json
-{ "deleted": true, "user_id": 88, "content_policy": "anonymized" }
+{ "deleted": false, "requested": true, "status": "request-pending", "request_id": 412,
+  "message": "We sent a confirmation link to your email address. ..." }
 ```
 
-By default content is **anonymized** (author reassigned to a `0`/tombstone; existing replies still render, showing `[deleted]`). Pass `delete_content: true` to hard-delete every post/reply the member authored instead.
+Since 2.2.2 this call deletes nothing itself. It files WordPress's own erasure request (`remove_personal_data`, the one in Tools > Erase Personal Data) and emails the member the confirmation link. When the member opens it, Jetonomy runs every registered eraser and deletes the account, without waiting for the site owner. Asking again reuses the open request and resends the link; a request the member already confirmed finishes at once and returns `"deleted": true, "status": "request-completed"`. Content follows the site's eraser policy: anonymized by default (author reassigned to the `[deleted]` tombstone), or deleted when the owner turned that on in Settings. An erasure request the site owner files for a member is not finished automatically. A failed email returns `500 jetonomy_delete_account_email_failed`; the request is kept, so trying again resends it.
 
 ### Blocks (member-to-member blocking)
 
@@ -263,6 +268,7 @@ POST /auth/resend-verification   Resend the verification link (rate-limited)
 
 ```
 GET    /notifications                     List (filter=all|unread|mentions|replies|votes|badges)
+                                           since=<ISO-8601 with zone, e.g. 2026-12-21T04:30:36Z>: only newer rows; any other form is a 400
 GET    /notifications/unread-count        Unread count (cached 15s)
 POST   /notifications/mark-all-read       Mark all read
 PATCH  /notifications/{id}                 Mark one read
@@ -341,8 +347,14 @@ GET/POST/DELETE /admin/demo-data  Demo data status / import / remove (manage_opt
 
 ```
 GET /app/config    Public branding + Pro feature flags (pre-login theming)
-GET /feed          Global cross-space home feed (sort=hot|new|top)
+GET /feed          Global cross-space home feed (sort=hot|new|top; since=<ISO-8601 with zone> only with sort=new, any other form is a 400)
 ```
+
+The mobile app is a Jetonomy Pro feature. While it is off (a site running only Jetonomy Free), `app_enabled` is `false` and every way of getting an app password refuses with `403 jetonomy_app_disabled`: `POST /auth/login` with `issue_app_password`, `POST /auth/app-connect`, and WordPress's authorize-application screen for the `jetonomyapp` scheme (since 2.2.2). A plain website sign-in is not affected.
+
+The password field of `POST /auth/login` takes the account password only. An application password sent there is refused like a wrong password (`401 jetonomy_invalid_credentials`), as `wp-login.php` refuses it, so a revocable app credential can never open a web session or mint a new credential (since 2.2.2).
+
+`GET /app/config` also carries the shared app contract keys (since 2.2.2): `contract_version`, `min_app_version`, `time` (`site_timezone`, `gmt_offset`, `server_utc`), `branding`, `legal`, `links` (`moderation`, `account`, `lost_password`, `register`) and `config_version`, a hash of the final payload that changes whenever an owner setting reaches the app. The response is cached for 5 minutes (`Cache-Control: public, max-age=300`), so a change can take that long to show. `server_utc` is left out of the `config_version` hash, so a `304 Not Modified` answer carries no body: read the server clock from that response's HTTP `Date` header, not from a cached copy of `server_utc`.
 
 ---
 
@@ -477,7 +489,7 @@ GET/PATCH /spaces/{id}/seo    Per-space meta title/description/OG image (space a
 ### Reply By Email
 
 ```
-POST /reply-by-email/inbound    Inbound email webhook — signature/token-verified, not a WP capability
+POST /reply-by-email/inbound    Inbound email webhook - ?key= URL key or Mailgun signature, not a WP capability
 ```
 
 ### Anonymous Posting

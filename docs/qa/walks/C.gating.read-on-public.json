@@ -1,53 +1,52 @@
 {
   "journey": "C.gating.read-on-public",
-  "free": "9e7c0f76",
-  "pro": "1384326",
-  "walked_at": "2026-12-10T03:22:59Z",
-  "walker": "W2 (Claude)",
+  "free": "f5961be1",
+  "pro": "64cbeb2",
+  "walked_at": "2026-12-16T13:45:39Z",
+  "walker": "QA-WB agent, Jetonomy 2.2.1 release walk",
   "env": {
     "mode": "combo",
-    "site": "http://buddynext.local",
+    "site": "https://forums.local",
     "themes": [
       "reign-theme"
     ],
     "viewports": [
-      1280,
-      390
+      1440
     ],
     "schemes": [
       "light"
     ],
-    "browser": "Playwright MCP + wp-cli REST dispatch",
+    "browser": "headless Chromium via chrome-devtools MCP",
     "locale": "en_US"
   },
   "checks": {
     "c-gating-read-on-public.1": {
       "result": "pass",
-      "evidence": "REST as admin POST /spaces/5624/access-rules logged_in+read on public/open walk-public-read -> 201, no_effect true, message 'Access rule added, but it changes nothing. ... set Who Can Post and Who Can Reply to Members Only on the General tab.' Same toast text seen in the admin UI on space 5575 (names Who Can Post and Who Can Reply)."
+      "evidence": "wp-admin Access Rules on an own public/open space: Logged In + Read -> toast 'Access rule added, but it changes nothing. This space is Public with an Open join policy ... set Who Can Post and Who Can Reply to Members Only on the General tab.' REST POST /spaces/{id}/access-rules (logged_in, read) -> 201, no_effect true, message starting 'Access rule added, but it changes nothing.'"
     },
     "c-gating-read-on-public.2": {
       "result": "pass",
-      "evidence": "walk-sub4 (fresh subscriber) POST topic 'What is the best phone for testing?' with the Read rule present -> 201 id 7175 (composer UI post path proven in rule-never-locks-out.1)."
+      "evidence": "Fresh subscriber (qa_wb_sub2, not in the roster) posted 'QA-WB What is the best phone for testing?' in the public open space with the Read rule in place: 201 and published (id 1419)."
     },
     "c-gating-read-on-public.3": {
       "result": "pass",
-      "evidence": "walk-sub3 reply 201 (6537) and vote 200 (score 1) with Read rule present."
+      "evidence": "Same subscriber replied (201) and voted (+1) on another member's topic."
     },
     "c-gating-read-on-public.4": {
       "result": "pass",
-      "evidence": "walk-sub4 (roster member via earlier post) replies 201 (6538) with the Read rule present."
+      "evidence": "alice (roster member) posted a topic (201) and replied (201), unchanged."
     },
     "c-gating-read-on-public.5": {
       "result": "pass",
-      "evidence": "Guest GET /spaces/5624/posts 200; guest POST /posts/7174/replies 401 rest_not_logged_in."
+      "evidence": "Guest GET /spaces/{id}/posts -> 200 with the topics; guest POST a reply -> 401 rest_not_logged_in."
     },
     "c-gating-read-on-public.6": {
       "result": "pass",
-      "evidence": "Admin DELETE rule 484 -> 200 deleted; walk-sub3 then POST topic 201 (7176). Admin UI delete on space 5575 showed toast 'Access rule deleted.' (confirm modal first)."
+      "evidence": "Deleted the Read rule in wp-admin (confirm 'Are you sure? This cannot be undone.'): toast 'Access rule deleted.'; the subscriber then still posted (201). Side observation: the 'Access Rules (1)' heading count still read 1 right after the delete until the page was reloaded (reload shows 0)."
     },
     "c-gating-read-on-public.7": {
       "result": "pass",
-      "evidence": "walk-sub4 POST /spaces/5624/access-rules -> 403 jetonomy_forbidden; no rule stored."
+      "evidence": "The subscriber POST /spaces/{id}/access-rules -> 403 jetonomy_forbidden 'Only site administrators can manage access rules for this space.'; no rule stored."
     }
   },
   "proposed_checks": []

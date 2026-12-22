@@ -1,5 +1,5 @@
 includes/api/class-base-controller.php 1
-includes/api/class-users-controller.php 4
+includes/api/class-users-controller.php 3
 includes/class-jetonomy.php 6
 includes/class-media-library.php 4
 includes/functions.php 3

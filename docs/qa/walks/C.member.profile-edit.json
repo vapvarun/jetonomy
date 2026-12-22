@@ -1,114 +1,106 @@
 {
-  "journey": "C.member.profile-edit",
-  "free": "8478fd19",
-  "pro": "81befa5",
-  "walked_at": "2026-11-10T09:05:37Z",
-  "walker": "release 2.0.7 combo walk (Sonnet)",
-  "env": {
-    "mode": "Free + Pro, all 17 Pro extensions on",
-    "site": "http://localhost:8911",
-    "themes": [
-      "reign-theme"
-    ],
-    "viewports": [
-      1440,
-      390
-    ],
-    "schemes": [
-      "light",
-      "dark"
-    ],
-    "browser": "Chromium via Playwright MCP",
-    "locale": "en_US"
+ "journey": "C.member.profile-edit",
+ "free": "ab0a6b35",
+ "pro": "5496b1f",
+ "walked_at": "2026-12-22T06:46:20Z",
+ "walker": "Sonnet walker A, Jetonomy 2.2.2 release scoped walk",
+ "env": {
+  "mode": "combo",
+  "site": "http://localhost:8195",
+  "themes": [
+   "reign-theme"
+  ],
+  "viewports": [
+   1440,
+   390
+  ],
+  "schemes": [
+   "light",
+   "dark (checks that name it)"
+  ],
+  "browser": "headless Chromium via chrome-devtools MCP; REST/CLI checks via curl and WP-CLI",
+  "locale": "en_US"
+ },
+ "proposed_checks": [
+  "A very long display name must not break the host theme header (seen with Reign).",
+  "Journey prose says reserved word 'admin' saves as display name; check .5 says rejected."
+ ],
+ "checks": {
+  "c-member-profile-edit.1": {
+   "result": "pass",
+   "evidence": "Temp member rohan (bob in use by second walker): names, display 'Mehta Rohan', bio saved in UI; shown on profile and reply byline."
   },
-  "checks": {
-    "c-member-profile-edit.1": {
-      "result": "pass",
-      "evidence": "bob set First/Last name to Robert Martinez, picked 'Robert Martinez' as display name and a new bio, Save Profile: his community profile shows 'Robert Martinez' and the new bio; his topic's author line shows the new name.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/combo/pedit-saved.png"
-    },
-    "c-member-profile-edit.2": {
-      "result": "pass",
-      "evidence": "wp-admin > Users > bob (user-edit.php?user_id=10): Biographical Info equals the bio just saved in the community form ('Full-stack developer and part-time woodworker...').",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/combo/pedit-saved.png"
-    },
-    "c-member-profile-edit.3": {
-      "result": "pass",
-      "evidence": "edited Biographical Info in wp-admin to '...answers most Help Desk questions.' and updated: /community/u/bob/ shows the new bio."
-    },
-    "c-member-profile-edit.4": {
-      "result": "pass",
-      "evidence": "PATCH /users/me display_name 'Martinez Robert' (built from first/last) -> 200; 'Bobby Tables' -> 400 jetonomy_invalid_display_name 'Choose a display name from your own name fields.' with the allowed list."
-    },
-    "c-member-profile-edit.5": {
-      "result": "pass",
-      "evidence": "bob set nickname 'admin' (200), then PATCH display_name 'admin' -> 400 jetonomy_invalid_display_name; the allowed list does not offer 'admin'. Nickname restored."
-    },
-    "c-member-profile-edit.6": {
-      "result": "pass",
-      "evidence": "bob (holding jetonomy_upload_media): Upload photo + Crop and upload with a 200x200 PNG -> avatar_url set to /wp-content/uploads/jetonomy/<id>/avatar.png; the profile header and the topic author avatar are that image.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/combo/pedit-avatar.png"
-    },
-    "c-member-profile-edit.7": {
-      "result": "pass",
-      "evidence": "removed jetonomy_upload_media from the subscriber role (wp cap remove, restored afterwards): nadia_r's edit form has no Upload photo control and reads 'Your Gravatar is used as your photo.'",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/combo/pedit-noupload.png"
-    },
-    "c-member-profile-edit.8": {
-      "result": "pass",
-      "evidence": "same state: PATCH /users/me {avatar_url:<new url>} as nadia_r -> 403 jetonomy_forbidden 'You do not have permission to upload a profile picture.' (with the capability, the same call is accepted for any http URL). The avatar is set through PATCH avatar_url; there is no separate upload route under /users."
-    },
-    "c-member-profile-edit.9": {
-      "result": "pass",
-      "evidence": "bob's Notification Preferences list 'Answer to my request to join a space' (row join_request_result) with Web and Email both on by default.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/combo/pedit-prefs.png"
-    },
-    "c-member-profile-edit.10": {
-      "result": "pass",
-      "evidence": "unticked its Email box, saved, reloaded: Email off, Web still on. A join answer then sent bob no email (Mailpit to bob stayed 63) while carlos (default on) received 'Your space join request was answered'. Preference restored to on afterwards.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/combo/pedit-prefs.png"
-    },
-    "c-member-profile-edit.11": {
-      "result": "pass",
-      "evidence": "alice opened /community/u/bob/edit/: the form is hers (nickname 'alice', her bio), none of bob's data.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/combo/pedit-bob.png"
-    },
-    "c-member-profile-edit.12": {
-      "result": "pass",
-      "evidence": "PATCH /users/me display_name '' -> 200 and the display name stays unchanged."
-    },
-    "c-member-profile-edit.13": {
-      "result": "pass",
-      "evidence": "nickname of 200 characters selected as display name and a 2000-character bio saved without a limit message; profile at 1440 and 390: scrollWidth = clientWidth, header and bio wrap (the name is 207 characters on one wrapped block).",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/combo/pedit-longname-390.png"
-    },
-    "c-member-profile-edit.14": {
-      "result": "pass",
-      "evidence": "Remove photo then Save: the profile shows the initials avatar again (no img).",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/combo/pedit-avatar.png"
-    },
-    "c-member-profile-edit.15": {
-      "result": "pass",
-      "evidence": "context set offline, Save Profile: toast 'Failed to save profile.', page stays on the form and the typed bio is still in the textarea.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/combo/pedit-offline.png"
-    },
-    "c-member-profile-edit.16": {
-      "result": "pass",
-      "evidence": "Pro Custom Fields (Pronouns, profile context): 'he/him' saved and shown on bob's public profile. With Pronouns temporarily marked required, an empty value is blocked by the browser ('Please fill in this field.') and the stored value stays 'he/him' (required flag restored to optional)."
-    },
-    "c-member-profile-edit.17": {
-      "result": "pass",
-      "evidence": "edit form at 390px with the Reign dark toggle: inputs rgb(48,50,58) on dark, text and labels rgb(229,229,229), no horizontal scroll, Save Profile button 40px tall.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/combo/pedit-390-dark.png"
-    },
-    "c-member-profile-edit.18": {
-      "result": "pass",
-      "evidence": "finn (silenced) edited his bio on /community/u/finn/edit/ and saved; the public profile shows the new text."
-    },
-    "c-member-profile-edit.19": {
-      "result": "pass",
-      "evidence": "bob (First Robert, Last Martinez) switched display name to 'bob' (profile shows 'bob'); the select still offered Robert, Martinez, Robert Martinez, Martinez Robert and bob; switched back to 'Robert Martinez' and saved."
-    }
+  "c-member-profile-edit.2": {
+   "result": "pass",
+   "evidence": "wp-admin Biographical Info equals community bio."
   },
-  "proposed_checks": []
+  "c-member-profile-edit.3": {
+   "result": "pass",
+   "evidence": "Admin-edited bio shows on profile after reload."
+  },
+  "c-member-profile-edit.4": {
+   "result": "pass",
+   "evidence": "PATCH display_name from name parts 200; 'Totally Made Up' 400 jetonomy_invalid_display_name."
+  },
+  "c-member-profile-edit.5": {
+   "result": "pass",
+   "evidence": "nickname 'admin' saves; display_name 'admin' 400; not offered in choices."
+  },
+  "c-member-profile-edit.6": {
+   "result": "pass",
+   "evidence": "Upload, crop, save: avatar on header, reply, topic."
+  },
+  "c-member-profile-edit.7": {
+   "result": "pass",
+   "evidence": "Without jetonomy_upload_media: no upload control, Gravatar text."
+  },
+  "c-member-profile-edit.8": {
+   "result": "pass",
+   "evidence": "POST /media 403; PATCH avatar_url 403."
+  },
+  "c-member-profile-edit.9": {
+   "result": "pass",
+   "evidence": "'Answer to my request to join a space' listed, web+email on."
+  },
+  "c-member-profile-edit.10": {
+   "result": "pass",
+   "evidence": "Email off persisted; approval gave web notification only; control user got the email."
+  },
+  "c-member-profile-edit.11": {
+   "result": "pass",
+   "evidence": "/community/u/bob/edit/ shows own form; PATCH /users/5 404."
+  },
+  "c-member-profile-edit.12": {
+   "result": "pass",
+   "evidence": "PATCH display_name '' 200, old name kept."
+  },
+  "c-member-profile-edit.13": {
+   "result": "pass",
+   "evidence": "200-char display name and 2000-char bio accepted; Jetonomy profile heading and breadcrumb wrap, scrollWidth==viewport at 1440. Note: the Reign site header's user menu overflows with that name (theme, not Jetonomy)."
+  },
+  "c-member-profile-edit.14": {
+   "result": "pass",
+   "evidence": "Remove photo + save -> default avatar."
+  },
+  "c-member-profile-edit.15": {
+   "result": "pass",
+   "evidence": "Offline save -> 'Failed to save profile.', typed bio kept."
+  },
+  "c-member-profile-edit.16": {
+   "result": "pass",
+   "evidence": "Required profile field empty: browser 'Please fill in this field.', no request; filled values show under Profile Details."
+  },
+  "c-member-profile-edit.17": {
+   "result": "pass",
+   "evidence": "390 dark: labels/inputs readable, no control under 40px, scrollWidth 390."
+  },
+  "c-member-profile-edit.18": {
+   "result": "pass",
+   "evidence": "Silenced finn PATCH /users/me bio 200 and saved; bio and silence restored."
+  },
+  "c-member-profile-edit.19": {
+   "result": "pass",
+   "evidence": "Switched to username; first-last option still selectable and saved back."
+  }
+ }
 }

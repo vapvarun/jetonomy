@@ -67,6 +67,12 @@ tests_add_filter(
 		$pro_path = dirname( __DIR__, 2 ) . '/jetonomy-pro/jetonomy-pro.php';
 		if ( file_exists( $pro_path ) ) {
 			require $pro_path;
+			// Pro loads its journeys only under WP-CLI (maybe_load_cli), so without
+			// this every tests/pro/cli/journeys test skipped as "Pro is not loaded".
+			// Journeys are plain PHP with no WP_CLI coupling.
+			foreach ( glob( dirname( $pro_path ) . '/includes/cli/journeys/*.php' ) ?: array() as $_journey ) {
+				require_once $_journey;
+			}
 		}
 	}
 );

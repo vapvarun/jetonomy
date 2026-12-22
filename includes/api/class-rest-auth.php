@@ -140,9 +140,13 @@ class REST_Auth {
 
 			// 2. Cookie-auth path requires a valid X-WP-Nonce. Header-auth
 			// paths (Application Passwords, OAuth) authenticate per-request
-			// and don't need (or use) the WP cookie nonce.
+			// and don't need (or use) the WP cookie nonce. On CGI/FastCGI hosts
+			// the header arrives as REDIRECT_HTTP_AUTHORIZATION (the .htaccess
+			// rewrite); core turns a Basic one into PHP_AUTH_USER, any other
+			// scheme stays there only, so all three count as header auth.
 			$is_cookie_auth = ! empty( $_COOKIE )
 				&& empty( $_SERVER['HTTP_AUTHORIZATION'] )
+				&& empty( $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] )
 				&& empty( $_SERVER['PHP_AUTH_USER'] );
 
 			if ( $is_cookie_auth ) {

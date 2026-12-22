@@ -29,6 +29,8 @@ class WebPushHardeningTest extends WP_UnitTestCase {
 		if ( ! defined( 'JETONOMY_PRO_VERSION' ) ) {
 			$this->markTestSkipped( 'Jetonomy Pro is not active.' );
 		}
+		// No licence in tests; push to the app only happens while the app is switched on.
+		add_filter( 'jetonomy_app_enabled', '__return_true', 20 );
 		Schema::create_tables();
 		$this->ext = new \Jetonomy_Pro\Extensions\Web_Push\Extension();
 		$this->ext->activate();

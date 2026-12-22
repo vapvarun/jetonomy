@@ -447,6 +447,7 @@ class MustCoverRoutesTest extends WP_UnitTestCase {
 		$this->assertContains( $wrong->get_status(), array( 400, 401, 403 ), 'and the right password' );
 		$this->assertNotFalse( get_userdata( $this->outsider ) );
 
+		add_filter( 'pre_wp_mail', '__return_true' ); // This container has no mailer; the route's own contract is under test.
 		$gone = $this->call(
 			$this->outsider,
 			'DELETE',
@@ -456,8 +457,16 @@ class MustCoverRoutesTest extends WP_UnitTestCase {
 				'password' => 'password',
 			)
 		);
-		$this->assertSame( 200, $gone->get_status() );
+		$this->assertSame( 200, $gone->get_status(), (string) ( $gone->get_data()['code'] ?? '' ) );
+		$this->assertSame( 'request-pending', $gone->get_data()['status'] ?? '', 'files the erasure request and emails the link' );
+		$this->assertNotFalse( get_userdata( $this->outsider ), 'nothing is deleted before the member confirms' );
+
+		// The member opens the emailed link.
+		do_action( 'user_request_action_confirmed', (int) $gone->get_data()['request_id'] ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's own action.
+		clean_user_cache( $this->outsider );
 		$this->assertFalse( get_userdata( $this->outsider ) );
+		$this->assertSame( 'request-completed', get_post_status( (int) $gone->get_data()['request_id'] ) );
+		remove_filter( 'pre_wp_mail', '__return_true' );
 	}
 
 	/**

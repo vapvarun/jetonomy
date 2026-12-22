@@ -6,7 +6,9 @@ order: 0
 
 # Mobile App Overview
 
-Jetonomy communities have a native **iOS and Android app**. Your members get a real mobile app for your forum - feed, topics, replies, votes, spaces, notifications, and (with Jetonomy Pro) messaging, reactions, polls, and badges - and it automatically shows **your** logo, color, and community name.
+Jetonomy communities have a native **iOS and Android app**. Your members get a real mobile app for your forum - feed, topics, replies, votes, spaces, notifications, messaging, reactions, polls, and badges - and it automatically shows **your** logo, color, and community name.
+
+> **The app is part of Jetonomy Pro.** It works on a site running Jetonomy Pro with a valid licence. On a site running only Jetonomy Free, or when the Pro licence is missing or expired, the app tells members it is not available for this community, and they keep using the website. There is no grace period: renew the licence and the app works again straight away.
 
 > **Requires Jetonomy 1.6.0 or newer** for the per-site branding endpoint (`/app/config`). Older sites still work with default styling.
 
@@ -43,7 +45,9 @@ Both use the same codebase. You set the in-app branding (logo, color, name) the 
 
 - Browse the feed across spaces (Hot / New / Top), post topics and questions, reply, and vote
 - Join forums, Q&A, and idea spaces; get notifications; search
-- **With Jetonomy Pro:** private messaging, reactions, polls, custom badges, custom fields, and native push
+- Follow a topic, a space or a whole category; see a topic's tags and share its link
+- Spaces you mark as mature stay hidden until a member turns on mature content in the app's settings
+- Private messaging, reactions, polls, custom badges, custom fields, and native push, when you switch those Pro features on
 - Belong to several communities and switch between them in one app
 - Read offline - the last-seen content is available without a connection
 

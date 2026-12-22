@@ -104,6 +104,11 @@ class Admin_Controller extends Base_Controller {
 							'type'        => 'boolean',
 							'required'    => true,
 						),
+						'force'   => array(
+							'description' => __( 'True to remove the demo spaces even though your own topics or replies are inside them; those are deleted too.', 'jetonomy' ), // jt-terms-ok: REST schema description for API developers.
+							'type'        => 'boolean',
+							'default'     => false,
+						),
 					),
 				),
 			)
@@ -193,6 +198,10 @@ class Admin_Controller extends Base_Controller {
 	public function remove_demo_data( WP_REST_Request $request ): WP_REST_Response|WP_Error {
 		if ( true !== $request->get_param( 'confirm' ) ) {
 			return new WP_Error( 'jetonomy_confirm_required', __( 'Send confirm=true to remove the demo data.', 'jetonomy' ), array( 'status' => 400 ) );
+		}
+		$own = Demo_Seeder::owner_content_in_demo_spaces();
+		if ( $own > 0 && true !== $request->get_param( 'force' ) ) {
+			return new WP_Error( 'jetonomy_demo_owner_content', Demo_Seeder::owner_content_warning( $own ), array( 'status' => 409 ) );
 		}
 		if ( ! Demo_Seeder::remove() ) {
 			return new WP_Error( 'jetonomy_no_demo_data', __( 'No demo data found to clean up.', 'jetonomy' ), array( 'status' => 404 ) );

@@ -61,8 +61,8 @@ class Migration_2_0_0 {
 		$cats_t   = $p . 'jt_categories';
 		$spaces_t = $p . 'jt_spaces';
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- prefixed table names.
-		$wpdb->query( "UPDATE {$cats_t} c SET c.space_count = (SELECT COUNT(*) FROM {$spaces_t} s WHERE s.category_id = c.id AND s.status = 'active')" );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i c SET c.space_count = (SELECT COUNT(*) FROM %i s WHERE s.category_id = c.id AND s.status = %s)', $cats_t, $spaces_t, 'active' ) );
 
 		// Reply counters carry drift from the moderation double-count and the
 		// all-status count_by_post() that 2.0.0 fixes on the write side. Unlike

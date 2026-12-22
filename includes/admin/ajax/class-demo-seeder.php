@@ -21,12 +21,12 @@ use Jetonomy\Models\Tag;
 use function Jetonomy\table;
 
 /**
- * Demo_Seeder — generates a realistic, multi-user model community.
+ * Demo_Seeder generates a realistic, multi-user model community.
  *
- * Consumes the curated data arrays in {@see Demo_Content} and builds the
- * 4-category / 20-space "model community" used for documentation screenshots
- * and the media kit: ~20 members, ~220 topics, ~700–900 replies spread over
- * ~90 days of backdated timestamps, with a fixed seed for reproducible builds.
+ * Consumes the curated data arrays in {@see Demo_Content} and builds a general
+ * community a site owner can show as their own: about 20 members, a hand-written
+ * set of topics per space with replies that answer them, spread over ~90 days of
+ * backdated timestamps, with a fixed seed for reproducible builds.
  *
  * Covers: users, categories, spaces, posts, replies, votes, accepted answers,
  * idea roadmap statuses, flags, badges, and Pro data (reactions, polls, DM
@@ -40,14 +40,14 @@ use function Jetonomy\table;
  */
 class Demo_Seeder {
 
-	/** Fixed RNG seed — keeps the generated model community reproducible. */
+	/** Fixed RNG seed: keeps the generated model community reproducible. */
 	private const SEED = 20260613;
 
 	/** Number of days the seeded content is backdated across. */
 	private const SPREAD_DAYS = 90;
 
-	/** Target topics per space (anchors + templated backfill). */
-	private const TOPICS_PER_SPACE = 11;
+	/** Domain of every demo member's placeholder address (see {@see Demo_Content::users()}). */
+	private const DEMO_MAIL_DOMAIN = 'jetonomy.local';
 
 	/** User meta the seeder writes on every demo user it creates; cleanup deletes only those. */
 	private const USER_MARKER = 'jetonomy_demo_user';
@@ -91,8 +91,12 @@ class Demo_Seeder {
 	}
 
 	/**
-	 * Delete the demo set recorded in `jetonomy_demo_data`. Owner content is
-	 * never touched: only ids the seeder recorded are deleted.
+	 * Delete the demo set recorded in `jetonomy_demo_data`: the ids the seeder
+	 * recorded, and the demo spaces with everything posted inside them, the
+	 * owner's own topics and replies included. Callers ask the owner first when
+	 * {@see self::owner_content_in_demo_spaces()} is above 0. The owner's own
+	 * spaces and categories outside the demo stay; one filed under a demo
+	 * category is kept and becomes uncategorized.
 	 *
 	 * @return bool False when there was no demo data to remove.
 	 */
@@ -114,6 +118,31 @@ class Demo_Seeder {
 	public static function real_content_count(): int {
 		$demo = (array) get_option( 'jetonomy_demo_data', array() );
 		return Space::count_excluding( (array) ( $demo['spaces'] ?? array() ) ) + Post::count_excluding( (array) ( $demo['posts'] ?? array() ) );
+	}
+
+	/**
+	 * Topics and replies the site's own people posted inside demo spaces. Removing the
+	 * demo deletes the spaces with everything in them, so callers ask before that.
+	 *
+	 * @return int
+	 */
+	public static function owner_content_in_demo_spaces(): int {
+		$demo = (array) get_option( 'jetonomy_demo_data', array() );
+		return Post::count_in_spaces_excluding( (array) ( $demo['spaces'] ?? array() ), (array) ( $demo['posts'] ?? array() ), (array) ( $demo['replies'] ?? array() ) );
+	}
+
+	/**
+	 * The question asked before removal deletes the site's own content with the demo spaces.
+	 *
+	 * @param int $count Topics and replies from {@see self::owner_content_in_demo_spaces()}.
+	 */
+	public static function owner_content_warning( int $count ): string {
+		return sprintf(
+			/* translators: 1: number of topics and replies. 2: space label, plural, lowercase (e.g. "spaces"). */
+			_n( '%1$s topic or reply that is not sample content was posted in the sample %2$s. Removing the demo data deletes it too. Remove anyway?', '%1$s topics and replies that are not sample content were posted in the sample %2$s. Removing the demo data deletes them too. Remove anyway?', $count, 'jetonomy' ),
+			number_format_i18n( $count ),
+			\Jetonomy\space_label( true, true )
+		);
 	}
 
 	/**
@@ -140,7 +169,52 @@ class Demo_Seeder {
 	 * @return array Manifest keyed by entity type.
 	 */
 	public static function seed( int $admin_id ): array {
-		// Deterministic output — same seed every run for reproducible builds.
+		// Seeding fires the same events real activity does (new accounts, replies, badges), and
+		// other plugins email on them. No email leaves this request while it runs: Jetonomy's own
+		// notices are not composed, and any other wp_mail() is answered "sent" without sending.
+		// Mail queued for later to a demo member is dropped by {@see self::skip_demo_mail()}.
+		add_filter( 'jetonomy_send_instant_email', '__return_false', PHP_INT_MAX );
+		add_filter( 'pre_wp_mail', '__return_true', PHP_INT_MAX );
+		try {
+			return self::seed_content( $admin_id );
+		} finally {
+			remove_filter( 'jetonomy_send_instant_email', '__return_false', PHP_INT_MAX );
+			remove_filter( 'pre_wp_mail', '__return_true', PHP_INT_MAX );
+		}
+	}
+
+	/**
+	 * `pre_wp_mail`: never send to demo members. Their addresses are placeholders, and other
+	 * plugins queue mail to them (welcome emails, onboarding nudges) for after the seed.
+	 *
+	 * @since 2.2.2
+	 *
+	 * @param null|bool           $short_circuit Earlier filter's answer.
+	 * @param array<string,mixed> $atts          wp_mail() arguments.
+	 * @return null|bool True (handled, not sent) when every recipient is a demo address.
+	 */
+	public static function skip_demo_mail( $short_circuit, $atts ) {
+		$to = $atts['to'] ?? '';
+		$to = array_filter( array_map( 'trim', is_array( $to ) ? $to : explode( ',', (string) $to ) ) );
+		if ( null !== $short_circuit || ! $to ) {
+			return $short_circuit;
+		}
+		foreach ( $to as $addr ) {
+			if ( ! str_ends_with( strtolower( rtrim( $addr, '> ' ) ), '.demo@' . self::DEMO_MAIL_DOMAIN ) ) {
+				return $short_circuit;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * Build the demo community; {@see self::seed()} wraps it with email muted.
+	 *
+	 * @param int $admin_id Site administrator who owns the demo spaces.
+	 * @return array Manifest of everything created.
+	 */
+	private static function seed_content( int $admin_id ): array {
+		// Deterministic output: same seed every run for reproducible builds.
 		// wp_rand() cannot be seeded, so the seeder intentionally uses the
 		// Mersenne Twister directly for the structural randomness (reply counts,
 		// author distribution). This is demo content, never a security context.
@@ -227,13 +301,21 @@ class Demo_Seeder {
 
 		$insider_subset = array_slice( $member_ids, 0, 6 );
 
+		// The demo's community hosts moderate every space, so a space lists them next to the admin.
+		$host_ids = array();
+		foreach ( Demo_Content::users() as $def ) {
+			if ( 'moderator' === ( $def['role'] ?? '' ) && isset( $u[ $def['login'] ] ) ) {
+				$host_ids[] = (int) $u[ $def['login'] ];
+			}
+		}
+
 		foreach ( $space_meta as $space_id => $meta ) {
 			$joiners = $meta['private']
 				? array_merge( array( $admin_id ), $insider_subset )
 				: $all_ids;
 
 			foreach ( $joiners as $i => $uid ) {
-				$role   = ( 0 === $i ) ? 'admin' : 'member';
+				$role   = ( 0 === $i ) ? 'admin' : ( in_array( (int) $uid, $host_ids, true ) ? 'moderator' : 'member' );
 				$result = SpaceMember::add( $space_id, $uid, $role );
 				if ( is_wp_error( $result ) ) {
 					continue;
@@ -262,12 +344,10 @@ class Demo_Seeder {
 				$demo['tags'][] = $tid;
 			}
 		}
-		$tag_id_pool = array_values( $tag_ids );
+		$space_tags = Demo_Content::space_tags();
 
 		$anchors          = Demo_Content::anchor_topics();
-		$accepted_bodies  = Demo_Content::accepted_answers();
 		$reply_pool       = Demo_Content::reply_pool();
-		$accepted_cursor  = 0;
 		$idea_status_ring = array( 'planned', 'in_progress', 'completed' );
 		$idea_status_idx  = 0;
 
@@ -278,9 +358,8 @@ class Demo_Seeder {
 		foreach ( $space_meta as $space_id => $meta ) {
 			$type        = $meta['type'];
 			$slug        = $meta['slug'];
-			$title       = $meta['title'];
 			$post_type   = self::post_type_for( $type );
-			$space_posts = self::build_space_topics( $slug, $title, $type, $anchors );
+			$space_posts = $anchors[ $slug ] ?? array();
 
 			$topic_index = 0;
 			foreach ( $space_posts as $topic ) {
@@ -288,7 +367,7 @@ class Demo_Seeder {
 				$author_id  = $by_login[ $topic['author'] ] ?? self::pick( $member_ids );
 				$created_at = self::backdate( $now );
 
-				// The title is stored exactly as curated — clean, with no numeric
+				// The title is stored exactly as curated, clean, with no numeric
 				// suffix. Slug uniqueness across the seed is guaranteed by a
 				// structural suffix on the SLUG only (e.g. "...-s9t1"), which
 				// reads as a deliberate slug token rather than a trailing index
@@ -313,14 +392,21 @@ class Demo_Seeder {
 					continue;
 				}
 				$demo['posts'][] = (int) $post_id;
+				if ( ! empty( $topic['poll']['options'] ) ) {
+					$demo['poll_topics'][ (int) $post_id ] = array(
+						'question'   => (string) $topic['poll']['question'],
+						'options'    => array_values( (array) $topic['poll']['options'] ),
+						'created_by' => (int) $author_id,
+					);
+				}
 
-				// Attach 1–3 relevant tags to most topics (deterministic 5-in-6
-				// keyed on the topic index so a handful stay untagged — a real
+				// Attach 1 or 2 of the space's own tags to most topics (deterministic 5-in-6
+				// keyed on the topic index so a handful stay untagged; a real
 				// community is never 100% tagged). Tag::attach_to_post() inserts
 				// the jt_post_tags link (INSERT IGNORE) and bumps post_count.
-				if ( ! empty( $tag_id_pool ) && 0 !== $topic_index % 6 ) {
-					$how_many = wp_rand( 1, 3 );
-					$chosen   = self::sample( $tag_id_pool, $how_many );
+				$space_tag_ids = array_values( array_intersect_key( $tag_ids, array_flip( array_map( 'sanitize_title', $space_tags[ $slug ] ?? array() ) ) ) );
+				if ( ! empty( $space_tag_ids ) && 0 !== $topic_index % 6 ) {
+					$chosen = self::sample( $space_tag_ids, wp_rand( 1, min( 2, count( $space_tag_ids ) ) ) );
 					foreach ( $chosen as $tid ) {
 						Tag::attach_to_post( (int) $post_id, (int) $tid );
 						$demo['post_tags'][] = array(
@@ -330,43 +416,48 @@ class Demo_Seeder {
 					}
 				}
 
-				// Roadmap statuses on idea spaces — spread across the kanban.
+				// Roadmap statuses on idea spaces, spread across the kanban.
 				if ( 'idea' === $post_type && 0 === $topic_index % 2 ) {
 					$status = $idea_status_ring[ $idea_status_idx % count( $idea_status_ring ) ];
 					++$idea_status_idx;
 					Post::set_idea_status( (int) $post_id, $status );
 				}
 
-				// One "hero thread" per space (the first topic) gets 20–40
-				// replies for the single-topic screenshot; the rest get 1–6.
+				// The first topic of a space is its long thread: its written replies plus a few
+				// short pool lines. Other topics get their written replies, or 1 to 3 pool lines.
 				$is_hero     = ( 1 === $topic_index );
-				$reply_count = $is_hero ? wp_rand( 20, 40 ) : wp_rand( 1, 6 );
+				$reply_count = $is_hero ? wp_rand( 8, 12 ) : wp_rand( 1, 3 );
 
-				// Feed-type status posts stay short — no reply storms.
+				// Feed-type status posts stay short, no reply storms.
 				if ( 'status' === $post_type ) {
 					$reply_count = $is_hero ? wp_rand( 4, 8 ) : wp_rand( 0, 3 );
 				}
 
+				// The topic's own replies first, in order; the pool only lengthens a thread.
+				$own = array();
+				foreach ( (array) ( $topic['replies'] ?? array() ) as $r ) {
+					$own[] = array(
+						'author'  => $by_login[ $r['author'] ?? '' ] ?? 0,
+						'content' => (string) ( $r['content'] ?? '' ),
+					);
+				}
 				$thread_reply_ids = self::seed_replies(
 					(int) $post_id,
 					$created_at,
-					$reply_count,
+					max( $reply_count, count( $own ) ),
 					$member_ids,
 					$reply_pool,
-					$now
+					$now,
+					$own
 				);
 				foreach ( $thread_reply_ids as $rid ) {
 					$demo['replies'][] = $rid;
 				}
 
-				// Q&A: ~40% of questions get an accepted answer. Deterministic
-				// 2-in-5 selection keyed on the topic index so the ratio is
-				// stable across reproducible builds.
-				$accepted_bodies_count = count( $accepted_bodies );
-				if ( 'question' === $post_type && ! empty( $thread_reply_ids ) && $topic_index % 5 < 2 ) {
-					$body = $accepted_bodies[ $accepted_cursor % $accepted_bodies_count ];
-					++$accepted_cursor;
-					$answer_author = self::pick( $member_ids );
+				// Q&A: a question accepts the answer written for it, never a generic one.
+				if ( 'question' === $post_type && ! empty( $topic['answer']['content'] ) ) {
+					$body          = (string) $topic['answer']['content'];
+					$answer_author = $by_login[ $topic['answer']['author'] ?? '' ] ?? self::pick( $member_ids );
 					$answer_at     = self::after( $created_at, $now );
 					$answer_id     = Reply::create(
 						array(
@@ -407,7 +498,7 @@ class Demo_Seeder {
 			self::batch_vote( 'reply', $rid, self::sample( $member_ids, wp_rand( 1, 6 ) ), 1 );
 		}
 
-		// ── Pending flags for the moderation queue (~4–6) ─────────────────────
+		// ── Pending flags for the moderation queue (~4 to 6) ─────────────────────
 
 		$demo['flags'] = self::seed_flags( $demo['posts'], $member_ids );
 
@@ -421,10 +512,13 @@ class Demo_Seeder {
 		 * @param array  $delta      Manifest delta so far (empty).
 		 * @param int    $admin_id   Administrator user id.
 		 * @param array  $u          login => id map of the demo members.
-		 * @param array  $demo       Manifest built so far (posts and replies are in it).
+		 * @param array  $demo       Manifest built so far (posts and replies are in it). Since 2.2.2 it also
+		 *                          carries `poll_topics`: post id => [question, options, created_by] for the
+		 *                          topics whose demo content asks for a poll. That key is not stored.
 		 * @param string $now        Current UTC datetime.
 		 */
 		$demo = array_merge( $demo, (array) apply_filters( 'jetonomy_demo_seed_extra', array(), $admin_id, $u, $demo, $now ) );
+		unset( $demo['poll_topics'] ); // Input for extensions only; cleanup never needs it.
 		self::checkpoint( $demo );
 
 		// ── Recount ────────────────────────────────────────────────────────────
@@ -434,6 +528,19 @@ class Demo_Seeder {
 		// directly, and a bulk seed is exactly the "explicit recount after bulk"
 		// path the Recount service exists for.
 		\Jetonomy\Recount::run( 'all' );
+
+		// A space's "last active" is stamped at seed time by every new topic. Set it to its
+		// newest backdated topic or reply instead, so the demo does not read "active seconds ago".
+		if ( ! empty( $demo['spaces'] ) ) {
+			global $wpdb;
+			$spaces_t = table( 'spaces' );
+			$posts_t  = table( 'posts' );
+			$ids      = array_map( 'intval', $demo['spaces'] );
+			$holders  = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.DirectDatabaseQuery -- $holders is only %d placeholders.
+			$wpdb->query( $wpdb->prepare( "UPDATE %i s SET s.last_activity_at = COALESCE((SELECT MAX(GREATEST(p.created_at, COALESCE(p.last_reply_at, p.created_at))) FROM %i p WHERE p.space_id = s.id AND p.status = 'publish'), s.last_activity_at), s.updated_at = s.last_activity_at WHERE s.id IN ({$holders})", $spaces_t, $posts_t, ...$ids ) );
+			\Jetonomy\Cache::flush();
+		}
 
 		return $demo;
 	}
@@ -551,6 +658,22 @@ class Demo_Seeder {
 		// --- Categories ---
 
 		$cat_ids = array_filter( array_map( 'absint', $manifest['categories'] ?? array() ) );
+		if ( $cat_ids ) {
+			// The owner's own spaces and sub-categories filed under a demo category stay,
+			// uncategorized and top level, instead of pointing at a deleted category.
+			$cat_ids = array_values( $cat_ids );
+			$holders = implode( ',', array_fill( 0, count( $cat_ids ), '%d' ) );
+			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.DirectDatabaseQuery -- $holders is only %d placeholders.
+			$kept_spaces = $wpdb->get_col( $wpdb->prepare( "SELECT id FROM %i WHERE category_id IN ({$holders})", table( 'spaces' ), ...$cat_ids ) );
+			$kept_cats   = $wpdb->get_col( $wpdb->prepare( "SELECT id FROM %i WHERE parent_id IN ({$holders}) AND id NOT IN ({$holders})", table( 'categories' ), ...$cat_ids, ...$cat_ids ) );
+			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.DirectDatabaseQuery
+			foreach ( $kept_spaces as $sid ) {
+				Space::update( (int) $sid, array( 'category_id' => 0 ) );
+			}
+			foreach ( $kept_cats as $cid ) {
+				Category::update( (int) $cid, array( 'parent_id' => 0 ) );
+			}
+		}
 		self::delete_in( table( 'categories' ), 'id', $cat_ids );
 
 		// --- Users ---
@@ -603,40 +726,6 @@ class Demo_Seeder {
 	}
 
 	/**
-	 * Build the topic list for one space: curated anchors first, then
-	 * templated backfill up to TOPICS_PER_SPACE.
-	 *
-	 * @param string $slug    Space slug (anchor key).
-	 * @param string $title   Space title (template subject).
-	 * @param string $type    Space type (pool selector).
-	 * @param array  $anchors All anchor topics keyed by slug.
-	 * @return array<int, array{author:string,title:string,content:string}>
-	 */
-	private static function build_space_topics( string $slug, string $title, string $type, array $anchors ): array {
-		$topics     = $anchors[ $slug ] ?? array();
-		$pool       = Demo_Content::topic_pool( $type );
-		$pool_count = count( $pool );
-		$pool_i     = 0;
-
-		// Lowercase the subject for natural-reading templated titles.
-		$subject     = strtolower( $title );
-		$topic_total = count( $topics );
-
-		while ( $topic_total < self::TOPICS_PER_SPACE && $pool_count > 0 ) {
-			$tpl = $pool[ $pool_i % $pool_count ];
-			++$pool_i;
-			++$topic_total;
-			$topics[] = array(
-				'author'  => '', // Generator assigns a random member.
-				'title'   => sprintf( $tpl['title'], $subject ),
-				'content' => $tpl['content'],
-			);
-		}
-
-		return $topics;
-	}
-
-	/**
 	 * Seed N replies on a post, distributing authorship and backdating each
 	 * reply after the parent post's creation.
 	 *
@@ -646,13 +735,39 @@ class Demo_Seeder {
 	 * @param array  $member_ids Candidate authors.
 	 * @param array  $reply_pool Reply snippet pool.
 	 * @param string $now        Upper datetime bound.
+	 * @param array  $own        The topic's own replies ([author id, content]), posted first and in order.
 	 * @return array<int, int> Created reply ids.
 	 */
-	private static function seed_replies( int $post_id, string $post_dt, int $count, array $member_ids, array $reply_pool, string $now ): array {
+	private static function seed_replies( int $post_id, string $post_dt, int $count, array $member_ids, array $reply_pool, string $now, array $own = array() ): array {
 		$ids       = array();
 		$last_seen = array(); // author → true, to avoid back-to-back same author.
 
+		// Dates in ascending order, so a reply that answers the one above it is posted after it.
+		$dates = array();
 		for ( $i = 0; $i < $count; $i++ ) {
+			$dates[] = self::after( $post_dt, $now );
+		}
+		sort( $dates );
+
+		for ( $i = 0; $i < $count; $i++ ) {
+			if ( isset( $own[ $i ] ) && $own[ $i ]['author'] > 0 && '' !== $own[ $i ]['content'] ) {
+				$rid = Reply::create(
+					array(
+						'post_id'       => $post_id,
+						'author_id'     => (int) $own[ $i ]['author'],
+						'content'       => $own[ $i ]['content'],
+						'content_plain' => \jetonomy_content_to_plain( $own[ $i ]['content'] ),
+						'status'        => 'publish',
+						'created_at'    => $dates[ $i ],
+					)
+				);
+				if ( ! is_wp_error( $rid ) && $rid ) {
+					$ids[] = (int) $rid;
+				}
+				$last_seen['id'] = (int) $own[ $i ]['author'];
+				continue;
+			}
+
 			// Pick an author distinct from the immediately previous one.
 			$author = self::pick( $member_ids );
 			if ( count( $member_ids ) > 1 ) {
@@ -672,7 +787,7 @@ class Demo_Seeder {
 					'content'       => $body,
 					'content_plain' => \jetonomy_content_to_plain( $body ),
 					'status'        => 'publish',
-					'created_at'    => self::after( $post_dt, $now ),
+					'created_at'    => $dates[ $i ],
 				)
 			);
 			if ( ! is_wp_error( $rid ) && $rid ) {
@@ -684,7 +799,7 @@ class Demo_Seeder {
 	}
 
 	/**
-	 * Create 4–6 pending flags across posts for the moderation queue.
+	 * Create 4 to 6 pending flags across posts for the moderation queue.
 	 *
 	 * @param array $post_ids   All seeded post ids.
 	 * @param array $member_ids Candidate reporters.
@@ -844,7 +959,7 @@ class Demo_Seeder {
 	}
 
 	/**
-	 * TRUNCATE a table by its full name. No-op when the table is absent — some
+	 * TRUNCATE a table by its full name. No-op when the table is absent; some
 	 * installs predate (or skip) optional tables, and the dead space-tag tables
 	 * were dropped in 1.5.0, so a blind TRUNCATE would only emit log noise.
 	 *

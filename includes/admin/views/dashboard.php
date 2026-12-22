@@ -229,7 +229,7 @@ $stat_cards = array(
 				<?php if ( $jt_demo['active'] ) : ?>
 					<h2><?php esc_html_e( 'Demo Data Active', 'jetonomy' ); ?></h2>
 					<p class="description">
-						<?php esc_html_e( 'Sample content is still present. Remove it when you\'re ready; your own content is not affected.', 'jetonomy' ); ?>
+						<?php esc_html_e( 'Sample content is still present. Remove it when you\'re ready; your own spaces and topics outside the sample spaces are not affected.', 'jetonomy' ); ?>
 					</p>
 					<button type="button" class="button button--danger" id="jetonomy-cleanup-demo">
 						<span class="dashicons dashicons-trash" aria-hidden="true"></span>

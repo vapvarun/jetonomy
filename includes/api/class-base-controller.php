@@ -477,6 +477,91 @@ abstract class Base_Controller extends WP_REST_Controller {
 	}
 
 	/**
+	 * Normalize an ISO 8601 or MySQL datetime string to MySQL datetime format.
+	 *
+	 * Returns null if the value cannot be parsed. Shared by /updates and the `since` delta param
+	 * on /notifications and /feed, so every `since` parses the same way.
+	 *
+	 * @param mixed $value
+	 * @return string|null
+	 */
+	protected function normalize_datetime( mixed $value ): ?string {
+		if ( empty( $value ) ) {
+			return null;
+		}
+
+		$value = (string) $value;
+
+		// Already MySQL datetime format: YYYY-MM-DD HH:MM:SS.
+		if ( preg_match( '/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $value ) ) {
+			return $value;
+		}
+
+		// Try parsing as ISO 8601 (e.g. 2026-03-18T12:00:00Z or with offset).
+		$timestamp = strtotime( $value );
+		if ( false === $timestamp ) {
+			return null;
+		}
+
+		return gmdate( 'Y-m-d H:i:s', $timestamp );
+	}
+
+	/**
+	 * The `since` arg for a list route: only rows created at or after this UTC moment.
+	 *
+	 * Takes only ISO-8601 with a zone, the form the rows carry in `created_at_gmt` (e.g. 2026-12-21T04:30:36Z;
+	 * fractions and +hh:mm offsets are fine). Anything else, such as a date alone or "yesterday", is a 400
+	 * rest_invalid_param, never a silently unfiltered or misread list.
+	 *
+	 * @param string        $description Arg description for the route index.
+	 * @param callable|null $also        Extra check given the request; returns true or a WP_Error.
+	 * @return array Arg schema.
+	 */
+	protected function since_param( string $description, ?callable $also = null ): array {
+		return array(
+			'type'              => 'string',
+			'description'       => $description,
+			'validate_callback' => function ( $value, $request ) use ( $also ) {
+				// Strict ISO-8601 with a zone (Z or +hh:mm), the form created_at_gmt carries. strtotime() alone would
+				// also take "yesterday" or "next monday" and answer rows for a time the client never meant.
+				$iso = '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/';
+				if ( ! is_string( $value ) || ! preg_match( $iso, $value ) || null === $this->normalize_datetime( $value ) ) {
+					return new WP_Error( 'rest_invalid_param', __( 'Use an ISO-8601 UTC time such as 2026-12-21T04:30:36Z.', 'jetonomy' ) );
+				}
+				return $also ? $also( $request ) : true;
+			},
+		);
+	}
+
+	/**
+	 * Send an ETag, and answer 304 with no body when the client's If-None-Match already holds it.
+	 *
+	 * The one ETag helper for every GET the app re-reads on focus (/app/config, /spaces, /categories, /users/me).
+	 * With no `$tag`, the tag is the md5 of the exact data this response sends plus the viewer id: it cannot go stale,
+	 * and one member's tag never matches another member's response. The 304 keeps the response's headers
+	 * (ETag, Cache-Control), so a private response stays private.
+	 *
+	 * @param WP_REST_Request  $request  The GET request.
+	 * @param WP_REST_Response $response The full response the route would send.
+	 * @param string|null      $tag      A tag the route already has (the /app/config config_version), or null to derive it.
+	 * @return WP_REST_Response The response with an ETag, or an empty 304.
+	 */
+	protected function etag_response( WP_REST_Request $request, WP_REST_Response $response, ?string $tag = null ): WP_REST_Response {
+		$etag = '"' . ( $tag ?? md5( get_current_user_id() . '|' . wp_json_encode( $response->get_data() ) ) ) . '"';
+		$response->header( 'ETag', $etag );
+
+		foreach ( array_map( 'trim', explode( ',', (string) $request->get_header( 'if_none_match' ) ) ) as $sent ) {
+			// A weak validator (W/"...") matches too: If-None-Match uses the weak comparison (RFC 9110 13.1.2).
+			if ( '*' === $sent || preg_replace( '#^W/#', '', $sent ) === $etag ) {
+				$not_modified = new WP_REST_Response( null, 304 );
+				$not_modified->set_headers( $response->get_headers() );
+				return $not_modified;
+			}
+		}
+		return $response;
+	}
+
+	/**
 	 * Standard pagination args for route registration — supports cursor and legacy offset.
 	 */
 	public function get_collection_params(): array {
@@ -558,7 +643,7 @@ abstract class Base_Controller extends WP_REST_Controller {
 					'id'           => $reporter_id,
 					'display_name' => $reporter->display_name ?? '',
 					'user_login'   => $reporter->user_login ?? '',
-					'avatar_url'   => get_avatar_url( $reporter_id, array( 'size' => 48 ) ),
+					'avatar_url'   => \Jetonomy\Avatar::display_url( $reporter_id, 48 ),
 				)
 				: null;
 
@@ -671,6 +756,9 @@ abstract class Base_Controller extends WP_REST_Controller {
 	 * @return object[] The same array with viewer_vote + is_bookmarked set.
 	 */
 	protected function enrich_viewer_state( array $posts ): array {
+		// One query for the page's tags, for every caller (prepare_post() reads the memo).
+		\Jetonomy\Models\Tag::for_posts( array_map( static fn( $p ) => (int) ( $p->id ?? 0 ), array_filter( $posts, 'is_object' ) ) );
+
 		$uid = get_current_user_id();
 		if ( ! $uid || empty( $posts ) ) {
 			return $posts;
@@ -746,6 +834,13 @@ abstract class Base_Controller extends WP_REST_Controller {
 			$item_obj    = is_object( $item ) ? $item : (object) $item;
 			$display     = \Jetonomy\Author::for_display( $uid, $item_obj, $user );
 			$author_name = $display['name'];
+			// An anonymous author the viewer may not reveal: no handle, picture, link or scores either.
+			// Lists that ship these rows as-is (the moderation queue) would otherwise name them.
+			$masked = ! empty( $item_obj->is_anonymous ) && 0 === (int) $display['id'];
+			if ( $masked ) {
+				$user    = null;
+				$profile = null;
+			}
 
 			$enrichment = array(
 				'author_name'         => $author_name ?: __( 'Anonymous', 'jetonomy' ),
@@ -757,7 +852,7 @@ abstract class Base_Controller extends WP_REST_Controller {
 				'author_login'        => $user ? \Jetonomy\user_handle( $user ) : '',
 				'trust_level'         => $profile ? (int) $profile->trust_level : 0,
 				'reputation'          => $profile ? (int) $profile->reputation : 0,
-				'profile_url'         => $uid ? \Jetonomy\get_profile_url( $uid ) : '',
+				'profile_url'         => $masked ? (string) $display['url'] : ( $uid ? \Jetonomy\get_profile_url( $uid ) : '' ),
 				// Presence source for API clients: the app derives an "online" dot
 				// from this (last_seen_at within 5 min), matching the web's badge.
 				// Viewer-shaped here too: some lists ship enriched rows as-is.
@@ -821,6 +916,7 @@ abstract class Base_Controller extends WP_REST_Controller {
 			'parent_id'     => $category->parent_id ? (int) $category->parent_id : null,
 			'icon'          => $category->icon ?? '',
 			'color'         => $category->color ?? '',
+			'cover_image'   => (string) ( $category->cover_image ?? '' ),
 			'visibility'    => $category->visibility ?? 'public',
 			'sort_order'    => (int) ( $category->sort_order ?? 0 ),
 			'space_count'   => (int) ( $category->space_count ?? 0 ),
@@ -862,6 +958,7 @@ abstract class Base_Controller extends WP_REST_Controller {
 			'icon'             => $space->icon ?? '',
 			'cover_image'      => $space->cover_image ?? '',
 			'settings'         => ! empty( $space->settings ) ? json_decode( $space->settings, true ) : array(),
+			'is_mature'        => \Jetonomy\Models\Space::is_mature( (int) $space->id ),
 			'member_count'     => (int) ( $space->member_count ?? 0 ),
 			'post_count'       => (int) ( $space->post_count ?? 0 ),
 			'sort_order'       => (int) ( $space->sort_order ?? 0 ),
@@ -880,6 +977,13 @@ abstract class Base_Controller extends WP_REST_Controller {
 		$data['is_member']     = $uid ? \Jetonomy\Models\SpaceMember::is_member( (int) $space->id, $uid ) : false;
 		$data['viewer_role']   = $uid ? \Jetonomy\Models\SpaceMember::get_role( (int) $space->id, $uid ) : null;
 		$data['is_subscribed'] = $uid ? \Jetonomy\Models\Subscription::is_subscribed( $uid, 'space', (int) $space->id ) : false;
+		// A request the member already sent, so a client can show "Withdraw
+		// request" after a relaunch instead of "Request to join" (additive,
+		// 2.2.2). Only asked for request-to-join spaces the viewer is not in,
+		// and it is a point lookup on the space_user_status unique key.
+		$data['viewer_join_pending'] = $uid && ! $data['is_member']
+			&& 'request' === \Jetonomy\Models\Space::join_mode( (string) ( $space->visibility ?? 'public' ), (string) ( $space->join_policy ?? 'open' ) )
+			&& null !== \Jetonomy\Models\JoinRequest::find_pending( (int) $space->id, $uid );
 
 		/**
 		 * Filter the REST response data for a single space.
@@ -1048,6 +1152,18 @@ abstract class Base_Controller extends WP_REST_Controller {
 			// Space context
 			'space_title'             => $space ? $space->title : '',
 			'space_slug'              => $space ? $space->slug : '',
+			// The post's page on the website, for sharing (additive, 2.2.2).
+			'url'                     => $space && ! empty( $post->slug ) ? \Jetonomy\route_url( 'post', rawurlencode( (string) $space->slug ), rawurlencode( (string) $post->slug ) ) : '',
+			// Tags as the website shows them; lists warm them in enrich_viewer_state() (additive, 2.2.2).
+			'tags'                    => array_map(
+				static fn( object $tag ): array => array(
+					'name' => (string) $tag->name,
+					'slug' => (string) $tag->slug,
+				),
+				\Jetonomy\Models\Tag::list_for_post( (int) $post->id )
+			),
+			// The space is marked mature; the app hides it by default (additive, 2.2.2).
+			'is_mature'               => $space ? \Jetonomy\Models\Space::is_mature( (int) $space->id ) : false,
 			// Has the VIEWER blocked this post's (real, pre-anonymization) author?
 			// Deep-link / by-ID fetches (get_item()) bypass the list-query SQL
 			// filters entirely, so the client needs this flag to render a

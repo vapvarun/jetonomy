@@ -1,118 +1,100 @@
 {
-  "journey": "C.member.connect-app",
-  "free": "11e21b47",
-  "pro": "05e4a11",
-  "walked_at": "2026-11-10T04:47:16.552019Z",
-  "walker": "release 2.0.7 free walk wave 4 (Sonnet)",
-  "env": {
-    "mode": "free (Pro inactive)",
-    "site": "http://localhost:8912",
-    "browser": "Chromium via Playwright MCP",
-    "locale": "en_US",
-    "themes": [
-      "reign-theme"
-    ],
-    "viewports": [
-      1440,
-      390
-    ],
-    "schemes": [
-      "light",
-      "dark"
-    ]
+ "journey": "C.member.connect-app",
+ "free": "ab0a6b35",
+ "pro": "5496b1f",
+ "walked_at": "2026-12-22T06:46:20Z",
+ "walker": "Sonnet walker A, Jetonomy 2.2.2 release scoped walk",
+ "env": {
+  "mode": "combo",
+  "site": "http://localhost:8195",
+  "themes": [
+   "reign-theme"
+  ],
+  "viewports": [
+   1440,
+   390
+  ],
+  "schemes": [
+   "light",
+   "dark (checks that name it)"
+  ],
+  "browser": "headless Chromium via chrome-devtools MCP; REST/CLI checks via curl and WP-CLI",
+  "locale": "en_US"
+ },
+ "proposed_checks": [
+  "App switch off (jetonomy_app_enabled false): config app_enabled false, app-connect and password login refuse 403 jetonomy_app_disabled (observed in-process).",
+  "is_mature on /spaces and /posts follows the space 'Mark as mature' setting (observed; reverted).",
+  "Connect page with app switched off should not offer 'Yes, connect the app' (code read only: template checks scheme only; not browser-observed).",
+  "Check .13 wording 'there is no Cancel button' contradicts .17."
+ ],
+ "checks": {
+  "c-member-connect-app.1": {
+   "result": "pass",
+   "evidence": "'Connect Jetonomy app to your account?', signed in as (bob), Yes connect / Cancel / Not you?."
   },
-  "checks": {
-    "c-member-connect-app.1": {
-      "result": "pass",
-      "evidence": "bob opened /community/connect-app?scheme=jetonomyapp&app_name=Jetonomy%20app&...: 'Connect Jetonomy app to your account?' and 'You are signed in as Bob Martinez (bob). The app gets its own access key...' (login in parentheses, not an email). Buttons: 'Yes, connect the app', Cancel, 'Not you? Sign in as someone else'. Screenshot w3-connect-1440.png"
-    },
-    "c-member-connect-app.2": {
-      "result": "pass",
-      "evidence": "Clicked 'Yes, connect the app': POST /auth/app-connect {scheme,bridge_token,app_name,app_id,state} -> 200 {site_url:'http://localhost:8912', user_login:'bob', uuid, deep_link:'jetonomyapp://auth?site_url=...&user_login=bob&password=...&state=...'}; the page switched to 'Connected. Opening the app...' with an 'Open the app' link carrying the deep link. Screenshot w3-connect-done.png"
-    },
-    "c-member-connect-app.3": {
-      "result": "pass",
-      "evidence": "Logged out GET /jetonomy/v1/app/config -> 200 with app_name, space_label and labels, accent_color, logo_url, login_bg_url, terms_url, privacy_url, support_url, pro_active, app_enabled, features, flag_reasons, attachments, auth {connect_url, connect_schemes, register, ...}; nothing member-specific (the body is identical for a signed-in member). There is no separate 'base URL' key."
-    },
-    "c-member-connect-app.4": {
-      "result": "pass",
-      "evidence": "GET /app/config with bob's freshly minted app password (Basic auth) -> 200; features all false except blocking (Pro off), pro_active false, attachments {enabled:false,max_files:5,max_size_bytes:10485760,...}; the same credential reads /users/me (200)."
-    },
-    "c-member-connect-app.5": {
-      "result": "pass",
-      "evidence": "On wp-admin/profile.php > Application Passwords the 'Jetonomy app' row was revoked with the Revoke button (confirm accepted); the credential then returned 401 on /users/me (before: 200) and wp user application-password list shows none."
-    },
-    "c-member-connect-app.6": {
-      "result": "pass",
-      "evidence": "Logged out GET /community/connect-app/?scheme=jetonomyapp... redirected to wp-login.php?redirect_to=<same URL>; after logging in as bob the browser landed on the connect page ('Connect Jetonomy app to your account?')."
-    },
-    "c-member-connect-app.7": {
-      "result": "pass",
-      "evidence": "bob opened the page with scheme=jetonomy (not allowed; the allowlist is jetonomyapp): 'This connection link is not valid' + 'Back to the community'; no application password was created for bob (list empty). Also POST /auth/app-connect with scheme evilapp -> 400 jetonomy_app_bad_scheme. Screenshot w3-connect-invalid.png"
-    },
-    "c-member-connect-app.8": {
-      "result": "pass",
-      "evidence": "POST /auth/app-connect with a well-formed but unknown bridge_token -> 410 jetonomy_app_bridge_expired 'This connection screen has expired. Go back to the app and try connecting again.'."
-    },
-    "c-member-connect-app.9": {
-      "result": "pass",
-      "evidence": "alice connected 7 times (fresh bridge token each): 200 x5, then 429 jetonomy_rate_limited 'Too many connection attempts. Please wait a while and try again.' from the 6th, also shown in the page's alert. The cap is 5 per hour per member, not 15 per minute."
-    },
-    "c-member-connect-app.10": {
-      "result": "pass",
-      "evidence": "Application passwords made unavailable (wp_is_application_passwords_available false via a temporary mu-plugin, removed afterwards): POST -> 403 jetonomy_app_passwords_unavailable 'Application passwords are not available on this site.', shown in the page alert, button re-enabled. Screenshot w3-connect-nopw.png"
-    },
-    "c-member-connect-app.11": {
-      "result": "pass",
-      "evidence": "finn (silenced) connected (200, credential minted). With it: GET /spaces and /users/me 200 (read), POST /posts/212/replies and POST /spaces/17/posts -> 403 jetonomy_user_silenced 'Your account is currently silenced and cannot post.'."
-    },
-    "c-member-connect-app.12": {
-      "result": "pass",
-      "evidence": "grace at 390: 'You are signed in as Grace Oluwaseun Adeyemi-Whitfield (grace)...' wraps inside the card (scrollWidth 328/328, page 390). Screenshot w3-connect-grace-390.png"
-    },
-    "c-member-connect-app.13": {
-      "result": "pass",
-      "evidence": "390px: 'Yes, connect the app' 41px, Cancel 41px, 'Not you? Sign in as someone else' link 40px, no sideways scroll (scrollWidth 390). There is a Cancel button (the line's 'no Cancel' is stale)."
-    },
-    "c-member-connect-app.14": {
-      "result": "pass",
-      "evidence": "Reign dark at 390: body text rgb(229,229,229) on rgb(35,38,47) = 12.0:1 (light 8.9:1). Screenshot w3-connect-grace-390-dark.png"
-    },
-    "c-member-connect-app.15": {
-      "result": "pass",
-      "evidence": "Offline, click connect: alert 'Something went wrong. Please try again.', button back to 'Yes, connect the app' and enabled."
-    },
-    "c-member-connect-app.16": {
-      "result": "pass",
-      "evidence": "BuddyNext 1.2.7 activated (BuddyPress/Fluent off). bob signed in, GET /community/connect-app/?app_name=Jetonomy App&app_id=<uuid>&scheme=jetonomyapp&state=abc123 -> 302 to http://localhost:8912/login/connect-app/ with the same app_name, app_id, scheme and state, ending on BuddyNext's 'Connect Jetonomy App to your account?' screen (jetonomyapp is the scheme Jetonomy registers with BuddyNext's allowlist; with scheme=jetonomy BuddyNext shows 'This connection link is not valid'). Guest: 302 to /login/?redirect_to=<the same connect-app URL>. Only the four connect parameters are forwarded (an extra foo=bar is dropped). BuddyNext deactivated afterwards.",
-      "screenshot": "/Users/varundubey/Local Sites/forums/app/qa-artifacts/walk-207/free/connect-app-buddynext.png"
-    },
-    "c-member-connect-app.17": {
-      "result": "pass",
-      "evidence": "Connect page has Cancel (links to /community/) and the 'Not you? Sign in as someone else' link is 40px tall at 390px."
-    }
+  "c-member-connect-app.2": {
+   "result": "pass",
+   "evidence": "Click -> 200 {site_url,user_login,uuid,deep_link jetonomyapp://auth?...&state=walkA1}; scheme launch attempted; 'Connected. Opening the app…' + 'Open the app'."
   },
-  "proposed_checks": [],
-  "runbook_fixes": [
-    {
-      "check": "c-member-connect-app.1",
-      "now": "open /community/connect-app?scheme=jetonomyapp&app_name=Jetonomy%20app with a valid app link as bob -> 'Connect Jetonomy app to your account?' and 'You are signed in as Bob Martinez (bob)' (login in parentheses, button 'Yes, connect the app')."
-    },
-    {
-      "check": "c-member-connect-app.3",
-      "now": "GET /app/config logged out -> app_name, labels, features, accent_color, logo_url, terms_url, privacy_url, support_url, pro_active, flag_reasons, attachments and auth{connect_url,connect_schemes}; there is no base-URL key."
-    },
-    {
-      "check": "c-member-connect-app.7",
-      "now": "scheme must be 'jetonomyapp'; use any other scheme (for example scheme=jetonomy) for the refusal."
-    },
-    {
-      "check": "c-member-connect-app.9",
-      "now": "POST /auth/app-connect (a fresh bridge token each) 6 times -> 429 from the 6th (cap is 5 per hour per member)."
-    },
-    {
-      "check": "c-member-connect-app.16",
-      "now": "the forward carries app_name, app_id, scheme and state only; use scheme=jetonomyapp"
-    }
-  ]
+  "c-member-connect-app.3": {
+   "result": "pass",
+   "evidence": "Guest GET /app/config 200 with app_name, labels, features, accent_color, logo_url, pro_active, app_enabled, auth.connect_url; /users/me 401."
+  },
+  "c-member-connect-app.4": {
+   "result": "untested",
+   "evidence": "Pro cannot be turned off. With Pro on: features true, attachments max_files 5 / 10485760 bytes."
+  },
+  "c-member-connect-app.5": {
+   "result": "pass",
+   "evidence": "App password revoked in profile.php -> /users/me 401 (was 200); app/config still 200."
+  },
+  "c-member-connect-app.6": {
+   "result": "pass",
+   "evidence": "Logged out -> wp-login with redirect_to; sign-in returned to connect page as that member."
+  },
+  "c-member-connect-app.7": {
+   "result": "pass",
+   "evidence": "?scheme=jetonomy -> 'This connection link is not valid', no connect button; REST scheme=evilapp -> 400 jetonomy_app_bad_scheme."
+  },
+  "c-member-connect-app.8": {
+   "result": "pass",
+   "evidence": "Bogus bridge_token -> 410 jetonomy_app_bridge_expired with the 'screen has expired' message."
+  },
+  "c-member-connect-app.9": {
+   "result": "pass",
+   "evidence": "5 successes then 429 jetonomy_rate_limited; same app_id replaced the credential."
+  },
+  "c-member-connect-app.10": {
+   "result": "pass",
+   "evidence": "App passwords filtered off (in-process) -> 403 jetonomy_app_passwords_unavailable."
+  },
+  "c-member-connect-app.11": {
+   "result": "pass",
+   "evidence": "Silenced finn: connect 200, reads 200, POST topic/reply 403 jetonomy_user_silenced."
+  },
+  "c-member-connect-app.12": {
+   "result": "pass",
+   "evidence": "390: long display name wraps in card, page width 390."
+  },
+  "c-member-connect-app.13": {
+   "result": "pass",
+   "evidence": "390: Connect and Not you? 44px, no sideways scroll."
+  },
+  "c-member-connect-app.14": {
+   "result": "pass",
+   "evidence": "390 dark: title/text contrast 12.0, button 11.09."
+  },
+  "c-member-connect-app.15": {
+   "result": "pass",
+   "evidence": "Offline click -> 'Something went wrong. Please try again.', button re-enabled."
+  },
+  "c-member-connect-app.16": {
+   "result": "untested",
+   "evidence": "BuddyNext not installed."
+  },
+  "c-member-connect-app.17": {
+   "result": "pass",
+   "evidence": "Cancel and Not you? present, 44px at 390."
+  }
+ }
 }

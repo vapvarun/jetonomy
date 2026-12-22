@@ -55,5 +55,8 @@ class SearchRankingTest extends WP_UnitTestCase {
 		$this->assertSame( array( 'dark', 'mode' ), Fulltext_Search::query_terms( '+dark "mode" on' ) );
 		$this->assertSame( '+dark* +mode*', Fulltext_Search::build_boolean_query( 'dark mode' ) );
 		$this->assertSame( 'QA', Fulltext_Search::build_boolean_query( 'QA' ), 'nothing indexable: the raw query passes through' );
+		// InnoDB never indexes its stopwords, so a required "+about*" matched nothing, even a topic's exact title.
+		$this->assertSame( '+follow* +just* +spaces* +care*', Fulltext_Search::build_boolean_query( 'Can I follow just the spaces I care about?' ) );
+		$this->assertFalse( Fulltext_Search::has_indexable_token( 'what about that' ), 'stopwords only: the LIKE path runs' );
 	}
 }

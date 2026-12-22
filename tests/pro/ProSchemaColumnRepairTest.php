@@ -37,4 +37,28 @@ class ProSchemaColumnRepairTest extends WP_UnitTestCase {
 		$this->assertTrue( $this->has_column( 'jt_pro_reactions', 'created_at' ), 'The version pass restores the column.' );
 		$this->assertSame( JETONOMY_PRO_VERSION, get_option( 'jetonomy_pro_schema_checked' ) );
 	}
+
+	/** Every extension's activate() on up-to-date tables changes nothing (see the Free schema test of the same name). */
+	public function test_an_up_to_date_schema_runs_no_alter(): void {
+		if ( ! defined( 'JETONOMY_PRO_VERSION' ) ) {
+			$this->markTestSkipped( 'Jetonomy Pro is not loaded.' );
+		}
+		$extensions = ( new \ReflectionProperty( \Jetonomy_Pro::instance(), 'extensions' ) )->getValue( \Jetonomy_Pro::instance() );
+		foreach ( $extensions as $ext ) {
+			$ext->activate(); // Tables exist and match.
+		}
+		$alters = array();
+		$spy    = static function ( $q ) use ( &$alters ) {
+			if ( preg_match( '/^\s*ALTER\s/i', $q ) ) {
+				$alters[] = $q;
+			}
+			return $q;
+		};
+		add_filter( 'query', $spy );
+		foreach ( $extensions as $ext ) {
+			$ext->activate();
+		}
+		remove_filter( 'query', $spy );
+		$this->assertSame( array(), $alters );
+	}
 }

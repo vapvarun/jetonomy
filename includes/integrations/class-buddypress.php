@@ -16,16 +16,41 @@ use Jetonomy\Models\Space;
 use Jetonomy\Models\SpaceMember;
 use Jetonomy\Models\Post;
 use Jetonomy\Models\UserProfile;
+use Jetonomy\Permissions\Capabilities;
+use Jetonomy\Permissions\Permission_Engine;
+use Jetonomy\Queue;
 
 /**
  * BuddyPress integration — Groups ↔ Spaces.
  */
 class BuddyPress {
 
+	/** @var array<int,string> Group id => its stored status before the save in progress (remember_group_status()). */
+	private array $status_before = array();
+
 	/**
 	 * Group meta key for the linked Jetonomy space ID.
 	 */
 	const META_KEY = 'jetonomy_space_id';
+
+	/** BuddyPress group status => Jetonomy space visibility. */
+	private const VISIBILITY = array(
+		'public'  => 'public',
+		'private' => 'private',
+		'hidden'  => 'hidden',
+	);
+
+	/** Background job that adds a linked group's existing members to its space, one page at a time. */
+	public const SYNC_HOOK = 'jetonomy_bp_sync_group_members';
+
+	/** Group members read per job run. */
+	private const SYNC_PAGE = 200;
+
+	/** One-time job (the 2.2.2 update) that queues SYNC_HOOK for every group paired before linking backfilled. */
+	public const PAIRS_HOOK = 'jetonomy_bp_backfill_pairs';
+
+	/** Paired groups read per PAIRS_HOOK run. */
+	private const PAIRS_PAGE = 100;
 
 	/**
 	 * Option key controlling whether new Jetonomy topics broadcast to the
@@ -100,7 +125,10 @@ class BuddyPress {
 		// Group lifecycle.
 		add_action( 'groups_created_group', array( $this, 'on_group_created' ), 10, 2 );
 		add_action( 'groups_delete_group', array( $this, 'on_group_deleted' ), 10, 1 );
-		add_action( 'groups_details_updated', array( $this, 'on_group_updated' ), 10, 1 );
+		add_action( 'groups_details_updated', array( $this, 'on_group_updated' ), 10, 2 );
+		add_action( 'groups_group_before_save', array( $this, 'remember_group_status' ) );
+		// Privacy is saved on the group's Settings screen, which fires this and not groups_details_updated.
+		add_action( 'groups_settings_updated', array( $this, 'on_group_settings_updated' ), 10, 1 );
 
 		// Member sync.
 		add_action( 'groups_join_group', array( $this, 'on_member_join' ), 10, 2 );
@@ -108,6 +136,11 @@ class BuddyPress {
 		add_action( 'groups_remove_member', array( $this, 'on_member_leave' ), 10, 2 );
 		add_action( 'groups_ban_member', array( $this, 'on_member_leave' ), 10, 2 );
 		add_action( 'groups_unban_member', array( $this, 'on_member_join' ), 10, 2 );
+		// An accepted invite or membership request adds the member without groups_join_group (user first, then group).
+		add_action( 'groups_accept_invite', array( $this, 'on_member_accepted' ), 10, 2 );
+		add_action( 'groups_membership_accepted', array( $this, 'on_member_accepted' ), 10, 2 );
+		add_action( self::SYNC_HOOK, array( $this, 'sync_group_members' ), 10, 3 );
+		add_action( self::PAIRS_HOOK, array( $this, 'backfill_existing_pairs' ), 10, 1 );
 		add_action( 'groups_promote_member', array( $this, 'on_member_promote' ), 10, 3 );
 		add_action( 'groups_demote_member', array( $this, 'on_member_demote' ), 10, 2 );
 
@@ -588,19 +621,12 @@ class BuddyPress {
 		// A silenced or banned member gets the group, not a forum space: the
 		// same refusal as every other create_space path.
 		$creator_id = (int) ( (int) $group->creator_id ?: get_current_user_id() );
-		if ( null !== \Jetonomy\Permissions\Permission_Engine::restriction_error( $creator_id, 'create_space' ) ) {
+		if ( ! self::may_create_space( $creator_id ) ) {
 			return;
 		}
 
 		// Explicitly requested: create a linked space for the new group.
-		$visibility_map = array(
-			'public'  => 'public',
-			'private' => 'private',
-			'hidden'  => 'hidden',
-		);
-
-		$bp_status  = $group->status ?? 'public';
-		$visibility = $visibility_map[ $bp_status ] ?? 'public';
+		$visibility = self::VISIBILITY[ $group->status ?? 'public' ] ?? 'public';
 
 		$space_id = Space::create(
 			array(
@@ -636,11 +662,12 @@ class BuddyPress {
 	}
 
 	/**
-	 * Sync group name/description changes to the linked space.
+	 * Sync group name/description changes to the linked space (and its privacy, only when that changed).
 	 *
-	 * @param int $group_id Group ID.
+	 * @param int         $group_id  Group ID.
+	 * @param object|null $old_group The group before the edit (BuddyPress passes it).
 	 */
-	public function on_group_updated( int $group_id ): void {
+	public function on_group_updated( int $group_id, $old_group = null ): void {
 		$space_id = $this->get_linked_space( $group_id );
 		if ( ! $space_id ) {
 			return;
@@ -651,12 +678,6 @@ class BuddyPress {
 			return;
 		}
 
-		$visibility_map = array(
-			'public'  => 'public',
-			'private' => 'private',
-			'hidden'  => 'hidden',
-		);
-
 		$data = array();
 		if ( ! empty( $group->name ) ) {
 			$data['title'] = $group->name;
@@ -664,12 +685,75 @@ class BuddyPress {
 		if ( isset( $group->description ) ) {
 			$data['description'] = $group->description;
 		}
-		if ( ! empty( $group->status ) && isset( $visibility_map[ $group->status ] ) ) {
-			$data['visibility'] = $visibility_map[ $group->status ];
+		$old_status = is_object( $old_group ) ? (string) ( $old_group->status ?? '' ) : null;
+		$visibility = $this->visibility_to_apply( $space_id, (string) ( $group->status ?? '' ), $old_status );
+		if ( null !== $visibility ) {
+			$data['visibility'] = $visibility;
 		}
 
 		if ( ! empty( $data ) ) {
 			Space::update( $space_id, $data );
+		}
+	}
+
+	/**
+	 * groups_group_before_save: note a linked group's stored status before the settings screen changes it, so
+	 * on_group_settings_updated() can tell a privacy change from a save that changed something else.
+	 *
+	 * @param object $group The group being saved (already carrying the new values).
+	 */
+	public function remember_group_status( $group ): void {
+		$id = (int) ( $group->id ?? 0 );
+		if ( $id > 0 && $this->get_linked_space( $id ) ) {
+			$stored                     = groups_get_group( $id ); // Read before the save, so still the old row.
+			$this->status_before[ $id ] = (string) $stored->status;
+		}
+	}
+
+	/**
+	 * The visibility a group save should give its linked space, or null to leave the space alone.
+	 *
+	 * A group's privacy reaches the space only when the group's privacy changed: a save of something else (who can
+	 * invite, the name) must not undo a space admin making the forum private or hidden. When the old status is not
+	 * known, only a stricter status is applied (public < private < hidden).
+	 *
+	 * @param int         $space_id   Linked space.
+	 * @param string      $new_status The group's status now.
+	 * @param string|null $old_status Its status before the save, or null when unknown.
+	 */
+	private function visibility_to_apply( int $space_id, string $new_status, ?string $old_status ): ?string {
+		if ( ! isset( self::VISIBILITY[ $new_status ] ) ) {
+			return null;
+		}
+		$want = self::VISIBILITY[ $new_status ];
+		if ( null !== $old_status ) {
+			return $old_status !== $new_status ? $want : null;
+		}
+		$rank = array(
+			'public'  => 0,
+			'private' => 1,
+			'hidden'  => 2,
+		);
+		$now  = (string) ( Space::find( $space_id )->visibility ?? 'public' );
+		return $rank[ $want ] > ( $rank[ $now ] ?? 0 ) ? $want : null;
+	}
+
+	/**
+	 * Keep the linked space's visibility in step with the group's privacy setting.
+	 *
+	 * @param int $group_id Group ID.
+	 */
+	public function on_group_settings_updated( int $group_id ): void {
+		$space_id = $this->get_linked_space( $group_id );
+		$group    = $space_id ? groups_get_group( $group_id ) : null;
+		if ( ! $group ) {
+			return;
+		}
+		$old        = $this->status_before[ $group_id ] ?? null;
+		$visibility = $this->visibility_to_apply( $space_id, (string) $group->status, $old );
+		unset( $this->status_before[ $group_id ] );
+		if ( null !== $visibility ) {
+			Space::update( $space_id, array( 'visibility' => $visibility ) );
 		}
 	}
 
@@ -700,6 +784,16 @@ class BuddyPress {
 				error_log( '[Jetonomy] BP member join sync: ' . $result->get_error_message() );
 			}
 		}
+	}
+
+	/**
+	 * An accepted invite or membership request is a join.
+	 *
+	 * @param int $user_id  User ID.
+	 * @param int $group_id Group ID.
+	 */
+	public function on_member_accepted( $user_id, $group_id ): void {
+		$this->on_member_join( (int) $group_id, (int) $user_id );
 	}
 
 	/**
@@ -822,6 +916,12 @@ class BuddyPress {
 
 		$space = Space::find( $space_id );
 		if ( ! $space ) {
+			return;
+		}
+
+		// The group tab is not a way around the space's own read rule.
+		if ( ! Space::readable_by_viewer( $space, (int) get_current_user_id() ) ) {
+			echo '<p class="jt-bp-empty">' . esc_html__( 'This forum is private.', 'jetonomy' ) . '</p>';
 			return;
 		}
 
@@ -1149,7 +1249,9 @@ class BuddyPress {
 			</label>
 			<select name="jt_bp_forum_action" id="jt-bp-forum-action">
 				<option value="none" <?php selected( ! $linked_space ); ?>><?php esc_html_e( 'No forum', 'jetonomy' ); ?></option>
-				<option value="create" <?php selected( false ); ?>><?php esc_html_e( 'Create new discussion forum', 'jetonomy' ); ?></option>
+				<?php if ( self::may_create_space( (int) $user_id ) ) : ?>
+					<option value="create"><?php esc_html_e( 'Create new discussion forum', 'jetonomy' ); ?></option>
+				<?php endif; ?>
 				<?php if ( ! empty( $available_spaces ) ) : ?>
 					<optgroup label="<?php esc_attr_e( 'Link existing forum', 'jetonomy' ); ?>">
 						<?php foreach ( $available_spaces as $space ) : ?>
@@ -1216,8 +1318,7 @@ class BuddyPress {
 		}
 
 		if ( 'create' === $action ) {
-			// Same refusal as on_group_created(): no new space for a restricted member.
-			if ( null !== \Jetonomy\Permissions\Permission_Engine::restriction_error( get_current_user_id(), 'create_space' ) ) {
+			if ( ! self::may_create_space( get_current_user_id() ) ) {
 				return;
 			}
 			// Unlink old space first.
@@ -1225,19 +1326,13 @@ class BuddyPress {
 				self::unlink_group( $group_id );
 			}
 
-			$group          = groups_get_group( $group_id );
-			$visibility_map = array(
-				'public'  => 'public',
-				'private' => 'private',
-				'hidden'  => 'hidden',
-			);
-			$bp_status      = $group->status ?? 'public';
-			$space_id       = Space::create(
+			$group    = groups_get_group( $group_id );
+			$space_id = Space::create(
 				array(
 					'title'       => $group->name ?? __( 'Group Forum', 'jetonomy' ),
 					'slug'        => ( $group->name ?? 'group' ) . '-forum',
 					'description' => $group->description,
-					'visibility'  => $visibility_map[ $bp_status ] ?? 'public',
+					'visibility'  => self::VISIBILITY[ $group->status ] ?? 'public',
 					'author_id'   => (int) $group->creator_id ?: get_current_user_id(),
 				)
 			);
@@ -1259,7 +1354,10 @@ class BuddyPress {
 		// Link existing space: action = "link_{space_id}".
 		if ( 0 === strpos( $action, 'link_' ) ) {
 			$target_space = absint( substr( $action, 5 ) );
-			if ( $target_space && Space::find( $target_space ) ) {
+			// Only a space the member is admin of, the same rule as the dropdown (list_linkable): the posted value is not
+			// trusted, and a moderator may not link, since the group's admins then become space admins.
+			if ( $target_space && $target_space !== $current_space && Space::find( $target_space )
+				&& Permission_Engine::is_space_admin( get_current_user_id(), $target_space ) ) {
 				// Prevent linking a space already linked to another group.
 				$already_linked = self::find_group_by_space( $target_space );
 				if ( $already_linked && $already_linked !== $group_id ) {
@@ -1375,7 +1473,95 @@ class BuddyPress {
 	 * @param int $space_id Jetonomy Space ID.
 	 */
 	public static function link_group_to_space( int $group_id, int $space_id ): void {
+		// Re-saving an unchanged link (every space save sends it) must not re-run the backfill: it would add back
+		// members who left the space but stayed in the group.
+		if ( (int) groups_get_groupmeta( $group_id, self::META_KEY, true ) === $space_id ) {
+			return;
+		}
 		groups_update_groupmeta( $group_id, self::META_KEY, $space_id );
+		Queue::async_once( self::SYNC_HOOK, array( $group_id, $space_id, 1 ) );
+	}
+
+	/**
+	 * Add one page of a linked group's members to its space, then queue the next page.
+	 *
+	 * Add-only: a member already in the space keeps their role, and bans, archived and
+	 * locked spaces still refuse (add_unless_blocked). Group admins become space admins,
+	 * group moderators space moderators.
+	 *
+	 * @param int $group_id BP Group ID.
+	 * @param int $space_id Space the group was linked to when the job was queued.
+	 * @param int $page     1-based page of group members.
+	 */
+	public function sync_group_members( $group_id, $space_id, $page = 1 ): void {
+		$group_id = (int) $group_id;
+		$space_id = (int) $space_id;
+		$page     = max( 1, (int) $page );
+		if ( $this->get_linked_space( $group_id ) !== $space_id ) {
+			return; // Unlinked or relinked since it was queued.
+		}
+
+		$result  = groups_get_group_members(
+			array(
+				'group_id'            => $group_id,
+				'per_page'            => self::SYNC_PAGE,
+				'page'                => $page,
+				'exclude_admins_mods' => false,
+				'exclude_banned'      => true,
+				// Oldest first, so members joining during the run land on later pages instead of shifting this one.
+				// shortcut: a member who leaves during the run (minutes) shifts later pages by one, so one member can be
+				// missed; BuddyPress pages by number only, move to a keyset query if that ever matters.
+				'type'                => 'first_joined',
+			)
+		);
+		$members = array_values( (array) ( $result['members'] ?? array() ) );
+		// Queue the next page first, so a join listener that fails on one member cannot end the whole backfill.
+		if ( count( $members ) === self::SYNC_PAGE ) {
+			Queue::async( self::SYNC_HOOK, array( $group_id, $space_id, $page + 1 ) );
+		}
+		$ids     = array_map( static fn( $m ) => (int) ( $m->ID ?? $m->id ?? 0 ), $members );
+		$already = array_flip( SpaceMember::members_among( $space_id, $ids ) );
+		$failed  = 0;
+		foreach ( $members as $i => $member ) {
+			if ( $ids[ $i ] <= 0 || isset( $already[ $ids[ $i ] ] ) ) {
+				continue;
+			}
+			$role = ! empty( $member->is_admin ) ? 'admin' : ( ! empty( $member->is_mod ) ? 'moderator' : 'member' );
+			if ( is_wp_error( SpaceMember::add_unless_blocked( $space_id, $ids[ $i ], $role ) ) ) {
+				++$failed;
+			}
+		}
+		if ( $failed ) {
+			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+			error_log( "[Jetonomy] BP member backfill: {$failed} of group {$group_id}'s members could not join space {$space_id} (banned, or the space is closed)." );
+		}
+	}
+
+	/**
+	 * Queue the member backfill for the next page of paired groups, then the page after.
+	 *
+	 * @param int $after Last group id handled (0 to start).
+	 */
+	public function backfill_existing_pairs( $after = 0 ): void {
+		$rows = \Jetonomy\BP_Pairs_Backfill::page( self::META_KEY, (int) $after, self::PAIRS_PAGE );
+		foreach ( $rows as $row ) {
+			Queue::async_once( self::SYNC_HOOK, array( (int) $row->group_id, (int) $row->meta_value, 1 ) );
+		}
+		$last = end( $rows );
+		if ( $last && count( $rows ) === self::PAIRS_PAGE ) {
+			Queue::async( self::PAIRS_HOOK, array( (int) $last->group_id ) );
+		}
+	}
+
+	/**
+	 * Whether a member may get a new forum space from a group screen: the site's
+	 * "Who can create spaces" setting, and no silence or ban.
+	 *
+	 * @param int $user_id User ID.
+	 */
+	private static function may_create_space( int $user_id ): bool {
+		return Capabilities::can_create_space_frontend( $user_id )
+			&& null === Permission_Engine::restriction_error( $user_id, 'create_space' );
 	}
 
 	/**

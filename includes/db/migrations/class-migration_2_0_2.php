@@ -42,10 +42,10 @@ class Migration_2_0_2 {
 	public function up(): void {
 		global $wpdb;
 		$restrictions = $wpdb->prefix . 'jt_restrictions';
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- gate-ok: table identifiers only, no member value.
 		$wpdb->query( "DELETE FROM {$restrictions} WHERE type = 'space_ban' AND ( space_id IS NULL OR space_id = 0 )" );
 		$spaces = $wpdb->prefix . 'jt_spaces';
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- gate-ok: table identifiers only, no member value.
 		$wpdb->query( "UPDATE {$spaces} SET join_policy = 'approval' WHERE visibility = 'private' AND join_policy = 'open'" );
 		self::move_bios_to_wordpress();
 

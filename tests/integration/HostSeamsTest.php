@@ -501,17 +501,18 @@ class HostSeamsTest extends WP_UnitTestCase {
 		$this->assertSame( 'https://cdn.host.example/me.png', \Jetonomy\Avatar::display_url( $this->author, 64 ) );
 		remove_all_filters( 'pre_get_avatar_data' );
 
-		// A filter that answers with a Gravatar-hosted address but says it found the avatar is believed.
-		add_filter(
-			'pre_get_avatar_data',
-			static function ( $args ) {
-				$args['url']          = 'https://secure.gravatar.com/avatar/abc123?s=64';
-				$args['found_avatar'] = true;
-				return $args;
-			}
-		);
-		$this->assertSame( 'https://secure.gravatar.com/avatar/abc123?s=64', \Jetonomy\Avatar::display_url( $this->author, 64 ) );
-		remove_all_filters( 'pre_get_avatar_data' );
+	}
+
+	// Core sets found_avatar for every user with an email, so a member with no picture must still get initials.
+	public function test_member_without_a_picture_gets_initials_not_the_mystery_person(): void {
+		$this->assertTrue( (bool) get_avatar_data( $this->author )['found_avatar'], 'core marks every user with an email as found' );
+		$this->assertSame( '', \Jetonomy\Avatar::display_url( $this->author, 64 ), 'no hosted Gravatar known: the caller draws initials' );
+
+		// The Managed by card reads its rows from list_privileged().
+		$space = \Jetonomy\Models\Space::create( array( 'category_id' => 1, 'title' => 'Managed ' . uniqid(), 'slug' => 'managed-' . uniqid() ) );
+		\Jetonomy\Models\SpaceMember::add( (int) $space, $this->author, 'moderator' );
+		$rows = \Jetonomy\Models\SpaceMember::list_privileged( (int) $space );
+		$this->assertSame( '', $rows[0]->avatar_url, 'the Managed by card draws initials too' );
 	}
 
 	/* ---------------------------------------------------------------- 6. notices, preferences, wizard, activation */

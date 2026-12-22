@@ -181,10 +181,11 @@ class Notification extends Model {
 	 *
 	 * @param int    $user_id User whose notifications to count.
 	 * @param string $filter  One of: all|unread|mentions|replies|votes|badges.
+	 * @param string $since   UTC MySQL datetime: only rows created at or after it ('' = all).
 	 * @return int
 	 */
-	public static function count_for_user( int $user_id, string $filter = 'all' ): int {
-		[ $where, $params ] = self::filter_where( $filter );
+	public static function count_for_user( int $user_id, string $filter = 'all', string $since = '' ): int {
+		[ $where, $params ] = self::filter_where( $filter, $since );
 
 		// Must mirror list_for_user_with_targets() exactly or pagination
 		// totals disagree with the visible list.
@@ -216,9 +217,10 @@ class Notification extends Model {
 	 * @param int    $limit   Page size.
 	 * @param int    $offset  Page offset.
 	 * @param string $filter  One of: all|unread|mentions|replies|votes|badges.
+	 * @param string $since   UTC MySQL datetime: only rows created at or after it ('' = all).
 	 * @return object[] Enriched notification rows, newest first.
 	 */
-	public static function list_for_user_with_targets( int $user_id, int $limit = 20, int $offset = 0, string $filter = 'all' ): array {
+	public static function list_for_user_with_targets( int $user_id, int $limit = 20, int $offset = 0, string $filter = 'all', string $since = '' ): array {
 		global $wpdb;
 
 		$notifs  = static::table();
@@ -226,7 +228,7 @@ class Notification extends Model {
 		$spaces  = \Jetonomy\table( 'spaces' );
 		$replies = \Jetonomy\table( 'replies' );
 
-		[ $where, $params ] = self::filter_where( $filter );
+		[ $where, $params ] = self::filter_where( $filter, $since );
 
 		// Blocked / banned actors and dead targets. Must match count_for_user().
 		[ $visible_sql, $visible_params ] = self::visibility_sql( $user_id );
@@ -660,9 +662,25 @@ class Notification extends Model {
 	 * 500s the request — it just shows everything.
 	 *
 	 * @param string $filter Filter slug.
+	 * @param string $since  UTC MySQL datetime: only rows created at or after it ('' = no bound). The app's delta fetch.
 	 * @return array{0:string,1:array<int,mixed>} { WHERE fragment with leading space, placeholder values }
 	 */
-	private static function filter_where( string $filter ): array {
+	private static function filter_where( string $filter, string $since = '' ): array {
+		[ $where, $params ] = self::filter_type_where( $filter );
+		if ( '' !== $since ) {
+			$where   .= ' AND n.created_at >= %s'; // Inclusive: created_at is whole seconds, and the client upserts by id.
+			$params[] = $since;
+		}
+		return array( $where, $params );
+	}
+
+	/**
+	 * The filter tab's WHERE fragment.
+	 *
+	 * @param string $filter Filter slug.
+	 * @return array{0:string,1:array<int,mixed>}
+	 */
+	private static function filter_type_where( string $filter ): array {
 		switch ( $filter ) {
 			case 'unread':
 				return array( ' AND n.is_read = 0', array() );

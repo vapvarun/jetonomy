@@ -121,6 +121,12 @@ function groups_get_current_group() {}
 function groups_get_group( $group_id ) {}
 
 /**
+ * @param array $args Query arguments (group_id, per_page, page, type, exclude_admins_mods, exclude_banned).
+ * @return array|false Array with 'members' (user objects with is_admin / is_mod) and 'count'.
+ */
+function groups_get_group_members( $args = array() ) {}
+
+/**
  * @param int    $group_id Group ID.
  * @param string $meta_key Meta key.
  * @param bool   $single   Whether to return a single value.

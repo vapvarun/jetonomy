@@ -36,7 +36,12 @@ class Notifications_Controller extends Base_Controller {
 				'methods'             => \WP_REST_Server::READABLE,
 				'callback'            => array( $this, 'list_items' ),
 				'permission_callback' => '__return_true',
-				'args'                => $this->get_collection_params(),
+				'args'                => array_merge(
+					$this->get_collection_params(),
+					array(
+						'since' => $this->since_param( __( 'Only notifications created at or after this UTC time (ISO-8601, as in created_at_gmt), newest first. Combines with filter.', 'jetonomy' ) ),
+					)
+				),
 			)
 		);
 
@@ -125,9 +130,10 @@ class Notifications_Controller extends Base_Controller {
 		$limit      = (int) $pagination['limit'];
 		$offset     = (int) $pagination['offset'];
 		$filter     = self::sanitize_filter( (string) $request->get_param( 'filter' ) );
+		$since      = (string) $this->normalize_datetime( $request->get_param( 'since' ) );
 
-		$notifications = Notification::list_for_user_with_targets( $user_id, $limit, $offset, $filter );
-		$total         = Notification::count_for_user( $user_id, $filter );
+		$notifications = Notification::list_for_user_with_targets( $user_id, $limit, $offset, $filter, $since );
+		$total         = Notification::count_for_user( $user_id, $filter, $since );
 
 		// Resolve every reply's page in one batch before building the rows.
 		// Each reply deep link needs the page its reply renders on, and resolving

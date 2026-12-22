@@ -66,16 +66,8 @@ $_submit_label             = isset( $submit_label ) ? (string) $submit_label : '
 $_cancel_url               = isset( $cancel_url ) ? (string) $cancel_url : '';
 $_title_visibility_binding = isset( $title_visibility_binding ) ? (string) $title_visibility_binding : '';
 
-// Resolve post type from space type so the title-placeholder matches
-// what the customer expects to see ("What is your question?" on Q&A
-// spaces, etc.). Mirrors the mapping used by the REST layer's
-// create_item when no `type` is sent — keeps UX and storage aligned.
-$_space_type_to_post_type = array(
-	'qa'    => 'question',
-	'ideas' => 'idea',
-	'feed'  => 'status',
-);
-$_post_type               = $_space_type_to_post_type[ $_space_type ] ?? 'topic';
+// The post type follows the space; the title placeholder matches it.
+$_post_type = \Jetonomy\compose_post_type( (string) $_space_type );
 
 ?>
 

@@ -24,6 +24,7 @@ class WebPushNoDuplicatesTest extends WP_UnitTestCase {
 			$this->markTestSkipped( 'Jetonomy Pro or Action Scheduler is not active.' );
 		}
 		Schema::create_tables();
+		add_filter( 'jetonomy_app_enabled', '__return_true', 20 ); // No licence in tests; app pushes need the app on.
 		update_option( 'jetonomy_pro_web_push', array( 'enabled' => true ) );
 		as_unschedule_all_actions( 'jetonomy_pro_send_push_batch' );
 		$a = new \Jetonomy_Pro\Extensions\Web_Push\Extension();

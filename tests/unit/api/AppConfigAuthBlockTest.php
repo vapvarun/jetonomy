@@ -20,6 +20,8 @@ class AppConfigAuthBlockTest extends WP_UnitTestCase {
 	public function tear_down(): void {
 		remove_all_filters( 'jetonomy_app_connect_bridge' );
 		remove_all_filters( 'jetonomy_app_connect_schemes' );
+		remove_filter( 'jetonomy_app_enabled', '__return_true' );
+		remove_filter( 'jetonomy_app_enabled', '__return_false', 99 );
 		parent::tear_down();
 	}
 
@@ -99,8 +101,17 @@ class AppConfigAuthBlockTest extends WP_UnitTestCase {
 	 * [buddynextapp, jetonomyapp] and its mint emits a jetonomyapp:// link).
 	 */
 	public function test_jetonomy_joins_buddynexts_allowlist(): void {
+		add_filter( 'jetonomy_app_enabled', '__return_true' );
 		$this->assertSame(
 			array( 'buddynextapp', 'jetonomyapp' ),
+			apply_filters( 'buddynext_app_connect_schemes', array( 'buddynextapp' ) )
+		);
+	}
+
+	public function test_jetonomy_stays_out_of_buddynexts_allowlist_while_the_app_is_off(): void {
+		add_filter( 'jetonomy_app_enabled', '__return_false', 99 );
+		$this->assertSame(
+			array( 'buddynextapp' ),
 			apply_filters( 'buddynext_app_connect_schemes', array( 'buddynextapp' ) )
 		);
 	}

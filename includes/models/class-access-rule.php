@@ -655,8 +655,14 @@ class AccessRule extends Model {
 		// the memo is emptied with the permission memo and on every rule write.
 		$key = 'admitted:' . $user_id;
 		if ( ! isset( self::$memo[ $key ] ) ) {
-			$ids                = static::db()->get_col( 'SELECT DISTINCT space_id FROM ' . static::table() ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted table name, no input.
-			self::$memo[ $key ] = array_values( array_filter( array_map( 'intval', $ids ), static fn( int $id ): bool => \Jetonomy\Permissions\Permission_Engine::can( $user_id, 'read', $id ) ) );
+			$ids = array_map( 'intval', static::db()->get_col( 'SELECT DISTINCT space_id FROM ' . static::table() ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted table name, no input.
+			// One query each for the spaces, their rules, the member's roles and bans, so the read check below runs
+			// none per space (the bell recomputes this on every page). Membership rules still ask their adapter.
+			\Jetonomy\Models\Space::prime( $ids );
+			self::prime_for_spaces( $ids );
+			\Jetonomy\Models\SpaceMember::warm_viewer_roles( $user_id, $ids );
+			\Jetonomy\Models\Restriction::prime_space_bans( $user_id, $ids );
+			self::$memo[ $key ] = array_values( array_filter( $ids, static fn( int $id ): bool => \Jetonomy\Permissions\Permission_Engine::can( $user_id, 'read', $id ) ) );
 		}
 		return self::$memo[ $key ];
 	}

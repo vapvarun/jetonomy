@@ -16,7 +16,7 @@ class Categories_Handler {
 	/**
 	 * Columns the category edit modal writes; their fingerprint is the modal's edit token.
 	 */
-	public const EDIT_FIELDS = array( 'name', 'slug', 'description', 'parent_id', 'icon', 'color', 'visibility' );
+	public const EDIT_FIELDS = array( 'name', 'slug', 'description', 'parent_id', 'icon', 'color', 'cover_image', 'visibility' );
 
 	public function __construct() {
 		add_action( 'wp_ajax_jetonomy_create_category', array( $this, 'ajax_create_category' ) );
@@ -38,6 +38,7 @@ class Categories_Handler {
 		$icon       = sanitize_text_field( wp_unslash( $_POST['icon'] ?? '' ) );
 		$color      = sanitize_hex_color( $_POST['color'] ?? '' );
 		$visibility = sanitize_text_field( wp_unslash( $_POST['visibility'] ?? 'public' ) );
+		$cover      = \Jetonomy\http_url( (string) wp_unslash( $_POST['cover_image'] ?? '' ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- http_url() validates and sanitizes the URL.
 
 		if ( empty( $name ) ) {
 			wp_send_json_error( __( 'Name is required.', 'jetonomy' ) );
@@ -45,6 +46,10 @@ class Categories_Handler {
 
 		if ( ! in_array( $visibility, array( 'public', 'private', 'hidden' ), true ) ) {
 			$visibility = 'public';
+		}
+
+		if ( null === $cover ) {
+			wp_send_json_error( \Jetonomy\invalid_url_error( __( 'Cover image', 'jetonomy' ) )->get_error_message() );
 		}
 
 		$parent_error = Category::parent_error( 0, $parent_id );
@@ -60,6 +65,7 @@ class Categories_Handler {
 				'parent_id'   => $parent_id,
 				'icon'        => $icon ?: null,
 				'color'       => $color ?: null,
+				'cover_image' => $cover ?: null,
 				'visibility'  => $visibility,
 			)
 		);
@@ -123,6 +129,13 @@ class Categories_Handler {
 		}
 		if ( isset( $_POST['color'] ) ) {
 			$data['color'] = sanitize_hex_color( $_POST['color'] ) ?: null;
+		}
+		if ( isset( $_POST['cover_image'] ) ) {
+			$cover = \Jetonomy\http_url( (string) wp_unslash( $_POST['cover_image'] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- http_url() validates and sanitizes the URL.
+			if ( null === $cover ) {
+				wp_send_json_error( \Jetonomy\invalid_url_error( __( 'Cover image', 'jetonomy' ) )->get_error_message() );
+			}
+			$data['cover_image'] = '' !== $cover ? $cover : null;
 		}
 		if ( isset( $_POST['visibility'] ) ) {
 			$visibility = sanitize_text_field( wp_unslash( $_POST['visibility'] ) );
