@@ -426,6 +426,9 @@ jobs:
           wp config set WP_DEBUG true --raw --type=constant --path=/tmp/wp
           wp config set WP_DEBUG_LOG true --raw --type=constant --path=/tmp/wp
           wp config set WP_DEBUG_DISPLAY false --raw --type=constant --path=/tmp/wp
+          # Page requests in the checks must not start the site's own jobs: a trust sweep promoting
+          # seeded members mid-run writes rows the leftover-data check then counts as a fixture leak.
+          wp config set DISABLE_WP_CRON true --raw --type=constant --path=/tmp/wp
           wp rewrite structure '/%postname%/' --path=/tmp/wp
 
       - name: Activate plugin
