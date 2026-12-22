@@ -8,7 +8,7 @@ order: 8
 
 A demo community any site can show, mature spaces, tags and sharing for the mobile app, and fixes to demo removal, the moderation queue, post types and the database check.
 
-> **Note:** Jetonomy 2.2.2 and Jetonomy Pro 2.2.1 are released together. Jetonomy Pro 2.2.1 needs Jetonomy 2.2.1 or later, so update both at the same time.
+> **Note:** Jetonomy 2.2.2 and Jetonomy Pro 2.2.2 are released together. Jetonomy Pro 2.2.2 needs Jetonomy 2.2.2 or later, so update both at the same time.
 
 ## For your members
 
@@ -28,6 +28,8 @@ A demo community any site can show, mature spaces, tags and sharing for the mobi
 - **Avatars.** Members without a profile picture show their initials again, not the Gravatar placeholder.
 - **Appointed moderators.** A moderator appointed on a space's Members tab keeps the role even when an access rule let them in.
 - **Moderation queue.** A reported reply waiting for approval shows how many open reports it has.
+- **Why a post is held.** The queue says why a post waits for approval when its space reviews new posts, and the author's notice says the same, not only after AI review.
+- **Access rules on a Public space.** The empty Access Rules tab now says that adding a role, capability, trust level or membership rule switches a Public space to Private.
 - **Post types.** A topic always takes its space's post type, whichever way it was created, so the API can no longer store a blank or wrong type.
 - **Database check.** On MariaDB and MySQL before 8.0.17, the check no longer rebuilds two invite-link columns on every run.
 - **Database check on WordPress 6.7 and 6.8.** The check no longer rebuilds 24 status and type columns on every run.
@@ -46,4 +48,5 @@ A demo community any site can show, mature spaces, tags and sharing for the mobi
 
 - **Demo polls.** The sample topics that ask for a poll get one.
 - **Reactions in the app.** The app shows only the reactions the site has switched on.
+- **Auto-Rule holds say why.** A post held by an Auto-Rule shows which kind of rule held it, such as a filtered word or too many links.
 - **Upgrades on older databases.** On MariaDB and MySQL before 8.0.17, upgrades no longer rebuild 19 Pro columns every time.

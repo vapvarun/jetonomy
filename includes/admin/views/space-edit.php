@@ -592,8 +592,11 @@ $edit_url   = admin_url( 'admin.php?page=jetonomy-spaces&action=edit&space_id=' 
 						'variant' => 'compact',
 						'icon'    => 'lock',
 						'title'   => __( 'No access rules', 'jetonomy' ),
-						/* translators: %s: the singular space label, lowercase (e.g. space, group). */
-						'body'    => sprintf( __( 'Only this %s\'s visibility and join policy decide who gets in. Add a rule to let more people in by role, capability, trust level or membership.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
+						'body'    => 'public' === ( $space->visibility ?? '' )
+							/* translators: 1: the singular space label, lowercase (e.g. space, group). 2: plural member label, lowercase (e.g. members). */
+							? sprintf( __( 'This %1$s is Public, so everyone can read it. Adding a role, capability, trust level or membership rule switches it to Private: then only its %2$s and people who match a rule get in.', 'jetonomy' ), \Jetonomy\space_label( false, true ), \Jetonomy\jetonomy_label( 'member', true, true ) )
+							/* translators: %s: the singular space label, lowercase (e.g. space, group). */
+							: sprintf( __( 'Only this %s\'s visibility and join policy decide who gets in. Add a rule to let more people in by role, capability, trust level or membership.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
 					),
 					'cell'      => static function ( $rule, string $key ) use ( $space ): void {
 						// Membership rules store a raw level id; the adapter

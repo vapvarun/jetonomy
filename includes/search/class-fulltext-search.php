@@ -128,7 +128,7 @@ class Fulltext_Search implements Search_Query_Adapter {
 	}
 
 	/**
-	 * Kept for search adapters written against 2.2.1 and earlier.
+	 * Kept for search adapters written against 2.2.0 and earlier.
 	 *
 	 * @deprecated 2.2.2 Use \Jetonomy\Permissions\Read_Visibility::post_clause().
 	 *
@@ -141,7 +141,7 @@ class Fulltext_Search implements Search_Query_Adapter {
 	}
 
 	/**
-	 * Kept for search adapters written against 2.2.1 and earlier.
+	 * Kept for search adapters written against 2.2.0 and earlier.
 	 *
 	 * @deprecated 2.2.2 Use \Jetonomy\Permissions\Read_Visibility::reply_clause().
 	 *

@@ -45,6 +45,7 @@ class Category extends Model {
 		// the UNIQUE key. Same rule as wp_insert_term(): suffix, never refuse.
 		$data['slug'] = self::unique_slug( (string) ( $data['slug'] ?? '' ) ?: (string) ( $data['name'] ?? '' ) );
 		$data         = self::normalize_color( $data, (int) ( $data['parent_id'] ?? 0 ) );
+		$data         = self::normalize_cover( $data );
 
 		$id = static::insert( $data );
 		Space::bump_tree_generation();
@@ -114,6 +115,37 @@ class Category extends Model {
 	}
 
 	/**
+	 * A cover is an http(s) URL or nothing: an empty or unusable value is stored as NULL. Callers that answer a person
+	 * (REST, wp-admin) refuse a bad URL with http_url() first; this keeps machine writers inside the same rule.
+	 *
+	 * @since 2.2.2
+	 *
+	 * @param array $data Column data; only touched when it carries `cover_image`.
+	 * @return array
+	 */
+	private static function normalize_cover( array $data ): array {
+		if ( array_key_exists( 'cover_image', $data ) ) {
+			$data['cover_image'] = \Jetonomy\http_url( (string) $data['cover_image'] ) ?: null;
+		}
+		return $data;
+	}
+
+	/**
+	 * Categories whose cover contains a text fragment (e.g. an upload's file path), so the media cleanup keeps it.
+	 *
+	 * @since 2.2.2
+	 *
+	 * @param string $fragment Literal text, LIKE-escaped here.
+	 * @return int
+	 */
+	public static function count_images_containing( string $fragment ): int {
+		$like = '%' . static::db()->esc_like( $fragment ) . '%';
+		return (int) static::db()->get_var(
+			static::db()->prepare( 'SELECT COUNT(*) FROM ' . static::table() . ' WHERE cover_image LIKE %s OR icon LIKE %s', $like, $like )
+		);
+	}
+
+	/**
 	 * Update a category, refusing a parent that breaks the two-level rule.
 	 *
 	 * @param int   $id   Category id.
@@ -151,6 +183,7 @@ class Category extends Model {
 			$data   = self::normalize_color( $data, $parent );
 		}
 
+		$data    = self::normalize_cover( $data );
 		$before  = array_key_exists( 'visibility', $data ) ? (string) ( static::find( $id )->visibility ?? '' ) : null;
 		$updated = parent::update( $id, $data );
 		// The cached space tree is grouped by category and filtered by its

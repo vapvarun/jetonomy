@@ -272,6 +272,7 @@ A demo community any site can show, mature spaces, tags and sharing for the mobi
 * Improve  - The demo is a general community written like real members: introductions, help questions with answers, show and tell, ideas, meetups and off-topic, with no template titles.
 * Improve  - Each demo space shows as last active when its newest topic or reply was, and the two demo hosts moderate every space.
 * Improve  - Topics in the REST API carry their tags and their page link, so the mobile app shows tags and can share a topic.
+* Improve  - The moderation queue says why a post is held when its space reviews new posts or a moderation rule held it, not only after AI review.
 * Fix      - The app can now show your first name, last name and nickname, so you can switch back to an earlier display name.
 * Fix      - Importing the demo sends no email, from Jetonomy or any other plugin, and mail to demo members is never sent later.
 * Fix      - Removing the demo asks first when your own topics or replies are inside a demo space, on the Dashboard, in WP-CLI and over REST.
@@ -291,6 +292,8 @@ A demo community any site can show, mature spaces, tags and sharing for the mobi
 * Dev      - DELETE /admin/demo-data answers 409 jetonomy_demo_owner_content until it gets force=true; wp jetonomy demo-cleanup asks, and --yes answers.
 * Dev      - The jetonomy_demo_seed_extra filter receives poll_topics, the topics whose demo content asks for a poll.
 * Dev      - The compose-topic block and shortcode no longer take a types attribute; the space decides the post type.
+* Dev      - Moderation_Service::hold_because() lets a content rule say why it held a post; the reason shows through the jetonomy_held_item_notes reader.
+* Compat   - Aligned with Jetonomy Pro 2.2.2. Install both updates together.
 
 = 2.2.0 - December 2026 =
 

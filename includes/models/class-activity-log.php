@@ -35,6 +35,41 @@ class ActivityLog extends Model {
 	}
 
 	/**
+	 * The newest recorded hold reason of each held item (Moderation_Service::record_hold()), unless a moderator acted on it
+	 * since. Rides object_lookup.
+	 *
+	 * @since 2.2.2
+	 *
+	 * @param string $object_type 'post' or 'reply'.
+	 * @param int[]  $ids         Item ids, one queue page.
+	 * @return array<int,array<string,mixed>> Item id => stored reason.
+	 */
+	public static function hold_reasons( string $object_type, array $ids ): array {
+		$ids = array_values( array_filter( array_map( 'intval', $ids ) ) );
+		if ( ! $ids ) {
+			return array();
+		}
+		$in   = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		$rows = static::db()->get_results(
+			static::db()->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- table name and placeholder list.
+				'SELECT object_id, action, metadata FROM ' . static::table() . " WHERE object_type = %s AND object_id IN ( {$in} ) AND ( action = 'held' OR ( action LIKE 'moderated\\_%%' AND user_id > 0 ) ) ORDER BY id DESC",
+				$object_type,
+				...$ids
+			)
+		);
+		$out = array();
+		foreach ( (array) $rows as $row ) {
+			$id = (int) $row->object_id;
+			if ( ! array_key_exists( $id, $out ) ) {
+				// A person's newer decision (approve, hold, spam, trash) outranks the automatic reason.
+				$out[ $id ] = 'held' === (string) $row->action ? (array) json_decode( (string) $row->metadata, true ) : null;
+			}
+		}
+		return array_filter( $out );
+	}
+
+	/**
 	 * Has $user_id logged $action on this object? Rides the user_created index.
 	 */
 	public static function exists_for( int $user_id, string $action, string $object_type, int $object_id ): bool {

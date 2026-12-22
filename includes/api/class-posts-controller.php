@@ -900,7 +900,8 @@ class Posts_Controller extends Base_Controller {
 		}
 
 		// Advanced Moderation: check updated content.
-		$check_data        = array_intersect_key( $update_data, array_flip( array( 'title', 'content' ) ) );
+		$check_data = array_intersect_key( $update_data, array_flip( array( 'title', 'content' ) ) );
+		\Jetonomy\Moderation\Moderation_Service::reset_hold_reason();
 		$moderation_action = apply_filters( 'jetonomy_check_content', null, $check_data, $space_id, $user_id );
 		if ( 'block' === $moderation_action ) {
 			return $this->validation_error( sprintf( /* translators: %s: the singular Topic or Reply label, lowercase. */ __( 'Your %s was blocked by our content policy.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', false, true ) ) );

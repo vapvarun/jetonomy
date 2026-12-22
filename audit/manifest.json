@@ -1899,7 +1899,7 @@
     },
     {
       "name": "{prefix}jt_activity_log",
-      "purpose": "Activity audit log"
+      "purpose": "Activity audit log; also holds why a post was held (action held, 2.2.2). Keys: user_created, created, object_lookup (object_type, object_id)"
     },
     {
       "name": "{prefix}jt_restrictions",
@@ -2882,8 +2882,8 @@
       "name": "jetonomy_held_item_notes",
       "type": "filter",
       "args": "$notes, $kind, $ids, $audience",
-      "where": "includes/moderation/class-moderation-service.php held_notes() (all queues, REST queue, author notice and notification)",
-      "consumed_by": null
+      "where": "includes/moderation/class-moderation-service.php held_notes() (all queues, REST queue, author notice and notification). Ids the filter leaves out fall back to the reason recorded at hold time (2.2.2): Moderation_Service::hold_because() during screening, record_hold() from Post/Reply create and update, stored as a jt_activity_log 'held' row (user_id 0) and read by ActivityLog::hold_reasons() on the object_lookup index; a moderator's newer moderated_* row outranks it",
+      "consumed_by": "jetonomy-pro (AI Usage_Tracker::held_notes; Advanced Moderation calls hold_because('rule', type))"
     },
     {
       "name": "jetonomy_home_member_hint",

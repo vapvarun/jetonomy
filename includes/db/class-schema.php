@@ -343,7 +343,8 @@ class Schema {
   created_at datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
   PRIMARY KEY  (id),
   KEY user_created (user_id,created_at),
-  KEY created (created_at)
+  KEY created (created_at),
+  KEY object_lookup (object_type,object_id)
 ) ENGINE=InnoDB $charset_collate;";
 
 		// 14. jt_restrictions

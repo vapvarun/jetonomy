@@ -178,12 +178,18 @@ class Post extends Model {
 		$id   = \Jetonomy\with_lock(
 			'post_slug:' . $base,
 			static function () use ( &$data, $base ): int {
-				for ( $n = 1; '' !== $base && self::find_by_slug( (string) $data['slug'] ); ++$n ) {
+				$n = 1;
+				while ( '' !== $base && self::find_by_slug( (string) $data['slug'] ) ) {
 					$data['slug'] = $base . '-' . $n;
+					++$n;
 				}
 				return static::insert( $data );
 			}
 		);
+
+		if ( $id > 0 && 'pending' === ( $data['status'] ?? '' ) ) {
+			\Jetonomy\Moderation\Moderation_Service::record_hold( 'post', $id );
+		}
 
 		if ( $id > 0 ) {
 			// Only increment counters for published posts (not drafts/scheduled).
@@ -368,6 +374,9 @@ class Post extends Model {
 
 		$result = parent::update( $id, $data );
 		self::reset_slug_memo();
+		if ( $result && 'pending' === ( $data['status'] ?? '' ) ) {
+			\Jetonomy\Moderation\Moderation_Service::record_hold( 'post', $id );
+		}
 
 		/*
 		 * AFTER the write, never before.

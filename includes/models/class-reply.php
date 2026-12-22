@@ -121,6 +121,10 @@ class Reply extends Model {
 
 		$id = static::insert( $data );
 
+		if ( $id > 0 && 'pending' === ( $data['status'] ?? '' ) ) {
+			\Jetonomy\Moderation\Moderation_Service::record_hold( 'reply', $id );
+		}
+
 		if ( $id > 0 ) {
 			/*
 			 * Both counters mean "published replies" - Recount defines them that
@@ -264,6 +268,9 @@ class Reply extends Model {
 		}
 
 		$result = parent::update( $id, $data );
+		if ( $result && 'pending' === ( $data['status'] ?? '' ) ) {
+			\Jetonomy\Moderation\Moderation_Service::record_hold( 'reply', $id );
+		}
 
 		if ( $private_cascade && $result ) {
 			// A reply made private takes its answers with it. Making it public later leaves them private (their authors
@@ -2279,10 +2286,10 @@ class Reply extends Model {
 	 * @return int[]
 	 */
 	public static function ids_since( int $post_id, string $since, int $viewer = 0 ): array {
-		$space                     = (int) ( Post::find( $post_id )->space_id ?? 0 );
-		[ $vis_sql, $vis_params ]  = \Jetonomy\Permissions\Read_Visibility::reply_clause( $space ?: null );
-		$where                     = "r.post_id = %d AND r.status = 'publish' AND r.created_at > %s";
-		$params                    = array( $post_id, $since );
+		$space                    = (int) ( Post::find( $post_id )->space_id ?? 0 );
+		[ $vis_sql, $vis_params ] = \Jetonomy\Permissions\Read_Visibility::reply_clause( $space ?: null );
+		$where                    = "r.post_id = %d AND r.status = 'publish' AND r.created_at > %s";
+		$params                   = array( $post_id, $since );
 		if ( $viewer > 0 ) {
 			$where   .= ' AND r.author_id <> %d';
 			$params[] = $viewer;

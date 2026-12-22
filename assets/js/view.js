@@ -4517,6 +4517,14 @@ const { state, actions } = store( 'jetonomy', {
             };
             if ( publishedAt ) payload.published_at = publishedAt;
             if ( captchaToken ) payload.captcha_token = captchaToken;
+            // One id per submit until it succeeds: a retry after a lost response returns the same topic, never a second
+            // copy. Cleared on success, so the next save from this form (a draft, then Publish) is a new request.
+            if ( ! form.dataset.jtRequestId ) {
+                form.dataset.jtRequestId = ( window.crypto && typeof window.crypto.randomUUID === 'function' )
+                    ? window.crypto.randomUUID()
+                    : Date.now().toString( 36 ) + Math.random().toString( 36 ).slice( 2, 12 );
+            }
+            payload.client_request_id = form.dataset.jtRequestId;
 
             // Pro custom-field inputs collected via the shared collector
             // (window.jetonomyCollectCustomFields). Empty when the extension is off
@@ -4567,6 +4575,7 @@ const { state, actions } = store( 'jetonomy', {
             }
 
             // ── Success ───────────────────────────────────────────────────────
+            delete form.dataset.jtRequestId;
             const data    = result.data || {};
             const dataId  = data.id || data.data?.id;
             const status  = data.status || data.data?.status || 'publish';
