@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-22T06:55:02+00:00\n"
+"POT-Creation-Date: 2026-12-22T07:48:03+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -934,7 +934,7 @@ msgstr ""
 
 #: includes/admin/class-activity-list-table.php:259
 #: includes/admin/views/moderation.php:527
-#: includes/api/class-moderation-controller.php:913
+#: includes/api/class-moderation-controller.php:919
 #: includes/api/class-notifications-controller.php:365
 #: templates/views/moderation.php:372
 msgid "System"
@@ -2063,7 +2063,7 @@ msgstr ""
 #: includes/class-template-loader.php:1904
 #: templates/partials/compose-fields.php:217
 #: templates/partials/composer.php:104
-#: templates/views/connect-app.php:132
+#: templates/views/connect-app.php:139
 #: templates/views/edit-profile.php:163
 #: templates/views/edit-profile.php:340
 #: templates/views/new-space.php:176
@@ -6171,37 +6171,37 @@ msgstr ""
 msgid "File contents do not match its extension."
 msgstr ""
 
-#: includes/api/class-moderation-controller.php:580
+#: includes/api/class-moderation-controller.php:586
 msgid "items must be a non-empty array."
 msgstr ""
 
-#: includes/api/class-moderation-controller.php:584
+#: includes/api/class-moderation-controller.php:590
 msgid "Invalid action; expected approve, spam, or trash."
 msgstr ""
 
-#: includes/api/class-moderation-controller.php:651
+#: includes/api/class-moderation-controller.php:657
 msgid "Invalid post id."
 msgstr ""
 
-#: includes/api/class-moderation-controller.php:741
+#: includes/api/class-moderation-controller.php:747
 msgid "Only an administrator can restrict a moderator."
 msgstr ""
 
-#: includes/api/class-moderation-controller.php:747
+#: includes/api/class-moderation-controller.php:753
 #: includes/models/class-restriction.php:77
 msgid "Administrators cannot be restricted."
 msgstr ""
 
-#: includes/api/class-moderation-controller.php:781
+#: includes/api/class-moderation-controller.php:787
 msgid "Failed to issue restriction."
 msgstr ""
 
-#: includes/api/class-moderation-controller.php:819
+#: includes/api/class-moderation-controller.php:825
 msgid "Failed to remove restriction."
 msgstr ""
 
-#: includes/api/class-moderation-controller.php:901
-#: includes/api/class-moderation-controller.php:913
+#: includes/api/class-moderation-controller.php:907
+#: includes/api/class-moderation-controller.php:919
 #: includes/class-author.php:77
 #: templates/views/moderation.php:364
 msgid "[deleted]"
@@ -9427,13 +9427,13 @@ msgid "The title cannot be empty."
 msgstr ""
 
 #. translators: %s: the singular Topic label, lowercase.
-#: includes/models/class-post.php:2413
+#: includes/models/class-post.php:2424
 #, php-format
 msgid "This %s is private. Make it public before merging it."
 msgstr ""
 
 #. translators: %s: title of the topic that was merged in.
-#: includes/models/class-post.php:2486
+#: includes/models/class-post.php:2497
 #, php-format
 msgid "Merged from \"%s\":"
 msgstr ""
@@ -11689,23 +11689,28 @@ msgstr ""
 msgid "You haven't bookmarked anything yet. Bookmark %s to find them here later."
 msgstr ""
 
-#: templates/views/connect-app.php:53
+#: templates/views/connect-app.php:54
 msgid "the app"
 msgstr ""
 
-#: templates/views/connect-app.php:69
+#: templates/views/connect-app.php:70
 msgid "This connection link is not valid"
 msgstr ""
 
-#: templates/views/connect-app.php:70
+#: templates/views/connect-app.php:71
 msgid "The link that opened this page did not come from an app this site recognises. Go back to the app and try connecting again."
 msgstr ""
 
-#: templates/views/connect-app.php:72
+#: templates/views/connect-app.php:73
+#: templates/views/connect-app.php:79
 msgid "Back to the community"
 msgstr ""
 
-#: templates/views/connect-app.php:92
+#: templates/views/connect-app.php:76
+msgid "The app is not available here"
+msgstr ""
+
+#: templates/views/connect-app.php:99
 #: assets/js/composer.js:877
 #: assets/js/login-block.js:173
 #: assets/js/login-block.js:240
@@ -11716,38 +11721,38 @@ msgid "Something went wrong. Please try again."
 msgstr ""
 
 #. translators: %s: the connecting app's name.
-#: templates/views/connect-app.php:102
+#: templates/views/connect-app.php:109
 #, php-format
 msgid "Connect %s to your account?"
 msgstr ""
 
 #. translators: 1: member display name, 2: member login.
-#: templates/views/connect-app.php:111
+#: templates/views/connect-app.php:118
 #, php-format
 msgid "You are signed in as %1$s (%2$s). The app gets its own access key for this account. You can see and revoke it any time from your profile in the dashboard."
 msgstr ""
 
-#: templates/views/connect-app.php:127
+#: templates/views/connect-app.php:134
 msgid "Yes, connect the app"
 msgstr ""
 
-#: templates/views/connect-app.php:128
+#: templates/views/connect-app.php:135
 msgid "Connecting…"
 msgstr ""
 
-#: templates/views/connect-app.php:137
+#: templates/views/connect-app.php:144
 msgid "Not you? Sign in as someone else"
 msgstr ""
 
-#: templates/views/connect-app.php:143
+#: templates/views/connect-app.php:150
 msgid "Connected. Opening the app…"
 msgstr ""
 
-#: templates/views/connect-app.php:145
+#: templates/views/connect-app.php:152
 msgid "Open the app"
 msgstr ""
 
-#: templates/views/connect-app.php:147
+#: templates/views/connect-app.php:154
 msgid "If nothing happens, tap the button above to return to the app."
 msgstr ""
 

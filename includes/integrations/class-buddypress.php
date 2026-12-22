@@ -1543,24 +1543,13 @@ class BuddyPress {
 	 * @param int $after Last group id handled (0 to start).
 	 */
 	public function backfill_existing_pairs( $after = 0 ): void {
-		global $wpdb;
-		$after = max( 0, (int) $after );
-		$table = buddypress()->groups->table_name_groupmeta;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- BuddyPress's own group meta table, read once per page.
-		$rows = $wpdb->get_results(
-			$wpdb->prepare(
-				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from BuddyPress.
-				"SELECT group_id, meta_value FROM {$table} WHERE meta_key = %s AND meta_value != '' AND group_id > %d ORDER BY group_id ASC LIMIT %d",
-				self::META_KEY,
-				$after,
-				self::PAIRS_PAGE
-			)
-		);
-		foreach ( (array) $rows as $row ) {
+		$rows = \Jetonomy\BP_Pairs_Backfill::page( self::META_KEY, (int) $after, self::PAIRS_PAGE );
+		foreach ( $rows as $row ) {
 			Queue::async_once( self::SYNC_HOOK, array( (int) $row->group_id, (int) $row->meta_value, 1 ) );
 		}
-		if ( count( (array) $rows ) === self::PAIRS_PAGE ) {
-			Queue::async( self::PAIRS_HOOK, array( (int) end( $rows )->group_id ) );
+		$last = end( $rows );
+		if ( $last && count( $rows ) === self::PAIRS_PAGE ) {
+			Queue::async( self::PAIRS_HOOK, array( (int) $last->group_id ) );
 		}
 	}
 
