@@ -71,7 +71,7 @@ $jt_sub_label = sprintf( __( 'Sub%s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'c
 		<li class="jt-subcat-panel" id="jt-subcat-panel-<?php echo (int) $jt_id; ?>" hidden
 			data-wp-context="<?php echo esc_attr( $jt_ctx ); ?>"
 			data-wp-bind--hidden="!state.isSubOpen">
-			<?php /* translators: 1: plural space label (e.g. Spaces), 2: sub-category name. */ ?>
+			<?php /* translators: 1: compose action (e.g. "Ask a Question") or plural space label (e.g. Spaces), 2: space or sub-category name. */ ?>
 			<?php printf( '<h%d class="jt-subcat-panel-title">', (int) $jt_level + 1 ); ?><?php echo esc_html( sprintf( __( '%1$s in %2$s', 'jetonomy' ), \Jetonomy\space_label( true ), $jt_child->name ) ); ?><?php printf( '</h%d>', (int) $jt_level + 1 ); ?>
 			<?php
 			jetonomy_render_space_grid(

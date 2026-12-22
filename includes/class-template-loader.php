@@ -1108,7 +1108,7 @@ class Template_Loader {
 			return $label;
 		}
 
-		/* translators: 1: compose action e.g. "Ask a Question", 2: space name. */
+		/* translators: 1: compose action (e.g. "Ask a Question") or plural space label (e.g. Spaces), 2: space or sub-category name. */
 		return sprintf( __( '%1$s in %2$s', 'jetonomy' ), $label, self::seo_display_name( 'new-post', $slug, $slug_pretty ) );
 	}
 

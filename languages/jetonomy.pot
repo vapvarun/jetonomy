@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-22T09:31:48+00:00\n"
+"POT-Creation-Date: 2026-12-22T10:24:59+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -7781,8 +7781,7 @@ msgstr ""
 msgid "Deny request"
 msgstr ""
 
-#. translators: 1: compose action e.g. "Ask a Question", 2: space name.
-#. translators: 1: plural space label (e.g. Spaces), 2: sub-category name.
+#. translators: 1: compose action (e.g. "Ask a Question") or plural space label (e.g. Spaces), 2: space or sub-category name.
 #: includes/class-template-loader.php:1112
 #: templates/partials/category-cards.php:75
 #, php-format
