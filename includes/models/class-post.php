@@ -2057,6 +2057,32 @@ class Post extends Model {
 	 * @param string $status One of self::valid_idea_statuses().
 	 * @return bool True on success, false if the status is invalid.
 	 */
+	/**
+	 * Topics and replies inside the given spaces that are not in the given id lists.
+	 * The demo cleanup uses it to find a site's own content inside demo spaces.
+	 *
+	 * @param int[] $space_ids Spaces to look in.
+	 * @param int[] $post_ids  Topic ids to leave out.
+	 * @param int[] $reply_ids Reply ids to leave out.
+	 * @return int Topics plus replies.
+	 */
+	public static function count_in_spaces_excluding( array $space_ids, array $post_ids, array $reply_ids ): int {
+		$space_ids = array_values( array_filter( array_map( 'intval', $space_ids ) ) );
+		if ( ! $space_ids ) {
+			return 0;
+		}
+		$db      = static::db();
+		$replies = \Jetonomy\table( 'replies' );
+		$in      = implode( ',', $space_ids );
+		$not_p   = implode( ',', array_merge( array( 0 ), array_map( 'intval', $post_ids ) ) );
+		$not_r   = implode( ',', array_merge( array( 0 ), array_map( 'intval', $reply_ids ) ) );
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names and int-cast id lists only.
+		$posts = (int) $db->get_var( 'SELECT COUNT(*) FROM ' . static::table() . " WHERE space_id IN ({$in}) AND id NOT IN ({$not_p})" );
+		$reps  = (int) $db->get_var( "SELECT COUNT(*) FROM {$replies} r INNER JOIN " . static::table() . " p ON p.id = r.post_id WHERE p.space_id IN ({$in}) AND r.id NOT IN ({$not_r})" );
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		return $posts + $reps;
+	}
+
 	public static function set_idea_status( int $id, string $status, int $actor_id = 0 ): bool {
 		if ( ! in_array( $status, self::valid_idea_statuses(), true ) ) {
 			return false;

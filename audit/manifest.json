@@ -1195,7 +1195,7 @@
         ],
         "handler": "Admin_Controller::demo_data_status / import_demo_data / remove_demo_data",
         "permission": "REST_Auth::auth_mutation (closure)",
-        "purpose": "Demo data status, import (replaces an earlier set), remove; same code as the Dashboard card and wp jetonomy demo-seed/demo-cleanup",
+        "purpose": "Demo data status, import (replaces an earlier set), remove; same code as the Dashboard card and wp jetonomy demo-seed/demo-cleanup. Since 2.2.2 DELETE answers 409 jetonomy_demo_owner_content while the site's own topics or replies sit inside a demo space, unless force=true (CLI: confirm prompt, --yes)",
         "auth": "login_required",
         "capability": "manage_options",
         "ownership_check": "not_applicable",
@@ -2680,7 +2680,8 @@
       "type": "filter",
       "args": "delta, admin_id, u, demo, now",
       "where": "includes/admin/ajax/class-demo-seeder.php",
-      "consumed_by": "jetonomy-pro"
+      "consumed_by": "jetonomy-pro",
+      "notes": "Since 2.2.2 demo carries poll_topics (post id => question, options, created_by) for the topics whose content asks for a poll; Pro seeds polls only there. Not stored in the manifest option."
     },
     {
       "name": "jetonomy_display_name_choices",
@@ -4861,6 +4862,7 @@
     }
   },
   "generated": {
+    "delta_2026_12_22_2_2_2_demo": "2.2.2 demo content (card 10478663342). Demo_Content is a general community: 17 spaces, 109 written topics with their own replies, answers and 3 polls; topic_pool() and accepted_answers() removed. Demo_Seeder: seed() mutes jetonomy_send_instant_email and pre_wp_mail for its run (try/finally); permanent pre_wp_mail filter Demo_Seeder::skip_demo_mail drops mail whose every recipient is a *.demo@jetonomy.local address (registered in Jetonomy::register_hooks); new owner_content_in_demo_spaces() / owner_content_warning() (model Post::count_in_spaces_excluding) back the DELETE /admin/demo-data 409 and the demo-cleanup prompt; hosts join every space as moderator; space last_activity_at set to its newest backdated topic or reply. No route, table, option or capability added.",
     "delta_2026_12_16_2_2_1": "2.2.1 reconciliation against v2.2.0..HEAD. No REST route, AJAX handler, hook, table, capability, block, shortcode, CLI command or cron hook added or removed. Post objects gained url, tags{name,slug} and is_mature; space objects gained is_mature (new Space::is_mature(), space setting 'mature', saved by Spaces_Handler SETTINGS_FIELDS and the website space-edit form). The compose-topic block and shortcode lost their types attribute (the space decides the post type); shortcodes[] already lists space_id only. Schema int widths aligned so MariaDB and MySQL < 8.0.17 stop re-running ALTER.",
     "delta_2026_10_06_2_0_1": "2.0.1 release reconciliation, re-derived from source and the live site. REST: 83 routes / 113 method endpoints (+GET/POST/DELETE /admin/demo-data). AJAX: 44 (-jetonomy_cleanup_sample_data, superseded by Demo_Seeder::remove() behind REST). Hooks: +jetonomy_breadcrumb_placement, +jetonomy_community_notification_read, +jetonomy_search_adapter, +jetonomy_email_from_email, +jetonomy_email_from_name; jetonomy_search_query_args now fires from Fulltext_Search::query() and its return value is used; jetonomy_post_updated / jetonomy_reply_updated also fire from wp-admin edits. New interface Adapters\\Search_Query_Adapter and class Search\\Search_Indexer. Unchanged: 23 tables, 23 capabilities, 8 blocks, 8 shortcodes, 8 cron hooks, 16 CLI groups, 15 admin pages. qa-actions 469 pass + 1 environment skip.",
     "delta_2026_08_20_1_9_4": "1.9.4 branch cut. plugin.version corrected to 1.9.4 - it had lagged at 1.9.1 for two releases because the release process bumps the header/constant/readme Stable tag (which build-release.sh triangulates) and never this field. Bumping it is now part of the release checklist. No surface changed at the cut: the 1.9.3 reconciliation (delta_2026_08_18_1_9_3) remains accurate - 80 REST routes, 43 AJAX, 225 hooks, 22 tables, 23 capabilities, 8 blocks, 8 shortcodes, 14 CLI commands, 6 cron hooks, 15 admin pages. Verified on 2026-08-20 against wp jetonomy qa-actions = 286/286 on buddynext.local. CLI GAP CLOSED: `jetonomy privacy` (subcommands scan, purge-orphans; Privacy_Command, registered at class-cli-dispatcher.php:47) was live but absent from wp_cli[] - the dispatcher has 14 subject roots, this file listed 13 plus the bare `jetonomy` catch-all. Verified live via `wp jetonomy privacy --help` on buddynext.local 2026-08-20.",

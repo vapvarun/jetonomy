@@ -29,6 +29,7 @@ final class Jetonomy {
 		add_action( 'wp_initialize_site', 'Jetonomy\install_on_new_site', 10, 2 );
 		add_action( 'init', array( $this, 'load_textdomain' ), 1 );
 		add_action( 'plugins_loaded', array( $this, 'init' ) );
+		add_filter( 'pre_wp_mail', array( Admin\Ajax\Demo_Seeder::class, 'skip_demo_mail' ), 10, 2 );
 
 		// Register plugin-level theme.json for baseline typography, spacing, and colors.
 		// Active theme's theme.json always wins — this provides sensible defaults for classic themes.

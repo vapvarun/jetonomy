@@ -264,6 +264,17 @@ Each site in a Multisite network gets its own independent community. Network act
 
 == Changelog ==
 
+= 2.2.2 - December 2026 =
+
+A demo community any site can show, and demo removal that asks before it deletes your own posts.
+
+* Improve  - The demo is a general community written like real members: introductions, help questions with answers, show and tell, ideas, meetups and off-topic, with no template titles.
+* Improve  - Each demo space shows as last active when its newest topic or reply was, and the two demo hosts moderate every space.
+* Fix      - Importing the demo sends no email, from Jetonomy or any other plugin, and mail to demo members is never sent later.
+* Fix      - Removing the demo asks first when your own topics or replies are inside a demo space, on the Dashboard, in WP-CLI and over REST.
+* Dev      - DELETE /admin/demo-data answers 409 jetonomy_demo_owner_content until it gets force=true; wp jetonomy demo-cleanup asks, and --yes answers.
+* Dev      - The jetonomy_demo_seed_extra filter receives poll_topics, the topics whose demo content asks for a poll.
+
 = 2.2.1 - December 2026 =
 
 Mature spaces, tags and sharing for the mobile app, and fixes to the moderation queue, post types and the database check.

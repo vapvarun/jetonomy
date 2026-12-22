@@ -381,6 +381,11 @@ class CLI {
 	 * Deletes demo users, their content, votes, reactions, polls, badges, flags,
 	 * spaces, and categories -- everything tracked in the jetonomy_demo_data option.
 	 *
+	 * ## OPTIONS
+	 *
+	 * [--yes]
+	 * : Remove without asking, even when your own topics or replies are inside the demo spaces (they are deleted too).
+	 *
 	 * ## EXAMPLES
 	 *     wp jetonomy demo-cleanup
 	 *
@@ -394,6 +399,11 @@ class CLI {
 		}
 
 		\WP_CLI::log( sprintf( 'Removing %d posts, %d replies, %d users, %d spaces...', count( $demo['posts'] ?? array() ), count( $demo['replies'] ?? array() ), count( $demo['users'] ?? array() ), count( $demo['spaces'] ?? array() ) ) );
+
+		$own = Demo_Seeder::owner_content_in_demo_spaces();
+		if ( $own > 0 ) {
+			\WP_CLI::confirm( Demo_Seeder::owner_content_warning( $own ), $assoc_args ); // --yes answers it.
+		}
 
 		Demo_Seeder::remove();
 

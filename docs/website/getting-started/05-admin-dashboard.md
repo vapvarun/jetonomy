@@ -71,7 +71,7 @@ Use **Recount counters** when a count looks wrong, for example after an import, 
 The **Demo Data** card below Quick Actions works in both directions:
 
 - **Import Demo Data** appears when no demo content is loaded - for example, if you skipped sample data in the setup wizard or removed it earlier. It adds sample members, categories, spaces and topics so you can try the community out. Importing again replaces the previous demo set rather than adding a second one.
-- **Remove All Demo Data** appears while demo content is loaded (the card is yellow and titled **Demo Data Active**). It deletes only the demo members, categories, spaces, posts and replies; your own content is not affected.
+- **Remove All Demo Data** appears while demo content is loaded (the card is yellow and titled **Demo Data Active**). It deletes the demo members, categories and spaces, with everything posted in those spaces. Your own spaces, topics and members are not affected. If someone posted their own topics or replies inside a demo space, you are asked a second time before they go too.
 
 Both actions ask you to confirm first, then reload the Dashboard with a confirmation notice. The same actions are available from WP-CLI (`wp jetonomy demo-seed`, `wp jetonomy demo-cleanup`) and the REST API (`/jetonomy/v1/admin/demo-data`).
 

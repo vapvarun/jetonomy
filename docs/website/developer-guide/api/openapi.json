@@ -492,7 +492,7 @@
         ],
         "summary": "Remove demo data",
         "operationId": "adminDemoDataRemove",
-        "description": "Delete the demo set; owner content is untouched. Requires manage_options. Requires confirm=true.",
+        "description": "Delete the demo set. Requires manage_options and confirm=true. Content outside the demo spaces is untouched; answers 409 jetonomy_demo_owner_content while the site's own topics or replies sit inside a demo space, unless force=true (they are deleted with it). Since 2.2.2.",
         "responses": {
           "200": {
             "description": "Success",
@@ -543,6 +543,9 @@
           },
           "400": {
             "description": "confirm missing or not true"
+          },
+          "409": {
+            "description": "jetonomy_demo_owner_content: the site's own topics or replies are inside demo spaces; send force=true to remove them too"
           }
         },
         "requestBody": {
@@ -558,6 +561,11 @@
                   "confirm": {
                     "type": "boolean",
                     "description": "Must be true."
+                  },
+                  "force": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "True to remove the demo spaces even though your own topics or replies are inside them."
                   }
                 }
               }

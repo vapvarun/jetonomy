@@ -478,14 +478,15 @@ wp jetonomy backfill-activity
 
 ### demo-seed / demo-cleanup
 
-Load or remove the sample community: about 20 members, 4 categories, 20 spaces, 220 topics and their replies, votes, accepted answers and pending flags, plus Pro reactions, polls and DM threads when Jetonomy Pro is active. Only the rows the seeder records are removed, so your own content is never touched. The Dashboard's **Demo Data** card and `POST`/`DELETE /jetonomy/v1/admin/demo-data` run the same code.
+Load or remove the sample community: about 20 members, 4 categories, 17 spaces, about 110 topics and their replies, votes, accepted answers and pending flags, plus Pro reactions, polls and DM threads when Jetonomy Pro is active. No email goes to the demo members. Only the rows the seeder records are removed, plus anything posted inside the demo spaces: when your own topics or replies are in one, `demo-cleanup` asks first (`--yes` answers it). The Dashboard's **Demo Data** card and `POST`/`DELETE /jetonomy/v1/admin/demo-data` run the same code.
 
 | Command | Description |
 |---------|-------------|
 | `demo-seed` | Seed the demo community. Stops if demo data already exists. |
 | `demo-seed --force` | Replace the existing demo data with a fresh set. |
 | `demo-seed --model --force` | Development only: empty ALL Jetonomy content first, then seed. Refused on production environments. |
-| `demo-cleanup` | Remove the demo data. |
+| `demo-cleanup` | Remove the demo data. Asks first when your own topics or replies are inside the demo spaces. |
+| `demo-cleanup --yes` | Remove without asking; your topics and replies inside demo spaces go too. |
 
 ```bash
 wp jetonomy demo-seed
