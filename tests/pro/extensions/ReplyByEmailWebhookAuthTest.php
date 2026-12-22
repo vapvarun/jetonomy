@@ -181,4 +181,95 @@ class ReplyByEmailWebhookAuthTest extends WP_UnitTestCase {
 		$this->assertSame( $first, $method->invoke( null ), 'The key must not change between page loads.' );
 		$this->assertStringContainsString( 'key=' . $first, $ext::inbound_url( $first ) );
 	}
+
+	public function test_the_same_delivery_twice_posts_one_reply_and_still_answers_200(): void {
+		$this->settings( self::SIGNING_KEY );
+		$first = $this->mailgun( 'Posted once', self::SIGNING_KEY );
+		$again = new WP_REST_Request( 'POST', '/jetonomy/v1/reply-by-email/inbound' );
+		$again->set_body_params( array_merge( $first->get_body_params(), array( 'body-plain' => 'Same delivery, other text' ) ) );
+
+		$this->assertSame( 200, $this->status( $first ) );
+		$this->assertSame( 200, $this->status( $again ), 'A retry must still answer 200 so the provider stops.' );
+		$this->assertSame( 1, $this->replies() );
+
+		// SendGrid: the same Message-ID in the raw headers is the same email.
+		$headers = "Received: x\nMessage-ID: <abc-123@mail.example.com>\nSubject: Re: hi\n";
+		foreach ( array( 1, 2 ) as $n ) {
+			$request = $this->sendgrid( 'SendGrid copy ' . $n, self::URL_KEY );
+			$request->set_body_params( array_merge( $request->get_body_params(), array( 'headers' => $headers ) ) );
+			$this->assertSame( 200, $this->status( $request ) );
+		}
+		$this->assertSame( 2, $this->replies() );
+	}
+
+	public function test_two_different_emails_with_the_same_text_both_post(): void {
+		$this->settings( self::SIGNING_KEY );
+		$this->assertSame( 200, $this->status( $this->mailgun( 'Thanks!', self::SIGNING_KEY ) ) );
+		$this->assertSame( 200, $this->status( $this->mailgun( 'Thanks!', self::SIGNING_KEY ) ) );
+		$this->assertSame( 2, $this->replies() );
+	}
+
+	public function test_an_html_only_email_posts_without_its_quoted_history(): void {
+		$request = $this->sendgrid( '', self::URL_KEY );
+		$request->set_body_params(
+			array_merge(
+				$request->get_body_params(),
+				array(
+					'text' => '',
+					'html' => '<div>New line one</div><div>Line two &amp; more</div><blockquote>Old quoted mail</blockquote>',
+				)
+			)
+		);
+		$this->assertSame( 200, $this->status( $request ) );
+
+		global $wpdb;
+		$content = (string) $wpdb->get_var( $wpdb->prepare( "SELECT content FROM {$wpdb->prefix}jt_replies WHERE post_id = %d", $this->post_id ) );
+		$this->assertStringContainsString( 'New line one', $content );
+		$this->assertStringContainsString( 'Line two &amp; more', $content );
+		$this->assertStringNotContainsString( 'Old quoted mail', $content );
+	}
+
+	public function test_the_reply_address_is_short_lowercase_safe_and_tamper_proof(): void {
+		$ext   = self::EXT;
+		$token = $ext::generate_token( $this->user_id, $this->post_id );
+
+		$this->assertLessThanOrEqual( 64, strlen( 'reply+' . $token ), 'The local part must fit the 64 characters mail allows.' );
+		$this->assertSame( strtolower( $token ), $token );
+
+		$upper = $ext::decode_token( strtoupper( $token ) );
+		$this->assertIsArray( $upper, 'A mail server that changes the case must not break the token.' );
+		$this->assertSame( array( $this->user_id, $this->post_id, 'reply' ), array( $upper['u'], $upper['p'], $upper['t'] ) );
+		$this->assertSame( $token, $ext::extract_token_from_address( 'Name <REPLY+' . $token . '@Example.com>' ) );
+
+		// Another member's id with this tag, or a later expiry, fails the tag.
+		$parts    = explode( '-', $token );
+		$parts[0] = base_convert( (string) ( $this->user_id + 1 ), 10, 36 );
+		$this->assertInstanceOf( \WP_Error::class, $ext::decode_token( implode( '-', $parts ) ) );
+		$parts    = explode( '-', $token );
+		$parts[3] = base_convert( (string) ( time() + 365 * DAY_IN_SECONDS ), 10, 36 );
+		$this->assertInstanceOf( \WP_Error::class, $ext::decode_token( implode( '-', $parts ) ) );
+	}
+
+	public function test_a_token_sent_before_this_release_still_posts(): void {
+		$expires   = time() + DAY_IN_SECONDS;
+		$data      = array(
+			'u' => $this->user_id,
+			'p' => $this->post_id,
+			't' => 'reply',
+			'e' => $expires,
+		);
+		$data['h'] = wp_hash( $data['u'] . ':' . $data['p'] . ':' . $data['t'] . ':' . $data['e'] );
+		$old       = rtrim( strtr( base64_encode( wp_json_encode( $data ) ), '+/', '-_' ), '=' ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
+
+		$request = new WP_REST_Request( 'POST', '/jetonomy/v1/reply-by-email/inbound' );
+		$request->set_query_params( array( 'key' => self::URL_KEY ) );
+		$request->set_body_params(
+			array(
+				'to'   => 'reply+' . $old . '@example.com',
+				'text' => 'Old-format address still works',
+			)
+		);
+		$this->assertSame( 200, $this->status( $request ) );
+		$this->assertSame( 1, $this->replies() );
+	}
 }

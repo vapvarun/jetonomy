@@ -71,7 +71,7 @@ Jetonomy refuses any webhook request that has neither the key from the URL nor, 
 | Field | What to enter |
 |---|---|
 | **Inbound Webhook URL** | Shown, not edited. Paste the whole address, key included, into your provider. |
-| **Mailgun Signing Key** | Optional. Mailgun's HTTP webhook signing key. Leave it blank when saving to keep the saved key. Leave it empty for SendGrid, which does not sign inbound mail. |
+| **Mailgun Signing Key** | Optional. Mailgun's HTTP webhook signing key. Leave it blank when saving to keep the saved key, or tick **Remove the saved key** to clear it. Leave it empty for SendGrid, which does not sign inbound mail. |
 
 ## Email Parsing
 
@@ -79,7 +79,7 @@ Jetonomy parses the incoming email using these rules:
 
 1. **Quoted lines removed** - Lines that begin with `>` (standard email quoting) are dropped, so the reply contains only the new text the member typed.
 2. **Signature removed** - Everything after a standard `-- ` signature separator line is dropped.
-3. **Plain text only** - Jetonomy reads the plain text part of the email. Blank lines become paragraph breaks.
+3. **Plain text first** - Jetonomy reads the plain text part of the email. Blank lines become paragraph breaks. An email sent with only an HTML part is turned into plain text, and its quoted history is dropped.
 4. **Attachments ignored** - Images and files in reply emails are not processed.
 
 The reply goes through the same `wp_kses_post` sanitization as any other reply before it is saved. An email with no text left after cleanup is rejected.
@@ -89,6 +89,8 @@ The reply goes through the same `wp_kses_post` sanitization as any other reply b
 - Each Reply-To address holds a signed token tied to one member and one topic. Jetonomy checks the signature before creating any reply, so a guessed address cannot post as another member.
 - Tokens expire after 7 days. Notification emails older than 7 days cannot be replied to by email.
 - Each member can post at most 10 replies by email per hour.
+- The same email is posted only once. Mail providers resend when a site answers slowly, so Jetonomy remembers each email it has posted for 3 days and answers a repeat without posting it again.
+- Reply-To addresses stay short and work in any letter case, so a mail server that lowercases addresses does not break them. Addresses in emails sent before this version keep working until they expire.
 - The webhook route is public, so the key in its URL (and the Mailgun signature, when you saved a signing key) is its only access control. Keep the Inbound Webhook URL private.
 
 ## What's Next?
