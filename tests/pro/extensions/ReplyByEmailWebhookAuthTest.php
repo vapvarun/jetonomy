@@ -272,4 +272,26 @@ class ReplyByEmailWebhookAuthTest extends WP_UnitTestCase {
 		$this->assertSame( 200, $this->status( $request ) );
 		$this->assertSame( 1, $this->replies() );
 	}
+
+	public function test_a_quote_inside_a_quote_is_dropped_whole(): void {
+		$request = $this->sendgrid( '', self::URL_KEY );
+		$request->set_body_params(
+			array_merge(
+				$request->get_body_params(),
+				array(
+					'text' => '',
+					'html' => '<div>My new answer</div><blockquote>Their reply<blockquote>My first mail</blockquote>Their sign-off</blockquote><div>Cheers</div>',
+				)
+			)
+		);
+		$this->assertSame( 200, $this->status( $request ) );
+
+		global $wpdb;
+		$content = (string) $wpdb->get_var( $wpdb->prepare( "SELECT content FROM {$wpdb->prefix}jt_replies WHERE post_id = %d", $this->post_id ) );
+		$this->assertStringContainsString( 'My new answer', $content );
+		$this->assertStringContainsString( 'Cheers', $content );
+		foreach ( array( 'Their reply', 'My first mail', 'Their sign-off' ) as $old ) {
+			$this->assertStringNotContainsString( $old, $content );
+		}
+	}
 }
