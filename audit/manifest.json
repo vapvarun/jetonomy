@@ -3,7 +3,7 @@
   "plugin": {
     "slug": "jetonomy",
     "name": "Jetonomy",
-    "version": "2.2.1",
+    "version": "2.2.2",
     "namespace": "Jetonomy",
     "main_file": "jetonomy.php",
     "text_domain": "jetonomy",
@@ -4862,6 +4862,7 @@
     }
   },
   "generated": {
+    "delta_2026_12_22_2_2_2_release": "2.2.2 release: version 2.2.2. Free 2.2.1 was never tagged, so its changes ship in 2.2.2 (readme blocks merged, What's New page renamed, REST docs say Since 2.2.2). GET /users/me name parts (card 10628882183) are recorded on that route.",
     "delta_2026_12_22_2_2_2_demo": "2.2.2 demo content (card 10478663342). Demo_Content is a general community: 17 spaces, 109 written topics with their own replies, answers and 3 polls; topic_pool() and accepted_answers() removed. Demo_Seeder: seed() mutes jetonomy_send_instant_email and pre_wp_mail for its run (try/finally); permanent pre_wp_mail filter Demo_Seeder::skip_demo_mail drops mail whose every recipient is a *.demo@jetonomy.local address (registered in Jetonomy::register_hooks); new owner_content_in_demo_spaces() / owner_content_warning() (model Post::count_in_spaces_excluding) back the DELETE /admin/demo-data 409 and the demo-cleanup prompt; hosts join every space as moderator; space last_activity_at set to its newest backdated topic or reply. No route, table, option or capability added.",
     "delta_2026_12_16_2_2_1": "2.2.1 reconciliation against v2.2.0..HEAD. No REST route, AJAX handler, hook, table, capability, block, shortcode, CLI command or cron hook added or removed. Post objects gained url, tags{name,slug} and is_mature; space objects gained is_mature (new Space::is_mature(), space setting 'mature', saved by Spaces_Handler SETTINGS_FIELDS and the website space-edit form). The compose-topic block and shortcode lost their types attribute (the space decides the post type); shortcodes[] already lists space_id only. Schema int widths aligned so MariaDB and MySQL < 8.0.17 stop re-running ALTER.",
     "delta_2026_10_06_2_0_1": "2.0.1 release reconciliation, re-derived from source and the live site. REST: 83 routes / 113 method endpoints (+GET/POST/DELETE /admin/demo-data). AJAX: 44 (-jetonomy_cleanup_sample_data, superseded by Demo_Seeder::remove() behind REST). Hooks: +jetonomy_breadcrumb_placement, +jetonomy_community_notification_read, +jetonomy_search_adapter, +jetonomy_email_from_email, +jetonomy_email_from_name; jetonomy_search_query_args now fires from Fulltext_Search::query() and its return value is used; jetonomy_post_updated / jetonomy_reply_updated also fire from wp-admin edits. New interface Adapters\\Search_Query_Adapter and class Search\\Search_Indexer. Unchanged: 23 tables, 23 capabilities, 8 blocks, 8 shortcodes, 8 cron hooks, 16 CLI groups, 15 admin pages. qa-actions 469 pass + 1 environment skip.",

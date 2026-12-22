@@ -3,7 +3,7 @@ Contributors: wbcomdesigns, vapvarun
 Tags: forum, community, discussion, Q&A, bbpress alternative
 Requires at least: 6.7
 Tested up to: 7.1
-Stable tag: 2.2.1
+Stable tag: 2.2.2
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -266,27 +266,22 @@ Each site in a Multisite network gets its own independent community. Network act
 
 = 2.2.2 - December 2026 =
 
-A demo community any site can show, and demo removal that asks before it deletes your own posts.
+A demo community any site can show, mature spaces, tags and sharing for the mobile app, and fixes to demo removal, the moderation queue, post types and the database check.
 
+* New      - Mark a space as Mature in its settings; the mobile app hides it until a member chooses to see mature content.
 * Improve  - The demo is a general community written like real members: introductions, help questions with answers, show and tell, ideas, meetups and off-topic, with no template titles.
 * Improve  - Each demo space shows as last active when its newest topic or reply was, and the two demo hosts moderate every space.
+* Improve  - Topics in the REST API carry their tags and their page link, so the mobile app shows tags and can share a topic.
 * Fix      - The app can now show your first name, last name and nickname, so you can switch back to an earlier display name.
 * Fix      - Importing the demo sends no email, from Jetonomy or any other plugin, and mail to demo members is never sent later.
 * Fix      - Removing the demo asks first when your own topics or replies are inside a demo space, on the Dashboard, in WP-CLI and over REST.
-* Dev      - DELETE /admin/demo-data answers 409 jetonomy_demo_owner_content until it gets force=true; wp jetonomy demo-cleanup asks, and --yes answers.
-* Dev      - The jetonomy_demo_seed_extra filter receives poll_topics, the topics whose demo content asks for a poll.
-
-= 2.2.1 - December 2026 =
-
-Mature spaces, tags and sharing for the mobile app, and fixes to the moderation queue, post types and the database check.
-
-* New      - Mark a space as Mature in its settings; the mobile app hides it until a member chooses to see mature content.
-* Improve  - Topics in the REST API carry their tags and their page link, so the mobile app shows tags and can share a topic.
 * Fix      - Members without a profile picture show their initials again, not the Gravatar placeholder.
 * Fix      - A moderator appointed on a space's Members tab keeps the role even when an access rule let them in.
 * Fix      - A reported reply waiting in the moderation queue shows how many open reports it has.
 * Fix      - A topic created through the REST API or an ability always takes its space's post type, so it is never stored with a blank or wrong type.
 * Fix      - On MariaDB and MySQL before 8.0.17, the database check no longer rebuilds two invite-link columns on every run.
+* Dev      - DELETE /admin/demo-data answers 409 jetonomy_demo_owner_content until it gets force=true; wp jetonomy demo-cleanup asks, and --yes answers.
+* Dev      - The jetonomy_demo_seed_extra filter receives poll_topics, the topics whose demo content asks for a poll.
 * Dev      - The compose-topic block and shortcode no longer take a types attribute; the space decides the post type.
 
 = 2.2.0 - December 2026 =

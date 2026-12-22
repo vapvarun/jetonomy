@@ -971,7 +971,7 @@ abstract class Base_Controller extends WP_REST_Controller {
 		$data['is_subscribed'] = $uid ? \Jetonomy\Models\Subscription::is_subscribed( $uid, 'space', (int) $space->id ) : false;
 		// A request the member already sent, so a client can show "Withdraw
 		// request" after a relaunch instead of "Request to join" (additive,
-		// 2.2.1). Only asked for request-to-join spaces the viewer is not in,
+		// 2.2.2). Only asked for request-to-join spaces the viewer is not in,
 		// and it is a point lookup on the space_user_status unique key.
 		$data['viewer_join_pending'] = $uid && ! $data['is_member']
 			&& 'request' === \Jetonomy\Models\Space::join_mode( (string) ( $space->visibility ?? 'public' ), (string) ( $space->join_policy ?? 'open' ) )
@@ -1144,9 +1144,9 @@ abstract class Base_Controller extends WP_REST_Controller {
 			// Space context
 			'space_title'             => $space ? $space->title : '',
 			'space_slug'              => $space ? $space->slug : '',
-			// The post's page on the website, for sharing (additive, 2.2.1).
+			// The post's page on the website, for sharing (additive, 2.2.2).
 			'url'                     => $space && ! empty( $post->slug ) ? \Jetonomy\route_url( 'post', rawurlencode( (string) $space->slug ), rawurlencode( (string) $post->slug ) ) : '',
-			// Tags as the website shows them; lists warm them in enrich_viewer_state() (additive, 2.2.1).
+			// Tags as the website shows them; lists warm them in enrich_viewer_state() (additive, 2.2.2).
 			'tags'                    => array_map(
 				static fn( object $tag ): array => array(
 					'name' => (string) $tag->name,
@@ -1154,7 +1154,7 @@ abstract class Base_Controller extends WP_REST_Controller {
 				),
 				\Jetonomy\Models\Tag::list_for_post( (int) $post->id )
 			),
-			// The space is marked mature; the app hides it by default (additive, 2.2.1).
+			// The space is marked mature; the app hides it by default (additive, 2.2.2).
 			'is_mature'               => $space ? \Jetonomy\Models\Space::is_mature( (int) $space->id ) : false,
 			// Has the VIEWER blocked this post's (real, pre-anonymization) author?
 			// Deep-link / by-ID fetches (get_item()) bypass the list-query SQL

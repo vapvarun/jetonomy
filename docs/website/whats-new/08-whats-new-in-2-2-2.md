@@ -1,22 +1,25 @@
 ---
-title: "What's New in 2.2.1"
+title: "What's New in 2.2.2"
 category: "whats-new"
 order: 8
 ---
 
-# What's New in 2.2.1
+# What's New in 2.2.2
 
-Mature spaces, tags and sharing for the mobile app, and fixes to the moderation queue, post types and the database check.
+A demo community any site can show, mature spaces, tags and sharing for the mobile app, and fixes to demo removal, the moderation queue, post types and the database check.
 
-> **Note:** Jetonomy and Jetonomy Pro are released together. Jetonomy Pro 2.2.1 requires Jetonomy 2.2.1, so update both at the same time.
+> **Note:** Jetonomy 2.2.2 and Jetonomy Pro 2.2.1 are released together. Jetonomy Pro 2.2.1 needs Jetonomy 2.2.1 or later, so update both at the same time.
 
 ## For your members
 
 - **Tags and sharing in the app.** Topics in the mobile app show their tags, and a Share button sends the topic's link.
 - **Follow from the app.** Members can follow a topic or a whole category from the app, the same as on the website.
+- **Display name in the app.** Edit Profile in the app shows first name, last name and nickname, so a member who picks another display name can switch back to an earlier one.
 
 ## For site owners
 
+- **A demo community that reads like a real one.** The sample content is a general community: introductions, help questions with answers, show and tell, ideas, meetups and off-topic. Each sample space shows as last active when its newest post was, and the two sample hosts moderate every space. Importing it sends no email. See [Demo Content](../how-to/07-try-it-with-demo-content.md).
+- **Removing the demo asks first.** If your own topics or replies sit inside a sample space, removing the demo tells you how many and asks before deleting them, on the Dashboard, in WP-CLI and over REST.
 - **Mature spaces.** In a space's settings, tick **Mature content**. The website shows the space as usual; the mobile app hides it, and its topics, until a member turns on mature content in the app's settings. See [Space Settings](../spaces-and-categories/04-space-settings.md).
 - **Avatars.** Members without a profile picture show their initials again, not the Gravatar placeholder.
 - **Appointed moderators.** A moderator appointed on a space's Members tab keeps the role even when an access rule let them in.
@@ -28,8 +31,11 @@ Mature spaces, tags and sharing for the mobile app, and fixes to the moderation 
 
 - **REST.** Post objects carry `url`, `tags` (`name`, `slug`) and `is_mature`; space objects carry `is_mature`. See [REST API](../developer-guide/01-rest-api.md).
 - **Compose block and shortcode.** The `types` attribute is gone: the space decides the post type.
+- **Your own profile.** `GET /users/me` returns `first_name`, `last_name` and `nickname`; another member's profile never carries them.
+- **Demo removal.** `DELETE /admin/demo-data` answers `409 jetonomy_demo_owner_content` until it gets `force=true`; `wp jetonomy demo-cleanup` asks, and `--yes` answers. The `jetonomy_demo_seed_extra` filter receives `poll_topics`.
 
 ## What's new in Pro
 
+- **Demo polls.** The sample topics that ask for a poll get one.
 - **Reactions in the app.** The app shows only the reactions the site has switched on.
 - **Upgrades on older databases.** On MariaDB and MySQL before 8.0.17, upgrades no longer rebuild 19 Pro columns every time.
