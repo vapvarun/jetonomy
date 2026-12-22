@@ -1574,7 +1574,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 **Depth note:** the sitemap is a public read-only surface with one role; the refusal cases above (private spaces absent, page 99) stand in for a role ladder.
 
 ### C.site.host-integrations
-**Covers:** includes/integrations/class-buddypress.php, includes/integrations/class-fluent-community.php, includes/integrations/class-layout-css.php, includes/integrations/class-theme-integration.php, includes/integrations/class-divi-theme-builder.php, assets/css/buddypress.css, assets/css/fluent-community.css
+**Covers:** includes/integrations/class-buddypress.php, includes/class-bp-pairs-backfill.php, includes/integrations/class-fluent-community.php, includes/integrations/class-layout-css.php, includes/integrations/class-theme-integration.php, includes/integrations/class-divi-theme-builder.php, assets/css/buddypress.css, assets/css/fluent-community.css
 **Verified:** 0ab0fa5e
 **What to verify:** On a BuddyPress site, a Fluent Community site, and under BuddyX or Reign themes, community pages pick up the theme's colours and fonts, the layout settings (width, sidebar) set by the admin apply, and the BuddyPress profile tab shows the member's Jetonomy activity. Nothing breaks when the host plugin is absent. Check 1440 and 390 widths, light and dark mode.
 
