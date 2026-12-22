@@ -119,7 +119,7 @@ existing rule's grant and its role together.
 
 Access rules are managed by site administrators only (`jetonomy_manage_spaces`).
 Anyone else, a space admin included, gets `403 jetonomy_forbidden` with the
-message "Only site administrators can manage access rules for this space."
+message "Only site administrators can manage access rules here."
 
 **A restrictive rule on a PUBLIC space switches that space to Private.** Public
 spaces are always readable, and the permission engine stops non-members on
@@ -147,7 +147,7 @@ curl -X POST https://your-site.com/wp-json/jetonomy/v1/spaces/42/access-rules \
   "data": { "id": 7, "space_id": 42, "rule_type": "trust_level", "rule_value": "2", "grants": "participate", "space_role": "member", "priority": 0 },
   "made_private": true,
   "no_effect": false,
-  "message": "Access rule added. This space was switched to Private so the rule can restrict access — a rule cannot gate a public space."
+  "message": "Access rule added. Visibility was switched to Private so the rule can restrict access, and the join policy is now Requires Approval. A rule cannot gate public access."
 }
 ```
 

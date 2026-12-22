@@ -128,7 +128,7 @@ class Notifier {
 			// Email-only variant of reply_to_post for members who follow the topic but did not start it.
 			'reply_in_followed'      => array(
 				'subject' => __( '[{site}] {actor_display_name} replied in {post_title}', 'jetonomy' ),
-				'body'    => sprintf( /* translators: %s: singular topic label, lowercase; {user} and {message} are replaced before sending. */ __( "Hi {user},\n\n{message}\n\nYou get this email because you follow this %s.", 'jetonomy' ), $topic ),
+				'body'    => __( "Hi {user},\n\n{message}\n\nYou get this email because you follow it.", 'jetonomy' ),
 			),
 			'reply_to_reply'         => array(
 				'subject' => sprintf( /* translators: %s: singular topic or reply label, lowercase; {site} and the other {tokens} are replaced before sending. */ __( '[{site}] {actor_display_name} replied to your %s', 'jetonomy' ), $reply ),
@@ -147,7 +147,7 @@ class Notifier {
 				'body'    => sprintf( /* translators: %s: singular topic label, lowercase; {site} and the other {tokens} are replaced before sending. */ __( "Hi {user},\n\n{message}\n\nThanks for sharing your idea. Open the %s to see the latest updates.", 'jetonomy' ), $topic ),
 			),
 			'new_post_in_sub'        => array(
-				'subject' => sprintf( /* translators: %s: singular topic label, lowercase; {site} and the other {tokens} are replaced before sending. */ __( '[{site}] New %s in {space_title}', 'jetonomy' ), $topic ),
+				'subject' => __( '[{site}] Posted in {space_title}', 'jetonomy' ),
 				'body'    => sprintf( /* translators: %s: singular topic label, lowercase; {site} and the other {tokens} are replaced before sending. */ __( "Hi {user},\n\n{message}\n\nOpen the %s to read more.", 'jetonomy' ), $topic ),
 			),
 			'badge_earned'           => array(
@@ -182,8 +182,7 @@ class Notifier {
 				'body'    => __( "Hi {user},\n\n{message}\n\nOpen the moderation queue to review it.", 'jetonomy' ),
 			),
 			'join_request'           => array(
-				/* translators: %s: the singular space label; {site} is replaced with the site name before sending. */
-				'subject' => sprintf( __( '[{site}] New %s join request', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
+				'subject' => __( '[{site}] Join request to review', 'jetonomy' ),
 				'body'    => __( "Hi {user},\n\n{message}\n\nReview the request and approve or decline it.", 'jetonomy' ),
 			),
 			'verification'           => array(
@@ -653,9 +652,8 @@ class Notifier {
 				'post',
 				$post_id,
 				sprintf(
-					/* translators: 1: singular topic label, lowercase, 2: space name, 3: topic title */
-					__( 'New %1$s in %2$s: %3$s', 'jetonomy' ),
-					\Jetonomy\jetonomy_label( 'topic', false, true ),
+					/* translators: 1: space name. 2: topic title. */
+					__( 'Posted in %1$s: %2$s', 'jetonomy' ),
 					$space_name,
 					\Jetonomy\short_title( (string) $post->title )
 				),
@@ -1932,17 +1930,14 @@ class Notifier {
 		$logo_url = \Jetonomy\absolute_url( \Jetonomy\header_logo( $logo_url ) ) ?? '';
 
 		$type_labels = array(
-			/* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */
-			'reply_to_post'          => sprintf( __( 'New %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply' ) ),
-			/* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */
-			'reply_to_reply'         => sprintf( __( 'New %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply' ) ),
+			'reply_to_post'          => \Jetonomy\jetonomy_label( 'reply' ),
+			'reply_to_reply'         => \Jetonomy\jetonomy_label( 'reply' ),
 			'mention'                => __( 'Mention', 'jetonomy' ),
 			'vote_on_post'           => __( 'Vote', 'jetonomy' ),
 			'reaction'               => __( 'Reaction', 'jetonomy' ),
 			'accepted_answer'        => __( 'Answer Accepted', 'jetonomy' ),
 			'idea_status_changed'    => __( 'Roadmap Update', 'jetonomy' ),
-			/* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */
-			'new_post_in_sub'        => sprintf( __( 'New %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic' ) ),
+			'new_post_in_sub'        => \Jetonomy\jetonomy_label( 'topic' ),
 			'badge_earned'           => __( 'Achievement', 'jetonomy' ),
 			'moderation'             => __( 'Moderation', 'jetonomy' ),
 			'flag_resolved'          => __( 'Report Reviewed', 'jetonomy' ),
@@ -1955,11 +1950,11 @@ class Notifier {
 		);
 		$type_label  = esc_html( $type_labels[ $type ] ?? ucfirst( str_replace( '_', ' ', $type ) ) );
 
-		/* translators: %s: the topic or reply label. */
+		/* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */
 		$view_topic = sprintf( __( 'View %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic' ) );
 		$cta_labels = array(
 			'reply_to_post'          => $view_topic,
-			/* translators: %s: the topic or reply label. */
+			/* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */
 			'reply_to_reply'         => sprintf( __( 'View %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply' ) ),
 			'mention'                => $view_topic,
 			'vote_on_post'           => $view_topic,

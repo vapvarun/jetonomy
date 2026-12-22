@@ -116,7 +116,7 @@ class JoinRequest extends Model {
 
 		// Banned from the space after asking: approving must not let them in.
 		if ( Restriction::is_space_banned( (int) $request->user_id, (int) $request->space_id ) ) {
-			return new \WP_Error( 'jetonomy_space_banned', sprintf( /* translators: 1: singular member label, lowercase; 2: singular space label, lowercase. */ __( 'This %1$s is banned from this %2$s. Deny the request or lift the ban first.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', false, true ), \Jetonomy\space_label( false, true ) ), array( 'status' => 403 ) );
+			return new \WP_Error( 'jetonomy_space_banned', __( 'They are banned here. Deny the request or lift the ban first.', 'jetonomy' ), array( 'status' => 403 ) );
 		}
 
 		if ( ! self::claim( $request, 'approved', $reviewed_by ) ) {

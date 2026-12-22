@@ -57,7 +57,7 @@ Jetonomy has no single switch that holds every new member's first post across th
 
 1. Go to **Jetonomy → Spaces** and click **Edit** on the space.
 2. Open the **Settings** tab.
-3. Tick **New posts require moderator approval before publishing** (the **Require Approval** row).
+3. Tick **Topics and replies need moderator approval before they are published** (the **Require Approval** row).
 4. Click **Save Settings**.
 
 From now on, topics and replies from regular members wait as pending. Space moderators, space admins and WordPress administrators post straight through.
@@ -75,7 +75,7 @@ On the same space screen, **General** tab, you can narrow who gets in.
 
 With **Requires Approval**, a **Join Requests** tab appears on the space screen. Approve or decline people there before they can post.
 
-You can also go to **Jetonomy → Settings → General** and tick **Require new members to confirm their email before they can sign in** (the **Email verification** row). This stops throwaway addresses from getting in.
+You can also go to **Jetonomy → Settings → General** and tick **Require members to confirm their email before they can first sign in** (the **Email verification** row). This stops throwaway addresses from getting in.
 
 ## Step 5 (Pro): Hold posts from low-trust members
 

@@ -404,8 +404,7 @@ class Template_Loader {
 					// Join-Space failure toast (composer.js); carries the owner's space noun.
 					/* translators: %s: the singular space label the site owner configured (e.g. space, group). */
 					'joinSpaceFailed'        => esc_html( sprintf( __( 'Could not join %s.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ) ),
-					/* translators: %s: the singular member label, lowercase (e.g. member). */
-					'banFailed'              => esc_html( sprintf( __( 'Could not ban this %s. Please try again.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', false, true ) ) ),
+					'banFailed'              => esc_html__( 'Could not ban them. Please try again.', 'jetonomy' ),
 					// Modal helpers in view.js (jetonomyConfirm / jetonomyPrompt /
 					// jetonomySpacePicker / jetonomyPostPicker). These live OUTSIDE the
 					// Interactivity store so they read window.jetonomyData.i18n, not
@@ -441,15 +440,15 @@ class Template_Loader {
 					'roleLabels'             => \Jetonomy\space_role_labels(),
 					'failedSaveProfile'      => __( 'Failed to save profile.', 'jetonomy' ),
 					// space-members ban dialog (translator placeholders).
-					/* translators: 1: member display name (substituted client-side); 2: singular space label; 3: plural topic label; 4: plural reply label. */
-					'banConfirmFormat'       => sprintf( __( 'Ban %1$s from this %2$s? They will lose access to its %3$s and %4$s until you lift the ban.', 'jetonomy' ), '%s', \Jetonomy\space_label( false, true ), \Jetonomy\jetonomy_label( 'topic', true, true ), \Jetonomy\jetonomy_label( 'reply', true, true ) ),
-					/* translators: %s: the singular member label the site owner configured. */
+					/* translators: 1: member display name (substituted client-side); 2: plural topic label; 3: plural reply label. */
+					'banConfirmFormat'       => sprintf( __( 'Ban %1$s? They will lose access to %2$s and %3$s here until you lift the ban.', 'jetonomy' ), '%s', \Jetonomy\jetonomy_label( 'topic', true, true ), \Jetonomy\jetonomy_label( 'reply', true, true ) ),
+					/* translators: %s: a member's display name, or the member label the site owner configured. */
 					'banMemberTitle'         => esc_html( sprintf( __( 'Ban %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', false, true ) ) ),
 					'banLabel'               => __( 'Ban', 'jetonomy' ),
 					// Frontend member moderation from a profile (site ban / silence / lift).
 					/* translators: %s: member display name. */
 					'banSiteConfirmFormat'   => __( 'Ban %s from the whole community? They can no longer post, reply, or vote anywhere until you lift the ban.', 'jetonomy' ), // jt-terms-ok: verbs.
-					/* translators: %s: the singular member label the site owner configured. */
+					/* translators: %s: a member's display name, or the member label the site owner configured. */
 					'banSiteTitle'           => esc_html( sprintf( __( 'Ban %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', false, true ) ) ),
 					/* translators: 1: member display name (substituted client-side). "post, reply, file" stay verbs on purpose. */
 					'silenceConfirmFormat'   => esc_html( sprintf( __( 'Silence %1$s? They stay in the community but cannot post, reply, or file reports until you lift it.', 'jetonomy' ), '%s' ) ), // jt-terms-ok: verbs; the noun is a label.
@@ -1218,18 +1217,17 @@ class Template_Loader {
 						$parts['title'] = __( 'You are invited', 'jetonomy' );
 						break;
 					case 'my-spaces':
-						/* translators: %s: a plural label the site owner configured (e.g. spaces, groups, topics). */
-						$parts['title'] = sprintf( __( 'My %s', 'jetonomy' ), \Jetonomy\space_label( true ) );
+						$parts['title'] = __( 'Memberships', 'jetonomy' );
 						break;
 					case 'subscriptions':
 						$parts['title'] = __( 'My Subscriptions', 'jetonomy' );
 						break;
 					case 'new-space':
 						/* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */
-						$parts['title'] = sprintf( __( 'New %s', 'jetonomy' ), \Jetonomy\space_label( false, true ) );
+						$parts['title'] = sprintf( __( 'Create %s', 'jetonomy' ), \Jetonomy\space_label( false, true ) );
 						break;
 					case 'edit-space':
-						/* translators: %s: the label of the item being edited (the configured noun). */
+						/* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */
 						$parts['title'] = sprintf( __( 'Edit %s', 'jetonomy' ), \Jetonomy\space_label( false, true ) );
 						break;
 					case 'drafts':
@@ -1505,8 +1503,7 @@ class Template_Loader {
 						$noindex   = true; // One-shot landing.
 						break;
 					case 'my-spaces':
-						/* translators: %s: a plural label the site owner configured (e.g. spaces, groups, topics). */
-						$title = sprintf( __( 'My %s', 'jetonomy' ), \Jetonomy\space_label( true ) );
+						$title = __( 'Memberships', 'jetonomy' );
 						/* translators: 1: plural space label, 2: plural space label, 3: site title. */
 						$desc      = sprintf( __( '%1$s you run and %2$s you are part of on %3$s.', 'jetonomy' ), \Jetonomy\space_label( true ), \Jetonomy\space_label( true, true ), $site_name );
 						$url       = route_url( 'my-spaces' );
@@ -1523,7 +1520,7 @@ class Template_Loader {
 						break;
 					case 'new-space':
 						/* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */
-						$title = sprintf( __( 'New %s', 'jetonomy' ), \Jetonomy\space_label( false, true ) );
+						$title = sprintf( __( 'Create %s', 'jetonomy' ), \Jetonomy\space_label( false, true ) );
 						/* translators: 1: singular space label, 2: site title. */
 						$desc      = sprintf( __( 'Start a new community %1$s on %2$s.', 'jetonomy' ), \Jetonomy\space_label( false, true ), $site_name );
 						$url       = route_url( 'new-space' );
@@ -1531,7 +1528,7 @@ class Template_Loader {
 						$noindex   = true; // Composer page.
 						break;
 					case 'edit-space':
-						/* translators: %s: the label of the item being edited (the configured noun). */
+						/* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */
 						$title = sprintf( __( 'Edit %s', 'jetonomy' ), \Jetonomy\space_label( false, true ) );
 						/* translators: %s: singular space label. */
 						$desc      = sprintf( __( 'Edit your community %s settings.', 'jetonomy' ), \Jetonomy\space_label( false, true ) );
@@ -1919,8 +1916,7 @@ class Template_Loader {
 			// Leave-space confirm (actions.leaveSpace).
 			/* translators: %s: the singular space label the site owner configured (e.g. space, group). */
 			'leaveSpace'            => sprintf( __( 'Leave %s', 'jetonomy' ), \Jetonomy\space_label() ),
-			/* translators: %s: the singular space label the site owner configured (e.g. space, group). */
-			'confirmLeaveSpace'     => sprintf( __( 'Leave this %s?', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
+			'confirmLeaveSpace'     => __( 'Leave?', 'jetonomy' ),
 			/* translators: %s: the title of the space being left. */
 			'confirmLeaveNamed'     => __( 'Leave %s?', 'jetonomy' ),
 			// The second sentence follows the space's join policy, so a member
@@ -1937,8 +1933,7 @@ class Template_Loader {
 			'bookmark'              => __( 'Bookmark', 'jetonomy' ),
 			'bookmarked'            => __( 'Bookmarked', 'jetonomy' ),
 			'bookmarkRemoved'       => __( 'Bookmark removed', 'jetonomy' ),
-			/* translators: %s: the singular label of the item (the configured noun). */
-			'reportPrompt'          => sprintf( __( 'Why are you reporting this %s?', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', false, true ) ),
+			'reportPrompt'          => __( 'Why are you reporting it?', 'jetonomy' ),
 			'reportedThankYou'      => __( 'Reported. Thank you.', 'jetonomy' ),
 			// The report dialog's reasons: the moderation queue's own list.
 			'reportReasons'         => \Jetonomy\Models\Flag::reason_labels(),
@@ -1951,15 +1946,11 @@ class Template_Loader {
 			// Scoped, to match the "Pin to space" control. Pro can pin to
 			// the whole community, so an unqualified "Post pinned" leaves
 			// a moderator unsure which of the two just happened.
-			/* translators: %s: singular space label. */
-			'postPinned'            => sprintf( __( 'Pinned to this %s', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
-			/* translators: %s: singular space label. */
-			'postUnpinned'          => sprintf( __( 'Unpinned from this %s', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
+			'postPinned'            => __( 'Pinned here', 'jetonomy' ),
+			'postUnpinned'          => __( 'Unpinned', 'jetonomy' ),
 			'failedPin'             => __( 'Failed to toggle pin.', 'jetonomy' ),
-			/* translators: %s: the singular label of the item (the configured noun). */
-			'confirmDeletePost'     => sprintf( __( 'Are you sure you want to delete this %s?', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', false, true ) ),
-			/* translators: %s: the singular label of the item (the configured noun). */
-			'confirmDeleteReply'    => sprintf( __( 'Are you sure you want to delete this %s?', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply', false, true ) ),
+			'confirmDeletePost'     => __( 'Are you sure you want to delete it?', 'jetonomy' ),
+			'confirmDeleteReply'    => __( 'Are you sure you want to delete it?', 'jetonomy' ),
 			'failedDelete'          => __( 'Failed to delete.', 'jetonomy' ),
 			/* translators: 1: singular topic label, 2: singular space label the site owner configured. */
 			'moveTopicTitle'        => sprintf( __( 'Move %1$s to another %2$s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', false, true ), \Jetonomy\space_label( false, true ) ),
@@ -1969,8 +1960,8 @@ class Template_Loader {
 			'moveFailed'            => sprintf( __( 'Failed to move %s.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', false, true ) ),
 			/* translators: %s: the singular topic label the site owner configured. */
 			'mergeTopicTitle'       => sprintf( __( 'Merge into another %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', false, true ) ),
-			/* translators: 1: singular topic label, 2: plural reply label the site owner configured. */
-			'confirmMerge'          => sprintf( __( 'Merge this %1$s into the selected one? Its post, %2$s, votes and followers move there and this %1$s goes to the trash.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', false, true ), \Jetonomy\jetonomy_label( 'reply', true, true ) ),
+			/* translators: %s: the plural reply label, lowercase (e.g. replies). */
+			'confirmMerge'          => sprintf( __( 'Merge it into the selected one? Its post, %s, votes and followers move there and it goes to the trash.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply', true, true ) ),
 			/* translators: %s: the plural topic label the site owner configured. */
 			'topicMerged'           => sprintf( __( '%s merged successfully.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', true ) ),
 			/* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */
@@ -1981,27 +1972,21 @@ class Template_Loader {
 			// so moderators used it expecting a copy and members watched a
 			// reply vanish. Merge has warned about its own destructiveness
 			// since 1.4.0; this is the same courtesy.
-			'splitReplyTitle'       => sprintf(
-				/* translators: 1: singular reply label, 2: singular topic label. */
-				__( 'This %1$s will be MOVED out of this %2$s and become the first post of a new one. Title for the new %2$s:', 'jetonomy' ),
-				\Jetonomy\jetonomy_label( 'reply', false, true ),
-				\Jetonomy\jetonomy_label( 'topic', false, true )
-			),
-			/* translators: 1: singular reply label, 2: singular topic label the site owner configured. */
-			'replySplit'            => sprintf( __( '%1$s split into new %2$s.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply' ), \Jetonomy\jetonomy_label( 'topic', false, true ) ),
+			'splitReplyTitle'       => __( 'It will be MOVED out and become the first post of a new one. Title:', 'jetonomy' ),
+			/* translators: %s: the singular reply label (e.g. Reply). */
+			'replySplit'            => sprintf( __( '%s moved to a new discussion.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply' ) ),
 			/* translators: %s: the singular reply label the site owner configured. */
 			'splitFailed'           => sprintf( __( 'Failed to split %s.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply', false, true ) ),
 			/* translators: %s: name of the member being replied to. */
 			'replyingTo'            => __( 'Replying to %s', 'jetonomy' ), // jt-terms-ok: verb.
-			/* translators: %s: singular member label. */
-			'thisMember'            => sprintf( __( 'this %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', false, true ) ),
+			'thisMember'            => __( 'this person', 'jetonomy' ),
 			/* translators: %s: what to show: a sidebar widget name (e.g. Trending), or a count with the reply label (e.g. "3 answers"). */
 			'showCount'             => __( 'Show %s', 'jetonomy' ),
 			/* translators: %s: the singular reply label the site owner configured (lowercase). */
 			'cancelReply'           => sprintf( __( 'Cancel %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply', false, true ) ),
 			'posting'               => __( 'Posting...', 'jetonomy' ),
-			/* translators: %s: the reply label the site owner renamed; used only when it was renamed (built-in wording comes from view.js). */
-			'newRepliesRenamed'     => sprintf( __( 'New %s. Click to refresh.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply', true, true ) ),
+			/* translators: %s: the plural reply label the site owner renamed, lowercase. */
+			'newRepliesRenamed'     => sprintf( __( 'More %s. Click to refresh.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply', true, true ) ),
 			'linkCopied'            => __( 'Link copied', 'jetonomy' ),
 			/* translators: %s: the singular Space label, lowercase. jt-terms-ok: translator note, not shown */
 			'followAllConfirm'      => sprintf( __( 'Follow every %s you can read? You will get notifications for new topics in each. You can unfollow any of them later.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
@@ -2037,9 +2022,9 @@ class Template_Loader {
 			'failedSaveProfile'     => __( 'Failed to save profile.', 'jetonomy' ),
 			'markReadFailed'        => __( 'Could not mark notifications as read. Check your connection and try again.', 'jetonomy' ),
 			'schedule'              => __( 'Schedule', 'jetonomy' ),
-			/* translators: %s: the label of the item being edited (the configured noun). */
+			/* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */
 			'editPost'              => sprintf( __( 'Edit %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', false, true ) ),
-			/* translators: %s: the label of the item being edited (the configured noun). */
+			/* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */
 			'editReply'             => sprintf( __( 'Edit %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply', false, true ) ),
 			'unaccepted'            => __( 'Marked as unanswered', 'jetonomy' ),
 			// 1.4.4 i18n sweep — keys view.js reads via state.i18n that were
@@ -2061,8 +2046,7 @@ class Template_Loader {
 			/* translators: %s: singular topic or reply label. */
 			'pendingReplyNotice'    => sprintf( __( 'Your %s is awaiting moderation and will appear once approved.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply', false, true ) ),
 			'reportPlaceholder'     => __( 'Describe the issue...', 'jetonomy' ),
-			/* translators: %s: the singular label of the item (the configured noun). */
-			'reportReplyPrompt'     => sprintf( __( 'Why are you reporting this %s?', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply', false, true ) ),
+			'reportReplyPrompt'     => __( 'Why are you reporting it?', 'jetonomy' ),
 			'reportUserPrompt'      => __( 'Why are you reporting this user?', 'jetonomy' ),
 			'reportUserPlaceholder' => __( 'Describe the issue...', 'jetonomy' ),
 			/* translators: %s: the singular topic label the site owner configured. */

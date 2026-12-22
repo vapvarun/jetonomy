@@ -40,8 +40,7 @@ if ( ! Moderation_Permissions::can_view_space_queue( $user_id, (int) $space->id 
 	\Jetonomy\Template_Loader::partial(
 		'empty-state',
 		array(
-			/* translators: %s: the singular space label the site owner configured (e.g. space, group). */
-			'message' => sprintf( __( 'You do not have permission to moderate this %s.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
+			'message' => __( 'You do not have permission to moderate here.', 'jetonomy' ),
 			'tone'    => 'forbidden',
 		)
 	);

@@ -74,7 +74,7 @@ class PrivateSpaceGuestPagesTest extends WP_UnitTestCase {
 	public function test_the_guest_gate_withholds_the_name_by_default(): void {
 		$html = $this->render( 'space', $this->space->slug );
 
-		$this->assertStringContainsString( 'is private. Log in to see it.', $html );
+		$this->assertStringContainsString( 'Private. Log in to see it.', $html );
 		$this->assertStringNotContainsString( 'Partner Program', $html );
 		$this->assertStringNotContainsString( 'Where agency partners plan launches.', $html );
 	}

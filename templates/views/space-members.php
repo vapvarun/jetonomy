@@ -36,8 +36,8 @@ if ( ! \Jetonomy\Permissions\Permission_Engine::can( get_current_user_id(), 'rea
 		'empty-state',
 		array(
 			'icon'      => 'lock',
-			/* translators: 1: singular member label; 2: singular space label; 3: plural member label. */
-			'message'   => sprintf( __( 'You need to join this %1$s to see its %2$s.', 'jetonomy' ), \Jetonomy\space_label( false, true ), \Jetonomy\jetonomy_label( 'member', true, true ) ),
+			/* translators: %s: the plural member label, lowercase (e.g. members). */
+			'message'   => sprintf( __( 'You need to join to see its %s.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', true, true ) ),
 			'tone'      => 'forbidden',
 			'crumb'     => $jt_gate_name,
 			// The join / request controls live on the space page.
@@ -349,8 +349,7 @@ $role_labels = \Jetonomy\space_role_labels();
 
 					<p class="jt-invite-empty" data-jt-invite-empty<?php echo empty( $jt_invites ) ? '' : ' hidden'; ?>>
 						<?php
-						/* translators: %s: space label, e.g. "space" */
-						echo esc_html( sprintf( __( 'No invite links yet. Generate one to invite people straight into this %s.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ) );
+						esc_html_e( 'No invite links yet. Generate one to invite people straight in.', 'jetonomy' );
 						?>
 					</p>
 
@@ -464,7 +463,7 @@ $role_labels = \Jetonomy\space_role_labels();
 								</span>
 							<?php endif; ?>
 							<?php if ( isset( $jt_blocked[ (int) $member->user_id ] ) ) : ?>
-								<span class="jt-badge jt-member-badge" title="<?php /* translators: %s: the singular member label, lowercase (e.g. member). */ echo esc_attr( sprintf( __( 'You blocked this %s. Unblock from their profile.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', false, true ) ) ); ?>">
+								<span class="jt-badge jt-member-badge" title="<?php esc_attr_e( 'You blocked them. Unblock from their profile.', 'jetonomy' ); ?>">
 									<?php esc_html_e( 'Blocked', 'jetonomy' ); ?>
 								</span>
 							<?php endif; ?>
@@ -530,7 +529,7 @@ $role_labels = \Jetonomy\space_role_labels();
 										data-space-id="<?php echo absint( $space->id ); ?>"
 										data-user-id="<?php echo absint( $member->user_id ); ?>"
 										data-user-name="<?php echo esc_attr( \Jetonomy\user_display_name( $mu ) ); ?>"
-										aria-label="<?php echo esc_attr( sprintf( /* translators: 1: member display name, 2: the singular space label the site owner configured (e.g. space, group). */ __( 'Ban %1$s from this %2$s', 'jetonomy' ), \Jetonomy\user_display_name( $mu ), \Jetonomy\space_label( false, true ) ) ); ?>">
+										aria-label="<?php echo esc_attr( sprintf( /* translators: %s: a member's display name, or the member label the site owner configured. */ __( 'Ban %s', 'jetonomy' ), \Jetonomy\user_display_name( $mu ) ) ); ?>">
 										<?php jetonomy_echo_icon( 'x-circle', 14 ); ?>
 										<?php /* translators: %s: the singular space label the site owner configured (e.g. space, group). */ ?>
 										<?php echo esc_html( sprintf( __( 'Ban from %s', 'jetonomy' ), \Jetonomy\space_label( false, true ) ) ); ?>

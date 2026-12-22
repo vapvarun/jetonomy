@@ -681,8 +681,8 @@ if ( ! function_exists( 'jetonomy_render_space_grid' ) ) {
 			$spaces = array_slice( $spaces, 0, \Jetonomy\Models\Space::preview_limit() );
 		}
 		if ( empty( $spaces ) ) {
-			/* translators: 1: plural space label; 2: singular category label. */
-			echo '<p class="jt-cat-empty">' . esc_html( sprintf( __( 'No %1$s in this %2$s yet.', 'jetonomy' ), \Jetonomy\space_label( true, true ), \Jetonomy\jetonomy_label( 'category', false, true ) ) ) . '</p>';
+			/* translators: %s: the plural space label, lowercase (e.g. spaces). */
+			echo '<p class="jt-cat-empty">' . esc_html( sprintf( __( 'No %s here yet.', 'jetonomy' ), \Jetonomy\space_label( true, true ) ) ) . '</p>';
 			return;
 		}
 
@@ -798,7 +798,7 @@ if ( ! function_exists( 'jetonomy_render_space_grid' ) ) {
 		if ( '' !== $view_all_url && $total > count( $spaces ) ) {
 			echo '<p class="jt-space-grid-more"><a class="jt-btn jt-btn-sm jt-btn-ghost" href="' . esc_url( $view_all_url ) . '">';
 			/* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */
-			echo esc_html( sprintf( __( 'View all %s', 'jetonomy' ), \Jetonomy\count_label( $total, 'space' ) ) );
+			echo esc_html( sprintf( __( 'View %s', 'jetonomy' ), \Jetonomy\count_label( $total, 'space' ) ) );
 			echo '</a></p>';
 		}
 	}

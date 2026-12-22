@@ -138,10 +138,9 @@ class Demo_Seeder {
 	 */
 	public static function owner_content_warning( int $count ): string {
 		return sprintf(
-			/* translators: 1: number of topics and replies. 2: space label, plural, lowercase (e.g. "spaces"). */
-			_n( '%1$s topic or reply that is not sample content was posted in the sample %2$s. Removing the demo data deletes it too. Remove anyway?', '%1$s topics and replies that are not sample content were posted in the sample %2$s. Removing the demo data deletes them too. Remove anyway?', $count, 'jetonomy' ),
-			number_format_i18n( $count ),
-			\Jetonomy\space_label( true, true )
+			/* translators: %s: how many of the owner's own posts are inside the sample content. */
+			__( 'Your own content (%s) was posted where the sample content lives. Removing the demo data deletes it too. Remove anyway?', 'jetonomy' ),
+			number_format_i18n( $count )
 		);
 	}
 

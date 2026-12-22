@@ -261,8 +261,7 @@ $jetonomy_schema = \Jetonomy\Settings::schema();
 								<option value="ideas" <?php selected( $settings['default_space_type'] ?? '', 'ideas' ); ?>><?php esc_html_e( 'Ideas', 'jetonomy' ); ?></option>
 								<option value="feed" <?php selected( $settings['default_space_type'] ?? '', 'feed' ); ?>><?php esc_html_e( 'Feed', 'jetonomy' ); ?></option>
 							</select>
-							<?php /* translators: %s: the singular space label the site owner configured (e.g. space, group). */ ?>
-							<p class="description"><?php echo esc_html( sprintf( __( 'The pre-selected type when creating a new %s.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ) ); ?></p>
+							<p class="description"><?php esc_html_e( 'The type that is pre-selected when one is created.', 'jetonomy' ); ?></p>
 						</td>
 					</tr>
 					<tr>
@@ -347,7 +346,7 @@ $jetonomy_schema = \Jetonomy\Settings::schema();
 						<td>
 							<label>
 								<input type="checkbox" name="jetonomy_settings[require_email_verification]" value="1" <?php checked( ! empty( $settings['require_email_verification'] ) ); ?>>
-								<?php /* translators: %s: member label, plural, lowercase (e.g. "members"). */ echo esc_html( sprintf( __( 'Require new %s to confirm their email before they can sign in', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', true, true ) ) ); ?>
+								<?php /* translators: %s: the plural member label, lowercase (e.g. members). */ echo esc_html( sprintf( __( 'Require %s to confirm their email before they can first sign in', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', true, true ) ) ); ?>
 							</label>
 							<p class="description"><?php /* translators: 1: member label, plural (e.g. "Members"). 2: member label, plural, lowercase (e.g. "members"). */ echo esc_html( sprintf( __( 'When on, the Login block sends a confirmation email after sign-up. %1$s can\'t log in until they click the link. Existing %2$s are not affected.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', true ), \Jetonomy\jetonomy_label( 'member', true, true ) ) ); ?></p>
 						</td>
@@ -490,7 +489,7 @@ $jetonomy_schema = \Jetonomy\Settings::schema();
 								<input type="checkbox" name="jetonomy_settings[remove_data_on_uninstall]" value="1" <?php checked( ! empty( $settings['remove_data_on_uninstall'] ) ); ?> <?php disabled( ! current_user_can( 'manage_options' ) ); ?>>
 								<?php /* translators: %s: product name shown in wp-admin (default "Jetonomy"). */ echo esc_html( sprintf( __( 'Remove all community data when %s is deleted', 'jetonomy' ), \Jetonomy\Admin\Admin::brand_name() ) ); ?>
 							</label>
-							<p class="description"><?php /* translators: 1: space label, plural, lowercase. 2: topic label, plural, lowercase. 3: reply label, plural, lowercase. 4: product name shown in wp-admin (default "Jetonomy"). */ echo esc_html( sprintf( __( 'Off by default, so deleting and reinstalling the plugin keeps everything. When on, deleting %4$s from the Plugins screen permanently removes all %1$s, %2$s, %3$s, profiles and settings. This cannot be undone. Jetonomy Pro\'s own data is removed when you delete Pro, using this same setting. Files in your media library (uploads and avatars) are never deleted. Deactivating never removes anything.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'space', true, true ), \Jetonomy\jetonomy_label( 'topic', true, true ), \Jetonomy\jetonomy_label( 'reply', true, true ), \Jetonomy\Admin\Admin::brand_name() ) ); ?></p>
+							<p class="description"><?php /* translators: 1: space label, plural, lowercase. 2: topic label, plural, lowercase. 3: reply label, plural, lowercase. 4: product name shown in wp-admin (default "Jetonomy"). */ echo esc_html( sprintf( __( 'Off by default, so deleting and reinstalling the plugin keeps everything. When on, deleting %4$s from the Plugins screen permanently removes the community data: %1$s, %2$s, %3$s, profiles and settings. This cannot be undone. Jetonomy Pro\'s own data is removed when you delete Pro, using this same setting. Files in your media library (uploads and avatars) are never deleted. Deactivating never removes anything.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'space', true, true ), \Jetonomy\jetonomy_label( 'topic', true, true ), \Jetonomy\jetonomy_label( 'reply', true, true ), \Jetonomy\Admin\Admin::brand_name() ) ); ?></p>
 						</td>
 					</tr>
 				</table>
@@ -1430,8 +1429,8 @@ $jetonomy_schema = \Jetonomy\Settings::schema();
 							<a class="button" href="<?php echo esc_url( home_url( '/wp-sitemap.xml' ) ); ?>" target="_blank" rel="noopener">
 								<?php esc_html_e( 'Open XML sitemap', 'jetonomy' ); ?>
 							</a>
-							<?php /* translators: 1: plural space label, 2: plural topic label, 3: plural space label. */ ?>
-							<p class="description"><?php echo esc_html( sprintf( __( 'Confirms /wp-sitemap.xml is reachable and that community URLs (%1$s + %2$s) are listed. New %3$s can take a few minutes to appear after the next ping.', 'jetonomy' ), \Jetonomy\space_label( true, true ), \Jetonomy\jetonomy_label( 'topic', true, true ), \Jetonomy\space_label( true, true ) ) ); ?></p>
+							<?php /* translators: 1: plural space label, 2: plural topic label. */ ?>
+							<p class="description"><?php echo esc_html( sprintf( __( 'Confirms /wp-sitemap.xml is reachable and that community URLs (%1$s + %2$s) are listed. Newly created ones can take a few minutes to appear after the next ping.', 'jetonomy' ), \Jetonomy\space_label( true, true ), \Jetonomy\jetonomy_label( 'topic', true, true ) ) ); ?></p>
 						</td>
 					</tr>
 				</table>
@@ -1544,8 +1543,8 @@ $jetonomy_schema = \Jetonomy\Settings::schema();
 					<p>
 						<?php
 						printf(
-							/* translators: 1: topic label, plural, lowercase (e.g. "topics"). 2: reply label, plural, lowercase (e.g. "replies"). 3: link to the Akismet settings screen. */
-							esc_html__( 'Akismet is active but has no API key, so new %1$s and %2$s are not checked for spam. %3$s', 'jetonomy' ),
+							/* translators: 1: the plural topic label, lowercase. 2: the plural reply label, lowercase. 3: a link to add the key. */
+							esc_html__( 'Akismet is active but has no API key, so posted %1$s and %2$s are not checked for spam. %3$s', 'jetonomy' ),
 							esc_html( \Jetonomy\jetonomy_label( 'topic', true, true ) ),
 							esc_html( \Jetonomy\jetonomy_label( 'reply', true, true ) ),
 							'<a href="' . esc_url( admin_url( 'options-general.php?page=akismet-key-config' ) ) . '">' . esc_html__( 'Add an Akismet API key', 'jetonomy' ) . '</a>'
@@ -1750,7 +1749,7 @@ $jetonomy_schema = \Jetonomy\Settings::schema();
 								<label for="jetonomy_bp_broadcast">
 									<input type="hidden" name="jetonomy_bp_broadcast" value="0">
 									<input type="checkbox" id="jetonomy_bp_broadcast" name="jetonomy_bp_broadcast" value="1" <?php checked( $jt_bp_broadcast ); ?>>
-									<?php /* translators: 1: product name shown in wp-admin (default "Jetonomy"). 2: topic label, plural, lowercase (e.g. "topics"). */ echo esc_html( sprintf( __( 'Post new %1$s %2$s to the paired BuddyPress group activity stream.', 'jetonomy' ), \Jetonomy\Admin\Admin::brand_name(), \Jetonomy\jetonomy_label( 'topic', true, true ) ) ); // jt-terms-ok: "post" is the verb here. ?>
+									<?php /* translators: 1: product name shown in wp-admin (default "Jetonomy"). 2: the plural topic label, lowercase. */ echo esc_html( sprintf( __( 'Post %1$s %2$s to the paired BuddyPress group activity stream as they are created.', 'jetonomy' ), \Jetonomy\Admin\Admin::brand_name(), \Jetonomy\jetonomy_label( 'topic', true, true ) ) ); // jt-terms-ok: "post" is the verb here. ?>
 								</label>
 							</td>
 						</tr>

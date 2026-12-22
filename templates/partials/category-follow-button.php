@@ -34,7 +34,7 @@ $jt_label_on = sprintf( __( 'Following %s', 'jetonomy' ), (string) $category->na
 	data-label-on="<?php echo esc_attr( $jt_label_on ); ?>"
 	data-label-off="<?php echo esc_attr( $jt_label_off ); ?>"
 	aria-label="<?php echo esc_attr( $jt_cat_following ? $jt_label_on : $jt_label_off ); ?>"
-	title="<?php /* translators: 1: the plural space label, lowercase, 2: the singular category label, lowercase. */ echo esc_attr( sprintf( __( 'Get notified about new activity in every one of the %1$s in this %2$s', 'jetonomy' ), \Jetonomy\space_label( true, true ), \Jetonomy\jetonomy_label( 'category', false, true ) ) ); ?>">
+	title="<?php esc_attr_e( 'Get notified about new activity in everything here', 'jetonomy' ); ?>">
 	<?php jetonomy_echo_icon( 'bell', 14 ); ?>
 	<span class="jt-follow-label"><?php echo $jt_cat_following ? esc_html__( 'Following', 'jetonomy' ) : esc_html__( 'Follow', 'jetonomy' ); ?></span>
 </button>

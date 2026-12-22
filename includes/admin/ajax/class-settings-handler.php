@@ -128,8 +128,8 @@ class Settings_Handler {
 				'url'     => \Jetonomy\base_url() . '/',
 			),
 			'reply_by_email_refused' => array(
-				/* translators: 1: reply label, lowercase. 2: topic label, lowercase. 3: reply label, plural lowercase. */
-				'message' => sprintf( __( 'Your %1$s sent by email was not posted. This %2$s is closed and cannot receive new %3$s.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply', false, true ), \Jetonomy\jetonomy_label( 'topic', false, true ), \Jetonomy\jetonomy_label( 'reply', true, true ) ),
+				/* translators: %s: the reply label, lowercase (e.g. reply). */
+				'message' => sprintf( __( 'Your %s sent by email was not posted because the conversation is closed.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply', false, true ) ),
 				'url'     => \Jetonomy\route_url( 'post', 'general', 'hosting-recommendations' ),
 			),
 		);

@@ -144,26 +144,26 @@ class Rate_Limiter {
 
 		switch ( $action ) {
 			case 'create_posts':
-				/* translators: 1: the plural Member label, lowercase, 2: a count of topics or replies, e.g. "3 topics". */
-				$allowance = sprintf( __( 'New %1$s can post %2$s a day.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', true, true ), \Jetonomy\count_label( (int) $status['limit'], 'topic' ) );
+				/* translators: 1: the plural member label. 2: a count with the topic or reply label (e.g. 3 topics). */
+				$allowance = sprintf( __( '%1$s who just joined can post %2$s a day.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', true ), \Jetonomy\count_label( (int) $status['limit'], 'topic' ) );
 				/* translators: %s: human-readable wait, e.g. "17 hours". */
 				$again = __( 'You can post again in about %s.', 'jetonomy' );
 				break;
 			case 'create_replies':
-				/* translators: 1: the plural Member label, lowercase, 2: a count of topics or replies, e.g. "3 topics". */
-				$allowance = sprintf( __( 'New %1$s can post %2$s a day.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', true, true ), \Jetonomy\count_label( (int) $status['limit'], 'reply' ) );
+				/* translators: 1: the plural member label. 2: a count with the topic or reply label (e.g. 3 topics). */
+				$allowance = sprintf( __( '%1$s who just joined can post %2$s a day.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', true ), \Jetonomy\count_label( (int) $status['limit'], 'reply' ) );
 				/* translators: %s: human-readable wait, e.g. "45 minutes". */
 				$again = __( 'You can reply again in about %s.', 'jetonomy' ); // jt-terms-ok: "reply" is the verb here, not the noun.
 				break;
 			case 'vote':
 				/* translators: 1: the plural Member label, lowercase, 2: number of votes allowed per day. */
-				$allowance = sprintf( _n( 'New %1$s can cast %2$s vote a day.', 'New %1$s can cast %2$s votes a day.', $status['limit'], 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', true, true ), $count );
+				$allowance = sprintf( _n( '%1$s who just joined can cast %2$s vote a day.', '%1$s who just joined can cast %2$s votes a day.', $status['limit'], 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', true ), $count );
 				/* translators: %s: human-readable wait, e.g. "2 minutes". */
 				$again = __( 'You can vote again in about %s.', 'jetonomy' );
 				break;
 			default:
-				/* translators: 1: the plural Member label, lowercase, 2: number of actions allowed per day. */
-				$allowance = sprintf( __( 'New %1$s are limited to %2$s of these a day.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', true, true ), $count );
+				/* translators: 1: the plural member label. 2: number of actions allowed per day. */
+				$allowance = sprintf( __( '%1$s who just joined are limited to %2$s of these a day.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', true ), $count );
 				/* translators: %s: human-readable wait. */
 				$again = __( 'You can try again in about %s.', 'jetonomy' );
 		}

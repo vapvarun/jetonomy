@@ -122,7 +122,7 @@ class Admin_Bar {
 						array(
 							'parent' => 'jetonomy-community',
 							'id'     => 'jetonomy-community-edit-space',
-							'title'  => sprintf( /* translators: %s: the singular Space label, lowercase. */ __( 'Edit this %s', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
+							'title'  => sprintf( /* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */ __( 'Edit %s', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
 							'href'   => esc_url( route_url( 'edit-space', rawurlencode( $space->slug ) ) ),
 						)
 					);
@@ -150,7 +150,7 @@ class Admin_Bar {
 				'url'   => admin_url( 'admin.php?page=jetonomy-spaces' ),
 			),
 			'new-space'  => array(
-				'label' => sprintf( /* translators: %s: the singular Space label, lowercase. */ __( 'Add new %s', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
+				'label' => sprintf( /* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */ __( 'Add %s', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
 				'url'   => admin_url( 'admin.php?page=jetonomy-spaces&action=new' ),
 			),
 			'categories' => array(

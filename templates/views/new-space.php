@@ -42,7 +42,7 @@ $crumbs = array(
 		<?php \Jetonomy\Template_Loader::breadcrumb_in_main(); ?>
 		<h1 class="jt-page-title jt-mb-20">
 			<?php /* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */ ?>
-			<?php echo esc_html( sprintf( __( 'New %s', 'jetonomy' ), \Jetonomy\space_label( false, true ) ) ); ?>
+			<?php echo esc_html( sprintf( __( 'Create %s', 'jetonomy' ), \Jetonomy\space_label( false, true ) ) ); ?>
 		</h1>
 
 		<?php if ( ! $qualifies ) : ?>
@@ -103,7 +103,7 @@ $crumbs = array(
 						data-msg-forces="<?php /* translators: %s: plural space label the site owner configured. */ echo esc_attr( sprintf( __( 'Hidden %s are invite-only, so the join policy was switched to Invite only.', 'jetonomy' ), \Jetonomy\space_label( true, true ) ) ); ?>"
 						data-msg-requires="<?php /* translators: %s: plural space label the site owner configured. */ echo esc_attr( sprintf( __( 'Only invite-only %s can be hidden, so visibility was switched to Private.', 'jetonomy' ), \Jetonomy\space_label( true, true ) ) ); ?>"
 					data-msg-private-forces="<?php /* translators: %s: plural space label the site owner configured. */ echo esc_attr( sprintf( __( 'Private %s need approval or an invite, so the join policy was switched to Approval required.', 'jetonomy' ), \Jetonomy\space_label( true, true ) ) ); ?>"
-					data-msg-open-requires="<?php /* translators: %s: plural space label the site owner configured. */ echo esc_attr( sprintf( __( 'Anyone-can-join %s must be public, so visibility was switched to Public.', 'jetonomy' ), \Jetonomy\space_label( true, true ) ) ); ?>"></p>
+					data-msg-open-requires="<?php esc_attr_e( 'Anyone can join only a public one, so visibility was switched to Public.', 'jetonomy' ); ?>"></p>
 				</div>
 
 				<div class="jt-form-row">
@@ -116,8 +116,8 @@ $crumbs = array(
 							</option>
 						<?php endforeach; ?>
 					</select>
-					<?php /* translators: 1: singular space label (e.g. space, group); 2: singular category label. */ ?>
-					<p class="jt-form-help"><?php echo esc_html( sprintf( __( 'Group this %1$s under a top-level %2$s on the community home.', 'jetonomy' ), \Jetonomy\space_label( false, true ), \Jetonomy\jetonomy_label( 'category', false, true ) ) ); ?></p>
+					<?php /* translators: %s: the singular category label, lowercase (e.g. category). */ ?>
+					<p class="jt-form-help"><?php echo esc_html( sprintf( __( 'Show it under a top-level %s on the community home.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'category', false, true ) ) ); ?></p>
 				</div>
 
 				<?php if ( \Jetonomy\Permissions\Capabilities::can_upload() ) : ?>
@@ -150,8 +150,7 @@ $crumbs = array(
 							'field_name'    => 'icon',
 							'current_value' => 'users',
 							'id_prefix'     => 'jt-ns-icon',
-							/* translators: %s: the singular space label the site owner configured (e.g. space, group). */
-							'help'          => sprintf( __( 'Pick the icon that matches what this %s is about.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
+							'help'          => __( 'Pick the icon that matches what it is about.', 'jetonomy' ),
 						)
 					);
 					?>

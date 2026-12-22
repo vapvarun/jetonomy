@@ -81,11 +81,10 @@ $jt_fc_describe  = $jt_fc_target ? ' aria-describedby="' . esc_attr( $jt_fc_targ
 // Remove trashes the content, so it asks first like Reject and Lift restriction do, naming what goes.
 $jt_fc_noun = \Jetonomy\jetonomy_label( 'reply' === $flag->object_type ? 'reply' : 'topic', false, true );
 if ( ! isset( $context->topic ) ) {
-	/* translators: %s: singular topic or reply label, lowercase. */
-	$jt_fc_confirm = sprintf( __( 'Remove this %s? It moves to trash and its author is notified.', 'jetonomy' ), $jt_fc_noun );
+	$jt_fc_confirm = __( 'Remove it? It moves to trash and its author is notified.', 'jetonomy' );
 } elseif ( 'reply' === $flag->object_type ) {
-	/* translators: 1: singular reply label, lowercase; 2: title of the topic the reply is on. */
-	$jt_fc_confirm = sprintf( __( 'Remove this %1$s on “%2$s”? It moves to trash and its author is notified.', 'jetonomy' ), $jt_fc_noun, jetonomy_post_title_or_excerpt( $context->topic ) );
+	/* translators: %s: the title of the topic it belongs to. */
+	$jt_fc_confirm = sprintf( __( 'Remove it from “%s”? It moves to trash and its author is notified.', 'jetonomy' ), jetonomy_post_title_or_excerpt( $context->topic ) );
 } else {
 	/* translators: 1: singular topic label, lowercase; 2: the topic's title. */
 	$jt_fc_confirm = sprintf( __( 'Remove the %1$s “%2$s”? It moves to trash and its author is notified.', 'jetonomy' ), $jt_fc_noun, jetonomy_post_title_or_excerpt( $context->topic ) );
@@ -132,8 +131,7 @@ if ( ! isset( $context->topic ) ) {
 	<?php if ( $jt_fc_removed ) : ?>
 		<p class="jt-mod-flag-removed" role="status">
 			<?php
-			/* translators: %s: singular topic or reply label, lowercase. */
-			echo esc_html( sprintf( __( 'This %s was already removed. Dismiss the report to clear it.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply' === $flag->object_type ? 'reply' : 'topic', false, true ) ) );
+			esc_html_e( 'Already removed. Dismiss the report to clear it.', 'jetonomy' );
 			?>
 		</p>
 	<?php endif; ?>

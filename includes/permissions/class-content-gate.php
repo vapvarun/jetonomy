@@ -51,8 +51,7 @@ class Content_Gate {
 			|| Permission_Engine::can( $user_id, 'moderate', $space_id ) ) {
 			return null;
 		}
-		/* translators: %s: the singular Member label, lowercase. */
-		$message = sprintf( __( 'You cannot interact with this %s.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', false, true ) );
+		$message = __( 'You cannot interact with them.', 'jetonomy' );
 		return new \WP_Error( 'jetonomy_cannot_interact', $message, array( 'status' => 403 ) );
 	}
 
@@ -289,7 +288,7 @@ class Content_Gate {
 	private static function cannot_post_error(): \WP_Error {
 		return new \WP_Error(
 			'jetonomy_forbidden',
-			sprintf( /* translators: %s: the singular Space label, lowercase. */ __( 'You cannot post in this %s.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
+			__( 'You cannot post here.', 'jetonomy' ),
 			array( 'status' => 403 )
 		);
 	}
@@ -313,7 +312,7 @@ class Content_Gate {
 		if ( $space && in_array( $space->status ?? '', array( 'archived', 'locked' ), true ) ) {
 			return new \WP_Error(
 				'jetonomy_space_restricted',
-				sprintf( /* translators: %s: the singular Space label, lowercase. */ __( 'This %s is archived or locked and no longer accepts new content.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
+				__( 'Archived or locked: it no longer accepts new content.', 'jetonomy' ),
 				array( 'status' => 403 )
 			);
 		}
@@ -433,8 +432,8 @@ class Content_Gate {
 	public static function closed_error(): \WP_Error {
 		return new \WP_Error(
 			'jetonomy_post_closed',
-			/* translators: 1: singular topic label; 2: plural reply label. */
-			sprintf( __( 'This %1$s is closed and cannot receive new %2$s.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', false, true ), \Jetonomy\jetonomy_label( 'reply', true, true ) ),
+			/* translators: %s: the plural reply label, lowercase (e.g. replies). */
+			sprintf( __( 'The conversation is closed and cannot receive more %s.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply', true, true ) ),
 			array( 'status' => 403 )
 		);
 	}

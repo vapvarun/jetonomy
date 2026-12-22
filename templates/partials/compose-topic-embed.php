@@ -40,8 +40,8 @@ if ( ! is_user_logged_in() ) {
 		/* translators: %s: space title. */
 		$_lede = sprintf( __( 'Sign in to start a discussion in %s. Share what you\'re thinking, ask the community a question, or float an idea.', 'jetonomy' ), '<strong>' . esc_html( $_space->title ) . '</strong>' );
 	} else {
-		/* translators: 1: singular topic label; 2: plural reply label. */
-		$_lede = sprintf( __( 'Sign in to start a discussion. Ask a question, share an idea, or kick off a new %1$s. %2$s and reactions arrive in real time.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', false, true ), \Jetonomy\jetonomy_label( 'reply', true ) );
+		/* translators: %s: the plural reply label (e.g. Replies). */
+		$_lede = sprintf( __( 'Sign in to start a discussion. Ask a question, share an idea, or kick something off. %s and reactions arrive in real time.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply', true ) );
 	}
 	?>
 	<div class="jt-compose-topic-embed jt-compose-topic-login" role="region" aria-label="<?php esc_attr_e( 'Start a new discussion', 'jetonomy' ); ?>">

@@ -71,8 +71,7 @@ $edit_url   = admin_url( 'admin.php?page=jetonomy-spaces&action=edit&space_id=' 
 	</nav>
 	<?php
 	if ( $jt_pro_locked ) {
-		/* translators: %s: the singular space label, lowercase (e.g. "space"). */
-		\Jetonomy\Admin\Admin::pro_explainer( 'jt-pro-explain-space', sprintf( __( 'Custom Fields and Reactions are part of Pro: add polls, reactions and your own fields to this %s.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ) );
+		\Jetonomy\Admin\Admin::pro_explainer( 'jt-pro-explain-space', __( 'Custom Fields and Reactions are part of Pro: add polls, reactions and your own fields here.', 'jetonomy' ) );
 	}
 	?>
 
@@ -81,8 +80,8 @@ $edit_url   = admin_url( 'admin.php?page=jetonomy-spaces&action=edit&space_id=' 
 		<div class="jt-settings-card">
 			<div class="jt-settings-card__head">
 				<p class="jt-settings-card__title"><?php esc_html_e( 'Details', 'jetonomy' ); ?></p>
-				<?php /* translators: 1: category label, lowercase (e.g. category). 2: the singular space label the site owner configured (e.g. space, group). */ ?>
-				<p class="jt-settings-card__desc"><?php echo esc_html( sprintf( __( 'Name, %1$s, visibility, and appearance of this %2$s.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'category', false, true ), \Jetonomy\space_label( false, true ) ) ); ?></p>
+				<?php /* translators: %s: the category label, lowercase (e.g. category). */ ?>
+				<p class="jt-settings-card__desc"><?php echo esc_html( sprintf( __( 'Name, %s, visibility, and appearance.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'category', false, true ) ) ); ?></p>
 			</div>
 		<form id="jetonomy-edit-space-form" class="jetonomy-space-form" data-space-id="<?php echo absint( $space->id ); ?>" data-edit-token="<?php echo esc_attr( \Jetonomy\Admin\Ajax\Spaces_Handler::edit_token( $space ) ); ?>">
 			<table class="form-table"><!-- jetonomy-audit-table-ok: WP core settings form, not a data list; core stacks form-table th/td below 782px -->
@@ -145,9 +144,8 @@ $edit_url   = admin_url( 'admin.php?page=jetonomy-spaces&action=edit&space_id=' 
 								<?php
 								echo esc_html(
 									sprintf(
-										/* translators: 1: space label, lowercase (e.g. "space"). 2: join policy label (e.g. "Requires Approval"). */
-										__( 'This %1$s has an access rule, so it is Private and its join policy is %2$s. A rule cannot gate a public %1$s.', 'jetonomy' ),
-										\Jetonomy\space_label( false, true ),
+										/* translators: %s: join policy label (e.g. "Invite only"). */
+										__( 'An access rule is set, so visibility is Private and the join policy is %s. A rule cannot gate public access.', 'jetonomy' ),
 										\Jetonomy\space_join_policy_label( \Jetonomy\Models\Space::effective_join_policy( $space ) )
 									)
 								);
@@ -313,8 +311,8 @@ $edit_url   = admin_url( 'admin.php?page=jetonomy-spaces&action=edit&space_id=' 
 							? sprintf( __( 'No %s match your search', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', true, true ) )
 							/* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */
 							: sprintf( __( 'No %s yet', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', true, true ) ),
-						/* translators: 1: member label, plural, lowercase (e.g. "members"). 2: the singular space label the site owner configured (e.g. space, group). */
-						'body'    => '' !== $member_search ? '' : sprintf( __( 'Invite %1$s or open this %2$s to the wider community.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', true, true ), \Jetonomy\space_label( false, true ) ),
+						/* translators: %s: the plural member label, lowercase (e.g. members). */
+						'body'    => '' !== $member_search ? '' : sprintf( __( 'Invite %s or open it to the wider community.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', true, true ) ),
 					),
 					'cell'      => static function ( $member, string $key ) use ( $space ): void {
 						switch ( $key ) {
@@ -433,8 +431,7 @@ $edit_url   = admin_url( 'admin.php?page=jetonomy-spaces&action=edit&space_id=' 
 						'variant' => 'compact',
 						'icon'    => 'admin-links',
 						'title'   => __( 'No invite links yet', 'jetonomy' ),
-						/* translators: %s: the singular space label the site owner configured (e.g. space, group). */
-						'body'    => sprintf( __( 'Generate a link to invite people directly into this %s.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
+						'body'    => __( 'Generate a link to invite people directly.', 'jetonomy' ),
 					),
 					'cell'        => static function (): void {
 						// Unreachable: rows are always empty server-side.
@@ -481,8 +478,7 @@ $edit_url   = admin_url( 'admin.php?page=jetonomy-spaces&action=edit&space_id=' 
 					<p>
 						<?php if ( $jt_rule_public ) : ?>
 							<?php
-							/* translators: %s: the singular space label the site owner configured (e.g. space, group). */
-							echo esc_html( sprintf( __( 'This %s is Public, so everyone can already read it. A membership rule only adds access - it cannot take it away.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ) );
+							esc_html_e( 'Public, so everyone can already read it. A membership rule only adds access - it cannot take it away.', 'jetonomy' );
 							?>
 						<?php else : ?>
 							<?php esc_html_e( 'The join policy is Open, so anyone signed in can join without the plan.', 'jetonomy' ); ?>
@@ -490,8 +486,7 @@ $edit_url   = admin_url( 'admin.php?page=jetonomy-spaces&action=edit&space_id=' 
 					</p>
 					<p>
 						<?php
-						/* translators: %s: the singular space label the site owner configured (e.g. space, group). */
-						echo esc_html( sprintf( __( 'To sell access to this %s, set Visibility to Private and Join Policy to Invite Only on the General tab. Plan holders still get in automatically through this rule.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ) );
+						esc_html_e( 'To sell access, set Visibility to Private and Join Policy to Invite Only on the General tab. Plan holders still get in automatically through this rule.', 'jetonomy' );
 						?>
 					</p>
 				</div>
@@ -593,10 +588,9 @@ $edit_url   = admin_url( 'admin.php?page=jetonomy-spaces&action=edit&space_id=' 
 						'icon'    => 'lock',
 						'title'   => __( 'No access rules', 'jetonomy' ),
 						'body'    => 'public' === ( $space->visibility ?? '' )
-							/* translators: 1: the singular space label, lowercase (e.g. space, group). 2: plural member label, lowercase (e.g. members). */
-							? sprintf( __( 'This %1$s is Public, so everyone can read it. Adding a role, capability, trust level or membership rule switches it to Private: then only its %2$s and people who match a rule get in.', 'jetonomy' ), \Jetonomy\space_label( false, true ), \Jetonomy\jetonomy_label( 'member', true, true ) )
-							/* translators: %s: the singular space label, lowercase (e.g. space, group). */
-							: sprintf( __( 'Only this %s\'s visibility and join policy decide who gets in. Add a rule to let more people in by role, capability, trust level or membership.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
+							/* translators: %s: the plural member label, lowercase (e.g. members). */
+							? sprintf( __( 'Public, so everyone can read it. Adding a role, capability, trust level or membership rule switches it to Private: then only its %s and people who match a rule get in.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', true, true ) )
+							: __( 'Only visibility and join policy decide who gets in. Add a rule to let more people in by role, capability, trust level or membership.', 'jetonomy' ),
 					),
 					'cell'      => static function ( $rule, string $key ) use ( $space ): void {
 						// Membership rules store a raw level id; the adapter
@@ -672,8 +666,8 @@ $edit_url   = admin_url( 'admin.php?page=jetonomy-spaces&action=edit&space_id=' 
 				<div class="jt-access-help__body">
 					<p class="jt-settings-card__desc jt-access-help__lead">
 						<?php
-						/* translators: 1: the singular space label, lowercase (e.g. space, group). 2: member label, plural, lowercase (e.g. "members"). */
-						echo esc_html( sprintf( __( 'A rule lets more people in to this %1$s: anyone who matches it gets what it grants, without being added to the %2$s list. Who else gets in is set by the %1$s\'s visibility and join policy. Adding a role, capability, trust level or membership rule to a Public %1$s switches it to Private, so that the rule is what decides who gets in.', 'jetonomy' ), \Jetonomy\space_label( false, true ), \Jetonomy\jetonomy_label( 'member', true, true ) ) );
+						/* translators: %s: the plural member label, lowercase (e.g. members). */
+						echo esc_html( sprintf( __( 'A rule lets more people in: anyone who matches it gets what it grants, without being added to the %s list. Who else gets in is set by visibility and join policy. Adding a role, capability, trust level or membership rule while visibility is Public switches it to Private, so that the rule is what decides who gets in.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', true, true ) ) );
 						?>
 					</p>
 				</div>
@@ -727,8 +721,7 @@ $edit_url   = admin_url( 'admin.php?page=jetonomy-spaces&action=edit&space_id=' 
 				<div class="jt-settings-card__head">
 					<?php /* translators: %s: the singular space label the site owner configured (e.g. space, group). */ ?>
 					<p class="jt-settings-card__title"><?php echo esc_html( sprintf( __( '%s-Specific Settings', 'jetonomy' ), \Jetonomy\space_label() ) ); ?></p>
-					<?php /* translators: %s: the singular space label the site owner configured (e.g. space, group). */ ?>
-					<p class="jt-settings-card__desc"><?php echo esc_html( sprintf( __( 'These settings override the global defaults for this %s only.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ) ); ?></p>
+					<p class="jt-settings-card__desc"><?php esc_html_e( 'These settings override the global defaults here only.', 'jetonomy' ); ?></p>
 				</div>
 			<form id="jetonomy-space-settings-form" data-space-id="<?php echo absint( $space->id ); ?>" data-edit-token="<?php echo esc_attr( \Jetonomy\Admin\Ajax\Spaces_Handler::edit_token( $space, true ) ); ?>">
 				<table class="form-table"><!-- jetonomy-audit-table-ok: WP core settings form, not a data list; core stacks form-table th/td below 782px -->
@@ -758,7 +751,7 @@ $edit_url   = admin_url( 'admin.php?page=jetonomy-spaces&action=edit&space_id=' 
 						<td>
 							<label>
 								<input type="checkbox" id="ss-require-approval" value="1" <?php checked( ! empty( $space_settings['require_approval'] ) ); ?>>
-								<?php /* translators: 1: topic label, plural lowercase. 2: reply label, plural lowercase. */ echo esc_html( sprintf( __( 'New %1$s and %2$s require moderator approval before publishing', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', true, true ), \Jetonomy\jetonomy_label( 'reply', true, true ) ) ); ?>
+								<?php /* translators: 1: the plural topic label. 2: the plural reply label, lowercase. */ echo esc_html( sprintf( __( '%1$s and %2$s need moderator approval before they are published', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', true ), \Jetonomy\jetonomy_label( 'reply', true, true ) ) ); ?>
 							</label>
 						</td>
 					</tr>
@@ -798,8 +791,8 @@ $edit_url   = admin_url( 'admin.php?page=jetonomy-spaces&action=edit&space_id=' 
 						<td>
 							<label style="margin-bottom:8px;display:block;">
 								<input type="checkbox" id="ss-enable-prefixes" value="1" <?php checked( ! empty( $space_settings['enable_prefixes'] ) ); ?>>
-								<?php /* translators: 1: topic label, lowercase (e.g. "topic"). 2: the singular space label the site owner configured (e.g. space, group). */ ?>
-								<?php echo esc_html( sprintf( __( 'Enable %1$s prefixes for this %2$s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', false, true ), \Jetonomy\space_label( false, true ) ) ); ?>
+								<?php /* translators: %s: the topic label, lowercase (e.g. topic). */ ?>
+								<?php echo esc_html( sprintf( __( 'Enable %s prefixes here', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', false, true ) ) ); ?>
 							</label>
 							<div id="jt-prefixes-config" <?php echo empty( $space_settings['enable_prefixes'] ) ? 'style="display:none;"' : ''; ?>>
 								<p class="description" style="margin-bottom:8px;"><?php /* translators: 1: member label, plural, lowercase (e.g. "members"). 2: topic label, plural, lowercase (e.g. "topics"). */ echo esc_html( sprintf( __( 'Colored labels %1$s can apply to %2$s (e.g. Bug, Suggestion, Solved).', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', true, true ), \Jetonomy\jetonomy_label( 'topic', true, true ) ) ); ?></p>
@@ -846,8 +839,8 @@ $edit_url   = admin_url( 'admin.php?page=jetonomy-spaces&action=edit&space_id=' 
 									</option>
 								<?php endforeach; ?>
 							</select>
-							<?php /* translators: 1: the singular space label the site owner configured (e.g. space, group). 2: member label, plural (e.g. "Members"). */ ?>
-							<p class="description"><?php echo esc_html( sprintf( __( 'Link this %1$s to a BuddyPress group. %2$s will be synced automatically.', 'jetonomy' ), \Jetonomy\space_label( false, true ), \Jetonomy\jetonomy_label( 'member', true ) ) ); ?></p>
+							<?php /* translators: %s: the plural member label (e.g. Members). */ ?>
+							<p class="description"><?php echo esc_html( sprintf( __( 'Link it to a BuddyPress group. %s will be synced automatically.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', true ) ) ); ?></p>
 						</td>
 					</tr>
 					<?php endif; ?>
@@ -925,8 +918,7 @@ $edit_url   = admin_url( 'admin.php?page=jetonomy-spaces&action=edit&space_id=' 
 						'variant' => 'success',
 						'icon'    => 'yes-alt',
 						'title'   => __( 'No pending join requests', 'jetonomy' ),
-						/* translators: %s: the singular space label the site owner configured (e.g. space, group). */
-						'body'    => sprintf( __( 'New requests to join this %s will appear here for review.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
+						'body'    => __( 'Requests to join will appear here for review.', 'jetonomy' ),
 					),
 					'cell'      => static function ( $request, string $key ) use ( $space ): void {
 						switch ( $key ) {

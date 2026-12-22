@@ -40,7 +40,7 @@ This is the only site-wide control. There is no separate settings page for it, a
 
 1. Go to **Jetonomy → Spaces** and click **Edit** on the space.
 2. Open the **Anonymous** tab.
-3. Tick **Allow anonymous posts in this space**.
+3. Tick **Allow anonymous posts here**.
 4. Click **Save**.
 
 Repeat for every space where you want it. A space that has not opted in never shows the anonymous option, even while the extension is on.
@@ -73,7 +73,7 @@ Moderators can still do their job without knowing who wrote something. They can 
 ## Check that it works
 
 1. Sign in as a regular test member in a private browser window.
-2. Open a space where you ticked **Allow anonymous posts in this space**. Start a topic with **Post anonymously** ticked and publish it.
+2. Open a space where you ticked **Allow anonymous posts here**. Start a topic with **Post anonymously** ticked and publish it.
 3. Open a space that has not opted in. Confirm there is no **Post anonymously** box.
 4. Sign out and open the topic. The author should read "Anonymous".
 5. Sign in as an administrator and open the topic. It should still read "Anonymous", with a **Reveal author** button.

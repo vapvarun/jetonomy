@@ -370,7 +370,7 @@ class Capabilities {
 			'jetonomy_pin_posts'           => sprintf( /* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */ __( 'Pin %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', true, true ) ),
 			'jetonomy_manage_settings'     => __( 'Manage settings', 'jetonomy' ),
 			'jetonomy_manage_categories'   => sprintf( /* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */ __( 'Manage %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'category', true, true ) ),
-			'jetonomy_manage_spaces'       => sprintf( /* translators: %s: the plural Space label, lowercase. */ __( 'Manage all %s', 'jetonomy' ), \Jetonomy\space_label( true, true ) ),
+			'jetonomy_manage_spaces'       => sprintf( /* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */ __( 'Manage %s', 'jetonomy' ), \Jetonomy\space_label( true, true ) ),
 			'jetonomy_manage_badges'       => __( 'Manage badges', 'jetonomy' ),
 			'jetonomy_view_analytics'      => __( 'View analytics', 'jetonomy' ),
 			'jetonomy_manage_extensions'   => __( 'Manage extensions', 'jetonomy' ),

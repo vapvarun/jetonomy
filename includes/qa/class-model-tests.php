@@ -952,7 +952,7 @@ class Model_Tests {
 				$moved = 'trash' === (string) $row->status;
 				continue;
 			}
-			if ( 'publish' === (string) $row->status && false !== strpos( (string) $row->content, 'split into a new discussion' ) ) {
+			if ( 'publish' === (string) $row->status && false !== stripos( (string) $row->content, 'split into a new discussion' ) ) {
 				$trace = true;
 			}
 		}

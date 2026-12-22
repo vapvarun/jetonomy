@@ -587,8 +587,7 @@ class Admin {
 	public static function email_types(): array {
 		$topic = \Jetonomy\jetonomy_label( 'topic', false, true );
 		$types = array(
-			/* translators: %s: member label, lowercase (e.g. "member"). */
-			'user_welcome'           => array( sprintf( __( 'Welcome: new %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', false, true ) ), false ),
+			'user_welcome'           => array( __( 'Welcome: someone joined', 'jetonomy' ), false ),
 			/* translators: 1: reply label (e.g. "Reply"). 2: the item replied to, lowercase (e.g. "topic" or "reply"). */
 			'reply_to_post'          => array( sprintf( __( '%1$s to your %2$s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply' ), $topic ), true ),
 			/* translators: 1: reply label (e.g. "Reply"). 2: singular topic label, lowercase. */
@@ -598,8 +597,7 @@ class Admin {
 			'mention'                => array( __( 'Mention (@username)', 'jetonomy' ), true ),
 			'accepted_answer'        => array( __( 'Your answer accepted', 'jetonomy' ), true ),
 			'idea_status_changed'    => array( __( 'Your idea roadmap status changed', 'jetonomy' ), true ),
-			/* translators: 1: singular topic label, lowercase. 2: singular space label, lowercase. */
-			'new_post_in_sub'        => array( sprintf( __( 'New %1$s in subscribed %2$s', 'jetonomy' ), $topic, \Jetonomy\space_label( false, true ) ), true ),
+			'new_post_in_sub'        => array( __( 'Posted where you follow', 'jetonomy' ), true ),
 			'badge_earned'           => array( __( 'Badge earned', 'jetonomy' ), true ),
 			// Sent by Jetonomy Pro's Site announcements when an announcement is pinned. Email is off unless the member or owner turns it on.
 			'announcement'           => array( __( 'Site announcements', 'jetonomy' ), true ),
@@ -1153,7 +1151,7 @@ class Admin {
 				<td>
 					<label for="jetonomy_email_opt_out">
 						<input type="checkbox" name="jetonomy_email_opt_out" id="jetonomy_email_opt_out" value="1" <?php checked( $opted_out ); ?> />
-						<?php /* translators: %s: product name shown in wp-admin (default "Jetonomy"). */ echo esc_html( sprintf( __( 'Pause all %s email notifications for this user.', 'jetonomy' ), self::brand_name() ) ); ?>
+						<?php /* translators: %s: product name shown in wp-admin (default "Jetonomy"). */ echo esc_html( sprintf( __( 'Pause all %s email notifications for this user.', 'jetonomy' ), self::brand_name() ) ); // jt-terms-ok: %s is the product name. ?>
 					</label>
 					<p class="description"><?php /* translators: %s: product name shown in wp-admin (default "Jetonomy"). */ echo esc_html( sprintf( __( 'When enabled, the email verification reminder and other %s emails are suppressed. Web notifications are unaffected.', 'jetonomy' ), self::brand_name() ) ); ?></p>
 				</td>
@@ -1505,8 +1503,7 @@ class Admin {
 			return;
 		}
 		wp_die(
-			/* translators: %s: the singular space label, lowercase (e.g. space, group). */
-			esc_html( sprintf( __( 'Only site administrators can manage access rules for this %s.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ) ),
+			esc_html__( 'Only site administrators can manage access rules here.', 'jetonomy' ),
 			esc_html__( 'Access Rules', 'jetonomy' ),
 			array(
 				'response'  => 403,

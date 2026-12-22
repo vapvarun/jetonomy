@@ -71,8 +71,8 @@ class Subscriptions_Controller extends Base_Controller {
 						'required'    => false,
 						'minimum'     => 0,
 						'default'     => 0,
-						/* translators: 1: the plural Space label, lowercase, 2: the singular Category label, lowercase, 3: the singular Space label, lowercase. */
-						'description' => sprintf( __( 'Follow only the %1$s in this %2$s. 0 follows every %3$s you can read.', 'jetonomy' ), \Jetonomy\space_label( true, true ), \Jetonomy\jetonomy_label( 'category', false, true ), \Jetonomy\space_label( false, true ) ),
+						/* translators: %s: the singular category label (e.g. Category). */
+						'description' => sprintf( __( '%s ID to limit the follow to. 0 follows everything you can read.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'category' ) ),
 					),
 				),
 			)

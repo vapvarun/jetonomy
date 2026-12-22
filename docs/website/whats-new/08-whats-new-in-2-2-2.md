@@ -36,6 +36,7 @@ A demo community any site can show, category covers with a Cards layout, mature 
 - **Database check on WordPress 6.7 and 6.8.** The check no longer rebuilds 24 status and type columns on every run.
 - **Space moderators.** A moderator of a single space who opens the **Awaiting approval** link lands on that tab, not on an empty Flags tab.
 - **Private space rules.** Adding an Everyone or Logged In rule to a private space asks with what the rule really allows, such as read only.
+- **Your labels in every language.** If you rename Space, Topic, Reply or Member, translated sites can now word every sentence correctly. No text puts "this", "new", "my" or "all" right before your label, because gendered languages must match that word to a noun only you chose. A few short texts read differently in English, such as **Memberships** and **Started by me** in the header menu, and **Posted where you follow** for the notification about places you follow. Until your language's translation is updated, these new texts show in English.
 - **Anonymous authors stay anonymous.** The moderation queue API no longer sends the username, profile link or id of an anonymous author to staff who may not reveal them.
 
 ## For developers

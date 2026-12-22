@@ -86,21 +86,19 @@ class Moderation_Service {
 	private static function hold_sentence( array $reason, string $audience ): string {
 		$code = (string) ( $reason['code'] ?? '' );
 		if ( 'space_review' === $code ) {
-			$space = \Jetonomy\space_label( false, true );
 			$posts = \Jetonomy\jetonomy_label( 'topic', true, true );
 			return 'author' === $audience
-				/* translators: 1: singular space label, lowercase (e.g. space). 2: plural topic label, lowercase (e.g. topics). */
-				? sprintf( __( 'This %1$s reviews new %2$s before they appear.', 'jetonomy' ), $space, $posts )
-				/* translators: 1: singular space label, lowercase (e.g. space). 2: plural topic label, lowercase (e.g. topics). */
-				: sprintf( __( 'Held because this %1$s reviews new %2$s before they appear.', 'jetonomy' ), $space, $posts );
+				/* translators: %s: the plural label of what is reviewed (e.g. Topics). */
+				? sprintf( __( '%s are reviewed here before they appear.', 'jetonomy' ), \Jetonomy\upper_first( $posts ) )
+				/* translators: %s: the plural label of what was held, lowercase (e.g. topics). */
+				: sprintf( __( 'Held because %s are reviewed here before they appear.', 'jetonomy' ), $posts );
 		}
 		if ( 'rule' === $code ) {
 			$rules = array(
 				'keyword'    => __( 'it contains a word the community filters', 'jetonomy' ),
 				'regex'      => __( 'it matches a pattern the community filters', 'jetonomy' ),
 				'link_limit' => __( 'it has more links than the community allows', 'jetonomy' ),
-				/* translators: %s: plural member label, lowercase (e.g. members). */
-				'new_user'   => sprintf( __( 'what new %s write is reviewed first', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', true, true ) ),
+				'new_user'   => __( 'what people who just joined write is reviewed first', 'jetonomy' ),
 				'spam_score' => __( 'it looks like spam', 'jetonomy' ),
 			);
 			$why   = $rules[ (string) ( $reason['detail'] ?? '' ) ] ?? __( 'a moderation rule asked for review', 'jetonomy' );
@@ -1060,11 +1058,7 @@ class Moderation_Service {
 		if ( $status === $new_status || ( '' !== $expected && $status !== $expected ) ) {
 			return new WP_Error(
 				'jetonomy_already_handled',
-				sprintf(
-					/* translators: %s: singular topic or reply label, lowercase. */
-					__( 'This %s was already handled by a moderator. Reload to see where it is now.', 'jetonomy' ),
-					\Jetonomy\jetonomy_label( 'reply' === $type ? 'reply' : 'topic', false, true )
-				),
+				__( 'Already handled by a moderator. Reload to see where it is now.', 'jetonomy' ),
 				array( 'status' => 409 )
 			);
 		}

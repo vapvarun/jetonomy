@@ -190,16 +190,13 @@ class Community_Notification_Contract {
 		$spaces  = \Jetonomy\space_label( true, true );
 		$defs    = array(
 			'new_post_in_sub'     => array(
-				/* translators: 1: plural topic label, 2: plural space label. */
-				'label'       => \Jetonomy\upper_first( sprintf( __( 'New %1$s in %2$s you follow', 'jetonomy' ), $topics, $spaces ) ),
-				/* translators: 1: singular topic label, 2: plural space label. */
-				'description' => sprintf( __( 'A new %1$s was posted in one of the %2$s you subscribed to.', 'jetonomy' ), $topic, $spaces ),
+				'label'       => \Jetonomy\upper_first( __( 'Posted where you follow', 'jetonomy' ) ),
+				'description' => __( 'Something new was posted where you follow.', 'jetonomy' ),
 			),
 			'reply_to_post'       => array(
 				/* translators: 1: reply label (e.g. "Reply"). 2: the item replied to, lowercase (e.g. "topic" or "reply"). */
 				'label'       => \Jetonomy\upper_first( sprintf( __( '%1$s to your %2$s', 'jetonomy' ), $replies, $topics ) ),
-				/* translators: 1: singular reply label, 2: plural topic label. */
-				'description' => sprintf( __( 'Someone added a new %1$s to one of the %2$s you started.', 'jetonomy' ), $reply, $topics ),
+				'description' => __( 'Someone answered something you started.', 'jetonomy' ),
 			),
 			'reply_to_reply'      => array(
 				/* translators: 1: reply label (e.g. "Reply"). 2: the item replied to, lowercase (e.g. "topic" or "reply"). */

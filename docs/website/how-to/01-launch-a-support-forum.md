@@ -64,7 +64,7 @@ Jetonomy notifies people who **follow** a space. Your staff are members now, so 
 2. Open your profile edit screen (`/community/u/your-username/edit/`).
 3. Under **Notification Preferences**, find **New topic in followed space** and switch **Email** on.
 
-Email is off by default for this notification. To turn it on for everyone at once, go to **Jetonomy → Settings → Email → Notification Defaults**, tick **Email** on the **New post in subscribed space** row, and click **Save Settings**. Members can still change it for themselves.
+Email is off by default for this notification. To turn it on for everyone at once, go to **Jetonomy → Settings → Email → Notification Defaults**, tick **Email** on the **Posted where you follow** row, and click **Save Settings**. Members can still change it for themselves.
 
 (Pro) **Reply by Email** lets people answer a notification email without logging in. See [Reply by Email](../pro-features/11-reply-by-email.md).
 
@@ -73,7 +73,7 @@ Email is off by default for this notification. To turn it on for everyone at onc
 Labels help your team sort questions at a glance.
 
 1. Edit the space and open the **Settings** tab.
-2. Next to **Topic Prefixes**, tick **Enable topic prefixes for this space**.
+2. Next to **Topic Prefixes**, tick **Enable topic prefixes here**.
 3. Click **+ Add Prefix**, type a **Label** such as `Bug`, and pick a colour.
 4. Click **Save Settings**.
 
@@ -93,7 +93,7 @@ If the notification does not arrive, check **Notification Preferences** for that
 The person who asked, plus moderators and admins of that space. A wrong choice can be undone with **Unaccept**.
 
 **Can customers ask a question privately?**
-Yes. The question form shows a **Private: only you and moderators can see this topic** box. It is always available to signed-in members. You cannot switch it off per space.
+Yes. The question form shows a **Private: only you and moderators can see it** box. It is always available to signed-in members. You cannot switch it off per space.
 
 **Can I let only staff reply?**
 Edit the space, open **Settings**, and set **Who Can Reply** to **Moderators & Admins**. Customers can still ask, but only staff can answer.

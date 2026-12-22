@@ -21,7 +21,7 @@ $jt_not_found = static function (): void {
 			'icon'        => 'empty-search',
 			'icon_size'   => 48,
 			'message'     => sprintf( /* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */ __( '%s not found.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic' ) ),
-			'description' => sprintf( /* translators: %s: the singular topic label, lowercase. */ __( 'This %s may have been removed, or the link is wrong.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', false, true ) ),
+			'description' => __( 'It may have been removed, or the link is wrong.', 'jetonomy' ),
 		)
 	);
 };
@@ -357,7 +357,7 @@ function jetonomy_render_threaded_reply( $reply, $post, $depth = 0, $space = nul
 				<div class="jt-notice jt-notice-warning">
 					<?php
 					if ( 'pending' === $post->status ) {
-						echo esc_html( sprintf( /* translators: %s: singular topic label. */ __( 'This %s is pending review and not yet publicly visible.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', false, true ) ) );
+						esc_html_e( 'Pending review and not yet publicly visible.', 'jetonomy' );
 						// The author is told why an automatic review held it (moderators see it in the queue).
 						$jt_held_reason = (int) $post->author_id === get_current_user_id()
 							? ( \Jetonomy\Moderation\Moderation_Service::held_notes( 'post', array( (int) $post->id ), 'author' )[ (int) $post->id ] ?? '' )
@@ -366,9 +366,9 @@ function jetonomy_render_threaded_reply( $reply, $post, $depth = 0, $space = nul
 							echo ' ' . esc_html( sprintf( /* translators: %s: why the automatic review held it. */ __( 'Reason: %s', 'jetonomy' ), $jt_held_reason ) );
 						}
 					} elseif ( 'spam' === $post->status ) {
-						echo esc_html( sprintf( /* translators: %s: singular topic label. */ __( 'This %s has been marked as spam.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', false, true ) ) );
+						esc_html_e( 'Marked as spam.', 'jetonomy' );
 					} elseif ( 'trash' === $post->status ) {
-						echo esc_html( sprintf( /* translators: %s: singular topic label. */ __( 'This %s is in the trash and hidden from the community.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', false, true ) ) );
+						esc_html_e( 'In the trash and hidden from the community.', 'jetonomy' );
 					} elseif ( 'draft' === $post->status && ! empty( $post->published_at ) ) {
 						// published_at is UTC; show it in the site timezone.
 						echo esc_html(
@@ -381,8 +381,8 @@ function jetonomy_render_threaded_reply( $reply, $post, $depth = 0, $space = nul
 					} elseif ( 'draft' === $post->status ) {
 						esc_html_e( 'This is a draft and is hidden from the community until it is published.', 'jetonomy' );
 					} else {
-						/* translators: 1: singular topic label; 2: the raw status slug. */
-						echo esc_html( sprintf( __( 'This %1$s has status: %2$s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', false, true ), $post->status ) );
+						/* translators: %s: the raw status slug. */
+						echo esc_html( sprintf( __( 'Status: %s', 'jetonomy' ), $post->status ) );
 					}
 					?>
 					<?php
@@ -436,7 +436,7 @@ function jetonomy_render_threaded_reply( $reply, $post, $depth = 0, $space = nul
 								data-wp-on--click="actions.trashedPostAction"
 								data-rest-method="DELETE"
 								data-rest-path="<?php echo esc_attr( '/posts/' . (int) $post->id . '?force=true' ); ?>"
-								data-confirm="<?php echo esc_attr( sprintf( /* translators: 1: singular topic label; 2: plural reply label. */ __( 'Delete this %1$s and all its %2$s permanently? This cannot be undone.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', false, true ), \Jetonomy\jetonomy_label( 'reply', true, true ) ) ); ?>"
+								data-confirm="<?php echo esc_attr( sprintf( /* translators: %s: the plural reply label, lowercase (e.g. replies). */ __( 'Delete it and all its %s permanently? This cannot be undone.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply', true, true ) ) ); ?>"
 								data-redirect="<?php echo esc_url( $space ? \Jetonomy\base_url() . '/s/' . $space->slug . '/mod/?view=trash' : \Jetonomy\base_url() . '/' ); ?>">
 								<?php esc_html_e( 'Delete permanently', 'jetonomy' ); ?>
 							</button>
@@ -1093,7 +1093,7 @@ function jetonomy_render_threaded_reply( $reply, $post, $depth = 0, $space = nul
 			<?php elseif ( $jt_can_reply_here ) : ?>
 				<?php if ( $post->is_closed ) : ?>
 					<div class="jt-closed-notice jt-closed-notice--staff">
-						<?php printf( /* translators: %s: singular topic label. */ esc_html__( 'This %s is closed. As a moderator, you can still take part.', 'jetonomy' ), esc_html( \Jetonomy\jetonomy_label( 'topic', false, true ) ) ); ?>
+						<?php esc_html_e( 'The conversation is closed. As a moderator, you can still take part.', 'jetonomy' ); ?>
 					</div>
 				<?php endif; ?>
 				<?php // Phones: a sticky Reply that jumps here from anywhere in a long thread (CSS shows it <= 640px). ?>

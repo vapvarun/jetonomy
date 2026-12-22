@@ -764,7 +764,7 @@ class Replies_Controller extends Base_Controller {
 
 		$title = sanitize_text_field( (string) $request->get_param( 'title' ) );
 		if ( empty( $title ) ) {
-			return $this->validation_error( sprintf( /* translators: %s: the singular Topic label, lowercase. */ __( 'A title is required for the new %s.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', false, true ) ) );
+			return $this->validation_error( __( 'A title is required.', 'jetonomy' ) );
 		}
 
 		$target_space_id = absint( $request->get_param( 'space_id' ) );
@@ -784,7 +784,7 @@ class Replies_Controller extends Base_Controller {
 		if ( ! $new_post_id ) {
 			return new \WP_Error(
 				'jetonomy_split_failed',
-				sprintf( /* translators: 1: the singular Reply label, lowercase, 2: the singular Topic label, lowercase. */ __( 'Failed to split %1$s into new %2$s.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply', false, true ), \Jetonomy\jetonomy_label( 'topic', false, true ) ),
+				sprintf( /* translators: %s: the singular reply label, lowercase (e.g. reply). */ __( 'Failed to move the %s to a new discussion.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply', false, true ) ),
 				array( 'status' => 500 )
 			);
 		}

@@ -97,8 +97,8 @@ $_post_type = \Jetonomy\compose_post_type( (string) $_space_type );
 					<span class="jt-similar-label"><?php printf( /* translators: %s: plural topic label. */ esc_html__( 'Similar %s', 'jetonomy' ), esc_html( \Jetonomy\jetonomy_label( 'topic', true, true ) ) ); ?></span>
 					<label class="jt-similar-toggle">
 						<input type="checkbox" id="jt-similar-all-spaces">
-						<?php /* translators: %s: the plural space label the site owner configured (e.g. spaces, groups). */ ?>
-						<?php echo esc_html( sprintf( __( 'Search all %s', 'jetonomy' ), \Jetonomy\space_label( true, true ) ) ); ?>
+						<?php /* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */ ?>
+						<?php echo esc_html( sprintf( __( 'Search %s', 'jetonomy' ), \Jetonomy\space_label( true, true ) ) ); ?>
 					</label>
 				</div>
 				<div id="jt-similar-results"></div>
@@ -184,7 +184,7 @@ if ( '' !== $_extras_html ) {
 		<label class="jt-checkbox-label">
 			<input type="checkbox" name="is_private" value="1" id="jt-post-private">
 			<?php jetonomy_echo_icon( 'lock', 14 ); ?>
-			<?php printf( /* translators: %s: singular topic label. */ esc_html__( 'Private: only you and moderators can see this %s', 'jetonomy' ), esc_html( \Jetonomy\jetonomy_label( 'topic', false, true ) ) ); ?>
+			<?php esc_html_e( 'Private: only you and moderators can see it', 'jetonomy' ); ?>
 		</label>
 	</div>
 <?php endif; ?>

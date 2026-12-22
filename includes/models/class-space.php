@@ -462,7 +462,7 @@ class Space extends Model {
 
 		$from_user_id = (int) $space->author_id;
 		if ( $to_user_id <= 0 || $to_user_id === $from_user_id ) {
-			return new \WP_Error( 'jetonomy_transfer_noop', sprintf( /* translators: 1: the singular Member label, lowercase, 2: the singular Space label, lowercase. */ __( 'This %1$s already owns the %2$s.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', false, true ), \Jetonomy\space_label( false, true ) ), array( 'status' => 409 ) );
+			return new \WP_Error( 'jetonomy_transfer_noop', __( 'They already own it.', 'jetonomy' ), array( 'status' => 409 ) );
 		}
 
 		// Power first: if the new owner cannot be made an admin (a join filter
@@ -552,14 +552,14 @@ class Space extends Model {
 			return new \WP_Error( 'jetonomy_space_not_found', sprintf( /* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */ __( '%s not found.', 'jetonomy' ), \Jetonomy\space_label() ), array( 'status' => 404 ) );
 		}
 		if ( 'archived' === ( $space->status ?? '' ) ) {
-			return new \WP_Error( 'jetonomy_space_archived', sprintf( /* translators: %s: the singular Space label, lowercase. */ __( 'This %s is already archived.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ), array( 'status' => 409 ) );
+			return new \WP_Error( 'jetonomy_space_archived', __( 'Already archived.', 'jetonomy' ), array( 'status' => 409 ) );
 		}
 
 		$successor = self::resolve_successor( $space_id );
 		if ( ! $successor ) {
 			return new \WP_Error(
 				'jetonomy_no_successor',
-				sprintf( /* translators: %s: the singular Space label, lowercase. */ __( 'No one else can take over this %s, so it cannot be transferred. An administrator must delete it permanently instead.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
+				__( 'No one else can take it over, so it cannot be transferred. An administrator must delete it permanently instead.', 'jetonomy' ),
 				array( 'status' => 409 )
 			);
 		}
@@ -2087,15 +2087,15 @@ class Space extends Model {
 		return array(
 			'public'  => array(
 				'label'       => __( 'Public', 'jetonomy' ),
-				'description' => sprintf( /* translators: %s: the singular Space label, lowercase. */ __( 'Anyone can find this %s and read it.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
+				'description' => __( 'Anyone can find it and read it.', 'jetonomy' ),
 			),
 			'private' => array(
 				'label'       => __( 'Private', 'jetonomy' ),
-				'description' => sprintf( /* translators: 1: the singular Space label, lowercase, 2: the plural Member label, lowercase. */ __( 'Anyone can find this %1$s, but only %2$s can read it.', 'jetonomy' ), \Jetonomy\space_label( false, true ), \Jetonomy\jetonomy_label( 'member', true, true ) ),
+				'description' => sprintf( /* translators: %s: the plural member label, lowercase (e.g. members). */ __( 'Anyone can find it, but only %s can read it.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', true, true ) ),
 			),
 			'hidden'  => array(
 				'label'       => __( 'Hidden', 'jetonomy' ),
-				'description' => sprintf( /* translators: 1: the plural Member label, lowercase, 2: the singular Space label, lowercase. */ __( 'Only %1$s can find this %2$s. It is invite-only.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', true, true ), \Jetonomy\space_label( false, true ) ),
+				'description' => sprintf( /* translators: %s: the plural member label, lowercase (e.g. members). */ __( 'Only %s can find it. It is invite-only.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', true, true ) ),
 			),
 		);
 	}

@@ -89,8 +89,7 @@ abstract class Model {
 	 * @return string
 	 */
 	public static function edit_conflict_message( string $noun ): string {
-		/* translators: %s: the owner-configured noun, lowercase (e.g. "space", "category"). */
-		return sprintf( __( 'This %s was changed by someone else. Reload to see their changes.', 'jetonomy' ), \Jetonomy\jetonomy_label( $noun, false, true ) );
+		return __( 'Changed by someone else. Reload to see their changes.', 'jetonomy' );
 	}
 
 	/**

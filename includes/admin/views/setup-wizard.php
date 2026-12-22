@@ -242,7 +242,7 @@ wp_head();
 			<?php jetonomy_echo_icon( 'check-circle', 48 ); ?>
 		</div>
 		<h2 class="jt-success-heading"><?php esc_html_e( 'Your community is ready!', 'jetonomy' ); ?></h2>
-		<p class="jt-success-sub"><?php /* translators: %s: product name shown in wp-admin (default "Jetonomy"). */ echo esc_html( sprintf( __( 'Everything is set up. Start exploring your new %s community.', 'jetonomy' ), \Jetonomy\Admin\Admin::brand_name() ) ); ?></p>
+		<p class="jt-success-sub"><?php /* translators: %s: product name shown in wp-admin (default "Jetonomy"). */ echo esc_html( sprintf( __( 'Everything is set up. Start exploring your new %s community.', 'jetonomy' ), \Jetonomy\Admin\Admin::brand_name() ) ); // jt-terms-ok: %s is the product name. ?></p>
 
 		<div class="jt-success-cta">
 			<a href="<?php echo esc_url( home_url( '/' . $base_slug . '/' ) ); ?>" class="jt-btn jt-btn--primary" id="jt-visit-community" target="_blank">

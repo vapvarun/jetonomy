@@ -128,7 +128,7 @@ $_jt_can_edit_space = is_user_logged_in()
 					data-wp-on--click="actions.followSpace"
 					data-space-id="<?php echo absint( $space->id ); ?>"
 					data-following="<?php echo esc_attr( $is_following_space ? '1' : '0' ); ?>"
-					title="<?php /* translators: %s: the singular space label the site owner configured (e.g. space, group). */ echo esc_attr( sprintf( __( 'Get notified about new activity in this %s', 'jetonomy' ), \Jetonomy\space_label( false, true ) ) ); ?>">
+					title="<?php esc_attr_e( 'Get notified about new activity here', 'jetonomy' ); ?>">
 					<?php jetonomy_echo_icon( 'bell', 14 ); ?>
 					<span class="jt-follow-label"><?php echo $is_following_space ? esc_html__( 'Following', 'jetonomy' ) : esc_html__( 'Follow', 'jetonomy' ); ?></span>
 				</button>
@@ -187,7 +187,7 @@ $_jt_can_edit_space = is_user_logged_in()
 					<a class="jt-btn jt-btn-sm jt-btn-ghost"
 						href="<?php echo esc_url( \Jetonomy\route_url( 'edit-space', $space->slug ) ); ?>">
 						<?php jetonomy_echo_icon( 'pencil', 14 ); ?>
-						<?php /* translators: %s: the label of the item being edited (the configured noun). */ ?>
+						<?php /* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */ ?>
 						<?php echo esc_html( sprintf( __( 'Edit %s', 'jetonomy' ), \Jetonomy\space_label( false, true ) ) ); ?>
 					</a>
 				</p>
@@ -249,10 +249,10 @@ $_jt_can_edit_space = is_user_logged_in()
 					?>
 				</strong>
 			<?php endif; ?>
-			<?php echo esc_html( sprintf( /* translators: 1: singular space label; 2: plural topic label; 3: plural reply label. */ __( 'This %1$s is archived. New %2$s and %3$s are no longer accepted.', 'jetonomy' ), \Jetonomy\space_label( false, true ), \Jetonomy\jetonomy_label( 'topic', true, true ), \Jetonomy\jetonomy_label( 'reply', true, true ) ) ); ?>
+			<?php echo esc_html( sprintf( /* translators: 1: the plural topic label. 2: the plural reply label, lowercase. */ __( 'Archived: %1$s and %2$s are no longer accepted.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', true, true ), \Jetonomy\jetonomy_label( 'reply', true, true ) ) ); ?>
 		<?php else : ?>
 			<?php /* translators: 1: singular space label (e.g. space, group); 2: plural reply label. */ ?>
-			<?php echo esc_html( sprintf( /* translators: 1: singular space label; 2: plural topic label; 3: plural reply label. */ __( 'This %1$s is locked. New %2$s and %3$s are not allowed.', 'jetonomy' ), \Jetonomy\space_label( false, true ), \Jetonomy\jetonomy_label( 'topic', true, true ), \Jetonomy\jetonomy_label( 'reply', true, true ) ) ); ?>
+			<?php echo esc_html( sprintf( /* translators: 1: the plural topic label. 2: the plural reply label, lowercase. */ __( 'Locked: %1$s and %2$s are not allowed.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', true, true ), \Jetonomy\jetonomy_label( 'reply', true, true ) ) ); ?>
 		<?php endif; ?>
 	</div>
 	<?php endif; ?>

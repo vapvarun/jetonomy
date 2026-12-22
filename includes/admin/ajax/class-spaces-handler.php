@@ -422,8 +422,7 @@ class Spaces_Handler {
 					'message' => $deleted
 						/* translators: %s: space label (e.g. "Space"). */
 						? sprintf( __( '%s and all its content were deleted.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'space' ) )
-						/* translators: %s: space label, lowercase (e.g. "space"). */
-						: sprintf( __( 'This %s is locked and its content is being deleted in the background.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'space', false, true ) ),
+						: __( 'Locked: its content is being deleted in the background.', 'jetonomy' ),
 					'mode'    => 'purge',
 					'removed' => $deleted,
 				)

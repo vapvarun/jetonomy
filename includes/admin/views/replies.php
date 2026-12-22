@@ -50,7 +50,7 @@ if ( ! empty( $trash_count ) ) {
 	<p class="jt-breadcrumb">
 		<a href="<?php echo esc_url( $back_url ); ?>">
 			<span class="dashicons dashicons-arrow-left-alt2" aria-hidden="true"></span>
-			<?php /* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */ echo esc_html( sprintf( __( 'All %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', true ) ) ); ?>
+			<?php esc_html_e( 'Back to the list', 'jetonomy' ); ?>
 		</a>
 	</p>
 

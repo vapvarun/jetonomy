@@ -71,8 +71,8 @@ $active_tab = sanitize_text_field( $_GET['tab'] ?? 'posts' );
 		$jt_card  = $jt_queue >= 5 && \Jetonomy\Admin\Admin::pro_card(
 			'moderation-busy',
 			__( 'Tired of reviewing the same spam by hand?', 'jetonomy' ),
-			/* translators: 1: topic label, plural, lowercase. 2: reply label, plural, lowercase. */
-			sprintf( __( 'Pro Auto-Rules filter new %1$s and %2$s by keyword, link count and spam score before they reach your queue.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', true, true ), \Jetonomy\jetonomy_label( 'reply', true, true ) ),
+			/* translators: 1: the plural topic label, lowercase. 2: the plural reply label, lowercase. */
+			sprintf( __( 'Pro Auto-Rules filter %1$s and %2$s by keyword, link count and spam score before they reach your queue.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', true, true ), \Jetonomy\jetonomy_label( 'reply', true, true ) ),
 			'jt-pro-explain-auto-rules'
 		);
 		if ( ! $jt_card ) {
