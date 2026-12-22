@@ -22,7 +22,7 @@ The Status dropdown offers three values.
 
 **Active** is the normal state.
 
-**Archived** and **Locked** both stop new topics and replies. Existing content stays readable - nothing is deleted or hidden, and links keep working. A member who tries to post gets *"This space is archived or locked and no longer accepts new content."*
+**Archived** and **Locked** both stop new topics and replies. Existing content stays readable - nothing is deleted or hidden, and links keep working. A member who tries to post gets *"Archived or locked: it no longer accepts new content."*
 
 Use Archived when a space has finished its life: a completed project, a closed beta, a season that has ended. Use Locked when you are pausing a space you intend to reopen - a temporary freeze during a moderation incident, or a category being reorganised.
 
@@ -33,7 +33,7 @@ Both block posting the same way. They differ in a few places:
 | Who can set it | A site admin in wp-admin, or the space owner from the front end with **Archive and hand over** | A site admin in wp-admin only |
 | Reopen from the front end | Yes: **Unarchive** in the space's Danger zone (site admin, or the member who received the space by hand-over) | No: set it back to Active in wp-admin |
 | Deleting its category | Does not block the delete; the space becomes uncategorised | Blocks the delete until the space is moved |
-| Banner members see | "This space is archived. New topics and replies are no longer accepted." | "This space is locked. New topics and replies are not allowed." |
+| Banner members see | "Archived: topics and replies are no longer accepted." | "Locked: topics and replies are not allowed." |
 | Owner's account erased with nobody to take over | The space is handed to a site admin and archived | - |
 
 Changing status back to Active restores posting immediately. Nothing is lost in either direction.
@@ -43,11 +43,11 @@ Changing status back to Active restores posting immediately. Nothing is lost in 
 | Action | Archived | Locked |
 |---|---|---|
 | New topics and replies | Refused | Refused |
-| Joining, invite links, accepted join requests, and adding a member over the REST API | Refused (*"This space is archived or locked and is not taking new members."*) | Refused |
+| Joining, invite links, accepted join requests, and adding a member over the REST API | Refused (*"Archived or locked: not taking more members."*) | Refused |
 | A site admin adding a member from **Jetonomy -> Spaces -> Members** in wp-admin | Works | Works |
 | Voting on existing topics and replies | Works | Works |
 | Editing an existing topic or reply (by its author or a moderator) | Works | Works |
-| Editing the space's settings from the front end or the REST API | Site staff only. A space admin who is not site staff gets a 409 *"This space is archived or locked, so it cannot be edited. Unarchive it first."* The one change they can make is unarchiving, where they are allowed to. | Site staff only (same 409) |
+| Editing the space's settings from the front end or the REST API | Site staff only. A space admin who is not site staff gets a 409 *"Archived or locked, so it cannot be edited. Unarchive it first."* The one change they can make is unarchiving, where they are allowed to. | Site staff only (same 409) |
 
 A space that is being deleted permanently is set to **Locked** while the deletion runs in the background, so nobody posts into it halfway through. You may see it listed as Locked for a short while before it disappears.
 
@@ -95,7 +95,7 @@ To add someone who is not yet a member, use the **Add member** control above the
 
 Jetonomy refuses two changes that would leave a space unmanageable:
 
-- **You cannot remove the last admin.** Promote a replacement first. Attempting it returns *"A space must keep at least one admin."*
+- **You cannot remove the last admin.** Promote a replacement first. Attempting it returns *"At least one admin must stay."*
 - **You cannot demote yourself.** Someone else with admin on that space has to do it. This stops an admin from accidentally locking themselves out of a space they own.
 
 Site administrators can always reach the space through wp-admin regardless of their space role, so a space cannot become permanently orphaned.

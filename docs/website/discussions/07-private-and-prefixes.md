@@ -31,7 +31,7 @@ There is no setting to turn private topics on or off. Every signed-in member see
 
 ### Creating a Private Topic
 
-A **Private: only you and moderators can see this topic** checkbox appears near the bottom of the new post composer. Tick it before submitting and your topic is flagged as private.
+A **Private: only you and moderators can see it** checkbox appears near the bottom of the new post composer. Tick it before submitting and your topic is flagged as private.
 
 To change it later, open the topic's **More options** menu and choose **Make Private** or **Make Public**. Only the topic author and moderators see that menu.
 
@@ -70,7 +70,7 @@ Prefixes are configured per space by the space owner. Different spaces can have 
 
 Go to **Jetonomy → Spaces → (your space) → Settings** and find **Topic Prefixes**.
 
-1. Tick **Enable topic prefixes for this space**.
+1. Tick **Enable topic prefixes here**.
 2. Click **+ Add Prefix**.
 3. Type a short **Label** (up to 50 characters).
 4. Pick a color with the color input.

@@ -69,7 +69,7 @@ Then follow the other how-to guides against this content:
 
 1. Go to **Jetonomy → Dashboard**.
 2. On the **Demo Data Active** card, click **Remove All Demo Data**.
-3. Confirm the prompt: "Delete all sample categories, spaces, topics, replies and sample members? This cannot be undone. Your own spaces and topics outside them are not affected."
+3. Confirm the prompt: "Delete all sample categories, spaces, topics, replies and sample members? This cannot be undone. What you created outside them is not affected."
 4. If someone posted their own topics or replies inside a demo space, a second prompt says how many and asks "Remove anyway?". Click **Cancel** to keep everything, move or copy that content first, then remove again.
 
 The Dashboard reloads with "All demo data has been removed." The card goes back to **Demo Data** with **Import Demo Data**.

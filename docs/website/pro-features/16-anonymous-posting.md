@@ -21,7 +21,7 @@ Some conversations only happen if the poster's name is hidden - a support questi
 Anonymous posting needs two switches, both on. It never appears with only one of them set.
 
 1. **Site-wide:** Go to **Jetonomy → Extensions**, find **Anonymous Posting**, and switch its toggle on. This is the global master switch - there is no separate settings screen for it.
-2. **Per space:** Open the space, go to **Edit → Anonymous**, tick **Allow anonymous posts in this space**, and save.
+2. **Per space:** Open the space, go to **Edit → Anonymous**, tick **Allow anonymous posts here**, and save.
 
 Turn the space option on only where it fits - a support, feedback, or sensitive-topics space, for example. Leave it off everywhere else. A space where the option is off never shows the anonymous controls, even while the extension is enabled globally.
 

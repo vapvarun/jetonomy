@@ -275,6 +275,7 @@ A demo community any site can show, category covers with a Cards layout, mature 
 * Improve  - Each demo space shows as last active when its newest topic or reply was, and the two demo hosts moderate every space.
 * Improve  - Topics in the REST API carry their tags and their page link, so the mobile app shows tags and can share a topic.
 * Improve  - The moderation queue says why a post is held when its space reviews new posts or a moderation rule held it, not only after AI review.
+* Improve  - Labels you rename translate correctly in languages with gendered nouns: no sentence puts "this", "new", "my" or "all" right before your label.
 * Fix      - The app can now show your first name, last name and nickname, so you can switch back to an earlier display name.
 * Fix      - Importing the demo sends no email, from Jetonomy or any other plugin, and mail to demo members is never sent later.
 * Fix      - Removing the demo asks first when your own topics or replies are inside a demo space, on the Dashboard, in WP-CLI and over REST.

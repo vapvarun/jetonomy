@@ -99,7 +99,7 @@ it, and each list is paginated.
 
 Since 2.1.0, when something can explain why an item is waiting, the queue shows that sentence in a box under the item, on the **Awaiting approval** and **Trash** lists, on the front-end queue, in a space's own queue and (since 2.2.2) on the wp-admin **Moderation** screen and in the REST queue the apps use. Since 2.2.2 the member who wrote the item is told the reason too: in the notification of an automatic hold, and under the "pending review" notice on their held topic. The reasons come from three places:
 
-- **The space reviews new posts** (its *require approval* setting): "Held because this space reviews new topics before they appear." (with the site's own labels) Since 2.2.2.
+- **The space reviews new posts** (its *require approval* setting): "Held because topics are reviewed here before they appear." (with the site's own labels) Since 2.2.2.
 - **A Jetonomy Pro Auto-Rule** set to Hold: the kind of rule, for example "Held by a moderation rule: it has more links than the community allows." Since 2.2.2.
 - **Jetonomy Pro's AI review:** the reason behind each held or spam verdict (see [AI](../pro-features/13-ai.md)). When the AI gave a reason, it is the one shown.
 

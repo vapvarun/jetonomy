@@ -43,15 +43,15 @@ The **Code** column is the identifier the REST API returns. You will see it in a
 | Too many attempts. Please wait a while and try again. | `jetonomy_rate_limited` | The member is **Trust Level 0** and hit a daily cap. Levels 1 and above have no limits at all, so this only ever affects brand-new accounts. Caps live at **Settings -> Permissions** (defaults: 3 topics, 10 replies, 5 votes per day). The 24-hour window restarts from their *last* attempt, so a member who keeps retrying keeps resetting their own clock - tell them to stop and wait, or raise their trust level. |
 | Your account has been banned from this community. | `jetonomy_user_banned` | The account was banned at **Jetonomy -> Users**. Bans block reading and posting everywhere. Unban from the same screen. |
 | Your account is currently silenced and cannot post. | `jetonomy_user_silenced` | The account is silenced: it can still read, but not post. Also managed at **Jetonomy -> Users**. |
-| This post is closed and cannot receive new replies. | `jetonomy_post_closed` | The topic is closed. Members cannot reply. **Moderators can** - they see the composer and their reply is accepted, and the topic stays closed afterwards. If a moderator sees this error, they lack the `moderate` permission in that space. |
-| This space is archived or locked and no longer accepts new content. | `jetonomy_space_restricted` | The space status is Archived or Locked, so it accepts no new topics or replies. Change the status on the space's edit screen. Neither status hides the space: it stays in listings (with an Archived or Locked badge), in the REST API and readable, and its visibility setting still decides who can see it. |
+| The conversation is closed and cannot receive more replies. | `jetonomy_post_closed` | The topic is closed. Members cannot reply. **Moderators can** - they see the composer and their reply is accepted, and the topic stays closed afterwards. If a moderator sees this error, they lack the `moderate` permission in that space. |
+| Archived or locked: it no longer accepts new content. | `jetonomy_space_restricted` | The space status is Archived or Locked, so it accepts no new topics or replies. Change the status on the space's edit screen. Neither status hides the space: it stays in listings (with an Archived or Locked badge), in the REST API and readable, and its visibility setting still decides who can see it. |
 | User is not a member of this space. | `jetonomy_not_member` | The space requires membership and the member has not joined. Either they join, or an admin adds them on the space's Members tab. |
 | You do not have permission to perform this action. | `jetonomy_forbidden` | The member lacks the permission this action needs. Check their space role and trust level at **Settings -> Permissions**. |
-| You have been banned from this space and cannot take part in it. | `jetonomy_user_space_banned` | A moderator banned the member from this one space. They can still use the rest of the community. Lift it at **Jetonomy -> Moderation -> Banned**. |
+| You have been banned here and cannot take part. | `jetonomy_user_space_banned` | A moderator banned the member from this one space. They can still use the rest of the community. Lift it at **Jetonomy -> Moderation -> Banned**. |
 | Sorry, you are not allowed to do that. | `rest_forbidden` | The request was not signed in, or its nonce was missing or expired. Signed-in members who lack a permission get `jetonomy_forbidden` instead. |
 | Accepted answers only apply to Q&A spaces. | `jetonomy_not_qa_space` | Accepting an answer only works in a Q&A space. |
 | Roadmap status only applies to Ideas spaces. | `jetonomy_not_ideas_space` | Roadmap status only applies in an Ideas space. |
-| This reply is not the accepted answer. | `jetonomy_not_accepted` |  |
+| Not the accepted answer. | `jetonomy_not_accepted` |  |
 | Invalid published_at: expected Y-m-d H:i:s or ISO 8601. | `jetonomy_invalid_published_at` |  |
 
 ## Moderation actions
@@ -61,7 +61,7 @@ The **Code** column is the identifier the REST API returns. You will see it in a
 | You cannot restrict your own account. | `jetonomy_cannot_ban_self` | You cannot ban your own account. |
 | Administrators cannot be restricted. | `jetonomy_cannot_ban_admin` | Site administrators cannot be banned from inside Jetonomy. Change their WordPress role first. |
 | Only an administrator can restrict a moderator. | `jetonomy_cannot_ban_moderator` | Moderators cannot be banned by another moderator. Demote them first. |
-| A moderator cannot restrict the owner, an admin or a moderator of this space. | `jetonomy_cannot_ban_space_staff` | A space moderator can ban only members and viewers of their space. Ask a space admin. |
+| A moderator cannot restrict the owner, an admin or another moderator here. | `jetonomy_cannot_ban_space_staff` | A space moderator can ban only members and viewers of their space. Ask a space admin. |
 | This person is not a member here. | `jetonomy_not_space_member` | A space moderator can ban only people on the space's member list. A space admin can ban anyone from the space. |
 | Failed to issue restriction. | `jetonomy_ban_failed` |  |
 | Failed to remove restriction. | `jetonomy_unban_failed` |  |
@@ -78,9 +78,9 @@ The **Code** column is the identifier the REST API returns. You will see it in a
 | Message | Code | What it means |
 |---|---|---|
 | That space no longer exists. | `jetonomy_space_not_found` | No space with that id or slug. Every route, ability and WP-CLI command that names a space gives this one code since 2.1.0. After changing a space slug, old links 404 until they are updated. |
-| A space must keep at least one admin. Promote someone else first. | `jetonomy_last_admin_required` | Every space keeps at least one admin. Promote someone else before removing or demoting the last one. |
+| At least one admin must stay. Promote someone else first. | `jetonomy_last_admin_required` | Every space keeps at least one admin. Promote someone else before removing or demoting the last one. |
 | You cannot remove your own admin role. Ask another admin to do it. | `jetonomy_cannot_self_demote` | You cannot remove your own admin role from a space - someone else has to. |
-| No one else can take over this space, so it cannot be transferred. An administrator must delete it permanently instead. | `jetonomy_no_successor` |  |
+| No one else can take it over, so it cannot be transferred. An administrator must delete it permanently instead. | `jetonomy_no_successor` |  |
 | Join request not found or already processed. | `jetonomy_join_request_not_found` |  |
 | Access rule not found. | `jetonomy_rule_not_found` |  |
 | Failed to create access rule. | `jetonomy_rule_create_failed` |  |

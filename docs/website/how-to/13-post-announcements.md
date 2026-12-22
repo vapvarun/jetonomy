@@ -45,7 +45,7 @@ Who counts as staff here:
 
 Members can still read the space. Take care with **Visibility**: **Hidden** spaces are invite only.
 
-> **Tip:** Ask members to follow the space. Followers get the "New post in subscribed space" notification. In the bell it is on by default. By email it is off until you tick it in **Jetonomy → Settings → Email → Notification Defaults**.
+> **Tip:** Ask members to follow the space. Followers get the "Posted where you follow" notification. In the bell it is on by default. By email it is off until you tick it in **Jetonomy → Settings → Email → Notification Defaults**.
 
 ## Step 3: Pin a topic
 
