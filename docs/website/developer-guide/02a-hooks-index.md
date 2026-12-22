@@ -140,7 +140,7 @@ Plugin version: 2.2.2 - 131 actions, 171 filters.
 | `jetonomy_vote_cast` |  | includes/models/class-vote.php |
 | `jetonomy_vote_retracted` |  | includes/models/class-vote.php |
 
-## Filters (171)
+## Filters (173)
 
 | Hook | Arguments | Fired from |
 |---|---|---|
@@ -182,6 +182,7 @@ Plugin version: 2.2.2 - 131 actions, 171 filters.
 | `jetonomy_community_notification_visible` | visible, viewer_id, targets | includes/notifications/class-community-notification-contract.php |
 | `jetonomy_companions` |  | includes/integrations/class-companion-registry.php |
 | `jetonomy_compose_label` | string $label, string $space_type | includes/functions.php (Jetonomy\compose_label) |
+| `jetonomy_content_can_access` | $allowed (bool, default: signed in), $user_id (int, 0 for a guest) | includes/class-visibility.php (Visibility::can_view) - asked only while the community is private; return false to hold a signed-in member out (REST answers 403 `jetonomy_community_forbidden`). |
 | `jetonomy_content_plain_backfill_batch_seconds` | $seconds (float, default 15.0) | includes/class-content-backfill.php (Content_Backfill::run_batch) |
 | `jetonomy_cron_batch_size` |  | includes/class-cron.php:121 |
 | `jetonomy_default_handle` | string $handle, string $display_name, int $exclude_id | includes/class-handles.php |
@@ -260,6 +261,7 @@ Plugin version: 2.2.2 - 131 actions, 171 filters.
 | `jetonomy_reputation_points_for` | $points, $action | includes/trust/class-reputation.php (Reputation::points_for) |
 | `jetonomy_reputation_points_map` |  | includes/trust/class-reputation.php:75 |
 | `jetonomy_reputation_pre_change` |  | includes/trust/class-reputation.php:210 |
+| `jetonomy_require_login_for_content` | $required (bool, default: Community Access is private) | includes/class-visibility.php (Visibility::get_mode) - a plugin that makes the whole site private returns true; return false at a later priority to keep the forums open. |
 | `jetonomy_reserved_display_names` | string[] $reserved, string $normalized | includes/functions.php:297 |
 | `jetonomy_resolve_mention_handles` | array $map, string[] $handles | includes/class-mentions.php:100 |
 | `jetonomy_rest_attachment_data` | $data (array), $object_type (string), $object_id (int) | includes/models/class-attachment.php (Attachment::for_rest) |
