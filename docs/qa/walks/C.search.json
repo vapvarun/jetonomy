@@ -1,106 +1,109 @@
 {
-  "journey": "C.search",
-  "free": "11e21b47",
-  "pro": "05e4a11",
-  "walked_at": "2026-11-07T20:02:08Z",
-  "walker": "release 2.0.7 free wave-2 walk (Sonnet)",
-  "env": {
-    "mode": "free stack (Pro inactive)",
-    "site": "http://localhost:8912",
-    "themes": [
-      "reign-theme"
-    ],
-    "viewports": [
-      1440,
-      390
-    ],
-    "schemes": [
-      "light"
-    ],
-    "browser": "Chromium via Playwright MCP",
-    "locale": "en_US"
+ "journey": "C.search",
+ "free": "ab0a6b35",
+ "pro": "5496b1f",
+ "walked_at": "2026-12-22T06:24:01Z",
+ "walker": "Sonnet walker B, Jetonomy 2.2.2 release scoped walk",
+ "env": {
+  "mode": "combo",
+  "site": "http://localhost:8195",
+  "themes": [
+   "reign-theme"
+  ],
+  "viewports": [
+   1440,
+   390
+  ],
+  "schemes": [
+   "light"
+  ],
+  "browser": "headless Chromium via chrome-devtools MCP",
+  "locale": "en_US"
+ },
+ "proposed_checks": [
+  "- `c-search.21` @member #ui #rest !refuse: a topic held for approval, a held reply and a private topic of another member -> their words return no result for guests and other members on the page, /search and the overlay.",
+  "- `c-search.22` @member #ui: c-search.2 says filters are 'removable' but the page offers only one 'Clear' for all of them -> state whether per-filter removal is part of the contract."
+ ],
+ "checks": {
+  "c-search.1": {
+   "result": "pass",
+   "evidence": "Guest 'dark mode': '5 results', 'Dark mode toggle in user preferences' first, matches highlighted with <mark>"
   },
-  "checks": {
-    "c-search.1": {
-      "result": "pass",
-      "evidence": "Guest 'dark mode': '6 results', exact-phrase titles first ('Dark mode toggle in user preferences' first); snippets highlighted (3 marks seen in the phpBB search)"
-    },
-    "c-search.2": {
-      "result": "pass",
-      "evidence": "As bob: tag=performance filter-only 46 results; author=grace 15; q=photography&author=grace 1 result; combo q=migration&tag=performance&author=david&date_from=2026-01-01 -> 0 results (no match). Filter chips/removal UI not inspected. Note: the form has tag/author text inputs plus date_from/date_to."
-    },
-    "c-search.3": {
-      "result": "pass",
-      "evidence": "sort=relevance: 'Dark mode toggle in user preferences' first; sort=newest: 'A dark-mode screenshot that finally looks right' first (newest); sort=votes: 'Dark mode toggle resets...' (9 votes) first - three different orders. Reply-count tie-break not inspected."
-    },
-    "c-search.4": {
-      "result": "pass",
-      "evidence": "REST /search?q=dark mode&sort=votes -> 200 total 6, first id 75 ('Dark mode toggle resets...') same as the page's votes order"
-    },
-    "c-search.5": {
-      "result": "pass",
-      "evidence": "Guest searches for CAB/Moderators' Room-only phrases -> 'No results for ...' (C.anon.search .3)"
-    },
-    "c-search.6": {
-      "result": "pass",
-      "evidence": "Guest GET /jetonomy/v1/search?q=onboarding&space_id=41 (Partner Program, private, publicly listed) and space_id=42 (Customer Advisory Board) -> 403 jetonomy_forbidden (same as GET /spaces/41/posts -> 403); space_id=43 and 44 (hidden) and 99999 (missing) -> identical 404 jetonomy_not_found 'Space not found.'; no result rows in any of them. The unscoped search for the phrase returns only public-space topics."
-    },
-    "c-search.7": {
-      "result": "pass",
-      "evidence": "Private-reply-only phrase returns no topic (C.anon.search .5, guest; bob not separately)"
-    },
-    "c-search.8": {
-      "result": "pass",
-      "evidence": "Tag counts match tag pages for guest and bob (C.anon.tag .5/.6)"
-    },
-    "c-search.9": {
-      "result": "pass",
-      "evidence": "q=a: page shows 'Search query must be at least 2 characters.'; q=zzzzqqqq: 'No results for \"zzzzqqqq\" Try different or fewer keywords, or browse the community.' with no length hint"
-    },
-    "c-search.10": {
-      "result": "pass",
-      "evidence": "/community/search/ with no query: 'Enter a search term above to find discussions, spaces, and tags.'"
-    },
-    "c-search.11": {
-      "result": "pass",
-      "evidence": "tag=performance with no text returns that tag's 46 topics (no error). Product inconsistency found: REST /search?author=7 (numeric id, no q) -> 400 'Search query must be at least 2 characters.' while ?author=maya (login) -> 200 with 18 results; wp jetonomy qa-actions SF1 ('author 7 -> 0 results') fails for the same reason"
-    },
-    "c-search.12": {
-      "result": "pass",
-      "evidence": "Arabic locale, test_moderator (logged-in member) searched تجربتي: '1 result', mark highlights the word, snippet direction rtl text-align start; Omar's topic found."
-    },
-    "c-search.13": {
-      "result": "pass",
-      "evidence": "Grace-style long title result wraps, no horizontal scroll at 1440/390 (C.anon.search .8)"
-    },
-    "c-search.14": {
-      "result": "pass",
-      "evidence": "New topic 'Zephyrwick' found immediately after creation (C.anon.search .10)"
-    },
-    "c-search.15": {
-      "result": "pass",
-      "evidence": "With 2,000 extra topics, bob searching 'the' gets '2196 results' in 116 ms, the first batch lists 25 rows and a Load More link (/community/search/?q=the&pg=2) that adds the next rows; opening ?pg=2 directly shows page two (still '2196 results') with Load More; REST /search?q=the reports X-WP-Total 2178 and 109 pages."
-    },
-    "c-search.16": {
-      "result": "pass",
-      "evidence": "Deleted topic no longer in results (C.anon.search .12)"
-    },
-    "c-search.17": {
-      "result": "pass",
-      "evidence": "390px search page no horizontal scroll (C.anon.search .13)"
-    },
-    "c-search.18": {
-      "result": "pass",
-      "evidence": "Dark mode at 390, /community/search/?q=maintenance: 2 <mark> highlights, text rgb(229,229,229) on highlight background rgb(75,65,48) = 7.95:1; screenshot dark-search-390.png."
-    },
-    "c-search.19": {
-      "result": "pass",
-      "evidence": "Long no-hit query shows 'No results for ...' without the 2-char hint"
-    },
-    "c-search.20": {
-      "result": "pass",
-      "evidence": "UI '6 results' for 'dark mode' equals REST /search?type=all totals posts 6 + spaces 0 + tags 0"
-    }
+  "c-search.2": {
+   "result": "pass",
+   "evidence": "bob q=knowledge&tag=performance&author=grace&date_from=2026-01-01 -> 1 result 'Best practice question about knowledge base'; Filters panel opens with tag/date values filled, each editable, one 'Clear' link removes all (no per-filter chips)"
   },
-  "proposed_checks": []
+  "c-search.3": {
+   "result": "pass",
+   "evidence": "Relevance [78,2,69,126,101]; Newest [69,2,126,101,78] by created date; Votes [69,78,126,101,2], tie at 0 votes ordered 2 replies before 0"
+  },
+  "c-search.4": {
+   "result": "pass",
+   "evidence": "REST /search?q=dark mode&sort=votes ids [69,78,126,101,2], total 5, same titles order as the page"
+  },
+  "c-search.5": {
+   "result": "pass",
+   "evidence": "Guest and carlos q=lanternfish (hidden 'Moderators' Room' + private 'Customer Advisory Board' fixtures) -> 'No results for \"lanternfish\"', no space name or title in the HTML; REST total 0"
+  },
+  "c-search.6": {
+   "result": "pass",
+   "evidence": "space_id of private-listed CAB/Partner Program -> 403 jetonomy_forbidden; hidden room -> 404 jetonomy_space_not_found, identical to id 99999; guest and carlos; no rows"
+  },
+  "c-search.7": {
+   "result": "pass",
+   "evidence": "bob, carlos, guest q=kestrelmint (only in a private reply of a public topic) -> 0 results"
+  },
+  "c-search.8": {
+   "result": "pass",
+   "evidence": "/community/tag/billing/: guest and carlos '32 topics' (DB public published = 32), bob '36 topics' (32 + 4 in his private spaces); no hidden/CAB titles"
+  },
+  "c-search.9": {
+   "result": "pass",
+   "evidence": "q=a shows 'Search query must be at least 2 characters.'; qzxvbnm shows 'Try different or fewer keywords, or browse the community.' with no length hint"
+  },
+  "c-search.10": {
+   "result": "pass",
+   "evidence": "Empty query page: 'Enter a search term above to find discussions, spaces, and tags.'"
+  },
+  "c-search.11": {
+   "result": "pass",
+   "evidence": "bob filter-only tag=performance -> 27 results, no error"
+  },
+  "c-search.12": {
+   "result": "pass",
+   "evidence": "Arabic word 'الفواتير' finds the Arabic topic; title and excerpt computed direction rtl (fixture created by omar for this walk)"
+  },
+  "c-search.13": {
+   "result": "pass",
+   "evidence": "~150-char title + long unbroken URL: scrollWidth=clientWidth at 1440 and 390"
+  },
+  "c-search.14": {
+   "result": "pass",
+   "evidence": "bob created 'Brambleberry sync...' via REST and found it at once"
+  },
+  "c-search.15": {
+   "result": "pass",
+   "evidence": "q=the: 54 results, page links ?q=the&pg=2 and pg=3 open"
+  },
+  "c-search.16": {
+   "result": "pass",
+   "evidence": "after bob deleted the topic, REST total 0 and page 'No results for'"
+  },
+  "c-search.17": {
+   "result": "pass",
+   "evidence": "390px: scrollWidth 390, input 31..359; type pills scroll inside their own strip"
+  },
+  "c-search.18": {
+   "result": "pass",
+   "evidence": "Reign dark toggle: highlighted words stay readable (light text on dark amber), screenshot viewed"
+  },
+  "c-search.19": {
+   "result": "pass",
+   "evidence": "long no-hit query shows 'No results for ...' without the 2-character hint"
+  },
+  "c-search.20": {
+   "result": "pass",
+   "evidence": "header '54 results' = REST type=all totals posts 41 + spaces 9 + categories 4 + tags 0, same on pages 2 and 3"
+  }
+ }
 }

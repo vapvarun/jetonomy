@@ -280,6 +280,11 @@ A demo community any site can show, mature spaces, tags and sharing for the mobi
 * Fix      - A reported reply waiting in the moderation queue shows how many open reports it has.
 * Fix      - A topic created through the REST API or an ability always takes its space's post type, so it is never stored with a blank or wrong type.
 * Fix      - On MariaDB and MySQL before 8.0.17, the database check no longer rebuilds two invite-link columns on every run.
+* Fix      - On WordPress 6.7 and 6.8, the database check no longer rebuilds 24 status and type columns on every run.
+* Fix      - A moderator of a single space who opens the Awaiting approval link lands on that tab, not on an empty Flags tab.
+* Fix      - On phones, the + in the bottom bar stays visible while you are writing a new topic.
+* Fix      - Adding an Everyone or Logged In rule to a private space now asks with what the rule really allows, such as read only.
+* Security - The moderation queue API no longer sends the username, profile link or id of an anonymous author to staff who may not reveal them.
 * Dev      - DELETE /admin/demo-data answers 409 jetonomy_demo_owner_content until it gets force=true; wp jetonomy demo-cleanup asks, and --yes answers.
 * Dev      - The jetonomy_demo_seed_extra filter receives poll_topics, the topics whose demo content asks for a poll.
 * Dev      - The compose-topic block and shortcode no longer take a types attribute; the space decides the post type.

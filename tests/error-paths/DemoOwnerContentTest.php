@@ -101,6 +101,7 @@ class DemoOwnerContentTest extends WP_UnitTestCase {
 		$this->assertSame( 0, $this->rows( 'posts' ) );
 	}
 
+	/** @covers-existing Seeding was already idempotent; this pins it while the seeder changes. */
 	public function test_seeding_twice_makes_no_duplicates(): void {
 		Demo_Seeder::import( $this->admin, true );
 		$first = array( $this->rows( 'spaces' ), $this->rows( 'posts' ), $this->rows( 'categories' ), count( get_users( array( 'meta_key' => 'jetonomy_demo_user' ) ) ) );

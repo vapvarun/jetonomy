@@ -1,99 +1,98 @@
 {
-  "journey": "C.gating.surfaces-agree",
-  "free": "8635a1b4",
-  "pro": "64cbeb2",
-  "walked_at": "2026-12-16T15:01:04Z",
-  "walker": "QA-WC agent, Jetonomy 2.2.1 release walk",
-  "env": {
-    "mode": "combo",
-    "site": "https://forums.local",
-    "themes": [
-      "reign-theme"
-    ],
-    "viewports": [
-      1440,
-      390
-    ],
-    "schemes": [
-      "light",
-      "dark"
-    ],
-    "browser": "headless Chromium via chrome-devtools MCP",
-    "locale": "en_US"
+ "journey": "C.gating.surfaces-agree",
+ "free": "ab0a6b35",
+ "pro": "5496b1f",
+ "walked_at": "2026-12-22T06:25:31Z",
+ "walker": "Sonnet walker B, Jetonomy 2.2.2 release scoped walk",
+ "env": {
+  "mode": "combo",
+  "site": "http://localhost:8195",
+  "themes": [
+   "reign-theme"
+  ],
+  "viewports": [
+   1440,
+   390
+  ],
+  "schemes": [
+   "light"
+  ],
+  "browser": "headless Chromium via chrome-devtools MCP",
+  "locale": "en_US"
+ },
+ "proposed_checks": [],
+ "checks": {
+  "c-gating-surfaces-agree.1": {
+   "result": "pass",
+   "evidence": "bob on CAB space page: 'Customer Advisory Board is invite-only. You need an invitation to join.' + title/description, no topics; hidden 'Moderators' Room' -> 404 'Space not found.', same as a missing space"
   },
-  "checks": {
-    "c-gating-surfaces-agree.1": {
-      "result": "pass",
-      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] bob GET /community/s/customer-advisory-board/ -> 200 page without topics; /community/s/moderators-room/ -> 404 \"Page not available\", identical to a nonexistent space URL. The invite-only message text was not read."
-    },
-    "c-gating-surfaces-agree.2": {
-      "result": "pass",
-      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] bob GET the Customer Advisory Board topic URL -> 404 with title \"Page not available\", the same as a missing topic; the title does not reveal it."
-    },
-    "c-gating-surfaces-agree.3": {
-      "result": "pass",
-      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] bob search \"Q1 roadmap draft for review\" -> \"No results for ...\" (the query only appears in the echoed heading)."
-    },
-    "c-gating-surfaces-agree.4": {
-      "result": "pass",
-      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] A tag used in topics of spaces bob cannot read: /community/tag/qawcoldtag/ as bob reads \"qawcoldtag 0 topics ... No topics with this tag yet.\" and lists none of the three topics, so the tag count excludes them."
-    },
-    "c-gating-surfaces-agree.5": {
-      "result": "pass",
-      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] bob community home: no \"Q1 roadmap draft\" title; Customer Advisory Board appears once (the locked card); Moderators' Room does not appear. Trending widget not read separately."
-    },
-    "c-gating-surfaces-agree.6": {
-      "result": "pass",
-      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] Guest: /community-sitemap.xml and its child sitemaps contain no customer-advisory-board, moderators-room or my private test-space URLs; GET /updates?scope=global&since=... -> 401 \"You must be logged in.\" (the check text omits that `since` is required; without it 400)."
-    },
-    "c-gating-surfaces-agree.7": {
-      "result": "pass",
-      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] test_subscriber: GET /posts/479 (Partner Program) -> 404; GET /posts/479/replies -> 404; GET /spaces/37, /spaces/37/posts, /search?space_id=37 -> 403 jetonomy_forbidden; the hidden space 39 and id 99999 -> identical 404 \"Space not found.\" for /spaces/{id} and /posts."
-    },
-    "c-gating-surfaces-agree.8": {
-      "result": "pass",
-      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] Guest GET /updates?scope=post&id=480&since=... (private post) -> 404 jetonomy_not_found \"Topic not found.\"; on a public topic (489) -> 200 with a list of ids."
-    },
-    "c-gating-surfaces-agree.9": {
-      "result": "pass",
-      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] Guest opening /community/s/partner-program/ with the setting off -> 200 serving the Community home with no Partner Program card or title."
-    },
-    "c-gating-surfaces-agree.10": {
-      "result": "pass",
-      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] With Settings guest_private_teasers on (changed and restored): guest page titled \"Partner Program\" shows \"Partner Program is private. Log in to request access.\" and no topics (0 occurrences of a topic title). Option restored to its original unset state."
-    },
-    "c-gating-surfaces-agree.11": {
-      "result": "pass",
-      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] alice (member of Partner Program): GET /posts/479, /spaces/37/posts and /search?space_id=37 all return the referral topic (200)."
-    },
-    "c-gating-surfaces-agree.12": {
-      "result": "pass",
-      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] test_moderator GET /posts/481 and /spaces/39/posts in the hidden Moderators' Room -> 200; bob GET /posts/481 -> 404."
-    },
-    "c-gating-surfaces-agree.13": {
-      "result": "pass",
-      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] Removed alice from Partner Program: GET /posts/479 -> 404, /spaces/37/posts -> 403, /search -> 403 together on the next request; she was re-added afterwards as member (joined_at is now new)."
-    },
-    "c-gating-surfaces-agree.14": {
-      "result": "pass",
-      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] A topic created while its space was public (visible to bob: GET 200, in search, in the space list, on the tag page) vanished from every surface once the space was switched to private: post 404, search 0 hits, space list 403, tag page 0, sitemaps 0."
-    },
-    "c-gating-surfaces-agree.15": {
-      "result": "pass",
-      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] 2000 topics across two private spaces: bob's community home loads in 91ms with no leak, search for their unique word shows \"No results\", REST search pages 1-3 return 0 hits for bob (admin sees 2000), and bob's /posts feed contains none."
-    },
-    "c-gating-surfaces-agree.16": {
-      "result": "pass",
-      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] Guest GET /community/s/partner-program/ with the locked preview off -> title \"Community - Jetonomy Community\" (no space name)."
-    },
-    "c-gating-surfaces-agree.17": {
-      "result": "pass",
-      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] Same guest page: contains \"This space is private. Log in to see it.\" and zero occurrences of \"Partner Program\" or its description text in the markup; the Customer Advisory Board URL likewise returns zero occurrences of its name."
-    },
-    "c-gating-surfaces-agree.18": {
-      "result": "pass",
-      "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] A user with a custom role that has no WordPress read capability opens a public open space: no Join button and no New Topic/Ask button (only Follow); POST /spaces/{id}/members -> 403 and POST /spaces/{id}/posts -> 403 jetonomy_forbidden."
-    }
+  "c-gating-surfaces-agree.2": {
+   "result": "pass",
+   "evidence": "CAB topic URL -> 404 'Topic not found', identical to a missing topic; title 'Page not available – Jet App Test' (guest too)"
   },
-  "proposed_checks": []
+  "c-gating-surfaces-agree.3": {
+   "result": "pass",
+   "evidence": "q=lanternfish as bob/carlos/guest -> 'No results'"
+  },
+  "c-gating-surfaces-agree.4": {
+   "result": "pass",
+   "evidence": "billing tag used by CAB, hidden room and Partner Program topics: non-members see none of them, count stays 32 (DB public = 32)"
+  },
+  "c-gating-surfaces-agree.5": {
+   "result": "pass",
+   "evidence": "home, Trending widget, search: no CAB topic title; CAB shows as a space card to members only; hidden room absent"
+  },
+  "c-gating-surfaces-agree.6": {
+   "result": "pass",
+   "evidence": "community-sitemap spaces/posts files list none of the private/hidden topics or spaces; /updates?scope=global as guest -> 401 jetonomy_unauthorized"
+  },
+  "c-gating-surfaces-agree.7": {
+   "result": "pass",
+   "evidence": "carlos (non-member): /posts/{PP} and /replies 404; /spaces/{PP}, /posts, /search?space_id -> 403 jetonomy_forbidden; hidden room and 99999 -> 404 jetonomy_space_not_found, same body"
+  },
+  "c-gating-surfaces-agree.8": {
+   "result": "pass",
+   "evidence": "/updates scope=post on private-space, hidden-space and private topics -> 404 jetonomy_not_found; public topic -> 200"
+  },
+  "c-gating-surfaces-agree.9": {
+   "result": "pass",
+   "evidence": "guest, teaser off: Partner Program page shows 'This space is private. Log in to see it.' with no name"
+  },
+  "c-gating-surfaces-agree.10": {
+   "result": "pass",
+   "evidence": "set guest_private_teasers=1: 'Partner Program is private. Log in to request access.' + description, no topics on page/search/tag/home; setting removed again"
+  },
+  "c-gating-surfaces-agree.11": {
+   "result": "pass",
+   "evidence": "alice sees PP topic on space page, search, tag (36), REST post and list: all agree"
+  },
+  "c-gating-surfaces-agree.12": {
+   "result": "pass",
+   "evidence": "test_moderator (site Editor) sees hidden-room topic on page, search, tag, REST; bob gets 404/none on each"
+  },
+  "c-gating-surfaces-agree.13": {
+   "result": "pass",
+   "evidence": "removed bob from Partner Program: page, search, tag (36->35), REST (404/403) all dropped it on the next load; re-added"
+  },
+  "c-gating-surfaces-agree.14": {
+   "result": "pass",
+   "evidence": "new public space with topic visible to carlos everywhere, then flipped to private: page hides it, search/tag none, REST 404/403, sitemap none"
+  },
+  "c-gating-surfaces-agree.15": {
+   "result": "pass",
+   "evidence": "2000 topics seeded into CAB: guest/carlos home, search p1/p2, tag p1/p2, tag filter p2 and REST offset=20 leak nothing; member elena sees 2000 results; rows removed"
+  },
+  "c-gating-surfaces-agree.16": {
+   "result": "pass",
+   "evidence": "guest on private-listed space URL, teaser off: <title> 'Community – Jet App Test'"
+  },
+  "c-gating-surfaces-agree.17": {
+   "result": "pass",
+   "evidence": "page shows only 'This space is private'; markup has neither space name nor description (only the slug from the typed URL)"
+  },
+  "c-gating-surfaces-agree.18": {
+   "result": "pass",
+   "evidence": "user with only a role lacking 'read': no Join button, no New Topic (new/ page: 'You do not have permission to post in this space.'), POST members and posts -> 403 jetonomy_forbidden"
+  }
+ }
 }

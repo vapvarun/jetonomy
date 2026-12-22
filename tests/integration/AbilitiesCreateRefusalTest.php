@@ -68,6 +68,7 @@ class AbilitiesCreateRefusalTest extends WP_UnitTestCase {
 		$this->assertNull( Post::find_by_slug( sanitize_title( $title ) ), 'a refused topic is not created' );
 	}
 
+	/** @covers-existing The allowed path, which worked before the filter existed. */
 	public function test_no_refusal_creates_the_topic(): void {
 		$title = 'Allowed topic ' . uniqid();
 		$made  = $this->topic( $title );

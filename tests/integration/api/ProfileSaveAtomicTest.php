@@ -89,6 +89,7 @@ class ProfileSaveAtomicTest extends WP_UnitTestCase {
 		$this->assertSame( 'Jordan Ellis', get_userdata( $user_id )->display_name );
 	}
 
+	/** @covers-existing The negative case: another member never saw these fields, before or after. */
 	public function test_another_members_profile_never_carries_their_name_parts(): void {
 		$other = self::factory()->user->create( array( 'first_name' => 'Secret', 'last_name' => 'Surname', 'nickname' => 'sneaky' ) );
 		wp_set_current_user( self::factory()->user->create() );

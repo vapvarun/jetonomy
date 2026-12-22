@@ -1,101 +1,105 @@
 {
-  "journey": "C.site.host-integrations",
-  "free": "9e7c0f76",
-  "pro": "1384326",
-  "walked_at": "2026-12-10T03:47:05Z",
-  "walker": "W1 (Claude)",
-  "env": {
-    "mode": "combo",
-    "site": "http://buddynext.local",
-    "themes": [
-      "reign-theme"
-    ],
-    "viewports": [
-      1280
-    ],
-    "schemes": [
-      "light"
-    ],
-    "browser": "chrome-devtools MCP",
-    "locale": "en_US"
+ "journey": "C.site.host-integrations",
+ "free": "ab0a6b35",
+ "pro": "5496b1f",
+ "walked_at": "2026-12-22T06:46:20Z",
+ "walker": "Sonnet walker A, Jetonomy 2.2.2 release scoped walk",
+ "env": {
+  "mode": "combo",
+  "site": "http://localhost:8195",
+  "themes": [
+   "reign-theme"
+  ],
+  "viewports": [
+   1440,
+   390
+  ],
+  "schemes": [
+   "light",
+   "dark (checks that name it)"
+  ],
+  "browser": "headless Chromium via chrome-devtools MCP; REST/CLI checks via curl and WP-CLI",
+  "locale": "en_US"
+ },
+ "proposed_checks": [
+  "Linking a BP group with existing members backfills space members; group privacy change syncs space visibility/join_policy (no check line)."
+ ],
+ "checks": {
+  "c-site-host-integrations.1": {
+   "result": "pass",
+   "evidence": "Reign: /community/ font Inter as theme body; --jt-accent #1d76da equals --reign-colors-theme; container 1140px default; custom width applied (check 3); Jetonomy sidebar 280px."
   },
-  "checks": {
-    "c-site-host-integrations.1": {
-      "result": "pass",
-      "evidence": "bob on Reign at 1440 /community/: body, headings and .jt-app all use the theme font stack (Inter, -apple-system...), container 1170px (theme default). After setting a custom width 1280 in Settings > Appearance, reload showed .jt-app 1280px wide. Colours not compared against Reign tokens (accent #1d76da is Jetonomy's own default)."
-    },
-    "c-site-host-integrations.2": {
-      "result": "blocked",
-      "evidence": "BuddyX and Twenty Twenty-Five would need a theme switch on the shared site; not allowed."
-    },
-    "c-site-host-integrations.3": {
-      "result": "pass",
-      "evidence": "Admin set Container Width to Custom 1280 and Layout Density to Spacious via the real form, 'Settings saved.'; bob's /community/ on reload showed .jt-app 1280px and data-jt-density=spacious with no stale cache. Restored to Theme Default and Comfortable and confirmed in the option."
-    },
-    "c-site-host-integrations.4": {
-      "result": "blocked",
-      "evidence": "BuddyPress is not installed on this site (BuddyNext is the host); no BuddyPress profile tab exists."
-    },
-    "c-site-host-integrations.5": {
-      "result": "blocked",
-      "evidence": "No BuddyPress on this site."
-    },
-    "c-site-host-integrations.6": {
-      "result": "blocked",
-      "evidence": "With BuddyPress absent the Integrations tab shows only the two Learnomy checkboxes (auto-create space, public free-course spaces; both unchecked) and no BuddyPress options, which is the 'BP off' half; the BP Groups active half (two checked boxes) cannot be run."
-    },
-    "c-site-host-integrations.7": {
-      "result": "blocked",
-      "evidence": "No BuddyPress Groups on this site."
-    },
-    "c-site-host-integrations.8": {
-      "result": "blocked",
-      "evidence": "No BuddyPress Groups on this site."
-    },
-    "c-site-host-integrations.9": {
-      "result": "blocked",
-      "evidence": "Fluent Community is not installed."
-    },
-    "c-site-host-integrations.10": {
-      "result": "blocked",
-      "evidence": "Needs deactivating plugins; not allowed on the shared site. BuddyPress and Fluent are already absent and /community/ loads with no error for guest, bob and admin."
-    },
-    "c-site-host-integrations.11": {
-      "result": "blocked",
-      "evidence": "Reign and BuddyX dark mode toggles were not exercised (BuddyX needs a theme switch)."
-    },
-    "c-site-host-integrations.12": {
-      "result": "pass",
-      "evidence": "Reign only (other themes need a switch): bob at 390x844 on /community/ and on the 159-char topic: scrollWidth 390, no Jetonomy button/input under 40px tall except one 18px checkbox inside a 67px label on the topic page, no non-inline link under 24px."
-    },
-    "c-site-host-integrations.13": {
-      "result": "pass",
-      "evidence": "bob opened topic 5960 (159-char title, General Discussion) on boxed Reign at 1440: title wraps inside the app box (right edge 841 of 1298); at 390 the title right edge is 342 and scrollWidth 390. The 100-character URL case not separately tested."
-    },
-    "c-site-host-integrations.14": {
-      "result": "blocked",
-      "evidence": "Switching the site language to Arabic changes the shared site; not done."
-    },
-    "c-site-host-integrations.15": {
-      "result": "blocked",
-      "evidence": "Maintenance mode is site-wide; not toggled."
-    },
-    "c-site-host-integrations.16": {
-      "result": "blocked",
-      "evidence": "'Community as homepage' changes the shared site's root URL; not toggled."
-    },
-    "c-site-host-integrations.17": {
-      "result": "blocked",
-      "evidence": "Needs BuddyX active (theme switch). On Reign the Layout card shows Container Width (Theme Default, Full Width, Custom width), Page Padding and Layout Density, and no sidebar setting."
-    },
-    "c-site-host-integrations.18": {
-      "result": "blocked",
-      "evidence": "Divi theme is not installed."
-    },
-    "c-site-host-integrations.19": {
-      "result": "blocked",
-      "evidence": "Divi theme is not installed."
-    }
+  "c-site-host-integrations.2": {
+   "result": "untested",
+   "evidence": "BuddyX not installed. TT25 admin preview observed: one h1 Community, no sidebar clash, 390 no overflow, no control under 40px."
   },
-  "proposed_checks": []
+  "c-site-host-integrations.3": {
+   "result": "pass",
+   "evidence": "Appearance: width 900 + compact saved in UI; after reload .jt-app 900px, data-jt-density=compact, font 13.8px. Restored."
+  },
+  "c-site-host-integrations.4": {
+   "result": "pass",
+   "evidence": "/members/bob/forum/ (tab labelled Forum): 14 topics, 91 replies, 798 reputation, L4, matching /community/u/bob/ and DB; Replies subtab lists replies."
+  },
+  "c-site-host-integrations.5": {
+   "result": "pass",
+   "evidence": "/members/t_m6/forum/ shows 'No forum topics yet.', 0 topics, no PHP notice."
+  },
+  "c-site-host-integrations.6": {
+   "result": "untested",
+   "evidence": "Turning BuddyPress off is forbidden (second walker). Observed Settings > Integrations with jetonomy_bp_broadcast and comment bridge checked."
+  },
+  "c-site-host-integrations.7": {
+   "result": "pass",
+   "evidence": "Group linked via 'Create new discussion forum'; maya/alice backfilled by jetonomy_bp_sync_group_members; bob Join Group became space member; archived and locked spaces: group joined, space not (log 'This space is archived or locked'). Group set private -> space private + approval."
+  },
+  "c-site-host-integrations.8": {
+   "result": "pass",
+   "evidence": "Group linked to Off-Topic Lounge; space-banned omar joined group, not the space ('You cannot join this space.' logged). Test ban removed."
+  },
+  "c-site-host-integrations.9": {
+   "result": "untested",
+   "evidence": "Fluent Community not installed."
+  },
+  "c-site-host-integrations.10": {
+   "result": "untested",
+   "evidence": "Deactivating plugins forbidden."
+  },
+  "c-site-host-integrations.11": {
+   "result": "untested",
+   "evidence": "BuddyX not installed. Reign dark toggle: cards dark, space title contrast 10.25:1."
+  },
+  "c-site-host-integrations.12": {
+   "result": "untested",
+   "evidence": "BuddyX not installed. Reign 390: /community/ and long topic scrollWidth 390, no control under 40px; TT25 same."
+  },
+  "c-site-host-integrations.13": {
+   "result": "pass",
+   "evidence": "158-char title with long URL: h1 wraps, body scrollWidth==clientWidth, no page overflow."
+  },
+  "c-site-host-integrations.14": {
+   "result": "untested",
+   "evidence": "Switching site language to Arabic is site-wide; would disrupt the other walker."
+  },
+  "c-site-host-integrations.15": {
+   "result": "untested",
+   "evidence": "No maintenance-mode plugin; site-wide effect."
+  },
+  "c-site-host-integrations.16": {
+   "result": "untested",
+   "evidence": "Maintenance half not run. 'Community as Homepage' set in UI -> / shows community with space cards; reverted."
+  },
+  "c-site-host-integrations.17": {
+   "result": "untested",
+   "evidence": "BuddyX not installed."
+  },
+  "c-site-host-integrations.18": {
+   "result": "untested",
+   "evidence": "Divi not installed."
+  },
+  "c-site-host-integrations.19": {
+   "result": "untested",
+   "evidence": "Divi not installed."
+  }
+ }
 }

@@ -83,8 +83,8 @@
 			rulePreview: {
 				whoFallback: __( 'People who match this rule', 'jetonomy' ),
 				chooseType:  __( 'Choose who this rule lets in. Nothing changes until you add the rule.', 'jetonomy' ),
-				/* translators: 1: who the rule matches (e.g. "Everyone"), 2: space label, lowercase. */
-				confirmOpen: __( '%1$s will be let in to this private %2$s and can take part right away. Continue?', 'jetonomy' ),
+				/* translators: 1: who the rule matches (e.g. "Everyone"), 2: space label, lowercase, 3: what they may do (e.g. "read and report posts and replies"). */
+				confirmOpen: __( '%1$s will be let in to this private %2$s and can %3$s right away. Continue?', 'jetonomy' ),
 				confirmOpenLabel: __( 'Add rule', 'jetonomy' ),
 				/* translators: %s: the rule in plain words, e.g. "Everyone can read, post, reply, vote and report." */
 				added:       __( 'Rule added: %s', 'jetonomy' ),
@@ -1286,7 +1286,8 @@
 				var opensAll  = ('everyone' === ruleType || 'logged_in' === ruleType) && '1' === String($btn.data('private'));
 				var asked     = opensAll
 					? self.confirmAsync(
-						(i18n.confirmOpen || '').replace('%1$s', $('#rule-type option:selected').text()).replace('%2$s', SPACE),
+						(i18n.confirmOpen || '').replace('%1$s', $('#rule-type option:selected').text()).replace('%2$s', SPACE)
+							.replace('%3$s', ((i18n.grants || {})[$('#rule-grants').val()]) || (i18n.grants || {}).read || ''),
 						{ confirmLabel: i18n.confirmOpenLabel }
 					)
 					: Promise.resolve(true);

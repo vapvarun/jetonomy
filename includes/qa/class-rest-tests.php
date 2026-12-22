@@ -1361,6 +1361,8 @@ class REST_Tests {
 		global $wpdb;
 		// The admin is the main sender, so the test member's new-member topic limit stays for the approval tests.
 		$uid   = 1;
+		// Posting earns the admin reputation and deleting the topic keeps it (by design), so give it back at the end.
+		$rep_was = (int) ( \Jetonomy\Models\UserProfile::find_by_user( $uid )->reputation ?? 0 );
 		$posts = \Jetonomy\table( 'posts' );
 		$key   = 'qa-idem-' . wp_generate_password( 12, false );
 		$title = 'QA idempotent ' . $key;
@@ -1472,6 +1474,10 @@ class REST_Tests {
 		$bad_req->set_header( 'Idempotency-Key', 'no spaces!' );
 		$hb = rest_do_request( $bad_req );
 		$this->check( 'ID8: a malformed Idempotency-Key header is refused with 400 and creates nothing', 400 === $hb->get_status(), "HTTP {$hb->get_status()}" );
+		$rep_now = (int) ( \Jetonomy\Models\UserProfile::find_by_user( $uid )->reputation ?? 0 );
+		if ( $rep_now !== $rep_was ) {
+			\Jetonomy\Models\UserProfile::_apply_reputation_delta( $uid, $rep_was - $rep_now );
+		}
 		wp_set_current_user( $this->test_user_id );
 	}
 
@@ -1565,6 +1571,12 @@ class REST_Tests {
 
 			// Remove what was planted, whatever the erase did to it (anonymized rows stay behind by design).
 			foreach ( $planted as $c ) {
+				// The erase hands a planted space to a site admin, so purge it the real way: a raw row delete left that
+				// hand-over membership and its activity row behind on every run.
+				if ( \Jetonomy\table( 'spaces' ) === $c['table'] && ! empty( $c['pk']['id'] ) ) {
+					\Jetonomy\Space_Purge::purge( (int) $c['pk']['id'] );
+					continue;
+				}
 				$wpdb->delete( $c['table'], $c['pk'] ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 			}
 			if ( ! $delete_account ) {

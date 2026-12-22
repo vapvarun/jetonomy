@@ -409,6 +409,12 @@ class Moderation_Controller extends Base_Controller {
 		// wrote the thing you are about to approve, spam or trash is close to
 		// useless, and the decision often turns on exactly that. Batch-loaded via
 		// the shared helper: one query for the page, never a get_userdata() per row.
+		foreach ( $page as $row ) {
+			// The raw row goes out as-is, so a masked anonymous author loses the id too, and enrichment then loads no one.
+			if ( ! empty( $row->is_anonymous ) && isset( $row->author_id ) && 0 === \Jetonomy\Author::for_display( (int) $row->author_id, $row )['id'] ) {
+				$row->author_id = 0;
+			}
+		}
 		$page = $this->enrich_with_author( $page );
 
 		$response = $this->paginated_response(

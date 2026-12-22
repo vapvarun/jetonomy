@@ -64,7 +64,9 @@ class Template_Loader {
 				if ( count( $mod_space_ids ) === 1 ) {
 					$mod_first = \Jetonomy\Models\Space::find( (int) $mod_space_ids[0] );
 					if ( $mod_first ) {
-						wp_safe_redirect( route_url( 'space-moderation', $mod_first->slug ) );
+						// Keep the tab a link asked for (?view=approvals from a notice or the header badge).
+						$mod_keep = array_intersect_key( wp_unslash( $_GET ), array_flip( array( 'view', 'status' ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+						wp_safe_redirect( add_query_arg( array_map( 'sanitize_key', $mod_keep ), route_url( 'space-moderation', $mod_first->slug ) ) );
 						exit;
 					}
 				}

@@ -60,6 +60,8 @@ class SchemaColumnRepairTest extends WP_UnitTestCase {
 	 * A schema pass on tables that are already up to date changes nothing. On MariaDB and MySQL before 8.0.17 an
 	 * integer column reports its display width (int(11)), and dbDelta re-ALTERed every column written without one on
 	 * every pass: slow table rebuilds on big sites, and an implicit commit mid-request.
+	 *
+	 * @covers-existing On WordPress 6.9+ this held before; on 6.7 and 6.8 it fails on the old uppercase enum types.
 	 */
 	public function test_an_up_to_date_schema_runs_no_alter(): void {
 		$alters = array();

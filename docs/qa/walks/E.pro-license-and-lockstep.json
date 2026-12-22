@@ -1,82 +1,85 @@
 {
-  "journey": "E.pro-license-and-lockstep",
-  "free": "9e7c0f76",
-  "pro": "1384326",
-  "walked_at": "2026-12-10T03:34:55Z",
-  "walker": "W3 wp-cli/REST/file walk (Claude)",
-  "env": {
-    "mode": "combo",
-    "site": "http://buddynext.local",
-    "themes": [
-      "reign-theme"
-    ],
-    "viewports": [
-      1280,
-      390
-    ],
-    "schemes": [
-      "light"
-    ],
-    "browser": "none (wp-cli + REST app-password + DB/file reads)",
-    "locale": "en_US"
+ "journey": "E.pro-license-and-lockstep",
+ "free": "ab0a6b35",
+ "pro": "5496b1f",
+ "walked_at": "2026-12-22T06:46:20Z",
+ "walker": "Sonnet walker A, Jetonomy 2.2.2 release scoped walk",
+ "env": {
+  "mode": "combo",
+  "site": "http://localhost:8195",
+  "themes": [
+   "reign-theme"
+  ],
+  "viewports": [
+   1440,
+   390
+  ],
+  "schemes": [
+   "light",
+   "dark (checks that name it)"
+  ],
+  "browser": "headless Chromium via chrome-devtools MCP; REST/CLI checks via curl and WP-CLI",
+  "locale": "en_US"
+ },
+ "proposed_checks": [
+  "Define the expected behaviour when Free is newer than Pro (warning or not); checks .1/.10 currently contradict a Free-only patch release."
+ ],
+ "checks": {
+  "e-pro-license-and-lockstep.1": {
+   "result": "fail",
+   "evidence": "free:2.2.2 pro:2.2.1. Literal check fails; the release as tasked pairs these two versions - owner to confirm intended."
   },
-  "checks": {
-    "e-pro-license-and-lockstep.1": {
-      "result": "pass",
-      "evidence": "wp eval: free:2.2.0 pro:2.2.0 (JETONOMY_VERSION / JETONOMY_PRO_VERSION identical)."
-    },
-    "e-pro-license-and-lockstep.2": {
-      "result": "blocked",
-      "evidence": "Needs Jetonomy Free deactivated on the live shared site and wp-admin notice read in a browser; deactivating plugins is not allowed. Dev to run on a throwaway stack."
-    },
-    "e-pro-license-and-lockstep.3": {
-      "result": "blocked",
-      "evidence": "Half done: with both active GET /wp-json/jetonomy/v1/ -> 200 and /wp-json/jetonomy-pro/v1/ -> 200 (namespaces jetonomy/v1 and jetonomy-pro/v1 in the index). The free-deactivated half needs a plugin deactivation, not allowed here."
-    },
-    "e-pro-license-and-lockstep.4": {
-      "result": "pass",
-      "evidence": "php ../jetonomy/bin/audit-rest-routes.php includes/ (run in the Pro repo): 'audit-rest-routes: OK (no mutation routes missing REST_Auth)'."
-    },
-    "e-pro-license-and-lockstep.5": {
-      "result": "blocked",
-      "evidence": "Needs a valid live licence key and the License screen in a browser; none is stored here (option jetonomy-pro_license_key is empty, License::is_valid() false). No key available to a walker."
-    },
-    "e-pro-license-and-lockstep.6": {
-      "result": "blocked",
-      "evidence": "Needs the License tab in a browser to read the Invalid/Expired text and the Renew button (needs browser). Code check: License::RENEW_URL = https://wbcomdesigns.com/profile/license-keys/ and features_enabled() returns true always, matching 'Pro features stay on'."
-    },
-    "e-pro-license-and-lockstep.7": {
-      "result": "fail",
-      "evidence": "Runbook text is stale vs 2.2.0: includes/license/class-license.php features_enabled() returns true unconditionally ('a missing, expired or revoked licence stops updates, never features (owner decision, 2026-11-22)') and can_use_extension() just returns it, so there is no 30-day grace period, no 'days left' warning and no day-31 gating to walk. On this site License::is_valid() is false (no key), is_expired() false, grace option jetonomy-pro_license_grace_started absent, and all 17 extensions are enabled and usable. Runbook check needs rewriting to the updates-only model."
-    },
-    "e-pro-license-and-lockstep.8": {
-      "result": "blocked",
-      "evidence": "Needs the Extensions page in a browser to see the cards (needs browser). CLI side: extension list shows 17 extensions, licensed=yes for every one with no tier column, and all are currently enabled."
-    },
-    "e-pro-license-and-lockstep.9": {
-      "result": "blocked",
-      "evidence": "Needs the admin Plugins/updates screen and a store with a newer version. Code only: jetonomy-pro.php registers the EDD SDK with item_id 1660319, version JETONOMY_PRO_VERSION, URL updates.wbcomdesigns.com (fallback wbcomdesigns.com); Free uses item_id 1660320 (jetonomy.php:147). The update_plugins site transient has no jetonomy-pro entry (no licence key stored)."
-    },
-    "e-pro-license-and-lockstep.10": {
-      "result": "blocked",
-      "evidence": "Needs a one-plugin zip update on the live site; not allowed."
-    },
-    "e-pro-license-and-lockstep.11": {
-      "result": "blocked",
-      "evidence": "Needs a multisite install; this site is single-site."
-    },
-    "e-pro-license-and-lockstep.12": {
-      "result": "blocked",
-      "evidence": "Deleting Pro with remove data is forbidden on the shared site; the dev runs it on a throwaway stack."
-    },
-    "e-pro-license-and-lockstep.13": {
-      "result": "blocked",
-      "evidence": "Needs a browser at 1440 and 390 (needs browser)."
-    },
-    "e-pro-license-and-lockstep.14": {
-      "result": "blocked",
-      "evidence": "Half done: no licence REST route exists at all (jetonomy/v1 and jetonomy-pro/v1 route indexes contain no 'licen' route; GET /jetonomy-pro/v1/license -> 404 for guest, bob and admin). The admin-post action and page-source part needs a browser, and no key is stored on this site so a key leak cannot be tested."
-    }
+  "e-pro-license-and-lockstep.2": {
+   "result": "untested",
+   "evidence": "Deactivation forbidden (second walker)."
   },
-  "proposed_checks": []
+  "e-pro-license-and-lockstep.3": {
+   "result": "untested",
+   "evidence": "Deactivated-free half not run. Both active: /jetonomy/v1/ and /jetonomy-pro/v1/ 200."
+  },
+  "e-pro-license-and-lockstep.4": {
+   "result": "pass",
+   "evidence": "audit-rest-routes: OK (no mutation routes missing REST_Auth)."
+  },
+  "e-pro-license-and-lockstep.5": {
+   "result": "untested",
+   "evidence": "No licence key; site runs JETONOMY_PRO_LICENSE_BYPASS (mu-plugin), so the tab has no key form."
+  },
+  "e-pro-license-and-lockstep.6": {
+   "result": "untested",
+   "evidence": "Same bypass: no key field or Expired state."
+  },
+  "e-pro-license-and-lockstep.7": {
+   "result": "untested",
+   "evidence": "Needs the bypass constant removed (config change not allowed)."
+  },
+  "e-pro-license-and-lockstep.8": {
+   "result": "pass",
+   "evidence": "Extensions: 17 cards, all toggles on, none disabled or blank."
+  },
+  "e-pro-license-and-lockstep.9": {
+   "result": "untested",
+   "evidence": "No store version newer to offer; plugin list shows 2.2.2 / 2.2.1, update none."
+  },
+  "e-pro-license-and-lockstep.10": {
+   "result": "fail",
+   "evidence": "With Free 2.2.2 + Pro 2.2.1 no drift warning on Plugins page or admin bar; code warns only when Free is older than Pro. No fatal."
+  },
+  "e-pro-license-and-lockstep.11": {
+   "result": "untested",
+   "evidence": "No multisite."
+  },
+  "e-pro-license-and-lockstep.12": {
+   "result": "untested",
+   "evidence": "Deleting Pro forbidden."
+  },
+  "e-pro-license-and-lockstep.13": {
+   "result": "untested",
+   "evidence": "Bypass state only (no key or buttons). Status table at 390 dark: no overflow."
+  },
+  "e-pro-license-and-lockstep.14": {
+   "result": "untested",
+   "evidence": "bob POST to licence tab and admin-post 403, no licence REST route; no key stored, so 'key never in source' not provable."
+  }
+ }
 }

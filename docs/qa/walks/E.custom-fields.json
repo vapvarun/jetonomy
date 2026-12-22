@@ -1,111 +1,115 @@
 {
  "journey": "E.custom-fields",
- "free": "46a7afcd",
- "pro": "64cbeb2",
- "walked_at": "2026-12-16T14:55:46Z",
- "walker": "QA-WE agent, Jetonomy 2.2.1 final walk",
+ "free": "ab0a6b35",
+ "pro": "5496b1f",
+ "walked_at": "2026-12-22T06:46:20Z",
+ "walker": "Sonnet walker A, Jetonomy 2.2.2 release scoped walk",
  "env": {
   "mode": "combo",
-  "site": "https://forums.local",
+  "site": "http://localhost:8195",
   "themes": [
    "reign-theme"
   ],
   "viewports": [
-   390,
-   1440
+   1440,
+   390
   ],
   "schemes": [
    "light",
-   "dark"
+   "dark (checks that name it)"
   ],
-  "browser": "headless Chromium via chrome-devtools MCP",
+  "browser": "headless Chromium via chrome-devtools MCP; REST/CLI checks via curl and WP-CLI",
   "locale": "en_US"
  },
+ "proposed_checks": [
+  "DELETE /fields/{id} only deactivates unless force=1; add a check for both.",
+  "Owner-only field visibility hidden from guests and other members.",
+  "User with only jetonomy_moderate (no edit_others_posts): PATCH custom_fields answers 403."
+ ],
  "checks": {
   "e-custom-fields.1": {
    "result": "pass",
-   "evidence": "Custom Fields admin: Name 'Operating system', Type Select -> an Options row with '+ Add Option' (Value/Label inputs) appeared (hidden before), added three: Windows, macOS, Linux; context Post, Required ticked, space All Spaces (Global); Create Field -> notice 'Field created.' and the list row reads 'Operating system | operating-system | Select | Topic | required | Global'."
+   "evidence": "Admin UI: Select 'Operating system' with + Add Option, context Topic, required -> 'Field created.', listed with slug. Scoped to a test space, not all spaces."
   },
   "e-custom-fields.2": {
    "result": "pass",
-   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] POST /fields without slug -> 201 with generated slug, no fatal; missing context -> 400 rest_missing_callback_param \"Missing parameter(s): context\"; missing name -> 400 \"Missing parameter(s): name\"; missing field_type -> 400; field_type \"bogus\" -> 400 rest_invalid_param \"field_type is not one of text, textarea, number, email, url, select, checkbox, radio, and date.\""
+   "evidence": "POST /fields without slug 201; missing context/name 400 rest_missing_callback_param; bad field_type 400 'field_type is not one of ...'."
   },
   "e-custom-fields.3": {
    "result": "pass",
-   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] One field per type (text, textarea, number, email, url, select, checkbox, radio, date) created for Troubleshooting: the composer renders input:text, textarea, input:number, input:email, input:url, select, checkbox group, radio group, input:date; bob posted a topic and the topic shows all nine values (e.g. \"T-number 42\", \"T-select Beta\", \"T-date December 25, 2026\")."
+   "evidence": "All 9 types render the matching control in composer and value on topic."
   },
   "e-custom-fields.4": {
    "result": "pass",
-   "evidence": "bob opened New Question in Help Desk, the composer showed the Operating system select (windows/macos/linux), chose Linux and posted. The topic shows a read-only .jt-cf-label 'Operating system' with value 'Linux' (the label is styled uppercase) and no 'Additional Fields' heading in the visible text (the hidden inline edit form holds the select, value linux); a fresh fetch of the topic after reload still has Linux. Field and topic left, prefixed QA-WE."
+   "evidence": "Member (rohan, test space) topic shows Operating system: Linux; kept on reload."
   },
   "e-custom-fields.5": {
    "result": "pass",
-   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] POST topic in Help Desk with the required field empty -> 400 jetonomy_field_required \"QA-WC Operating system is required.\" Browser required-validation in the composer not walked."
+   "evidence": "Empty required: browser message, no request; REST 400 jetonomy_field_required."
   },
   "e-custom-fields.6": {
    "result": "pass",
-   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Inline editor on the topic (author): the edit form is pre-filled (unchanged fields kept their values after saving), changing the select to Alpha persisted, and clearing the optional text field removed its row from the display."
+   "evidence": "Inline edit pre-filled; changed to macOS, cleared optional field removed from display."
   },
   "e-custom-fields.7": {
    "result": "pass",
-   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] alice PATCH bob's post with custom_fields -> 403 jetonomy_forbidden \"You do not have permission to perform this action.\"; missing post 99999 -> 404 \"Topic not found.\"; post in Customer Advisory Board (480) -> the same 404."
+   "evidence": "alice PATCH other's post 403; missing id 404; hidden-space post 404 'Topic not found.' same as missing. /posts/{id}/fields also has PATCH (runbook says GET only): alice 403, guest 401."
   },
   "e-custom-fields.8": {
    "result": "pass",
-   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] PATCH with number \"abc\", email \"not-an-email\", url \"javascript:alert(1)\" and select \"Solaris\" -> 200 and the stored select value stayed macOS (invalid values skipped)."
+   "evidence": "Invalid number/email/javascript url/select -> 200, stored values unchanged."
   },
   "e-custom-fields.9": {
    "result": "pass",
-   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] test_editor (space admin of Help Desk) PATCH fields on a Help Desk topic -> 200; test_moderator -> 200; maya (plain member) -> 403."
+   "evidence": "Space admin without site caps 200; plain member 403; test_moderator 200. A user with only jetonomy_moderate got 403."
   },
   "e-custom-fields.10": {
    "result": "pass",
-   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] At 390px the 100-char unbroken URL value wraps inside its container on the topic (292/292) and on the profile (value 252/252, container 284/284), document scrollWidth 390."
+   "evidence": "390 Reign: ~100-char URL wraps on topic and profile, scrollWidth==clientWidth."
   },
   "e-custom-fields.11": {
    "result": "pass",
-   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Edit Profile (bob) shows the \"More about you\" heading with the profile field; saved a value -> his profile gets an H2 \"Profile Details\" with the value and alice/guest fetches see it; maya, who has no value, has no Profile Details section and no empty row."
+   "evidence": "Profile field under More about you; value shown to others under Profile Details; blank field no row."
   },
   "e-custom-fields.12": {
    "result": "pass",
-   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] alice and the guest GET /users/31/fields -> 200 with bob's value."
+   "evidence": "Default (everyone) fields seen by alice and guest. Runbook wording stale: per-field owner-only visibility exists and hid the value from guest/alice, shown to owner/admin."
   },
   "e-custom-fields.13": {
    "result": "pass",
-   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] PATCH /users/me/fields with an unknown slug -> 400 jetonomy_no_known_fields \"No known profile field matched the request. Send a flat { field_slug: value } object.\"; array body -> 400 jetonomy_validation \"Request body must be a JSON object of field_slug: value pairs.\""
+   "evidence": "Unknown slug and array body -> 400 with the stated messages."
   },
   "e-custom-fields.14": {
    "result": "pass",
-   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] A Space-context field renders on the admin New Space form and on Edit Space (value saved with Update Space) and shows as \"QA-WC Region EMEA\" on the space's front page; a Help Desk page does not show it. A post field scoped to one space did not appear on topics in another space."
+   "evidence": "Space field on new-space and edit; saved on create and edit, shown on space page; space-scoped topic field absent from General Discussion composer."
   },
   "e-custom-fields.15": {
    "result": "pass",
-   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Admin list: Disable on a field -> notice \"Field deactivated.\"; the field vanishes from the composer and from the topic display while its stored value is kept; Enable brings the field back to the composer and the value 42 reappears on the topic."
+   "evidence": "'Field deactivated.'; value kept in DB, hidden from topic and composer; reactivated restores."
   },
   "e-custom-fields.16": {
    "result": "pass",
-   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Edit field, tick Searchable, Update -> notice \"Field updated. Existing content is being re-indexed in the background so this field becomes searchable everywhere, not only in new topics.\"; after the queue ran, searching the unique value returned the old topic."
+   "evidence": "Searchable on -> re-index notice; search finds the value."
   },
   "e-custom-fields.17": {
    "result": "pass",
-   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Guest GET /fields -> 200; guest GET /posts/480/fields (hidden/private-space topic) -> 404 \"Topic not found.\"; bob POST /fields -> 403."
+   "evidence": "Guest GET /fields active only; hidden topic fields 404; bob POST /fields 403."
   },
   "e-custom-fields.18": {
-   "result": "pass",
-   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] With every field deleted, the admin page shows \"No custom fields yet\" with \"Add a field above to capture extra metadata on topics, replies, or member profiles.\"; the Troubleshooting composer shows no \"Additional Fields\" heading."
+   "result": "untested",
+   "evidence": "Pre-existing QA fields cannot be removed, so the empty state was not reachable."
   },
   "e-custom-fields.19": {
    "result": "pass",
-   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Arabic profile value: the profile display and the Edit Profile input both carry dir=auto and the display computes direction rtl."
+   "evidence": "Arabic value rtl in composer/edit input and on topic (dir=auto)."
   },
   "e-custom-fields.20": {
    "result": "pass",
-   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] With 31 fields scoped to Troubleshooting: the composer at 390px keeps them inside a collapsed details section (scrollWidth 390, no overflow, controls 302px wide, 42px high) and the admin list paginates (\"31 fields 1 2 ›\")."
+   "evidence": "30 fields at 390: optional ones collapse under 'More details (29 optional fields)', no overflow; admin list paginates 20 per page."
   },
   "e-custom-fields.21": {
    "result": "pass",
-   "evidence": "[carried from f5961be1; covered files unchanged to 46a7afcd] Searchable on -> value matches; Searchable off (UI) -> search no longer matches; on again -> matches; Delete field (admin) -> search no longer matches, after the background queue ran each time."
+   "evidence": "Searchable off / deactivate / force delete -> search stops matching; back on -> matches."
   }
- },
- "proposed_checks": []
+ }
 }

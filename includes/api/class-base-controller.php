@@ -834,6 +834,13 @@ abstract class Base_Controller extends WP_REST_Controller {
 			$item_obj    = is_object( $item ) ? $item : (object) $item;
 			$display     = \Jetonomy\Author::for_display( $uid, $item_obj, $user );
 			$author_name = $display['name'];
+			// An anonymous author the viewer may not reveal: no handle, picture, link or scores either.
+			// Lists that ship these rows as-is (the moderation queue) would otherwise name them.
+			$masked = ! empty( $item_obj->is_anonymous ) && 0 === (int) $display['id'];
+			if ( $masked ) {
+				$user    = null;
+				$profile = null;
+			}
 
 			$enrichment = array(
 				'author_name'         => $author_name ?: __( 'Anonymous', 'jetonomy' ),
@@ -845,7 +852,7 @@ abstract class Base_Controller extends WP_REST_Controller {
 				'author_login'        => $user ? \Jetonomy\user_handle( $user ) : '',
 				'trust_level'         => $profile ? (int) $profile->trust_level : 0,
 				'reputation'          => $profile ? (int) $profile->reputation : 0,
-				'profile_url'         => $uid ? \Jetonomy\get_profile_url( $uid ) : '',
+				'profile_url'         => $masked ? (string) $display['url'] : ( $uid ? \Jetonomy\get_profile_url( $uid ) : '' ),
 				// Presence source for API clients: the app derives an "online" dot
 				// from this (last_seen_at within 5 min), matching the web's badge.
 				// Viewer-shaped here too: some lists ship enriched rows as-is.

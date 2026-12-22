@@ -15,6 +15,7 @@ A demo community any site can show, mature spaces, tags and sharing for the mobi
 - **Tags and sharing in the app.** Topics in the mobile app show their tags, and a Share button sends the topic's link.
 - **Follow from the app.** Members can follow a topic or a whole category from the app, the same as on the website.
 - **Display name in the app.** Edit Profile in the app shows first name, last name and nickname, so a member who picks another display name can switch back to an earlier one.
+- **Phone bottom bar.** The **+** stays visible while you are writing a new topic.
 
 ## For site owners
 
@@ -26,6 +27,10 @@ A demo community any site can show, mature spaces, tags and sharing for the mobi
 - **Moderation queue.** A reported reply waiting for approval shows how many open reports it has.
 - **Post types.** A topic always takes its space's post type, whichever way it was created, so the API can no longer store a blank or wrong type.
 - **Database check.** On MariaDB and MySQL before 8.0.17, the check no longer rebuilds two invite-link columns on every run.
+- **Database check on WordPress 6.7 and 6.8.** The check no longer rebuilds 24 status and type columns on every run.
+- **Space moderators.** A moderator of a single space who opens the **Awaiting approval** link lands on that tab, not on an empty Flags tab.
+- **Private space rules.** Adding an Everyone or Logged In rule to a private space asks with what the rule really allows, such as read only.
+- **Anonymous authors stay anonymous.** The moderation queue API no longer sends the username, profile link or id of an anonymous author to staff who may not reveal them.
 
 ## For developers
 
