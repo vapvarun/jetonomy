@@ -191,14 +191,19 @@ class Auth_Controller extends Base_Controller {
 					'methods'             => \WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'verify_email' ),
 					'permission_callback' => '__return_true',
+					// Opened from an email: nothing is required or typed here, so a cut or mistyped link reaches
+					// verify_email() and gets its page, not core's JSON refusal. The handler checks both.
 					'args'                => array(
 						'user_id' => array(
-							'required' => true,
-							'type'     => 'integer',
+							'required'          => false,
+							'type'              => 'string',
+							'default'           => '',
+							'sanitize_callback' => 'absint',
 						),
 						'token'   => array(
-							'required'          => true,
+							'required'          => false,
 							'type'              => 'string',
+							'default'           => '',
 							'sanitize_callback' => 'sanitize_text_field',
 						),
 					),

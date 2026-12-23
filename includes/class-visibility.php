@@ -52,7 +52,7 @@ final class Visibility {
 		/**
 		 * Filter whether a user gets past the private community's login wall.
 		 *
-		 * @since 2.2.3
+		 * @since 2.2.2
 		 *
 		 * @param bool $allowed Default: whether the user is signed in.
 		 * @param int  $user_id User ID, 0 for a signed-out visitor.
@@ -74,7 +74,7 @@ final class Visibility {
 		 * A plugin that makes the whole site private returns true. Return false
 		 * at a later priority to keep the forums open on a private site.
 		 *
-		 * @since 2.2.3
+		 * @since 2.2.2
 		 *
 		 * @param bool $required Default: the Community Access setting is private.
 		 */

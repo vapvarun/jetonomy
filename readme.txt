@@ -266,7 +266,7 @@ Each site in a Multisite network gets its own independent community. Network act
 
 = 2.2.2 - December 2026 =
 
-A demo community any site can show, category covers with a Cards layout, mature spaces, tags and sharing for the mobile app, and fixes to demo removal, the moderation queue, post types and the database check.
+A demo community any site can show, category covers with a Cards layout, mature spaces, forums that close with a private community, tags and sharing for the mobile app, and fixes to demo removal, the moderation queue, post types and the database check.
 
 * New      - Mark a space as Mature in its settings; the mobile app hides it until a member chooses to see mature content.
 * New      - Categories and sub-categories take a cover image, shown on the category page banner.
@@ -277,6 +277,7 @@ A demo community any site can show, category covers with a Cards layout, mature 
 * Improve  - A single topic in the REST API says whether the current member may reply, so the mobile app shows the reply field only to members who can use it.
 * Improve  - The moderation queue says why a post is held when its space reviews new posts or a moderation rule held it, not only after AI review.
 * Improve  - Labels you rename translate correctly in languages with gendered nouns: no sentence puts "this", "new", "my" or "all" right before your label.
+* Improve  - A site made private by another plugin, such as BuddyNext's private community or a membership plugin, closes the forums too: pages, search, feeds, blocks and the API.
 * Fix      - The app can now show your first name, last name and nickname, so you can switch back to an earlier display name.
 * Fix      - Importing the demo sends no email, from Jetonomy or any other plugin, and mail to demo members is never sent later.
 * Fix      - Removing the demo asks first when your own topics or replies are inside a demo space, on the Dashboard, in WP-CLI and over REST.
@@ -292,12 +293,20 @@ A demo community any site can show, category covers with a Cards layout, mature 
 * Fix      - Two topics with the same title posted at the same moment get their own web addresses.
 * Fix      - With the app not enabled, the connect-app page says so instead of offering a Connect button that fails.
 * Fix      - Adding an Everyone or Logged In rule to a private space now asks with what the rule really allows, such as read only.
+* Fix      - A member a private community holds back sees a clear no-access page instead of the login page, and cannot join, post or moderate.
+* Fix      - On a private community, forum blocks, shortcodes and widgets show nothing to visitors.
+* Fix      - Anonymous topics and replies earn their author no points.
+* Fix      - The email confirmation link always opens a page with a clear message, never raw code.
+* Fix      - On phones, MediaVerse's chat button no longer covers the last tab of the bottom bar.
 * Security - The moderation queue API no longer sends the username, profile link or id of an anonymous author to staff who may not reveal them.
+* Security - Signing up or confirming an email no longer signs in an account that is waiting for approval or is banned.
 * Dev      - DELETE /admin/demo-data answers 409 jetonomy_demo_owner_content until it gets force=true; wp jetonomy demo-cleanup asks, and --yes answers.
 * Dev      - The jetonomy_demo_seed_extra filter receives poll_topics, the topics whose demo content asks for a poll.
 * Dev      - The compose-topic block and shortcode no longer take a types attribute; the space decides the post type.
 * Dev      - Category objects in the REST API carry cover_image, and create and update accept it with the same checks as a space cover.
 * Dev      - Moderation_Service::hold_because() lets a content rule say why it held a post; the reason shows through the jetonomy_held_item_notes reader.
+* Dev      - Jetonomy reads jetonomy_require_login_for_content and jetonomy_content_can_access, so another plugin can close the forums or hold back a member.
+* Dev      - POST /auth/register answers signed_in, which is false when a sign-in check holds the new account.
 * Compat   - Aligned with Jetonomy Pro 2.2.2. Install both updates together.
 
 = 2.2.0 - December 2026 =

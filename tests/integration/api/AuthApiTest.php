@@ -185,15 +185,18 @@ class AuthApiTest extends WP_UnitTestCase {
 
 	/** A bad confirmation link answers with a page too, never raw JSON. */
 	public function test_a_bad_confirmation_link_answers_with_a_page(): void {
-		$request = new WP_REST_Request( 'GET', '/jetonomy/v1/auth/verify-email' );
-		$request->set_query_params( [ 'user_id' => 0, 'token' => '' ] );
-		$page = '';
-		try {
-			$this->server->dispatch( $request );
-		} catch ( \WPDieException $e ) {
-			$page = $e->getMessage();
+		// A link cut short in the mail client: no parameters at all, empty ones, a user id that is not a number.
+		foreach ( [ [], [ 'user_id' => 0, 'token' => '' ], [ 'user_id' => 'abc', 'token' => 'x' ] ] as $params ) {
+			$request = new WP_REST_Request( 'GET', '/jetonomy/v1/auth/verify-email' );
+			$request->set_query_params( $params );
+			$page = '';
+			try {
+				$this->server->dispatch( $request );
+			} catch ( \WPDieException $e ) {
+				$page = $e->getMessage();
+			}
+			$this->assertSame( 'This confirmation link is missing details. Try the link from your email again.', $page, wp_json_encode( $params ) );
 		}
-		$this->assertSame( 'This confirmation link is missing details. Try the link from your email again.', $page );
 	}
 
 	/** A sign-in gate (BuddyNext's admin approval uses wp_authenticate_user) holds a new account: created, not signed in. */
