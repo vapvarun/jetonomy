@@ -3814,6 +3814,7 @@
       "where": "includes/class-abilities.php exposure() (meta.public of every jetonomy and jetonomy-pro ability, since 2.2.3)",
       "consumed_by": []
     },
+    {"name": "jetonomy_abilities_rest_table", "type": "filter", "args": "rows", "where": "includes/class-route-abilities.php rows() (route abilities: one row per ability runs the REST route its admin screen uses; lists answer 10 rows by default, at most 100, with total, has_more and more_url; edits with read_route answer previous values; since 2.2.3)", "consumed_by": ["jetonomy-pro includes/class-abilities.php rest_rows() (badges, moderation rules, custom fields, webhooks, site announcements, attachment files, AI, digest, space SEO; each while its extension is on)"]},
     {
       "name": "jetonomy_ability_create_refusal",
       "type": "filter",

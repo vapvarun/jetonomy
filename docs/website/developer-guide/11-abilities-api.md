@@ -77,9 +77,34 @@ Settings outside `jetonomy_settings` can join through the `jetonomy_ability_sett
 | `jetonomy/list-notifications`, `jetonomy/mark-notifications-read` | Notifications |
 | `jetonomy/flag-content`, `jetonomy/list-flags`, `jetonomy/approve-content`, `jetonomy/remove-content` | Moderation. Approving needs no confirm; removing (trash or spam) needs `confirm: true` |
 
+### Admin screen jobs
+
+These abilities run the same REST route the admin screen uses, so they follow the screen's rules.
+
+| Area | Abilities |
+|------|-----------|
+| Categories | `list-categories`, `get-category`, `create-category`, `update-category`, `delete-category` |
+| Spaces | `update-space`, `delete-space` (`mode` transfer or purge) |
+| Space members | `add-space-member`, `set-space-member-role`, `remove-space-member` |
+| Access rules | `list-access-rules`, `add-access-rule`, `update-access-rule`, `delete-access-rule`. A rule on a public space makes it private, as the screen does |
+| Join requests | `list-join-requests`, `approve-join-request`, `deny-join-request` |
+| Invites | `list-invites`, `create-invite`, `revoke-invite` |
+| Content | `update-post`, `update-reply` |
+| Moderation | `resolve-flag`, `list-bans`, `ban-member`, `unban-member`, `set-trust-level` |
+| Tags | `list-tags`, `create-tag`, `update-tag`, `delete-tag`. A tag on no topic is not listed; the Tags screen shows it |
+| Maintenance | `recount` |
+
+All are under `jetonomy/`. Add a row with the `jetonomy_abilities_rest_table` filter: a label, description, method, route with `{name}` placeholders, input props, and optional `read_route`, `destructive`, `confirm` (`sends` or `member`), `open_world` and `list`.
+
+**Lists are short.** A list ability answers 10 rows by default and at most 100 (`per_page`, `page`). Each row carries only the fields its output schema names, long member text is cut to about 200 characters, and the answer adds `total` (when the route counts), `has_more` and `more_url`, the admin screen with the full list.
+
+**Edits answer what they replaced.** An update whose route can be read first answers `previous` (the old value of each field sent) beside `item`.
+
+**Confirm on changes to people.** Adding a member, changing a role, an access rule, a ban, a trust level or an edit to a member's topic needs `confirm: true`, as does anything that emails people.
+
 ## Pro Abilities
 
-Pro adds 20 abilities under `jetonomy-pro/` covering its extensions:
+Pro adds abilities under `jetonomy-pro/` covering its extensions:
 
 | Area | Abilities |
 |------|-----------|
@@ -90,7 +115,17 @@ Pro adds 20 abilities under `jetonomy-pro/` covering its extensions:
 | Custom fields | `list-custom-fields`, `set-custom-field` |
 | Analytics | `get-analytics`, `export-analytics` |
 | Webhooks | `list-webhooks`, `create-webhook`, `delete-webhook` |
-| Moderation rules | `list-moderation-rules`, `create-moderation-rule` |
+| Moderation rules | `list-moderation-rules`, `create-moderation-rule`, `update-moderation-rule`, `delete-moderation-rule`, `get-moderation-rule-stats` |
+| Badges, more | `get-badge`, `create-badge`, `update-badge`, `delete-badge` (`permanent` takes it from members), `restore-default-badges`, `revoke-badge` |
+| Custom fields, more | `create-custom-field`, `update-custom-field`, `delete-custom-field` (`force` deletes saved values) |
+| Webhooks, more | `update-webhook`, `test-webhook`, `list-webhook-deliveries` |
+| Site announcements | `list-site-announcements`, `pin-site-announcement`, `unpin-site-announcement` |
+| Attachments | `list-attachment-files`, `delete-attachment-file` |
+| AI | `test-ai-connection`, `get-ai-usage` |
+| Email digest | `send-test-digest`, `get-digest-stats` |
+| Space SEO | `get-space-seo`, `update-space-seo` |
+
+Each extra row is offered while its extension is on.
 
 ## Admin Only
 
