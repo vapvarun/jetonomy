@@ -333,11 +333,12 @@ class Settings {
 	 *
 	 * @since 2.1.0
 	 *
-	 * @param array<string, mixed> $patch  Key => new value.
-	 * @param string               $source 'rest' or 'cli', passed to jetonomy_settings_updated.
-	 * @return array{settings: array<string, mixed>, notices: array<int, array{code: string, message: string}>}|\WP_Error
+	 * @param array<string, mixed> $patch   Key => new value.
+	 * @param string               $source  'rest', 'cli' or 'ability', passed to jetonomy_settings_updated.
+	 * @param bool                 $dry_run Validate and clean as a save would, and report, but store nothing.
+	 * @return array{settings: array<string, mixed>, previous: array<string, mixed>, notices: array<int, array{code: string, message: string}>}|\WP_Error
 	 */
-	public static function write( array $patch, string $source ) {
+	public static function write( array $patch, string $source, bool $dry_run = false ) {
 		if ( ! $patch ) {
 			return new \WP_Error( 'jetonomy_settings_empty', __( 'Send at least one setting.', 'jetonomy' ), array( 'status' => 400 ) );
 		}
@@ -440,7 +441,7 @@ class Settings {
 			$waited += 100;
 		}
 		try {
-			return self::write_locked( $patch, $source, $schema, $sent );
+			return self::write_locked( $patch, $source, $schema, $sent, $dry_run );
 		} finally {
 			\WP_Upgrader::release_lock( self::OPTION );
 		}
@@ -453,13 +454,15 @@ class Settings {
 	 * @param string                              $source 'rest' or 'cli'.
 	 * @param array<string, array<string, mixed>> $schema Settings::schema().
 	 * @param string[]                            $sent   Keys the caller sent.
-	 * @return array{settings: array<string, mixed>, notices: array<int, array{code: string, message: string}>}
+	 * @param bool                                $dry_run Store nothing; answer what a save would store.
+	 * @return array{settings: array<string, mixed>, previous: array<string, mixed>, notices: array<int, array{code: string, message: string}>}
 	 */
-	private static function write_locked( array $patch, string $source, array $schema, array $sent ): array {
+	private static function write_locked( array $patch, string $source, array $schema, array $sent, bool $dry_run = false ): array {
 		// Read what the last writer saved, not this request's cached copy.
 		wp_cache_delete( self::OPTION, 'options' );
 		wp_cache_delete( 'alloptions', 'options' );
 		wp_cache_delete( 'notoptions', 'options' );
+		$previous = self::read( $sent );
 		$stored   = get_option( self::OPTION, array() );
 		$stored   = is_array( $stored ) ? $stored : array();
 		$sections = self::sections();
@@ -508,6 +511,20 @@ class Settings {
 		}
 		$notices = self::$notices;
 
+		if ( $dry_run ) {
+			self::$baseline = null;
+			$would          = array();
+			foreach ( $sent as $key ) {
+				$value         = $clean[ $key ] ?? $previous[ $key ] ?? null;
+				$would[ $key ] = ! empty( $schema[ $key ]['secret'] ) && '' !== (string) $value ? self::MASK : $value;
+			}
+			return array(
+				'settings' => $would,
+				'previous' => $previous,
+				'notices'  => $notices,
+			);
+		}
+
 		self::$source = $source;
 		if ( $refused < count( $patch ) ) { // Nothing to save when every sent value was refused.
 			update_option( self::OPTION, $clean );
@@ -517,6 +534,7 @@ class Settings {
 
 		return array(
 			'settings' => self::read( $sent ),
+			'previous' => $previous,
 			'notices'  => $notices,
 		);
 	}

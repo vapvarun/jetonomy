@@ -188,6 +188,14 @@ class Abilities {
 				'description' => __( 'Search posts, spaces, users, and tags across the community.', 'jetonomy' ),
 			)
 		);
+
+		wp_register_ability_category(
+			'jetonomy-admin',
+			array(
+				'label'       => __( 'Community Setup', 'jetonomy' ),
+				'description' => __( 'Settings, first setup and demo content, for site administrators.', 'jetonomy' ),
+			)
+		);
 	}
 
 	/*
@@ -201,6 +209,127 @@ class Abilities {
 		$this->register_user_abilities();
 		$this->register_moderation_abilities();
 		$this->register_search_abilities();
+		$this->register_admin_abilities();
+	}
+
+	/* ── Setup: settings, first setup, demo content ── */
+
+	/**
+	 * Each setting's JSON schema as the API takes it (Settings::schema() without its own section and secret marks).
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function setting_properties(): array {
+		return array_map(
+			static fn( array $def ): array => array_diff_key( $def, array_flip( array( 'section', 'secret' ) ) ),
+			Settings::schema()
+		);
+	}
+
+	private function register_admin_abilities(): void {
+		$values = array(
+			'type'                 => 'object',
+			'description'          => __( 'Setting key => value. Secrets read as ********.', 'jetonomy' ),
+			'additionalProperties' => true,
+		);
+
+		wp_register_ability(
+			'jetonomy/get-settings',
+			array(
+				'label'               => __( 'Get Community Settings', 'jetonomy' ),
+				'description'         => __( 'Every Jetonomy setting the settings screen saves, as it is used now: a key never saved reads as its default, and secrets are masked.', 'jetonomy' ),
+				'category'            => 'jetonomy-admin',
+				'input_schema'        => array(
+					'type'       => 'object',
+					'properties' => array(
+						'keys' => array(
+							'type'        => 'array',
+							'description' => __( 'Only these settings. Leave out for all.', 'jetonomy' ),
+							'items'       => array(
+								'type' => 'string',
+								'enum' => array_keys( Settings::schema() ),
+							),
+						),
+					),
+				),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array( 'settings' => $values ),
+				),
+				'execute_callback'    => static fn( $input = array() ) => array(
+					'settings' => Settings::read( isset( $input['keys'] ) ? array_values( (array) $input['keys'] ) : null ),
+				),
+				'permission_callback' => static fn() => current_user_can( 'manage_options' ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
+					'show_in_rest' => true,
+				),
+			)
+		);
+
+		wp_register_ability(
+			'jetonomy/update-settings',
+			array(
+				'label'               => __( 'Update Community Settings', 'jetonomy' ),
+				'description'         => __( 'Change some settings through the settings screen\'s own checks. Answers the old and new value of each key sent, and any value it refused and why. dry_run checks and answers without saving. Send a masked secret back unchanged to keep it.', 'jetonomy' ),
+				'category'            => 'jetonomy-admin',
+				'input_schema'        => array(
+					'type'       => 'object',
+					'properties' => array(
+						'settings' => array(
+							'type'                 => 'object',
+							'description'          => __( 'Setting key => new value. Only keys get-settings lists; at most 50.', 'jetonomy' ),
+							'properties'           => self::setting_properties(),
+							'additionalProperties' => false,
+							'minProperties'        => 1,
+							'maxProperties'        => Settings::MAX_KEYS,
+							'required'             => true,
+						),
+						'dry_run'  => array(
+							'type'        => 'boolean',
+							'description' => __( 'Check and answer what would be saved, without saving.', 'jetonomy' ),
+							'default'     => false,
+						),
+					),
+				),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'settings' => $values,
+						'previous' => $values,
+						'notices'  => array(
+							'type'  => 'array',
+							'items' => array(
+								'type'       => 'object',
+								'properties' => array(
+									'code'    => array( 'type' => 'string' ),
+									'message' => array( 'type' => 'string' ),
+								),
+							),
+						),
+						'dry_run'  => array( 'type' => 'boolean' ),
+					),
+				),
+				'execute_callback'    => static function ( $input = array() ) {
+					$dry    = ! empty( $input['dry_run'] );
+					$result = Settings::write( (array) ( $input['settings'] ?? array() ), 'ability', $dry );
+					return is_wp_error( $result ) ? $result : $result + array( 'dry_run' => $dry );
+				},
+				'permission_callback' => static fn() => current_user_can( 'manage_options' ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
+					'show_in_rest' => true,
+				),
+			)
+		);
 	}
 
 	/* ── Content ─────────────────────────────────── */
