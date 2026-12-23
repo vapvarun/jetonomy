@@ -605,6 +605,8 @@ class BuddyPress {
 	/**
 	 * Auto-create a Jetonomy space when a BP group is created.
 	 *
+	 * BuddyPress fires groups_created_group for every saved creation step and for a REST update too, not only once.
+	 *
 	 * @param int    $group_id Group ID.
 	 * @param object $group    BP_Groups_Group object.
 	 */
@@ -614,6 +616,13 @@ class BuddyPress {
 		$action = isset( $_POST['jt_bp_forum_action'] )
 			? sanitize_text_field( wp_unslash( $_POST['jt_bp_forum_action'] ) )
 			: 'none';
+
+		$linked = $this->get_linked_space( $group_id );
+		$own    = $linked && self::made_with_group( $linked, $group );
+		if ( $linked && ( $own || 'create' !== $action ) ) {
+			$this->follow_saved_group( $group_id, $group, $own );
+			return;
+		}
 
 		if ( 'create' !== $action ) {
 			// 'none', 'link_*', or no form data — don't auto-create.
@@ -652,6 +661,48 @@ class BuddyPress {
 					error_log( '[Jetonomy] BP group sync: failed to add creator to space — ' . $result->get_error_message() );
 				}
 			}
+		}
+	}
+
+	/**
+	 * Whether the linked space was made while this group was being created, not an existing space that was linked.
+	 *
+	 * The creator's own membership dates from the first step; the group's date_created is reset when step 1 is saved again.
+	 *
+	 * @param int    $space_id Linked space.
+	 * @param object $group    The group.
+	 */
+	private static function made_with_group( int $space_id, object $group ): bool {
+		$space   = Space::find( $space_id );
+		$creator = new \BP_Groups_Member( (int) $group->creator_id, (int) $group->id );
+		return $space && ! empty( $creator->date_modified )
+			&& (int) $space->author_id === (int) $group->creator_id
+			&& (string) $space->created_at >= (string) $creator->date_modified;
+	}
+
+	/**
+	 * Bring the linked space in line after a creation step or a REST update saved the group.
+	 *
+	 * @param int    $group_id Group ID.
+	 * @param object $group    The saved group.
+	 * @param bool   $own      The space was made with the group.
+	 */
+	private function follow_saved_group( int $group_id, object $group, bool $own ): void {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- BuddyPress checked its step nonce; only presence is read.
+		$privacy_step = isset( $_POST['group-status'] );
+		$details_step = ! $privacy_step && isset( $_POST['jt_bp_forum_action'] );
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
+		$before = $this->status_before[ $group_id ] ?? null;
+		unset( $this->status_before[ $group_id ] );
+
+		if ( ! $privacy_step && ! $details_step ) {
+			$this->on_group_updated( $group_id, null === $before ? null : (object) array( 'status' => $before ) ); // REST update.
+		} elseif ( $own ) {
+			// The privacy step decides ('' differs from every status). The details step always saves the group as public,
+			// which nobody chose, so there the privacy stays as it is.
+			$this->on_group_updated( $group_id, (object) array( 'status' => $privacy_step ? '' : $group->status ) );
+		} elseif ( $privacy_step ) {
+			$this->on_group_settings_updated( $group_id ); // An existing space: status before unknown, so only stricter.
 		}
 	}
 
@@ -833,10 +884,16 @@ class BuddyPress {
 		);
 		$role     = $role_map[ $status ] ?? 'member';
 
-		// add() updates an existing member's role; for someone not in the space
-		// yet this is a join, so the archived/locked/ban gate applies.
+		// Admin to moderator arrives here as a "promotion" and lowers the role. BuddyPress fires this before it saves, so
+		// the old group role is still readable: a space admin who was no group admin did not get that role here and keeps it.
+		if ( 'admin' !== $role && 'admin' === SpaceMember::get_role( $space_id, $user_id ) && ! groups_is_user_admin( $user_id, $group_id ) ) {
+			return;
+		}
+
+		// add() never lowers a role, so someone in the space goes through set_role(); for someone who is not,
+		// this is a join and the archived/locked/ban gate applies.
 		$result = SpaceMember::is_member( $space_id, $user_id )
-			? SpaceMember::add( $space_id, $user_id, $role )
+			? SpaceMember::set_role( $space_id, $user_id, $role )
 			: SpaceMember::add_unless_blocked( $space_id, $user_id, $role );
 		if ( is_wp_error( $result ) ) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
@@ -846,6 +903,8 @@ class BuddyPress {
 
 	/**
 	 * Demote user role in linked space when demoted in BP group.
+	 *
+	 * The space's owner and its last admin lose the role too: group sync revokes (see SpaceMember::set_role()).
 	 *
 	 * @param int $group_id Group ID.
 	 * @param int $user_id  User ID.
@@ -857,7 +916,7 @@ class BuddyPress {
 		}
 
 		$result = SpaceMember::is_member( $space_id, $user_id )
-			? SpaceMember::add( $space_id, $user_id, 'member' )
+			? SpaceMember::set_role( $space_id, $user_id, 'member' )
 			: SpaceMember::add_unless_blocked( $space_id, $user_id );
 		if ( is_wp_error( $result ) ) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log

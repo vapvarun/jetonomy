@@ -94,8 +94,9 @@ final class Member_Journey {
 	}
 
 	/**
-	 * Upsert a user's role in a space. Wraps SpaceMember::add which uses
-	 * REPLACE INTO so calling this on an existing member overwrites the role.
+	 * Set a user's role in a space, adding them when they are not in it yet.
+	 *
+	 * An existing member goes through SpaceMember::set_role(): add() never lowers a role.
 	 *
 	 * @param int    $space_id Space row ID.
 	 * @param int    $user_id  User ID whose role should change.
@@ -111,12 +112,14 @@ final class Member_Journey {
 			return Journey_Result::fail( 'role must be one of: member, moderator, admin.' );
 		}
 
-		$result = SpaceMember::add( $space_id, $user_id, $role );
+		$result = SpaceMember::is_member( $space_id, $user_id )
+			? SpaceMember::set_role( $space_id, $user_id, $role, true )
+			: SpaceMember::add( $space_id, $user_id, $role );
 		if ( is_wp_error( $result ) ) {
 			return Journey_Result::from_wp_error( $result );
 		}
 		if ( true !== $result ) {
-			return Journey_Result::fail( sprintf( 'SpaceMember::add(%d, %d) returned false.', $space_id, $user_id ) );
+			return Journey_Result::fail( sprintf( 'Setting the role of user %2$d in space %1$d returned false.', $space_id, $user_id ) );
 		}
 
 		return Journey_Result::ok(

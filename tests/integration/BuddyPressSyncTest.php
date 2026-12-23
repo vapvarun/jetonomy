@@ -30,6 +30,12 @@ class BuddyPressSyncTest extends WP_UnitTestCase {
 	/** @var array<int,object[]> group id => members (ID, is_admin, is_mod), read by the stub groups_get_group_members(). */
 	public static array $members = array();
 
+	/** @var array<int,int[]> group id => admin user ids, read by the stub groups_is_user_admin(). */
+	public static array $admins = array();
+
+	/** When the group's creator became its member (first creation step), read by the stub BP_Groups_Member. */
+	public static string $joined = '';
+
 	/** The group the stub bp_get_current_group_id() reports. */
 	public static int $current = 0;
 
@@ -49,6 +55,8 @@ class BuddyPressSyncTest extends WP_UnitTestCase {
 		eval( 'function groups_delete_groupmeta( $group_id, $key = "" ) { unset( ' . $t . '::$linked[ (int) $group_id ] ); return true; }' );
 		eval( 'function groups_get_group( $group_id ) { return ' . $t . '::$groups[ (int) $group_id ] ?? null; }' );
 		eval( 'function groups_get_group_members( $args = array() ) { $m = ' . $t . '::$members[ (int) $args["group_id"] ] ?? array(); return array( "members" => array_slice( $m, ( $args["page"] - 1 ) * $args["per_page"], $args["per_page"] ), "count" => count( $m ) ); }' );
+		eval( 'function groups_is_user_admin( $user_id, $group_id ) { return in_array( (int) $user_id, ' . $t . '::$admins[ (int) $group_id ] ?? array(), true ); }' );
+		eval( 'class BP_Groups_Member { public $date_modified; public function __construct( $user_id = 0, $group_id = 0 ) { $this->date_modified = ' . $t . '::$joined; } }' );
 		eval( 'function bp_get_current_group_id() { return ' . $t . '::$current; }' );
 		eval( 'function buddypress() { global $wpdb; return (object) array( "groups" => (object) array( "table_name_groupmeta" => $wpdb->prefix . "bp_groups_groupmeta" ) ); }' );
 		// phpcs:enable Squiz.PHP.Eval.Discouraged
@@ -64,6 +72,8 @@ class BuddyPressSyncTest extends WP_UnitTestCase {
 		self::$linked  = array();
 		self::$groups  = array();
 		self::$members = array();
+		self::$admins  = array();
+		self::$joined  = \Jetonomy\now();
 		self::$current = 0;
 		$_POST         = array();
 		global $wpdb;
@@ -316,5 +326,114 @@ class BuddyPressSyncTest extends WP_UnitTestCase {
 		$this->group( 77, 'private', 1 );
 		do_action( 'groups_settings_updated', 77 );
 		$this->assertSame( 'private', Space::find( $space )->visibility, 'a privacy change still applies' );
+	}
+
+	/** One saved step of BuddyPress's creation wizard (or, with no fields, a REST update) for group 90. */
+	private function save_group( string $status, array $post, string $name = 'Group 90' ): void {
+		$_POST = $post;
+		if ( isset( self::$groups[90] ) ) {
+			do_action( 'groups_group_before_save', (object) array( 'id' => 90 ) );
+		}
+		$this->group( 90, $status, $this->member );
+		self::$groups[90]->name = $name;
+		do_action( 'groups_created_group', 90, self::$groups[90] );
+		$_POST = array();
+	}
+
+	private function start_wizard_with_new_forum(): int {
+		update_option( 'jetonomy_settings', array( 'frontend_space_creation_roles' => array( 'subscriber' ) ) );
+		wp_set_current_user( $this->member );
+		$this->save_group( 'public', array( 'jt_bp_forum_action' => 'create' ) );
+		$this->assertArrayHasKey( 90, self::$linked );
+		return self::$linked[90];
+	}
+
+	/** Card 10634790534: the privacy step decides the privacy of a forum made in the same wizard. */
+	public function test_a_forum_made_with_its_group_gets_the_groups_privacy(): void {
+		$space = $this->start_wizard_with_new_forum();
+		foreach ( array( 'private', 'hidden', 'public', 'private' ) as $status ) {
+			$this->save_group( $status, array( 'group-status' => $status ) );
+			$this->assertSame( $status, Space::find( $space )->visibility );
+		}
+	}
+
+	/** Card 10634790534: step 1 saved again keeps the one forum and its privacy, and carries a new name. */
+	public function test_going_back_to_the_first_step_keeps_one_forum(): void {
+		$space = $this->start_wizard_with_new_forum();
+		$this->save_group( 'private', array( 'group-status' => 'private' ) );
+		$count = Space::count();
+
+		$this->save_group( 'public', array( 'jt_bp_forum_action' => 'create' ), 'Renamed' );
+		$this->assertSame( $space, self::$linked[90] );
+		$this->assertSame( $count, Space::count(), 'no second forum' );
+		$this->assertSame( 'private', Space::find( $space )->visibility, 'not opened by a step that asks no privacy' );
+		$this->assertSame( 'Renamed', Space::find( $space )->title );
+	}
+
+	/** Card 10634790534: an existing space linked in the wizard is made stricter, never opened. */
+	public function test_an_existing_space_linked_in_the_wizard_is_never_opened(): void {
+		$space = $this->linked_space( 'active' );
+		self::$linked = array();
+		self::$joined = gmdate( 'Y-m-d H:i:s', time() + 60 ); // The group came after the space.
+		wp_set_current_user( 1 );
+		$link = array( 'jt_bp_forum_action' => 'link_' . $space );
+		$this->save_group( 'public', $link );
+		$this->assertSame( $space, self::$linked[90] );
+
+		$this->save_group( 'private', array( 'group-status' => 'private' ) );
+		$this->assertSame( 'private', Space::find( $space )->visibility );
+		$this->assertSame( 'BP linked', Space::find( $space )->title, 'and keeps its own name' );
+
+		$this->save_group( 'public', $link );
+		$this->save_group( 'public', array( 'group-status' => 'public' ) );
+		$this->assertSame( 'private', Space::find( $space )->visibility );
+	}
+
+	/** Card 10634790534: a REST update of the group fires the same hook. */
+	public function test_a_privacy_change_through_rest_reaches_the_forum(): void {
+		$space        = $this->linked_space( 'active' );
+		self::$linked = array( 90 => $space );
+		$this->group( 90, 'public', 1 );
+
+		$this->save_group( 'private', array() );
+		$this->assertSame( 'private', Space::find( $space )->visibility );
+
+		Space::update( $space, array( 'visibility' => 'hidden' ) );
+		$this->save_group( 'private', array() );
+		$this->assertSame( 'hidden', Space::find( $space )->visibility, 'an update of something else leaves it' );
+	}
+
+	/** Card 10634790595: a lower role in the group is a lower role in the space, for the owner and last admin too. */
+	public function test_a_lower_group_role_lowers_the_space_role(): void {
+		$space = $this->linked_space( 'active' );
+		Space::update( $space, array( 'author_id' => $this->member ) );
+		SpaceMember::remove( $space, 1 );
+		do_action( 'groups_join_group', 77, $this->member );
+		do_action( 'groups_promote_member', 77, $this->member, 'admin' );
+		self::$admins[77] = array( $this->member );
+		$this->assertSame( 1, SpaceMember::count_admins( $space ) );
+
+		do_action( 'groups_promote_member', 77, $this->member, 'mod' );
+		self::$admins[77] = array();
+		$this->assertSame( 'moderator', SpaceMember::get_role( $space, $this->member ), 'admin to moderator' );
+
+		do_action( 'groups_demote_member', 77, $this->member );
+		$this->assertSame( 'member', SpaceMember::get_role( $space, $this->member ), 'moderator to member' );
+
+		do_action( 'groups_promote_member', 77, $this->member, 'admin' );
+		do_action( 'groups_demote_member', 77, $this->member );
+		$this->assertSame( 'member', SpaceMember::get_role( $space, $this->member ), 'admin to member' );
+	}
+
+	/**
+	 * Card 10634790595: becoming a group moderator does not cost a space admin the role they already had.
+	 *
+	 * @covers-existing
+	 */
+	public function test_a_promotion_never_lowers_a_role_the_group_did_not_give(): void {
+		$space = $this->linked_space( 'active' );
+		SpaceMember::add( $space, $this->member, 'admin' );
+		do_action( 'groups_promote_member', 77, $this->member, 'mod' );
+		$this->assertSame( 'admin', SpaceMember::get_role( $space, $this->member ) );
 	}
 }
