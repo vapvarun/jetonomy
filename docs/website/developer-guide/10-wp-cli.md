@@ -509,10 +509,8 @@ Enable, disable, and inspect Pro extensions.
 | Subcommand | Description |
 |------------|-------------|
 | `list` | List all extensions and their current state |
-| `enable <id>` | Enable an extension |
-| `disable <id>` | Disable an extension |
-| `activate <id>` | Activate (boot) an extension that is already enabled |
-| `deactivate <id>` | Deactivate a running extension |
+| `enable <id>` | Enable an extension, as the Extensions screen does: it sets up the extension's tables, and its pages work from the next page load (since 2.2.3) |
+| `disable <id>` | Disable an extension and cancel its background jobs; its pages stop resolving from the next page load (since 2.2.3) |
 | `status <id>` | Show status for a single extension |
 
 ```bash
