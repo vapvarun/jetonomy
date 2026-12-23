@@ -245,6 +245,83 @@ class Abilities {
 		return $keys;
 	}
 
+	/**
+	 * The describe answer. Pro fills pro_active, pro_version and licence through the jetonomy_describe filter.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function describe(): array {
+		$taxonomy = \Jetonomy\Admin\Ajax\Demo_Content::taxonomy();
+		$labels   = array(
+			'general'     => __( 'General', 'jetonomy' ),
+			'trust'       => __( 'Trust levels', 'jetonomy' ),
+			'member_name' => __( 'Member names', 'jetonomy' ),
+			'rate_limits' => __( 'Rate limits', 'jetonomy' ),
+			'reputation'  => __( 'Reputation', 'jetonomy' ),
+			'email'       => __( 'Email', 'jetonomy' ),
+			'appearance'  => __( 'Appearance', 'jetonomy' ),
+			'antispam'    => __( 'Anti-Spam', 'jetonomy' ),
+			'seo'         => __( 'SEO', 'jetonomy' ),
+		);
+		$sections = array();
+		foreach ( array_unique( array_column( Settings::schema(), 'section' ) ) as $id ) {
+			$sections[] = array(
+				'id'    => $id,
+				'label' => $labels[ $id ] ?? $id,
+			);
+		}
+
+		/**
+		 * Filter the jetonomy/describe answer. Jetonomy Pro sets pro_active, pro_version and licence here.
+		 *
+		 * @since 2.2.3
+		 *
+		 * @param array<string, mixed> $describe The answer.
+		 */
+		return (array) apply_filters(
+			'jetonomy_describe',
+			array(
+				'name'              => \Jetonomy\Admin\Admin::brand_name(),
+				'summary'           => __( 'Discussion spaces for your site: forums, questions and answers, ideas and feedback boards.', 'jetonomy' ),
+				'version'           => JETONOMY_VERSION,
+				'pro_active'        => false,
+				'pro_version'       => null,
+				'licence'           => 'none',
+				'does'              => array( 'discuss', 'give-feedback', 'get-support' ),
+				// The sample community is one fixed set; it takes no counts.
+				'demo_kinds'        => array(
+					array(
+						'kind'          => 'users',
+						'label'         => jetonomy_label( 'member', true ),
+						'default_count' => count( \Jetonomy\Admin\Ajax\Demo_Content::users() ),
+					),
+					array(
+						'kind'          => 'categories',
+						'label'         => jetonomy_label( 'category', true ),
+						'default_count' => count( $taxonomy ),
+					),
+					array(
+						'kind'          => 'spaces',
+						'label'         => space_label( true ),
+						'default_count' => array_sum( array_map( static fn( $c ) => count( (array) ( $c['spaces'] ?? array() ) ), $taxonomy ) ),
+					),
+					array(
+						'kind'          => 'posts',
+						'label'         => jetonomy_label( 'topic', true ),
+						'default_count' => null,
+					),
+					array(
+						'kind'          => 'replies',
+						'label'         => jetonomy_label( 'reply', true ),
+						'default_count' => null,
+					),
+				),
+				'settings_sections' => $sections,
+				'needs'             => array(),
+			)
+		);
+	}
+
 	private function register_admin_abilities(): void {
 		$values = array(
 			'type'                 => 'object',
@@ -278,6 +355,50 @@ class Abilities {
 				'execute_callback'    => static fn( $input = array() ) => array(
 					'settings' => Settings::read( isset( $input['keys'] ) ? array_values( (array) $input['keys'] ) : null ),
 				),
+				'permission_callback' => static fn() => current_user_can( 'manage_options' ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
+					'show_in_rest' => true,
+				),
+			)
+		);
+
+		wp_register_ability(
+			'jetonomy/describe',
+			array(
+				'label'               => __( 'Describe Jetonomy', 'jetonomy' ),
+				'description'         => __( 'What Jetonomy is and what it can do on this site: version, whether Pro is active and licensed, what visitors do, the sample content it can add, and its settings sections.', 'jetonomy' ),
+				'category'            => 'jetonomy-admin',
+				'input_schema'        => array( 'type' => 'object' ),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'name'              => array( 'type' => 'string' ),
+						'summary'           => array( 'type' => 'string' ),
+						'version'           => array( 'type' => 'string' ),
+						'pro_active'        => array( 'type' => 'boolean' ),
+						'pro_version'       => array( 'type' => array( 'string', 'null' ) ),
+						'licence'           => array(
+							'type' => 'string',
+							'enum' => array( 'none', 'valid', 'expired', 'invalid' ),
+						),
+						'does'              => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'string' ),
+						),
+						'demo_kinds'        => array( 'type' => 'array' ),
+						'settings_sections' => array( 'type' => 'array' ),
+						'needs'             => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'string' ),
+						),
+					),
+				),
+				'execute_callback'    => static fn() => self::describe(),
 				'permission_callback' => static fn() => current_user_can( 'manage_options' ),
 				'meta'                => array(
 					'annotations'  => array(
