@@ -374,6 +374,7 @@ class BuddyPressSyncTest extends WP_UnitTestCase {
 	public function test_a_demoted_creator_cannot_open_the_space_from_the_steps(): void {
 		$space = $this->start_wizard_with_new_forum();
 		Space::update( $space, array( 'visibility' => 'private' ) );
+		self::$admins[90] = array( $this->member );
 		do_action( 'groups_demote_member', 90, $this->member );
 
 		$this->save_group( 'public', array( 'group-status' => 'public' ) );
@@ -431,19 +432,23 @@ class BuddyPressSyncTest extends WP_UnitTestCase {
 		$this->assertSame( 'member', SpaceMember::get_role( $space, $this->member ), 'moderator to member' );
 
 		do_action( 'groups_promote_member', 77, $this->member, 'admin' );
+		self::$admins[77] = array( $this->member );
 		do_action( 'groups_demote_member', 77, $this->member );
 		$this->assertSame( 'member', SpaceMember::get_role( $space, $this->member ), 'admin to member' );
 	}
 
 	/**
-	 * Card 10634790595: becoming a group moderator does not cost a space admin the role they already had.
+	 * Card 10634790595: a space admin who was no group admin keeps that role, both when they become a group moderator
+	 * and when they stop being one.
 	 *
 	 * @covers-existing
 	 */
-	public function test_a_promotion_never_lowers_a_role_the_group_did_not_give(): void {
+	public function test_a_group_change_never_lowers_a_role_the_group_did_not_give(): void {
 		$space = $this->linked_space( 'active' );
 		SpaceMember::add( $space, $this->member, 'admin' );
 		do_action( 'groups_promote_member', 77, $this->member, 'mod' );
-		$this->assertSame( 'admin', SpaceMember::get_role( $space, $this->member ) );
+		$this->assertSame( 'admin', SpaceMember::get_role( $space, $this->member ), 'member to moderator' );
+		do_action( 'groups_demote_member', 77, $this->member );
+		$this->assertSame( 'admin', SpaceMember::get_role( $space, $this->member ), 'moderator to member' );
 	}
 }

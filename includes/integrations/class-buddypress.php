@@ -867,6 +867,20 @@ class BuddyPress {
 	}
 
 	/**
+	 * Whether a space admin holds that role apart from the group, so a lower group role must not take it.
+	 *
+	 * Only for groups_promote_member and groups_demote_member: BuddyPress fires both before it saves, so the group role
+	 * read here is still the old one.
+	 *
+	 * @param int $group_id Group ID.
+	 * @param int $space_id Linked space.
+	 * @param int $user_id  User ID.
+	 */
+	private static function is_admin_by_appointment( int $group_id, int $space_id, int $user_id ): bool {
+		return 'admin' === SpaceMember::get_role( $space_id, $user_id ) && ! groups_is_user_admin( $user_id, $group_id );
+	}
+
+	/**
 	 * Promote user role in linked space when promoted in BP group.
 	 *
 	 * @param int    $group_id Group ID.
@@ -885,9 +899,8 @@ class BuddyPress {
 		);
 		$role     = $role_map[ $status ] ?? 'member';
 
-		// Admin to moderator arrives here as a "promotion" and lowers the role. BuddyPress fires this before it saves, so
-		// the old group role is still readable: a space admin who was no group admin did not get that role here and keeps it.
-		if ( 'admin' !== $role && 'admin' === SpaceMember::get_role( $space_id, $user_id ) && ! groups_is_user_admin( $user_id, $group_id ) ) {
+		// Admin to moderator arrives here as a "promotion" and lowers the role.
+		if ( 'admin' !== $role && self::is_admin_by_appointment( $group_id, $space_id, $user_id ) ) {
 			return;
 		}
 
@@ -905,7 +918,8 @@ class BuddyPress {
 	/**
 	 * Demote user role in linked space when demoted in BP group.
 	 *
-	 * The space's owner and its last admin lose the role too: group sync revokes (see SpaceMember::set_role()).
+	 * A group admin who is the space's owner or last admin loses the role too: group sync revokes (see
+	 * SpaceMember::set_role()).
 	 *
 	 * @param int $group_id Group ID.
 	 * @param int $user_id  User ID.
@@ -913,6 +927,10 @@ class BuddyPress {
 	public function on_member_demote( int $group_id, int $user_id ): void {
 		$space_id = $this->get_linked_space( $group_id );
 		if ( ! $space_id ) {
+			return;
+		}
+
+		if ( self::is_admin_by_appointment( $group_id, $space_id, $user_id ) ) {
 			return;
 		}
 
