@@ -230,6 +230,26 @@ class Reputation {
 	}
 
 	/**
+	 * Whether $context is an anonymous topic or reply written by $user_id.
+	 *
+	 * @param int   $user_id Member whose points would change.
+	 * @param array $context object_type + object_id.
+	 * @return bool
+	 */
+	private static function is_anonymous_author( int $user_id, array $context ): bool {
+		$type = (string) ( $context['object_type'] ?? '' );
+		$id   = (int) ( $context['object_id'] ?? 0 );
+		if ( $id <= 0 || ! in_array( $type, array( 'post', 'reply' ), true ) ) {
+			return false;
+		}
+
+		$rows = 'post' === $type ? \Jetonomy\Models\Post::authorship_by_ids( array( $id ) ) : \Jetonomy\Models\Reply::authorship_by_ids( array( $id ) );
+		$row  = $rows[ $id ] ?? null;
+
+		return $row && ! empty( $row->is_anonymous ) && (int) ( $row->author_id ?? 0 ) === $user_id;
+	}
+
+	/**
 	 * Internal: persist a delta and fire the public hook.
 	 *
 	 * @param int    $user_id WP user ID.
@@ -239,6 +259,11 @@ class Reputation {
 	 * @return int $delta (echoed back for the public facade return value).
 	 */
 	private static function dispatch( int $user_id, int $delta, string $action, array $context ): int {
+		// Owner rule: an anonymous topic or reply earns or costs its author nothing, so no score points at them.
+		if ( self::is_anonymous_author( $user_id, $context ) ) {
+			return 0;
+		}
+
 		/**
 		 * Filter the reputation delta immediately before it is persisted.
 		 *
