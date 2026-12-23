@@ -354,16 +354,18 @@ class Tag extends Model {
 	 * Search tags by name using a partial-match query.
 	 *
 	 * @param string $query Search string matched against the name column.
-	 * @param int    $limit Maximum number of tags to return.
+	 * @param int    $limit  Maximum number of tags to return.
+	 * @param int    $offset Tags to skip.
 	 * @return object[]
 	 */
-	public static function search( string $query, int $limit = 20 ): array {
+	public static function search( string $query, int $limit = 20, int $offset = 0 ): array {
 		$like = '%' . static::db()->esc_like( $query ) . '%';
 		return static::db()->get_results(
 			static::db()->prepare(
-				'SELECT * FROM ' . static::table() . ' WHERE name LIKE %s ORDER BY name ASC LIMIT %d',
+				'SELECT * FROM ' . static::table() . ' WHERE name LIKE %s ORDER BY name ASC LIMIT %d OFFSET %d',
 				$like,
-				$limit
+				$limit,
+				max( 0, $offset )
 			)
 		) ?: array();
 	}

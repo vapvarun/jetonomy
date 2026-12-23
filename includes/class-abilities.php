@@ -2651,7 +2651,7 @@ class Abilities {
 		if ( in_array( $filter, array( 'all', 'tags' ), true ) ) {
 			// Stored post_count includes topics in spaces this viewer cannot open,
 			// so show only tags with a readable topic, counted as they see them.
-			$tags    = array_slice( Tag::search( $query, $after + $limit + 1 ), $after );
+			$tags    = Tag::search( $query, $limit + 1, $after );
 			$visible = Post::count_by_tags_visible( array_map( 'intval', array_column( $tags, 'id' ) ) );
 			foreach ( $tags as $tag ) {
 				if ( ! empty( $visible[ (int) $tag->id ] ) ) {
@@ -2734,6 +2734,7 @@ class Abilities {
 			'type'        => 'integer',
 			'default'     => 0,
 			'minimum'     => 0,
+			'maximum'     => 1000000,
 			'description' => __( 'Rows to skip. For the next page send next_cursor from the last answer.', 'jetonomy' ),
 		);
 	}
