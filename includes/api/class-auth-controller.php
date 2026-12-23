@@ -839,32 +839,33 @@ class Auth_Controller extends Base_Controller {
 	 *
 	 * Visitor lands here from the email link. On success we mark the account
 	 * verified, set the auth cookie, and 302-redirect to the community home
-	 * so the visitor sees a fully-rendered forum and not a JSON blob.
+	 * so the visitor sees a fully-rendered forum and not a JSON blob. Every
+	 * other outcome ends on a page too (verification_page()).
 	 *
 	 * @param WP_REST_Request $request
-	 * @return WP_REST_Response|WP_Error
+	 * @return void Redirects or prints a page, then ends the request.
 	 */
 	public function verify_email( WP_REST_Request $request ) {
 		$user_id = absint( $request->get_param( 'user_id' ) );
 		$token   = (string) $request->get_param( 'token' );
 
 		if ( ! $user_id || '' === $token ) {
-			return $this->verification_error( __( 'This confirmation link is missing details. Try the link from your email again.', 'jetonomy' ) );
+			$this->verification_page( __( 'This confirmation link is missing details. Try the link from your email again.', 'jetonomy' ) );
 		}
 
 		$pending = (bool) get_user_meta( $user_id, '_jetonomy_pending_verification', true );
 		if ( ! $pending ) {
-			return $this->verification_error( __( 'This account is already confirmed. You can log in directly.', 'jetonomy' ) );
+			$this->verification_page( __( 'This account is already confirmed. You can log in directly.', 'jetonomy' ) );
 		}
 
 		$stored_hash = (string) get_user_meta( $user_id, '_jetonomy_verification_token_hash', true );
 		$expires_at  = (int) get_user_meta( $user_id, '_jetonomy_verification_token_expires', true );
 
 		if ( '' === $stored_hash || ! wp_check_password( $token, $stored_hash ) ) {
-			return $this->verification_error( __( 'This confirmation link is invalid. Request a new one from the sign-in page.', 'jetonomy' ) );
+			$this->verification_page( __( 'This confirmation link is invalid. Request a new one from the sign-in page.', 'jetonomy' ) );
 		}
 		if ( $expires_at > 0 && time() > $expires_at ) {
-			return $this->verification_error( __( 'This confirmation link has expired. Request a new one from the sign-in page.', 'jetonomy' ) );
+			$this->verification_page( __( 'This confirmation link has expired. Request a new one from the sign-in page.', 'jetonomy' ) );
 		}
 
 		// Token good — flip the user to verified.
@@ -890,7 +891,11 @@ class Auth_Controller extends Base_Controller {
 		// Confirmed, but approval (or a ban) may still hold the account: nobody is signed in, and the reason is shown.
 		$refusal = self::sign_in_new_member( $user_id );
 		if ( '' !== $refusal ) {
-			return new WP_Error( 'jetonomy_sign_in_held', $refusal, array( 'status' => 403 ) );
+			$this->verification_page(
+				__( 'Your email is confirmed.', 'jetonomy' ) . ' ' . $refusal,
+				200,
+				__( 'Email confirmed', 'jetonomy' )
+			);
 		}
 
 		$redirect = \Jetonomy\base_url() . '/?verified=1';
@@ -981,11 +986,26 @@ class Auth_Controller extends Base_Controller {
 		return $generic;
 	}
 
-	private function verification_error( string $message ): WP_Error {
-		return new WP_Error(
-			'jetonomy_verification_failed',
-			$message,
-			array( 'status' => 400 )
+	/**
+	 * Answer the email link with a page: a person opens it in a browser, so it must never show raw JSON.
+	 *
+	 * Core's wp_die() prints a themed page with a link back, and still answers JSON to a client that asks for it.
+	 *
+	 * @param string $message Plain-text sentence for the person.
+	 * @param int    $status  HTTP status.
+	 * @param string $title   Page title.
+	 * @return void Ends the request.
+	 */
+	private function verification_page( string $message, int $status = 400, string $title = '' ): void {
+		wp_die(
+			esc_html( $message ),
+			esc_html( '' !== $title ? $title : __( 'Confirmation link', 'jetonomy' ) ),
+			array(
+				'response'  => $status,
+				'code'      => 200 === $status ? 'jetonomy_sign_in_held' : 'jetonomy_verification_failed',
+				'link_url'  => esc_url( \Jetonomy\base_url() . '/' ),
+				'link_text' => esc_html__( 'Go to the community', 'jetonomy' ),
+			)
 		);
 	}
 

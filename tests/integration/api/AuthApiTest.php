@@ -183,6 +183,19 @@ class AuthApiTest extends WP_UnitTestCase {
 		$this->assertNotFalse( get_user_by( 'login', 'jt_register_test' ) );
 	}
 
+	/** A bad confirmation link answers with a page too, never raw JSON. */
+	public function test_a_bad_confirmation_link_answers_with_a_page(): void {
+		$request = new WP_REST_Request( 'GET', '/jetonomy/v1/auth/verify-email' );
+		$request->set_query_params( [ 'user_id' => 0, 'token' => '' ] );
+		$page = '';
+		try {
+			$this->server->dispatch( $request );
+		} catch ( \WPDieException $e ) {
+			$page = $e->getMessage();
+		}
+		$this->assertSame( 'This confirmation link is missing details. Try the link from your email again.', $page );
+	}
+
 	/** A sign-in gate (BuddyNext's admin approval uses wp_authenticate_user) holds a new account: created, not signed in. */
 	public function test_register_does_not_sign_in_a_held_account(): void {
 		update_option( 'users_can_register', 1 );
@@ -249,11 +262,15 @@ class AuthApiTest extends WP_UnitTestCase {
 				'token'   => $token,
 			]
 		);
-		$response = $this->server->dispatch( $request );
+		$page = '';
+		try {
+			$this->server->dispatch( $request );
+		} catch ( \WPDieException $e ) {
+			$page = $e->getMessage();
+		}
 		remove_filter( 'wp_authenticate_user', $hold );
 
-		$this->assertSame( 403, $response->get_status() );
-		$this->assertSame( 'Your account is awaiting administrator approval.', $response->get_data()['message'] );
+		$this->assertSame( 'Your email is confirmed. Your account is awaiting administrator approval.', $page, 'a page, not JSON' );
 		$this->assertSame( 0, get_current_user_id() );
 		$this->assertSame( '', (string) get_user_meta( $user_id, '_jetonomy_pending_verification', true ), 'the email is still confirmed' );
 	}

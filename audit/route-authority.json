@@ -160,12 +160,12 @@
     "GET /jetonomy/v1/auth/verify-email": {
       "audience": "public",
       "permission_callback": "__return_true",
-      "reason": "Observed signed out with a wrong token: 400 jetonomy_verification_failed. The emailed token is the authority; the link is opened from a mail client, so it cannot require a session.",
-      "observed_anon": 400,
+      "reason": "Observed signed out with a wrong token: a page (wp_die, 400) saying the link is wrong, with a link back. The emailed token is the authority; the link is opened from a mail client, so it cannot require a session, and every answer is a page, never JSON.",
       "probe_params": {
         "user_id": "{author}",
         "token": "g2-wrong-token"
-      }
+      },
+      "dispatch_exits": true
     },
     "GET /jetonomy/v1/bookmarks": {
       "audience": "member",
