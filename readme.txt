@@ -268,6 +268,8 @@ Each site in a Multisite network gets its own independent community. Network act
 
 A demo community any site can show, category covers with a Cards layout, mature spaces, forums that close with a private community, tags and sharing for the mobile app, and fixes to demo removal, the moderation queue, post types and the database check.
 
+Installed the first 2.2.2, released on 22 December 2026? Download 2.2.2 again and reinstall it: the version number is the same, so WordPress will not offer it as an update.
+
 * New      - Mark a space as Mature in its settings; the mobile app hides it until a member chooses to see mature content.
 * New      - Categories and sub-categories take a cover image, shown on the category page banner.
 * New      - A Cards layout for sub-categories: each shows its cover and space count and opens its spaces in place. Compact stays the default.
