@@ -35,20 +35,26 @@ class AuthLoginRefusalTest extends WP_UnitTestCase {
 				'user_pass'  => 'right-password',
 			)
 		);
-		// The shape of an approval plugin's refusal: before the password check, with markup in the message.
+		// The shape of an approval plugin's refusal: before the password check, with markup in the message. It declares
+		// its code; a lockout plugin refusing the same way does not.
 		add_filter(
 			'wp_authenticate_user',
 			function ( $user ) {
 				if ( $user instanceof \WP_User && (int) $user->ID === $this->waiting ) {
 					return new WP_Error( 'acme_awaiting_approval', '<strong>Error:</strong> Your account is awaiting administrator approval.' );
 				}
+				if ( $user instanceof \WP_User && 'jt_locked' === $user->user_login ) {
+					return new WP_Error( 'too_many_retries', 'Too many failed attempts. Try again in 20 minutes.' );
+				}
 				return $user;
 			}
 		);
+		add_filter( 'jetonomy_login_held_account_codes', static fn( array $codes ): array => array_merge( $codes, array( 'acme_awaiting_approval' ) ) );
 	}
 
 	public function tear_down(): void {
 		remove_all_filters( 'wp_authenticate_user' );
+		remove_all_filters( 'jetonomy_login_held_account_codes' );
 		global $wp_rest_server;
 		$wp_rest_server = null;
 		parent::tear_down();
@@ -79,6 +85,15 @@ class AuthLoginRefusalTest extends WP_UnitTestCase {
 		$res = $this->sign_in( 'jt_waiting', 'guess' );
 		$this->assertSame( 401, $res->get_status() );
 		$this->assertSame( 'jetonomy_invalid_credentials', $res->get_data()['code'] );
+	}
+
+	public function test_an_undeclared_refusal_such_as_a_lockout_answers_the_same_for_any_password(): void {
+		self::factory()->user->create( array( 'user_login' => 'jt_locked', 'user_pass' => 'right-password' ) );
+		$right = $this->sign_in( 'jt_locked', 'right-password' );
+		$wrong = $this->sign_in( 'jt_locked', 'guess' );
+		$this->assertSame( 401, $right->get_status(), 'a locked-out guesser can tell the right password' );
+		$this->assertSame( $wrong->get_status(), $right->get_status() );
+		$this->assertSame( $wrong->get_data(), $right->get_data() );
 	}
 
 	/**

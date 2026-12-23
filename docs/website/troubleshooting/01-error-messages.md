@@ -17,7 +17,7 @@ The **Code** column is the identifier the REST API returns. You will see it in a
 
 | Message | Code | What it means |
 |---|---|---|
-| Incorrect username or password. | `jetonomy_invalid_credentials` | The username, email or password is wrong. A member whose account another plugin holds (waiting for approval, for example) sees that plugin's own message instead, but only after typing the right password. |
+| Incorrect username or password. | `jetonomy_invalid_credentials` | The username, email or password is wrong. A member whose account another plugin holds (waiting for approval, for example) sees that plugin's own message instead, but only after typing the right password, and only when that plugin declares its hold to Jetonomy. |
 | Enter your username and password. | `jetonomy_missing_credentials` |  |
 | Enter your username or email. | `jetonomy_missing_user_login` |  |
 | Password must be at least 8 characters. | `jetonomy_password_too_short` |  |
