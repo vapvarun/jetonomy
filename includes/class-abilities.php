@@ -39,10 +39,13 @@ class Abilities {
 
 	/**
 	 * Abilities kept off AI tools (an MCP bridge, the AI chat): they return a secret or a link that acts for the
-	 * site, or free text members write to the owner, which could try to steer an assistant.
+	 * site, or free text members write to the owner or to each other, which could try to steer an assistant.
 	 */
 	private const NOT_PUBLIC = array(
 		'jetonomy/list-flags',
+		'jetonomy-pro/list-conversations',
+		'jetonomy-pro/get-conversation',
+		'jetonomy-pro/send-message',
 		'jetonomy-pro/list-webhooks',
 		'jetonomy-pro/create-webhook',
 		'jetonomy-pro/delete-webhook',
@@ -104,8 +107,9 @@ class Abilities {
 					'type'        => 'boolean',
 					'enum'        => array( true ),
 					'description' => __( 'Must be true. This removes or overwrites something, so ask the site owner first.', 'jetonomy' ),
+					// On the property: these schemas mark required per property, and core honours it in either style.
+					'required'    => true,
 				);
-				$schema['required']              = array_values( array_unique( array_merge( (array) ( $schema['required'] ?? array() ), array( 'confirm' ) ) ) );
 			}
 			// An ability with no required input may be run with none (the run route sends null).
 			if ( empty( $schema['required'] ) && ! array_key_exists( 'default', $schema ) ) {
