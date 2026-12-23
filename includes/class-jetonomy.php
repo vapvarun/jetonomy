@@ -710,6 +710,7 @@ final class Jetonomy {
 		Shortcodes::register();
 		Widgets::register();
 		Blocks::register();
+		Block_Output::boot(); // Typed "[" in our blocks and shortcodes stays text.
 
 		if ( is_admin() ) {
 			new Admin\Admin();
