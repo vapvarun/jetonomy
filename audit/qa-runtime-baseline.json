@@ -63,7 +63,6 @@
         "hook:jetonomy_deliver_notification",
         "hook:jetonomy_demo_reset_tables",
         "hook:jetonomy_dynamic_css",
-        "hook:jetonomy_email_verified",
         "hook:jetonomy_import_wpforo_guest_group",
         "hook:jetonomy_media_cleanup_ran",
         "hook:jetonomy_media_cleanup_reported",
