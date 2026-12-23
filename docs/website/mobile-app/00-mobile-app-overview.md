@@ -8,6 +8,8 @@ order: 0
 
 Jetonomy communities have a native **iOS and Android app**. Your members get a real mobile app for your forum - feed, topics, replies, votes, spaces, notifications, messaging, reactions, polls, and badges - and it automatically shows **your** logo, color, and community name.
 
+A native iOS and Android app for Jetonomy is in testing. It is not in the App Store or Google Play yet.
+
 > **The app is part of Jetonomy Pro.** It works on a site running Jetonomy Pro with a valid licence. On a site running only Jetonomy Free, or when the Pro licence is missing or expired, the app tells members it is not available for this community, and they keep using the website. There is no grace period: renew the licence and the app works again straight away.
 
 > **Requires Jetonomy 1.6.0 or newer** for the per-site branding endpoint (`/app/config`). Older sites still work with default styling.
@@ -34,7 +36,7 @@ When the app opens your community it reads your branding from `GET /wp-json/jeto
 
 | Option | Best for | What members see |
 |---|---|---|
-| **Open-source Jetonomy app** | Trying it out, smaller communities, members who belong to several communities | A generic app they point at your site; it themes itself with your branding |
+| **Shared Jetonomy app** | Trying it out, smaller communities, members who belong to several communities | A generic app they point at your site; it themes itself with your branding |
 | **Your own branded app** | Established communities that want their own store presence | Your icon and name in the App Store / Play Store, published under your own developer accounts |
 
 Both use the same codebase. You set the in-app branding (logo, color, name) the same way in either case - see [Brand Your App](01-brand-your-app.md).
