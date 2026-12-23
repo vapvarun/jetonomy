@@ -64,6 +64,13 @@ class ReplyByEmailMailTextTest extends WP_UnitTestCase {
 			'old character set'                  => array( self::part( 0, 'PLAIN', 4, 'ISO-8859-1' ), array( '1' => 'Caf=E9' ), 'Café' ),
 			'a character set PHP does not know'  => array( self::part( 0, 'PLAIN', 4, 'x-unknown' ), array( '1' => 'Caf=E9' ), 'Café' ),
 			'an empty plain part, HTML has text' => array( self::multipart( 'ALTERNATIVE', $plain, $html ), array( '1' => " \r\n", '2' => '<p>Here</p>' ), 'Here' ),
+			'photo first, then text'             => array( self::multipart( 'MIXED', $plain, self::part( 5, 'JPEG', 3 ), $plain ), array( '1' => "\r\n", '2' => 'no', '3' => 'Text after photo' ), 'Text after photo' ),
+			'a photo in the middle'              => array( self::multipart( 'MIXED', $plain, self::part( 5, 'JPEG', 3 ), $plain ), array( '1' => 'Before', '2' => 'no', '3' => 'After' ), "Before\n\nAfter" ),
+			'a photo in the middle of HTML'      => array( self::multipart( 'ALTERNATIVE', $plain, self::multipart( 'MIXED', $html, self::part( 5, 'JPEG', 3 ), $html ) ), array( '1' => '', '2.1' => '<p>Before</p>', '2.2' => 'no', '2.3' => '<p>After</p>' ), "Before\n\nAfter" ),
+			'a text file shown in the mail'      => array( self::multipart( 'MIXED', $plain, self::part( 0, 'PLAIN', 0, 'UTF-8', array( 'disposition' => 'inline', 'dparameters' => array( (object) array( 'attribute' => 'FILENAME', 'value' => 'log.txt' ) ) ) ) ), array( '1' => 'Mine', '2' => 'file contents' ), 'Mine' ),
+			'Gmail, only HTML'                   => array( self::part( 0, 'HTML', 4 ), array( '1' => '<div dir=3D"ltr">Merci</div><br><div class=3D"gmail_quote"><div class=3D"gmail_attr">On Tue, Jan 5, 2027 at 10:30 AM Forum &lt;<a>a@b.test</a>&gt; wrote:<br></div><blockquote>Old <blockquote>older</blockquote></blockquote></div>' ), 'Merci' ),
+			'Thunderbird, only HTML'             => array( self::part( 0, 'HTML', 4 ), array( '1' => '<body><p>Merci</p><div class=3D"moz-cite-prefix">On 1/5/2027 10:30 AM, Forum wrote:<br></div><blockquote type=3D"cite">Old</blockquote></body>' ), 'Merci' ),
+			'HTML answers between quotes'        => array( self::part( 0, 'HTML', 4 ), array( '1' => '<blockquote>One?</blockquote><div>Yes</div><blockquote>Two?</blockquote><div>No</div>' ), "Yes\n\n\nNo" ),
 			'no text at all'                     => array( self::multipart( 'MIXED', self::part( 5, 'JPEG', 3 ) ), array( '1' => 'xx' ), '' ),
 		);
 	}
@@ -86,6 +93,7 @@ class ReplyByEmailMailTextTest extends WP_UnitTestCase {
 		return array(
 			'Gmail'                             => array( "Thanks\n\nOn Tue, Jan 5, 2027 at 10:30 AM Community\n<hello@example.com> wrote:" . $q, 'Thanks' ),
 			'another language'                  => array( "Danke\n\nAm Di., 5. Jan. 2027 um 10:30 Uhr schrieb Ann:" . $q, 'Danke' ),
+			'own words right above the line'    => array( "Thanks\nOn Tue, Jan 5, 2027 at 10:30 AM Ann wrote:\n> Old", 'Thanks' ),
 			'own words before a quote stay'     => array( "Here are 3 options:" . $q, 'Here are 3 options:' ),
 			'own words after the quote'         => array( "On Tue, Jan 5, 2027 at 10:30 AM Ann wrote:\n> Old line\n\nMy answer", "On Tue, Jan 5, 2027 at 10:30 AM Ann wrote:\n> Old line\n\nMy answer" ),
 			'nothing quoted'                    => array( "The meeting on 5 Jan 2027 at 10:30:", 'The meeting on 5 Jan 2027 at 10:30:' ),
