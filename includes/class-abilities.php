@@ -290,6 +290,146 @@ class Abilities {
 			)
 		);
 
+		$state_schema = array(
+			'type'       => 'object',
+			'properties' => array(
+				'complete' => array( 'type' => 'boolean' ),
+				'steps'    => array(
+					'type'  => 'array',
+					'items' => array(
+						'type'       => 'object',
+						'properties' => array(
+							'id'      => array( 'type' => 'string' ),
+							'label'   => array( 'type' => 'string' ),
+							'done'    => array( 'type' => 'boolean' ),
+							'missing' => array( 'type' => 'string' ),
+							'where'   => array( 'type' => 'string' ),
+						),
+					),
+				),
+			),
+		);
+
+		wp_register_ability(
+			'jetonomy/get-setup-state',
+			array(
+				'label'               => __( 'Get Community Setup State', 'jetonomy' ),
+				'description'         => __( 'Whether the community is set up: each step (address and default space type, pretty permalinks, a first space, setup finished) with what is missing and where to fix it.', 'jetonomy' ),
+				'category'            => 'jetonomy-admin',
+				'input_schema'        => array( 'type' => 'object' ),
+				'output_schema'       => $state_schema,
+				'execute_callback'    => static fn() => Setup::state(),
+				'permission_callback' => static fn() => current_user_can( 'manage_options' ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
+					'show_in_rest' => true,
+				),
+			)
+		);
+
+		wp_register_ability(
+			'jetonomy/run-setup',
+			array(
+				'label'               => __( 'Run Community Setup', 'jetonomy' ),
+				'description'         => __( 'Do what the setup wizard does for whatever is still missing: save the address and default space type, create a first category and space with you as its admin, and finish. It never replaces a value the owner already saved (those come back in kept) and never changes the permalink setting. dry_run answers without saving.', 'jetonomy' ),
+				'category'            => 'jetonomy-admin',
+				'input_schema'        => array(
+					'type'       => 'object',
+					'properties' => array(
+						'base_slug'          => array(
+							'type'        => 'string',
+							'description' => __( 'Community address, used only when none is saved. Default community.', 'jetonomy' ),
+							'minLength'   => 1,
+							'maxLength'   => 100,
+						),
+						'default_space_type' => array(
+							'type'        => 'string',
+							'enum'        => Space::valid_types(),
+							'description' => __( 'Default space type, used only when none is saved. Default forum.', 'jetonomy' ),
+						),
+						'category_name'      => array(
+							'type'        => 'string',
+							'minLength'   => 1,
+							'maxLength'   => 200,
+							'description' => __( 'First category, used only when the community has no space. Default General.', 'jetonomy' ),
+						),
+						'space_name'         => array(
+							'type'        => 'string',
+							'minLength'   => 1,
+							'maxLength'   => 200,
+							'description' => __( 'First space, used only when the community has no space. Default Community Discussion.', 'jetonomy' ),
+						),
+						'space_description'  => array(
+							'type'      => 'string',
+							'maxLength' => 2000,
+						),
+						'dry_run'            => array(
+							'type'    => 'boolean',
+							'default' => false,
+						),
+					),
+				),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'changes'     => array( 'type' => 'object' ),
+						'kept'        => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'string' ),
+						),
+						'first_space' => array( 'type' => array( 'object', 'null' ) ),
+						'state'       => $state_schema,
+						'dry_run'     => array( 'type' => 'boolean' ),
+					),
+				),
+				'execute_callback'    => static function ( $input = array() ) {
+					$input  = (array) $input;
+					$dry    = ! empty( $input['dry_run'] );
+					$chosen = array_intersect_key( $input, array_flip( array( 'base_slug', 'default_space_type' ) ) );
+					$basics = Setup::save_basics( $chosen, false, $dry );
+					if ( is_wp_error( $basics ) ) {
+						return $basics;
+					}
+					$space = null;
+					if ( 0 === Space::count_for_admin( array() ) ) {
+						$names = array(
+							'category_id'   => 0,
+							'space_id'      => 0,
+							'category_name' => (string) ( $input['category_name'] ?? __( 'General', 'jetonomy' ) ),
+							'space_name'    => (string) ( $input['space_name'] ?? __( 'Community Discussion', 'jetonomy' ) ),
+						);
+						$space = $dry ? $names : Setup::first_space( $names['category_name'], $names['space_name'], (string) ( $input['space_description'] ?? '' ), get_current_user_id() );
+						if ( is_wp_error( $space ) ) {
+							return $space;
+						}
+					}
+					if ( ! $dry ) {
+						Setup::finish();
+					}
+					return array(
+						'changes'     => (object) $basics['changes'],
+						'kept'        => $basics['kept'],
+						'first_space' => $space,
+						'state'       => Setup::state(),
+						'dry_run'     => $dry,
+					);
+				},
+				'permission_callback' => static fn() => current_user_can( 'manage_options' ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
+					'show_in_rest' => true,
+				),
+			)
+		);
+
 		wp_register_ability(
 			'jetonomy/update-settings',
 			array(
