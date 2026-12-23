@@ -227,7 +227,7 @@ Plugin version: 2.2.2 - 131 actions, 173 filters.
 | `jetonomy_link_preview_data` | data, url | includes/api/class-posts-controller.php |
 | `jetonomy_link_preview_providers` | providers | includes/api/class-posts-controller.php |
 | `jetonomy_link_preview_user_agent` | ua | includes/api/class-posts-controller.php |
-| `jetonomy_login_held_account_codes` | $codes (string[], default none) | includes/api/class-auth-controller.php (Auth_Controller::refusal_after_right_password) - error codes of a plugin's account hold (waiting for approval) that POST /auth/login shows with 403 once the password is right; undeclared refusals keep the generic 401 (since 2.2.3). |
+| `jetonomy_login_held_account_codes` | $codes (string[], default none) | includes/api/class-auth-controller.php (Auth_Controller::refusal_after_right_password) - error codes of a plugin's account hold (waiting for approval) that POST /auth/login shows with 403 once the password is right; undeclared refusals keep the generic 401 (since 2.2.2). |
 | `jetonomy_max_space_pins` |  | includes/api/class-posts-controller.php:905 |
 | `jetonomy_media_is_referenced` | $referenced (bool), $attachment_id (int) | includes/class-media-library.php (Media_Library::is_referenced) |
 | `jetonomy_member_message_event` | event, member | includes/functions.php |
