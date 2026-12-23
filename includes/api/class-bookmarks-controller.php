@@ -29,11 +29,8 @@ class Bookmarks_Controller extends Base_Controller {
 				array(
 					'methods'             => \WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'list_items' ),
-					// A3 cleanup: handler enforces login via require_auth(); the
-					// callback now mirrors that so the manifest's `auth` field is
-					// accurate ("login_required" instead of "login_required_handler").
-					'permission_callback' => function () {
-						return is_user_logged_in(); },
+					// Bookmarks list community topics: a held-back member reads none.
+					'permission_callback' => array( REST_Auth::class, 'member_read' ),
 					'args'                => $this->get_collection_params(),
 				),
 				array(

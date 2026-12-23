@@ -139,10 +139,9 @@
       "reason": "auth_mutation(manage_options): stricter than the settings form's delegated jetonomy_manage_settings, because an app token reaches further than a logged-in screen. Only keys in Settings::schema() are accepted (unknown key 400), every value goes through the form's sanitizer, secrets are masked. Observed: a subscriber and a jetonomy_manage_settings delegate are refused 403, an administrator passes (SettingsWriteRouteTest)."
     },
     "GET /jetonomy/v1/app/counts": {
-      "audience": "public",
-      "permission_callback": "__return_true",
-      "reason": "__return_true gate; observed signed out: 401 from the handler. Member-only in practice: the counts are the caller's own unread notifications and conversations; 403 while the app is off.",
-      "observed_anon": 401
+      "audience": "member",
+      "permission_callback": "REST_Auth::member_read",
+      "reason": "REST_Auth::member_read: signed in, and refused (403 jetonomy_community_forbidden) to a member the private community holds back, like every community read. observed signed out: 401 from the handler. Member-only in practice: the counts are the caller's own unread notifications and conversations; 403 while the app is off."
     },
     "GET /jetonomy/v1/app/config": {
       "audience": "public",
@@ -169,8 +168,8 @@
     },
     "GET /jetonomy/v1/bookmarks": {
       "audience": "member",
-      "permission_callback": "Bookmarks_Controller::register_routes function () { return is_user_logged_in(); }",
-      "reason": "Signed-in only (is_user_logged_in); lists the caller's own bookmarks."
+      "permission_callback": "REST_Auth::member_read",
+      "reason": "REST_Auth::member_read: signed in, and refused (403 jetonomy_community_forbidden) to a member the private community holds back, like every community read. lists the caller's own bookmarks."
     },
     "GET /jetonomy/v1/categories": {
       "audience": "public",
@@ -234,16 +233,14 @@
       "reason": "require_moderate: signed in (401), then jetonomy_moderate (403 jetonomy_forbidden). Observed: a subscriber is refused, an administrator passes."
     },
     "GET /jetonomy/v1/notifications": {
-      "audience": "public",
-      "permission_callback": "__return_true",
-      "reason": "__return_true gate; observed signed out: 401 from the handler (require_auth). A stranger gets nothing; a member only ever their own rows.",
-      "observed_anon": 401
+      "audience": "member",
+      "permission_callback": "REST_Auth::member_read",
+      "reason": "REST_Auth::member_read: signed in, and refused (403 jetonomy_community_forbidden) to a member the private community holds back, like every community read. observed signed out: 401 from the handler (require_auth). A stranger gets nothing; a member only ever their own rows."
     },
     "GET /jetonomy/v1/notifications/unread-count": {
-      "audience": "public",
-      "permission_callback": "__return_true",
-      "reason": "__return_true gate; observed signed out: 401 from the handler. Member-only in practice: the count is the caller's own.",
-      "observed_anon": 401
+      "audience": "member",
+      "permission_callback": "REST_Auth::member_read",
+      "reason": "REST_Auth::member_read: signed in, and refused (403 jetonomy_community_forbidden) to a member the private community holds back, like every community read. observed signed out: 401 from the handler. Member-only in practice: the count is the caller's own."
     },
     "GET /jetonomy/v1/oembed": {
       "audience": "public",
@@ -281,10 +278,9 @@
       ]
     },
     "GET /jetonomy/v1/posts/drafts": {
-      "audience": "public",
-      "permission_callback": "__return_true",
-      "reason": "__return_true gate; observed signed out: 401 from the handler. A member only ever lists their own drafts.",
-      "observed_anon": 401
+      "audience": "member",
+      "permission_callback": "REST_Auth::member_read",
+      "reason": "REST_Auth::member_read: signed in, and refused (403 jetonomy_community_forbidden) to a member the private community holds back, like every community read. observed signed out: 401 from the handler. A member only ever lists their own drafts."
     },
     "GET /jetonomy/v1/replies/(?P<id>\\d+)": {
       "audience": "public",
@@ -396,10 +392,9 @@
       ]
     },
     "GET /jetonomy/v1/subscriptions": {
-      "audience": "public",
-      "permission_callback": "__return_true",
-      "reason": "__return_true gate; observed signed out: 401 from the handler. A member only ever lists their own subscriptions.",
-      "observed_anon": 401
+      "audience": "member",
+      "permission_callback": "REST_Auth::member_read",
+      "reason": "REST_Auth::member_read: signed in, and refused (403 jetonomy_community_forbidden) to a member the private community holds back, like every community read. observed signed out: 401 from the handler. A member only ever lists their own subscriptions."
     },
     "GET /jetonomy/v1/tags": {
       "audience": "public",
@@ -457,8 +452,8 @@
     },
     "GET /jetonomy/v1/users/suggest": {
       "audience": "member",
-      "permission_callback": "Users_Controller::register_routes function () { return is_user_logged_in(); }",
-      "reason": "Signed-in only; mention autocomplete. Returns members the caller may mention in the given space (display name, avatar)."
+      "permission_callback": "REST_Auth::member_read",
+      "reason": "REST_Auth::member_read: signed in, and refused (403 jetonomy_community_forbidden) to a member the private community holds back, like every community read. mention autocomplete. Returns members the caller may mention in the given space (display name, avatar)."
     },
     "PATCH /jetonomy/v1/access-rules/(?P<rule_id>\\d+)": {
       "audience": "admin",

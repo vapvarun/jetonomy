@@ -110,9 +110,7 @@ class Users_Controller extends Base_Controller {
 			array(
 				'methods'             => \WP_REST_Server::READABLE,
 				'callback'            => array( $this, 'suggest' ),
-				'permission_callback' => function () {
-					return is_user_logged_in();
-				},
+				'permission_callback' => array( REST_Auth::class, 'member_read' ),
 				'args'                => array(
 					'q'        => array(
 						'type'              => 'string',

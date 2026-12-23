@@ -34,7 +34,7 @@ class Subscriptions_Controller extends Base_Controller {
 				array(
 					'methods'             => \WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'list_items' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => array( REST_Auth::class, 'member_read' ),
 					'args'                => $this->get_collection_params(),
 				),
 				array(
