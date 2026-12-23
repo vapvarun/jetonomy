@@ -72,7 +72,13 @@ class AbilitiesAdminOnlyTest extends WP_UnitTestCase {
 			$this->assertSame( array(), $in['default'] ?? null, "$name: may be run with no input" );
 			$this->assertNotEmpty( $ability->get_output_schema(), "$name: output schema" );
 			if ( $an['destructive'] ) {
-				$this->assertTrue( $in['properties']['confirm']['required'] ?? false, "$name: destructive needs confirm" );
+				$this->assertArrayHasKey( 'confirm', $in['properties'] ?? array(), "$name: destructive takes confirm" );
+				// A row that previews may be called with dry_run alone, so confirm is not schema-required there:
+				// its shared runner refuses a real run without confirm (JobAbilitiesTest proves that path).
+				$this->assertTrue(
+					( $in['properties']['confirm']['required'] ?? false ) || ( \Jetonomy\Route_Abilities::previews( $name ) && isset( $in['properties']['dry_run'] ) ),
+					"$name: destructive needs confirm"
+				);
 			}
 
 			// With no input, an ability needing none answers; one needing some names what is missing.
