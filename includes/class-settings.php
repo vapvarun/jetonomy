@@ -159,7 +159,7 @@ class Settings {
 			'privacy_url'                   => $s( 'general', 'string', $url ),
 			'support_url'                   => $s( 'general', 'string', $url ),
 			'posts_per_page'                => $s( 'general', 'integer', $int( 1, 100 ) ),
-			'activity_log_retention_days'   => $s( 'general', 'integer', $int( 1, 3650 ) ),
+			'activity_log_retention_days'   => $s( 'general', 'integer', $int( 1, 3650 ) + array( 'confirm' => true ) ), // Lower prunes older activity.
 			'replies_per_page'              => $s( 'general', 'integer', $int( 1, 100 ) ),
 			'default_space_type'            => $s( 'general', 'string', array( 'enum' => \Jetonomy\Models\Space::valid_types() ) ),
 			'guest_read'                    => $s( 'general', 'boolean' ),
@@ -167,9 +167,9 @@ class Settings {
 			'guest_private_teasers'         => $s( 'general', 'boolean' ),
 			'frontend_space_creation_roles' => $s( 'general', 'array', $texts ),
 			'require_email_verification'    => $s( 'general', 'boolean' ),
-			'allow_space_admin_purge'       => $s( 'general', 'boolean' ),
-			'remove_data_on_uninstall'      => $s( 'general', 'boolean' ),
-			'erase_content_on_delete'       => $s( 'general', 'boolean' ),
+			'allow_space_admin_purge'       => $s( 'general', 'boolean', array( 'confirm' => true ) ),
+			'remove_data_on_uninstall'      => $s( 'general', 'boolean', array( 'confirm' => true ) ),
+			'erase_content_on_delete'       => $s( 'general', 'boolean', array( 'confirm' => true ) ),
 			'trust_thresholds'              => $s(
 				'trust',
 				'object',
@@ -246,8 +246,15 @@ class Settings {
 					),
 				)
 			),
-			'captcha_provider'              => $s( 'antispam', 'string', array( 'enum' => array( 'none', 'recaptcha_v3', 'turnstile' ) ) ),
-			'captcha_site_key'              => $s( 'antispam', 'string' ),
+			'captcha_provider'              => $s(
+				'antispam',
+				'string',
+				array(
+					'enum'    => array( 'none', 'recaptcha_v3', 'turnstile' ),
+					'confirm' => true,
+				)
+			),
+			'captcha_site_key'              => $s( 'antispam', 'string', array( 'confirm' => true ) ),
 			'captcha_secret_key'            => $s( 'antispam', 'string', array( 'secret' => true ) ),
 			'captcha_score_threshold'       => $s(
 				'antispam',
@@ -265,7 +272,7 @@ class Settings {
 			'seo_noindex_search'            => $s( 'seo', 'boolean' ),
 			'seo_twitter_handle'            => $s( 'seo', 'string' ),
 			'seo_default_og_image'          => $s( 'seo', 'string', $url ),
-			'fb_app_id'                     => $s( 'seo', 'string' ),
+			'fb_app_id'                     => $s( 'seo', 'string', array( 'confirm' => true ) ),
 			'fb_app_secret'                 => $s( 'seo', 'string', array( 'secret' => true ) ),
 		);
 		foreach ( array_keys( label_defaults() ) as $noun ) {
@@ -414,7 +421,7 @@ class Settings {
 					)
 				);
 			}
-			$rule  = array_diff_key( $schema[ $key ], array_flip( array( 'section', 'secret' ) ) );
+			$rule  = array_diff_key( $schema[ $key ], array_flip( array( 'section', 'secret', 'confirm' ) ) );
 			$valid = rest_validate_value_from_schema( $value, $rule, (string) $key );
 			if ( is_wp_error( $valid ) ) {
 				return new \WP_Error(
@@ -503,7 +510,7 @@ class Settings {
 		// administrator may change, an address that is not http(s).
 		$refused = 0;
 		foreach ( $patch as $key => $value ) {
-			$want = rest_sanitize_value_from_schema( $value, array_diff_key( $schema[ $key ], array_flip( array( 'section', 'secret' ) ) ), (string) $key );
+			$want = rest_sanitize_value_from_schema( $value, array_diff_key( $schema[ $key ], array_flip( array( 'section', 'secret', 'confirm' ) ) ), (string) $key );
 			$was  = self::$baseline[ $key ] ?? null;
 			if ( ( $clean[ $key ] ?? null ) == $was && $want != $was // phpcs:ignore Universal.Operators.StrictComparisons -- "1" and true are the same setting.
 			) {

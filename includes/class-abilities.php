@@ -51,19 +51,6 @@ class Abilities {
 		'jetonomy-pro/delete-webhook',
 	);
 
-	/**
-	 * Settings whose change needs `confirm: true` from update-settings: they bring in an outside service, or turn on
-	 * deleting content later. A secret (replaced, not sent back masked) needs it too.
-	 */
-	private const CONFIRM_SETTINGS = array(
-		'captcha_provider',
-		'captcha_site_key',
-		'fb_app_id',
-		'remove_data_on_uninstall',
-		'erase_content_on_delete',
-		'allow_space_admin_purge',
-	);
-
 	/** Abilities that reach beyond the site: subscriber emails, or a webhook to an outside address. */
 	private const OPEN_WORLD = array(
 		'jetonomy/create-post',
@@ -234,7 +221,7 @@ class Abilities {
 	 */
 	private static function setting_properties(): array {
 		return array_map(
-			static fn( array $def ): array => array_diff_key( $def, array_flip( array( 'section', 'secret' ) ) ),
+			static fn( array $def ): array => array_diff_key( $def, array_flip( array( 'section', 'secret', 'confirm' ) ) ),
 			Settings::schema()
 		);
 	}
@@ -249,8 +236,9 @@ class Abilities {
 		$schema = Settings::schema();
 		$keys   = array();
 		foreach ( $patch as $key => $value ) {
+			// Marked in Settings::schema(): an outside service, or a change that deletes content later.
 			$secret = ! empty( $schema[ $key ]['secret'] ) && Settings::MASK !== $value;
-			if ( $secret || in_array( $key, self::CONFIRM_SETTINGS, true ) ) {
+			if ( $secret || ! empty( $schema[ $key ]['confirm'] ) ) {
 				$keys[] = (string) $key;
 			}
 		}

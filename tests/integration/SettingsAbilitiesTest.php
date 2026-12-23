@@ -130,6 +130,7 @@ class SettingsAbilitiesTest extends WP_UnitTestCase {
 		$this->assertSame( 'new-secret-456', get_option( 'jetonomy_settings' )['captcha_secret_key'] );
 
 		$this->assertWPError( $update->execute( array( 'settings' => array( 'erase_content_on_delete' => true ) ) ), 'deleting later needs confirm' );
+		$this->assertWPError( $update->execute( array( 'settings' => array( 'activity_log_retention_days' => 1 ) ) ), 'a shorter activity log prunes older rows' );
 		$this->assertSame( array(), $update->execute( array( 'settings' => array( 'terms_url' => 'https://example.com/rules' ) ) )['needs_confirm'], 'an ordinary change needs none' );
 	}
 
