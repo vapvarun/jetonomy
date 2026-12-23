@@ -13,6 +13,7 @@ namespace Jetonomy;
 
 defined( 'ABSPATH' ) || exit;
 
+use Jetonomy\Admin\Ajax\Demo_Seeder;
 use Jetonomy\Models\Post;
 use Jetonomy\Models\Reply;
 use Jetonomy\Models\Space;
@@ -544,6 +545,152 @@ class Abilities {
 					'annotations'  => array(
 						'readonly'    => false,
 						'destructive' => false,
+						'idempotent'  => true,
+					),
+					'show_in_rest' => true,
+				),
+			)
+		);
+
+		$demo_state = array(
+			'type'       => 'object',
+			'properties' => array(
+				'active' => array( 'type' => 'boolean' ),
+				'counts' => array(
+					'type'                 => 'object',
+					'additionalProperties' => array( 'type' => 'integer' ),
+				),
+			),
+		);
+
+		wp_register_ability(
+			'jetonomy/get-demo-state',
+			array(
+				'label'               => __( 'Get Sample Content State', 'jetonomy' ),
+				'description'         => __( 'Whether the sample community is on this site, with how many members, categories, spaces, topics and replies it added.', 'jetonomy' ),
+				'category'            => 'jetonomy-admin',
+				'input_schema'        => array( 'type' => 'object' ),
+				'output_schema'       => $demo_state,
+				'execute_callback'    => static fn() => Demo_Seeder::summary(),
+				'permission_callback' => static fn() => current_user_can( 'manage_options' ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
+					'show_in_rest' => true,
+				),
+			)
+		);
+
+		wp_register_ability(
+			'jetonomy/seed-demo',
+			array(
+				'label'               => __( 'Add Sample Content', 'jetonomy' ),
+				'description'         => __( 'Add the sample community: members with profiles, categories, spaces, topics and replies, dated over the last 90 days, with no email sent. It is one fixed set made without network access. When it is already on the site, nothing is added. When the community has spaces or topics of its own, it refuses unless force is true. dry_run answers what would happen.', 'jetonomy' ),
+				'category'            => 'jetonomy-admin',
+				'input_schema'        => array(
+					'type'       => 'object',
+					'properties' => array(
+						'force'   => array(
+							'type'        => 'boolean',
+							'default'     => false,
+							'description' => __( 'Add it beside the community\'s own content. Ask the site owner first.', 'jetonomy' ),
+						),
+						'dry_run' => array(
+							'type'    => 'boolean',
+							'default' => false,
+						),
+					),
+				),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'created'   => array( 'type' => 'object' ),
+						'counts'    => array( 'type' => 'object' ),
+						'next_step' => array( 'type' => 'null' ),
+						'notes'     => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'string' ),
+						),
+						'dry_run'   => array( 'type' => 'boolean' ),
+					),
+				),
+				'execute_callback'    => static function ( $input = array() ) {
+					$input = (array) $input;
+					$dry   = ! empty( $input['dry_run'] );
+					$force = ! empty( $input['force'] );
+					$state = Demo_Seeder::summary();
+					$notes = array();
+					if ( $state['active'] ) {
+						// import() replaces an earlier set; a second run must add nothing, so it is never called here.
+						$notes[] = __( 'Already seeded: the sample community is on this site. Remove it first to add it again.', 'jetonomy' );
+					} elseif ( Demo_Seeder::real_content_count() > 0 && ! $force ) {
+						return new WP_Error(
+							'jetonomy_demo_real_content',
+							__( 'This community already has spaces or topics of its own. Send force: true to add the sample content beside them, after asking the site owner.', 'jetonomy' ),
+							array( 'status' => 409 )
+						);
+					} elseif ( $dry ) {
+						$notes[] = __( 'Would add the sample community.', 'jetonomy' );
+					} else {
+						$made = Demo_Seeder::import( get_current_user_id(), $force );
+						if ( is_wp_error( $made ) ) {
+							return $made;
+						}
+						$state = Demo_Seeder::summary();
+						$made  = array_intersect_key( $made, $state['counts'] );
+					}
+					return array(
+						'created'   => (object) ( $made ?? array() ),
+						'counts'    => (object) $state['counts'],
+						'next_step' => null,
+						'notes'     => $notes,
+						'dry_run'   => $dry,
+					);
+				},
+				'permission_callback' => static fn() => current_user_can( 'manage_options' ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
+					'show_in_rest' => true,
+				),
+			)
+		);
+
+		wp_register_ability(
+			'jetonomy/remove-demo',
+			array(
+				'label'               => __( 'Remove Sample Content', 'jetonomy' ),
+				'description'         => __( 'Remove only what seed-demo added. It refuses while the site\'s own members have posted inside a sample space, so their posts are never removed; the admin Tools screen can remove those with the owner\'s say-so.', 'jetonomy' ),
+				'category'            => 'jetonomy-admin',
+				'input_schema'        => array( 'type' => 'object' ),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'removed' => array( 'type' => 'boolean' ),
+						'state'   => $demo_state,
+					),
+				),
+				'execute_callback'    => static function () {
+					$own = Demo_Seeder::owner_content_in_demo_spaces();
+					if ( $own > 0 ) {
+						return new WP_Error( 'jetonomy_demo_owner_content', Demo_Seeder::owner_content_warning( $own ), array( 'status' => 409 ) );
+					}
+					return array(
+						'removed' => Demo_Seeder::remove(),
+						'state'   => Demo_Seeder::summary(),
+					);
+				},
+				'permission_callback' => static fn() => current_user_can( 'manage_options' ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => true,
 						'idempotent'  => true,
 					),
 					'show_in_rest' => true,
