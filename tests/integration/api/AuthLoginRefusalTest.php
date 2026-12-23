@@ -81,12 +81,14 @@ class AuthLoginRefusalTest extends WP_UnitTestCase {
 		$this->assertSame( 0, get_current_user_id(), 'a held account was signed in' );
 	}
 
+	/** @covers-existing A wrong password keeps the generic answer. */
 	public function test_a_wrong_password_does_not_tell_a_stranger_the_account_waits(): void {
 		$res = $this->sign_in( 'jt_waiting', 'guess' );
 		$this->assertSame( 401, $res->get_status() );
 		$this->assertSame( 'jetonomy_invalid_credentials', $res->get_data()['code'] );
 	}
 
+	/** @covers-existing A lockout keeps the generic answer. */
 	public function test_an_undeclared_refusal_such_as_a_lockout_answers_the_same_for_any_password(): void {
 		self::factory()->user->create( array( 'user_login' => 'jt_locked', 'user_pass' => 'right-password' ) );
 		$right = $this->sign_in( 'jt_locked', 'right-password' );

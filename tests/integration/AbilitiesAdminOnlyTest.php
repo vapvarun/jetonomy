@@ -35,6 +35,7 @@ class AbilitiesAdminOnlyTest extends WP_UnitTestCase {
 		}
 	}
 
+	/** @covers-existing Administrators keep their access; the refusals are proved by the sibling test. */
 	public function test_administrator_reaches_each_ability_own_check(): void {
 		$abilities = $this->abilities();
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );

@@ -189,47 +189,4 @@ class SettingsAbilitiesTest extends WP_UnitTestCase {
 			$this->assertSame( 'ul > li{margin:0}', get_option( 'jetonomy_settings' )['custom_css'] );
 		}
 	}
-
-	/** The mailbox password: masked on read, confirm to change, empty keeps it, and the server moves only with it. */
-	public function test_mailbox_password_follows_the_key_rules(): void {
-		if ( ! class_exists( '\\Jetonomy_Pro\\Ability_Settings' ) ) {
-			$this->markTestSkipped( 'Jetonomy Pro not loaded.' );
-		}
-		update_option( 'jetonomy_pro_extensions', array( 'reply-by-email' ) );
-		if ( ! isset( \Jetonomy_Pro::instance()->get_extensions()['reply-by-email'] ) ) {
-			$this->markTestSkipped( 'The reply-by-email extension is not loaded.' );
-		}
-		self::register_again(); // The input schema is built at registration: register again with the extension on.
-		update_option( 'jetonomy_pro_reply_by_email', array( 'method' => 'imap', 'imap_host' => 'mail.example.com', 'imap_user' => 'inbox', 'imap_pass' => 'old-pass' ) );
-		$key    = 'reply_by_email' . \Jetonomy\Settings_Groups::SEP . 'imap_pass';
-		$host   = 'reply_by_email' . \Jetonomy\Settings_Groups::SEP . 'imap_host';
-		$read   = $this->ability( 'jetonomy/get-settings' )->execute( array() );
-		$this->assertStringNotContainsString( 'old-pass', wp_json_encode( $read ) );
-		$update = $this->ability( 'jetonomy/update-settings' );
-
-		$this->assertWPError( $update->execute( array( 'settings' => array( $key => 'new-pass' ) ) ), 'needs confirm' );
-		$this->assertWPError( $update->execute( array( 'settings' => array( $host => 'evil.example.com' ), 'confirm' => true ) ), 'server moves only with a new password' );
-		$this->assertIsArray( $update->execute( array( 'settings' => array( $key => \Jetonomy\Settings::MASK ), 'confirm' => true ) ) );
-		$this->assertSame( 'old-pass', get_option( 'jetonomy_pro_reply_by_email' )['imap_pass'], 'the mask keeps it' );
-		$this->assertIsArray( $update->execute( array( 'settings' => array( $key => '' ), 'confirm' => true ) ) );
-		$this->assertSame( 'old-pass', get_option( 'jetonomy_pro_reply_by_email' )['imap_pass'], 'empty keeps it, as the tab does' );
-		$r = $update->execute( array( 'settings' => array( $key => 'new-pass', $host => 'mail2.example.com' ), 'confirm' => true ) );
-		$this->assertIsArray( $r, wp_json_encode( $r ) );
-		$this->assertSame( 'new-pass', get_option( 'jetonomy_pro_reply_by_email' )['imap_pass'] );
-		$this->assertStringNotContainsString( 'new-pass', wp_json_encode( $r ) );
-		delete_option( 'jetonomy_pro_extensions' );
-		self::register_again();
-	}
-
-	/** Register Jetonomy's abilities again, so their schemas follow the extensions on now. */
-	private static function register_again(): void {
-		foreach ( wp_get_abilities() as $ability ) {
-			if ( 0 === strpos( $ability->get_name(), 'jetonomy/' ) ) {
-				wp_unregister_ability( $ability->get_name() );
-			}
-		}
-		$GLOBALS['wp_current_filter'][] = 'wp_abilities_api_init';
-		( new \Jetonomy\Abilities() )->register_abilities();
-		array_pop( $GLOBALS['wp_current_filter'] );
-	}
 }

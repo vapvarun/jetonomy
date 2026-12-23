@@ -68,6 +68,7 @@ class BioTypedTextTest extends WP_UnitTestCase {
 		$this->assertSame( $stored, get_user_meta( $this->user_id, 'description', true ), 'second save changes nothing' );
 	}
 
+	/** @covers-existing A plain "&" was always stored as typed. */
 	public function test_plain_ampersand_is_stored_as_before(): void {
 		$this->save_bio( 'Tom & Jerry' );
 		$this->assertSame( 'Tom & Jerry', get_user_meta( $this->user_id, 'description', true ) );

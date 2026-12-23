@@ -72,6 +72,7 @@ class HeldMemberCommunityReadsTest extends WP_UnitTestCase {
 		return $this->server->dispatch( $request );
 	}
 
+	/** @covers-existing Members who are not held keep reading. */
 	public function test_community_reads_open_to_a_member_the_site_lets_in(): void {
 		foreach ( self::CLOSED as $route ) {
 			$this->assertSame( 200, $this->get( $route )->get_status(), $route );
@@ -87,6 +88,7 @@ class HeldMemberCommunityReadsTest extends WP_UnitTestCase {
 		}
 	}
 
+	/** @covers-existing A held member keeps the account routes. */
 	public function test_account_routes_stay_open_to_a_held_member(): void {
 		$this->hold();
 		$routes = $this->server->get_routes();
@@ -98,6 +100,7 @@ class HeldMemberCommunityReadsTest extends WP_UnitTestCase {
 		}
 	}
 
+	/** @covers-existing Guests were already asked to sign in. */
 	public function test_guest_is_asked_to_sign_in(): void {
 		wp_set_current_user( 0 );
 		foreach ( self::CLOSED as $route ) {
