@@ -1301,7 +1301,7 @@ class Abilities {
 			'jetonomy/join-space',
 			array(
 				'label'               => __( 'Join Space', 'jetonomy' ),
-				'description'         => __( 'Join a community space as a member. For private spaces, this submits a join request for moderator approval.', 'jetonomy' ),
+				'description'         => __( 'Join a space as yourself. It follows the space\'s join policy: an open space joins at once, a space that approves members files a request and answers pending_approval, and an invite-only or hidden space refuses.', 'jetonomy' ),
 				'category'            => 'jetonomy-spaces',
 				'input_schema'        => array(
 					'type'       => 'object',
@@ -1394,7 +1394,7 @@ class Abilities {
 			'jetonomy/create-space',
 			array(
 				'label'               => __( 'Create Space', 'jetonomy' ),
-				'description'         => __( 'Create a new community space (forum, Q&A, ideas, or social). Requires administrator or jetonomy_manage_settings capability.', 'jetonomy' ),
+				'description'         => __( 'Create a new community space (forum, Q&A, ideas, or social).', 'jetonomy' ),
 				'category'            => 'jetonomy-spaces',
 				'input_schema'        => array(
 					'type'       => 'object',
@@ -1735,7 +1735,7 @@ class Abilities {
 			'jetonomy/moderate-content',
 			array(
 				'label'               => __( 'Moderate Content', 'jetonomy' ),
-				'description'         => __( 'Take moderation action on flagged content. Approve, trash, or mark as spam. Requires moderator or administrator role.', 'jetonomy' ),
+				'description'         => __( 'Take moderation action on flagged content: approve, trash, or mark as spam.', 'jetonomy' ),
 				'category'            => 'jetonomy-moderation',
 				'input_schema'        => array(
 					'type'       => 'object',
@@ -1788,7 +1788,7 @@ class Abilities {
 			'jetonomy/list-flags',
 			array(
 				'label'               => __( 'List Pending Flags', 'jetonomy' ),
-				'description'         => __( 'List all pending content flags awaiting moderator review. Requires moderator or administrator role.', 'jetonomy' ),
+				'description'         => __( 'List all pending content flags awaiting moderator review.', 'jetonomy' ),
 				'category'            => 'jetonomy-moderation',
 				'input_schema'        => array(
 					'type'       => 'object',

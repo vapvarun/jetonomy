@@ -272,7 +272,14 @@ class Settings {
 			'seo_noindex_search'            => $s( 'seo', 'boolean' ),
 			'seo_twitter_handle'            => $s( 'seo', 'string' ),
 			'seo_default_og_image'          => $s( 'seo', 'string', $url ),
-			'fb_app_id'                     => $s( 'seo', 'string', array( 'confirm' => true ) ),
+			'fb_app_id'                     => $s(
+				'seo',
+				'string',
+				array(
+					'pattern' => '^[0-9]*$', // Digits only, as the form keeps it; anything else used to save as empty.
+					'confirm' => true,
+				)
+			),
 			'fb_app_secret'                 => $s( 'seo', 'string', array( 'secret' => true ) ),
 		);
 		foreach ( array_keys( label_defaults() ) as $noun ) {
@@ -471,6 +478,24 @@ class Settings {
 	 * @param bool                                $dry_run Store nothing; answer what a save would store.
 	 * @return array{settings: array<string, mixed>, previous: array<string, mixed>, notices: array<int, array{code: string, message: string}>}
 	 */
+	/**
+	 * The patch laid over what is stored. A map setting sent in part keeps its other entries: the sanitizer reads a
+	 * missing notification type as unticked, so a shallow replace switched every other type off.
+	 *
+	 * @param array<string, mixed>                $input  Stored values of the touched sections.
+	 * @param array<string, mixed>                $patch  Key => value sent.
+	 * @param array<string, array<string, mixed>> $schema Settings schema.
+	 * @return array<string, mixed>
+	 */
+	private static function merge_patch( array $input, array $patch, array $schema ): array {
+		foreach ( $patch as $key => $value ) {
+			$input[ $key ] = 'object' === ( $schema[ $key ]['type'] ?? '' ) && is_array( $value ) && is_array( $input[ $key ] ?? null )
+				? array_replace_recursive( $input[ $key ], $value )
+				: $value;
+		}
+		return $input;
+	}
+
 	private static function write_locked( array $patch, string $source, array $schema, array $sent, bool $dry_run = false ): array {
 		// Read what the last writer saved, not this request's cached copy.
 		wp_cache_delete( self::OPTION, 'options' );
@@ -502,7 +527,7 @@ class Settings {
 		self::$notices  = array();
 		self::$baseline = self::sanitize( $input );
 		self::$notices  = array();
-		$clean          = self::sanitize( array_replace( $input, $patch ) );
+		$clean          = self::sanitize( self::merge_patch( $input, $patch, $schema ) );
 		self::$dry_run  = false;
 
 		// A sent value the sanitizer refused (it kept the old one) is reported,
