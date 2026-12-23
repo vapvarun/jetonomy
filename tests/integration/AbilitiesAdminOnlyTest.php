@@ -47,7 +47,7 @@ class AbilitiesAdminOnlyTest extends WP_UnitTestCase {
 	public function test_every_row_follows_the_contract(): void {
 		$abilities = $this->abilities();
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		$off_ai = array( 'jetonomy/list-flags', 'jetonomy-pro/list-conversations', 'jetonomy-pro/get-conversation', 'jetonomy-pro/send-message', 'jetonomy-pro/list-webhooks', 'jetonomy-pro/create-webhook', 'jetonomy-pro/delete-webhook' );
+		$off_ai = array( 'jetonomy-pro/send-message', 'jetonomy-pro/list-webhooks', 'jetonomy-pro/create-webhook', 'jetonomy-pro/delete-webhook' );
 		foreach ( $abilities as $ability ) {
 			$name = $ability->get_name();
 			$meta = $ability->get_meta();

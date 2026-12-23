@@ -103,7 +103,7 @@ Every ability, Free and Pro, needs the `manage_options` capability. Members and 
 - **`confirm: true` before anything destructive.** Abilities annotated `destructive` (for example `remove-demo` and `remove-content`) refuse without it.
 - **Risky settings need `confirm: true` too.** `update-settings` asks for it when a change sets a new secret, connects an outside service (captcha or Facebook keys, an AI provider, a mailbox), switches a Pro extension, makes course spaces public, or turns on deleting content later (shorter activity log, delete-on-uninstall, purge). A `dry_run` lists those keys in `needs_confirm`.
 - **Secrets stay hidden.** They read as `********`; sending `********` back keeps the stored value, and an empty value removes it.
-- **What an AI client is offered.** Abilities that return visitors' private text (report flags, messages) or manage webhooks are kept off MCP and AI chat. Change that per ability with the `jetonomy_ability_public` filter:
+- **What an AI client is offered.** The admin's AI assistant may read what the admin can already see, report flags and private messages included. Sending a message as a member and the webhook abilities (they can return a signing secret) are kept off MCP and AI chat. Change that per ability with the `jetonomy_ability_public` filter:
 
 ```php
 add_filter( 'jetonomy_ability_public', function ( $public, $name ) {

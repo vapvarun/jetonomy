@@ -39,13 +39,11 @@ class Abilities {
 	}
 
 	/**
-	 * Abilities kept off AI tools (an MCP bridge, the AI chat): they return a secret or a link that acts for the
-	 * site, or free text members write to the owner or to each other, which could try to steer an assistant.
+	 * Abilities kept off AI tools (an MCP bridge, the AI chat). The admin's AI may read what the admin can already
+	 * see, reports and messages included (owner decision, 23 Dec 2026). Kept off: the webhook abilities, which can
+	 * return a signing secret, and sending a message as a member.
 	 */
 	private const NOT_PUBLIC = array(
-		'jetonomy/list-flags',
-		'jetonomy-pro/list-conversations',
-		'jetonomy-pro/get-conversation',
 		'jetonomy-pro/send-message',
 		'jetonomy-pro/list-webhooks',
 		'jetonomy-pro/create-webhook',
