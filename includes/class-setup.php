@@ -4,7 +4,7 @@
  * run-setup abilities share.
  *
  * @package Jetonomy
- * @since   2.2.3
+ * @since   2.2.2
  */
 
 namespace Jetonomy;

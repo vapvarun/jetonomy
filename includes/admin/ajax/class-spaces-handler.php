@@ -728,7 +728,7 @@ class Spaces_Handler {
 	 * Put every member who already holds an access rule's level on the space roster. The Access tab's Sync button
 	 * and the sync-access-rule ability both run this. The level and the roster role come from the STORED rule.
 	 *
-	 * @since 2.2.3
+	 * @since 2.2.2
 	 *
 	 * @param int    $space_id Space id.
 	 * @param object $rule     Stored access rule of that space.

@@ -98,7 +98,7 @@ class Abilities {
 		 *
 		 * It stays registered, and in the abilities REST API for administrators, either way.
 		 *
-		 * @since 2.2.3
+		 * @since 2.2.2
 		 *
 		 * @param bool   $is_public Whether to offer it.
 		 * @param string $name      Ability name.
@@ -261,7 +261,7 @@ class Abilities {
 	/**
 	 * A short English name for each setting key, for get-settings details. Machine-facing like the rest of this file, so it names the default nouns.
 	 *
-	 * @since 2.2.3
+	 * @since 2.2.2
 	 *
 	 * @return array<string, string> Key => label.
 	 */
@@ -433,7 +433,7 @@ class Abilities {
 		/**
 		 * Filter the jetonomy/describe answer. Jetonomy Pro sets its licence state here.
 		 *
-		 * @since 2.2.3
+		 * @since 2.2.2
 		 *
 		 * @param array<string, mixed> $describe The answer.
 		 */

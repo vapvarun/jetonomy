@@ -924,7 +924,7 @@ class Admin {
 	 * One email template row as the Email tab saves it: plain-text subject, post-safe HTML body.
 	 * The Email tab and the update-email-template ability both clean through here.
 	 *
-	 * @since 2.2.3
+	 * @since 2.2.2
 	 *
 	 * @param array<string, mixed> $row Raw subject and body.
 	 * @return array{subject: string, body: string}|null Null when both are empty: nothing to keep, so the default sends.

@@ -1602,7 +1602,7 @@ class BuddyPress {
 	/**
 	 * The Integrations tab's BuddyPress toggles as an abilities settings group.
 	 *
-	 * @since 2.2.3
+	 * @since 2.2.2
 	 *
 	 * @param array<string, array<string, mixed>> $groups Group id => group.
 	 * @return array<string, array<string, mixed>>

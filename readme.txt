@@ -264,23 +264,6 @@ Each site in a Multisite network gets its own independent community. Network act
 
 == Changelog ==
 
-= 2.2.3 - Unreleased =
-
-* New      - Site admins and their AI assistant can describe the community, change settings, finish setup and add or remove the sample content through WordPress abilities, with a preview and a confirm step before risky changes; abilities are now for admins only.
-* New      - Admins' AI assistants can now run the admin screens' everyday jobs through abilities: categories, spaces, members, access rules, join requests, invites, bans, trust levels, tags, edits to topics and replies, ordering, bulk changes, email templates and tests, link repair and the BuddyPress and FluentCommunity settings, plus Pro's badges, moderation rules, custom fields, webhooks, site announcements, attachment files, AI, digest, space SEO and polls.
-* Improve  - Bulk and permanent deletes through abilities first say how many items they change and need a confirm, and get-settings explains each setting of a section.
-* Improve  - Ability lists answer 10 rows by default and at most 100, with the total, whether there are more and a link to the admin screen; edits answer the values they replaced.
-* Improve  - The site admin's AI tools are offered every ability, reports and private messages included; sending a private message or adding a webhook needs a confirm step.
-* Fix      - Changing one notification type's defaults through the REST API, WP-CLI or an ability keeps the other types as they were, and a Facebook App ID with letters is refused instead of saved empty.
-* Fix      - A member waiting for approval sees that reason in the sign-in box once the password is right, not "Incorrect username or password".
-* Fix      - A bio with "<" or a backslash comes back exactly as typed, in the app and on the website, and nothing typed in it can run as code.
-* Fix      - The update-settings ability refuses the whole change when one value is wrong, so a mistyped role, layout or address no longer empties a list or saves beside a good value.
-* Fix      - A bad sender email or HTML in Custom CSS keeps the saved value and says why, on the settings screen and through the API, instead of saving it empty or stripped.
-* Fix      - Abilities answer 404 for a missing member, space or topic, titles come back as typed, and the setup preview says it will mark setup finished.
-* Fix      - The list-notifications ability with unread only finds unread notifications behind a page of read ones, instead of returning none.
-* Dev      - The moderate-content ability is replaced by approve-content, which needs no confirm, and remove-content (trash or spam), which needs confirm.
-* Dev      - New jetonomy_ability_settings_groups filter lets settings kept in their own option join get-settings and update-settings, saved all or nothing.
-
 = 2.2.2 - December 2026 =
 
 A demo community any site can show, category covers with a Cards layout, mature spaces, forums that close with a private community, tags and sharing for the mobile app, and fixes to demo removal, the moderation queue, post types and the database check.
@@ -290,6 +273,8 @@ Installed the first 2.2.2, released on 22 December 2026? Download 2.2.2 again an
 * New      - Mark a space as Mature in its settings; the mobile app hides it until a member chooses to see mature content.
 * New      - Categories and sub-categories take a cover image, shown on the category page banner.
 * New      - A Cards layout for sub-categories: each shows its cover and space count and opens its spaces in place. Compact stays the default.
+* New      - Site admins and their AI assistant can describe the community, change settings, finish setup and add or remove the sample content through WordPress abilities, with a preview and a confirm step before risky changes; abilities are now for admins only.
+* New      - Admins' AI assistants can now run the admin screens' everyday jobs through abilities: categories, spaces, members, access rules, join requests, invites, bans, trust levels, tags, edits to topics and replies, ordering, bulk changes, email templates and tests, link repair and the BuddyPress and FluentCommunity settings, plus Pro's badges, moderation rules, custom fields, webhooks, site announcements, attachment files, AI, digest, space SEO and polls.
 * Improve  - The demo is a general community written like real members: introductions, help questions with answers, show and tell, ideas, meetups and off-topic, with no template titles.
 * Improve  - Each demo space shows as last active when its newest topic or reply was, and the two demo hosts moderate every space.
 * Improve  - Topics in the REST API carry their tags and their page link, so the mobile app shows tags and can share a topic.
@@ -297,6 +282,9 @@ Installed the first 2.2.2, released on 22 December 2026? Download 2.2.2 again an
 * Improve  - The moderation queue says why a post is held when its space reviews new posts or a moderation rule held it, not only after AI review.
 * Improve  - Labels you rename translate correctly in languages with gendered nouns: no sentence puts "this", "new", "my" or "all" right before your label.
 * Improve  - A site made private by another plugin, such as BuddyNext's private community or a membership plugin, closes the forums too: pages, search, feeds, blocks and the API. With BuddyNext, needs 1.3.5.
+* Improve  - Bulk and permanent deletes through abilities first say how many items they change and need a confirm, and get-settings explains each setting of a section.
+* Improve  - Ability lists answer 10 rows by default and at most 100, with the total, whether there are more and a link to the admin screen; edits answer the values they replaced.
+* Improve  - The site admin's AI tools are offered every ability, reports and private messages included; sending a private message or adding a webhook needs a confirm step.
 * Fix      - The app can now show your first name, last name and nickname, so you can switch back to an earlier display name.
 * Fix      - Importing the demo sends no email, from Jetonomy or any other plugin, and mail to demo members is never sent later.
 * Fix      - Removing the demo asks first when your own topics or replies are inside a demo space, on the Dashboard, in WP-CLI and over REST.
@@ -317,6 +305,13 @@ Installed the first 2.2.2, released on 22 December 2026? Download 2.2.2 again an
 * Fix      - Anonymous topics and replies earn their author no points.
 * Fix      - The email confirmation link always opens a page with a clear message, never raw code.
 * Fix      - On phones, MediaVerse's chat button no longer covers the last tab of the bottom bar.
+* Fix      - Changing one notification type's defaults through the REST API, WP-CLI or an ability keeps the other types as they were, and a Facebook App ID with letters is refused instead of saved empty.
+* Fix      - A member waiting for approval sees that reason in the sign-in box once the password is right, not "Incorrect username or password".
+* Fix      - A bio with "<" or a backslash comes back exactly as typed, in the app and on the website, and nothing typed in it can run as code.
+* Fix      - The update-settings ability refuses the whole change when one value is wrong, so a mistyped role, layout or address no longer empties a list or saves beside a good value.
+* Fix      - A bad sender email or HTML in Custom CSS keeps the saved value and says why, on the settings screen and through the API, instead of saving it empty or stripped.
+* Fix      - Abilities answer 404 for a missing member, space or topic, titles come back as typed, and the setup preview says it will mark setup finished.
+* Fix      - The list-notifications ability with unread only finds unread notifications behind a page of read ones, instead of returning none.
 * Security - The moderation queue API no longer sends the username, profile link or id of an anonymous author to staff who may not reveal them.
 * Security - Signing up or confirming an email no longer signs in an account that is waiting for approval or is banned.
 * Security - A moderator the private community holds back no longer reads the moderation queue or the members list through the REST API.
@@ -327,6 +322,8 @@ Installed the first 2.2.2, released on 22 December 2026? Download 2.2.2 again an
 * Dev      - Moderation_Service::hold_because() lets a content rule say why it held a post; the reason shows through the jetonomy_held_item_notes reader.
 * Dev      - Jetonomy reads jetonomy_require_login_for_content and jetonomy_content_can_access, so another plugin can close the forums or hold back a member.
 * Dev      - POST /auth/register answers signed_in, which is false when a sign-in check holds the new account.
+* Dev      - The moderate-content ability is replaced by approve-content, which needs no confirm, and remove-content (trash or spam), which needs confirm.
+* Dev      - New jetonomy_ability_settings_groups filter lets settings kept in their own option join get-settings and update-settings, saved all or nothing.
 * Compat   - Aligned with Jetonomy Pro 2.2.2. Install both updates together.
 
 = 2.2.0 - December 2026 =

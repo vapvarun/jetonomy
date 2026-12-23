@@ -79,6 +79,18 @@ class JobAbilitiesTest extends WP_UnitTestCase {
 		$this->assertArrayNotHasKey( 'mention', (array) get_option( 'jetonomy_email_templates', array() ) );
 	}
 
+	public function test_changing_only_the_subject_leaves_the_body_on_the_shipped_default(): void {
+		$this->run_ability( 'jetonomy/update-email-template', array( 'type' => 'badge_earned', 'subject' => 'A new badge on {site}' ) );
+
+		$stored = (array) get_option( 'jetonomy_email_templates', array() );
+		$this->assertSame( '', $stored['badge_earned']['body'], 'The default body is not copied into the owner\'s text.' );
+
+		$shown = $this->run_ability( 'jetonomy/get-email-template', array( 'type' => 'badge_earned' ) );
+		$this->assertSame( 'A new badge on {site}', $shown['subject'] );
+		$this->assertSame( $shown['default']['body'], $shown['body'], 'A blank stored body reads as the default it sends.' );
+		$this->assertNotSame( '', $shown['body'] );
+	}
+
 	public function test_get_settings_explains_one_section_and_every_setting_has_a_label(): void {
 		$this->assertSame( array(), array_values( array_diff( array_keys( Settings::schema() ), array_keys( \Jetonomy\Abilities::setting_labels() ) ) ) );
 

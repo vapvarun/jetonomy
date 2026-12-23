@@ -159,7 +159,7 @@ class Settings_Handler {
 	 * Send a test email to the site admin address: the plain test, or one notification type with sample content.
 	 * The Email tab and the send-test-email ability both send through here.
 	 *
-	 * @since 2.2.3
+	 * @since 2.2.2
 	 *
 	 * @param string $type Notification type, or '' for the plain test.
 	 * @return string|\WP_Error What was sent and to whom.
@@ -240,7 +240,7 @@ class Settings_Handler {
 	/**
 	 * One notification email as members get it, filled with sample content. An empty subject or body uses the shipped default.
 	 *
-	 * @since 2.2.3
+	 * @since 2.2.2
 	 *
 	 * @param string $type    Notification type.
 	 * @param string $subject Subject to try (clean), or '' for the default.
@@ -300,7 +300,7 @@ class Settings_Handler {
 	/**
 	 * Remove the owner's text for one email type, so it sends the shipped default again.
 	 *
-	 * @since 2.2.3
+	 * @since 2.2.2
 	 *
 	 * @param string $type Notification type.
 	 * @return array{subject: string, body: string, previous: array{subject: string, body: string}|null}|\WP_Error The default now in use, and the owner's text it replaced.

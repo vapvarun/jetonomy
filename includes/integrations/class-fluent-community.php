@@ -1407,7 +1407,7 @@ class Fluent_Community {
 	 * Save the FluentCommunity tab's settings. The tab's form and the abilities' update-settings both save
 	 * through here; a field left out of $fields is left as it is.
 	 *
-	 * @since 2.2.3
+	 * @since 2.2.2
 	 *
 	 * @param array<string, mixed> $fields  tab_label, sync_members, broadcast, space_pairs (FluentCommunity space id => Jetonomy space id).
 	 * @param bool                 $dry_run Clean and answer without saving.
@@ -1455,7 +1455,7 @@ class Fluent_Community {
 	/**
 	 * The FluentCommunity tab as an abilities settings group.
 	 *
-	 * @since 2.2.3
+	 * @since 2.2.2
 	 *
 	 * @param array<string, array<string, mixed>> $groups Group id => group.
 	 * @return array<string, array<string, mixed>>
@@ -1507,7 +1507,7 @@ class Fluent_Community {
 	/**
 	 * The tab's Backfill button as an ability row: add each paired side's existing members to the other side.
 	 *
-	 * @since 2.2.3
+	 * @since 2.2.2
 	 *
 	 * @param array<string, array<string, mixed>> $rows Ability name => row.
 	 * @return array<string, array<string, mixed>>

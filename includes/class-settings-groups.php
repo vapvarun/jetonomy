@@ -6,7 +6,7 @@
  * through that code's own sanitizer: this class only names keys, masks secrets and keeps a change all or nothing.
  *
  * @package Jetonomy
- * @since   2.2.3
+ * @since   2.2.2
  */
 
 namespace Jetonomy;
@@ -34,7 +34,7 @@ class Settings_Groups {
 		 * array{saved: array, notices?: string[]}|WP_Error, through the owner's own sanitizer; saved = the field
 		 * values as stored or, on a dry run, as they would be).
 		 *
-		 * @since 2.2.3
+		 * @since 2.2.2
 		 *
 		 * @param array<string, array<string, mixed>> $groups Group id => group.
 		 */

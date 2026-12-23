@@ -354,7 +354,7 @@ class Auth_Controller extends Base_Controller {
 		/**
 		 * Error codes of account holds whose message a member may see once their password is proven right.
 		 *
-		 * @since 2.2.3
+		 * @since 2.2.2
 		 *
 		 * @param string[] $codes Default none.
 		 */

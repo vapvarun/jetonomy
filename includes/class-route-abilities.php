@@ -8,7 +8,7 @@
  * through the jetonomy_abilities_rest_table filter.
  *
  * @package Jetonomy
- * @since   2.2.3
+ * @since   2.2.2
  */
 
 namespace Jetonomy;
@@ -707,7 +707,7 @@ class Route_Abilities {
 		 * the change) and list (item, paging
 		 * 'offset', 'page', 'local' or 'fixed' with size, excerpt, more_url).
 		 *
-		 * @since 2.2.3
+		 * @since 2.2.2
 		 *
 		 * @param array<string, array<string, mixed>> $rows Ability name => row.
 		 */
@@ -1036,13 +1036,16 @@ class Route_Abilities {
 				'callback'    => static function ( array $input ): array {
 					$key      = (string) $input['type'];
 					$previous = self::email_template( $key );
-					$row      = Admin\Admin::clean_email_template(
+					$stored   = (array) get_option( 'jetonomy_email_templates', array() );
+					// A field left out keeps the stored text, blank when there is none, never a copy of today's default:
+					// a copied default would stop later improvements to it from reaching this site.
+					$own = isset( $stored[ $key ] ) && is_array( $stored[ $key ] ) ? $stored[ $key ] : array();
+					$row = Admin\Admin::clean_email_template(
 						array(
-							'subject' => array_key_exists( 'subject', $input ) ? (string) $input['subject'] : $previous['subject'],
-							'body'    => array_key_exists( 'body', $input ) ? (string) $input['body'] : $previous['body'],
+							'subject' => array_key_exists( 'subject', $input ) ? (string) $input['subject'] : (string) ( $own['subject'] ?? '' ),
+							'body'    => array_key_exists( 'body', $input ) ? (string) $input['body'] : (string) ( $own['body'] ?? '' ),
 						)
 					);
-					$stored   = (array) get_option( 'jetonomy_email_templates', array() );
 					if ( null === $row ) {
 						unset( $stored[ $key ] );
 					} else {
@@ -1193,8 +1196,9 @@ class Route_Abilities {
 		return array(
 			'type'       => $type,
 			'customized' => null !== $own,
-			'subject'    => (string) ( $own['subject'] ?? $default['subject'] ),
-			'body'       => (string) ( $own['body'] ?? $default['body'] ),
+			// A blank stored field sends the shipped default, so it reads as the default.
+			'subject'    => '' !== (string) ( $own['subject'] ?? '' ) ? (string) $own['subject'] : (string) $default['subject'],
+			'body'       => '' !== (string) ( $own['body'] ?? '' ) ? (string) $own['body'] : (string) $default['body'],
 			'default'    => array(
 				'subject' => (string) $default['subject'],
 				'body'    => (string) $default['body'],

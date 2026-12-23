@@ -62,7 +62,7 @@ class Content_Handler {
 	/**
 	 * Delete topics or replies for good. The Content screen and the delete-content-permanently ability both run this.
 	 *
-	 * @since 2.2.3
+	 * @since 2.2.2
 	 *
 	 * @param string $type    'post' or 'reply'.
 	 * @param int[]  $ids     Item ids.
@@ -256,7 +256,7 @@ class Content_Handler {
 	 * resolve and the canonical action fires as for one item. The Content screen and the bulk-content-action
 	 * ability both run this.
 	 *
-	 * @since 2.2.3
+	 * @since 2.2.2
 	 *
 	 * @param string $obj_type 'post' or 'reply'.
 	 * @param int[]  $ids      Item ids.

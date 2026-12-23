@@ -17,7 +17,7 @@ defined( 'ABSPATH' ) || exit;
  * The same stored form as Career Board and the Listora app, which write the same WordPress bio.
  * Read it back with plain_text(). Pass typed text, never stored text.
  *
- * @since 2.2.3
+ * @since 2.2.2
  *
  * @param string $typed Plain text from a request.
  * @return string
@@ -31,7 +31,7 @@ function plain_text_to_save( string $typed ): string {
  *
  * Only decodes: escape the result wherever it is printed as HTML, never strip tags from it.
  *
- * @since 2.2.3
+ * @since 2.2.2
  *
  * @param string $stored Text as stored.
  * @return string Plain text, not safe as HTML.

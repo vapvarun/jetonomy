@@ -3,7 +3,7 @@
  * Prints text in our blocks and shortcodes exactly as it was typed.
  *
  * @package Jetonomy
- * @since   2.2.3
+ * @since   2.2.2
  */
 
 namespace Jetonomy;
@@ -26,7 +26,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * Same guard as BuddyNext BlockOutput and WP Career Board.
  *
- * @since 2.2.3
+ * @since 2.2.2
  */
 final class Block_Output {
 

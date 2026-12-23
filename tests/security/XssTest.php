@@ -76,7 +76,7 @@ class XssTest extends WP_UnitTestCase {
         $request->set_body_params(['bio' => '<script>steal(cookies)</script>Real bio']);
         $response = rest_do_request($request);
         $this->assertEquals(200, $response->get_status());
-        // The bio is plain text (2.2.3): it reads back as typed, no tag is ever
+        // The bio is plain text (2.2.2): it reads back as typed, no tag is ever
         // stored, and the page that prints it escapes it.
         $this->assertStringNotContainsString('<', (string) get_user_meta($this->admin_id, 'description', true));
         $card = \Jetonomy\Shortcodes::user_profile(['user_id' => $this->admin_id]);

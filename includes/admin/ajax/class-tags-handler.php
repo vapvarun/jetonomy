@@ -177,7 +177,7 @@ class Tags_Handler {
 	/**
 	 * Delete tags and take them off their topics. The Tags screen and the bulk-delete-tags ability both run this.
 	 *
-	 * @since 2.2.3
+	 * @since 2.2.2
 	 *
 	 * @param int[] $ids     Tag ids.
 	 * @param bool  $dry_run Count what exists and change nothing.
