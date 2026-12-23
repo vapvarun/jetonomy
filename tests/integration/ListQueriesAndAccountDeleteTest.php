@@ -184,6 +184,21 @@ class ListQueriesAndAccountDeleteTest extends \WP_UnitTestCase {
 		$this->assertSame( 'request-confirmed', get_post_status( $id ) );
 	}
 
+	public function test_a_later_slice_that_lost_the_member_says_so_unless_the_request_is_done(): void {
+		$id = $this->confirmed_request();
+		wp_update_user( array( 'ID' => $this->member, 'user_email' => 'changed@example.org' ) );
+		$file = tempnam( sys_get_temp_dir(), 'jt' );
+		$old  = ini_set( 'error_log', $file );
+		do_action( Privacy::FINISH_HOOK, $id, 1, 1 );
+		$log = (string) file_get_contents( $file );
+		wp_update_post( array( 'ID' => $id, 'post_status' => 'request-completed' ) );
+		do_action( Privacy::FINISH_HOOK, $id, 1, 1 );
+		ini_set( 'error_log', (string) $old );
+		$this->assertStringContainsString( "request {$id} is not finished", $log );
+		$this->assertSame( $log, (string) file_get_contents( $file ), 'a finished request logs nothing' );
+		$this->assertNotFalse( get_userdata( $this->member ) );
+	}
+
 	public function test_an_unconfirmed_or_owner_filed_request_never_runs(): void {
 		$filed = Privacy::request_account_deletion( get_user_by( 'id', $this->member ) );
 		do_action( Privacy::FINISH_HOOK, $filed['request_id'], 0, 1 );

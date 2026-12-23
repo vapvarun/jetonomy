@@ -168,6 +168,10 @@ class Privacy {
 	private static function finish_now( int $request_id, int $eraser, int $page, float $deadline ): ?array {
 		$user = self::member_to_delete( $request_id );
 		if ( ! $user ) {
+			// A later slice lost the member, for example because another plugin's eraser changed their email.
+			if ( ( $eraser > 0 || $page > 1 ) && 'request-confirmed' === get_post_status( $request_id ) ) {
+				self::log_unfinished( $request_id, 'no member has its email address any more' );
+			}
 			return null;
 		}
 
