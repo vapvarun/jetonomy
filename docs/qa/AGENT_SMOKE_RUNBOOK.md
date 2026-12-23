@@ -1404,6 +1404,9 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 - `c-anon-quick-login-and-captcha.20` @guest #block: click Resend confirmation email -> the 'a new link is on its way' sentence replaces the error and is styled as a success (today it is appended in red under the error).
 - `c-anon-quick-login-and-captcha.21` @guest #block: click Resend confirmation email twice within 60 seconds -> the second click tells the member to wait (today it shows the same success sentence and sends nothing).
 - `c-anon-quick-login-and-captcha.22` @guest #ui +390 card:10497555913: with registration open and a register_url filter pointing at /join/, open /community/ -> the sidebar card's Register is a link to /join/ with no inline sign-up form, Log in stays inline, at 1440 and 390; without the filter the inline Register tab still works.
+- `c-anon-quick-login-and-captcha.23` @guest #block !refuse +blocked card:10632424481: with a plugin holding new accounts through `wp_authenticate_user` (BuddyNext Admin Approval), register through the Login block -> the account is created, the block shows the holding plugin's sentence and does not reload, and after a reload the visitor is still signed out; `POST /auth/register` answers `signed_in: false`.
+- `c-anon-quick-login-and-captcha.24` @guest #email +blocked card:10632452945: with approval and email confirmation both on, open the confirmation link -> a page (not JSON) reading "Your email is confirmed." plus the holding sentence, with a link back to the community, and nobody signed in.
+- `c-anon-quick-login-and-captcha.25` @guest #email !refuse card:10632452945: open the link with the token cut off, with a changed token, and a second time after use -> each shows a page that says what is wrong, never raw JSON; a client sending `Accept: application/json` gets JSON.
 
 ### C.member.space-create-and-join
 **Covers:** templates/views/new-space.php, templates/views/my-spaces.php, templates/partials/icon-picker.php, assets/js/jetonomy-icon-picker.js, includes/models/class-join-request.php
@@ -1610,6 +1613,10 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 - `c-site-host-integrations.19` @guest #ui +390: with a Divi Theme Builder global header holding a Menu module, open /community/, a space and a topic -> the menu is a horizontal bar with the mobile menu hidden at 1440 (header height matches a normal page), and at 390 the hamburger opens the menu.
 - `c-site-host-integrations.20` @admin #admin: change a linked BuddyPress group from Public to Private -> the linked space becomes Private too; Hidden -> the space is Hidden.
 - `c-site-host-integrations.21` @admin #cli +old-data: link a space to a BuddyPress group that already has members, then run the queued backfill (wp action-scheduler run) -> every existing group member is a space member, banned members excepted, and the debug.log stays empty.
+- `c-site-host-integrations.22` @guest #ui #rest +closed card:10629396575: with another plugin closing the site (BuddyNext private community, or `add_filter( 'jetonomy_require_login_for_content', '__return_true' )`) open /community/, search, a space RSS feed and `GET /jetonomy/v1/posts` signed out -> every surface asks to sign in or refuses; no topic title shows.
+- `c-site-host-integrations.23` @member #ui #rest !refuse +blocked card:10629396575: a member the private community holds back (`jetonomy_content_can_access` false for them) opens /community/ and POSTs a reply -> a 403 no-access page (not the login page, which would loop) and 403 jetonomy_community_forbidden; they cannot join a space or open the moderation queue.
+- `c-site-host-integrations.24` @guest #block +closed card:10629396575: on that closed site, a page with Jetonomy content blocks, shortcodes and widgets -> they render nothing for a visitor; the login and user-panel blocks still show.
+- `c-site-host-integrations.25` @member #ui +mobile: at 390px with MediaVerse's chat button on the page, tap the last tab of the bottom bar -> the tab opens; the chat button sits above the bar and does not take the tap.
 
 ### C.integration.abilities-api
 **Covers:** includes/class-abilities.php
@@ -2532,6 +2539,8 @@ wp eval 'echo "free:" . JETONOMY_VERSION . " pro:" . JETONOMY_PRO_VERSION;'
 - `e-anonymous-posting.17` @moderator #ui: the mod queue, -> flag report email and user-facing "report" dialog show "Anonymous" for the content author to normal moderators; the report still resolves to the real author for admin action.
 - `e-anonymous-posting.18` @admin #admin: disabling the Anonymous Posting extension after content exists -> existing anonymous posts stay masked (or are shown per the documented rule) and no composer toggle appears.
 - `e-anonymous-posting.19` @member #ui +390 +dark: composer toggle and the "Anonymous" byline at 390px and dark mode -> keep contrast and 40px tap size.
+- `e-anonymous-posting.20` @member #rest card:10630590065: bob's anonymous topic gets an upvote and his anonymous reply is accepted -> bob's reputation does not change; the same actions on a signed post do award points.
+- `e-anonymous-posting.21` @member #rest card:10632410140: with a custom badge "1 accepted answer", bob's anonymous reply is accepted -> the badge is not awarded; a signed accepted reply earns it.
 **Depth note:** no `wp jetonomy-pro` CLI group covers anonymous posting; entry points are ui, admin and rest only. Cross-check the CLI list in E.pro-cli.
 
 ### E.attachments
