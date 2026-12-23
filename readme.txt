@@ -264,6 +264,10 @@ Each site in a Multisite network gets its own independent community. Network act
 
 == Changelog ==
 
+= 2.2.3 - Unreleased =
+
+* Fix      - A member waiting for approval sees that reason in the sign-in box once the password is right, not "Incorrect username or password".
+
 = 2.2.2 - December 2026 =
 
 A demo community any site can show, category covers with a Cards layout, mature spaces, forums that close with a private community, tags and sharing for the mobile app, and fixes to demo removal, the moderation queue, post types and the database check.
