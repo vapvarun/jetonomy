@@ -92,7 +92,7 @@ Levels 1 to 3 only go up automatically. A member who later falls below a level k
 
 > **Tip:** You can set a member's trust level directly from **Jetonomy → Users** in the WordPress admin. Find the user and click **Change Trust Level**, then pick the level. This is a manual override that sets the level immediately - useful for elevating a known expert or correcting an edge case.
 
-![Jetonomy Users admin page listing community members with per-row Change Trust Level and Ban / Unban controls](../images/admin-users.webp)
+![Jetonomy Users admin page listing community members with per-row Ban / Unban and Change Trust Level controls](../images/admin-users.webp)
 
 The **Jetonomy → Users** page is the central place to manage individual members: each row shows the member's trust level, post and reputation stats, and per-row controls to **Change Trust Level** and to **Ban / Unban** (covered in [Banning Members](05-banning-members.md)).
 

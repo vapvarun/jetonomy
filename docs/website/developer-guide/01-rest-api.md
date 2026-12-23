@@ -614,6 +614,7 @@ Endpoints that power the [Jetonomy mobile app](../mobile-app/00-mobile-app-overv
 | Method | Route | Auth | Description |
 |--------|-------|------|-------------|
 | GET | `/app/config` | Public | Per-site branding + feature flags the app reads on connect |
+| GET | `/app/counts` | Logged in | The app's badges in one call: `{ "notifications": 3, "messages": 1 }`. `messages` is `null` when the site has no private messaging. `403 jetonomy_app_disabled` while the app is off for the site. Since 2.2.2 |
 | GET | `/feed` | Public | Global feed across every space the caller can see |
 | POST | `/push/register-device` | Logged in | Register this device's Expo push token for native push |
 | DELETE | `/push/register-device` | Logged in | Unregister the device's push token |
