@@ -72,6 +72,7 @@ class SiteClosedVisibilityTest extends WP_UnitTestCase {
 		return $this->server->dispatch( new WP_REST_Request( 'GET', '/jetonomy/v1/spaces' ) );
 	}
 
+	/** @covers-existing An open site already let guests read; this is the control for the closed-site checks. */
 	public function test_open_site_lets_guests_read(): void {
 		$this->assertSame( 200, $this->spaces_as( 0 )->get_status() );
 		$this->assertTrue( Permission_Engine::can( 0, 'read', $this->space ) );
@@ -109,6 +110,7 @@ class SiteClosedVisibilityTest extends WP_UnitTestCase {
 		$this->assertSame( 'public', Visibility::stored_mode(), 'The settings screen shows and saves the owner\'s choice, not the other plugin\'s.' );
 	}
 
+	/** @covers-existing Members could already read a closed site; this pins it while the closed-site rules change. */
 	public function test_member_reads_a_closed_site(): void {
 		$this->close_site();
 		$this->assertSame( 200, $this->spaces_as( $this->member )->get_status() );
@@ -171,6 +173,7 @@ class SiteClosedVisibilityTest extends WP_UnitTestCase {
 		}
 	}
 
+	/** @covers-existing An owner's own filter could already keep the forums open; this pins it while the closed-site rules change. */
 	public function test_a_later_filter_keeps_the_forums_open_on_a_private_site(): void {
 		$this->close_site();
 		add_filter( 'jetonomy_require_login_for_content', '__return_false', 20 );

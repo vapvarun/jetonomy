@@ -83,7 +83,7 @@ class AnonymousEarnsNoPointsTest extends WP_UnitTestCase {
 		$this->assertSame( 0, $this->rep( $author ) );
 	}
 
-	/** The control: the same steps on a named topic do score, and only the anonymous author is skipped. */
+	/** @covers-existing The control: the same steps on a named topic do score, and only the anonymous author is skipped. */
 	public function test_a_named_topic_still_scores_and_others_keep_their_points(): void {
 		$author = self::factory()->user->create();
 		$voter  = self::factory()->user->create();
