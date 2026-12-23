@@ -3795,7 +3795,7 @@
       "args": "describe",
       "where": "includes/class-abilities.php describe() (the jetonomy/describe answer, since 2.2.3)",
       "consumed_by": [
-        "jetonomy-pro includes/class-abilities.php describe() (pro_active, pro_version, licence)"
+        "jetonomy-pro includes/class-abilities.php describe() (licence)"
       ]
     },
     {

@@ -34,18 +34,18 @@ class DescribeAbilityTest extends WP_UnitTestCase {
 		$this->assertContains( 'discuss', $d['does'] );
 	}
 
-	public function test_pro_reports_itself_and_free_alone_says_none(): void {
+	public function test_pro_reports_itself_even_when_it_is_an_older_pro(): void {
 		if ( defined( 'JETONOMY_PRO_VERSION' ) ) {
 			$d = $this->describe();
 			$this->assertTrue( $d['pro_active'] );
 			$this->assertSame( JETONOMY_PRO_VERSION, $d['pro_version'] );
 			$this->assertContains( $d['licence'], array( 'valid', 'expired', 'invalid' ) );
 		}
+		// An older Pro does not fill the filter: Pro still shows, its licence unknown. Free alone says none.
 		remove_all_filters( 'jetonomy_describe' );
-		$alone = $this->describe();
-		$this->assertFalse( $alone['pro_active'] );
-		$this->assertSame( 'none', $alone['licence'] );
-		$this->assertNull( $alone['pro_version'] );
+		$older = $this->describe();
+		$this->assertSame( defined( 'JETONOMY_PRO_VERSION' ), $older['pro_active'] );
+		$this->assertSame( defined( 'JETONOMY_PRO_VERSION' ) ? 'unknown' : 'none', $older['licence'] );
 	}
 
 	public function test_a_subscriber_is_refused(): void {

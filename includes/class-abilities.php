@@ -247,7 +247,7 @@ class Abilities {
 	}
 
 	/**
-	 * The describe answer. Pro fills pro_active, pro_version and licence through the jetonomy_describe filter.
+	 * The describe answer. Pro fills its licence state through the jetonomy_describe filter.
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -273,7 +273,7 @@ class Abilities {
 		}
 
 		/**
-		 * Filter the jetonomy/describe answer. Jetonomy Pro sets pro_active, pro_version and licence here.
+		 * Filter the jetonomy/describe answer. Jetonomy Pro sets its licence state here.
 		 *
 		 * @since 2.2.3
 		 *
@@ -285,9 +285,10 @@ class Abilities {
 				'name'              => \Jetonomy\Admin\Admin::brand_name(),
 				'summary'           => __( 'Discussion spaces for your site: forums, questions and answers, ideas and feedback boards.', 'jetonomy' ),
 				'version'           => JETONOMY_VERSION,
-				'pro_active'        => false,
-				'pro_version'       => null,
-				'licence'           => 'none',
+				// Seen without Pro's help, so an older Pro that does not fill the filter still shows; Pro sets the licence.
+				'pro_active'        => defined( 'JETONOMY_PRO_VERSION' ),
+				'pro_version'       => defined( 'JETONOMY_PRO_VERSION' ) ? (string) JETONOMY_PRO_VERSION : null,
+				'licence'           => defined( 'JETONOMY_PRO_VERSION' ) ? 'unknown' : 'none',
 				'does'              => array( 'discuss', 'give-feedback', 'get-support' ),
 				// The sample community is one fixed set; it takes no counts.
 				'demo_kinds'        => array(
@@ -385,7 +386,7 @@ class Abilities {
 						'pro_version'       => array( 'type' => array( 'string', 'null' ) ),
 						'licence'           => array(
 							'type' => 'string',
-							'enum' => array( 'none', 'valid', 'expired', 'invalid' ),
+							'enum' => array( 'none', 'unknown', 'valid', 'expired', 'invalid' ),
 						),
 						'does'              => array(
 							'type'  => 'array',
