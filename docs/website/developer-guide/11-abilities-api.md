@@ -55,10 +55,9 @@ With Jetonomy Pro, `get-settings` and `update-settings` also reach Pro's setting
 
 A group shows only while its extension is on, as its screen does. Each change goes through that screen's own save code, so it follows the screen's rules. A value the screen would refuse returns a 400 and saves nothing, and a change that mixes Free and Pro keys saves all of them or none. A field never saved reads as the screen's default.
 
-Two secrets are never read or set by an ability. The owner sets them on their screens:
+The reply-by-email mailbox password (`reply_by_email:imap_pass`) follows the key rules: it reads as `********`, setting a new one needs `confirm: true`, and sending `********` or an empty value keeps the saved one, as the screen does. The mailbox's server, port, user and encryption change only together with a new password, so a saved password is never sent to another server. A member's login password is never taken or returned.
 
-- **The reply-by-email mailbox password:** Settings > Reply by Email. That mailbox's server, port, user and encryption change only on that screen while a password is saved.
-- **The Pro licence key:** Jetonomy > License.
+One secret is never read or set by an ability: **the Pro licence key**, set on Jetonomy > License.
 
 The custom AI provider's address changes only together with a new API key, so a saved key is never sent to a new server. Switching Attachments off makes files in private spaces open to anyone with their direct link, and the `dry_run` says so.
 

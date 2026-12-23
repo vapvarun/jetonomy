@@ -548,6 +548,7 @@ class Settings {
 		$refused = 0;
 		foreach ( $patch as $key => $value ) {
 			$want = rest_sanitize_value_from_schema( $value, array_diff_key( $schema[ $key ], array_flip( array( 'section', 'secret', 'confirm' ) ) ), (string) $key );
+			$want = is_string( $want ) ? trim( $want ) : $want; // Spaces around a value are not a change the sanitizer refused.
 			$was  = self::$baseline[ $key ] ?? null;
 			if ( ( $clean[ $key ] ?? null ) == $was && $want != $was // phpcs:ignore Universal.Operators.StrictComparisons -- "1" and true are the same setting.
 			) {
@@ -856,8 +857,9 @@ class Settings {
 	 * @param array<string, mixed> $clean Settings cleaned so far (the stored values).
 	 */
 	private static function css_setting( array $input, array $clean ): string {
-		$raw = (string) ( $input['custom_css'] ?? '' );
-		if ( wp_strip_all_tags( $raw ) === $raw ) {
+		// Trimmed as before; only a real tag is refused, so "<=" in a media query and ">" selectors stay valid.
+		$raw = trim( (string) ( $input['custom_css'] ?? '' ) );
+		if ( ! preg_match( '#<[a-zA-Z/!?]#', $raw ) ) {
 			return $raw;
 		}
 		self::notice( 'jetonomy_invalid_custom_css', __( 'Custom CSS was not changed: it cannot hold HTML tags. The previous CSS was kept.', 'jetonomy' ) );
