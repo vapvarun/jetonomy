@@ -430,7 +430,7 @@ class Route_Abilities {
 						'minimum'     => 0,
 						'description' => __( 'How many people may use it; 0 for no limit.', 'jetonomy' ),
 					),
-					'expires_at' => array( 'pattern' => '^$|^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$' ) + $text( __( 'When it stops working, as Y-m-d H:i:s in UTC; empty for never.', 'jetonomy' ) ),
+					'expires_at' => array( 'pattern' => '^$|^\\d{4}-\\d{2}-\\d{2}( \\d{2}:\\d{2}:\\d{2})?$' ) + $text( __( 'When it stops working, in the site\'s time zone, as Y-m-d H:i:s or Y-m-d (the end of that day); empty for never. A past time is refused.', 'jetonomy' ) ),
 				),
 				'confirm'     => 'member',
 			),
@@ -571,6 +571,7 @@ class Route_Abilities {
 					'expires_at' => array( 'pattern' => '^$|^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$' ) + $text( __( 'When it ends, as Y-m-d H:i:s in UTC; empty for never.', 'jetonomy' ) ),
 				),
 				'confirm'     => 'member',
+				'future_utc'  => array( 'expires_at' ),
 			),
 			'jetonomy/unban-member'          => array(
 				'label'       => __( 'Lift Ban', 'jetonomy' ),
@@ -692,7 +693,7 @@ class Route_Abilities {
 		 *
 		 * Each row: label, description, category, method, route (each {name} is filled from that input),
 		 * props, and optional read_route (an edit answers the previous values), destructive, idempotent,
-		 * confirm ('sends' or 'member'), open_world, member_text, output (answer schema) and list (item, paging
+		 * confirm ('sends' or 'member'), open_world, member_text, future_utc (fields that must be empty or a future UTC time), output (answer schema) and list (item, paging
 		 * 'offset', 'page', 'local' or 'fixed' with size, excerpt, more_url).
 		 *
 		 * @since 2.2.3
@@ -807,6 +808,16 @@ class Route_Abilities {
 	 */
 	private static function run( array $row, array $input ) {
 		unset( $input['confirm'] );
+		foreach ( (array) ( $row['future_utc'] ?? array() ) as $field ) {
+			if ( ! self::future_utc( (string) ( $input[ $field ] ?? '' ) ) ) {
+				return new \WP_Error(
+					'jetonomy_invalid_expiry',
+					/* translators: %s: input field name. */
+					sprintf( __( '%s must be a time in the future, as Y-m-d H:i:s in UTC, or empty for never.', 'jetonomy' ), $field ),
+					array( 'status' => 400 )
+				);
+			}
+		}
 		$route = (string) $row['route'];
 		if ( preg_match_all( '/\{([a-z_]+)\}/', $route, $names ) ) {
 			foreach ( $names[1] as $key ) {
@@ -964,6 +975,19 @@ class Route_Abilities {
 			$answer['more_url'] = (string) $list['more_url'];
 		}
 		return $answer;
+	}
+
+	/**
+	 * Empty, or a real future time written exactly as Y-m-d H:i:s in UTC. The ban route stores the text as sent.
+	 *
+	 * @param string $value Input.
+	 */
+	private static function future_utc( string $value ): bool {
+		if ( '' === $value ) {
+			return true;
+		}
+		$at = \DateTimeImmutable::createFromFormat( '!Y-m-d H:i:s', $value, new \DateTimeZone( 'UTC' ) );
+		return $at && $at->format( 'Y-m-d H:i:s' ) === $value && $at->getTimestamp() > time();
 	}
 
 	/**

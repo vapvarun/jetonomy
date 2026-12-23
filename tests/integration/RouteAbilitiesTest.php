@@ -190,6 +190,35 @@ class RouteAbilitiesTest extends WP_UnitTestCase {
 		$this->assertSame( 404, $missing->get_error_data()['status'] ?? 0 );
 	}
 
+	public function test_a_ban_expiry_must_be_a_real_future_utc_time(): void {
+		$member = self::factory()->user->create();
+		foreach ( array( '2020-01-30 10:00:00', '2099-02-30 10:00:00' ) as $bad ) {
+			$refused = $this->run_ability(
+				'jetonomy/ban-member',
+				array(
+					'user_id'    => $member,
+					'type'       => 'silence',
+					'expires_at' => $bad,
+					'confirm'    => true,
+				)
+			);
+			$this->assertWPError( $refused, $bad );
+			$this->assertSame( 400, $refused->get_error_data()['status'] ?? 0 );
+		}
+		$this->assertSame( array(), \Jetonomy\Models\Restriction::active_rows_for_users( array( $member ) ) );
+
+		$banned = $this->run_ability(
+			'jetonomy/ban-member',
+			array(
+				'user_id'    => $member,
+				'type'       => 'silence',
+				'expires_at' => gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS ),
+				'confirm'    => true,
+			)
+		);
+		$this->assertTrue( $banned['banned'] ?? false, wp_json_encode( $banned ) );
+	}
+
 	/** Schemas follow registration: register Jetonomy's abilities again inside the init hook. */
 	private function register_again(): void {
 		foreach ( wp_get_abilities() as $ability ) {
