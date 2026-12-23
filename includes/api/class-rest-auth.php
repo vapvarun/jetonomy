@@ -57,6 +57,27 @@ class REST_Auth {
 	}
 
 	/**
+	 * The refusal for a signed-in member the private community holds back
+	 * (`jetonomy_content_can_access`), or null when they may open it.
+	 *
+	 * One answer for every gate that lets a member past a capability check:
+	 * mutations (below) and staff reads such as the moderation queue, so a
+	 * held-back moderator reads nothing over REST that the page refuses them.
+	 *
+	 * @param int $user_id Signed-in user ID.
+	 */
+	public static function community_forbidden( int $user_id ): ?WP_Error {
+		if ( \Jetonomy\Visibility::can_view( $user_id ) ) {
+			return null;
+		}
+		return new WP_Error(
+			'jetonomy_community_forbidden',
+			__( 'Your account cannot open this community yet.', 'jetonomy' ),
+			array( 'status' => 403 )
+		);
+	}
+
+	/**
 	 * Build a permission_callback for an authenticated mutation route.
 	 *
 	 * Enforces (in order):
@@ -141,12 +162,9 @@ class REST_Auth {
 			// 1c. A member the private community holds back changes nothing here either
 			// (joins, votes, follows, bookmarks). Routes open to banned accounts are the
 			// account's own (sign-out, delete, export) and stay open to them too.
-			if ( empty( $opts['allow_banned'] ) && ! \Jetonomy\Visibility::can_view( $current_uid ) ) {
-				return new WP_Error(
-					'jetonomy_community_forbidden',
-					__( 'Your account cannot open this community yet.', 'jetonomy' ),
-					array( 'status' => 403 )
-				);
+			$held_back = empty( $opts['allow_banned'] ) ? self::community_forbidden( $current_uid ) : null;
+			if ( $held_back ) {
+				return $held_back;
 			}
 
 			// 2. Cookie-auth path requires a valid X-WP-Nonce. Header-auth

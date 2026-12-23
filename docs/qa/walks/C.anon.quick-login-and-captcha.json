@@ -1,113 +1,131 @@
 {
-  "journey": "C.anon.quick-login-and-captcha",
-  "free": "9e7c0f76",
-  "pro": "1384326",
-  "walked_at": "2026-12-10T03:45:20Z",
-  "walker": "W1 (Claude)",
-  "env": {
-    "mode": "combo",
-    "site": "http://buddynext.local",
-    "themes": [
-      "reign-theme"
-    ],
-    "viewports": [
-      1280
-    ],
-    "schemes": [
-      "light"
-    ],
-    "browser": "chrome-devtools MCP",
-    "locale": "en_US"
+ "journey": "C.anon.quick-login-and-captcha",
+ "free": "c77d23f6",
+ "pro": "972fd9b",
+ "walked_at": "2026-12-23T04:45:27Z",
+ "walker": "Claude scoped walk, fixes after the 2.2.2 tag (only the listed checks re-walked; other results are older)",
+ "env": {
+  "mode": "combo",
+  "site": "http://localhost:8195",
+  "themes": [
+   "reign-theme"
+  ],
+  "viewports": [
+   1440,
+   390
+  ],
+  "schemes": [
+   "light"
+  ],
+  "browser": "chrome-devtools MCP; REST via curl and WP-CLI",
+  "locale": "en_US"
+ },
+ "checks": {
+  "c-anon-quick-login-and-captcha.1": {
+   "result": "pass",
+   "evidence": "Guest on a page with the Login block signed in as walk-login: login succeeded and the block reloaded the same URL (login-block.js window.location.reload). Note: BuddyNext then redirected the brand-new account to /onboarding/, so I did not see the page stay on the same URL; an onboarded account would."
   },
-  "checks": {
-    "c-anon-quick-login-and-captcha.1": {
-      "result": "pass",
-      "evidence": "Guest on a page with the Login block signed in as walk-login: login succeeded and the block reloaded the same URL (login-block.js window.location.reload). Note: BuddyNext then redirected the brand-new account to /onboarding/, so I did not see the page stay on the same URL; an onboarded account would."
-    },
-    "c-anon-quick-login-and-captcha.2": {
-      "result": "pass",
-      "evidence": "Login block at 390px: wrong password for existing walk-login and unknown user both -> 'Incorrect username or password.' (same text)."
-    },
-    "c-anon-quick-login-and-captcha.3": {
-      "result": "pass",
-      "evidence": "Empty submit -> 'Enter your username and password.' (REST 400)."
-    },
-    "c-anon-quick-login-and-captcha.4": {
-      "result": "pass",
-      "evidence": "12 wrong-password POST /auth/login in a row: attempts 1-5 -> 401 jetonomy_invalid_credentials, 6-12 -> 429 jetonomy_rate_limited 'Too many attempts. Please wait a minute and try again.' (limit is 5 per minute, earlier than the 12 the check mentions)."
-    },
-    "c-anon-quick-login-and-captcha.5": {
-      "result": "pass",
-      "evidence": "POST /auth/register username walk-priya, password ok -> 200 'Account created. Reloading...'. Email confirmation is off on this site (require_email_verification empty), so no confirmation email applies; no mail capture tool (Mailpit not running)."
-    },
-    "c-anon-quick-login-and-captcha.6": {
-      "result": "pass",
-      "evidence": "Existing email -> 400 jetonomy_email_unavailable 'That email is unavailable.'; existing username -> 400 jetonomy_username_unavailable 'That username is unavailable.'"
-    },
-    "c-anon-quick-login-and-captcha.7": {
-      "result": "pass",
-      "evidence": "5-char password -> 400 jetonomy_password_too_short 'Password must be at least 8 characters.'; mailinator address -> 400 jetonomy_disposable_email 'Please use a permanent email address. Disposable mailboxes are not accepted.'"
-    },
-    "c-anon-quick-login-and-captcha.8": {
-      "result": "pass",
-      "evidence": "With users_can_register=0 (restored to 1 right after): POST /auth/register -> 403 jetonomy_registration_disabled 'Registration is disabled on this site.'; the Login block rendered no register/login tabs on a page loaded while closed."
-    },
-    "c-anon-quick-login-and-captcha.9": {
-      "result": "blocked",
-      "evidence": "No Turnstile or reCAPTCHA keys configured on this site; I did not add keys to the shared settings."
-    },
-    "c-anon-quick-login-and-captcha.10": {
-      "result": "blocked",
-      "evidence": "No captcha provider configured, so a failing challenge cannot be produced."
-    },
-    "c-anon-quick-login-and-captcha.11": {
-      "result": "pass",
-      "evidence": "Captcha is off here: Login block markup and the registration API carry no challenge field, topic/reply posting works (walk topics created by REST and by the compose block)."
-    },
-    "c-anon-quick-login-and-captcha.12": {
-      "result": "pass",
-      "evidence": "Created walk-banned (global ban via REST) and POST /auth/login with the right password -> 403 jetonomy_user_banned 'Your account has been banned from this community. Contact a moderator if you believe this is a mistake.' (not the generic invalid-password message). Used a walk account, not alice."
-    },
-    "c-anon-quick-login-and-captcha.13": {
-      "result": "blocked",
-      "evidence": "Reign's dark mode toggle was not exercised."
-    },
-    "c-anon-quick-login-and-captcha.14": {
-      "result": "pass",
-      "evidence": "Login block at 390x844: username, password and submit all 44px tall; scrollWidth 390."
-    },
-    "c-anon-quick-login-and-captcha.15": {
-      "result": "pass",
-      "evidence": "Network emulated Offline, submitted login: message 'Network error. Please try again.' in the role=alert region, region focused, typed username and 14-char password kept, submit button enabled."
-    },
-    "c-anon-quick-login-and-captcha.16": {
-      "result": "fail",
-      "evidence": "Registered a 60-character username (walk-xxxx...): accepted (200). Opening that member's profile at 390px: /community/u/<name>/ redirects to BuddyNext /members/<name>/, where document scrollWidth is 706 against a 390 viewport (name element 332px wide but its content wider): horizontal overflow, name not wrapped. Likely BuddyNext's member header, not Jetonomy markup."
-    },
-    "c-anon-quick-login-and-captcha.17": {
-      "result": "blocked",
-      "evidence": "With BuddyNext active the Login block's 'Register' tab is a link to /login/signup/ (no inline form), so the inline register fields could not be inspected. The API takes username, email and password only (no display name)."
-    },
-    "c-anon-quick-login-and-captcha.18": {
-      "result": "pass",
-      "evidence": "6 POST /auth/register in one minute: 1-5 answered normally (200/400), the 6th -> 429 jetonomy_rate_limited."
-    },
-    "c-anon-quick-login-and-captcha.19": {
-      "result": "blocked",
-      "evidence": "Email confirmation is off here and no mail capture is available. POST /auth/resend-verification {user_login} returned 200 'If an account is waiting on confirmation for that email, a new link is on its way.' (text matches) but no email could be observed."
-    },
-    "c-anon-quick-login-and-captcha.20": {
-      "result": "blocked",
-      "evidence": "The UI state after clicking Resend needs an account waiting on confirmation (confirmation is off); not reachable without changing the site setting."
-    },
-    "c-anon-quick-login-and-captcha.21": {
-      "result": "pass",
-      "evidence": "REST only: second POST /auth/resend-verification within 60s -> 429 jetonomy_resend_cooldown 'A link was just sent. Please wait 60 seconds before asking for another.' (UI button not clicked)."
-    },
-    "c-anon-quick-login-and-captcha.22": {
-      "result": "pass",
-      "evidence": "BuddyNext supplies the register URL: /community/ at 390x844 as guest: the sidebar card's Register is a link to /login/signup/?redirect_to=... (44px tall), 0 inline sign-up forms, no horizontal scroll. Observed with BuddyNext's own filter, not a /join/ test filter, and 1440 / filter-off cases not run."
-    }
+  "c-anon-quick-login-and-captcha.2": {
+   "result": "pass",
+   "evidence": "Login block at 390px: wrong password for existing walk-login and unknown user both -> 'Incorrect username or password.' (same text)."
   },
-  "proposed_checks": []
+  "c-anon-quick-login-and-captcha.3": {
+   "result": "pass",
+   "evidence": "Empty submit -> 'Enter your username and password.' (REST 400)."
+  },
+  "c-anon-quick-login-and-captcha.4": {
+   "result": "pass",
+   "evidence": "12 wrong-password POST /auth/login in a row: attempts 1-5 -> 401 jetonomy_invalid_credentials, 6-12 -> 429 jetonomy_rate_limited 'Too many attempts. Please wait a minute and try again.' (limit is 5 per minute, earlier than the 12 the check mentions)."
+  },
+  "c-anon-quick-login-and-captcha.5": {
+   "result": "pass",
+   "evidence": "POST /auth/register username walk-priya, password ok -> 200 'Account created. Reloading...'. Email confirmation is off on this site (require_email_verification empty), so no confirmation email applies; no mail capture tool (Mailpit not running)."
+  },
+  "c-anon-quick-login-and-captcha.6": {
+   "result": "pass",
+   "evidence": "Existing email -> 400 jetonomy_email_unavailable 'That email is unavailable.'; existing username -> 400 jetonomy_username_unavailable 'That username is unavailable.'"
+  },
+  "c-anon-quick-login-and-captcha.7": {
+   "result": "pass",
+   "evidence": "5-char password -> 400 jetonomy_password_too_short 'Password must be at least 8 characters.'; mailinator address -> 400 jetonomy_disposable_email 'Please use a permanent email address. Disposable mailboxes are not accepted.'"
+  },
+  "c-anon-quick-login-and-captcha.8": {
+   "result": "pass",
+   "evidence": "With users_can_register=0 (restored to 1 right after): POST /auth/register -> 403 jetonomy_registration_disabled 'Registration is disabled on this site.'; the Login block rendered no register/login tabs on a page loaded while closed."
+  },
+  "c-anon-quick-login-and-captcha.9": {
+   "result": "blocked",
+   "evidence": "No Turnstile or reCAPTCHA keys configured on this site; I did not add keys to the shared settings."
+  },
+  "c-anon-quick-login-and-captcha.10": {
+   "result": "blocked",
+   "evidence": "No captcha provider configured, so a failing challenge cannot be produced."
+  },
+  "c-anon-quick-login-and-captcha.11": {
+   "result": "pass",
+   "evidence": "Captcha is off here: Login block markup and the registration API carry no challenge field, topic/reply posting works (walk topics created by REST and by the compose block)."
+  },
+  "c-anon-quick-login-and-captcha.12": {
+   "result": "pass",
+   "evidence": "Created walk-banned (global ban via REST) and POST /auth/login with the right password -> 403 jetonomy_user_banned 'Your account has been banned from this community. Contact a moderator if you believe this is a mistake.' (not the generic invalid-password message). Used a walk account, not alice."
+  },
+  "c-anon-quick-login-and-captcha.13": {
+   "result": "blocked",
+   "evidence": "Reign's dark mode toggle was not exercised."
+  },
+  "c-anon-quick-login-and-captcha.14": {
+   "result": "pass",
+   "evidence": "Login block at 390x844: username, password and submit all 44px tall; scrollWidth 390."
+  },
+  "c-anon-quick-login-and-captcha.15": {
+   "result": "pass",
+   "evidence": "Network emulated Offline, submitted login: message 'Network error. Please try again.' in the role=alert region, region focused, typed username and 14-char password kept, submit button enabled."
+  },
+  "c-anon-quick-login-and-captcha.16": {
+   "result": "fail",
+   "evidence": "Registered a 60-character username (walk-xxxx...): accepted (200). Opening that member's profile at 390px: /community/u/<name>/ redirects to BuddyNext /members/<name>/, where document scrollWidth is 706 against a 390 viewport (name element 332px wide but its content wider): horizontal overflow, name not wrapped. Likely BuddyNext's member header, not Jetonomy markup."
+  },
+  "c-anon-quick-login-and-captcha.17": {
+   "result": "blocked",
+   "evidence": "With BuddyNext active the Login block's 'Register' tab is a link to /login/signup/ (no inline form), so the inline register fields could not be inspected. The API takes username, email and password only (no display name)."
+  },
+  "c-anon-quick-login-and-captcha.18": {
+   "result": "pass",
+   "evidence": "6 POST /auth/register in one minute: 1-5 answered normally (200/400), the 6th -> 429 jetonomy_rate_limited."
+  },
+  "c-anon-quick-login-and-captcha.19": {
+   "result": "blocked",
+   "evidence": "Email confirmation is off here and no mail capture is available. POST /auth/resend-verification {user_login} returned 200 'If an account is waiting on confirmation for that email, a new link is on its way.' (text matches) but no email could be observed."
+  },
+  "c-anon-quick-login-and-captcha.20": {
+   "result": "blocked",
+   "evidence": "The UI state after clicking Resend needs an account waiting on confirmation (confirmation is off); not reachable without changing the site setting."
+  },
+  "c-anon-quick-login-and-captcha.21": {
+   "result": "pass",
+   "evidence": "REST only: second POST /auth/resend-verification within 60s -> 429 jetonomy_resend_cooldown 'A link was just sent. Please wait 60 seconds before asking for another.' (UI button not clicked)."
+  },
+  "c-anon-quick-login-and-captcha.22": {
+   "result": "pass",
+   "evidence": "BuddyNext supplies the register URL: /community/ at 390x844 as guest: the sidebar card's Register is a link to /login/signup/?redirect_to=... (44px tall), 0 inline sign-up forms, no horizontal scroll. Observed with BuddyNext's own filter, not a /join/ test filter, and 1440 / filter-off cases not run."
+  },
+  "c-anon-quick-login-and-captcha.23": {
+   "result": "pass",
+   "evidence": "Login block sign-up held by wp_authenticate_user: account created, block shows 'Your account is awaiting administrator approval.', no reload, signed out after reload; POST /auth/register signed_in:false. Negative: an open_ account signed up and was signed in."
+  },
+  "c-anon-quick-login-and-captcha.24": {
+   "result": "pass",
+   "evidence": "Held pending member opens the confirmation link: HTML page 'Your email is confirmed. Your account is awaiting administrator approval.' with a Go to the community link; signed out."
+  },
+  "c-anon-quick-login-and-captcha.25": {
+   "result": "pass",
+   "evidence": "No token, cut token, changed token, reused link: each a 400 HTML page saying what is wrong; Accept: application/json gets jetonomy_verification_failed JSON."
+  }
+ },
+ "proposed_checks": [],
+ "rewalked": [
+  "c-anon-quick-login-and-captcha.23",
+  "c-anon-quick-login-and-captcha.24",
+  "c-anon-quick-login-and-captcha.25"
+ ]
 }

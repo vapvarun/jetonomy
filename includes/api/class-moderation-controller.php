@@ -306,7 +306,7 @@ class Moderation_Controller extends Base_Controller {
 		if ( ! current_user_can( 'jetonomy_moderate' ) ) {
 			return $this->permission_error();
 		}
-		return true;
+		return REST_Auth::community_forbidden( $user_id ) ?? true;
 	}
 
 	/**

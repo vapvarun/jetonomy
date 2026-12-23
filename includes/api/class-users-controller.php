@@ -163,7 +163,10 @@ class Users_Controller extends Base_Controller {
 		if ( is_wp_error( $user_id ) ) {
 			return $user_id;
 		}
-		return current_user_can( 'jetonomy_moderate' ) ? true : $this->permission_error();
+		if ( ! current_user_can( 'jetonomy_moderate' ) ) {
+			return $this->permission_error();
+		}
+		return REST_Auth::community_forbidden( $user_id ) ?? true;
 	}
 
 	/**

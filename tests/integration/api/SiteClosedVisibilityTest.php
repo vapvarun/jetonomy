@@ -151,6 +151,26 @@ class SiteClosedVisibilityTest extends WP_UnitTestCase {
 		$this->assertSame( 'jetonomy_community_forbidden', $response->as_error()->get_error_code() );
 	}
 
+	public function test_held_back_moderator_reads_no_staff_route(): void {
+		$this->close_site();
+		$moderator = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		get_userdata( $moderator )->add_cap( 'jetonomy_moderate' );
+		wp_set_current_user( $moderator );
+		$routes = array( '/jetonomy/v1/moderation/queue', '/jetonomy/v1/users', "/jetonomy/v1/spaces/{$this->space}/moderation/flags" );
+		foreach ( $routes as $route ) {
+			$this->assertSame( 200, $this->server->dispatch( new WP_REST_Request( 'GET', $route ) )->get_status(), "Control: {$route} opens for a moderator the site lets in." );
+		}
+
+		add_filter( 'jetonomy_content_can_access', static fn( $allowed, $user_id ) => $moderator === $user_id ? false : $allowed, 10, 2 );
+		Permission_Engine::reset_memo();
+		foreach ( $routes as $route ) {
+			$response = $this->server->dispatch( new WP_REST_Request( 'GET', $route ) );
+			$this->assertSame( 403, $response->get_status(), $route );
+			// The space queue refuses through its own privilege check, which reads the same hold.
+			$this->assertContains( $response->as_error()->get_error_code(), array( 'jetonomy_community_forbidden', 'jetonomy_forbidden' ), $route );
+		}
+	}
+
 	public function test_a_later_filter_keeps_the_forums_open_on_a_private_site(): void {
 		$this->close_site();
 		add_filter( 'jetonomy_require_login_for_content', '__return_false', 20 );

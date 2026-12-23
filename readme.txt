@@ -300,6 +300,7 @@ A demo community any site can show, category covers with a Cards layout, mature 
 * Fix      - On phones, MediaVerse's chat button no longer covers the last tab of the bottom bar.
 * Security - The moderation queue API no longer sends the username, profile link or id of an anonymous author to staff who may not reveal them.
 * Security - Signing up or confirming an email no longer signs in an account that is waiting for approval or is banned.
+* Security - A moderator the private community holds back no longer reads the moderation queue or the members list through the REST API.
 * Dev      - DELETE /admin/demo-data answers 409 jetonomy_demo_owner_content until it gets force=true; wp jetonomy demo-cleanup asks, and --yes answers.
 * Dev      - The jetonomy_demo_seed_extra filter receives poll_topics, the topics whose demo content asks for a poll.
 * Dev      - The compose-topic block and shortcode no longer take a types attribute; the space decides the post type.
