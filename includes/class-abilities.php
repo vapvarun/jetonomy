@@ -51,6 +51,19 @@ class Abilities {
 		'jetonomy-pro/delete-webhook',
 	);
 
+	/**
+	 * Settings whose change needs `confirm: true` from update-settings: they bring in an outside service, or turn on
+	 * deleting content later. A secret (replaced, not sent back masked) needs it too.
+	 */
+	private const CONFIRM_SETTINGS = array(
+		'captcha_provider',
+		'captcha_site_key',
+		'fb_app_id',
+		'remove_data_on_uninstall',
+		'erase_content_on_delete',
+		'allow_space_admin_purge',
+	);
+
 	/** Abilities that reach beyond the site: subscriber emails, or a webhook to an outside address. */
 	private const OPEN_WORLD = array(
 		'jetonomy/create-post',
@@ -226,6 +239,24 @@ class Abilities {
 		);
 	}
 
+	/**
+	 * The keys of a settings change that need the owner's confirm.
+	 *
+	 * @param array<string, mixed> $patch Key => new value.
+	 * @return string[]
+	 */
+	private static function settings_needing_confirm( array $patch ): array {
+		$schema = Settings::schema();
+		$keys   = array();
+		foreach ( $patch as $key => $value ) {
+			$secret = ! empty( $schema[ $key ]['secret'] ) && Settings::MASK !== $value;
+			if ( $secret || in_array( $key, self::CONFIRM_SETTINGS, true ) ) {
+				$keys[] = (string) $key;
+			}
+		}
+		return $keys;
+	}
+
 	private function register_admin_abilities(): void {
 		$values = array(
 			'type'                 => 'object',
@@ -275,7 +306,7 @@ class Abilities {
 			'jetonomy/update-settings',
 			array(
 				'label'               => __( 'Update Community Settings', 'jetonomy' ),
-				'description'         => __( 'Change some settings through the settings screen\'s own checks. Answers the old and new value of each key sent, and any value it refused and why. dry_run checks and answers without saving. Send a masked secret back unchanged to keep it.', 'jetonomy' ),
+				'description'         => __( 'Change some settings through the settings screen\'s own checks. Answers the old and new value of each key sent, and any value it refused and why. dry_run checks and answers without saving, and lists in needs_confirm the keys that need confirm: true (a new secret, an outside service, or deleting content later). Send a masked secret back unchanged to keep it; an empty secret removes it.', 'jetonomy' ),
 				'category'            => 'jetonomy-admin',
 				'input_schema'        => array(
 					'type'       => 'object',
@@ -294,14 +325,19 @@ class Abilities {
 							'description' => __( 'Check and answer what would be saved, without saving.', 'jetonomy' ),
 							'default'     => false,
 						),
+						'confirm'  => array(
+							'type'        => 'boolean',
+							'description' => __( 'Needed when a key in needs_confirm is changed. Ask the site owner first.', 'jetonomy' ),
+							'default'     => false,
+						),
 					),
 				),
 				'output_schema'       => array(
 					'type'       => 'object',
 					'properties' => array(
-						'settings' => $values,
-						'previous' => $values,
-						'notices'  => array(
+						'settings'      => $values,
+						'previous'      => $values,
+						'notices'       => array(
 							'type'  => 'array',
 							'items' => array(
 								'type'       => 'object',
@@ -311,13 +347,33 @@ class Abilities {
 								),
 							),
 						),
-						'dry_run'  => array( 'type' => 'boolean' ),
+						'dry_run'       => array( 'type' => 'boolean' ),
+						'needs_confirm' => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'string' ),
+						),
 					),
 				),
 				'execute_callback'    => static function ( $input = array() ) {
-					$dry    = ! empty( $input['dry_run'] );
-					$result = Settings::write( (array) ( $input['settings'] ?? array() ), 'ability', $dry );
-					return is_wp_error( $result ) ? $result : $result + array( 'dry_run' => $dry );
+					$dry   = ! empty( $input['dry_run'] );
+					$patch = (array) ( $input['settings'] ?? array() );
+					$risky = self::settings_needing_confirm( $patch );
+					if ( $risky && ! $dry && true !== ( $input['confirm'] ?? false ) ) {
+						return new WP_Error(
+							'jetonomy_confirm_required',
+							/* translators: %s: comma-separated setting keys. */
+							sprintf( __( 'These changes need confirm: true, so ask the site owner first: %s.', 'jetonomy' ), implode( ', ', $risky ) ),
+							array(
+								'status'        => 400,
+								'needs_confirm' => $risky,
+							)
+						);
+					}
+					$result = Settings::write( $patch, 'ability', $dry );
+					return is_wp_error( $result ) ? $result : $result + array(
+						'dry_run'       => $dry,
+						'needs_confirm' => $risky,
+					);
 				},
 				'permission_callback' => static fn() => current_user_can( 'manage_options' ),
 				'meta'                => array(

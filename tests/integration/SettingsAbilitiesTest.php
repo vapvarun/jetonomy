@@ -103,4 +103,45 @@ class SettingsAbilitiesTest extends WP_UnitTestCase {
 		$this->assertFalse( get_option( $flush ), 'a real save asks for a rewrite flush' );
 		$this->assertNotEmpty( get_option( 'jetonomy_old_base_slug' ), 'a real save keeps the old links working' );
 	}
+
+	public function test_a_new_secret_or_outside_service_needs_confirm_and_the_dry_run_says_so(): void {
+		$update = $this->ability( 'jetonomy/update-settings' );
+		$change = array( 'captcha_secret_key' => 'new-secret-456' );
+
+		$dry = $update->execute(
+			array(
+				'settings' => $change,
+				'dry_run'  => true,
+			)
+		);
+		$this->assertSame( array( 'captcha_secret_key' ), $dry['needs_confirm'] );
+
+		$refused = $update->execute( array( 'settings' => $change ) );
+		$this->assertWPError( $refused );
+		$this->assertSame( 'jetonomy_confirm_required', $refused->get_error_code() );
+		$this->assertSame( 'real-secret-123', get_option( 'jetonomy_settings' )['captcha_secret_key'], 'nothing saved without confirm' );
+
+		$update->execute(
+			array(
+				'settings' => $change,
+				'confirm'  => true,
+			)
+		);
+		$this->assertSame( 'new-secret-456', get_option( 'jetonomy_settings' )['captcha_secret_key'] );
+
+		$this->assertWPError( $update->execute( array( 'settings' => array( 'erase_content_on_delete' => true ) ) ), 'deleting later needs confirm' );
+		$this->assertSame( array(), $update->execute( array( 'settings' => array( 'terms_url' => 'https://example.com/rules' ) ) )['needs_confirm'], 'an ordinary change needs none' );
+	}
+
+	public function test_an_empty_secret_asked_for_by_name_is_removed(): void {
+		$this->ability( 'jetonomy/update-settings' )->execute(
+			array(
+				'settings' => array( 'captcha_secret_key' => '' ),
+				'confirm'  => true,
+			)
+		);
+		$this->assertSame( '', (string) ( get_option( 'jetonomy_settings' )['captcha_secret_key'] ?? '' ) );
+		$read = $this->ability( 'jetonomy/get-settings' )->execute( array( 'keys' => array( 'captcha_secret_key' ) ) );
+		$this->assertSame( '', $read['settings']['captcha_secret_key'], 'reads as empty, not masked' );
+	}
 }
