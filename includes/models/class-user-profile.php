@@ -79,8 +79,9 @@ class UserProfile extends Model {
 		if ( $row ) {
 			// One bio per person: WordPress's own Biographical Info, read after
 			// the cache so a wp-admin profile edit shows at once (WP caches meta).
+			// Decoded here, never in the cached row, so it is decoded exactly once.
 			$row      = clone $row;
-			$row->bio = (string) get_user_meta( $user_id, 'description', true );
+			$row->bio = \Jetonomy\plain_text( (string) get_user_meta( $user_id, 'description', true ) );
 		}
 		return $row;
 	}
@@ -151,7 +152,8 @@ class UserProfile extends Model {
 		// The bio is WordPress's Biographical Info (user meta), not a column here.
 		$result = true;
 		if ( array_key_exists( 'bio', $data ) ) {
-			update_user_meta( $user_id, 'description', (string) $data['bio'] );
+			// Typed text in; wp_slash() because update_user_meta() strips one level of backslashes.
+			update_user_meta( $user_id, 'description', wp_slash( \Jetonomy\plain_text_to_save( (string) $data['bio'] ) ) );
 			unset( $data['bio'] );
 		}
 		// Bust AFTER the write. Busting first is a re-prime race: a concurrent

@@ -78,6 +78,24 @@ class REST_Auth {
 	}
 
 	/**
+	 * Permission callback for a signed-in member's read of community content
+	 * (mention suggestions, bookmarks, notifications, Pro messages).
+	 *
+	 * A guest gets core's 401 and a member the private community holds back the
+	 * same 403 as every other community route. The account's own routes
+	 * (profile, blocks, preferences, push device) stay on is_user_logged_in(),
+	 * so a held member can still manage their account.
+	 *
+	 * @return bool|WP_Error
+	 */
+	public static function member_read() {
+		if ( ! is_user_logged_in() ) {
+			return false;
+		}
+		return self::community_forbidden( get_current_user_id() ) ?? true;
+	}
+
+	/**
 	 * Build a permission_callback for an authenticated mutation route.
 	 *
 	 * Enforces (in order):

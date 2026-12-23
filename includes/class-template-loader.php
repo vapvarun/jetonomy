@@ -1422,7 +1422,7 @@ class Template_Loader {
 						$user = \Jetonomy\profile_user( (string) $data['slug'] );
 						if ( $user ) {
 							$profile = \Jetonomy\Models\UserProfile::find_by_user( (int) $user->ID );
-							$bio     = $profile && ! empty( $profile->bio ) ? wp_strip_all_tags( (string) $profile->bio ) : '';
+							$bio     = $profile && ! empty( $profile->bio ) ? (string) $profile->bio : ''; // Plain text; esc_attr() at emit time.
 							$title   = user_display_name( $user );
 							/* translators: 1: user login, 2: site title. */
 							$desc      = $bio !== '' ? $bio : sprintf( __( 'Community profile for @%1$s on %2$s.', 'jetonomy' ), \Jetonomy\user_handle( $user ), $site_name );

@@ -516,7 +516,8 @@ class Shortcodes {
 		$out .= '<span class="jt-tl jt-tl-named" data-jt-tl="' . $trust . '" title="' . esc_attr( sprintf( __( 'Trust level %d', 'jetonomy' ), $trust ) ) . '">' . esc_html( Trust\Trust_Levels::label( $trust ) ) . '</span>';
 		$out .= '</a>';
 		if ( ! empty( $profile->bio ) ) {
-			$out .= '<p>' . esc_html( wp_trim_words( $profile->bio, 20 ) ) . '</p>';
+			// Shorten the stored form (no "<" in it, so wp_trim_words() strips nothing), then decode and escape.
+			$out .= '<p>' . esc_html( plain_text( wp_trim_words( (string) get_user_meta( $user_id, 'description', true ), 20 ) ) ) . '</p>';
 		}
 		$out .= '<div class="jt-shortcode-profile-stats">';
 		/* translators: %s: reputation points. */

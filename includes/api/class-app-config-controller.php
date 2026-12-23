@@ -51,8 +51,7 @@ class App_Config_Controller extends Base_Controller {
 			array(
 				'methods'             => \WP_REST_Server::READABLE,
 				'callback'            => array( $this, 'get_counts' ),
-				// Read route: the signed-in check is in the callback (401), as on /notifications.
-				'permission_callback' => '__return_true',
+				'permission_callback' => array( REST_Auth::class, 'member_read' ),
 			)
 		);
 	}

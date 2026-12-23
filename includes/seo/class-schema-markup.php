@@ -336,7 +336,7 @@ class Schema_Markup {
 		}
 
 		$profile     = \Jetonomy\Models\UserProfile::find_by_user( (int) $user->ID );
-		$bio         = $profile && ! empty( $profile->bio ) ? wp_strip_all_tags( (string) $profile->bio ) : '';
+		$bio         = $profile && ! empty( $profile->bio ) ? (string) $profile->bio : ''; // Plain text; print_jsonld() escapes < and >.
 		$profile_url = \Jetonomy\get_profile_url( (int) $user->ID );
 		$avatar_url  = (string) get_avatar_url( $user->ID, array( 'size' => 256 ) );
 
@@ -551,7 +551,8 @@ class Schema_Markup {
 	private function print_jsonld( array $data ): void {
 		$data = $this->array_filter_recursive( $data );
 		wp_print_inline_script_tag(
-			wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ),
+			// JSON_HEX_TAG: a "</script>" in any member text cannot close the tag.
+			wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ),
 			array( 'type' => 'application/ld+json' )
 		);
 	}

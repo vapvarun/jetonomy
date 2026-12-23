@@ -94,9 +94,6 @@
         "hook:jetonomy_theme_content_hooks",
         "hook:jetonomy_trust_evaluation",
         "hook:jetonomy_user_pending_verification",
-        "hook:jetonomy_verification_reminder_sent",
-        "rest:GET /admin/demo-data",
-        "rest:GET /bookmarks",
-        "rest:GET /users/suggest"
+        "hook:jetonomy_verification_reminder_sent"
     ]
 }

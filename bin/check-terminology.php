@@ -51,6 +51,7 @@ $skip = array(
 	'includes/qa/',           // QA harness.
 	'includes/db/',           // Schema and migrations.
 	'includes/class-abilities.php',     // Abilities API schemas for AI agents and integrations (machine-facing).
+	'includes/class-route-abilities.php', // Same: route abilities' schemas.
 	'assets/js/blocks-editor.js',       // Block names/descriptions mirror static block.json.
 	'assets/js/compose-topic-block.js', // Same: block editor registration.
 );

@@ -88,7 +88,7 @@ class PollAndTagSearchVisibilityTest extends WP_UnitTestCase {
 				'filter' => 'tags',
 			)
 		)['tags'];
-		$names = array_map( static fn( $t ) => $t->name, $tags );
+		$names = array_column( $tags, 'name' );
 
 		$this->assertContains( 'zq-open-tag', $names );
 		$this->assertNotContains( 'zq-secret-tag', $names );

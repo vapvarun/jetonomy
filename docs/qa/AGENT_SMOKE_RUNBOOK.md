@@ -1295,7 +1295,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 **Depth note:** the CLI is admin-only by design (WP-CLI runs as the server user), so there is no member-versus-owner pair.
 
 ### C.admin.setup-wizard
-**Covers:** includes/admin/ajax/class-setup-handler.php, includes/admin/ajax/class-demo-content.php, includes/admin/ajax/class-demo-seeder.php, assets/js/setup-wizard.js, assets/css/setup-wizard.css
+**Covers:** includes/admin/ajax/class-setup-handler.php, includes/class-setup.php, includes/admin/ajax/class-demo-content.php, includes/admin/ajax/class-demo-seeder.php, assets/js/setup-wizard.js, assets/css/setup-wizard.css
 **Verified:** 11e21b47 pro:05e4a11
 **What to verify:** A site admin on a fresh install walks the setup wizard end to end: pick the community base, create the first category and space, optionally seed demo content, and finish on a working /community/ page. A non-admin cannot reach the wizard or its AJAX handlers. Demo content can be removed again without leaving orphans. Check the wizard at 1440 and 390 widths (steps stack, buttons reachable, no horizontal scroll).
 
@@ -1349,7 +1349,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 - `c-admin-import.19` @admin #cli: delete an imported space with `Space::delete` / the admin Delete button -> its topics and replies go with it (here the 127 topics and 47 replies stayed behind after the space row was deleted).
 
 ### C.admin.blocks-shortcodes-widgets
-**Covers:** includes/class-blocks.php, includes/class-shortcodes.php, includes/class-widgets.php, includes/widgets/*.php, assets/js/blocks-editor.js, assets/js/compose-topic-block.js, assets/css/blocks.css, assets/css/blocks-editor.css
+**Covers:** includes/class-blocks.php, includes/class-block-output.php, includes/class-shortcodes.php, includes/class-widgets.php, includes/widgets/*.php, assets/js/blocks-editor.js, assets/js/compose-topic-block.js, assets/css/blocks.css, assets/css/blocks-editor.css
 **Verified:** 46a7afcd
 **What to verify:** Site admin inserts each Jetonomy block in the editor, each shortcode on a page, and each widget in a sidebar, then views them as a guest and as a member: they render the same content the community shows, honour private/hidden spaces (a guest never sees private space titles), and the compose-topic block posts a topic. The editor preview must match the front end. Check 1440 and 390 widths and dark mode.
 
@@ -1620,7 +1620,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 - `c-site-host-integrations.26` @moderator #rest !refuse +blocked: a moderator the private community holds back calls `GET /moderation/queue`, `GET /users` and a Pro staff route (`GET /moderation/rules`) -> 403 jetonomy_community_forbidden on each; the same moderator not held back gets 200.
 
 ### C.integration.abilities-api
-**Covers:** includes/class-abilities.php
+**Covers:** includes/class-abilities.php, includes/class-route-abilities.php, includes/class-settings-groups.php
 **Verified:** 7470786c pro:1bb3e93
 **What to verify:** On WordPress 6.9+ the abilities list includes the Jetonomy abilities, an authorised user or agent can run each (create post, reply, vote, search) and gets the same result as the UI, and a guest or under-privileged caller is refused. On older WordPress the plugin loads without errors. Verify through the abilities REST endpoint; no viewport needed.
 
@@ -1630,9 +1630,9 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 - `c-integration-abilities-api.3` @member #rest: run jetonomy/create-reply and jetonomy/vote on that topic -> a reply is stored and the score changes by 1.
 - `c-integration-abilities-api.4` @member #rest: run jetonomy/search q="dark mode" -> same ids and order as /search.
 - `c-integration-abilities-api.5` @member_b #rest: run jetonomy/flag-content on bob's reply -> a flag is created once and a repeat returns jetonomy_ prefixed error.
-- `c-integration-abilities-api.6` @moderator #rest: run jetonomy/moderate-content and jetonomy/list-flags -> work for a space he moderates.
+- `c-integration-abilities-api.6` @admin #rest: run jetonomy/approve-content (POST) on a held topic and jetonomy/remove-content (DELETE, confirm: true, action trash) on another -> the first is visible, the second is in the trash; remove-content without confirm -> 400 and nothing changes.
 - `c-integration-abilities-api.7` @guest #rest !refuse: run jetonomy/create-post logged out -> 401 and no topic.
-- `c-integration-abilities-api.8` @member #rest !refuse: run jetonomy/moderate-content and jetonomy/list-flags as bob -> 403 rest_ability_cannot_execute (moderate-content is a destructive ability and needs the DELETE method; POST gives 405).
+- `c-integration-abilities-api.8` @member #rest !refuse: run jetonomy/approve-content and jetonomy/list-flags as bob -> 403 rest_ability_cannot_execute (every ability is for site admins only).
 - `c-integration-abilities-api.9` @silenced #rest !refuse: run jetonomy/create-post and jetonomy/vote as finn -> 403 rest_ability_cannot_execute (the Abilities API's generic permission refusal, not the REST route's jetonomy_user_silenced).
 - `c-integration-abilities-api.10` @member #rest !refuse +closed: run jetonomy/create-reply on the closed Announcements topic -> 403 jetonomy_post_closed, while a moderator succeeds.
 - `c-integration-abilities-api.11` @member #rest !refuse +archived: run jetonomy/create-post into the archived 2025 Hackathon -> jetonomy_space_restricted.
@@ -2412,7 +2412,7 @@ wp eval 'echo "free:" . JETONOMY_VERSION . " pro:" . JETONOMY_PRO_VERSION;'
 - `e-extensions-manager.12` @admin #admin +concurrent: two admins toggle different extensions at the same moment -> both changes persist (one does not overwrite the other's option write).
 
 ### E.pro-privacy-and-abilities
-**Covers:** pro:includes/class-privacy.php, pro:includes/class-abilities.php, pro:includes/class-demo-seeder.php
+**Covers:** pro:includes/class-privacy.php, pro:includes/class-abilities.php, pro:includes/class-ability-settings.php, pro:includes/class-demo-seeder.php
 **Verified:** 11e21b47 pro:05e4a11
 **What to verify:** As admin, run Tools > Export Personal Data for a member who has DMs, reactions, poll votes, badges, custom field values and a push subscription, and confirm each appears. Run Erase Personal Data and confirm those Pro rows are removed or anonymised and other members' data is untouched. On WP 6.9+, the Pro abilities list only for enabled and licensed extensions, and an ability call respects the caller's capabilities. Check admin screens at 1440 and 390 widths.
 

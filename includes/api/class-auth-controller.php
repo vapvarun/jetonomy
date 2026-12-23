@@ -337,6 +337,44 @@ class Auth_Controller extends Base_Controller {
 	}
 
 	/**
+	 * Another plugin's refusal of an account it holds (waiting for approval, say), shown only once the password is right.
+	 *
+	 * Plugins refuse through wp_authenticate_user, which WordPress runs BEFORE it checks the password. Only codes a
+	 * plugin declares on jetonomy_login_held_account_codes pass through: an undeclared refusal (a lockout, a throttle,
+	 * an IP block) keeps the generic answer, or checking the password here would let a locked-out guesser tell right
+	 * from wrong. A declared refusal on a wrong password also keeps it, so no one learns which accounts exist or wait.
+	 *
+	 * @param WP_Error $error    What wp_signon() returned.
+	 * @param string   $login    Username or email as typed.
+	 * @param string   $password Password as typed.
+	 * @return WP_Error|null 403 with that refusal's own code and message, or null for the generic answer.
+	 */
+	private static function refusal_after_right_password( WP_Error $error, string $login, string $password ): ?WP_Error {
+		$code = (string) $error->get_error_code();
+		/**
+		 * Error codes of account holds whose message a member may see once their password is proven right.
+		 *
+		 * @since 2.2.2
+		 *
+		 * @param string[] $codes Default none.
+		 */
+		$held = (array) apply_filters( 'jetonomy_login_held_account_codes', array() );
+		if ( '' === $code || ! in_array( $code, array_map( 'strval', $held ), true ) ) {
+			return null;
+		}
+		$account = get_user_by( 'login', $login ) ?: ( is_email( $login ) ? get_user_by( 'email', $login ) : false );
+		if ( ! $account || ! wp_check_password( $password, $account->user_pass, $account->ID ) ) {
+			return null;
+		}
+		$message = trim( wp_strip_all_tags( (string) $error->get_error_message( $code ) ) );
+		return new WP_Error(
+			$code,
+			'' !== $message ? $message : __( 'This account cannot sign in right now.', 'jetonomy' ),
+			array( 'status' => 403 )
+		);
+	}
+
+	/**
 	 * POST /jetonomy/v1/auth/login — authenticate via wp_signon().
 	 *
 	 * Public endpoint. Rate-limited per IP. Returns a generic 401 on bad
@@ -413,6 +451,10 @@ class Auth_Controller extends Base_Controller {
 					$user->get_error_message(),
 					array( 'status' => 403 )
 				);
+			}
+			$refusal = self::refusal_after_right_password( $user, $user_login, $user_password );
+			if ( $refusal ) {
+				return $refusal;
 			}
 			return new WP_Error(
 				'jetonomy_invalid_credentials',

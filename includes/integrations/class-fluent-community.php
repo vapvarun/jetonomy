@@ -96,6 +96,8 @@ class Fluent_Community {
 		add_action( 'jetonomy_admin_settings_tabs', array( $this, 'register_settings_tab' ) );
 		add_action( 'jetonomy_admin_settings_tab_content', array( $this, 'render_settings_tab' ) );
 		add_action( 'admin_post_jetonomy_fc_save', array( $this, 'handle_settings_save' ) );
+		add_filter( 'jetonomy_ability_settings_groups', array( $this, 'ability_settings_group' ) );
+		add_filter( 'jetonomy_abilities_rest_table', array( $this, 'backfill_ability_row' ) );
 
 		// FC space header: append a tab linking to the paired Jetonomy space.
 		add_filter( 'fluent_community/space_header_links', array( $this, 'filter_fc_space_header_links' ), 20, 2 );
@@ -1264,33 +1266,17 @@ class Fluent_Community {
 		}
 		check_admin_referer( 'jetonomy_fc_save', '_jt_fc_nonce' );
 
-		$raw_label = isset( $_POST['jt_fc_tab_label'] ) ? sanitize_text_field( wp_unslash( $_POST['jt_fc_tab_label'] ) ) : '';
-		$raw_label = trim( $raw_label );
-		if ( '' === $raw_label ) {
-			delete_option( self::OPT_LABEL );
-		} else {
-			update_option( self::OPT_LABEL, mb_substr( $raw_label, 0, 40 ) );
-		}
-
-		// Sync toggles (checkbox absence = off).
-		update_option( self::OPT_SYNC_MEMBERS, isset( $_POST['jt_fc_sync_members'] ) ? '1' : '0' );
-		update_option( self::OPT_BROADCAST, isset( $_POST['jt_fc_broadcast'] ) ? '1' : '0' );
-
-		// Pairs come in as [fc_id => jt_id]; cast both to int and drop
-		// zero/negative values. Casting to int is the canonical sanitizer
-		// for integer input (no string form survives the cast).
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- per-key absint() below.
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- cleaned in save_settings().
 		$raw_pairs = isset( $_POST['jt_fc_pairs'] ) && is_array( $_POST['jt_fc_pairs'] ) ? wp_unslash( $_POST['jt_fc_pairs'] ) : array();
-		$clean     = array();
-		foreach ( $raw_pairs as $fc_id => $jt_id ) {
-			$fc_id = absint( $fc_id );
-			$jt_id = is_scalar( $jt_id ) ? absint( $jt_id ) : 0;
-			if ( $fc_id > 0 && $jt_id > 0 ) {
-				$clean[ $fc_id ] = $jt_id;
-			}
-		}
-		update_option( self::OPT_PAIRS, $clean );
-		$this->pair_map = null; // Force re-read on next access.
+		$this->save_settings(
+			array(
+				'tab_label'    => isset( $_POST['jt_fc_tab_label'] ) ? sanitize_text_field( wp_unslash( $_POST['jt_fc_tab_label'] ) ) : '',
+				// Checkbox absence = off.
+				'sync_members' => isset( $_POST['jt_fc_sync_members'] ),
+				'broadcast'    => isset( $_POST['jt_fc_broadcast'] ),
+				'space_pairs'  => $raw_pairs,
+			)
+		);
 
 		$query_args = array(
 			'page' => 'jetonomy-settings',
@@ -1415,5 +1401,141 @@ class Fluent_Community {
 		}
 		$fc = $this->fc_avatar_for_user( $user_id );
 		return $fc ? $fc : (string) $url;
+	}
+
+	/**
+	 * Save the FluentCommunity tab's settings. The tab's form and the abilities' update-settings both save
+	 * through here; a field left out of $fields is left as it is.
+	 *
+	 * @since 2.2.2
+	 *
+	 * @param array<string, mixed> $fields  tab_label, sync_members, broadcast, space_pairs (FluentCommunity space id => Jetonomy space id).
+	 * @param bool                 $dry_run Clean and answer without saving.
+	 * @return array<string, mixed> The fields as stored.
+	 */
+	public function save_settings( array $fields, bool $dry_run = false ): array {
+		$saved = array();
+		if ( array_key_exists( 'tab_label', $fields ) ) {
+			$label              = mb_substr( trim( sanitize_text_field( (string) $fields['tab_label'] ) ), 0, 40 );
+			$saved['tab_label'] = $label;
+			if ( ! $dry_run ) {
+				'' === $label ? delete_option( self::OPT_LABEL ) : update_option( self::OPT_LABEL, $label );
+			}
+		}
+		// Each option written by name, so the contract audit can see the write.
+		if ( array_key_exists( 'sync_members', $fields ) ) {
+			$saved['sync_members'] = (bool) $fields['sync_members'];
+			if ( ! $dry_run ) {
+				update_option( self::OPT_SYNC_MEMBERS, $saved['sync_members'] ? '1' : '0' );
+			}
+		}
+		if ( array_key_exists( 'broadcast', $fields ) ) {
+			$saved['broadcast'] = (bool) $fields['broadcast'];
+			if ( ! $dry_run ) {
+				update_option( self::OPT_BROADCAST, $saved['broadcast'] ? '1' : '0' );
+			}
+		}
+		if ( array_key_exists( 'space_pairs', $fields ) ) {
+			// Both sides cast to int; zero and negative ids are dropped.
+			$clean = array();
+			foreach ( (array) $fields['space_pairs'] as $fc_id => $jt_id ) {
+				$fc_id = absint( $fc_id );
+				$jt_id = is_scalar( $jt_id ) ? absint( $jt_id ) : 0;
+				if ( $fc_id > 0 && $jt_id > 0 ) {
+					$clean[ $fc_id ] = $jt_id;
+				}
+			}
+			$saved['space_pairs'] = $clean;
+			if ( ! $dry_run ) {
+				update_option( self::OPT_PAIRS, $clean );
+				$this->pair_map = null; // Force re-read on next access.
+			}
+		}
+		return $saved;
+	}
+
+	/**
+	 * The FluentCommunity tab as an abilities settings group.
+	 *
+	 * @since 2.2.2
+	 *
+	 * @param array<string, array<string, mixed>> $groups Group id => group.
+	 * @return array<string, array<string, mixed>>
+	 */
+	public function ability_settings_group( $groups ): array {
+		$groups                     = (array) $groups;
+		$groups['fluent_community'] = array(
+			'label'  => __( 'FluentCommunity', 'jetonomy' ),
+			'where'  => admin_url( 'admin.php?page=jetonomy-settings&tab=fluent-community' ),
+			'fields' => array(
+				'tab_label'    => array(
+					'type'        => 'string',
+					'maxLength'   => 40,
+					/* translators: %s: space label, lowercase. */
+					'description' => sprintf( __( 'Label of the FluentCommunity tab that links to the paired %s. Empty for the default.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'space', false, true ) ),
+				),
+				'sync_members' => array(
+					'type'        => 'boolean',
+					/* translators: %s: space label, lowercase. */
+					'description' => sprintf( __( 'Joining or leaving one side of a paired %s does the same on the other.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'space', false, true ) ),
+				),
+				'broadcast'    => array(
+					'type'        => 'boolean',
+					/* translators: %s: topic label, lowercase. */
+					'description' => sprintf( __( 'Share each %s started here in the paired FluentCommunity feed.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', false, true ) ),
+				),
+				'space_pairs'  => array(
+					'type'                 => 'object',
+					/* translators: %s: space label, lowercase. */
+					'description'          => sprintf( __( 'FluentCommunity id => Jetonomy %s id. Sending it replaces every pair.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'space', false, true ) ),
+					'additionalProperties' => array(
+						'type'    => 'integer',
+						'minimum' => 1,
+					),
+					'confirm'              => true,
+				),
+			),
+			'read'   => fn(): array => array(
+				'tab_label'    => (string) get_option( self::OPT_LABEL, '' ),
+				'sync_members' => '0' !== (string) get_option( self::OPT_SYNC_MEMBERS, '1' ),
+				'broadcast'    => '0' !== (string) get_option( self::OPT_BROADCAST, '1' ),
+				'space_pairs'  => (object) $this->get_pair_map(),
+			),
+			'write'  => fn( array $patch, bool $dry_run ): array => array( 'saved' => $this->save_settings( $patch, $dry_run ) ),
+		);
+		return $groups;
+	}
+
+	/**
+	 * The tab's Backfill button as an ability row: add each paired side's existing members to the other side.
+	 *
+	 * @since 2.2.2
+	 *
+	 * @param array<string, array<string, mixed>> $rows Ability name => row.
+	 * @return array<string, array<string, mixed>>
+	 */
+	public function backfill_ability_row( $rows ): array {
+		$rows = (array) $rows;
+		$rows['jetonomy/run-fluent-community-backfill'] = array(
+			/* translators: %s: member label, plural. */
+			'label'       => sprintf( __( 'Backfill FluentCommunity %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', true ) ),
+			/* translators: 1: member label, plural, lowercase. 2: space label, lowercase. */
+			'description' => sprintf( __( 'Add the existing %1$s of each paired %2$s to the other side, as Backfill on the FluentCommunity tab does. Nobody is removed. Up to 5000 per pair per run; run it again when capped is true.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', true, true ), \Jetonomy\jetonomy_label( 'space', false, true ) ),
+			'category'    => 'jetonomy-admin',
+			'method'      => 'POST',
+			'idempotent'  => true,
+			'confirm'     => 'member',
+			'output'      => array(
+				'type'       => 'object',
+				'properties' => array(
+					'pairs'       => array( 'type' => 'integer' ),
+					'added_to_jt' => array( 'type' => 'integer' ),
+					'added_to_fc' => array( 'type' => 'integer' ),
+					'capped'      => array( 'type' => 'boolean' ),
+				),
+			),
+			'callback'    => fn(): array => $this->run_backfill(),
+		);
+		return $rows;
 	}
 }

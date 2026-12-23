@@ -87,6 +87,13 @@ class Settings {
 	private static ?array $baseline = null;
 
 	/**
+	 * True while a dry run cleans values: sanitize() then changes nothing but its answer.
+	 *
+	 * @var bool
+	 */
+	private static bool $dry_run = false;
+
+	/**
 	 * The sanitizer runs a section only when that section's marker key is in
 	 * the input, the way each settings tab posts its own fields. write() fills
 	 * a touched section from the stored values so a one-key change never resets
@@ -139,6 +146,9 @@ class Settings {
 			),
 			'maxItems' => 50,
 		);
+		$roles = function_exists( 'wp_roles' )
+			? array_merge( $texts, array( 'items' => array_merge( $texts['items'], array( 'enum' => array_keys( wp_roles()->get_names() ) ) ) ) )
+			: $texts;
 		$count = array(
 			'type'    => 'integer',
 			'minimum' => 0,
@@ -152,17 +162,18 @@ class Settings {
 			'privacy_url'                   => $s( 'general', 'string', $url ),
 			'support_url'                   => $s( 'general', 'string', $url ),
 			'posts_per_page'                => $s( 'general', 'integer', $int( 1, 100 ) ),
-			'activity_log_retention_days'   => $s( 'general', 'integer', $int( 1, 3650 ) ),
+			'activity_log_retention_days'   => $s( 'general', 'integer', $int( 1, 3650 ) + array( 'confirm' => true ) ), // Lower prunes older activity.
 			'replies_per_page'              => $s( 'general', 'integer', $int( 1, 100 ) ),
 			'default_space_type'            => $s( 'general', 'string', array( 'enum' => \Jetonomy\Models\Space::valid_types() ) ),
 			'guest_read'                    => $s( 'general', 'boolean' ),
 			'front_page'                    => $s( 'general', 'boolean' ),
 			'guest_private_teasers'         => $s( 'general', 'boolean' ),
-			'frontend_space_creation_roles' => $s( 'general', 'array', $texts ),
+			// A role that does not exist is refused, not dropped: dropping it emptied the list and took the right from everyone.
+			'frontend_space_creation_roles' => $s( 'general', 'array', $roles ),
 			'require_email_verification'    => $s( 'general', 'boolean' ),
-			'allow_space_admin_purge'       => $s( 'general', 'boolean' ),
-			'remove_data_on_uninstall'      => $s( 'general', 'boolean' ),
-			'erase_content_on_delete'       => $s( 'general', 'boolean' ),
+			'allow_space_admin_purge'       => $s( 'general', 'boolean', array( 'confirm' => true ) ),
+			'remove_data_on_uninstall'      => $s( 'general', 'boolean', array( 'confirm' => true ) ),
+			'erase_content_on_delete'       => $s( 'general', 'boolean', array( 'confirm' => true ) ),
 			'trust_thresholds'              => $s(
 				'trust',
 				'object',
@@ -176,7 +187,15 @@ class Settings {
 			'trust_level_names'             => $s( 'trust', 'array', $texts ),
 			'moderators_can_ban'            => $s( 'trust', 'boolean' ),
 			'member_name_display'           => $s( 'member_name', 'string', array( 'enum' => array( 'display_name', 'handle', 'both' ) ) ),
-			'rate_limits'                   => $s( 'rate_limits', 'object', array( 'additionalProperties' => array_merge( $count, array( 'maximum' => 100000 ) ) ) ),
+			'rate_limits'                   => $s(
+				'rate_limits',
+				'object',
+				array(
+					// The three limits the screen offers; any other name is refused.
+					'properties'           => array_fill_keys( array( 'posts', 'replies', 'votes' ), array_merge( $count, array( 'maximum' => 100000 ) ) ),
+					'additionalProperties' => false,
+				)
+			),
 			'reputation_points'             => $s(
 				'reputation',
 				'object',
@@ -213,7 +232,7 @@ class Settings {
 			'bg_color'                      => $s( 'appearance', 'string', array( 'pattern' => '^(#([0-9a-fA-F]{3}){1,2})?$' ) ),
 			'bg_subtle_color'               => $s( 'appearance', 'string', array( 'pattern' => '^(#([0-9a-fA-F]{3}){1,2})?$' ) ),
 			'border_color'                  => $s( 'appearance', 'string', array( 'pattern' => '^(#([0-9a-fA-F]{3}){1,2})?$' ) ),
-			'layout_density'                => $s( 'appearance', 'string' ),
+			'layout_density'                => $s( 'appearance', 'string', array( 'enum' => array( 'compact', 'comfortable', 'spacious' ) ) ),
 			'subcategory_layout'            => $s( 'appearance', 'string', array( 'enum' => array( 'compact', 'cards' ) ) ),
 			'custom_css'                    => $s( 'appearance', 'string', array( 'maxLength' => 65535 ) ),
 			'container_width'               => $s( 'appearance', 'string', array( 'enum' => array( 'theme', 'full', 'custom' ) ) ),
@@ -239,8 +258,15 @@ class Settings {
 					),
 				)
 			),
-			'captcha_provider'              => $s( 'antispam', 'string', array( 'enum' => array( 'none', 'recaptcha_v3', 'turnstile' ) ) ),
-			'captcha_site_key'              => $s( 'antispam', 'string' ),
+			'captcha_provider'              => $s(
+				'antispam',
+				'string',
+				array(
+					'enum'    => array( 'none', 'recaptcha_v3', 'turnstile' ),
+					'confirm' => true,
+				)
+			),
+			'captcha_site_key'              => $s( 'antispam', 'string', array( 'confirm' => true ) ),
 			'captcha_secret_key'            => $s( 'antispam', 'string', array( 'secret' => true ) ),
 			'captcha_score_threshold'       => $s(
 				'antispam',
@@ -258,7 +284,14 @@ class Settings {
 			'seo_noindex_search'            => $s( 'seo', 'boolean' ),
 			'seo_twitter_handle'            => $s( 'seo', 'string' ),
 			'seo_default_og_image'          => $s( 'seo', 'string', $url ),
-			'fb_app_id'                     => $s( 'seo', 'string' ),
+			'fb_app_id'                     => $s(
+				'seo',
+				'string',
+				array(
+					'pattern' => '^[0-9]*$', // Digits only, as the form keeps it; anything else used to save as empty.
+					'confirm' => true,
+				)
+			),
 			'fb_app_secret'                 => $s( 'seo', 'string', array( 'secret' => true ) ),
 		);
 		foreach ( array_keys( label_defaults() ) as $noun ) {
@@ -333,11 +366,12 @@ class Settings {
 	 *
 	 * @since 2.1.0
 	 *
-	 * @param array<string, mixed> $patch  Key => new value.
-	 * @param string               $source 'rest' or 'cli', passed to jetonomy_settings_updated.
-	 * @return array{settings: array<string, mixed>, notices: array<int, array{code: string, message: string}>}|\WP_Error
+	 * @param array<string, mixed> $patch   Key => new value.
+	 * @param string               $source  'rest', 'cli' or 'ability', passed to jetonomy_settings_updated.
+	 * @param bool                 $dry_run Validate and clean as a save would, and report, but store nothing.
+	 * @return array{settings: array<string, mixed>, previous: array<string, mixed>, notices: array<int, array{code: string, message: string}>}|\WP_Error
 	 */
-	public static function write( array $patch, string $source ) {
+	public static function write( array $patch, string $source, bool $dry_run = false ) {
 		if ( ! $patch ) {
 			return new \WP_Error( 'jetonomy_settings_empty', __( 'Send at least one setting.', 'jetonomy' ), array( 'status' => 400 ) );
 		}
@@ -406,7 +440,7 @@ class Settings {
 					)
 				);
 			}
-			$rule  = array_diff_key( $schema[ $key ], array_flip( array( 'section', 'secret' ) ) );
+			$rule  = array_diff_key( $schema[ $key ], array_flip( array( 'section', 'secret', 'confirm' ) ) );
 			$valid = rest_validate_value_from_schema( $value, $rule, (string) $key );
 			if ( is_wp_error( $valid ) ) {
 				return new \WP_Error(
@@ -440,7 +474,7 @@ class Settings {
 			$waited += 100;
 		}
 		try {
-			return self::write_locked( $patch, $source, $schema, $sent );
+			return self::write_locked( $patch, $source, $schema, $sent, $dry_run );
 		} finally {
 			\WP_Upgrader::release_lock( self::OPTION );
 		}
@@ -453,13 +487,33 @@ class Settings {
 	 * @param string                              $source 'rest' or 'cli'.
 	 * @param array<string, array<string, mixed>> $schema Settings::schema().
 	 * @param string[]                            $sent   Keys the caller sent.
-	 * @return array{settings: array<string, mixed>, notices: array<int, array{code: string, message: string}>}
+	 * @param bool                                $dry_run Store nothing; answer what a save would store.
+	 * @return array{settings: array<string, mixed>, previous: array<string, mixed>, notices: array<int, array{code: string, message: string}>}
 	 */
-	private static function write_locked( array $patch, string $source, array $schema, array $sent ): array {
+	/**
+	 * The patch laid over what is stored. A map setting sent in part keeps its other entries: the sanitizer reads a
+	 * missing notification type as unticked, so a shallow replace switched every other type off.
+	 *
+	 * @param array<string, mixed>                $input  Stored values of the touched sections.
+	 * @param array<string, mixed>                $patch  Key => value sent.
+	 * @param array<string, array<string, mixed>> $schema Settings schema.
+	 * @return array<string, mixed>
+	 */
+	private static function merge_patch( array $input, array $patch, array $schema ): array {
+		foreach ( $patch as $key => $value ) {
+			$input[ $key ] = 'object' === ( $schema[ $key ]['type'] ?? '' ) && is_array( $value ) && is_array( $input[ $key ] ?? null )
+				? array_replace_recursive( $input[ $key ], $value )
+				: $value;
+		}
+		return $input;
+	}
+
+	private static function write_locked( array $patch, string $source, array $schema, array $sent, bool $dry_run = false ): array {
 		// Read what the last writer saved, not this request's cached copy.
 		wp_cache_delete( self::OPTION, 'options' );
 		wp_cache_delete( 'alloptions', 'options' );
 		wp_cache_delete( 'notoptions', 'options' );
+		$previous = self::read( $sent );
 		$stored   = get_option( self::OPTION, array() );
 		$stored   = is_array( $stored ) ? $stored : array();
 		$sections = self::sections();
@@ -481,17 +535,20 @@ class Settings {
 		// What the touched sections hold today once cleaned, so the announcement
 		// names only keys whose value really changed (a first write also stores
 		// the section's defaults, which is not a change).
+		self::$dry_run  = $dry_run;
 		self::$notices  = array();
 		self::$baseline = self::sanitize( $input );
 		self::$notices  = array();
-		$clean          = self::sanitize( array_replace( $input, $patch ) );
+		$clean          = self::sanitize( self::merge_patch( $input, $patch, $schema ) );
+		self::$dry_run  = false;
 
 		// A sent value the sanitizer refused (it kept the old one) is reported,
 		// never answered as saved: a level that does not exist, a setting only an
 		// administrator may change, an address that is not http(s).
 		$refused = 0;
 		foreach ( $patch as $key => $value ) {
-			$want = rest_sanitize_value_from_schema( $value, array_diff_key( $schema[ $key ], array_flip( array( 'section', 'secret' ) ) ), (string) $key );
+			$want = rest_sanitize_value_from_schema( $value, array_diff_key( $schema[ $key ], array_flip( array( 'section', 'secret', 'confirm' ) ) ), (string) $key );
+			$want = is_string( $want ) ? trim( $want ) : $want; // Spaces around a value are not a change the sanitizer refused.
 			$was  = self::$baseline[ $key ] ?? null;
 			if ( ( $clean[ $key ] ?? null ) == $was && $want != $was // phpcs:ignore Universal.Operators.StrictComparisons -- "1" and true are the same setting.
 			) {
@@ -508,6 +565,20 @@ class Settings {
 		}
 		$notices = self::$notices;
 
+		if ( $dry_run ) {
+			self::$baseline = null;
+			$would          = array();
+			foreach ( $sent as $key ) {
+				$value         = $clean[ $key ] ?? $previous[ $key ] ?? null;
+				$would[ $key ] = ! empty( $schema[ $key ]['secret'] ) && '' !== (string) $value ? self::MASK : $value;
+			}
+			return array(
+				'settings' => $would,
+				'previous' => $previous,
+				'notices'  => $notices,
+			);
+		}
+
 		self::$source = $source;
 		if ( $refused < count( $patch ) ) { // Nothing to save when every sent value was refused.
 			update_option( self::OPTION, $clean );
@@ -517,6 +588,7 @@ class Settings {
 
 		return array(
 			'settings' => self::read( $sent ),
+			'previous' => $previous,
 			'notices'  => $notices,
 		);
 	}
@@ -554,7 +626,7 @@ class Settings {
 	 *
 	 * @return array<string, mixed>
 	 */
-	private static function defaults(): array {
+	public static function defaults(): array {
 		$input = self::effective( array() );
 		foreach ( self::sections() as $marker ) {
 			$input[ $marker ] = self::marker_default( $marker );
@@ -757,6 +829,44 @@ class Settings {
 	}
 
 	/**
+	 * An email address setting: empty clears it; anything that is not an address keeps the stored one and says why.
+	 * sanitize_email() turned a typo into an empty value, so one wrong character removed the sender address.
+	 *
+	 * @param array<string, mixed> $input Posted settings.
+	 * @param array<string, mixed> $clean Settings cleaned so far (the stored values).
+	 * @param string               $key   Setting key.
+	 * @param string               $label Field label for the notice.
+	 */
+	private static function email_setting( array $input, array $clean, string $key, string $label ): string {
+		$raw = trim( (string) ( $input[ $key ] ?? '' ) );
+		if ( '' === $raw || is_email( $raw ) ) {
+			return sanitize_email( $raw );
+		}
+		self::notice(
+			'jetonomy_invalid_' . $key,
+			/* translators: %s: settings field label. */
+			sprintf( __( '%s was not changed: it is not an email address. The previous value was kept.', 'jetonomy' ), $label )
+		);
+		return (string) ( $clean[ $key ] ?? '' );
+	}
+
+	/**
+	 * Custom CSS: HTML tags are refused with a reason and the stored CSS kept, instead of being stripped in silence.
+	 *
+	 * @param array<string, mixed> $input Posted settings.
+	 * @param array<string, mixed> $clean Settings cleaned so far (the stored values).
+	 */
+	private static function css_setting( array $input, array $clean ): string {
+		// Trimmed as before; only a real tag is refused, so "<=" in a media query and ">" selectors stay valid.
+		$raw = trim( (string) ( $input['custom_css'] ?? '' ) );
+		if ( ! preg_match( '#<[a-zA-Z/!?]#', $raw ) ) {
+			return $raw;
+		}
+		self::notice( 'jetonomy_invalid_custom_css', __( 'Custom CSS was not changed: it cannot hold HTML tags. The previous CSS was kept.', 'jetonomy' ) );
+		return (string) ( $clean['custom_css'] ?? '' );
+	}
+
+	/**
 	 * Clean posted settings, section by section, merged over the stored ones.
 	 *
 	 * Moved from Admin::sanitize_settings() in 2.1.0, unchanged apart from the
@@ -780,7 +890,7 @@ class Settings {
 			$old_base = \Jetonomy\base_slug();
 			// A cleared field keeps that base: an empty one would unmount the community.
 			$new_slug = sanitize_title( $input['base_slug'] ) ?: $old_base;
-			if ( $new_slug !== $old_base ) {
+			if ( $new_slug !== $old_base && ! self::$dry_run ) {
 				// Delete the versioned flush key so Router re-registers rules on next load.
 				delete_option( 'jetonomy_permalinks_flushed_' . JETONOMY_VERSION );
 
@@ -788,7 +898,7 @@ class Settings {
 				update_option( 'jetonomy_old_base_slug', $old_base, false );
 			}
 			// Moving back onto the old slug retires the redirect.
-			if ( get_option( 'jetonomy_old_base_slug', '' ) === $new_slug ) {
+			if ( get_option( 'jetonomy_old_base_slug', '' ) === $new_slug && ! self::$dry_run ) {
 				delete_option( 'jetonomy_old_base_slug' );
 			}
 			$clean['base_slug']       = $new_slug;
@@ -820,7 +930,7 @@ class Settings {
 			$clean['front_page'] = ! empty( $input['front_page'] );
 			// Private spaces as locked teasers for logged-out visitors (default off).
 			$clean['guest_private_teasers'] = ! empty( $input['guest_private_teasers'] );
-			if ( $clean['guest_private_teasers'] !== ! empty( $existing['guest_private_teasers'] ) ) {
+			if ( $clean['guest_private_teasers'] !== ! empty( $existing['guest_private_teasers'] ) && ! self::$dry_run ) {
 				\Jetonomy\Models\Space::bump_tree_generation(); // Cached guest listings must re-read.
 			}
 
@@ -965,7 +1075,7 @@ class Settings {
 		// Only process if email_from_name is present (Email tab was submitted).
 		if ( isset( $input['email_from_name'] ) ) {
 			$clean['email_from_name']   = sanitize_text_field( $input['email_from_name'] );
-			$clean['email_from_email']  = sanitize_email( $input['email_from_email'] ?? '' );
+			$clean['email_from_email']  = self::email_setting( $input, $clean, 'email_from_email', __( 'From Email', 'jetonomy' ) );
 			$clean['email_logo_url']    = self::url_setting( $input, $clean, 'email_logo_url', __( 'Email Logo', 'jetonomy' ) );
 			$clean['email_footer_text'] = sanitize_text_field( $input['email_footer_text'] ?? '' );
 
@@ -999,7 +1109,7 @@ class Settings {
 				$clean[ $palette_key ] = sanitize_hex_color( (string) ( $input[ $palette_key ] ?? '' ) ) ?: '';
 			}
 			$clean['layout_density'] = sanitize_text_field( $input['layout_density'] ?? 'comfortable' );
-			$clean['custom_css']     = wp_strip_all_tags( $input['custom_css'] ?? '' );
+			$clean['custom_css']     = self::css_setting( $input, $clean );
 
 			$raw_width                       = sanitize_key( (string) ( $input['container_width'] ?? 'theme' ) );
 			$clean['container_width']        = in_array( $raw_width, array( 'theme', 'full', 'custom' ), true ) ? $raw_width : 'theme';

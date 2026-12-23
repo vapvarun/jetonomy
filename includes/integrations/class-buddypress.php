@@ -122,6 +122,9 @@ class BuddyPress {
 	 * Boot the integration.
 	 */
 	public function __construct() {
+		// Its two Integrations-tab toggles, for the abilities' get-settings and update-settings.
+		add_filter( 'jetonomy_ability_settings_groups', array( $this, 'ability_settings_group' ) );
+
 		// Group lifecycle.
 		add_action( 'groups_created_group', array( $this, 'on_group_created' ), 10, 2 );
 		add_action( 'groups_delete_group', array( $this, 'on_group_deleted' ), 10, 1 );
@@ -1594,5 +1597,52 @@ class BuddyPress {
 		);
 
 		return $group_id ? (int) $group_id : null;
+	}
+
+	/**
+	 * The Integrations tab's BuddyPress toggles as an abilities settings group.
+	 *
+	 * @since 2.2.2
+	 *
+	 * @param array<string, array<string, mixed>> $groups Group id => group.
+	 * @return array<string, array<string, mixed>>
+	 */
+	public function ability_settings_group( $groups ): array {
+		$groups               = (array) $groups;
+		$groups['buddypress'] = array(
+			'label'  => __( 'BuddyPress', 'jetonomy' ),
+			'where'  => admin_url( 'admin.php?page=jetonomy-settings&tab=integrations' ),
+			'fields' => array(
+				'broadcast'      => array(
+					'type'        => 'boolean',
+					/* translators: %s: topic label, lowercase. */
+					'description' => sprintf( __( 'Share each %s started here in the paired group\'s activity stream.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', false, true ) ),
+				),
+				'comment_bridge' => array(
+					'type'        => 'boolean',
+					/* translators: 1: reply label, lowercase. 2: topic label, lowercase. */
+					'description' => sprintf( __( 'A comment on that activity becomes a %1$s on the %2$s.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply', false, true ), \Jetonomy\jetonomy_label( 'topic', false, true ) ),
+				),
+			),
+			'read'   => static fn(): array => array(
+				'broadcast'      => '0' !== (string) get_option( self::OPT_BROADCAST, '1' ),
+				'comment_bridge' => '0' !== (string) get_option( self::OPT_COMMENT_BRIDGE, '1' ),
+			),
+			'write'  => static function ( array $patch, bool $dry_run ): array {
+				$options = array(
+					'broadcast'      => self::OPT_BROADCAST,
+					'comment_bridge' => self::OPT_COMMENT_BRIDGE,
+				);
+				$saved   = array();
+				foreach ( array_intersect_key( $patch, $options ) as $field => $value ) {
+					$saved[ $field ] = (bool) $value;
+					if ( ! $dry_run ) {
+						update_option( $options[ $field ], $value ? '1' : '0' );
+					}
+				}
+				return array( 'saved' => $saved );
+			},
+		);
+		return $groups;
 	}
 }
