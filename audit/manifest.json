@@ -2125,15 +2125,15 @@
     {
       "name": "jetonomy_content_can_access",
       "type": "filter",
-      "args": "bool $allowed, int $user_id",
-      "where": "includes/class-visibility.php",
+      "args": "$allowed (bool, default: signed in), $user_id (int, 0 for a guest)",
+      "where": "includes/class-visibility.php (Visibility::can_view) - asked only while the community is private; return false to hold a signed-in member out (REST answers 403 `jetonomy_community_forbidden`).",
       "consumed_by": "buddynext"
     },
     {
       "name": "jetonomy_require_login_for_content",
       "type": "filter",
-      "args": "bool $required",
-      "where": "includes/class-visibility.php",
+      "args": "$required (bool, default: Community Access is private)",
+      "where": "includes/class-visibility.php (Visibility::get_mode) - a plugin that makes the whole site private returns true; return false at a later priority to keep the forums open.",
       "consumed_by": "buddynext"
     },
     {
