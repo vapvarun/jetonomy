@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-23T18:32:10+00:00\n"
+"POT-Creation-Date: 2026-12-23T18:33:28+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -10375,7 +10375,7 @@ msgid "Discussions"
 msgstr ""
 
 #: includes/integrations/class-fluent-community.php:1052
-#: includes/integrations/class-fluent-community.php:1466
+#: includes/integrations/class-fluent-community.php:1468
 msgid "FluentCommunity"
 msgstr ""
 
@@ -10504,37 +10504,37 @@ msgid "You do not have permission to change these settings."
 msgstr ""
 
 #. translators: %s: space label, lowercase.
-#: includes/integrations/class-fluent-community.php:1473
+#: includes/integrations/class-fluent-community.php:1475
 #, php-format
 msgid "Label of the FluentCommunity tab that links to the paired %s. Empty for the default."
 msgstr ""
 
 #. translators: %s: space label, lowercase.
-#: includes/integrations/class-fluent-community.php:1478
+#: includes/integrations/class-fluent-community.php:1480
 #, php-format
 msgid "Joining or leaving one side of a paired %s does the same on the other."
 msgstr ""
 
 #. translators: %s: topic label, lowercase.
-#: includes/integrations/class-fluent-community.php:1483
+#: includes/integrations/class-fluent-community.php:1485
 #, php-format
 msgid "Share each %s started here in the paired FluentCommunity feed."
 msgstr ""
 
 #. translators: %s: space label, lowercase.
-#: includes/integrations/class-fluent-community.php:1488
+#: includes/integrations/class-fluent-community.php:1490
 #, php-format
 msgid "FluentCommunity id => Jetonomy %s id. Sending it replaces every pair."
 msgstr ""
 
 #. translators: %s: member label, plural.
-#: includes/integrations/class-fluent-community.php:1519
+#: includes/integrations/class-fluent-community.php:1521
 #, php-format
 msgid "Backfill FluentCommunity %s"
 msgstr ""
 
 #. translators: 1: member label, plural, lowercase. 2: space label, lowercase.
-#: includes/integrations/class-fluent-community.php:1521
+#: includes/integrations/class-fluent-community.php:1523
 #, php-format
 msgid "Add the existing %1$s of each paired %2$s to the other side, as Backfill on the FluentCommunity tab does. Nobody is removed. Up to 5000 per pair per run; run it again when capped is true."
 msgstr ""
