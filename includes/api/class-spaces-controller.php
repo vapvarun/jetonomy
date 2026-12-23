@@ -588,17 +588,7 @@ class Spaces_Controller extends Base_Controller {
 			}
 		}
 
-		// Batch the viewer flags before serializing:
-		// prepare_space() reads is_member/viewer_role (get_role memo) and
-		// is_subscribed (subscription memo) per row — 30 spaces cost 90 point
-		// queries before these two warms; now 2 IN-queries for the page.
-		if ( $user_id ) {
-			$space_ids = array_map( static fn( $s ) => (int) $s->id, $spaces );
-			SpaceMember::warm_viewer_roles( $user_id, $space_ids );
-			\Jetonomy\Models\Subscription::warm_viewer_subscriptions( $user_id, 'space', $space_ids );
-		}
-
-		$items       = array_map( array( $this, 'prepare_space' ), $spaces );
+		$items       = array_map( array( $this, 'prepare_space' ), $this->enrich_space_viewer_state( $spaces ) );
 		$total_pages = (int) ceil( $total / max( 1, $pagination['limit'] ) );
 
 		$meta = array(

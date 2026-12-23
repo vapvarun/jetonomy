@@ -370,7 +370,7 @@ class SpaceMember extends Model {
 		}
 
 		if ( ! \Jetonomy\Visibility::can_view( $user_id ) ) {
-			return new \WP_Error( 'jetonomy_community_forbidden', __( 'Your account cannot open this community yet.', 'jetonomy' ), array( 'status' => 403 ) );
+			return \Jetonomy\Visibility::forbidden();
 		}
 
 		// A hidden space this member was not let into answers like a missing

@@ -688,8 +688,8 @@ class Users_Controller extends Base_Controller {
 	 *
 	 * Apple Guideline 5.1.1(v) / GDPR Art. 17. Body: { password?: string, confirm: "DELETE" }. Since 2.2.2 this call
 	 * deletes nothing itself: it files (or reuses) the core remove_personal_data request and emails the member the
-	 * confirmation link. When they open it, Privacy::finish_account_deletion() runs every registered eraser and deletes
-	 * the account, without waiting for the site owner (Apple requires app-started deletion to complete). Content
+	 * confirmation link. When they open it, Privacy::finish_account_deletion() queues every registered eraser and the
+	 * delete of the account, without waiting for the site owner (Apple requires app-started deletion to complete). Content
 	 * follows the site's eraser policy (anonymized to the [deleted] tombstone by default); the member's own
 	 * delete-content choice went with the immediate delete (owner decision, 2026-12-20).
 	 *
@@ -769,6 +769,7 @@ class Users_Controller extends Base_Controller {
 		}
 
 		$completed = 'request-completed' === $filed['status'];
+		$running   = 'request-confirmed' === $filed['status'];
 		return new WP_REST_Response(
 			array(
 				'deleted'    => $completed,
@@ -777,7 +778,9 @@ class Users_Controller extends Base_Controller {
 				'request_id' => $filed['request_id'],
 				'message'    => $completed
 					? __( 'Your account has been deleted.', 'jetonomy' )
-					: __( 'We sent a confirmation link to your email address. Your account and your data are deleted as soon as you open it.', 'jetonomy' ),
+					: ( $running
+						? __( 'You already confirmed. Your account and your data are being deleted. This can take a few minutes.', 'jetonomy' )
+						: __( 'We sent a confirmation link to your email address. When you open it, your account and your data are deleted. This can take a few minutes.', 'jetonomy' ) ),
 			),
 			200
 		);
