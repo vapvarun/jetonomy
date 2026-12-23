@@ -33,6 +33,30 @@ class Abilities {
 	public function __construct() {
 		add_action( 'wp_abilities_api_categories_init', array( $this, 'register_categories' ) );
 		add_action( 'wp_abilities_api_init', array( $this, 'register_abilities' ) );
+		add_filter( 'wp_register_ability_args', array( $this, 'admin_only' ), 10, 2 );
+	}
+
+	/**
+	 * Every Jetonomy and Jetonomy Pro ability is for site administrators only
+	 * (owner decision, 2026-12-23): manage_options first, then the ability's own
+	 * check. One place, so no ability can miss it. REST routes are not affected.
+	 *
+	 * @param array  $args Ability arguments.
+	 * @param string $name Ability name.
+	 * @return array
+	 */
+	public function admin_only( $args, $name ) {
+		if ( ! is_array( $args ) || ! preg_match( '#^jetonomy(-pro)?/#', (string) $name ) ) {
+			return $args;
+		}
+		$own                         = $args['permission_callback'] ?? null;
+		$args['permission_callback'] = static function ( $input = null ) use ( $own ) {
+			if ( ! current_user_can( 'manage_options' ) ) {
+				return new WP_Error( 'jetonomy_forbidden', __( 'Only site administrators can use this.', 'jetonomy' ), array( 'status' => 403 ) );
+			}
+			return is_callable( $own ) ? call_user_func( $own, $input ) : true;
+		};
+		return $args;
 	}
 
 	/*
