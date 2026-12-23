@@ -37,6 +37,33 @@ These use the same code as the setup wizard, the settings screen and the Tools s
 | `jetonomy/seed-demo` | Adds the sample community, offline, with no email sent. A second run adds nothing. Refuses beside the community's own content unless `force: true`; `dry_run` |
 | `jetonomy/remove-demo` | Removes only what `seed-demo` added. Needs `confirm: true`, and refuses while the site's own members have posted inside a sample space |
 
+### Pro settings through the same two abilities
+
+With Jetonomy Pro, `get-settings` and `update-settings` also reach Pro's settings screens. A Pro key is the group, a colon, then the field: `extensions:polls`, `ai:default_provider`, `ai:usage.min_trust_level`, `email_digest:from_name`. `describe` lists every group with the admin screen it belongs to.
+
+| Group | Settings screen | What it holds |
+|-------|-----------------|---------------|
+| `extensions` | Jetonomy > Extensions | Each extension on or off (every switch needs `confirm: true`) |
+| `integrations` | Settings > Integrations | Course spaces for each learning plugin |
+| `ai` | Settings > AI | Providers, models, keys, budget, and the AI features |
+| `web_push` | Settings > Web Push | Notification title and icon |
+| `email_digest` | Settings > Email Digest | Default frequency and the sender |
+| `attachments` | Settings > Attachments | Allowed file types, size and count |
+| `reactions` | Settings > Reactions | Which reactions members can use |
+| `reply_by_email` | Settings > Reply by Email | How replies arrive, the reply domain and the Mailgun key |
+| `branding` | Settings > Branding | Community name, footer text, admin menu label and icon |
+
+A group shows only while its extension is on, as its screen does. Each change goes through that screen's own save code, so it follows the screen's rules. A value the screen would refuse returns a 400 and saves nothing, and a change that mixes Free and Pro keys saves all of them or none. A field never saved reads as the screen's default.
+
+Two secrets are never read or set by an ability. The owner sets them on their screens:
+
+- **The reply-by-email mailbox password:** Settings > Reply by Email. That mailbox's server, port, user and encryption change only on that screen while a password is saved.
+- **The Pro licence key:** Jetonomy > License.
+
+The custom AI provider's address changes only together with a new API key, so a saved key is never sent to a new server. Switching Attachments off makes files in private spaces open to anyone with their direct link, and the `dry_run` says so.
+
+Settings outside `jetonomy_settings` can join through the `jetonomy_ability_settings_groups` filter. Each group gives a label, its screen's URL, a schema per field (`secret` or `confirm` marks), a `read` callable and a `write( $patch, $dry_run )` callable.
+
 ### Community
 
 | Ability | What it does |
@@ -74,7 +101,7 @@ Every ability, Free and Pro, needs the `manage_options` capability. Members and 
 
 - **Unknown input is refused.** A key the schema does not list returns `ability_invalid_input` (400) and changes nothing.
 - **`confirm: true` before anything destructive.** Abilities annotated `destructive` (for example `remove-demo` and `moderate-content`) refuse without it.
-- **Risky settings need `confirm: true` too.** `update-settings` asks for it when a change sets a new secret, connects an outside service (captcha or Facebook keys), or turns on deleting content later (shorter activity log, delete-on-uninstall, purge). A `dry_run` lists those keys in `needs_confirm`.
+- **Risky settings need `confirm: true` too.** `update-settings` asks for it when a change sets a new secret, connects an outside service (captcha or Facebook keys, an AI provider, a mailbox), switches a Pro extension, makes course spaces public, or turns on deleting content later (shorter activity log, delete-on-uninstall, purge). A `dry_run` lists those keys in `needs_confirm`.
 - **Secrets stay hidden.** They read as `********`; sending `********` back keeps the stored value, and an empty value removes it.
 - **What an AI client is offered.** Abilities that return visitors' private text (report flags, messages) or manage webhooks are kept off MCP and AI chat. Change that per ability with the `jetonomy_ability_public` filter:
 
