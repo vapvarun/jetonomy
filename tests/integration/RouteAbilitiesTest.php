@@ -174,6 +174,7 @@ class RouteAbilitiesTest extends WP_UnitTestCase {
 			array(
 				'id'          => $id,
 				'description' => 'Trade seeds with neighbours.',
+				'confirm'     => true,
 			)
 		);
 		$this->assertSame( '', (string) $edit['previous']->description );
