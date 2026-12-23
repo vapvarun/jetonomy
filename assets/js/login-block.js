@@ -314,6 +314,11 @@
 				return;
 			}
 			setMessage( form, payload.json.message || __( 'Account created.', 'jetonomy' ), true );
+			// Created but not signed in (awaiting approval): keep the message, a reload would show the form again.
+			if ( payload.json.signed_in === false ) {
+				if ( unlock ) { unlock(); }
+				return;
+			}
 			window.location.reload();
 		} ).catch( function () {
 			setMessage( form, __( 'Network error. Please try again.', 'jetonomy' ), false );

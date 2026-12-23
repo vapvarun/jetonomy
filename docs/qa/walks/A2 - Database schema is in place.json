@@ -1,14 +1,14 @@
 {
   "journey": "A2 - Database schema is in place",
-  "free": "5a10168f",
-  "pro": "5496b1f",
-  "walked_at": "2026-12-22T07:24:23Z",
-  "walker": "Sonnet walker C, Jetonomy 2.2.2 release, fresh install",
+  "free": "40f3ea00",
+  "pro": "31e2635",
+  "walked_at": "2026-12-23T06:22:18Z",
+  "walker": "Sonnet walker, Jetonomy 2.2.2 retag walk, fresh install",
   "env": {
     "mode": "combo",
-    "site": "http://localhost:8899 (fresh docker-smoke)",
+    "site": "http://localhost:8961 (fresh docker-smoke)",
     "themes": [
-      "ipsum (WP 7.2 default; A and setup wizard)"
+      "WP default block theme"
     ],
     "viewports": [
       1440,
@@ -20,31 +20,33 @@
     "browser": "headless Chromium via chrome-devtools MCP",
     "locale": "en_US"
   },
-  "proposed_checks": [],
+  "proposed_checks": [
+    "a2.3: drop \"published_at\" from the posts index example; the schema keys are space/sticky/last_reply, status/created, status/id."
+  ],
   "checks": {
     "a2.1": {
       "result": "pass",
-      "evidence": "23 wp_jt_ tables = 23 CREATE TABLE in class-schema.php."
+      "evidence": "Free alone: 23 wp_jt_ tables = 23 definitions in class-schema.php."
     },
     "a2.2": {
       "result": "pass",
-      "evidence": "Stored version and DB version 2.2.2."
+      "evidence": "Stored option and JETONOMY_DB_VERSION both 2.2.2.1."
     },
     "a2.3": {
       "result": "pass",
-      "evidence": "SHOW INDEX on posts, replies, votes, subscriptions, flags shows the expected keys."
+      "evidence": "SHOW INDEX on posts, replies, votes, subscriptions, flags matches the keys in class-schema.php (posts has no published_at key, and the schema defines none)."
     },
     "a2.4": {
       "result": "pass",
-      "evidence": "Set DB version 2.2.1, one admin request: back to 2.2.2, empty debug.log."
+      "evidence": "Set DB version 2.2.1, two admin requests (200): back to 2.2.2.1, no debug.log line."
     },
     "a2.5": {
       "result": "pass",
-      "evidence": "create_tables run twice: still 23 tables, no errors."
+      "evidence": "create_tables run twice: 43 tables (Free + Pro), 45 spaces, 135 posts, 448 replies unchanged."
     },
     "a2.6": {
       "result": "pass",
-      "evidence": "Dashboard System Info DB Version 2.2.2, no update notice."
+      "evidence": "Dashboard System Info DB Version 2.2.2.1, no update-required text."
     }
   }
 }

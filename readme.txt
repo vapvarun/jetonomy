@@ -127,7 +127,7 @@ The trust level system is your best spam defense. New accounts can post, but the
 **Developer Tools**
 - 87 REST routes (119 method-endpoints) at `/wp-json/jetonomy/v1/`
 - 19 abilities registered with the WordPress Abilities API (WP 6.9+)
-- 302 action hooks and filters for customization (131 actions, 171 filters)
+- 304 action hooks and filters for customization (131 actions, 173 filters)
 - WP-CLI commands for trust level management and imports
 - Template overrides: drop files in `your-theme/jetonomy/` to override any view
 - RTL stylesheet included
@@ -256,7 +256,7 @@ Jetonomy sends email using WordPress's built-in `wp_mail()` function, so any SMT
 
 = Can developers extend Jetonomy? =
 
-Absolutely. Jetonomy has 87 REST routes / 119 method-endpoints (146 routes across the pair with Pro), 19 WordPress Abilities (WP 6.9+), 302 action hooks and filters, WP-CLI commands, and full template override support. The adapter pattern makes it straightforward to integrate external services. See the [Hooks Reference](https://store.wbcomdesigns.com/jetonomy/docs/) for the full list.
+Absolutely. Jetonomy has 87 REST routes / 119 method-endpoints (146 routes across the pair with Pro), 19 WordPress Abilities (WP 6.9+), 304 action hooks and filters, WP-CLI commands, and full template override support. The adapter pattern makes it straightforward to integrate external services. See the [Hooks Reference](https://store.wbcomdesigns.com/jetonomy/docs/) for the full list.
 
 = Does it support WordPress Multisite? =
 
@@ -266,7 +266,9 @@ Each site in a Multisite network gets its own independent community. Network act
 
 = 2.2.2 - December 2026 =
 
-A demo community any site can show, category covers with a Cards layout, mature spaces, tags and sharing for the mobile app, and fixes to demo removal, the moderation queue, post types and the database check.
+A demo community any site can show, category covers with a Cards layout, mature spaces, forums that close with a private community, tags and sharing for the mobile app, and fixes to demo removal, the moderation queue, post types and the database check.
+
+Installed the first 2.2.2, released on 22 December 2026? Download 2.2.2 again and reinstall it: the version number is the same, so WordPress will not offer it as an update.
 
 * New      - Mark a space as Mature in its settings; the mobile app hides it until a member chooses to see mature content.
 * New      - Categories and sub-categories take a cover image, shown on the category page banner.
@@ -274,8 +276,10 @@ A demo community any site can show, category covers with a Cards layout, mature 
 * Improve  - The demo is a general community written like real members: introductions, help questions with answers, show and tell, ideas, meetups and off-topic, with no template titles.
 * Improve  - Each demo space shows as last active when its newest topic or reply was, and the two demo hosts moderate every space.
 * Improve  - Topics in the REST API carry their tags and their page link, so the mobile app shows tags and can share a topic.
+* Improve  - A single topic in the REST API says whether the current member may reply, so the mobile app shows the reply field only to members who can use it.
 * Improve  - The moderation queue says why a post is held when its space reviews new posts or a moderation rule held it, not only after AI review.
 * Improve  - Labels you rename translate correctly in languages with gendered nouns: no sentence puts "this", "new", "my" or "all" right before your label.
+* Improve  - A site made private by another plugin, such as BuddyNext's private community or a membership plugin, closes the forums too: pages, search, feeds, blocks and the API. With BuddyNext, needs 1.3.5.
 * Fix      - The app can now show your first name, last name and nickname, so you can switch back to an earlier display name.
 * Fix      - Importing the demo sends no email, from Jetonomy or any other plugin, and mail to demo members is never sent later.
 * Fix      - Removing the demo asks first when your own topics or replies are inside a demo space, on the Dashboard, in WP-CLI and over REST.
@@ -291,12 +295,21 @@ A demo community any site can show, category covers with a Cards layout, mature 
 * Fix      - Two topics with the same title posted at the same moment get their own web addresses.
 * Fix      - With the app not enabled, the connect-app page says so instead of offering a Connect button that fails.
 * Fix      - Adding an Everyone or Logged In rule to a private space now asks with what the rule really allows, such as read only.
+* Fix      - A member a private community holds back sees a clear no-access page instead of the login page, and cannot join, post or moderate.
+* Fix      - On a private community, forum blocks, shortcodes and widgets show nothing to visitors.
+* Fix      - Anonymous topics and replies earn their author no points.
+* Fix      - The email confirmation link always opens a page with a clear message, never raw code.
+* Fix      - On phones, MediaVerse's chat button no longer covers the last tab of the bottom bar.
 * Security - The moderation queue API no longer sends the username, profile link or id of an anonymous author to staff who may not reveal them.
+* Security - Signing up or confirming an email no longer signs in an account that is waiting for approval or is banned.
+* Security - A moderator the private community holds back no longer reads the moderation queue or the members list through the REST API.
 * Dev      - DELETE /admin/demo-data answers 409 jetonomy_demo_owner_content until it gets force=true; wp jetonomy demo-cleanup asks, and --yes answers.
 * Dev      - The jetonomy_demo_seed_extra filter receives poll_topics, the topics whose demo content asks for a poll.
 * Dev      - The compose-topic block and shortcode no longer take a types attribute; the space decides the post type.
 * Dev      - Category objects in the REST API carry cover_image, and create and update accept it with the same checks as a space cover.
 * Dev      - Moderation_Service::hold_because() lets a content rule say why it held a post; the reason shows through the jetonomy_held_item_notes reader.
+* Dev      - Jetonomy reads jetonomy_require_login_for_content and jetonomy_content_can_access, so another plugin can close the forums or hold back a member.
+* Dev      - POST /auth/register answers signed_in, which is false when a sign-in check holds the new account.
 * Compat   - Aligned with Jetonomy Pro 2.2.2. Install both updates together.
 
 = 2.2.0 - December 2026 =

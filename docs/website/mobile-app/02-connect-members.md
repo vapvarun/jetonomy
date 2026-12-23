@@ -16,7 +16,7 @@ There is **no separate "connect your site" step**. Everyone - you and your membe
 
 ## The site address
 
-- **Open-source app:** each person types your community's web address (for example, `https://yourcommunity.com`) once.
+- **Shared Jetonomy app:** each person types your community's web address (for example, `https://yourcommunity.com`) once.
 - **Your own branded app:** the address is baked in, so members never type it - they just open your app and sign in.
 
 ## How everyone signs in - Application Passwords

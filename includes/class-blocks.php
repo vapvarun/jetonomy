@@ -22,6 +22,7 @@ class Blocks {
 
 	public static function register(): void {
 		add_action( 'init', array( __CLASS__, 'register_blocks' ) );
+		add_filter( 'pre_render_block', array( __CLASS__, 'close_for_outsiders' ), 10, 2 );
 		// Register the login-block script once; the render callback enqueues
 		// it only on pages that actually contain the block.
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_block_assets' ) );
@@ -35,6 +36,23 @@ class Blocks {
 		// without the admin having to add the block manually. Integrators
 		// can disable with `add_filter( 'jetonomy_sidebar_auth_card', '__return_false' )`.
 		add_action( 'jetonomy_sidebar_before', array( __CLASS__, 'render_sidebar_auth_card' ), 5 );
+	}
+
+	/**
+	 * Every Jetonomy block, header included, shows nothing to a viewer a private
+	 * community keeps out, except the sign-in and account blocks they need to get in.
+	 * A new block is closed unless it is added to the open list.
+	 *
+	 * @param string|null $pre   Output so far; null lets the block render.
+	 * @param array       $block Parsed block.
+	 * @return string|null
+	 */
+	public static function close_for_outsiders( $pre, $block ) {
+		$name = (string) ( $block['blockName'] ?? '' );
+		if ( null !== $pre || ! str_starts_with( $name, 'jetonomy/' ) || in_array( $name, array( 'jetonomy/login', 'jetonomy/user-panel' ), true ) ) {
+			return $pre;
+		}
+		return Visibility::can_view_community() ? $pre : '';
 	}
 
 	public static function register_block_assets(): void {

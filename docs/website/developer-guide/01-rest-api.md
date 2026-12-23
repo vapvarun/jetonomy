@@ -197,6 +197,7 @@ Every post object - in the space listing, the global feed, and the single-post r
 |-------|------|-------------|
 | `url` | string | The topic's page on the website, for sharing |
 | `tags` | array | The topic's tags, each `{ "name", "slug" }`, as the website shows them. List responses load them in one query per page |
+| `viewer_can_reply` | boolean | `GET /posts/{id}` only: whether the current user may reply to this topic. `false` when logged out, restricted, or not allowed to post in the space, and on a closed topic unless they moderate it |
 | `is_mature` | boolean | The topic's space is marked mature (space setting `mature`) |
 
 ---
@@ -586,6 +587,8 @@ These endpoints are unauthenticated and rate-limited. They are used by the headl
 
 **GET /auth/nonce** backs the frontend's automatic session recovery: when a long-lived tab's REST nonce expires (403 `rest_cookie_invalid_nonce`), the bundled `restFetch` client calls this endpoint, receives a fresh nonce minted against the still-valid login cookie, and retries the original request once - so members never lose a reply to "Cookie nonce is invalid". The endpoint re-validates the login cookie itself and sends no-cache headers; it never mints a nonce for an anonymous session.
 
+
+**POST /auth/register** signs the new member in only when every sign-in check lets them: Jetonomy's ban check and WordPress's `wp_authenticate_user` filter, where other plugins hold accounts (BuddyNext's admin approval, for example). The answer says which happened: `signed_in: true`, or `signed_in: false` with the holding plugin's own sentence in `message` (the account is still created). **GET /auth/verify-email** is opened from an email, so every answer is a page, never raw JSON: a good link signs the member in and redirects to the community; a held account gets a page that says the address is confirmed and gives the holding plugin's sentence, without signing in; a missing, wrong, expired or used link gets a page that says so. Each page links back to the community. A client that asks for JSON (`Accept: application/json`) gets the same answer as JSON (`jetonomy_sign_in_held` or `jetonomy_verification_failed`).
 ---
 
 ## Admin
@@ -611,6 +614,7 @@ Endpoints that power the [Jetonomy mobile app](../mobile-app/00-mobile-app-overv
 | Method | Route | Auth | Description |
 |--------|-------|------|-------------|
 | GET | `/app/config` | Public | Per-site branding + feature flags the app reads on connect |
+| GET | `/app/counts` | Logged in | The app's badges in one call: `{ "notifications": 3, "messages": 1 }`. `messages` is `null` when the site has no private messaging. `403 jetonomy_app_disabled` while the app is off for the site. Since 2.2.2 |
 | GET | `/feed` | Public | Global feed across every space the caller can see |
 | POST | `/push/register-device` | Logged in | Register this device's Expo push token for native push |
 | DELETE | `/push/register-device` | Logged in | Unregister the device's push token |

@@ -1,9 +1,9 @@
 {
  "journey": "C.site.host-integrations",
- "free": "ab0a6b35",
- "pro": "5496b1f",
- "walked_at": "2026-12-22T06:46:20Z",
- "walker": "Sonnet walker A, Jetonomy 2.2.2 release scoped walk",
+ "free": "c77d23f6",
+ "pro": "972fd9b",
+ "walked_at": "2026-12-23T04:45:27Z",
+ "walker": "Claude scoped walk, fixes after the 2.2.2 tag (only the listed checks re-walked; other results are older)",
  "env": {
   "mode": "combo",
   "site": "http://localhost:8195",
@@ -15,10 +15,9 @@
    390
   ],
   "schemes": [
-   "light",
-   "dark (checks that name it)"
+   "light"
   ],
-  "browser": "headless Chromium via chrome-devtools MCP; REST/CLI checks via curl and WP-CLI",
+  "browser": "chrome-devtools MCP; REST via curl and WP-CLI",
   "locale": "en_US"
  },
  "proposed_checks": [
@@ -100,6 +99,28 @@
   "c-site-host-integrations.19": {
    "result": "untested",
    "evidence": "Divi not installed."
+  },
+  "c-site-host-integrations.22": {
+   "result": "pass",
+   "evidence": "require_login_for_content=true, signed out: /community/, search, space page 302 to login; space feed 404; REST spaces, search, spaces/{id}/posts, posts/{id}, replies, tags, users/{id}/posts 401 community_private; no topic title. GET /jetonomy/v1/posts is not a route (404 rest_no_route), so that part of the check line is stale."
+  },
+  "c-site-host-integrations.23": {
+   "result": "pass",
+   "evidence": "Held member noah: /community/, /community/mod/, space mod page 403 'Your account cannot open this community yet.' (no login loop); POST reply, topic and spaces/13/members 403 jetonomy_community_forbidden; GET moderation/queue 403. Observation: the same held member given jetonomy_moderate by a test filter got 200 with queue items from GET /moderation/queue while /community/mod/ stayed 403."
+  },
+  "c-site-host-integrations.24": {
+   "result": "pass",
+   "evidence": "Temporary page with 8 blocks, 8 shortcodes and 4 widgets: all content empty for a guest on the closed site; login block shows (user-panel renders nothing for any guest by design). Held signed-in member sees only user-panel and login. Control on the open site rendered the content."
+  },
+  "c-site-host-integrations.25": {
+   "result": "untested",
+   "evidence": "MediaVerse absent on the playground and no equivalent fixed chat button."
   }
- }
+ },
+ "rewalked": [
+  "c-site-host-integrations.22",
+  "c-site-host-integrations.23",
+  "c-site-host-integrations.24",
+  "c-site-host-integrations.25"
+ ]
 }

@@ -37,8 +37,16 @@ class Template_Loader {
 		// gates the REST API in private mode (see Jetonomy\Visibility::rest_check).
 		$settings = get_option( 'jetonomy_settings', array() );
 		if ( ! \Jetonomy\Visibility::can_view_community() ) {
-			wp_safe_redirect( wp_login_url( current_url() ) );
-			exit;
+			if ( ! is_user_logged_in() ) {
+				wp_safe_redirect( wp_login_url( current_url() ) );
+				exit;
+			}
+			// Signed in but held back: the login page would send them straight back here.
+			wp_die(
+				esc_html__( 'Your account cannot open this community yet.', 'jetonomy' ),
+				esc_html__( 'Community', 'jetonomy' ),
+				array( 'response' => 403 )
+			);
 		}
 
 		// ── Auth redirect for protected routes (BEFORE any output) ──

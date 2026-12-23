@@ -41,6 +41,8 @@ The choice applies on the next page load. The default is **Public community**.
 
 Guests who open any community address are sent to the WordPress sign-in page and brought back after they log in. The WordPress sign-in, registration and password-reset pages are not part of the community, so they stay open. See [Access Control](../admin-settings/07-access-control.md) for the full detail.
 
+If another plugin makes your whole site private (for example BuddyNext's private community or a membership plugin that uses the same switch), the forums close with it, even while **Public community** is chosen here. The Access Control card then says so. Signed-in members whom that plugin holds back see a "Your account cannot open this community yet" page instead of the sign-in page.
+
 > **Tip:** Switching to private makes existing public links into sign-in redirects. Search engines will slowly drop your pages. That is the point, but do it before you promote the community.
 
 ## Step 3: Lock individual spaces

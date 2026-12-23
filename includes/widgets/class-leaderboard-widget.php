@@ -21,6 +21,9 @@ class Leaderboard_Widget extends \WP_Widget {
 	}
 
 	public function widget( $args, $instance ): void {
+		if ( ! \Jetonomy\Visibility::can_view_community() ) {
+			return; // A private community shows outsiders no forum content, title included.
+		}
 		$count  = absint( $instance['count'] ?? 5 ) ?: 5;
 		$period = in_array( $instance['period'] ?? 'all', array( 'all', 'month', 'week' ), true ) ? ( $instance['period'] ?? 'all' ) : 'all';
 		echo $args['before_widget']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped

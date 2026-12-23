@@ -10461,6 +10461,10 @@
               1
             ]
           },
+          "viewer_can_reply": {
+            "type": "boolean",
+            "description": "GET /posts/{id} only. Whether the current user may reply to this topic."
+          },
           "is_bookmarked": {
             "type": "boolean"
           },

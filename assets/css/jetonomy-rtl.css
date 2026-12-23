@@ -3188,6 +3188,8 @@
   :root:has(.jt-mobile-tabs) {
     --jt-tab-bar-clearance: calc(var(--jt-space-12) + var(--jt-space-8) + env(safe-area-inset-bottom, 0px));
     scroll-padding-bottom: var(--jt-tab-bar-clearance);
+    /* MediaVerse's floating chat button sits this far up, so it never covers the Me tab (BuddyNext sets the same for its bar). */
+    --mvs-chat-offset-bottom: var(--jt-tab-bar-clearance);
   }
   /* On the page, not .jt-app: the theme footer below the app needs to clear the bar too. */
   body:has(.jt-mobile-tabs) { padding-block-end: var(--jt-tab-bar-clearance, 0px); }
