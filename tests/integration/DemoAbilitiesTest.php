@@ -54,6 +54,21 @@ class DemoAbilitiesTest extends WP_UnitTestCase {
 		$this->assertTrue( $this->ability( 'jetonomy/seed-demo' )->execute( array( 'dry_run' => true, 'force' => true ) )['dry_run'] );
 		$this->assertSame( $before, $this->counts(), 'a dry run adds nothing' );
 
+		$installer = $this->ability( 'jetonomy/seed-demo' )->execute(
+			array(
+				'dry_run'    => true,
+				'force'      => true,
+				'kinds'      => array( 'topics' => 10 ),
+				'profile'    => array( 'business' => 'garden club' ),
+				'people'     => array( $admin ),
+				'start_date' => '2026-12-01',
+				'step'       => null,
+			)
+		);
+		$this->assertNotWPError( $installer, 'the Demo Installer\'s contract call is accepted' );
+		$this->assertNull( $installer['next_step'], 'one step' );
+		$this->assertStringContainsString( 'kinds, profile, people, start_date', implode( ' ', $installer['notes'] ) );
+
 		$requests = 0;
 		add_filter(
 			'pre_http_request',

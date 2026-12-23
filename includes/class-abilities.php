@@ -618,15 +618,25 @@ class Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'force'   => array(
+						'force'      => array(
 							'type'        => 'boolean',
 							'default'     => false,
 							'description' => __( 'Add it beside the community\'s own content. Ask the site owner first.', 'jetonomy' ),
 						),
-						'dry_run' => array(
+						'dry_run'    => array(
 							'type'    => 'boolean',
 							'default' => false,
 						),
+						// The Central Command contract's shared inputs, so the Demo Installer's call is accepted. Jetonomy's
+						// set is fixed and finishes in one step; the answer's notes say which of these it did not use.
+						'kinds'      => array( 'type' => 'object' ),
+						'profile'    => array( 'type' => 'object' ),
+						'people'     => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'integer' ),
+						),
+						'start_date' => array( 'type' => 'string' ),
+						'step'       => array( 'type' => array( 'string', 'null' ) ),
 					),
 				),
 				'output_schema'       => array(
@@ -646,8 +656,13 @@ class Abilities {
 					$input = (array) $input;
 					$dry   = ! empty( $input['dry_run'] );
 					$force = ! empty( $input['force'] );
-					$state = Demo_Seeder::summary();
-					$notes = array();
+					$state  = Demo_Seeder::summary();
+					$notes  = array();
+					$unused = array_keys( array_filter( array_intersect_key( $input, array_flip( array( 'kinds', 'profile', 'people', 'start_date' ) ) ) ) );
+					if ( $unused ) {
+						/* translators: %s: input names. */
+						$notes[] = sprintf( __( 'Jetonomy adds one fixed sample community, so it did not use: %s.', 'jetonomy' ), implode( ', ', $unused ) );
+					}
 					if ( $state['active'] ) {
 						// import() replaces an earlier set; a second run must add nothing, so it is never called here.
 						$notes[] = __( 'Already seeded: the sample community is on this site. Remove it first to add it again.', 'jetonomy' );

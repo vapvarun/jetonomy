@@ -34,7 +34,7 @@ These use the same code as the setup wizard, the settings screen and the Tools s
 | `jetonomy/get-setup-state` | Each setup step (address and default type, pretty permalinks, a first space, finished) with what is missing and where to fix it |
 | `jetonomy/run-setup` | Does what the wizard does for whatever is missing. Never replaces a value the owner saved (those come back in `kept`); `dry_run` |
 | `jetonomy/get-demo-state` | Whether the sample community is on the site, with its counts |
-| `jetonomy/seed-demo` | Adds the sample community, offline, with no email sent. A second run adds nothing. Refuses beside the community's own content unless `force: true`; `dry_run` |
+| `jetonomy/seed-demo` | Adds the sample community, offline, with no email sent. A second run adds nothing. Refuses beside the community's own content unless `force: true`; `dry_run`. Accepts the Demo Installer's `kinds`, `profile`, `people`, `start_date` and `step`: the set is fixed and finishes in one step (`next_step` is null), and `notes` lists the inputs it did not use |
 | `jetonomy/remove-demo` | Removes only what `seed-demo` added. Needs `confirm: true`, and refuses while the site's own members have posted inside a sample space |
 
 ### Pro settings through the same two abilities
