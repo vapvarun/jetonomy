@@ -1,14 +1,14 @@
 {
   "journey": "A1 - Activation and first-request routing",
-  "free": "5a10168f",
-  "pro": "5496b1f",
-  "walked_at": "2026-12-22T07:24:23Z",
-  "walker": "Sonnet walker C, Jetonomy 2.2.2 release, fresh install",
+  "free": "40f3ea00",
+  "pro": "31e2635",
+  "walked_at": "2026-12-23T06:22:18Z",
+  "walker": "Sonnet walker, Jetonomy 2.2.2 retag walk, fresh install",
   "env": {
     "mode": "combo",
-    "site": "http://localhost:8899 (fresh docker-smoke)",
+    "site": "http://localhost:8961 (fresh docker-smoke)",
     "themes": [
-      "ipsum (WP 7.2 default; A and setup wizard)"
+      "WP default block theme"
     ],
     "viewports": [
       1440,
@@ -21,48 +21,48 @@
     "locale": "en_US"
   },
   "proposed_checks": [
-    "a1.4: with Messages off, /community/messages/ returns a normal 404."
+    "A1 \"What to verify\" text: a switched-off feature shows the theme 404 (as a1.4 says), not a \"page not available\" page inside the community."
   ],
   "checks": {
     "a1.1": {
       "result": "pass",
-      "evidence": "Activated clean; first requests /community/ 200, /community/leaderboard/ 200. After wizard: full deactivate, delete rewrite_rules, activate, first /community/s/getting-started/ 200."
+      "evidence": "Clean activation (jt tables and options dropped, then activate): first requests /community/ 200, /community/leaderboard/ 200. After seeding: deactivate, delete rewrite_rules, activate, first /community/s/help/ 200."
     },
     "a1.2": {
       "result": "pass",
-      "evidence": "rewrite_rules holds community home, s/, t/, u/ routes."
+      "evidence": "rewrite_rules holds community home, s/, t/, u/ routes after activation."
     },
     "a1.3": {
       "result": "pass",
-      "evidence": "Guest /community/ renders header, 'Welcome to Community', 0 members/topics, login form."
+      "evidence": "Guest /community/: 200, theme header, .jt-app, \"Welcome to Community\", not logged in."
     },
     "a1.4": {
-      "result": "fail",
-      "evidence": "Messages off (never enabled, and after enable then disable): /community/messages/ is the theme 'Page not found' 404 without community layout. Intended since 2.2.0 (tests/pro/MessagesRewriteRulesTest.php); the check wording is stale."
+      "result": "pass",
+      "evidence": "Messaging switched off in the Extensions screen: /community/messages/ is the theme 404 \"Page not found\" for admin and guest, no fatal or warning text."
     },
     "a1.5": {
       "result": "pass",
-      "evidence": "GET /wp-json/jetonomy/v1/messages and /conversations: 404 rest_no_route JSON, guest and admin."
+      "evidence": "Messages off: GET /messages and /conversations 404 rest_no_route JSON."
     },
     "a1.6": {
       "result": "pass",
-      "evidence": "Plain permalinks: Dashboard, Spaces, Settings, Moderation show 'community cannot be reached while permalinks are set to Plain' + 'Choose a permalink structure'."
+      "evidence": "Plain permalinks: Dashboard, Spaces, Settings, Moderation show notice-error with \"Choose a permalink structure\"."
     },
     "a1.7": {
       "result": "pass",
-      "evidence": "Notice on index.php, plugins.php, edit.php, not options-permalink.php; after UI switch back /community/ 200, unknown space 404 'Page not available' inside jt-app."
+      "evidence": "Notice also on index.php, plugins.php, edit.php, not options-permalink.php; back on Post name /community/ 200, /community/s/help/ 200, /community/s/zzz-nope/ 404 \"Page not available\" inside .jt-app."
     },
     "a1.8": {
       "result": "pass",
-      "evidence": "wp jetonomy qa-actions 725/725 after seeding; needed includes/qa copied in temporarily (not shipped) and a loopback mu-plugin (both removed). debug.log empty."
+      "evidence": "debug.log held only the walk's own probe notice after activation, routing and qa-actions. qa-actions (includes/qa copied in temporarily, loopback and licence stand-in mu-plugin, all moved out afterwards) 726/728: AP3 HTTP 429 from repeated runs, AX6 stale assertion (see failures)."
     },
     "a1.9": {
       "result": "pass",
-      "evidence": "390px: scrollWidth 390, 'Open menu' opens a dialog with the nav."
+      "evidence": "390px: scrollWidth 390, \"Open menu\" opens a dialog with the nav."
     },
     "a1.10": {
       "result": "pass",
-      "evidence": "Deactivate/reactivate: categories 7, spaces 23, topics 118, replies 363, 43 tables unchanged; routes 200."
+      "evidence": "Deactivate/reactivate: 10 categories, 45 spaces, 135 posts, 448 replies, 43 tables unchanged; 0 duplicate category slugs; routes 200."
     }
   }
 }

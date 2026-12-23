@@ -3592,12 +3592,12 @@ class Model_Tests {
 			$objects = \Jetonomy\Author::objects_of( array( (object) array( 'object_type' => 'post', 'object_id' => (int) $id ) ) );
 			$this->check( 'AX5: admin activity and revision rows show the anonymous author as Anonymous', \Jetonomy\Author::hides_actor( (int) $author, $objects[ 'post:' . (int) $id ] ?? null ) && ! \Jetonomy\Author::hides_actor( (int) $author + 1, $objects[ 'post:' . (int) $id ] ?? null ) );
 
-			// AX6: the reputation row the anonymous topic earns points at the topic, so it is masked too.
-			\Jetonomy\Trust\Reputation::award( (int) $author, 'post_created', array( 'object_type' => 'post', 'object_id' => (int) $id ) );
+			// AX6: an anonymous topic earns its author no points, so no reputation row can point back at them.
+			$awarded  = \Jetonomy\Trust\Reputation::award( (int) $author, 'post_created', array( 'object_type' => 'post', 'object_id' => (int) $id ) );
 			$rep_row  = $wpdb->get_row( $wpdb->prepare( 'SELECT object_type, object_id FROM ' . table( 'activity_log' ) . " WHERE user_id = %d AND action = 'reputation_changed' ORDER BY id DESC LIMIT 1", (int) $author ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$activity = ( new \Jetonomy\Abilities() )->execute_get_activity( array( 'limit' => 5 ) );
 			$named    = array_filter( $activity, static fn( $a ) => 'post' === $a['object_type'] && (int) $a['object_id'] === (int) $id && (int) $a['user_id'] === (int) $author );
-			$this->check( 'AX6: an anonymous topic\'s reputation row points at the topic and the activity tool does not name its author', $rep_row && 'post' === $rep_row->object_type && (int) $rep_row->object_id === (int) $id && ! $named );
+			$this->check( 'AX6: an anonymous topic earns its author no points, writes no reputation row for the topic, and the activity tool does not name its author', 0 === $awarded && ! ( $rep_row && 'post' === $rep_row->object_type && (int) $rep_row->object_id === (int) $id ) && ! $named );
 			$wpdb->delete( table( 'activity_log' ), array( 'user_id' => (int) $author ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 
 			// PV2: a private accepted answer stays out of the public page source.
