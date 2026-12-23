@@ -197,6 +197,7 @@ Every post object - in the space listing, the global feed, and the single-post r
 |-------|------|-------------|
 | `url` | string | The topic's page on the website, for sharing |
 | `tags` | array | The topic's tags, each `{ "name", "slug" }`, as the website shows them. List responses load them in one query per page |
+| `viewer_can_reply` | boolean | `GET /posts/{id}` only: whether the current user may reply to this topic. `false` when logged out, restricted, or not allowed to post in the space, and on a closed topic unless they moderate it |
 | `is_mature` | boolean | The topic's space is marked mature (space setting `mature`) |
 
 ---

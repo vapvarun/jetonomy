@@ -274,6 +274,7 @@ A demo community any site can show, category covers with a Cards layout, mature 
 * Improve  - The demo is a general community written like real members: introductions, help questions with answers, show and tell, ideas, meetups and off-topic, with no template titles.
 * Improve  - Each demo space shows as last active when its newest topic or reply was, and the two demo hosts moderate every space.
 * Improve  - Topics in the REST API carry their tags and their page link, so the mobile app shows tags and can share a topic.
+* Improve  - A single topic in the REST API says whether the current member may reply, so the mobile app shows the reply field only to members who can use it.
 * Improve  - The moderation queue says why a post is held when its space reviews new posts or a moderation rule held it, not only after AI review.
 * Improve  - Labels you rename translate correctly in languages with gendered nouns: no sentence puts "this", "new", "my" or "all" right before your label.
 * Fix      - The app can now show your first name, last name and nickname, so you can switch back to an earlier display name.

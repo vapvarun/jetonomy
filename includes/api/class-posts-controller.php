@@ -405,7 +405,10 @@ class Posts_Controller extends Base_Controller {
 		// No view is counted here. This is an API read (apps, MCP, embeds,
 		// refreshes after an edit), and counting it double-counted every topic
 		// a client fetched and rendered. POST /posts/{id}/view is the one counter.
-		return new WP_REST_Response( $this->prepare_post( $post ), 200 );
+		$data = $this->prepare_post( $post );
+		// The answer POST /posts/{id}/replies would give, so an app offers the reply field only to a member who can use it.
+		$data['viewer_can_reply'] = true === \Jetonomy\Permissions\Content_Gate::check( get_current_user_id(), $post );
+		return new WP_REST_Response( $data, 200 );
 	}
 
 	/** View beacons one visitor (IP) may send per minute, across all topics. */
