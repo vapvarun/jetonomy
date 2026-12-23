@@ -1422,15 +1422,17 @@ class Fluent_Community {
 				'' === $label ? delete_option( self::OPT_LABEL ) : update_option( self::OPT_LABEL, $label );
 			}
 		}
-		foreach ( array(
-			'sync_members' => self::OPT_SYNC_MEMBERS,
-			'broadcast'    => self::OPT_BROADCAST,
-		) as $field => $option ) {
-			if ( array_key_exists( $field, $fields ) ) {
-				$saved[ $field ] = (bool) $fields[ $field ];
-				if ( ! $dry_run ) {
-					update_option( $option, $saved[ $field ] ? '1' : '0' );
-				}
+		// Each option written by name, so the contract audit can see the write.
+		if ( array_key_exists( 'sync_members', $fields ) ) {
+			$saved['sync_members'] = (bool) $fields['sync_members'];
+			if ( ! $dry_run ) {
+				update_option( self::OPT_SYNC_MEMBERS, $saved['sync_members'] ? '1' : '0' );
+			}
+		}
+		if ( array_key_exists( 'broadcast', $fields ) ) {
+			$saved['broadcast'] = (bool) $fields['broadcast'];
+			if ( ! $dry_run ) {
+				update_option( self::OPT_BROADCAST, $saved['broadcast'] ? '1' : '0' );
 			}
 		}
 		if ( array_key_exists( 'space_pairs', $fields ) ) {
