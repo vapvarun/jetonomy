@@ -1238,7 +1238,7 @@ class Abilities {
 				),
 				'execute_callback'    => array( $this, 'execute_list_posts' ),
 				'permission_callback' => function ( $input ) {
-					return $this->check_permission_or_public( 'read', (int) $input['space_id'] );
+					return $this->check_permission_or_public( 'read', (int) ( $input['space_id'] ?? 0 ) );
 				},
 				'meta'                => array(
 					'annotations'  => array(
@@ -1292,7 +1292,7 @@ class Abilities {
 				),
 				'execute_callback'    => array( $this, 'execute_create_reply' ),
 				'permission_callback' => function ( $input ) {
-					$post = Post::find( (int) $input['post_id'] );
+					$post = Post::find( (int) ( $input['post_id'] ?? 0 ) );
 					if ( ! $post ) {
 						return new WP_Error( 'jetonomy_not_found', __( 'Post not found.', 'jetonomy' ), array( 'status' => 404 ) );
 					}
@@ -1518,7 +1518,7 @@ class Abilities {
 				),
 				'execute_callback'    => array( $this, 'execute_get_space' ),
 				'permission_callback' => function ( $input ) {
-					return $this->check_permission_or_public( 'read', (int) $input['space_id'] );
+					return $this->check_permission_or_public( 'read', (int) ( $input['space_id'] ?? 0 ) );
 				},
 				'meta'                => array(
 					'annotations'  => array(
@@ -1608,7 +1608,7 @@ class Abilities {
 				),
 				'execute_callback'    => array( $this, 'execute_list_space_members' ),
 				'permission_callback' => function ( $input ) {
-					return $this->check_permission_or_public( 'read', (int) $input['space_id'] );
+					return $this->check_permission_or_public( 'read', (int) ( $input['space_id'] ?? 0 ) );
 				},
 				'meta'                => array(
 					'annotations'  => array(
@@ -2967,7 +2967,7 @@ class Abilities {
 		if ( ! \Jetonomy\Visibility::can_view_community() ) {
 			return false;
 		}
-		$post = Post::find( (int) $input['post_id'] );
+		$post = Post::find( (int) ( $input['post_id'] ?? 0 ) );
 		if ( ! $post ) {
 			return new WP_Error( 'jetonomy_not_found', __( 'Post not found.', 'jetonomy' ), array( 'status' => 404 ) );
 		}

@@ -56,7 +56,6 @@ class AbilitiesShortListTest extends WP_UnitTestCase {
 	public function test_search_rows_are_cut_and_hide_an_anonymous_author(): void {
 		// FULLTEXT does not see rows inside the test transaction, so the row the search adapter returns is given here.
 		$cut = new \ReflectionMethod( \Jetonomy\Abilities::class, 'search_row' );
-		$cut->setAccessible( true );
 		$row = $cut->invoke(
 			null,
 			'posts',

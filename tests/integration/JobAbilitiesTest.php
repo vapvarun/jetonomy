@@ -71,7 +71,9 @@ class JobAbilitiesTest extends WP_UnitTestCase {
 		);
 		$this->assertSame( 'You were mentioned on {site}', $edit['previous']['subject'] );
 		$this->assertSame( 'You were mentioned on {site}', $edit['item']['subject'], 'The subject left out stays.' );
-		$this->assertSame( '<p>Someone needs you.</p>', $edit['item']['body'], 'The screen\'s HTML rules apply.' );
+		// Older WordPress versions keep the script's text and drops only its tags.
+		$this->assertStringStartsWith( '<p>Someone needs you.</p>', $edit['item']['body'], 'The screen\'s HTML rules apply.' );
+		$this->assertStringNotContainsStringIgnoringCase( '<script', $edit['item']['body'] );
 
 		$this->assertWPError( $this->run_ability( 'jetonomy/reset-email-template', array( 'type' => 'mention' ) ) );
 		$reset = $this->run_ability( 'jetonomy/reset-email-template', array( 'type' => 'mention', 'confirm' => true ) );
