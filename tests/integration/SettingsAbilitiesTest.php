@@ -83,4 +83,24 @@ class SettingsAbilitiesTest extends WP_UnitTestCase {
 		);
 		$this->assertSame( 'real-secret-123', get_option( 'jetonomy_settings' )['captcha_secret_key'] );
 	}
+
+	public function test_dry_run_of_a_new_base_slug_touches_no_other_option(): void {
+		$flush = 'jetonomy_permalinks_flushed_' . JETONOMY_VERSION;
+		update_option( $flush, '1' );
+		delete_option( 'jetonomy_old_base_slug' );
+		$update = $this->ability( 'jetonomy/update-settings' );
+
+		$update->execute(
+			array(
+				'settings' => array( 'base_slug' => 'talk' ),
+				'dry_run'  => true,
+			)
+		);
+		$this->assertSame( '1', get_option( $flush ), 'dry run keeps the flush key' );
+		$this->assertFalse( get_option( 'jetonomy_old_base_slug' ), 'dry run records no redirect' );
+
+		$update->execute( array( 'settings' => array( 'base_slug' => 'talk' ) ) );
+		$this->assertFalse( get_option( $flush ), 'a real save asks for a rewrite flush' );
+		$this->assertNotEmpty( get_option( 'jetonomy_old_base_slug' ), 'a real save keeps the old links working' );
+	}
 }

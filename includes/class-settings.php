@@ -87,6 +87,13 @@ class Settings {
 	private static ?array $baseline = null;
 
 	/**
+	 * True while a dry run cleans values: sanitize() then changes nothing but its answer.
+	 *
+	 * @var bool
+	 */
+	private static bool $dry_run = false;
+
+	/**
 	 * The sanitizer runs a section only when that section's marker key is in
 	 * the input, the way each settings tab posts its own fields. write() fills
 	 * a touched section from the stored values so a one-key change never resets
@@ -484,10 +491,12 @@ class Settings {
 		// What the touched sections hold today once cleaned, so the announcement
 		// names only keys whose value really changed (a first write also stores
 		// the section's defaults, which is not a change).
+		self::$dry_run  = $dry_run;
 		self::$notices  = array();
 		self::$baseline = self::sanitize( $input );
 		self::$notices  = array();
 		$clean          = self::sanitize( array_replace( $input, $patch ) );
+		self::$dry_run  = false;
 
 		// A sent value the sanitizer refused (it kept the old one) is reported,
 		// never answered as saved: a level that does not exist, a setting only an
@@ -798,7 +807,7 @@ class Settings {
 			$old_base = \Jetonomy\base_slug();
 			// A cleared field keeps that base: an empty one would unmount the community.
 			$new_slug = sanitize_title( $input['base_slug'] ) ?: $old_base;
-			if ( $new_slug !== $old_base ) {
+			if ( $new_slug !== $old_base && ! self::$dry_run ) {
 				// Delete the versioned flush key so Router re-registers rules on next load.
 				delete_option( 'jetonomy_permalinks_flushed_' . JETONOMY_VERSION );
 
@@ -806,7 +815,7 @@ class Settings {
 				update_option( 'jetonomy_old_base_slug', $old_base, false );
 			}
 			// Moving back onto the old slug retires the redirect.
-			if ( get_option( 'jetonomy_old_base_slug', '' ) === $new_slug ) {
+			if ( get_option( 'jetonomy_old_base_slug', '' ) === $new_slug && ! self::$dry_run ) {
 				delete_option( 'jetonomy_old_base_slug' );
 			}
 			$clean['base_slug']       = $new_slug;
@@ -838,7 +847,7 @@ class Settings {
 			$clean['front_page'] = ! empty( $input['front_page'] );
 			// Private spaces as locked teasers for logged-out visitors (default off).
 			$clean['guest_private_teasers'] = ! empty( $input['guest_private_teasers'] );
-			if ( $clean['guest_private_teasers'] !== ! empty( $existing['guest_private_teasers'] ) ) {
+			if ( $clean['guest_private_teasers'] !== ! empty( $existing['guest_private_teasers'] ) && ! self::$dry_run ) {
 				\Jetonomy\Models\Space::bump_tree_generation(); // Cached guest listings must re-read.
 			}
 
