@@ -42,6 +42,7 @@ class ListNotificationsUnreadTest extends WP_UnitTestCase {
 				'limit'       => 20,
 			)
 		);
-		$this->assertCount( 3, $res['notifications'] ?? $res );
+		$this->assertCount( 3, $res['items'] );
+		$this->assertSame( 3, $res['total'] );
 	}
 }

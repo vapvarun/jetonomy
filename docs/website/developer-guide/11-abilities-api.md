@@ -96,7 +96,7 @@ These abilities run the same REST route the admin screen uses, so they follow th
 
 All are under `jetonomy/`. Add a row with the `jetonomy_abilities_rest_table` filter: a label, description, method, route with `{name}` placeholders, input props, and optional `read_route`, `destructive`, `confirm` (`sends` or `member`), `open_world` and `list`.
 
-**Lists are short.** A list ability answers 10 rows by default and at most 100 (`per_page`, `page`). Each row carries only the fields its output schema names, long member text is cut to about 200 characters, and the answer adds `total` (when the route counts), `has_more` and `more_url`, the admin screen with the full list.
+**Lists are short.** Every list ability answers 10 rows by default and at most 100. The screen-job lists above take `per_page` and `page`; the community lists (`list-posts`, `list-replies`, `list-spaces`, `list-space-members`, `list-notifications`, `get-activity`, `list-flags`, `search`) take `limit` and `after`, and answer `next_cursor`, the `after` for the next page. Search has no full count: its `total` counts the rows in the answer and `has_more` says whether a kind has more. The community lists answer `items`, except search, which keeps `posts`, `spaces` and `tags`. Each row carries only the fields its output schema names, long member text is cut to about 200 characters, and the answer adds `total` (when the route counts), `has_more` and `more_url`, the admin screen with the full list.
 
 **Edits answer what they replaced.** An update whose route can be read first answers `previous` (the old value of each field sent) beside `item`.
 

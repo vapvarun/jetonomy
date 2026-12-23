@@ -1083,18 +1083,8 @@ class Abilities {
 							'description' => 'Space ID.',
 							'required'    => true,
 						),
-						'limit'    => array(
-							'type'        => 'integer',
-							'description' => 'Results per page (max 50).',
-							'default'     => 20,
-							'minimum'     => 1,
-							'maximum'     => 50,
-						),
-						'after'    => array(
-							'type'        => 'integer',
-							'description' => 'Offset: how many posts to skip. For the next page pass the previous after plus the number of items returned (sorts by votes and activity cannot page by id).',
-							'default'     => 0,
-						),
+						'limit'    => self::limit_prop(),
+						'after'    => self::after_prop(),
 						'sort'     => array(
 							'type'        => 'string',
 							'description' => 'Sort order.',
@@ -1103,16 +1093,15 @@ class Abilities {
 						),
 					),
 				),
-				'output_schema'       => array(
-					'type'       => 'object',
-					'required'   => true,
-					'properties' => array(
-						'posts'    => array(
-							'type'  => 'array',
-							'items' => array( 'type' => 'object' ),
-						),
-						'has_more' => array( 'type' => 'boolean' ),
-					),
+				'output_schema'       => self::list_schema(
+					array(
+						'id'          => array( 'type' => 'integer' ),
+						'title'       => array( 'type' => 'string' ),
+						'author_id'   => array( 'type' => 'integer' ),
+						'vote_score'  => array( 'type' => 'integer' ),
+						'reply_count' => array( 'type' => 'integer' ),
+						'created_at'  => array( 'type' => 'string' ),
+					)
 				),
 				'execute_callback'    => array( $this, 'execute_list_posts' ),
 				'permission_callback' => function ( $input ) {
@@ -1215,18 +1204,8 @@ class Abilities {
 							'description' => 'Post ID.',
 							'required'    => true,
 						),
-						'limit'   => array(
-							'type'        => 'integer',
-							'description' => 'Results per page (max 50).',
-							'default'     => 20,
-							'minimum'     => 1,
-							'maximum'     => 50,
-						),
-						'after'   => array(
-							'type'        => 'integer',
-							'description' => 'Offset: how many replies to skip. For the next page pass the previous after plus the number of items returned.',
-							'default'     => 0,
-						),
+						'limit'   => self::limit_prop(),
+						'after'   => self::after_prop(),
 						'sort'    => array(
 							'type'        => 'string',
 							'description' => 'Sort order.',
@@ -1235,16 +1214,16 @@ class Abilities {
 						),
 					),
 				),
-				'output_schema'       => array(
-					'type'       => 'object',
-					'required'   => true,
-					'properties' => array(
-						'replies'  => array(
-							'type'  => 'array',
-							'items' => array( 'type' => 'object' ),
-						),
-						'has_more' => array( 'type' => 'boolean' ),
-					),
+				'output_schema'       => self::list_schema(
+					array(
+						'id'          => array( 'type' => 'integer' ),
+						'parent_id'   => array( 'type' => array( 'integer', 'null' ) ),
+						'author_id'   => array( 'type' => 'integer' ),
+						'content'     => array( 'type' => 'string' ),
+						'vote_score'  => array( 'type' => 'integer' ),
+						'is_accepted' => array( 'type' => 'boolean' ),
+						'created_at'  => array( 'type' => 'string' ),
+					)
 				),
 				'execute_callback'    => array( $this, 'execute_list_replies' ),
 				// Gate on the PARENT post, not just its space: the replies are
@@ -1345,22 +1324,19 @@ class Abilities {
 							'type'        => 'integer',
 							'description' => 'Filter by category ID.',
 						),
+						'limit'       => self::limit_prop(),
+						'after'       => self::after_prop(),
 					),
 				),
-				'output_schema'       => array(
-					'type'     => 'array',
-					'required' => true,
-					'items'    => array(
-						'type'       => 'object',
-						'properties' => array(
-							'id'           => array( 'type' => 'integer' ),
-							'title'        => array( 'type' => 'string' ),
-							'slug'         => array( 'type' => 'string' ),
-							'type'         => array( 'type' => 'string' ),
-							'post_count'   => array( 'type' => 'integer' ),
-							'member_count' => array( 'type' => 'integer' ),
-						),
-					),
+				'output_schema'       => self::list_schema(
+					array(
+						'id'           => array( 'type' => 'integer' ),
+						'title'        => array( 'type' => 'string' ),
+						'slug'         => array( 'type' => 'string' ),
+						'type'         => array( 'type' => 'string' ),
+						'post_count'   => array( 'type' => 'integer' ),
+						'member_count' => array( 'type' => 'integer' ),
+					)
 				),
 				'execute_callback'    => array( $this, 'execute_list_spaces' ),
 				'permission_callback' => array( '\\Jetonomy\\Visibility', 'can_view_community' ), // Private mode: no guest reads.
@@ -1484,21 +1460,18 @@ class Abilities {
 							'description' => 'Space ID.',
 							'required'    => true,
 						),
+						'limit'    => self::limit_prop(),
+						'after'    => self::after_prop(),
 					),
 				),
-				'output_schema'       => array(
-					'type'     => 'array',
-					'required' => true,
-					'items'    => array(
-						'type'       => 'object',
-						'properties' => array(
-							'user_id'      => array( 'type' => 'integer' ),
-							'display_name' => array( 'type' => 'string' ),
-							'role'         => array( 'type' => 'string' ),
-							'trust_level'  => array( 'type' => 'integer' ),
-							'reputation'   => array( 'type' => 'integer' ),
-						),
-					),
+				'output_schema'       => self::list_schema(
+					array(
+						'user_id'      => array( 'type' => 'integer' ),
+						'display_name' => array( 'type' => 'string' ),
+						'role'         => array( 'type' => 'string' ),
+						'trust_level'  => array( 'type' => 'integer' ),
+						'reputation'   => array( 'type' => 'integer' ),
+					)
 				),
 				'execute_callback'    => array( $this, 'execute_list_space_members' ),
 				'permission_callback' => function ( $input ) {
@@ -1646,28 +1619,18 @@ class Abilities {
 							'description' => 'Only return unread notifications.',
 							'default'     => false,
 						),
-						'limit'       => array(
-							'type'        => 'integer',
-							'description' => 'Results per page.',
-							'default'     => 20,
-							'minimum'     => 1,
-							'maximum'     => 50,
-						),
+						'limit'       => self::limit_prop(),
+						'after'       => self::after_prop(),
 					),
 				),
-				'output_schema'       => array(
-					'type'     => 'array',
-					'required' => true,
-					'items'    => array(
-						'type'       => 'object',
-						'properties' => array(
-							'id'         => array( 'type' => 'integer' ),
-							'type'       => array( 'type' => 'string' ),
-							'message'    => array( 'type' => 'string' ),
-							'is_read'    => array( 'type' => 'boolean' ),
-							'created_at' => array( 'type' => 'string' ),
-						),
-					),
+				'output_schema'       => self::list_schema(
+					array(
+						'id'         => array( 'type' => 'integer' ),
+						'type'       => array( 'type' => 'string' ),
+						'message'    => array( 'type' => 'string' ),
+						'is_read'    => array( 'type' => 'boolean' ),
+						'created_at' => array( 'type' => 'string' ),
+					)
 				),
 				'execute_callback'    => array( $this, 'execute_list_notifications' ),
 				'permission_callback' => function () {
@@ -1735,28 +1698,18 @@ class Abilities {
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'limit' => array(
-							'type'        => 'integer',
-							'description' => 'Number of entries.',
-							'default'     => 20,
-							'minimum'     => 1,
-							'maximum'     => 50,
-						),
+						'limit' => self::limit_prop(),
+						'after' => self::after_prop(),
 					),
 				),
-				'output_schema'       => array(
-					'type'     => 'array',
-					'required' => true,
-					'items'    => array(
-						'type'       => 'object',
-						'properties' => array(
-							'user_id'     => array( 'type' => 'integer' ),
-							'action'      => array( 'type' => 'string' ),
-							'object_type' => array( 'type' => 'string' ),
-							'object_id'   => array( 'type' => 'integer' ),
-							'created_at'  => array( 'type' => 'string' ),
-						),
-					),
+				'output_schema'       => self::list_schema(
+					array(
+						'user_id'     => array( 'type' => 'integer' ),
+						'action'      => array( 'type' => 'string' ),
+						'object_type' => array( 'type' => 'string' ),
+						'object_id'   => array( 'type' => 'integer' ),
+						'created_at'  => array( 'type' => 'string' ),
+					)
 				),
 				'execute_callback'    => array( $this, 'execute_get_activity' ),
 
@@ -1971,19 +1924,19 @@ class Abilities {
 							'enum'        => array( 'pending', 'resolved', 'dismissed' ),
 							'default'     => 'pending',
 						),
-						'limit'  => array(
-							'description' => __( 'How many reports to return, newest first. Default 20, at most 50.', 'jetonomy' ),
-							'type'        => 'integer',
-							'default'     => 20,
-							'minimum'     => 1,
-							'maximum'     => 50,
-						),
+						'limit'  => self::limit_prop(),
+						'after'  => self::after_prop(),
 					),
 				),
-				'output_schema'       => array(
-					'type'     => 'array',
-					'required' => true,
-					'items'    => array( 'type' => 'object' ),
+				'output_schema'       => self::list_schema(
+					array(
+						'id'          => array( 'type' => 'integer' ),
+						'object_type' => array( 'type' => 'string' ),
+						'object_id'   => array( 'type' => 'integer' ),
+						'reason'      => array( 'type' => 'string' ),
+						'user_id'     => array( 'type' => 'integer' ),
+						'created_at'  => array( 'type' => 'string' ),
+					)
 				),
 				'execute_callback'    => array( $this, 'execute_list_flags' ),
 				'permission_callback' => function () {
@@ -2027,32 +1980,58 @@ class Abilities {
 							'enum'        => array( 'all', 'posts', 'spaces', 'tags' ),
 							'default'     => 'all',
 						),
-						'limit'  => array(
-							'description' => __( 'How many results of each kind to return. Default 20, at most 50.', 'jetonomy' ),
-							'type'        => 'integer',
-							'default'     => 20,
-							'minimum'     => 1,
-							'maximum'     => 50,
-						),
+						'limit'  => self::limit_prop(),
+						'after'  => self::after_prop(),
 					),
 				),
 				'output_schema'       => array(
 					'type'       => 'object',
 					'required'   => true,
 					'properties' => array(
-						'posts'  => array(
+						'posts'       => array(
 							'type'  => 'array',
-							'items' => array( 'type' => 'object' ),
+							'items' => array(
+								'type'       => 'object',
+								'properties' => array(
+									'id'          => array( 'type' => 'integer' ),
+									'space_id'    => array( 'type' => 'integer' ),
+									'space_title' => array( 'type' => 'string' ),
+									'title'       => array( 'type' => 'string' ),
+									'excerpt'     => array( 'type' => 'string' ),
+									'author_id'   => array( 'type' => 'integer' ),
+									'vote_score'  => array( 'type' => 'integer' ),
+									'reply_count' => array( 'type' => 'integer' ),
+									'created_at'  => array( 'type' => 'string' ),
+								),
+							),
 						),
-						'spaces' => array(
+						'spaces'      => array(
 							'type'  => 'array',
-							'items' => array( 'type' => 'object' ),
+							'items' => array(
+								'type'       => 'object',
+								'properties' => array(
+									'id'    => array( 'type' => 'integer' ),
+									'title' => array( 'type' => 'string' ),
+									'slug'  => array( 'type' => 'string' ),
+									'type'  => array( 'type' => 'string' ),
+								),
+							),
 						),
-						'tags'   => array(
+						'tags'        => array(
 							'type'  => 'array',
-							'items' => array( 'type' => 'object' ),
+							'items' => array(
+								'type'       => 'object',
+								'properties' => array(
+									'id'         => array( 'type' => 'integer' ),
+									'name'       => array( 'type' => 'string' ),
+									'slug'       => array( 'type' => 'string' ),
+									'post_count' => array( 'type' => 'integer' ),
+								),
+							),
 						),
-						'total'  => array( 'type' => 'integer' ),
+						'total'       => array( 'type' => 'integer' ),
+						'has_more'    => array( 'type' => 'boolean' ),
+						'next_cursor' => array( 'type' => array( 'integer', 'null' ) ),
 					),
 				),
 				'execute_callback'    => array( $this, 'execute_search' ),
@@ -2216,7 +2195,7 @@ class Abilities {
 		if ( ! $this->existing_space( $space_id ) ) {
 			return $this->space_not_found();
 		}
-		$limit = (int) ( $input['limit'] ?? 20 );
+		$limit = (int) ( $input['limit'] ?? 10 );
 		$after = (int) ( $input['after'] ?? 0 );
 		$sort  = $input['sort'] ?? 'latest';
 
@@ -2240,11 +2219,7 @@ class Abilities {
 			);
 		}
 		$total = Post::count_by_space_visible( $space_id, (int) $user_id, (bool) $is_privileged, $sort );
-		return array(
-			'posts'    => $items,
-			'total'    => $total,
-			'has_more' => count( $items ) === $limit && ( count( $items ) + (int) $after ) < $total,
-		);
+		return self::short_list( $items, $total, $after, 'jetonomy-content', array( 'space_id' => $space_id ) );
 	}
 
 	public function execute_create_reply( $input ) {
@@ -2269,7 +2244,7 @@ class Abilities {
 
 	public function execute_list_replies( $input ) {
 		$post_id = (int) $input['post_id'];
-		$limit   = (int) ( $input['limit'] ?? 20 );
+		$limit   = (int) ( $input['limit'] ?? 10 );
 		$after   = (int) ( $input['after'] ?? 0 );
 		$sort    = $input['sort'] ?? 'oldest';
 
@@ -2286,12 +2261,7 @@ class Abilities {
 				'created_at'  => $r->created_at ?? '',
 			);
 		}
-		$total = Reply::count_by_post( $post_id );
-		return array(
-			'replies'  => $items,
-			'total'    => $total,
-			'has_more' => count( $items ) === $limit && ( count( $items ) + (int) $after ) < $total,
-		);
+		return self::short_list( $items, Reply::count_by_post( $post_id ), $after, 'jetonomy-content', array( 'post_id' => $post_id ) );
 	}
 
 	public function execute_vote( $input ) {
@@ -2334,20 +2304,13 @@ class Abilities {
 
 	public function execute_list_spaces( $input ) {
 		$category_id = (int) ( $input['category_id'] ?? 0 );
-		// Explicit cap: list_all()'s 0-default is unbounded and
-		// this payload has no pagination, so an agent on a huge network would
-		// materialize every row. The payload shape stays a flat array (a
-		// conditional wrapper would break consumers exactly when a big site
-		// first hits the cap); 200 covers any realistic community.
-		$cap = 200;
-		// Both branches must respect the cap. Until 1.9.4 only list_all() got it,
-		// so passing a category_id took the unbounded path - defeating the cap
-		// in exactly the case the comment above describes, since an agent
-		// filtering by category is the normal call, not the exotic one.
-		$spaces = $category_id
-			? Space::list_by_category( $category_id, null, $cap )
-			: Space::list_all( 'active', $cap );
-		$items  = array();
+		$limit       = (int) ( $input['limit'] ?? 10 );
+		$after       = (int) ( $input['after'] ?? 0 );
+		$spaces      = $category_id
+			? Space::list_by_category( $category_id, null, $limit, $after )
+			: Space::list_all( 'active', $limit, $after );
+		$total       = $category_id ? Space::count_by_category( $category_id, null ) : Space::count( array( 'status' => 'active' ) );
+		$items       = array();
 
 		foreach ( $spaces as $s ) {
 			// Skip spaces the user can't read.
@@ -2364,7 +2327,7 @@ class Abilities {
 			);
 		}
 
-		return $items;
+		return self::short_list( $items, $total, $after, 'jetonomy-spaces' );
 	}
 
 	public function execute_get_space( $input ) {
@@ -2421,11 +2384,11 @@ class Abilities {
 	}
 
 	public function execute_list_space_members( $input ) {
-		// Explicit cap — same reasoning as execute_list_spaces:
-		// unbounded default + per-row get_userdata/profile below = a 5000-member
-		// space materializes and enriches every row for one agent call.
-		$members = SpaceMember::list_by_space( (int) $input['space_id'], 200 );
-		$items   = array();
+		$space_id = (int) $input['space_id'];
+		$limit    = (int) ( $input['limit'] ?? 10 );
+		$after    = (int) ( $input['after'] ?? 0 );
+		$members  = SpaceMember::list_by_space( $space_id, $limit, $after );
+		$items    = array();
 		foreach ( $members as $m ) {
 			$user    = get_userdata( (int) $m->user_id );
 			$profile = UserProfile::find_by_user( (int) $m->user_id );
@@ -2437,7 +2400,17 @@ class Abilities {
 				'reputation'   => $profile ? (int) $profile->reputation : 0,
 			);
 		}
-		return $items;
+		return self::short_list(
+			$items,
+			SpaceMember::count_by_space( $space_id ),
+			$after,
+			'jetonomy-spaces',
+			array(
+				'action'   => 'edit',
+				'space_id' => $space_id,
+				'tab'      => 'members',
+			)
+		);
 	}
 
 	public function execute_create_space( $input ) {
@@ -2506,11 +2479,12 @@ class Abilities {
 
 	public function execute_list_notifications( $input ) {
 		$user_id = get_current_user_id();
-		$limit   = (int) ( $input['limit'] ?? 20 );
-		$unread  = ! empty( $input['unread_only'] );
+		$limit   = (int) ( $input['limit'] ?? 10 );
+		$after   = (int) ( $input['after'] ?? 0 );
+		$filter  = empty( $input['unread_only'] ) ? 'all' : 'unread';
 
-		// Unread is filtered in the query, before the limit, or 20 read rows hid every unread one.
-		$notifications = Notification::list_for_user_with_targets( $user_id, $limit, 0, $unread ? 'unread' : 'all' );
+		// Unread is filtered in the query, before the limit, or a page of read rows hid every unread one.
+		$notifications = Notification::list_for_user_with_targets( $user_id, $limit, $after, $filter );
 		$items         = array();
 		foreach ( $notifications as $n ) {
 			$items[] = array(
@@ -2521,7 +2495,8 @@ class Abilities {
 				'created_at' => $n->created_at ?? '',
 			);
 		}
-		return $items;
+		// The caller's own notifications have no admin screen.
+		return self::short_list( $items, Notification::count_for_user( $user_id, $filter ), $after );
 	}
 
 	public function execute_mark_notifications_read( $input ) {
@@ -2536,8 +2511,9 @@ class Abilities {
 	}
 
 	public function execute_get_activity( $input ) {
-		$limit   = (int) ( $input['limit'] ?? 20 );
-		$rows    = ActivityLog::list_recent( $limit );
+		$limit   = (int) ( $input['limit'] ?? 10 );
+		$after   = (int) ( $input['after'] ?? 0 );
+		$rows    = ActivityLog::list_recent( $limit, $after );
 		$objects = \Jetonomy\Author::objects_of( $rows );
 		$items   = array();
 		foreach ( $rows as $r ) {
@@ -2551,7 +2527,19 @@ class Abilities {
 				'created_at'  => $r->created_at ?? '',
 			);
 		}
-		return $items;
+		return self::short_list(
+			$items,
+			ActivityLog::count_filtered(
+				array(
+					'user_id'   => 0,
+					'action'    => '',
+					'date_from' => '',
+					'date_to'   => '',
+				)
+			),
+			$after,
+			'jetonomy-activity'
+		);
 	}
 
 	public function execute_flag_content( $input ) {
@@ -2610,8 +2598,10 @@ class Abilities {
 
 	public function execute_list_flags( $input ) {
 		$status = sanitize_text_field( $input['status'] ?? 'pending' );
-		$limit  = (int) ( $input['limit'] ?? 20 );
-		$flags  = Flag::list_by_status( $status, $limit, 0, \Jetonomy\Moderation\Moderation_Permissions::unreadable_space_ids( get_current_user_id() ) );
+		$limit  = (int) ( $input['limit'] ?? 10 );
+		$after  = (int) ( $input['after'] ?? 0 );
+		$hidden = \Jetonomy\Moderation\Moderation_Permissions::unreadable_space_ids( get_current_user_id() );
+		$flags  = Flag::list_by_status( $status, $limit, $after, $hidden );
 		$items  = array();
 		foreach ( $flags as $f ) {
 			$items[] = array(
@@ -2623,54 +2613,177 @@ class Abilities {
 				'created_at'  => $f->created_at ?? '',
 			);
 		}
-		return $items;
+		return self::short_list( $items, Flag::count_by_status( $status, $hidden ), $after, 'jetonomy-moderation' );
 	}
 
 	public function execute_search( $input ) {
 		$query  = sanitize_text_field( $input['query'] );
 		$filter = $input['filter'] ?? 'all';
-		$limit  = (int) ( $input['limit'] ?? 20 );
+		$limit  = (int) ( $input['limit'] ?? 10 );
+		$after  = (int) ( $input['after'] ?? 0 );
 
 		$adapter = Adapters\Adapter_Registry::get_search();
 		$results = array(
-			'posts'  => array(),
-			'spaces' => array(),
-			'tags'   => array(),
-			'total'  => 0,
+			'posts'       => array(),
+			'spaces'      => array(),
+			'tags'        => array(),
+			'total'       => 0,
+			'has_more'    => false,
+			'next_cursor' => null,
 		);
 
 		if ( ! $adapter ) {
 			return $results;
 		}
 
-		// Route through the public Search_Adapter::search() contract — earlier
-		// versions called private methods on the FULLTEXT implementation, which
-		// fataled at runtime and was hidden in phpstan-baseline.neon. Each
-		// dispatch passes the type the adapter understands; tags stay on the
-		// Tag model since they're not part of the search-adapter scope.
+		// One row past the page says whether there is more; search has no full count.
+		$found = array(
+			'posts'  => array(),
+			'spaces' => array(),
+			'tags'   => array(),
+		);
 		if ( in_array( $filter, array( 'all', 'posts' ), true ) ) {
-			$results['posts'] = $adapter->search( $query, 'post', null, $limit, 0 );
+			$found['posts'] = $adapter->search( $query, 'post', null, $limit + 1, $after );
 		}
 		if ( in_array( $filter, array( 'all', 'spaces' ), true ) ) {
-			$results['spaces'] = $adapter->search( $query, 'space', null, $limit, 0 );
+			$found['spaces'] = $adapter->search( $query, 'space', null, $limit + 1, $after );
 		}
 		if ( in_array( $filter, array( 'all', 'tags' ), true ) ) {
 			// Stored post_count includes topics in spaces this viewer cannot open,
 			// so show only tags with a readable topic, counted as they see them.
-			$found           = Tag::search( $query, $limit );
-			$visible         = Post::count_by_tags_visible( array_map( 'intval', array_column( $found, 'id' ) ) );
-			$results['tags'] = array();
-			foreach ( $found as $tag ) {
+			$tags    = array_slice( Tag::search( $query, $after + $limit + 1 ), $after );
+			$visible = Post::count_by_tags_visible( array_map( 'intval', array_column( $tags, 'id' ) ) );
+			foreach ( $tags as $tag ) {
 				if ( ! empty( $visible[ (int) $tag->id ] ) ) {
-					$tag->post_count   = $visible[ (int) $tag->id ];
-					$results['tags'][] = $tag;
+					$tag->post_count = $visible[ (int) $tag->id ];
+					$found['tags'][] = $tag;
 				}
 			}
 		}
 
-		$results['total'] = count( $results['posts'] ) + count( $results['spaces'] ) + count( $results['tags'] );
+		foreach ( $found as $kind => $rows ) {
+			$results['has_more'] = $results['has_more'] || count( $rows ) > $limit;
+			$rows                = array_slice( $rows, 0, $limit );
+			foreach ( $rows as $row ) {
+				$results[ $kind ][] = self::search_row( $kind, $row );
+			}
+		}
+		$results['total']       = count( $results['posts'] ) + count( $results['spaces'] ) + count( $results['tags'] );
+		$results['next_cursor'] = $results['has_more'] ? $after + $limit : null;
 
 		return $results;
+	}
+
+	/**
+	 * One search hit cut to its schema: titles as typed, topic text as a short excerpt, an anonymous author hidden.
+	 *
+	 * @param string $kind posts, spaces or tags.
+	 * @param object $row  Search row.
+	 * @return array<string, mixed>
+	 */
+	private static function search_row( string $kind, $row ): array {
+		$row = (object) $row;
+		if ( 'tags' === $kind ) {
+			return array(
+				'id'         => (int) $row->id,
+				'name'       => (string) ( $row->name ?? '' ),
+				'slug'       => (string) ( $row->slug ?? '' ),
+				'post_count' => (int) ( $row->post_count ?? 0 ),
+			);
+		}
+		if ( 'spaces' === $kind ) {
+			return array(
+				'id'    => (int) $row->id,
+				'title' => \Jetonomy\plain_text( (string) ( $row->title ?? '' ) ),
+				'slug'  => (string) ( $row->slug ?? '' ),
+				'type'  => (string) ( $row->type ?? 'forum' ),
+			);
+		}
+		$text = (string) ( $row->content_plain ?? wp_strip_all_tags( (string) ( $row->content ?? '' ) ) );
+		return array(
+			'id'          => (int) $row->id,
+			'space_id'    => (int) ( $row->space_id ?? 0 ),
+			'space_title' => \Jetonomy\plain_text( (string) ( $row->space_title ?? '' ) ),
+			'title'       => \Jetonomy\plain_text( (string) ( $row->title ?? '' ) ),
+			'excerpt'     => wp_html_excerpt( $text, 200, '…' ),
+			'author_id'   => empty( $row->is_anonymous ) ? (int) ( $row->author_id ?? 0 ) : 0,
+			'vote_score'  => (int) ( $row->vote_score ?? 0 ),
+			'reply_count' => (int) ( $row->reply_count ?? 0 ),
+			'created_at'  => (string) ( $row->created_at ?? '' ),
+		);
+	}
+
+	/**
+	 * Rows a list ability returns: 10 by default, at most 100.
+	 */
+	private static function limit_prop(): array {
+		return array(
+			'type'        => 'integer',
+			'default'     => 10,
+			'minimum'     => 1,
+			'maximum'     => 100,
+			'description' => __( 'Rows to return. Default 10, at most 100.', 'jetonomy' ),
+		);
+	}
+
+	/**
+	 * Rows a list ability skips, for the next page.
+	 */
+	private static function after_prop(): array {
+		return array(
+			'type'        => 'integer',
+			'default'     => 0,
+			'minimum'     => 0,
+			'description' => __( 'Rows to skip. For the next page send next_cursor from the last answer.', 'jetonomy' ),
+		);
+	}
+
+	/**
+	 * Output schema of a list ability.
+	 *
+	 * @param array<string, array<string, mixed>> $item Row properties.
+	 */
+	private static function list_schema( array $item ): array {
+		return array(
+			'type'       => 'object',
+			'required'   => true,
+			'properties' => array(
+				'items'       => array(
+					'type'  => 'array',
+					'items' => array(
+						'type'       => 'object',
+						'properties' => $item,
+					),
+				),
+				'total'       => array( 'type' => 'integer' ),
+				'has_more'    => array( 'type' => 'boolean' ),
+				'next_cursor' => array( 'type' => array( 'integer', 'null' ) ),
+				'more_url'    => array( 'type' => 'string' ),
+			),
+		);
+	}
+
+	/**
+	 * A list answer: the page, the full count, the next cursor and the admin screen with the whole list.
+	 *
+	 * @param array<int, array<string, mixed>> $items  Rows.
+	 * @param int                              $total  Rows in all.
+	 * @param int                              $after  Rows skipped.
+	 * @param string                           $screen Admin page slug, or '' when there is none.
+	 * @param array<string, int|string>        $args   Screen filters.
+	 */
+	private static function short_list( array $items, int $total, int $after, string $screen = '', array $args = array() ): array {
+		$next   = $after + count( $items );
+		$answer = array(
+			'items'       => $items,
+			'total'       => $total,
+			'has_more'    => $next < $total,
+			'next_cursor' => $next < $total ? $next : null,
+		);
+		if ( '' !== $screen ) {
+			$answer['more_url'] = add_query_arg( array( 'page' => $screen ) + $args, admin_url( 'admin.php' ) );
+		}
+		return $answer;
 	}
 
 	/*
