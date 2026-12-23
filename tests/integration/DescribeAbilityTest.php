@@ -24,9 +24,9 @@ class DescribeAbilityTest extends WP_UnitTestCase {
 		$d = $this->describe();
 		$this->assertSame( JETONOMY_VERSION, $d['version'] );
 		$this->assertSame(
-			array_values( array_unique( array_column( Settings::schema(), 'section' ) ) ),
+			array_merge( array_values( array_unique( array_column( Settings::schema(), 'section' ) ) ), array_keys( \Jetonomy\Settings_Groups::all() ) ),
 			array_column( $d['settings_sections'], 'id' ),
-			'every settings section, each once'
+			'every settings section and settings group, each once'
 		);
 		$kinds = array_column( $d['demo_kinds'], 'default_count', 'kind' );
 		$this->assertGreaterThan( 0, $kinds['users'] );
