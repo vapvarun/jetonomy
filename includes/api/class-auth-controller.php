@@ -786,15 +786,52 @@ class Auth_Controller extends Base_Controller {
 		 */
 		do_action( 'jetonomy_user_registered', (int) $user_id );
 
-		wp_set_current_user( (int) $user_id );
-		wp_set_auth_cookie( (int) $user_id, false, is_ssl() );
+		$refusal = self::sign_in_new_member( (int) $user_id );
+		if ( '' !== $refusal ) {
+			// Created but held (approval, a ban): nobody is signed in, and the page must not reload as if they were.
+			return rest_ensure_response(
+				array(
+					'success'   => true,
+					'signed_in' => false,
+					'message'   => $refusal,
+				)
+			);
+		}
 
 		return rest_ensure_response(
 			array(
-				'success' => true,
-				'message' => __( 'Account created. Reloading…', 'jetonomy' ),
+				'success'   => true,
+				'signed_in' => true,
+				'message'   => __( 'Account created. Reloading…', 'jetonomy' ),
 			)
 		);
+	}
+
+	/**
+	 * Sign in a member who just registered or confirmed their email, unless a sign-in gate holds them.
+	 *
+	 * A cookie set directly skips the gates a password sign-in passes: Jetonomy's ban check and core's
+	 * wp_authenticate_user filter, where other plugins hold an account (BuddyNext's admin approval).
+	 *
+	 * @param int $user_id New member.
+	 * @return string Why they are not signed in, as plain text; '' when they are.
+	 */
+	private static function sign_in_new_member( int $user_id ): string {
+		$user = get_userdata( $user_id );
+		if ( ! $user ) {
+			return __( 'Your account was created. You can log in once it is ready.', 'jetonomy' );
+		}
+		$checked = \Jetonomy\Jetonomy::instance()->reject_banned_login( $user );
+		if ( ! is_wp_error( $checked ) ) {
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core hook.
+			$checked = apply_filters( 'wp_authenticate_user', $user, '' );
+		}
+		if ( is_wp_error( $checked ) ) {
+			return wp_strip_all_tags( $checked->get_error_message() );
+		}
+		wp_set_current_user( $user_id );
+		wp_set_auth_cookie( $user_id, false, is_ssl() );
+		return '';
 	}
 
 	/**
@@ -850,8 +887,11 @@ class Auth_Controller extends Base_Controller {
 		// registered hook so Notifier sends the branded welcome email.
 		do_action( 'jetonomy_user_registered', $user_id );
 
-		wp_set_current_user( $user_id );
-		wp_set_auth_cookie( $user_id, false, is_ssl() );
+		// Confirmed, but approval (or a ban) may still hold the account: nobody is signed in, and the reason is shown.
+		$refusal = self::sign_in_new_member( $user_id );
+		if ( '' !== $refusal ) {
+			return new WP_Error( 'jetonomy_sign_in_held', $refusal, array( 'status' => 403 ) );
+		}
 
 		$redirect = \Jetonomy\base_url() . '/?verified=1';
 		wp_safe_redirect( $redirect );

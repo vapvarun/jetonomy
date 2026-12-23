@@ -587,6 +587,8 @@ These endpoints are unauthenticated and rate-limited. They are used by the headl
 
 **GET /auth/nonce** backs the frontend's automatic session recovery: when a long-lived tab's REST nonce expires (403 `rest_cookie_invalid_nonce`), the bundled `restFetch` client calls this endpoint, receives a fresh nonce minted against the still-valid login cookie, and retries the original request once - so members never lose a reply to "Cookie nonce is invalid". The endpoint re-validates the login cookie itself and sends no-cache headers; it never mints a nonce for an anonymous session.
 
+
+**POST /auth/register** signs the new member in only when every sign-in check lets them: Jetonomy's ban check and WordPress's `wp_authenticate_user` filter, where other plugins hold accounts (BuddyNext's admin approval, for example). The answer says which happened: `signed_in: true`, or `signed_in: false` with the holding plugin's own sentence in `message` (the account is still created). An email confirmation link for a held account confirms the address but answers 403 `jetonomy_sign_in_held` with that sentence instead of signing in.
 ---
 
 ## Admin

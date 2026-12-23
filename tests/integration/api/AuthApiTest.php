@@ -183,6 +183,81 @@ class AuthApiTest extends WP_UnitTestCase {
 		$this->assertNotFalse( get_user_by( 'login', 'jt_register_test' ) );
 	}
 
+	/** A sign-in gate (BuddyNext's admin approval uses wp_authenticate_user) holds a new account: created, not signed in. */
+	public function test_register_does_not_sign_in_a_held_account(): void {
+		update_option( 'users_can_register', 1 );
+		delete_transient( 'jt_auth_register_' . md5( $_SERVER['REMOTE_ADDR'] ?? 'unknown' ) );
+		wp_set_current_user( 0 );
+		$hold = static function () {
+			return new \WP_Error( 'held', 'Your account is awaiting administrator approval.' );
+		};
+		add_filter( 'wp_authenticate_user', $hold );
+
+		$response = $this->dispatch_register(
+			[
+				'username' => 'jt_register_held',
+				'email'    => 'jt_register_held@example.com',
+				'password' => 'password-1234',
+			]
+		);
+		remove_filter( 'wp_authenticate_user', $hold );
+
+		$data = $response->get_data();
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertTrue( $data['success'] );
+		$this->assertFalse( $data['signed_in'] );
+		$this->assertSame( 'Your account is awaiting administrator approval.', $data['message'] );
+		$this->assertNotFalse( get_user_by( 'login', 'jt_register_held' ), 'the account is created' );
+		$this->assertSame( 0, get_current_user_id(), 'nobody is signed in' );
+	}
+
+	/** Without a gate the new member is signed in, as before. */
+	public function test_register_signs_in_an_account_nobody_holds(): void {
+		update_option( 'users_can_register', 1 );
+		delete_transient( 'jt_auth_register_' . md5( $_SERVER['REMOTE_ADDR'] ?? 'unknown' ) );
+		wp_set_current_user( 0 );
+
+		$data = $this->dispatch_register(
+			[
+				'username' => 'jt_register_free',
+				'email'    => 'jt_register_free@example.com',
+				'password' => 'password-1234',
+			]
+		)->get_data();
+
+		$this->assertTrue( $data['signed_in'] );
+		$this->assertSame( (int) get_user_by( 'login', 'jt_register_free' )->ID, get_current_user_id() );
+	}
+
+	/** Confirming the email does not sign in an account a gate still holds: 403 with the gate's words. */
+	public function test_email_confirmation_does_not_sign_in_a_held_account(): void {
+		$user_id = self::factory()->user->create();
+		$token   = 'tok-' . wp_generate_password( 12, false );
+		update_user_meta( $user_id, '_jetonomy_pending_verification', 1 );
+		update_user_meta( $user_id, '_jetonomy_verification_token_hash', wp_hash_password( $token ) );
+		update_user_meta( $user_id, '_jetonomy_verification_token_expires', time() + 3600 );
+		wp_set_current_user( 0 );
+		$hold = static function () {
+			return new \WP_Error( 'held', 'Your account is awaiting administrator approval.' );
+		};
+		add_filter( 'wp_authenticate_user', $hold );
+
+		$request = new WP_REST_Request( 'GET', '/jetonomy/v1/auth/verify-email' );
+		$request->set_query_params(
+			[
+				'user_id' => $user_id,
+				'token'   => $token,
+			]
+		);
+		$response = $this->server->dispatch( $request );
+		remove_filter( 'wp_authenticate_user', $hold );
+
+		$this->assertSame( 403, $response->get_status() );
+		$this->assertSame( 'Your account is awaiting administrator approval.', $response->get_data()['message'] );
+		$this->assertSame( 0, get_current_user_id() );
+		$this->assertSame( '', (string) get_user_meta( $user_id, '_jetonomy_pending_verification', true ), 'the email is still confirmed' );
+	}
+
 	public function test_register_rejects_short_password(): void {
 		update_option( 'users_can_register', 1 );
 		delete_transient( 'jt_auth_register_' . md5( $_SERVER['REMOTE_ADDR'] ?? 'unknown' ) );
