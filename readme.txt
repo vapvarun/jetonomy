@@ -277,7 +277,7 @@ A demo community any site can show, category covers with a Cards layout, mature 
 * Improve  - A single topic in the REST API says whether the current member may reply, so the mobile app shows the reply field only to members who can use it.
 * Improve  - The moderation queue says why a post is held when its space reviews new posts or a moderation rule held it, not only after AI review.
 * Improve  - Labels you rename translate correctly in languages with gendered nouns: no sentence puts "this", "new", "my" or "all" right before your label.
-* Improve  - A site made private by another plugin, such as BuddyNext's private community or a membership plugin, closes the forums too: pages, search, feeds, blocks and the API.
+* Improve  - A site made private by another plugin, such as BuddyNext's private community or a membership plugin, closes the forums too: pages, search, feeds, blocks and the API. With BuddyNext, needs 1.3.5.
 * Fix      - The app can now show your first name, last name and nickname, so you can switch back to an earlier display name.
 * Fix      - Importing the demo sends no email, from Jetonomy or any other plugin, and mail to demo members is never sent later.
 * Fix      - Removing the demo asks first when your own topics or replies are inside a demo space, on the Dashboard, in WP-CLI and over REST.

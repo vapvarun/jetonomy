@@ -39,7 +39,7 @@ Every community page requires sign-in. Guests visiting `/community/` or any spac
 
 Forum blocks, shortcodes and widgets placed on other pages show nothing to guests either.
 
-**When another plugin makes the site private.** A plugin that closes the whole site (BuddyNext's private community, or a membership plugin using the `jetonomy_require_login_for_content` filter) closes the forums too, even while **Public community** is chosen. A notice under Community Access says so; your own choice is kept and comes back when that plugin opens the site again. A signed-in member the plugin holds back sees "Your account cannot open this community yet" (403), not the login page.
+**When another plugin makes the site private.** A plugin that closes the whole site (BuddyNext's private community, from BuddyNext 1.3.5, or a membership plugin using the `jetonomy_require_login_for_content` filter) closes the forums too, even while **Public community** is chosen. A notice under Community Access says so; your own choice is kept and comes back when that plugin opens the site again. A signed-in member the plugin holds back sees "Your account cannot open this community yet" (403), not the login page.
 
 Jetonomy has no sign-in, register, or lost-password pages of its own. Those are WordPress's own pages, which sit outside your community, so Private mode never blocks them. Whether guests can create an account depends on the **Anyone can register** setting under **Settings → General** in WordPress.
 
