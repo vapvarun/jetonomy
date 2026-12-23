@@ -2378,12 +2378,10 @@ class Abilities {
 		$limit   = (int) ( $input['limit'] ?? 20 );
 		$unread  = ! empty( $input['unread_only'] );
 
-		$notifications = Notification::list_for_user( $user_id, $limit );
+		// Unread is filtered in the query, before the limit, or 20 read rows hid every unread one.
+		$notifications = Notification::list_for_user_with_targets( $user_id, $limit, 0, $unread ? 'unread' : 'all' );
 		$items         = array();
 		foreach ( $notifications as $n ) {
-			if ( $unread && ! empty( $n->is_read ) ) {
-				continue;
-			}
 			$items[] = array(
 				'id'         => (int) $n->id,
 				'type'       => $n->type ?? '',

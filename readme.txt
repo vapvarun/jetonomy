@@ -270,6 +270,7 @@ Each site in a Multisite network gets its own independent community. Network act
 * Fix      - Changing one notification type's defaults through the REST API, WP-CLI or an ability keeps the other types as they were, and a Facebook App ID with letters is refused instead of saved empty.
 * Fix      - A member waiting for approval sees that reason in the sign-in box once the password is right, not "Incorrect username or password".
 * Fix      - A bio with "<" or a backslash comes back exactly as typed, in the app and on the website, and nothing typed in it can run as code.
+* Fix      - The list-notifications ability with unread only finds unread notifications behind a page of read ones, instead of returning none.
 * Dev      - New jetonomy_ability_settings_groups filter lets settings kept in their own option join get-settings and update-settings, saved all or nothing.
 
 = 2.2.2 - December 2026 =
