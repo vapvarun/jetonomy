@@ -697,12 +697,13 @@ class BuddyPress {
 
 		if ( ! $privacy_step && ! $details_step ) {
 			$this->on_group_updated( $group_id, null === $before ? null : (object) array( 'status' => $before ) ); // REST update.
-		} elseif ( $own ) {
+		} elseif ( $own && ( $details_step || Permission_Engine::is_space_admin( get_current_user_id(), (int) $this->get_linked_space( $group_id ) ) ) ) {
+			// BuddyPress lets the creator reopen the steps later, demoted or not: only a space admin may open the space.
 			// The privacy step decides ('' differs from every status). The details step always saves the group as public,
 			// which nobody chose, so there the privacy stays as it is.
 			$this->on_group_updated( $group_id, (object) array( 'status' => $privacy_step ? '' : $group->status ) );
 		} elseif ( $privacy_step ) {
-			$this->on_group_settings_updated( $group_id ); // An existing space: status before unknown, so only stricter.
+			$this->on_group_settings_updated( $group_id ); // Status before unknown, so only stricter.
 		}
 	}
 

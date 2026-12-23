@@ -370,6 +370,16 @@ class BuddyPressSyncTest extends WP_UnitTestCase {
 		$this->assertSame( 'Renamed', Space::find( $space )->title );
 	}
 
+	/** The steps can be reopened after the group was made; a creator who is no space admin any more cannot open the space. */
+	public function test_a_demoted_creator_cannot_open_the_space_from_the_steps(): void {
+		$space = $this->start_wizard_with_new_forum();
+		Space::update( $space, array( 'visibility' => 'private' ) );
+		do_action( 'groups_demote_member', 90, $this->member );
+
+		$this->save_group( 'public', array( 'group-status' => 'public' ) );
+		$this->assertSame( 'private', Space::find( $space )->visibility );
+	}
+
 	/** Card 10634790534: an existing space linked in the wizard is made stricter, never opened. */
 	public function test_an_existing_space_linked_in_the_wizard_is_never_opened(): void {
 		$space = $this->linked_space( 'active' );
