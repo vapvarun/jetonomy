@@ -160,12 +160,7 @@ class Tags_Handler {
 			wp_send_json_error( __( 'No tags selected.', 'jetonomy' ) );
 		}
 
-		$deleted = 0;
-		foreach ( $ids as $id ) {
-			if ( Tag::delete_with_relations( $id ) ) {
-				++$deleted;
-			}
-		}
+		$deleted = self::delete_many( $ids );
 
 		wp_send_json_success(
 			array(
@@ -177,5 +172,25 @@ class Tags_Handler {
 				),
 			)
 		);
+	}
+
+	/**
+	 * Delete tags and take them off their topics. The Tags screen and the bulk-delete-tags ability both run this.
+	 *
+	 * @since 2.2.3
+	 *
+	 * @param int[] $ids     Tag ids.
+	 * @param bool  $dry_run Count what exists and change nothing.
+	 * @return int Tags deleted, or on a dry run the tags that would be.
+	 */
+	public static function delete_many( array $ids, bool $dry_run = false ): int {
+		$deleted = 0;
+		foreach ( $ids as $id ) {
+			// A missing id is not counted: the delete itself answers true for one.
+			if ( Tag::find( (int) $id ) && ( $dry_run || Tag::delete_with_relations( (int) $id ) ) ) {
+				++$deleted;
+			}
+		}
+		return $deleted;
 	}
 }

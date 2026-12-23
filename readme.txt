@@ -126,7 +126,7 @@ The trust level system is your best spam defense. New accounts can post, but the
 
 **Developer Tools**
 - 87 REST routes (119 method-endpoints) at `/wp-json/jetonomy/v1/`
-- 60 abilities registered with the WordPress Abilities API (WP 6.9+)
+- 75 abilities registered with the WordPress Abilities API (WP 6.9+), 76 with FluentCommunity
 - 309 action hooks and filters for customization (131 actions, 178 filters)
 - WP-CLI commands for trust level management and imports
 - Template overrides: drop files in `your-theme/jetonomy/` to override any view
@@ -267,7 +267,8 @@ Each site in a Multisite network gets its own independent community. Network act
 = 2.2.3 - Unreleased =
 
 * New      - Site admins and their AI assistant can describe the community, change settings, finish setup and add or remove the sample content through WordPress abilities, with a preview and a confirm step before risky changes; abilities are now for admins only.
-* New      - Admins' AI assistants can now run the admin screens' everyday jobs through abilities: categories, spaces, members, access rules, join requests, invites, bans, trust levels, tags and edits to topics and replies, plus Pro's badges, moderation rules, custom fields, webhooks, site announcements, attachment files, AI, digest and space SEO.
+* New      - Admins' AI assistants can now run the admin screens' everyday jobs through abilities: categories, spaces, members, access rules, join requests, invites, bans, trust levels, tags, edits to topics and replies, ordering, bulk changes, email templates and tests, link repair and the BuddyPress and FluentCommunity settings, plus Pro's badges, moderation rules, custom fields, webhooks, site announcements, attachment files, AI, digest, space SEO and polls.
+* Improve  - Bulk and permanent deletes through abilities first say how many items they change and need a confirm, and get-settings explains each setting of a section.
 * Improve  - Ability lists answer 10 rows by default and at most 100, with the total, whether there are more and a link to the admin screen; edits answer the values they replaced.
 * Improve  - The site admin's AI tools are offered every ability, reports and private messages included; sending a private message or adding a webhook needs a confirm step.
 * Fix      - Changing one notification type's defaults through the REST API, WP-CLI or an ability keeps the other types as they were, and a Facebook App ID with letters is refused instead of saved empty.

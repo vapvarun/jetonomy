@@ -148,15 +148,30 @@ class Settings_Handler {
 			wp_send_json_error( __( 'Permission denied.', 'jetonomy' ) );
 		}
 
-		$type        = sanitize_key( wp_unslash( $_POST['type'] ?? '' ) );
-		$admin_email = get_option( 'admin_email' );
+		$sent = self::send_test( sanitize_key( wp_unslash( $_POST['type'] ?? '' ) ) );
+		if ( is_wp_error( $sent ) ) {
+			wp_send_json_error( $sent->get_error_message() );
+		}
+		wp_send_json_success( array( 'message' => $sent ) );
+	}
+
+	/**
+	 * Send a test email to the site admin address: the plain test, or one notification type with sample content.
+	 * The Email tab and the send-test-email ability both send through here.
+	 *
+	 * @since 2.2.3
+	 *
+	 * @param string $type Notification type, or '' for the plain test.
+	 * @return string|\WP_Error What was sent and to whom.
+	 */
+	public static function send_test( string $type ) {
+		$admin_email = (string) get_option( 'admin_email' );
 
 		// Generic test when no type specified.
 		if ( '' === $type || ! isset( self::sample_fixtures()[ $type ] ) ) {
 			// Route through the registered Email_Adapter so the admin tests
-			// the same path production traffic uses. Earlier versions called
-			// wp_mail() directly, which bypassed any Pro Mailgun / SES /
-			// Postmark adapter and defeated the whole point of "test email".
+			// the same path production traffic uses (a Pro Mailgun / SES /
+			// Postmark adapter included), not wp_mail() directly.
 			$adapter = \Jetonomy\Adapters\Adapter_Registry::get_email();
 			$body    = sprintf( /* translators: %s: product name shown in wp-admin (default "Jetonomy"). */ __( 'This is a test email from your %s forum plugin. If you received this, email is working correctly.', 'jetonomy' ), \Jetonomy\Admin\Admin::brand_name() );
 			$subject = sprintf( /* translators: %s: product name shown in wp-admin (default "Jetonomy"). */ __( '%s Test Email', 'jetonomy' ), \Jetonomy\Admin\Admin::brand_name() );
@@ -165,24 +180,17 @@ class Settings_Handler {
 				: wp_mail( $admin_email, $subject, $body );
 
 			if ( $result ) {
-				wp_send_json_success(
-					array(
-						/* translators: %s: admin email */
-						'message' => sprintf( __( 'Test email sent to %s.', 'jetonomy' ), $admin_email ),
-					)
-				);
+				/* translators: %s: admin email */
+				return sprintf( __( 'Test email sent to %s.', 'jetonomy' ), $admin_email );
 			}
-			wp_send_json_error( __( 'Failed to send test email. Check your WordPress email configuration.', 'jetonomy' ) );
+			return new \WP_Error( 'jetonomy_email_failed', __( 'Failed to send test email. Check your WordPress email configuration.', 'jetonomy' ), array( 'status' => 500 ) );
 		}
 
-		// Type-specific preview — route through the Notifier so the admin's
-		// template overrides, branded HTML, and List-Unsubscribe headers all
-		// apply exactly as they would in production. wp_get_current_user()
-		// inside a logged-in admin-ajax request always returns a WP_User,
-		// so no null-check needed after the fallback.
+		// Type-specific preview - through the Notifier, so the admin's template
+		// overrides, branded HTML and List-Unsubscribe headers apply as in production.
 		$admin_user = get_user_by( 'email', $admin_email ) ?: wp_get_current_user();
 		if ( '' === (string) $admin_user->user_email ) {
-			wp_send_json_error( __( 'No admin recipient to send to.', 'jetonomy' ) );
+			return new \WP_Error( 'jetonomy_no_recipient', __( 'No admin recipient to send to.', 'jetonomy' ), array( 'status' => 400 ) );
 		}
 
 		$fixture = self::sample_fixtures()[ $type ];
@@ -191,30 +199,20 @@ class Settings_Handler {
 		// The token is a placeholder: the link it carries simply fails verification.
 		if ( 'verification' === $type ) {
 			Notifier::send_verification_email( (int) $admin_user->ID, 'preview' );
-			wp_send_json_success(
-				array(
-					/* translators: 1: type label, 2: recipient email */
-					'message' => sprintf( __( 'Preview (%1$s) sent to %2$s.', 'jetonomy' ), $type, $admin_user->user_email ),
-				)
+		} else {
+			Notifier::send_email_notification(
+				(int) $admin_user->ID,
+				$fixture['type'] ?? $type,
+				$fixture['message'],
+				'preview',
+				0,
+				$fixture['url'],
+				self::sample_extra() + array( 'email_template' => $type )
 			);
 		}
 
-		Notifier::send_email_notification(
-			(int) $admin_user->ID,
-			$fixture['type'] ?? $type,
-			$fixture['message'],
-			'preview',
-			0,
-			$fixture['url'],
-			self::sample_extra() + array( 'email_template' => $type )
-		);
-
-		wp_send_json_success(
-			array(
-				/* translators: 1: type label, 2: recipient email */
-				'message' => sprintf( __( 'Preview (%1$s) sent to %2$s.', 'jetonomy' ), $type, $admin_user->user_email ),
-			)
-		);
+		/* translators: 1: type label, 2: recipient email */
+		return sprintf( __( 'Preview (%1$s) sent to %2$s.', 'jetonomy' ), $type, $admin_user->user_email );
 	}
 
 	/**
@@ -228,38 +226,43 @@ class Settings_Handler {
 			wp_send_json_error( __( 'Permission denied.', 'jetonomy' ) );
 		}
 
-		$type = sanitize_key( wp_unslash( $_POST['type'] ?? '' ) );
-		if ( ! isset( self::sample_fixtures()[ $type ] ) ) {
-			wp_send_json_error( __( 'Unknown notification type.', 'jetonomy' ) );
+		$preview = self::preview(
+			sanitize_key( wp_unslash( $_POST['type'] ?? '' ) ),
+			isset( $_POST['subject'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['subject'] ) ) : '',
+			isset( $_POST['body'] ) ? wp_kses_post( wp_unslash( (string) $_POST['body'] ) ) : ''
+		);
+		if ( is_wp_error( $preview ) ) {
+			wp_send_json_error( $preview->get_error_message() );
 		}
+		wp_send_json_success( $preview );
+	}
 
-		$subject_override = isset( $_POST['subject'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['subject'] ) ) : '';
-		$body_override    = isset( $_POST['body'] ) ? wp_kses_post( wp_unslash( (string) $_POST['body'] ) ) : '';
-		$fixture          = self::sample_fixtures()[ $type ];
-
-		$user = wp_get_current_user();
-
+	/**
+	 * One notification email as members get it, filled with sample content. An empty subject or body uses the shipped default.
+	 *
+	 * @since 2.2.3
+	 *
+	 * @param string $type    Notification type.
+	 * @param string $subject Subject to try (clean), or '' for the default.
+	 * @param string $body    Body to try (clean), or '' for the default.
+	 * @return array{subject: string, html: string}|\WP_Error
+	 */
+	public static function preview( string $type, string $subject = '', string $body = '' ) {
+		if ( ! isset( self::sample_fixtures()[ $type ] ) ) {
+			return new \WP_Error( 'jetonomy_unknown_email', __( 'Unknown notification type.', 'jetonomy' ), array( 'status' => 400 ) );
+		}
+		$fixture      = self::sample_fixtures()[ $type ];
+		$user         = wp_get_current_user();
 		$placeholders = Notifier::email_placeholders( $user, $fixture['type'] ?? $type, $fixture['message'], $fixture['url'], self::sample_extra() );
 
-		// A blank field previews the default the send path uses for it.
+		// Fall back to the shipped default for any field the caller left blank.
 		$default = Notifier::get_default_template( $type );
-		$subject = strtr( '' !== $subject_override ? $subject_override : ( '' !== $default['subject'] ? $default['subject'] : '[{site}] {message}' ), $placeholders );
-		$body    = '' !== $body_override ? strtr( $body_override, $placeholders ) : ( '' !== $default['body'] ? strtr( $default['body'], $placeholders ) : $fixture['message'] );
+		$subject = strtr( '' !== $subject ? $subject : ( '' !== $default['subject'] ? $default['subject'] : '[{site}] {message}' ), $placeholders );
+		$body    = '' !== $body ? strtr( $body, $placeholders ) : ( '' !== $default['body'] ? strtr( $default['body'], $placeholders ) : $fixture['message'] );
 
-		$html = Notifier::render_email_template(
-			$fixture['type'] ?? $type,
-			$body,
-			$user,
-			'',
-			$fixture['url'],
-			self::sample_extra()
-		);
-
-		wp_send_json_success(
-			array(
-				'subject' => $subject,
-				'html'    => $html,
-			)
+		return array(
+			'subject' => $subject,
+			'html'    => Notifier::render_email_template( $fixture['type'] ?? $type, $body, $user, '', $fixture['url'], self::sample_extra() ),
 		);
 	}
 
@@ -281,34 +284,49 @@ class Settings_Handler {
 			wp_send_json_error( __( 'Permission denied.', 'jetonomy' ) );
 		}
 
-		$type = sanitize_key( wp_unslash( $_POST['type'] ?? '' ) );
-		if ( '' === $type ) {
-			wp_send_json_error( __( 'Unknown notification type.', 'jetonomy' ) );
+		$reset = self::reset_template( sanitize_key( wp_unslash( $_POST['type'] ?? '' ) ) );
+		if ( is_wp_error( $reset ) ) {
+			wp_send_json_error( $reset->get_error_message() );
 		}
+		wp_send_json_success(
+			array(
+				'message' => __( 'Reset to default.', 'jetonomy' ),
+				'subject' => $reset['subject'],
+				'body'    => $reset['body'],
+			)
+		);
+	}
 
-		$defaults = Notifier::get_default_template( $type );
-		// `get_default_template()` returns ['subject' => '', 'body' => '']
-		// for unknown types — guard so we don't drop arbitrary attacker-
-		// supplied keys from the option.
+	/**
+	 * Remove the owner's text for one email type, so it sends the shipped default again.
+	 *
+	 * @since 2.2.3
+	 *
+	 * @param string $type Notification type.
+	 * @return array{subject: string, body: string, previous: array{subject: string, body: string}|null}|\WP_Error The default now in use, and the owner's text it replaced.
+	 */
+	public static function reset_template( string $type ) {
+		$defaults = '' === $type ? array(
+			'subject' => '',
+			'body'    => '',
+		) : Notifier::get_default_template( $type );
+		// get_default_template() returns empty strings for an unknown type.
 		if ( '' === $defaults['subject'] && '' === $defaults['body'] ) {
-			wp_send_json_error( __( 'Unknown notification type.', 'jetonomy' ) );
+			return new \WP_Error( 'jetonomy_unknown_email', __( 'Unknown notification type.', 'jetonomy' ), array( 'status' => 400 ) );
 		}
 
 		$templates = get_option( 'jetonomy_email_templates', array() );
-		if ( ! is_array( $templates ) ) {
-			$templates = array();
-		}
-		if ( isset( $templates[ $type ] ) ) {
+		$templates = is_array( $templates ) ? $templates : array();
+		$previous  = isset( $templates[ $type ] ) && is_array( $templates[ $type ] ) ? $templates[ $type ] : null;
+		if ( null !== $previous ) {
 			unset( $templates[ $type ] );
 			update_option( 'jetonomy_email_templates', $templates );
 		}
 
-		wp_send_json_success(
-			array(
-				'message' => __( 'Reset to default.', 'jetonomy' ),
-				'subject' => $defaults['subject'],
-				'body'    => $defaults['body'],
-			)
+		return array(
+			'subject'  => (string) $defaults['subject'],
+			'body'     => (string) $defaults['body'],
+			'previous' => $previous,
 		);
 	}
 

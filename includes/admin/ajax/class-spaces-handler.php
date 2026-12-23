@@ -713,6 +713,30 @@ class Spaces_Handler {
 		if ( ! $rule || (int) $rule->space_id !== $space_id ) {
 			wp_send_json_error( __( 'Access rule not found.', 'jetonomy' ) );
 		}
+		$synced = self::sync_rule_members( $space_id, $rule );
+
+		wp_send_json_success(
+			array(
+				/* translators: 1: number of members synced. 2: member label, singular or plural to match the number (e.g. "member" / "members"). */
+				'message' => sprintf( _n( 'Synced %1$d existing %2$s.', 'Synced %1$d existing %2$s.', $synced, 'jetonomy' ), $synced, \Jetonomy\count_noun( $synced, 'member' ) ),
+				'synced'  => $synced,
+			)
+		);
+	}
+
+	/**
+	 * Put every member who already holds an access rule's level on the space roster. The Access tab's Sync button
+	 * and the sync-access-rule ability both run this. The level and the roster role come from the STORED rule.
+	 *
+	 * @since 2.2.3
+	 *
+	 * @param int    $space_id Space id.
+	 * @param object $rule     Stored access rule of that space.
+	 * @param bool   $dry_run  Count who would be added and change nothing.
+	 * @return int Members added, or on a dry run the members who would be.
+	 */
+	public static function sync_rule_members( int $space_id, object $rule, bool $dry_run = false ): int {
+		$rule_value = (string) $rule->rule_value;
 		$space_role = AccessRule::cap_space_role( (string) $rule->grants, (string) $rule->space_role, (string) $rule->rule_type );
 
 		// Find the adapter that owns this level.
@@ -751,6 +775,10 @@ class Spaces_Handler {
 							// defaulted to 'manual' and was permanently exempt
 							// from the deactivation sweep - the backfilled members
 							// the button exists for never got cleaned up.
+							if ( $dry_run ) {
+								++$synced;
+								break;
+							}
 							$add_result = SpaceMember::add( $space_id, $user_id, $space_role, 'tier' );
 							if ( ! is_wp_error( $add_result ) ) {
 								++$synced;
@@ -763,13 +791,7 @@ class Spaces_Handler {
 			++$paged;
 		} while ( $batch === $per_page );
 
-		wp_send_json_success(
-			array(
-				/* translators: 1: number of members synced. 2: member label, singular or plural to match the number (e.g. "member" / "members"). */
-				'message' => sprintf( _n( 'Synced %1$d existing %2$s.', 'Synced %1$d existing %2$s.', $synced, 'jetonomy' ), $synced, \Jetonomy\count_noun( $synced, 'member' ) ),
-				'synced'  => $synced,
-			)
-		);
+		return $synced;
 	}
 
 	/**

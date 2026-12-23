@@ -56,15 +56,37 @@ class Content_Handler {
 			wp_send_json_error( __( 'Nothing selected.', 'jetonomy' ) );
 		}
 
+		wp_send_json_success( array( 'deleted' => self::delete_permanently( $type, $ids ) ) );
+	}
+
+	/**
+	 * Delete topics or replies for good. The Content screen and the delete-content-permanently ability both run this.
+	 *
+	 * @since 2.2.3
+	 *
+	 * @param string $type    'post' or 'reply'.
+	 * @param int[]  $ids     Item ids.
+	 * @param bool   $dry_run Count what exists and change nothing.
+	 * @return int Items deleted, or on a dry run the items that would be.
+	 */
+	public static function delete_permanently( string $type, array $ids, bool $dry_run = false ): int {
 		$deleted = 0;
 		foreach ( $ids as $id ) {
+			$id = (int) $id;
+			// One lookup per id, at most the 100 one call accepts. A missing id is not counted.
+			if ( ! ( 'post' === $type ? Post::find( $id ) : Reply::find( $id ) ) ) {
+				continue;
+			}
+			if ( $dry_run ) {
+				++$deleted;
+				continue;
+			}
 			$result = 'post' === $type ? Post::delete( $id ) : Reply::delete( $id );
 			if ( true === $result ) {
 				++$deleted;
 			}
 		}
-
-		wp_send_json_success( array( 'deleted' => $deleted ) );
+		return $deleted;
 	}
 
 	public function ajax_update_post(): void {
@@ -226,17 +248,40 @@ class Content_Handler {
 		// pending flags and fire the canonical action just like single-item ones.
 		// $action is validated against the STATUS_TO_ACTION keys above, so the
 		// lookup always resolves.
-		$obj_type   = 'post' === $type ? 'post' : 'reply';
-		$mod_action = self::STATUS_TO_ACTION[ $action ];
-		$actor_id   = get_current_user_id();
-		$updated    = 0;
+		wp_send_json_success( array( 'updated' => self::set_status( 'post' === $type ? 'post' : 'reply', $ids, $action ) ) );
+	}
+
+	/**
+	 * Move topics or replies to trash, spam or published, through the moderation choke-point, so pending flags
+	 * resolve and the canonical action fires as for one item. The Content screen and the bulk-content-action
+	 * ability both run this.
+	 *
+	 * @since 2.2.3
+	 *
+	 * @param string $obj_type 'post' or 'reply'.
+	 * @param int[]  $ids      Item ids.
+	 * @param string $action   'trash', 'spam' or 'publish'.
+	 * @param bool   $dry_run  Count what exists and change nothing.
+	 * @return int Items changed, or on a dry run the items that would be.
+	 */
+	public static function set_status( string $obj_type, array $ids, string $action, bool $dry_run = false ): int {
+		$mod_action = self::STATUS_TO_ACTION[ $action ] ?? null;
+		if ( null === $mod_action ) {
+			return 0;
+		}
+		$actor_id = get_current_user_id();
+		$updated  = 0;
 		foreach ( $ids as $id ) {
+			$id = (int) $id;
+			if ( $dry_run ) {
+				$updated += ( 'post' === $obj_type ? Post::find( $id ) : Reply::find( $id ) ) ? 1 : 0;
+				continue;
+			}
 			$result = Moderation_Service::system_set_object_status( $obj_type, $id, $mod_action, $actor_id );
 			if ( ! is_wp_error( $result ) ) {
 				++$updated;
 			}
 		}
-
-		wp_send_json_success( array( 'updated' => $updated ) );
+		return $updated;
 	}
 }

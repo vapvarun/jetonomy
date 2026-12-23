@@ -93,10 +93,24 @@ These abilities run the same REST route the admin screen uses, so they follow th
 | Moderation | `resolve-flag`, `list-bans`, `ban-member`, `unban-member`, `set-trust-level` |
 | Tags | `list-tags`, `create-tag`, `update-tag`, `delete-tag`. A tag on no topic is not listed; the Tags screen shows it |
 | Maintenance | `recount` |
+| Ordering | `reorder-categories` (top level, or one parent's subcategories), `reorder-spaces` |
+| Bulk changes | `bulk-content-action` (trash, spam or publish), `delete-content-permanently`, `bulk-delete-tags`, at most 100 ids |
+| Members, more | `sync-access-rule` (add everyone holding the rule's level), `follow-all-spaces` (one member follows every space, or one category's) |
+| Email | `list-email-templates`, `get-email-template`, `update-email-template`, `reset-email-template`, `preview-email`, `send-test-email` |
+| Site | `repair-links` (rebuild address rules), `get-activity-export-link` (the Activity screen with filters set; Export CSV there downloads the rows) |
+| Integrations | `run-fluent-community-backfill`, when FluentCommunity is active |
+
+The jobs no REST route does (ordering, bulk changes, email, links) run the same method their screen runs. A row adds `callback` in place of `route` for those.
+
+**Counts before bulk changes.** `bulk-content-action`, `delete-content-permanently`, `bulk-delete-tags`, `sync-access-rule` and `follow-all-spaces` take `dry_run: true`, which answers `changed`, the number of items it would change, and changes nothing. Without `dry_run` they need `confirm: true`; a call without it is refused with the same number in `would_change`, so the owner is asked about a real count. Ids that do not exist are not counted. No ability deletes a member account.
+
+**Email templates.** `update-email-template` uses the Email tab's rules: a plain-text subject and a body with safe HTML. A field left out keeps what is there now; both empty sends the default again.
 
 All are under `jetonomy/`. Add a row with the `jetonomy_abilities_rest_table` filter: a label, description, method, route with `{name}` placeholders, input props, and optional `read_route`, `destructive`, `confirm` (`sends` or `member`), `open_world` and `list`.
 
 **Lists are short.** Every list ability answers 10 rows by default and at most 100. The screen-job lists above take `per_page` and `page`; the community lists (`list-posts`, `list-replies`, `list-spaces`, `list-space-members`, `list-notifications`, `get-activity`, `list-flags`, `search`) take `limit` and `after`, and answer `next_cursor`, the `after` for the next page. Search has no full count: its `total` counts the rows in the answer and `has_more` says whether a kind has more. The community lists answer `items`, except search, which keeps `posts`, `spaces` and `tags`. Each row carries only the fields its output schema names, long member text is cut to about 200 characters, and the answer adds `total` (when the route counts), `has_more` and `more_url`, the admin screen with the full list.
+
+**Settings explained.** `get-settings` answers values only. Send `section` (such as `general`, `email`, `appearance`, or a group like `buddypress` and `fluent_community`) for that section's values plus `details`: each key's label, type, default, choices, and whether a change needs `confirm`. The BuddyPress and FluentCommunity tabs are settings groups, so `update-settings` changes them as `buddypress:broadcast` or `fluent_community:space_pairs`; replacing the pairs needs `confirm: true`.
 
 **Edits answer what they replaced.** An update whose route can be read first answers `previous` (the old value of each field sent) beside `item`.
 
@@ -109,7 +123,7 @@ Pro adds abilities under `jetonomy-pro/` covering its extensions:
 | Area | Abilities |
 |------|-----------|
 | Messaging | `list-conversations`, `get-conversation`, `send-message` |
-| Polls | `create-poll`, `vote-poll`, `get-poll-results` |
+| Polls | `create-poll`, `vote-poll`, `get-poll-results`, `update-poll` (close, reopen, results visibility) |
 | Reactions | `get-reactions`, `add-reaction` |
 | Badges | `list-badges`, `get-user-badges`, `award-badge` |
 | Custom fields | `list-custom-fields`, `set-custom-field` |

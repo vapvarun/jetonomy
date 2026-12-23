@@ -626,7 +626,7 @@ class Settings {
 	 *
 	 * @return array<string, mixed>
 	 */
-	private static function defaults(): array {
+	public static function defaults(): array {
 		$input = self::effective( array() );
 		foreach ( self::sections() as $marker ) {
 			$input[ $marker ] = self::marker_default( $marker );

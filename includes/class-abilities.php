@@ -132,7 +132,8 @@ class Abilities {
 							? __( 'Must be true. This changes what a member can do or see, so ask the site owner first.', 'jetonomy' )
 							: __( 'Must be true. This removes or overwrites something, so ask the site owner first.', 'jetonomy' ) ),
 					// On the property: these schemas mark required per property, and core honours it in either style.
-					'required'    => true,
+					// A row with dry_run checks confirm itself, so a dry run needs none.
+					'required'    => ! Route_Abilities::previews( $name ),
 				);
 			}
 			// An ability with no required input may be run with none (the run route sends null).
@@ -255,6 +256,117 @@ class Abilities {
 			static fn( array $def ): array => array_diff_key( $def, array_flip( array( 'section', 'secret', 'confirm' ) ) ),
 			self::all_settings_schema()
 		);
+	}
+
+	/**
+	 * A short English name for each setting key, for get-settings details. Machine-facing like the rest of this file, so it names the default nouns.
+	 *
+	 * @since 2.2.3
+	 *
+	 * @return array<string, string> Key => label.
+	 */
+	public static function setting_labels(): array {
+		return array(
+			'base_slug'                     => __( 'Community base URL', 'jetonomy' ),
+			'community_title'               => __( 'Community title', 'jetonomy' ),
+			'terms_url'                     => __( 'Terms of service URL', 'jetonomy' ),
+			'privacy_url'                   => __( 'Privacy policy URL', 'jetonomy' ),
+			'support_url'                   => __( 'Support URL', 'jetonomy' ),
+			'posts_per_page'                => __( 'Topics per page', 'jetonomy' ),
+			'activity_log_retention_days'   => __( 'Keep activity log entries for (days)', 'jetonomy' ),
+			'replies_per_page'              => __( 'Replies per page', 'jetonomy' ),
+			'default_space_type'            => __( 'Default space type', 'jetonomy' ),
+			'guest_read'                    => __( 'Public community (visitors can read)', 'jetonomy' ),
+			'front_page'                    => __( 'Show the community home on the site front page', 'jetonomy' ),
+			'guest_private_teasers'         => __( 'Show visitors the titles of private spaces', 'jetonomy' ),
+			'frontend_space_creation_roles' => __( 'Roles that can create spaces on the site', 'jetonomy' ),
+			'require_email_verification'    => __( 'New members confirm their email before posting', 'jetonomy' ),
+			'allow_space_admin_purge'       => __( 'Space admins can delete their space with its content', 'jetonomy' ),
+			'remove_data_on_uninstall'      => __( 'Remove all community data when the plugin is deleted', 'jetonomy' ),
+			'erase_content_on_delete'       => __( 'Erase a member\'s content when their account is deleted', 'jetonomy' ),
+			'trust_thresholds'              => __( 'Trust level thresholds', 'jetonomy' ),
+			'trust_level_names'             => __( 'Trust level names', 'jetonomy' ),
+			'moderators_can_ban'            => __( 'Moderators can ban members', 'jetonomy' ),
+			'member_name_display'           => __( 'Member names', 'jetonomy' ),
+			'rate_limits'                   => __( 'Posting rate limits', 'jetonomy' ),
+			'reputation_points'             => __( 'Reputation points per action', 'jetonomy' ),
+			'email_from_name'               => __( 'Email from name', 'jetonomy' ),
+			'email_from_email'              => __( 'Email from address', 'jetonomy' ),
+			'email_logo_url'                => __( 'Email logo', 'jetonomy' ),
+			'email_footer_text'             => __( 'Email footer text', 'jetonomy' ),
+			'verification_reminder_hours'   => __( 'Email verification reminder (hours)', 'jetonomy' ),
+			'notification_defaults'         => __( 'Notification defaults for new members', 'jetonomy' ),
+			'accent_color'                  => __( 'Accent color', 'jetonomy' ),
+			'logo_url'                      => __( 'Logo URL', 'jetonomy' ),
+			'text_color'                    => __( 'Text color', 'jetonomy' ),
+			'bg_color'                      => __( 'Background color', 'jetonomy' ),
+			'bg_subtle_color'               => __( 'Subtle background color', 'jetonomy' ),
+			'border_color'                  => __( 'Border color', 'jetonomy' ),
+			'layout_density'                => __( 'Layout density', 'jetonomy' ),
+			'subcategory_layout'            => __( 'Subcategory layout', 'jetonomy' ),
+			'custom_css'                    => __( 'Custom CSS', 'jetonomy' ),
+			'container_width'               => __( 'Container width', 'jetonomy' ),
+			'container_width_custom'        => __( 'Custom container width (px)', 'jetonomy' ),
+			'padding_preset'                => __( 'Page padding', 'jetonomy' ),
+			'sidebar_widgets'               => __( 'Sidebar widgets', 'jetonomy' ),
+			'captcha_provider'              => __( 'Anti-spam provider', 'jetonomy' ),
+			'captcha_site_key'              => __( 'Anti-spam site key', 'jetonomy' ),
+			'captcha_secret_key'            => __( 'Anti-spam secret key', 'jetonomy' ),
+			'captcha_score_threshold'       => __( 'Anti-spam score threshold', 'jetonomy' ),
+			'seo_post_title'                => __( 'Topic page title pattern', 'jetonomy' ),
+			'seo_space_title'               => __( 'Space page title pattern', 'jetonomy' ),
+			'seo_schema'                    => __( 'Structured data (schema.org)', 'jetonomy' ),
+			'seo_sitemap'                   => __( 'Include community pages in the XML sitemap', 'jetonomy' ),
+			'seo_noindex_profiles'          => __( 'Noindex member profile pages', 'jetonomy' ),
+			'seo_noindex_search'            => __( 'Noindex search result pages', 'jetonomy' ),
+			'seo_twitter_handle'            => __( 'Twitter / X handle', 'jetonomy' ),
+			'seo_default_og_image'          => __( 'Default share image', 'jetonomy' ),
+			'fb_app_id'                     => __( 'Facebook app ID', 'jetonomy' ),
+			'fb_app_secret'                 => __( 'Facebook app secret', 'jetonomy' ),
+			'space_label_singular'          => __( 'Name for one space', 'jetonomy' ),
+			'space_label_plural'            => __( 'Name for several spaces', 'jetonomy' ),
+			'topic_label_singular'          => __( 'Name for one topic', 'jetonomy' ),
+			'topic_label_plural'            => __( 'Name for several topics', 'jetonomy' ),
+			'reply_label_singular'          => __( 'Name for one reply', 'jetonomy' ),
+			'reply_label_plural'            => __( 'Name for several replies', 'jetonomy' ),
+			'member_label_singular'         => __( 'Name for one member', 'jetonomy' ),
+			'member_label_plural'           => __( 'Name for several members', 'jetonomy' ),
+			'category_label_singular'       => __( 'Name for one category', 'jetonomy' ),
+			'category_label_plural'         => __( 'Name for several categories', 'jetonomy' ),
+		);
+	}
+
+	/**
+	 * What each setting is: label, type, default, choices, and whether a change needs confirm or is a secret.
+	 *
+	 * @param string[] $keys Setting keys.
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function setting_details( array $keys ): array {
+		$schema   = self::all_settings_schema();
+		$labels   = self::setting_labels();
+		$defaults = Settings::defaults();
+		$out      = array();
+		foreach ( $keys as $key ) {
+			$def    = (array) ( $schema[ $key ] ?? array() );
+			$detail = array(
+				'label'   => $labels[ $key ] ?? (string) ( $def['label'] ?? $def['description'] ?? $key ),
+				'type'    => $def['type'] ?? 'string',
+				'default' => $defaults[ $key ] ?? ( $def['default'] ?? null ),
+			);
+			if ( isset( $def['enum'] ) ) {
+				$detail['choices'] = array_values( (array) $def['enum'] );
+			}
+			if ( ! empty( $def['confirm'] ) ) {
+				$detail['confirm'] = true;
+			}
+			if ( ! empty( $def['secret'] ) ) {
+				$detail['secret']  = true;
+				$detail['default'] = '';
+			}
+			$out[ $key ] = $detail;
+		}
+		return $out;
 	}
 
 	/**
@@ -381,12 +493,12 @@ class Abilities {
 			'jetonomy/get-settings',
 			array(
 				'label'               => __( 'Get Community Settings', 'jetonomy' ),
-				'description'         => __( 'Every Jetonomy setting the settings screen saves, as it is used now: a key never saved reads as its default, and secrets are masked.', 'jetonomy' ),
+				'description'         => __( 'Every Jetonomy setting the settings screen saves, as it is used now: a key never saved reads as its default, and secrets are masked. Send section for that section only, with details on each key: label, type, default, choices and whether a change needs confirm.', 'jetonomy' ),
 				'category'            => 'jetonomy-admin',
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(
-						'keys' => array(
+						'keys'    => array(
 							'type'        => 'array',
 							'description' => __( 'Only these settings. Leave out for all.', 'jetonomy' ),
 							'items'       => array(
@@ -394,18 +506,39 @@ class Abilities {
 								'enum' => array_keys( self::all_settings_schema() ),
 							),
 						),
+						'section' => array(
+							'type'        => 'string',
+							'enum'        => array_values( array_unique( array_column( self::all_settings_schema(), 'section' ) ) ),
+							'description' => __( 'Only this section, with details on each key.', 'jetonomy' ),
+						),
 					),
 				),
 				'output_schema'       => array(
 					'type'       => 'object',
-					'properties' => array( 'settings' => $values ),
+					'properties' => array(
+						'settings' => $values,
+						'details'  => array(
+							'type'                 => 'object',
+							'description'          => __( 'With section: key => label, type, default, choices, confirm, secret.', 'jetonomy' ),
+							'additionalProperties' => array( 'type' => 'object' ),
+						),
+					),
 				),
 				'execute_callback'    => static function ( $input = array() ) {
-					$keys = isset( $input['keys'] ) ? array_values( (array) $input['keys'] ) : null;
+					$keys    = isset( $input['keys'] ) ? array_values( (array) $input['keys'] ) : null;
+					$section = isset( $input['section'] ) ? (string) $input['section'] : '';
+					if ( '' !== $section ) {
+						$in_section = array_keys( wp_list_filter( self::all_settings_schema(), array( 'section' => $section ) ) );
+						$keys       = null === $keys ? $in_section : array_values( array_intersect( $keys, $in_section ) );
+					}
 					$own  = null === $keys ? null : array_values( array_diff( $keys, array_keys( Settings_Groups::only_group_keys( array_flip( $keys ) ) ) ) );
-					return array(
+					$answer = array(
 						'settings' => ( null === $own || $own ? Settings::read( $own ) : array() ) + Settings_Groups::read( $keys ),
 					);
+					if ( '' !== $section ) {
+						$answer['details'] = self::setting_details( (array) $keys );
+					}
+					return $answer;
 				},
 				'permission_callback' => static fn() => current_user_can( 'manage_options' ),
 				'meta'                => array(

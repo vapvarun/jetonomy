@@ -58,6 +58,15 @@ class Route_Abilities {
 	}
 
 	/**
+	 * Whether a row takes dry_run, so confirm is needed only to make the change.
+	 *
+	 * @param string $name Ability name.
+	 */
+	public static function previews( string $name ): bool {
+		return ! empty( self::rows()[ $name ]['preview'] );
+	}
+
+	/**
 	 * Whether a row's answer carries text members wrote.
 	 *
 	 * @param string $name Ability name.
@@ -686,14 +695,16 @@ class Route_Abilities {
 				),
 				'idempotent'  => true,
 			),
-		);
+		) + self::job_rows( $id, $admin );
 
 		/**
 		 * Filters the abilities that run a Jetonomy REST route.
 		 *
 		 * Each row: label, description, category, method, route (each {name} is filled from that input),
 		 * props, and optional read_route (an edit answers the previous values), destructive, idempotent,
-		 * confirm ('sends' or 'member'), open_world, member_text, future_utc (fields that must be empty or a future UTC time), output (answer schema) and list (item, paging
+		 * confirm ('sends' or 'member'), open_world, member_text, future_utc (fields that must be empty or a future UTC time), output (answer schema), callback (runs in place of a route,
+		 * given the input and, with preview, a dry-run flag), preview (dry_run answers the count and confirm is needed only to make
+		 * the change) and list (item, paging
 		 * 'offset', 'page', 'local' or 'fixed' with size, excerpt, more_url).
 		 *
 		 * @since 2.2.3
@@ -702,6 +713,493 @@ class Route_Abilities {
 		 */
 		self::$rows = (array) apply_filters( 'jetonomy_abilities_rest_table', $rows );
 		return self::$rows;
+	}
+
+	/**
+	 * Rows for admin-screen jobs no REST route does: each runs the same shared method its screen runs.
+	 *
+	 * @param callable $id    Id prop maker.
+	 * @param callable $admin Admin URL maker.
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function job_rows( callable $id, callable $admin ): array {
+		$ids     = static fn( string $what, int $max ): array => array(
+			'type'        => 'array',
+			'minItems'    => 1,
+			'maxItems'    => $max,
+			'items'       => array(
+				'type'    => 'integer',
+				'minimum' => 1,
+			),
+			'required'    => true,
+			/* translators: 1: what the ids name, 2: most ids. */
+			'description' => sprintf( __( 'Ids of the %1$s, at most %2$d.', 'jetonomy' ), $what, $max ),
+		);
+		$kind    = array(
+			'type'        => 'string',
+			'enum'        => array( 'post', 'reply' ),
+			'description' => __( 'post for topics, reply for replies. Default post.', 'jetonomy' ),
+		);
+		$changed = static fn( string $about ): array => array(
+			'type'       => 'object',
+			'properties' => array(
+				'changed' => array(
+					'type'        => 'integer',
+					'description' => $about,
+				),
+				'dry_run' => array( 'type' => 'boolean' ),
+			),
+		);
+		$offset  = array(
+			'type'        => 'integer',
+			'minimum'     => 0,
+			'description' => __( 'Position of the first id, for a list shown a page at a time (page 2 of 20 starts at 20). Default 0.', 'jetonomy' ),
+		);
+		$order   = $ids( __( 'items, first to last', 'jetonomy' ), 500 );
+		$types   = array_keys( Admin\Admin::email_types() );
+		$type    = array(
+			'type'        => 'string',
+			'enum'        => $types,
+			'required'    => true,
+			'description' => __( 'Notification email type, from list-email-templates.', 'jetonomy' ),
+		);
+		$saved   = array(
+			'type'       => 'object',
+			'properties' => array(
+				'saved' => array(
+					'type'  => 'array',
+					'items' => array( 'type' => 'integer' ),
+				),
+			),
+		);
+
+		return array(
+			'jetonomy/reorder-categories'         => array(
+				'label'       => __( 'Reorder Categories', 'jetonomy' ),
+				'description' => __( 'Set the order of categories, as dragging them on the Categories screen does: the top-level ones, or the subcategories of one parent. Ids outside that group are left out and not moved.', 'jetonomy' ),
+				'category'    => 'jetonomy-admin',
+				'method'      => 'POST',
+				'idempotent'  => true,
+				'props'       => array(
+					'order'     => $order,
+					'parent_id' => array(
+						'type'        => 'integer',
+						'minimum'     => 0,
+						'description' => __( 'Parent category id for subcategories, or 0 for the top level. Default 0.', 'jetonomy' ),
+					),
+					'offset'    => $offset,
+				),
+				'output'      => $saved,
+				'callback'    => static function ( array $input ): array {
+					$parent   = (int) ( $input['parent_id'] ?? 0 );
+					$siblings = $parent ? Models\Category::list_children( $parent, get_current_user_id() ) : Models\Category::list_top_level( get_current_user_id(), false );
+					$order    = array_values( array_intersect( array_map( 'intval', (array) $input['order'] ), array_map( 'intval', array_column( $siblings, 'id' ) ) ) );
+					jetonomy_apply_manual_order(
+						$order,
+						(int) ( $input['offset'] ?? 0 ),
+						static function ( int $cat_id, int $position ): void {
+							Models\Category::update( $cat_id, array( 'sort_order' => $position ) );
+						}
+					);
+					return array( 'saved' => $order );
+				},
+			),
+			'jetonomy/reorder-spaces'             => array(
+				'label'       => __( 'Reorder Spaces', 'jetonomy' ),
+				'description' => __( 'Set the order of spaces, as dragging them on the Spaces screen does. Ids that are not spaces are left out.', 'jetonomy' ),
+				'category'    => 'jetonomy-admin',
+				'method'      => 'POST',
+				'idempotent'  => true,
+				'props'       => array(
+					'order'  => $order,
+					'offset' => $offset,
+				),
+				'output'      => $saved,
+				'callback'    => static function ( array $input ): array {
+					$order = array_values( array_filter( array_map( 'intval', (array) $input['order'] ), static fn( int $space_id ): bool => null !== Models\Space::find( $space_id ) ) );
+					jetonomy_apply_manual_order(
+						$order,
+						(int) ( $input['offset'] ?? 0 ),
+						static function ( int $space_id, int $position ): void {
+							Models\Space::update( $space_id, array( 'sort_order' => $position ) );
+						}
+					);
+					return array( 'saved' => $order );
+				},
+			),
+			'jetonomy/sync-access-rule'           => array(
+				'label'       => __( 'Sync Access Rule Members', 'jetonomy' ),
+				'description' => __( 'Add every member who already holds an access rule\'s membership level to the space, with the rule\'s role, as the Sync button on the space\'s Access tab does. Nobody is removed. dry_run answers how many would be added.', 'jetonomy' ),
+				'category'    => 'jetonomy-admin',
+				'method'      => 'POST',
+				'confirm'     => 'member',
+				'preview'     => true,
+				'props'       => array(
+					'space_id' => $id( __( 'space', 'jetonomy' ) ),
+					'rule_id'  => $id( __( 'access rule, from list-access-rules', 'jetonomy' ) ),
+				),
+				'output'      => $changed( __( 'Members added, or with dry_run the members who would be.', 'jetonomy' ) ),
+				'callback'    => static function ( array $input, bool $dry_run ) {
+					$space_id = (int) $input['space_id'];
+					$rule     = Models\AccessRule::find( (int) $input['rule_id'] );
+					if ( ! $rule || (int) $rule->space_id !== $space_id ) {
+						return new \WP_Error( 'jetonomy_not_found', __( 'Access rule not found.', 'jetonomy' ), array( 'status' => 404 ) );
+					}
+					return Admin\Ajax\Spaces_Handler::sync_rule_members( $space_id, $rule, $dry_run );
+				},
+			),
+			'jetonomy/bulk-content-action'        => array(
+				'label'       => __( 'Bulk Change Topics or Replies', 'jetonomy' ),
+				'description' => __( 'Move several topics or replies to trash, to spam, or back to published, as the Content screen\'s bulk actions do. Open reports on them are resolved and the author is told as for one item. dry_run answers how many exist to change.', 'jetonomy' ),
+				'category'    => 'jetonomy-moderation',
+				'method'      => 'POST',
+				'destructive' => true,
+				'preview'     => true,
+				'props'       => array(
+					'action' => array(
+						'type'        => 'string',
+						'enum'        => array( 'trash', 'spam', 'publish' ),
+						'required'    => true,
+						'description' => __( 'What to do with them.', 'jetonomy' ),
+					),
+					'type'   => $kind,
+					'ids'    => $ids( __( 'topics or replies', 'jetonomy' ), 100 ),
+				),
+				'output'      => $changed( __( 'Items changed, or with dry_run the items that would be.', 'jetonomy' ) ),
+				'callback'    => static fn( array $input, bool $dry_run ): int => Admin\Ajax\Content_Handler::set_status( 'reply' === ( $input['type'] ?? 'post' ) ? 'reply' : 'post', (array) $input['ids'], (string) $input['action'], $dry_run ),
+			),
+			'jetonomy/delete-content-permanently' => array(
+				'label'       => __( 'Delete Topics or Replies Permanently', 'jetonomy' ),
+				'description' => __( 'Delete topics or replies for good, as Delete Permanently in the Content screen\'s trash does. A topic goes with its replies. This cannot be undone. dry_run answers how many exist to delete.', 'jetonomy' ),
+				'category'    => 'jetonomy-moderation',
+				'method'      => 'DELETE',
+				'destructive' => true,
+				'preview'     => true,
+				'props'       => array(
+					'type' => $kind,
+					'ids'  => $ids( __( 'topics or replies', 'jetonomy' ), 100 ),
+				),
+				'output'      => $changed( __( 'Items deleted, or with dry_run the items that would be.', 'jetonomy' ) ),
+				'callback'    => static fn( array $input, bool $dry_run ): int => Admin\Ajax\Content_Handler::delete_permanently( 'reply' === ( $input['type'] ?? 'post' ) ? 'reply' : 'post', (array) $input['ids'], $dry_run ),
+			),
+			'jetonomy/bulk-delete-tags'           => array(
+				'label'       => __( 'Delete Tags', 'jetonomy' ),
+				'description' => __( 'Delete several tags, as the Tags screen\'s bulk delete does. They are taken off their topics; the topics stay. dry_run answers how many exist to delete.', 'jetonomy' ),
+				'category'    => 'jetonomy-content',
+				'method'      => 'DELETE',
+				'destructive' => true,
+				'preview'     => true,
+				'props'       => array( 'ids' => $ids( __( 'tags', 'jetonomy' ), 100 ) ),
+				'output'      => $changed( __( 'Tags deleted, or with dry_run the tags that would be.', 'jetonomy' ) ),
+				'callback'    => static fn( array $input, bool $dry_run ): int => Admin\Ajax\Tags_Handler::delete_many( (array) $input['ids'], $dry_run ),
+			),
+			'jetonomy/follow-all-spaces'          => array(
+				'label'       => __( 'Follow Every Space for a Member', 'jetonomy' ),
+				'description' => __( 'Make a member follow every space they can read, or every space in one category, as the member\'s own Follow all button does. Nothing is unfollowed and nothing is sent now; the member then gets the notices those spaces send. It runs in the background. dry_run answers how many spaces they would follow.', 'jetonomy' ),
+				'category'    => 'jetonomy-admin',
+				'method'      => 'POST',
+				'confirm'     => 'member',
+				'preview'     => true,
+				'props'       => array(
+					'user_id'     => $id( __( 'member', 'jetonomy' ) ),
+					'category_id' => array(
+						'type'        => 'integer',
+						'minimum'     => 0,
+						'description' => __( 'Only the spaces of this category. Default 0, every space.', 'jetonomy' ),
+					),
+				),
+				'output'      => $changed( __( 'Spaces the member will follow; those already followed count too and stay as they are.', 'jetonomy' ) ),
+				'callback'    => static function ( array $input, bool $dry_run ) {
+					$user     = get_userdata( (int) $input['user_id'] );
+					$category = (int) ( $input['category_id'] ?? 0 );
+					if ( ! $user || ( is_multisite() && ! is_user_member_of_blog( (int) $user->ID ) ) ) {
+						return new \WP_Error( 'jetonomy_not_found', __( 'No such member on this site.', 'jetonomy' ), array( 'status' => 404 ) );
+					}
+					if ( $category && ! Models\Category::find( $category ) ) {
+						return new \WP_Error( 'jetonomy_not_found', __( 'Category not found.', 'jetonomy' ), array( 'status' => 404 ) );
+					}
+					$total = 0;
+					$after = 0;
+					do {
+						$slice = Follow_All_Spaces::follow_slice( (int) $user->ID, $after, $category, false );
+						$total = $total + count( $slice['ids'] );
+						$after = (int) $slice['next'];
+					} while ( null !== $slice['next'] );
+					if ( ! $dry_run && ! Follow_All_Spaces::start( (int) $user->ID, $category ) ) {
+						return new \WP_Error( 'jetonomy_queue_failed', __( 'Could not queue the job.', 'jetonomy' ), array( 'status' => 500 ) );
+					}
+					return $total;
+				},
+			),
+			'jetonomy/list-email-templates'       => array(
+				'label'       => __( 'List Email Templates', 'jetonomy' ),
+				'description' => __( 'The notification emails the Email tab lets the owner rewrite, and whether each has the owner\'s own text. get-email-template shows one in full.', 'jetonomy' ),
+				'category'    => 'jetonomy-admin',
+				'method'      => 'GET',
+				'props'       => array(
+					'per_page' => array(
+						'type'        => 'integer',
+						'minimum'     => 1,
+						'maximum'     => self::MAX_PER_PAGE,
+						/* translators: %d: default rows. */
+						'description' => sprintf( __( 'Rows to return. Default %d.', 'jetonomy' ), self::PER_PAGE ),
+					),
+					'page'     => array(
+						'type'        => 'integer',
+						'minimum'     => 1,
+						'description' => __( 'Page, from 1.', 'jetonomy' ),
+					),
+				),
+				'output'      => array(
+					'type'       => 'object',
+					'properties' => array(
+						'items'    => array(
+							'type'  => 'array',
+							'items' => array(
+								'type'       => 'object',
+								'properties' => array(
+									'type'       => array( 'type' => 'string' ),
+									'label'      => array( 'type' => 'string' ),
+									'customized' => array( 'type' => 'boolean' ),
+								),
+							),
+						),
+						'total'    => array( 'type' => 'integer' ),
+						'has_more' => array( 'type' => 'boolean' ),
+						'more_url' => array( 'type' => 'string' ),
+					),
+				),
+				'callback'    => static function ( array $input ) use ( $admin ): array {
+					$stored   = (array) get_option( 'jetonomy_email_templates', array() );
+					$types    = Admin\Admin::email_types();
+					$per_page = (int) ( $input['per_page'] ?? self::PER_PAGE );
+					$start    = ( max( 1, (int) ( $input['page'] ?? 1 ) ) - 1 ) * $per_page;
+					$items    = array();
+					foreach ( array_slice( $types, $start, $per_page, true ) as $key => $def ) {
+						$items[] = array(
+							'type'       => (string) $key,
+							'label'      => (string) $def['label'],
+							'customized' => isset( $stored[ $key ] ),
+						);
+					}
+					return array(
+						'items'    => $items,
+						'total'    => count( $types ),
+						'has_more' => $start + $per_page < count( $types ),
+						'more_url' => $admin( 'jetonomy-settings', array( 'tab' => 'email' ) ),
+					);
+				},
+			),
+			'jetonomy/get-email-template'         => array(
+				'label'       => __( 'Get Email Template', 'jetonomy' ),
+				'description' => __( 'One notification email\'s subject and body: the owner\'s own text if there is some, and the shipped default. Placeholders such as {site} and {user} are filled when it sends.', 'jetonomy' ),
+				'category'    => 'jetonomy-admin',
+				'method'      => 'GET',
+				'props'       => array( 'type' => $type ),
+				'output'      => array(
+					'type'       => 'object',
+					'properties' => array(
+						'type'       => array( 'type' => 'string' ),
+						'customized' => array( 'type' => 'boolean' ),
+						'subject'    => array( 'type' => 'string' ),
+						'body'       => array( 'type' => 'string' ),
+						'default'    => array( 'type' => 'object' ),
+					),
+				),
+				'callback'    => static fn( array $input ): array => self::email_template( (string) $input['type'] ),
+			),
+			'jetonomy/update-email-template'      => array(
+				'label'       => __( 'Update Email Template', 'jetonomy' ),
+				'description' => __( 'Rewrite one notification email with the Email tab\'s own checks: a plain-text subject and a body with safe HTML. A field left out keeps what is there now; send both empty to go back to the default. Answers the text before and after.', 'jetonomy' ),
+				'category'    => 'jetonomy-admin',
+				'method'      => 'PATCH',
+				'props'       => array(
+					'type'    => $type,
+					'subject' => array(
+						'type'        => 'string',
+						'maxLength'   => 1000,
+						'description' => __( 'Subject. Placeholders: {site}, {user}, {message}.', 'jetonomy' ),
+					),
+					'body'    => array(
+						'type'        => 'string',
+						'maxLength'   => 65535,
+						'description' => __( 'Body. Safe HTML is kept; scripts are removed.', 'jetonomy' ),
+					),
+				),
+				'output'      => array(
+					'type'       => 'object',
+					'properties' => array(
+						'previous' => array( 'type' => 'object' ),
+						'item'     => array( 'type' => 'object' ),
+					),
+				),
+				'callback'    => static function ( array $input ): array {
+					$key      = (string) $input['type'];
+					$previous = self::email_template( $key );
+					$row      = Admin\Admin::clean_email_template(
+						array(
+							'subject' => array_key_exists( 'subject', $input ) ? (string) $input['subject'] : $previous['subject'],
+							'body'    => array_key_exists( 'body', $input ) ? (string) $input['body'] : $previous['body'],
+						)
+					);
+					$stored   = (array) get_option( 'jetonomy_email_templates', array() );
+					if ( null === $row ) {
+						unset( $stored[ $key ] );
+					} else {
+						$stored[ $key ] = $row;
+					}
+					update_option( 'jetonomy_email_templates', $stored );
+					return array(
+						'previous' => $previous,
+						'item'     => self::email_template( $key ),
+					);
+				},
+			),
+			'jetonomy/reset-email-template'       => array(
+				'label'       => __( 'Reset Email Template', 'jetonomy' ),
+				'description' => __( 'Remove the owner\'s text from one notification email, so it sends the shipped default again, as Reset on the Email tab does. Answers the text it removed.', 'jetonomy' ),
+				'category'    => 'jetonomy-admin',
+				'method'      => 'DELETE',
+				'destructive' => true,
+				'props'       => array( 'type' => $type ),
+				'output'      => array(
+					'type'       => 'object',
+					'properties' => array(
+						'subject'  => array( 'type' => 'string' ),
+						'body'     => array( 'type' => 'string' ),
+						'previous' => array( 'type' => array( 'object', 'null' ) ),
+					),
+				),
+				'callback'    => static fn( array $input ) => Admin\Ajax\Settings_Handler::reset_template( (string) $input['type'] ),
+			),
+			'jetonomy/preview-email'              => array(
+				'label'       => __( 'Preview Email', 'jetonomy' ),
+				'description' => __( 'One notification email as members get it, filled with sample content, as Preview on the Email tab shows. Send subject or body to try text before saving it. Nothing is sent.', 'jetonomy' ),
+				'category'    => 'jetonomy-admin',
+				'method'      => 'GET',
+				'props'       => array(
+					'type'    => array_merge( $type, array( 'enum' => array_values( array_diff( $types, array( 'verification' ) ) ) ) ),
+					'subject' => array(
+						'type'        => 'string',
+						'maxLength'   => 1000,
+						'description' => __( 'Subject to try. Default: the saved one.', 'jetonomy' ),
+					),
+					'body'    => array(
+						'type'        => 'string',
+						'maxLength'   => 65535,
+						'description' => __( 'Body to try. Default: the saved one.', 'jetonomy' ),
+					),
+				),
+				'output'      => array(
+					'type'       => 'object',
+					'properties' => array(
+						'subject' => array( 'type' => 'string' ),
+						'html'    => array( 'type' => 'string' ),
+					),
+				),
+				'callback'    => static function ( array $input ) {
+					$saved = self::email_template( (string) $input['type'] );
+					return Admin\Ajax\Settings_Handler::preview(
+						(string) $input['type'],
+						isset( $input['subject'] ) ? sanitize_text_field( (string) $input['subject'] ) : ( $saved['customized'] ? $saved['subject'] : '' ),
+						isset( $input['body'] ) ? wp_kses_post( (string) $input['body'] ) : ( $saved['customized'] ? $saved['body'] : '' )
+					);
+				},
+			),
+			'jetonomy/send-test-email'            => array(
+				'label'       => __( 'Send Test Email', 'jetonomy' ),
+				'description' => __( 'Send a test email to the site admin address, as Send Test on the Email tab does: a plain test, or one notification type with sample content.', 'jetonomy' ),
+				'category'    => 'jetonomy-admin',
+				'method'      => 'POST',
+				'confirm'     => 'sends',
+				'open_world'  => true,
+				'props'       => array(
+					'type' => array(
+						'type'        => 'string',
+						'enum'        => $types,
+						'description' => __( 'Notification type with sample content. Leave out for the plain test.', 'jetonomy' ),
+					),
+				),
+				'output'      => array(
+					'type'       => 'object',
+					'properties' => array( 'message' => array( 'type' => 'string' ) ),
+				),
+				'callback'    => static function ( array $input ) {
+					$sent = Admin\Ajax\Settings_Handler::send_test( (string) ( $input['type'] ?? '' ) );
+					return is_wp_error( $sent ) ? $sent : array( 'message' => $sent );
+				},
+			),
+			'jetonomy/repair-links'               => array(
+				'label'       => __( 'Repair Community Links', 'jetonomy' ),
+				'description' => __( 'Rebuild the site\'s address rules, as Repair links in Settings does. Use it when community pages answer "not found".', 'jetonomy' ),
+				'category'    => 'jetonomy-admin',
+				'method'      => 'POST',
+				'idempotent'  => true,
+				'output'      => array(
+					'type'       => 'object',
+					'properties' => array( 'repaired' => array( 'type' => 'boolean' ) ),
+				),
+				'callback'    => static function (): array {
+					flush_rewrite_rules();
+					return array( 'repaired' => true );
+				},
+			),
+			'jetonomy/get-activity-export-link'   => array(
+				'label'       => __( 'Get Activity Export Link', 'jetonomy' ),
+				'description' => __( 'A link to the Activity screen with these filters set, where Export CSV downloads the matching rows. The rows themselves are not returned.', 'jetonomy' ),
+				'category'    => 'jetonomy-admin',
+				'method'      => 'GET',
+				'props'       => array(
+					'user_id'     => array(
+						'type'        => 'integer',
+						'minimum'     => 1,
+						'description' => __( 'Only this member\'s activity.', 'jetonomy' ),
+					),
+					'action_type' => array(
+						'type'        => 'string',
+						'pattern'     => '^[a-z0-9_]+$',
+						'description' => __( 'Only this action, as get-activity names it.', 'jetonomy' ),
+					),
+					'date_from'   => array(
+						'type'        => 'string',
+						'format'      => 'date',
+						'description' => __( 'From this day, Y-m-d.', 'jetonomy' ),
+					),
+					'date_to'     => array(
+						'type'        => 'string',
+						'format'      => 'date',
+						'description' => __( 'To this day, Y-m-d.', 'jetonomy' ),
+					),
+				),
+				'output'      => array(
+					'type'       => 'object',
+					'properties' => array( 'url' => array( 'type' => 'string' ) ),
+				),
+				'callback'    => static fn( array $input ): array => array( 'url' => $admin( 'jetonomy-activity', array_filter( array_intersect_key( $input, array_flip( array( 'user_id', 'action_type', 'date_from', 'date_to' ) ) ) ) ) ),
+			),
+		);
+	}
+
+	/**
+	 * One email template as it sends now, with the shipped default beside it.
+	 *
+	 * @param string $type Notification type.
+	 * @return array{type: string, customized: bool, subject: string, body: string, default: array{subject: string, body: string}}
+	 */
+	private static function email_template( string $type ): array {
+		$stored  = (array) get_option( 'jetonomy_email_templates', array() );
+		$default = Notifications\Notifier::get_default_template( $type );
+		$own     = isset( $stored[ $type ] ) && is_array( $stored[ $type ] ) ? $stored[ $type ] : null;
+		return array(
+			'type'       => $type,
+			'customized' => null !== $own,
+			'subject'    => (string) ( $own['subject'] ?? $default['subject'] ),
+			'body'       => (string) ( $own['body'] ?? $default['body'] ),
+			'default'    => array(
+				'subject' => (string) $default['subject'],
+				'body'    => (string) $default['body'],
+			),
+		);
 	}
 
 	/**
@@ -727,6 +1225,12 @@ class Route_Abilities {
 				'type'        => 'integer',
 				'minimum'     => 1,
 				'description' => __( 'Page, from 1.', 'jetonomy' ),
+			);
+		}
+		if ( ! empty( $row['preview'] ) ) {
+			$props['dry_run'] = array(
+				'type'        => 'boolean',
+				'description' => __( 'Answer how many items it would change, and change nothing. Needs no confirm.', 'jetonomy' ),
 			);
 		}
 		$schema = array(
@@ -807,7 +1311,11 @@ class Route_Abilities {
 	 * @return mixed
 	 */
 	private static function run( array $row, array $input ) {
+		$confirmed = true === ( $input['confirm'] ?? false );
 		unset( $input['confirm'] );
+		if ( isset( $row['callback'] ) ) {
+			return self::run_callback( $row, $input, $confirmed );
+		}
 		foreach ( (array) ( $row['future_utc'] ?? array() ) as $field ) {
 			if ( ! self::future_utc( (string) ( $input[ $field ] ?? '' ) ) ) {
 				return new \WP_Error(
@@ -852,6 +1360,49 @@ class Route_Abilities {
 			);
 		}
 		return $data;
+	}
+
+	/**
+	 * Run a row's own job. A preview row counts first: dry_run answers the count, and a change without confirm is
+	 * refused with the count, so the owner is asked about a number, not a guess.
+	 *
+	 * @param array<string, mixed> $row       Row.
+	 * @param array<string, mixed> $input     Ability input, confirm taken out.
+	 * @param bool                 $confirmed Whether confirm: true was sent.
+	 * @return mixed
+	 */
+	private static function run_callback( array $row, array $input, bool $confirmed ) {
+		if ( empty( $row['preview'] ) ) {
+			return call_user_func( $row['callback'], $input );
+		}
+		$dry_run = ! empty( $input['dry_run'] );
+		unset( $input['dry_run'] );
+		if ( $confirmed && ! $dry_run ) {
+			$done = call_user_func( $row['callback'], $input, false );
+			return is_wp_error( $done ) ? $done : array(
+				'changed' => (int) $done,
+				'dry_run' => false,
+			);
+		}
+		$count = call_user_func( $row['callback'], $input, true );
+		if ( is_wp_error( $count ) ) {
+			return $count;
+		}
+		if ( ! $dry_run ) {
+			return new \WP_Error(
+				'jetonomy_confirm_required',
+				/* translators: %d: how many items the call would change. */
+				sprintf( _n( 'This changes %d item. Ask the site owner, then send confirm: true.', 'This changes %d items. Ask the site owner, then send confirm: true.', (int) $count, 'jetonomy' ), (int) $count ),
+				array(
+					'status'       => 400,
+					'would_change' => (int) $count,
+				)
+			);
+		}
+		return array(
+			'changed' => (int) $count,
+			'dry_run' => true,
+		);
 	}
 
 	/**

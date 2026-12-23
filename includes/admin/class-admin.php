@@ -912,19 +912,34 @@ class Admin {
 			if ( empty( $input[ $type ] ) || ! is_array( $input[ $type ] ) ) {
 				continue;
 			}
-			$subject = isset( $input[ $type ]['subject'] ) ? sanitize_text_field( (string) $input[ $type ]['subject'] ) : '';
-			$body    = isset( $input[ $type ]['body'] ) ? wp_kses_post( (string) $input[ $type ]['body'] ) : '';
-			// Only persist rows that actually have an override — keeps the
-			// option small and makes "fall back to default" the natural state.
-			if ( '' === $subject && '' === $body ) {
-				continue;
+			$row = self::clean_email_template( $input[ $type ] );
+			if ( null !== $row ) {
+				$clean[ $type ] = $row;
 			}
-			$clean[ $type ] = array(
-				'subject' => $subject,
-				'body'    => $body,
-			);
 		}
 		return $clean;
+	}
+
+	/**
+	 * One email template row as the Email tab saves it: plain-text subject, post-safe HTML body.
+	 * The Email tab and the update-email-template ability both clean through here.
+	 *
+	 * @since 2.2.3
+	 *
+	 * @param array<string, mixed> $row Raw subject and body.
+	 * @return array{subject: string, body: string}|null Null when both are empty: nothing to keep, so the default sends.
+	 */
+	public static function clean_email_template( array $row ): ?array {
+		$subject = isset( $row['subject'] ) ? sanitize_text_field( (string) $row['subject'] ) : '';
+		$body    = isset( $row['body'] ) ? wp_kses_post( (string) $row['body'] ) : '';
+		// Only rows with an override are stored: the option stays small and the default is the natural state.
+		if ( '' === $subject && '' === $body ) {
+			return null;
+		}
+		return array(
+			'subject' => $subject,
+			'body'    => $body,
+		);
 	}
 
 	public function sanitize_settings( $input ): array {
