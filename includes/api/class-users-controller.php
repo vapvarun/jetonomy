@@ -578,7 +578,8 @@ class Users_Controller extends Base_Controller {
 		$profile_data = array();
 
 		if ( null !== $request->get_param( 'bio' ) ) {
-			$profile_data['bio'] = sanitize_textarea_field( (string) $request->get_param( 'bio' ) );
+			// Cleaned once, where it is stored (UserProfile::update_profile()).
+			$profile_data['bio'] = (string) $request->get_param( 'bio' );
 		}
 
 		if ( null !== $request->get_param( 'avatar_url' ) ) {

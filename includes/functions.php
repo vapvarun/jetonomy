@@ -9,6 +9,37 @@ namespace Jetonomy;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Typed plain text with its line breaks, ready to store: nothing typed is lost and no tag can hide in it.
+ *
+ * WordPress cleaning (sanitize_textarea_field()) alone removes everything between a typed "<" and ">". So "<" is stored as
+ * "&lt;", and "&" as "&amp;" only where it would read as a code, so a typed "&lt;" comes back as typed.
+ * The same stored form as Career Board and the Listora app, which write the same WordPress bio.
+ * Read it back with plain_text(). Pass typed text, never stored text.
+ *
+ * @since 2.2.3
+ *
+ * @param string $typed Plain text from a request.
+ * @return string
+ */
+function plain_text_to_save( string $typed ): string {
+	return sanitize_textarea_field( str_replace( '<', '&lt;', (string) preg_replace( '/&(?=#?[a-z0-9]+;)/i', '&amp;', $typed ) ) );
+}
+
+/**
+ * Stored plain text (see plain_text_to_save()) as the text that was typed: "&lt;3" is "<3".
+ *
+ * Only decodes: escape the result wherever it is printed as HTML, never strip tags from it.
+ *
+ * @since 2.2.3
+ *
+ * @param string $stored Text as stored.
+ * @return string Plain text, not safe as HTML.
+ */
+function plain_text( string $stored ): string {
+	return html_entity_decode( $stored, ENT_QUOTES | ENT_HTML5, 'UTF-8' ); // decode-ok: returned as text; every caller escapes it or sends it as text.
+}
+
 function table( string $name ): string {
 	global $wpdb;
 	return $wpdb->prefix . 'jt_' . $name;

@@ -643,7 +643,7 @@ class Privacy {
 					array(
 						'name'  => __( 'Bio', 'jetonomy' ),
 						// The bio lives in the WordPress profile description since 2.0.2.
-						'value' => (string) get_user_meta( (int) $user->ID, 'description', true ),
+						'value' => \Jetonomy\plain_text( (string) get_user_meta( (int) $user->ID, 'description', true ) ),
 					),
 					array(
 						'name'  => __( 'Trust Level', 'jetonomy' ),

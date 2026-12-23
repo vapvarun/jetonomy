@@ -267,6 +267,7 @@ Each site in a Multisite network gets its own independent community. Network act
 = 2.2.3 - Unreleased =
 
 * Fix      - A member waiting for approval sees that reason in the sign-in box once the password is right, not "Incorrect username or password".
+* Fix      - A bio with "<" or a backslash comes back exactly as typed, in the app and on the website, and nothing typed in it can run as code.
 
 = 2.2.2 - December 2026 =
 
