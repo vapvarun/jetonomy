@@ -1,6 +1,6 @@
 # Abilities API
 
-Let the site admin's AI assistant, MCP clients and the Wbcom Demo Installer set up and run the community through the WordPress Abilities API: 27 free abilities plus 20 more with Pro. Every ability is for site admins only.
+Let the site admin's AI assistant, MCP clients and the Wbcom Demo Installer set up and run the community through the WordPress Abilities API: 28 free abilities plus 20 more with Pro. Every ability is for site admins only.
 
 ## What You Will Learn
 
@@ -76,7 +76,7 @@ Settings outside `jetonomy_settings` can join through the `jetonomy_ability_sett
 | `jetonomy/search` | Full-text search |
 | `jetonomy/get-activity`, `jetonomy/get-user-profile` | Member data |
 | `jetonomy/list-notifications`, `jetonomy/mark-notifications-read` | Notifications |
-| `jetonomy/flag-content`, `jetonomy/list-flags`, `jetonomy/moderate-content` | Moderation |
+| `jetonomy/flag-content`, `jetonomy/list-flags`, `jetonomy/approve-content`, `jetonomy/remove-content` | Moderation. Approving needs no confirm; removing (trash or spam) needs `confirm: true` |
 
 ## Pro Abilities
 
@@ -100,7 +100,7 @@ Every ability, Free and Pro, needs the `manage_options` capability. Members and 
 ## Safety Rules
 
 - **Unknown input is refused.** A key the schema does not list returns `ability_invalid_input` (400) and changes nothing.
-- **`confirm: true` before anything destructive.** Abilities annotated `destructive` (for example `remove-demo` and `moderate-content`) refuse without it.
+- **`confirm: true` before anything destructive.** Abilities annotated `destructive` (for example `remove-demo` and `remove-content`) refuse without it.
 - **Risky settings need `confirm: true` too.** `update-settings` asks for it when a change sets a new secret, connects an outside service (captcha or Facebook keys, an AI provider, a mailbox), switches a Pro extension, makes course spaces public, or turns on deleting content later (shorter activity log, delete-on-uninstall, purge). A `dry_run` lists those keys in `needs_confirm`.
 - **Secrets stay hidden.** They read as `********`; sending `********` back keeps the stored value, and an empty value removes it.
 - **What an AI client is offered.** Abilities that return visitors' private text (report flags, messages) or manage webhooks are kept off MCP and AI chat. Change that per ability with the `jetonomy_ability_public` filter:

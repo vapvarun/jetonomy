@@ -102,6 +102,10 @@ class Abilities {
 		}
 		if ( 'object' === ( $schema['type'] ?? '' ) ) {
 			$schema['additionalProperties'] = $schema['additionalProperties'] ?? false;
+			// A bare `required: true` on the object itself is the old draft style and means nothing here; required lives on each property.
+			if ( true === ( $schema['required'] ?? null ) ) {
+				unset( $schema['required'] );
+			}
 			if ( $destructive ) {
 				$schema['properties']            = (array) ( $schema['properties'] ?? array() );
 				$schema['properties']['confirm'] = array(
@@ -1781,10 +1785,56 @@ class Abilities {
 
 		// ── Moderate Content ────────────────────────
 		wp_register_ability(
-			'jetonomy/moderate-content',
+			'jetonomy/approve-content',
 			array(
-				'label'               => __( 'Moderate Content', 'jetonomy' ),
-				'description'         => __( 'Take moderation action on flagged content: approve, trash, or mark as spam.', 'jetonomy' ),
+				'label'               => __( 'Approve Content', 'jetonomy' ),
+				'description'         => __( 'Approve a held or flagged topic or reply, so members can see it again.', 'jetonomy' ),
+				'category'            => 'jetonomy-moderation',
+				'input_schema'        => array(
+					'type'       => 'object',
+					'required'   => true,
+					'properties' => array(
+						'object_type' => array(
+							'type'        => 'string',
+							'description' => 'Content type.',
+							'enum'        => array( 'post', 'reply' ),
+							'required'    => true,
+						),
+						'object_id'   => array(
+							'type'        => 'integer',
+							'description' => 'Content ID.',
+							'required'    => true,
+						),
+					),
+				),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'required'   => true,
+					'properties' => array(
+						'success'    => array( 'type' => 'boolean' ),
+						'new_status' => array( 'type' => 'string' ),
+					),
+				),
+				'execute_callback'    => array( $this, 'execute_approve_content' ),
+				'permission_callback' => function () {
+					return current_user_can( 'jetonomy_moderate' );
+				},
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
+					'show_in_rest' => true,
+				),
+			)
+		);
+
+		wp_register_ability(
+			'jetonomy/remove-content',
+			array(
+				'label'               => __( 'Remove Content', 'jetonomy' ),
+				'description'         => __( 'Move a topic or reply to the trash or mark it as spam. Needs confirm.', 'jetonomy' ),
 				'category'            => 'jetonomy-moderation',
 				'input_schema'        => array(
 					'type'       => 'object',
@@ -1804,7 +1854,7 @@ class Abilities {
 						'action'      => array(
 							'type'        => 'string',
 							'description' => 'Moderation action.',
-							'enum'        => array( 'approve', 'trash', 'spam' ),
+							'enum'        => array( 'trash', 'spam' ),
 							'required'    => true,
 						),
 					),
@@ -2442,6 +2492,16 @@ class Abilities {
 		return array( 'flag_id' => $flag_id );
 	}
 
+	public function execute_approve_content( $input ) {
+		return $this->execute_moderate_content( array( 'action' => 'approve' ) + (array) $input );
+	}
+
+	/**
+	 * Shared by approve-content and remove-content (whose schema allows only trash or spam).
+	 *
+	 * @param array $input object_type, object_id, action.
+	 * @return array|WP_Error
+	 */
 	public function execute_moderate_content( $input ) {
 		$object_type = sanitize_text_field( $input['object_type'] );
 		$object_id   = (int) $input['object_id'];

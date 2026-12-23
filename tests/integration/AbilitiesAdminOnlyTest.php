@@ -62,9 +62,17 @@ class AbilitiesAdminOnlyTest extends WP_UnitTestCase {
 			$in = $ability->get_input_schema();
 			$this->assertSame( 'object', $in['type'] ?? null, "$name: input is an object" );
 			$this->assertFalse( $in['additionalProperties'] ?? null, "$name: unknown input refused" );
+			$this->assertArrayNotHasKey( 'required', array_filter( $in, 'is_bool' ), "$name: no bare required on the object" );
+			$this->assertSame( array(), $in['default'] ?? null, "$name: may be run with no input" );
 			$this->assertNotEmpty( $ability->get_output_schema(), "$name: output schema" );
 			if ( $an['destructive'] ) {
 				$this->assertTrue( $in['properties']['confirm']['required'] ?? false, "$name: destructive needs confirm" );
+			}
+
+			// With no input, an ability needing none answers; one needing some names what is missing.
+			$bare = $ability->execute();
+			if ( is_wp_error( $bare ) && 'ability_invalid_input' === $bare->get_error_code() ) {
+				$this->assertStringContainsString( 'is a required property', $bare->get_error_message(), "$name: no input names the missing field" );
 			}
 
 			$result = $ability->execute( array( 'not_a_field' => 1 ) );
@@ -73,22 +81,25 @@ class AbilitiesAdminOnlyTest extends WP_UnitTestCase {
 		}
 	}
 
-	public function test_moderate_content_runs_with_confirm_and_refuses_without(): void {
+	public function test_approve_needs_no_confirm_and_remove_does(): void {
 		$abilities = $this->abilities();
-		$ability   = $abilities['jetonomy/moderate-content'] ?? wp_get_ability( 'jetonomy/moderate-content' );
+		$approve   = $abilities['jetonomy/approve-content'] ?? wp_get_ability( 'jetonomy/approve-content' );
+		$remove    = $abilities['jetonomy/remove-content'] ?? wp_get_ability( 'jetonomy/remove-content' );
+		$this->assertNotContains( 'jetonomy/moderate-content', array_map( static fn( $a ) => $a->get_name(), array_values( $abilities ) ), 'split into approve and remove' );
+		$this->assertFalse( $approve->get_meta()['annotations']['destructive'], 'approving removes nothing' );
+		$this->assertTrue( $remove->get_meta()['annotations']['destructive'] );
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		$space = \Jetonomy\Models\Space::create( array( 'title' => 'Garden club', 'slug' => 'garden-club-' . wp_rand() ) );
-		$post  = \Jetonomy\Models\Post::create( array( 'space_id' => (int) $space, 'author_id' => get_current_user_id(), 'title' => 'Tomato blight', 'content' => 'Brown spots on the leaves.' ) );
-		$input = array( 'object_type' => 'post', 'object_id' => (int) $post, 'action' => 'approve' );
+		$post  = \Jetonomy\Models\Post::create( array( 'space_id' => (int) $space, 'author_id' => get_current_user_id(), 'title' => 'Tomato blight', 'content' => 'Brown spots on the leaves.', 'status' => 'pending' ) );
+		$item  = array( 'object_type' => 'post', 'object_id' => (int) $post );
 
-		$refused = $ability->execute( $input );
-		$this->assertWPError( $refused, 'no confirm' );
-		$this->assertSame( 'ability_invalid_input', $refused->get_error_code() );
-
-		$missing = $ability->execute( array( 'object_type' => 'post', 'action' => 'approve', 'confirm' => true ) );
-		$this->assertWPError( $missing, 'an originally required field is still required' );
-
-		$done = $ability->execute( $input + array( 'confirm' => true ) );
-		$this->assertFalse( is_wp_error( $done ) && 'ability_invalid_input' === $done->get_error_code(), 'confirm: true passes validation' );
+		$ok = $approve->execute( $item );
+		$this->assertNotWPError( $ok, is_wp_error( $ok ) ? $ok->get_error_code() . ' ' . $ok->get_error_message() : '' );
+		$this->assertSame( 'ability_invalid_input', $remove->execute( $item + array( 'action' => 'trash' ) )->get_error_code(), 'remove refuses without confirm' );
+		$this->assertSame( 'ability_invalid_input', $remove->execute( $item + array( 'action' => 'approve', 'confirm' => true ) )->get_error_code(), 'remove does not approve' );
+		$this->assertWPError( $remove->execute( array( 'object_type' => 'post', 'action' => 'trash', 'confirm' => true ) ), 'object_id still required' );
+		$done = $remove->execute( $item + array( 'action' => 'trash', 'confirm' => true ) );
+		$this->assertNotWPError( $done );
+		$this->assertSame( 'trash', \Jetonomy\Models\Post::find( (int) $post )->status );
 	}
 }

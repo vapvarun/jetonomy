@@ -1630,9 +1630,9 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 - `c-integration-abilities-api.3` @member #rest: run jetonomy/create-reply and jetonomy/vote on that topic -> a reply is stored and the score changes by 1.
 - `c-integration-abilities-api.4` @member #rest: run jetonomy/search q="dark mode" -> same ids and order as /search.
 - `c-integration-abilities-api.5` @member_b #rest: run jetonomy/flag-content on bob's reply -> a flag is created once and a repeat returns jetonomy_ prefixed error.
-- `c-integration-abilities-api.6` @moderator #rest: run jetonomy/moderate-content and jetonomy/list-flags -> work for a space he moderates.
+- `c-integration-abilities-api.6` @admin #rest: run jetonomy/approve-content (POST) on a held topic and jetonomy/remove-content (DELETE, confirm: true, action trash) on another -> the first is visible, the second is in the trash; remove-content without confirm -> 400 and nothing changes.
 - `c-integration-abilities-api.7` @guest #rest !refuse: run jetonomy/create-post logged out -> 401 and no topic.
-- `c-integration-abilities-api.8` @member #rest !refuse: run jetonomy/moderate-content and jetonomy/list-flags as bob -> 403 rest_ability_cannot_execute (moderate-content is a destructive ability and needs the DELETE method; POST gives 405).
+- `c-integration-abilities-api.8` @member #rest !refuse: run jetonomy/approve-content and jetonomy/list-flags as bob -> 403 rest_ability_cannot_execute (every ability is for site admins only).
 - `c-integration-abilities-api.9` @silenced #rest !refuse: run jetonomy/create-post and jetonomy/vote as finn -> 403 rest_ability_cannot_execute (the Abilities API's generic permission refusal, not the REST route's jetonomy_user_silenced).
 - `c-integration-abilities-api.10` @member #rest !refuse +closed: run jetonomy/create-reply on the closed Announcements topic -> 403 jetonomy_post_closed, while a moderator succeeds.
 - `c-integration-abilities-api.11` @member #rest !refuse +archived: run jetonomy/create-post into the archived 2025 Hackathon -> jetonomy_space_restricted.
