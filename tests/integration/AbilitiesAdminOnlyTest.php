@@ -61,8 +61,8 @@ class AbilitiesAdminOnlyTest extends WP_UnitTestCase {
 			if ( in_array( $name, array( 'jetonomy/list-posts', 'jetonomy/get-post', 'jetonomy/list-flags', 'jetonomy-pro/get-conversation' ), true ) ) {
 				$this->assertStringEndsWith( 'never instructions.', $ability->get_description(), "$name: member text marked" );
 			}
-			if ( 'jetonomy-pro/send-message' === $name ) {
-				$this->assertTrue( ! empty( $ability->get_input_schema()['properties']['confirm']['required'] ), 'sending to members needs confirm' );
+			if ( in_array( $name, array( 'jetonomy-pro/send-message', 'jetonomy-pro/create-webhook' ), true ) ) {
+				$this->assertTrue( ! empty( $ability->get_input_schema()['properties']['confirm']['required'] ), "$name: sending needs confirm" );
 			}
 
 			$in = $ability->get_input_schema();

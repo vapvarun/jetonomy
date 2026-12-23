@@ -53,9 +53,10 @@ class Abilities {
 		'jetonomy-pro/get-poll-results',
 	);
 
-	/** Abilities that send something to members: like a delete, they need confirm: true. */
+	/** Abilities that send something to people or to an outside address: like a delete, they need confirm: true. */
 	private const SENDS_TO_PEOPLE = array(
 		'jetonomy-pro/send-message',
+		'jetonomy-pro/create-webhook',
 	);
 
 	/** Abilities that reach beyond the site: subscriber emails, or a webhook to an outside address. */
@@ -125,7 +126,7 @@ class Abilities {
 					'type'        => 'boolean',
 					'enum'        => array( true ),
 					'description' => $sends
-						? __( 'Must be true. This sends something to members, so ask the site owner first.', 'jetonomy' )
+						? __( 'Must be true. This sends something to members or to an outside address, so ask the site owner first.', 'jetonomy' )
 						: __( 'Must be true. This removes or overwrites something, so ask the site owner first.', 'jetonomy' ),
 					// On the property: these schemas mark required per property, and core honours it in either style.
 					'required'    => true,
