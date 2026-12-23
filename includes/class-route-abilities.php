@@ -172,6 +172,7 @@ class Route_Abilities {
 				'route'       => '/jetonomy/v1/categories/{id}',
 				'read_route'  => '/jetonomy/v1/categories/{id}',
 				'props'       => array( 'id' => $id( __( 'category', 'jetonomy' ) ) ) + $category_props,
+				'confirm'     => 'member',
 			),
 			'jetonomy/delete-category'       => array(
 				'label'       => __( 'Delete Category', 'jetonomy' ),
@@ -218,6 +219,7 @@ class Route_Abilities {
 					),
 					'icon'        => $text( __( 'Icon name.', 'jetonomy' ) ),
 				),
+				'confirm'     => 'member',
 			),
 			'jetonomy/delete-space'          => array(
 				'label'       => __( 'Delete Space', 'jetonomy' ),
@@ -428,7 +430,7 @@ class Route_Abilities {
 						'minimum'     => 0,
 						'description' => __( 'How many people may use it; 0 for no limit.', 'jetonomy' ),
 					),
-					'expires_at' => $text( __( 'When it stops working, as Y-m-d H:i:s in UTC; empty for never.', 'jetonomy' ) ),
+					'expires_at' => array( 'pattern' => '^$|^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$' ) + $text( __( 'When it stops working, as Y-m-d H:i:s in UTC; empty for never.', 'jetonomy' ) ),
 				),
 				'confirm'     => 'member',
 			),
@@ -469,6 +471,7 @@ class Route_Abilities {
 					),
 				),
 				'confirm'     => 'member',
+				'member_text' => true,
 			),
 			'jetonomy/update-reply'          => array(
 				'label'       => __( 'Update Reply', 'jetonomy' ),
@@ -482,12 +485,13 @@ class Route_Abilities {
 					'content' => array( 'required' => true ) + $text( __( 'Content, as HTML.', 'jetonomy' ) ),
 				),
 				'confirm'     => 'member',
+				'member_text' => true,
 			),
 
 			// Moderation.
 			'jetonomy/resolve-flag'          => array(
 				'label'       => __( 'Resolve Report', 'jetonomy' ),
-				'description' => __( 'Close a member\'s report without touching the content: valid agrees with it, dismissed does not. To hide the content as well, use remove-content.', 'jetonomy' ),
+				'description' => __( 'Close a member\'s report. valid agrees with it: a reported topic or reply moves to trash and the reporters gain reputation. dismissed closes it and leaves the content as it is.', 'jetonomy' ),
 				'category'    => 'jetonomy-moderation',
 				'method'      => 'POST',
 				'route'       => '/jetonomy/v1/moderation/flags/{id}/resolve',
@@ -500,7 +504,7 @@ class Route_Abilities {
 						'description' => __( 'How it is closed.', 'jetonomy' ),
 					),
 				),
-				'idempotent'  => true,
+				'destructive' => true,
 			),
 			'jetonomy/list-bans'             => array(
 				'label'       => __( 'List Bans', 'jetonomy' ),
@@ -564,7 +568,7 @@ class Route_Abilities {
 						'description' => __( 'The space, for space_ban.', 'jetonomy' ),
 					),
 					'reason'     => $text( __( 'Why, kept with the ban.', 'jetonomy' ) ),
-					'expires_at' => $text( __( 'When it ends, as Y-m-d H:i:s in UTC; empty for never.', 'jetonomy' ) ),
+					'expires_at' => array( 'pattern' => '^$|^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$' ) + $text( __( 'When it ends, as Y-m-d H:i:s in UTC; empty for never.', 'jetonomy' ) ),
 				),
 				'confirm'     => 'member',
 			),
@@ -576,6 +580,7 @@ class Route_Abilities {
 				'route'       => '/jetonomy/v1/moderation/ban/{id}',
 				'props'       => array( 'id' => $id( __( 'ban', 'jetonomy' ) ) ),
 				'idempotent'  => true,
+				'confirm'     => 'member',
 			),
 			'jetonomy/set-trust-level'       => array(
 				'label'       => __( 'Set Trust Level', 'jetonomy' ),

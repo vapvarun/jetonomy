@@ -100,7 +100,7 @@ All are under `jetonomy/`. Add a row with the `jetonomy_abilities_rest_table` fi
 
 **Edits answer what they replaced.** An update whose route can be read first answers `previous` (the old value of each field sent) beside `item`.
 
-**Confirm on changes to people.** Adding a member, changing a role, an access rule, a ban, a trust level or an edit to a member's topic needs `confirm: true`, as does anything that emails people.
+**Confirm on changes to people.** Adding a member, changing a role, an access rule, a ban or lifting one, a trust level, a space's or category's visibility, or an edit to a member's topic needs `confirm: true`, as does anything that emails people. Resolving a report as `valid` moves the reported content to trash, so it needs `confirm: true` too. An expiry (`expires_at`) must be `Y-m-d H:i:s` in UTC, or empty for never.
 
 ## Pro Abilities
 
