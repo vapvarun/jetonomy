@@ -762,6 +762,14 @@ abstract class Base_Controller extends WP_REST_Controller {
 		if ( $topics ) {
 			\Jetonomy\Models\Attachment::get_for_many( 'post', array_map( static fn( $p ) => (int) $p->id, $topics ) );
 			\Jetonomy\Models\Space::prime( array_map( static fn( $p ) => (int) $p->space_id, $topics ) );
+
+			/**
+			 * A page of topics is about to be prepared for the API: load what you add per topic here, in one query.
+			 *
+			 * @since 2.2.3
+			 * @param object[] $topics Topic rows of the page.
+			 */
+			do_action( 'jetonomy_prime_topics', array_values( $topics ) );
 		}
 
 		$uid = get_current_user_id();

@@ -3338,6 +3338,13 @@
       ]
     },
     {
+      "name": "jetonomy_prime_topics",
+      "type": "action",
+      "args": "topics",
+      "where": "includes/api/class-base-controller.php",
+      "consumed_by": "jetonomy-pro"
+    },
+    {
       "name": "jetonomy_post_response",
       "type": "filter",
       "args": "response, post",

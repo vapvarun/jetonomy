@@ -93,6 +93,12 @@ class ReplyByEmailMailTextTest extends WP_UnitTestCase {
 		return array(
 			'Gmail'                             => array( "Thanks\n\nOn Tue, Jan 5, 2027 at 10:30 AM Community\n<hello@example.com> wrote:" . $q, 'Thanks' ),
 			'another language'                  => array( "Danke\n\nAm Di., 5. Jan. 2027 um 10:30 Uhr schrieb Ann:" . $q, 'Danke' ),
+			'Thunderbird, German'               => array( "Danke\n\nAm 05.01.27 um 10:30 schrieb QA Forum:" . $q, 'Danke' ),
+			'Thunderbird, US'                   => array( "Thanks\n\nOn 1/5/27 10:30 AM, QA Forum wrote:" . $q, 'Thanks' ),
+			'Thunderbird, long year'            => array( "Thanks\n\nOn 1/5/2027 10:30 AM, QA Forum wrote:" . $q, 'Thanks' ),
+			'year first'                        => array( "Thanks\n\nOn 27-01-05 10:30, QA Forum wrote:" . $q, 'Thanks' ),
+			'own time before a quote stays'     => array( 'Meet at 10:30:' . $q, 'Meet at 10:30:' ),
+			'own date before a quote stays'     => array( 'The plan of 05.01.27:' . $q, 'The plan of 05.01.27:' ),
 			'own words right above the line'    => array( "Thanks\nOn Tue, Jan 5, 2027 at 10:30 AM Ann wrote:\n> Old", 'Thanks' ),
 			'own words before a quote stay'     => array( "Here are 3 options:" . $q, 'Here are 3 options:' ),
 			'own words after the quote'         => array( "On Tue, Jan 5, 2027 at 10:30 AM Ann wrote:\n> Old line\n\nMy answer", "On Tue, Jan 5, 2027 at 10:30 AM Ann wrote:\n> Old line\n\nMy answer" ),
