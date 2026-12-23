@@ -680,7 +680,19 @@ class Abilities {
 				'execute_callback'    => static function () {
 					$own = Demo_Seeder::owner_content_in_demo_spaces();
 					if ( $own > 0 ) {
-						return new WP_Error( 'jetonomy_demo_owner_content', Demo_Seeder::owner_content_warning( $own ), array( 'status' => 409 ) );
+						return new WP_Error(
+							'jetonomy_demo_owner_content',
+							sprintf(
+								/* translators: 1: number of posts. 2: plural space label, lowercase (e.g. spaces). */
+								_n( '%1$s post by the site\'s own members is inside the sample %2$s, so nothing was removed. The admin Tools screen can remove the sample content with it, once the site owner agrees.', '%1$s posts by the site\'s own members are inside the sample %2$s, so nothing was removed. The admin Tools screen can remove the sample content with them, once the site owner agrees.', $own, 'jetonomy' ),
+								number_format_i18n( $own ),
+								space_label( true, true )
+							),
+							array(
+								'status' => 409,
+								'count'  => $own,
+							)
+						);
 					}
 					return array(
 						'removed' => Demo_Seeder::remove(),
