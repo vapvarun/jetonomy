@@ -3790,6 +3790,15 @@
       "consumed_by": []
     },
     {
+      "name": "jetonomy_ability_settings_groups",
+      "type": "filter",
+      "args": "groups",
+      "where": "includes/class-settings-groups.php all() (settings kept outside jetonomy_settings, read and saved by get-settings and update-settings, since 2.2.3)",
+      "consumed_by": [
+        "jetonomy-pro includes/class-ability-settings.php (one group per Pro settings screen)"
+      ]
+    },
+    {
       "name": "jetonomy_describe",
       "type": "filter",
       "args": "describe",

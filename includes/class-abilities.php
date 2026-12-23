@@ -223,8 +223,17 @@ class Abilities {
 	private static function setting_properties(): array {
 		return array_map(
 			static fn( array $def ): array => array_diff_key( $def, array_flip( array( 'section', 'secret', 'confirm' ) ) ),
-			Settings::schema()
+			self::all_settings_schema()
 		);
+	}
+
+	/**
+	 * Jetonomy's settings and the groups other code adds (Jetonomy Pro's extensions), marks included.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function all_settings_schema(): array {
+		return Settings::schema() + Settings_Groups::schema();
 	}
 
 	/**
@@ -234,7 +243,7 @@ class Abilities {
 	 * @return string[]
 	 */
 	private static function settings_needing_confirm( array $patch ): array {
-		$schema = Settings::schema();
+		$schema = self::all_settings_schema();
 		$keys   = array();
 		foreach ( $patch as $key => $value ) {
 			// Marked in Settings::schema(): an outside service, or a change that deletes content later.
@@ -269,6 +278,13 @@ class Abilities {
 			$sections[] = array(
 				'id'    => $id,
 				'label' => $labels[ $id ] ?? $id,
+			);
+		}
+		foreach ( Settings_Groups::all() as $id => $group ) {
+			$sections[] = array(
+				'id'    => $id,
+				'label' => $group['label'],
+				'where' => $group['where'],
 			);
 		}
 
@@ -345,7 +361,7 @@ class Abilities {
 							'description' => __( 'Only these settings. Leave out for all.', 'jetonomy' ),
 							'items'       => array(
 								'type' => 'string',
-								'enum' => array_keys( Settings::schema() ),
+								'enum' => array_keys( self::all_settings_schema() ),
 							),
 						),
 					),
@@ -354,9 +370,13 @@ class Abilities {
 					'type'       => 'object',
 					'properties' => array( 'settings' => $values ),
 				),
-				'execute_callback'    => static fn( $input = array() ) => array(
-					'settings' => Settings::read( isset( $input['keys'] ) ? array_values( (array) $input['keys'] ) : null ),
-				),
+				'execute_callback'    => static function ( $input = array() ) {
+					$keys = isset( $input['keys'] ) ? array_values( (array) $input['keys'] ) : null;
+					$own  = null === $keys ? null : array_values( array_diff( $keys, array_keys( Settings_Groups::only_group_keys( array_flip( $keys ) ) ) ) );
+					return array(
+						'settings' => ( null === $own || $own ? Settings::read( $own ) : array() ) + Settings_Groups::read( $keys ),
+					);
+				},
 				'permission_callback' => static fn() => current_user_can( 'manage_options' ),
 				'meta'                => array(
 					'annotations'  => array(
@@ -778,8 +798,37 @@ class Abilities {
 							)
 						);
 					}
-					$result = Settings::write( $patch, 'ability', $dry );
-					return is_wp_error( $result ) ? $result : $result + array(
+					$groups = Settings_Groups::only_group_keys( $patch );
+					$own    = array_diff_key( $patch, $groups );
+					// All or nothing: with group keys in the change, every part is checked by a dry run before any is saved.
+					if ( $groups && $own && ! $dry ) {
+						$check = Settings::write( $own, 'ability', true );
+						if ( is_wp_error( $check ) ) {
+							return $check;
+						}
+					}
+					$result = array(
+						'settings' => array(),
+						'previous' => array(),
+						'notices'  => array(),
+					);
+					if ( $groups ) {
+						$part = Settings_Groups::write( $groups, $dry );
+						if ( is_wp_error( $part ) ) {
+							return $part;
+						}
+						$result = $part;
+					}
+					if ( $own ) {
+						$part = Settings::write( $own, 'ability', $dry );
+						if ( is_wp_error( $part ) ) {
+							return $part;
+						}
+						foreach ( array( 'settings', 'previous', 'notices' ) as $k ) {
+							$result[ $k ] = array_merge( $part[ $k ], $result[ $k ] );
+						}
+					}
+					return $result + array(
 						'dry_run'       => $dry,
 						'needs_confirm' => $risky,
 					);
