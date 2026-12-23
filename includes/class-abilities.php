@@ -34,6 +34,86 @@ class Abilities {
 		add_action( 'wp_abilities_api_categories_init', array( $this, 'register_categories' ) );
 		add_action( 'wp_abilities_api_init', array( $this, 'register_abilities' ) );
 		add_filter( 'wp_register_ability_args', array( $this, 'admin_only' ), 10, 2 );
+		add_filter( 'wp_register_ability_args', array( $this, 'exposure' ), 11, 2 );
+	}
+
+	/**
+	 * Abilities kept off AI tools (an MCP bridge, the AI chat): they return a secret or a link that acts for the
+	 * site, or free text members write to the owner, which could try to steer an assistant.
+	 */
+	private const NOT_PUBLIC = array(
+		'jetonomy/list-flags',
+		'jetonomy-pro/list-webhooks',
+		'jetonomy-pro/create-webhook',
+		'jetonomy-pro/delete-webhook',
+	);
+
+	/** Abilities that reach beyond the site: subscriber emails, or a webhook to an outside address. */
+	private const OPEN_WORLD = array(
+		'jetonomy/create-post',
+		'jetonomy/create-reply',
+		'jetonomy-pro/create-webhook',
+	);
+
+	/**
+	 * The same rules for every Jetonomy and Jetonomy Pro ability, in one place: all four annotations written,
+	 * AI exposure through one filter, unknown input refused, and `confirm: true` before anything destructive.
+	 *
+	 * @param array  $args Ability arguments.
+	 * @param string $name Ability name.
+	 * @return array
+	 */
+	public function exposure( $args, $name ) {
+		if ( ! is_array( $args ) || ! preg_match( '#^jetonomy(-pro)?/#', (string) $name ) ) {
+			return $args;
+		}
+		$meta        = (array) ( $args['meta'] ?? array() );
+		$annotations = (array) ( $meta['annotations'] ?? array() );
+		$readonly    = (bool) ( $annotations['readonly'] ?? false );
+		$destructive = (bool) ( $annotations['destructive'] ?? false );
+
+		$meta['annotations'] = array(
+			'readonly'    => $readonly,
+			'destructive' => $destructive,
+			'idempotent'  => (bool) ( $annotations['idempotent'] ?? $readonly ),
+			'open_world'  => in_array( $name, self::OPEN_WORLD, true ),
+		);
+
+		/**
+		 * Filters whether AI tools (an MCP bridge, an AI chat) are offered a Jetonomy ability.
+		 *
+		 * It stays registered, and in the abilities REST API for administrators, either way.
+		 *
+		 * @since 2.2.3
+		 *
+		 * @param bool   $is_public Whether to offer it.
+		 * @param string $name      Ability name.
+		 */
+		$meta['public'] = (bool) apply_filters( 'jetonomy_ability_public', ! in_array( $name, self::NOT_PUBLIC, true ), $name );
+		$args['meta']   = $meta;
+
+		$schema = (array) ( $args['input_schema'] ?? array() );
+		if ( ! $schema ) {
+			$schema = array( 'type' => 'object' ); // An ability that takes nothing still refuses unknown input.
+		}
+		if ( 'object' === ( $schema['type'] ?? '' ) ) {
+			$schema['additionalProperties'] = $schema['additionalProperties'] ?? false;
+			if ( $destructive ) {
+				$schema['properties']            = (array) ( $schema['properties'] ?? array() );
+				$schema['properties']['confirm'] = array(
+					'type'        => 'boolean',
+					'enum'        => array( true ),
+					'description' => __( 'Must be true. This removes or overwrites something, so ask the site owner first.', 'jetonomy' ),
+				);
+				$schema['required']              = array_values( array_unique( array_merge( (array) ( $schema['required'] ?? array() ), array( 'confirm' ) ) ) );
+			}
+			// An ability with no required input may be run with none (the run route sends null).
+			if ( empty( $schema['required'] ) && ! array_key_exists( 'default', $schema ) ) {
+				$schema['default'] = array();
+			}
+			$args['input_schema'] = $schema;
+		}
+		return $args;
 	}
 
 	/**

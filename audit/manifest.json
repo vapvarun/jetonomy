@@ -3790,6 +3790,13 @@
       "consumed_by": []
     },
     {
+      "name": "jetonomy_ability_public",
+      "type": "filter",
+      "args": "is_public, name",
+      "where": "includes/class-abilities.php exposure() (meta.public of every jetonomy and jetonomy-pro ability, since 2.2.3)",
+      "consumed_by": []
+    },
+    {
       "name": "jetonomy_ability_create_refusal",
       "type": "filter",
       "args": "refusal, kind, space_id, input",
