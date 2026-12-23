@@ -126,7 +126,7 @@ The trust level system is your best spam defense. New accounts can post, but the
 
 **Developer Tools**
 - 87 REST routes (119 method-endpoints) at `/wp-json/jetonomy/v1/`
-- 27 abilities registered with the WordPress Abilities API (WP 6.9+)
+- 28 abilities registered with the WordPress Abilities API (WP 6.9+)
 - 308 action hooks and filters for customization (131 actions, 177 filters)
 - WP-CLI commands for trust level management and imports
 - Template overrides: drop files in `your-theme/jetonomy/` to override any view
@@ -256,7 +256,7 @@ Jetonomy sends email using WordPress's built-in `wp_mail()` function, so any SMT
 
 = Can developers extend Jetonomy? =
 
-Absolutely. Jetonomy has 87 REST routes / 119 method-endpoints (146 routes across the pair with Pro), 27 WordPress Abilities (WP 6.9+), 308 action hooks and filters, WP-CLI commands, and full template override support. The adapter pattern makes it straightforward to integrate external services. See the [Hooks Reference](https://store.wbcomdesigns.com/jetonomy/docs/) for the full list.
+Absolutely. Jetonomy has 87 REST routes / 119 method-endpoints (146 routes across the pair with Pro), 28 WordPress Abilities (WP 6.9+), 308 action hooks and filters, WP-CLI commands, and full template override support. The adapter pattern makes it straightforward to integrate external services. See the [Hooks Reference](https://store.wbcomdesigns.com/jetonomy/docs/) for the full list.
 
 = Does it support WordPress Multisite? =
 
@@ -267,6 +267,7 @@ Each site in a Multisite network gets its own independent community. Network act
 = 2.2.3 - Unreleased =
 
 * New      - Site admins and their AI assistant can describe the community, change settings, finish setup and add or remove the sample content through WordPress abilities, with a preview and a confirm step before risky changes; abilities are now for admins only.
+* Improve  - The site admin's AI tools are offered every ability, reports and private messages included; sending a private message needs a confirm step.
 * Fix      - Changing one notification type's defaults through the REST API, WP-CLI or an ability keeps the other types as they were, and a Facebook App ID with letters is refused instead of saved empty.
 * Fix      - A member waiting for approval sees that reason in the sign-in box once the password is right, not "Incorrect username or password".
 * Fix      - A bio with "<" or a backslash comes back exactly as typed, in the app and on the website, and nothing typed in it can run as code.

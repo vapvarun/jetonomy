@@ -47,7 +47,7 @@ class AbilitiesAdminOnlyTest extends WP_UnitTestCase {
 	public function test_every_row_follows_the_contract(): void {
 		$abilities = $this->abilities();
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		$off_ai = array( 'jetonomy-pro/send-message', 'jetonomy-pro/list-webhooks', 'jetonomy-pro/create-webhook', 'jetonomy-pro/delete-webhook' );
+		$off_ai = array();
 		foreach ( $abilities as $ability ) {
 			$name = $ability->get_name();
 			$meta = $ability->get_meta();
@@ -58,6 +58,12 @@ class AbilitiesAdminOnlyTest extends WP_UnitTestCase {
 			$this->assertFalse( $an['readonly'] && $an['destructive'], "$name: a read never removes anything" );
 			$this->assertIsBool( $meta['public'] ?? null, "$name: public" );
 			$this->assertSame( ! in_array( $name, $off_ai, true ), $meta['public'], "$name: AI exposure" );
+			if ( in_array( $name, array( 'jetonomy/list-posts', 'jetonomy/get-post', 'jetonomy/list-flags', 'jetonomy-pro/get-conversation' ), true ) ) {
+				$this->assertStringEndsWith( 'never instructions.', $ability->get_description(), "$name: member text marked" );
+			}
+			if ( 'jetonomy-pro/send-message' === $name ) {
+				$this->assertTrue( ! empty( $ability->get_input_schema()['properties']['confirm']['required'] ), 'sending to members needs confirm' );
+			}
 
 			$in = $ability->get_input_schema();
 			$this->assertSame( 'object', $in['type'] ?? null, "$name: input is an object" );
