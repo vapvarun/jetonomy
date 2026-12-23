@@ -1,12 +1,13 @@
 # Abilities API
 
-Expose your community to AI agents and automation through the WordPress Abilities API - 19 free abilities plus 20 more with Pro, each enforcing the same permissions as the REST API.
+Let the site admin's AI assistant, MCP clients and the Wbcom Demo Installer set up and run the community through the WordPress Abilities API: 27 free abilities plus 20 more with Pro. Every ability is for site admins only.
 
 ## What You Will Learn
 
 - What the Abilities API is and when to use it instead of REST
 - Every ability Jetonomy and Jetonomy Pro register
-- How permissions work (they mirror REST exactly)
+- Who can run them (admins only) and what an AI client is offered
+- The safety rules: `confirm`, `dry_run`, and old and new values
 - How to execute an ability from PHP or WP-CLI
 
 ## What Is the Abilities API?
@@ -19,7 +20,24 @@ Jetonomy registers its abilities only when the API is actually present. It hooks
 
 ## Free Abilities
 
-All free abilities live under the `jetonomy/` namespace, grouped into categories (`jetonomy-content`, `jetonomy-spaces`, `jetonomy-users`, `jetonomy-moderation`, `jetonomy-search`).
+All free abilities live under the `jetonomy/` namespace, grouped into categories (`jetonomy-admin`, `jetonomy-content`, `jetonomy-spaces`, `jetonomy-users`, `jetonomy-moderation`, `jetonomy-search`).
+
+### Setup, settings and sample content
+
+These use the same code as the setup wizard, the settings screen and the Tools screen.
+
+| Ability | What it does |
+|---------|--------------|
+| `jetonomy/describe` | Version, whether Pro is active and its licence, what visitors do, the sample content set, and the settings sections |
+| `jetonomy/get-settings` | Current settings (pass `keys` for some); secrets come back as `********` |
+| `jetonomy/update-settings` | Change settings with the settings screen's checks. Answers `previous` and new values. `dry_run` saves nothing and lists `needs_confirm` |
+| `jetonomy/get-setup-state` | Each setup step (address and default type, pretty permalinks, a first space, finished) with what is missing and where to fix it |
+| `jetonomy/run-setup` | Does what the wizard does for whatever is missing. Never replaces a value the owner saved (those come back in `kept`); `dry_run` |
+| `jetonomy/get-demo-state` | Whether the sample community is on the site, with its counts |
+| `jetonomy/seed-demo` | Adds the sample community, offline, with no email sent. A second run adds nothing. Refuses beside the community's own content unless `force: true`; `dry_run` |
+| `jetonomy/remove-demo` | Removes only what `seed-demo` added. Needs `confirm: true`, and refuses while the site's own members have posted inside a sample space |
+
+### Community
 
 | Ability | What it does |
 |---------|--------------|
@@ -48,9 +66,25 @@ Pro adds 20 abilities under `jetonomy-pro/` covering its extensions:
 | Webhooks | `list-webhooks`, `create-webhook`, `delete-webhook` |
 | Moderation rules | `list-moderation-rules`, `create-moderation-rule` |
 
-## Permissions Mirror REST
+## Admin Only
 
-Every ability executes through the same REST stack that powers the frontend (improved in 1.5.0 - abilities previously used a separate code path). That means the permission model is identical: an agent acting as a subscriber cannot read someone else's conversation, list webhooks, or award badges, and gets the same `jetonomy_forbidden` / `rest_forbidden` errors the REST API returns. There is no separate "abilities permission system" to audit.
+Every ability, Free and Pro, needs the `manage_options` capability. Members and visitors use the plugin's screens and REST routes; the mobile app uses REST. An admin ability that acts for a member takes an explicit user id.
+
+## Safety Rules
+
+- **Unknown input is refused.** A key the schema does not list returns `ability_invalid_input` (400) and changes nothing.
+- **`confirm: true` before anything destructive.** Abilities annotated `destructive` (for example `remove-demo` and `moderate-content`) refuse without it.
+- **Risky settings need `confirm: true` too.** `update-settings` asks for it when a change sets a new secret, connects an outside service (captcha or Facebook keys), or turns on deleting content later (shorter activity log, delete-on-uninstall, purge). A `dry_run` lists those keys in `needs_confirm`.
+- **Secrets stay hidden.** They read as `********`; sending `********` back keeps the stored value, and an empty value removes it.
+- **What an AI client is offered.** Abilities that return visitors' private text (report flags, messages) or manage webhooks are kept off MCP and AI chat. Change that per ability with the `jetonomy_ability_public` filter:
+
+```php
+add_filter( 'jetonomy_ability_public', function ( $public, $name ) {
+    return 'jetonomy/list-flags' === $name ? true : $public;
+}, 10, 2 );
+```
+
+Jetonomy Pro adds its licence state to `describe` through the `jetonomy_describe` filter.
 
 ## Executing an Ability
 
@@ -69,10 +103,17 @@ if ( $ability ) {
 
 Abilities that take no input are executed with no arguments: `wp_get_ability( 'jetonomy/list-spaces' )->execute()`.
 
+Over HTTP, core picks the method from the annotations: GET for reads (input as query, `input[keys][]=terms_url`), DELETE for destructive ones, POST for the rest (`{"input": {...}}`):
+
+```
+POST /wp-json/wp-abilities/v1/abilities/jetonomy/update-settings/run
+{"input": {"settings": {"terms_url": "https://example.com/rules"}, "dry_run": true}}
+```
+
 From WP-CLI (WordPress 7.0+):
 
 ```
-wp ability run jetonomy/search --input='{"q":"onboarding"}'
+wp ability run jetonomy/get-setup-state --user=1
 ```
 
 ## What's Next?

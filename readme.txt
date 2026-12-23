@@ -266,6 +266,7 @@ Each site in a Multisite network gets its own independent community. Network act
 
 = 2.2.3 - Unreleased =
 
+* New      - Site admins and their AI assistant can describe the community, change settings, finish setup and add or remove the sample content through WordPress abilities, with a preview and a confirm step before risky changes; abilities are now for admins only.
 * Fix      - A member waiting for approval sees that reason in the sign-in box once the password is right, not "Incorrect username or password".
 * Fix      - A bio with "<" or a backslash comes back exactly as typed, in the app and on the website, and nothing typed in it can run as code.
 
