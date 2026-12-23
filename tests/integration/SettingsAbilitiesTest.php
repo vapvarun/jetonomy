@@ -65,8 +65,38 @@ class SettingsAbilitiesTest extends WP_UnitTestCase {
 		$this->assertWPError( $update->execute( array( 'settings' => array() ) ) );
 
 		$refused = $update->execute( array( 'settings' => array( 'terms_url' => 'javascript:alert(1)' ) ) );
-		$this->assertNotEmpty( is_wp_error( $refused ) ? array( 1 ) : $refused['notices'], 'the sanitizer says it refused the address' );
+		$this->assertWPError( $refused, 'the sanitizer refused the address' );
 		$this->assertSame( $before, get_option( 'jetonomy_settings' ) );
+	}
+
+	/** QA's calls: each answers 400 and saves nothing, a good value sent beside a bad one included. */
+	public function test_one_wrong_value_refuses_the_whole_change(): void {
+		$update = $this->ability( 'jetonomy/update-settings' );
+		$this->assertIsArray( $update->execute( array( 'settings' => array( 'frontend_space_creation_roles' => array( 'administrator', 'editor' ), 'posts_per_page' => 20, 'email_from_name' => 'Community', 'email_from_email' => 'team@example.com', 'custom_css' => '.a{}' ) ) ) );
+		$before = get_option( 'jetonomy_settings' );
+		$calls  = array(
+			array( 'frontend_space_creation_roles' => array( 'autor' ) ),
+			array( 'layout_density' => 'zz' ),
+			array( 'terms_url' => 'zz', 'posts_per_page' => 25 ),
+			array( 'email_from_name' => 'Community', 'email_from_email' => 'zz', 'posts_per_page' => 25 ),
+			array( 'email_from_name' => 'Community', 'email_logo_url' => 'zz', 'posts_per_page' => 25 ),
+			array( 'seo_default_og_image' => 'zz', 'posts_per_page' => 25 ),
+			array( 'custom_css' => '</style><script>x</script>', 'posts_per_page' => 25 ),
+			array( 'rate_limits' => array( 'posts' => 3, 'nonsense' => 1 ), 'posts_per_page' => 25 ),
+		);
+		foreach ( $calls as $settings ) {
+			foreach ( array( false, true ) as $dry ) {
+				$result = $update->execute( array( 'settings' => $settings, 'dry_run' => $dry, 'confirm' => true ) );
+				$label  = wp_json_encode( $settings ) . ( $dry ? ' (dry run)' : '' );
+				$this->assertWPError( $result, $label );
+				// Core's own input check answers ability_invalid_input, which its REST run route sends as 400.
+				$this->assertSame( 400, 'ability_invalid_input' === $result->get_error_code() ? 400 : ( $result->get_error_data()['status'] ?? 0 ), $label );
+			}
+			wp_cache_delete( 'alloptions', 'options' );
+			wp_cache_delete( 'jetonomy_settings', 'options' );
+			$this->assertSame( $before, get_option( 'jetonomy_settings' ), wp_json_encode( $settings ) . ' saved something' );
+		}
+		$this->assertSame( array( 'administrator', 'editor' ), $before['frontend_space_creation_roles'] );
 	}
 
 	public function test_secret_reads_masked_and_masked_send_keeps_it(): void {

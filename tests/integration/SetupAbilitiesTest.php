@@ -81,4 +81,17 @@ class SetupAbilitiesTest extends WP_UnitTestCase {
 		$this->assertSame( $before, get_option( 'jetonomy_settings' ) );
 		$this->assertSame( 0, Space::count_for_admin( array() ) );
 	}
+
+	/** The dry run names the finish, which the real run then does. */
+	public function test_dry_run_lists_finishing_setup(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		delete_option( \Jetonomy\Setup::COMPLETE_OPTION );
+		$dry = wp_get_ability( 'jetonomy/run-setup' )->execute( array( 'dry_run' => true ) );
+		$this->assertTrue( ( (array) $dry['changes'] )['setup_complete'] ?? false );
+		$this->assertFalse( (bool) get_option( \Jetonomy\Setup::COMPLETE_OPTION ) );
+		$real = wp_get_ability( 'jetonomy/run-setup' )->execute( array() );
+		$this->assertTrue( ( (array) $real['changes'] )['setup_complete'] ?? false );
+		$again = wp_get_ability( 'jetonomy/run-setup' )->execute( array( 'dry_run' => true ) );
+		$this->assertArrayNotHasKey( 'setup_complete', (array) $again['changes'] );
+	}
 }

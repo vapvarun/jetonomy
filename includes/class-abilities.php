@@ -159,7 +159,13 @@ class Abilities {
 			if ( ! current_user_can( 'manage_options' ) ) {
 				return new WP_Error( 'jetonomy_forbidden', __( 'Only site administrators can use this.', 'jetonomy' ), array( 'status' => 403 ) );
 			}
-			return is_callable( $own ) ? call_user_func( $own, $input ) : true;
+			$result = is_callable( $own ) ? call_user_func( $own, $input ) : true;
+			// Core answers every permission error as 403. For an administrator a missing space or topic is "not
+			// found", so it passes here and the run step answers 404 (each one looks its target up).
+			if ( is_wp_error( $result ) && 404 === ( $result->get_error_data()['status'] ?? 0 ) ) {
+				return true;
+			}
+			return $result;
 		};
 		return $args;
 	}
@@ -498,7 +504,7 @@ class Abilities {
 			'jetonomy/run-setup',
 			array(
 				'label'               => __( 'Run Community Setup', 'jetonomy' ),
-				'description'         => __( 'Do what the setup wizard does for whatever is still missing: save the address and default space type, create a first category and space with you as its admin, and finish. It never replaces a value the owner already saved (those come back in kept) and never changes the permalink setting. dry_run answers without saving.', 'jetonomy' ),
+				'description'         => __( 'Do what the setup wizard does for whatever is still missing: save the address and default space type, create a first category and space with you as its admin, and mark setup finished (changes lists setup_complete when it was not). It never replaces a value the owner already saved (those come back in kept) and never changes the permalink setting. dry_run answers without saving.', 'jetonomy' ),
 				'category'            => 'jetonomy-admin',
 				'input_schema'        => array(
 					'type'       => 'object',
@@ -527,12 +533,14 @@ class Abilities {
 							'description' => __( 'First space, used only when the community has no space. Default Community Discussion.', 'jetonomy' ),
 						),
 						'space_description'  => array(
-							'type'      => 'string',
-							'maxLength' => 2000,
+							'description' => __( 'Description of the first space, used only when the community has no space.', 'jetonomy' ),
+							'type'        => 'string',
+							'maxLength'   => 2000,
 						),
 						'dry_run'            => array(
-							'type'    => 'boolean',
-							'default' => false,
+							'description' => __( 'Answer what would change, without saving.', 'jetonomy' ),
+							'type'        => 'boolean',
+							'default'     => false,
 						),
 					),
 				),
@@ -570,11 +578,16 @@ class Abilities {
 							return $space;
 						}
 					}
+					$changes = (array) $basics['changes'];
+					// Finishing is a change too: the dry run said "no changes" and the real run then marked setup done.
+					if ( ! get_option( Setup::COMPLETE_OPTION ) ) {
+						$changes['setup_complete'] = true;
+					}
 					if ( ! $dry ) {
 						Setup::finish();
 					}
 					return array(
-						'changes'     => (object) $basics['changes'],
+						'changes'     => (object) $changes,
 						'kept'        => $basics['kept'],
 						'first_space' => $space,
 						'state'       => Setup::state(),
@@ -640,19 +653,33 @@ class Abilities {
 							'description' => __( 'Add it beside the community\'s own content. Ask the site owner first.', 'jetonomy' ),
 						),
 						'dry_run'    => array(
-							'type'    => 'boolean',
-							'default' => false,
+							'description' => __( 'Answer what would be added, without adding it.', 'jetonomy' ),
+							'type'        => 'boolean',
+							'default'     => false,
 						),
 						// The Central Command contract's shared inputs, so the Demo Installer's call is accepted. Jetonomy's
 						// set is fixed and finishes in one step; the answer's notes say which of these it did not use.
-						'kinds'      => array( 'type' => 'object' ),
-						'profile'    => array( 'type' => 'object' ),
-						'people'     => array(
-							'type'  => 'array',
-							'items' => array( 'type' => 'integer' ),
+						'kinds'      => array(
+							'description' => __( 'Shared Central Command input. Jetonomy adds one fixed set, so this is not used; the answer\'s notes say so.', 'jetonomy' ),
+							'type'        => 'object',
 						),
-						'start_date' => array( 'type' => 'string' ),
-						'step'       => array( 'type' => array( 'string', 'null' ) ),
+						'profile'    => array(
+							'description' => __( 'Shared Central Command input. Not used by Jetonomy; the answer\'s notes say so.', 'jetonomy' ),
+							'type'        => 'object',
+						),
+						'people'     => array(
+							'description' => __( 'Shared Central Command input: member ids to use. Not used by Jetonomy, which adds its own sample members; the answer\'s notes say so.', 'jetonomy' ),
+							'type'        => 'array',
+							'items'       => array( 'type' => 'integer' ),
+						),
+						'start_date' => array(
+							'description' => __( 'Shared Central Command input. Not used: the sample content is dated over the last 90 days.', 'jetonomy' ),
+							'type'        => 'string',
+						),
+						'step'       => array(
+							'description' => __( 'Shared Central Command input for multi-step seeding. Jetonomy finishes in one step, so leave it empty.', 'jetonomy' ),
+							'type'        => array( 'string', 'null' ),
+						),
 					),
 				),
 				'output_schema'       => array(
@@ -770,7 +797,7 @@ class Abilities {
 			'jetonomy/update-settings',
 			array(
 				'label'               => __( 'Update Community Settings', 'jetonomy' ),
-				'description'         => __( 'Change some settings through the settings screen\'s own checks. Answers the old and new value of each key sent, and any value it refused and why. dry_run checks and answers without saving, and lists in needs_confirm the keys that need confirm: true (a new secret, an outside service, or deleting content later). Send a masked secret back unchanged to keep it; an empty secret removes it.', 'jetonomy' ),
+				'description'         => __( 'Change some settings through the settings screen\'s own checks. Answers the old and new value of each key sent. All or nothing: one refused value answers an error that says why, and nothing is saved. dry_run checks and answers without saving, and lists in needs_confirm the keys that need confirm: true (a new secret, an outside service, or deleting content later). Send a masked secret back unchanged to keep it; an empty secret removes it.', 'jetonomy' ),
 				'category'            => 'jetonomy-admin',
 				'input_schema'        => array(
 					'type'       => 'object',
@@ -835,11 +862,22 @@ class Abilities {
 					}
 					$groups = Settings_Groups::only_group_keys( $patch );
 					$own    = array_diff_key( $patch, $groups );
-					// All or nothing: with group keys in the change, every part is checked by a dry run before any is saved.
-					if ( $groups && $own && ! $dry ) {
+					// All or nothing: every part is checked by a dry run first. A value the settings screen would refuse
+					// (and keep the old one for) refuses the whole change, so a good key is never saved beside a bad one.
+					if ( $own ) {
 						$check = Settings::write( $own, 'ability', true );
 						if ( is_wp_error( $check ) ) {
 							return $check;
+						}
+						if ( $check['notices'] ) {
+							return new WP_Error(
+								'rest_invalid_param',
+								implode( ' ', array_column( $check['notices'], 'message' ) ),
+								array(
+									'status'  => 400,
+									'notices' => $check['notices'],
+								)
+							);
 						}
 					}
 					$result = array(
@@ -1130,7 +1168,7 @@ class Abilities {
 				'permission_callback' => function ( $input ) {
 					$post = Post::find( (int) $input['post_id'] );
 					if ( ! $post ) {
-						return new WP_Error( 'jetonomy_not_found', __( 'Post not found.', 'jetonomy' ) );
+						return new WP_Error( 'jetonomy_not_found', __( 'Post not found.', 'jetonomy' ), array( 'status' => 404 ) );
 					}
 
 					/*
@@ -1269,7 +1307,7 @@ class Abilities {
 				'permission_callback' => function ( $input ) {
 					$user_id = get_current_user_id();
 					if ( ! $user_id ) {
-						return new WP_Error( 'jetonomy_auth_required', __( 'Authentication required.', 'jetonomy' ) );
+						return new WP_Error( 'jetonomy_auth_required', __( 'Authentication required.', 'jetonomy' ), array( 'status' => 401 ) );
 					}
 					return Permission_Engine::can( $user_id, 'vote' );
 				},
@@ -1930,10 +1968,11 @@ class Abilities {
 							'default'     => 'pending',
 						),
 						'limit'  => array(
-							'type'    => 'integer',
-							'default' => 20,
-							'minimum' => 1,
-							'maximum' => 50,
+							'description' => __( 'How many reports to return, newest first. Default 20, at most 50.', 'jetonomy' ),
+							'type'        => 'integer',
+							'default'     => 20,
+							'minimum'     => 1,
+							'maximum'     => 50,
 						),
 					),
 				),
@@ -1985,10 +2024,11 @@ class Abilities {
 							'default'     => 'all',
 						),
 						'limit'  => array(
-							'type'    => 'integer',
-							'default' => 20,
-							'minimum' => 1,
-							'maximum' => 50,
+							'description' => __( 'How many results of each kind to return. Default 20, at most 50.', 'jetonomy' ),
+							'type'        => 'integer',
+							'default'     => 20,
+							'minimum'     => 1,
+							'maximum'     => 50,
 						),
 					),
 				),
@@ -2057,8 +2097,11 @@ class Abilities {
 	public function execute_create_post( $input ) {
 		$user_id  = get_current_user_id();
 		$space_id = (int) $input['space_id'];
-		$title    = sanitize_text_field( $input['title'] );
-		$content  = wp_kses_post( $input['content'] );
+		if ( ! $this->existing_space( $space_id ) ) {
+			return $this->space_not_found();
+		}
+		$title   = sanitize_text_field( $input['title'] );
+		$content = wp_kses_post( $input['content'] );
 
 		// No type: Post::create() derives it from the space, as for a person.
 		$slug       = sanitize_title( $title );
@@ -2098,7 +2141,7 @@ class Abilities {
 		}
 
 		if ( ! $post_id ) {
-			return new WP_Error( 'jetonomy_create_failed', __( 'Failed to create post.', 'jetonomy' ) );
+			return new WP_Error( 'jetonomy_create_failed', __( 'Failed to create post.', 'jetonomy' ), array( 'status' => 500 ) );
 		}
 		\Jetonomy\Permissions\Rate_Limiter::increment( $user_id, 'create_posts' );
 
@@ -2133,7 +2176,7 @@ class Abilities {
 
 		return array(
 			'id'         => $post_id,
-			'title'      => $title,
+			'title'      => \Jetonomy\plain_text( (string) ( $title ) ),
 			'is_private' => (bool) $is_private,
 			'url'        => \Jetonomy\route_url( 'post', $space->slug ?? '', $post->slug ?? $slug ),
 		);
@@ -2142,7 +2185,7 @@ class Abilities {
 	public function execute_get_post( $input ) {
 		$post = Post::find( (int) $input['post_id'] );
 		if ( ! $post ) {
-			return new WP_Error( 'jetonomy_not_found', __( 'Post not found.', 'jetonomy' ) );
+			return new WP_Error( 'jetonomy_not_found', __( 'Post not found.', 'jetonomy' ), array( 'status' => 404 ) );
 		}
 		// Same tombstone the REST post shape applies — this route returns the
 		// raw row's title/content, so without it a blocker reading through the
@@ -2154,7 +2197,7 @@ class Abilities {
 		$author = \Jetonomy\Author::for_display( (int) $post->author_id, $post );
 		return array(
 			'id'          => (int) $post->id,
-			'title'       => $post->title ?? '',
+			'title'       => \Jetonomy\plain_text( (string) ( $post->title ?? '' ) ),
 			'content'     => $post->content ?? '',
 			'author_name' => $author['name'],
 			'vote_score'  => (int) ( $post->vote_score ?? 0 ),
@@ -2166,9 +2209,12 @@ class Abilities {
 
 	public function execute_list_posts( $input ) {
 		$space_id = (int) $input['space_id'];
-		$limit    = (int) ( $input['limit'] ?? 20 );
-		$after    = (int) ( $input['after'] ?? 0 );
-		$sort     = $input['sort'] ?? 'latest';
+		if ( ! $this->existing_space( $space_id ) ) {
+			return $this->space_not_found();
+		}
+		$limit = (int) ( $input['limit'] ?? 20 );
+		$after = (int) ( $input['after'] ?? 0 );
+		$sort  = $input['sort'] ?? 'latest';
 
 		// Filter is_private topics for non-privileged callers.
 		// Permission_Engine::is_space_privileged() covers space mods/admins; site
@@ -2182,7 +2228,7 @@ class Abilities {
 		foreach ( $posts as $p ) {
 			$items[] = array(
 				'id'          => (int) $p->id,
-				'title'       => $p->title ?? '',
+				'title'       => \Jetonomy\plain_text( (string) ( $p->title ?? '' ) ),
 				'author_id'   => (int) ( $p->author_id ?? 0 ),
 				'vote_score'  => (int) ( $p->vote_score ?? 0 ),
 				'reply_count' => (int) ( $p->reply_count ?? 0 ),
@@ -2306,7 +2352,7 @@ class Abilities {
 			}
 			$items[] = array(
 				'id'           => (int) $s->id,
-				'title'        => $s->title ?? '',
+				'title'        => \Jetonomy\plain_text( (string) ( $s->title ?? '' ) ),
 				'slug'         => $s->slug ?? '',
 				'type'         => $s->type ?? 'forum',
 				'post_count'   => (int) ( $s->post_count ?? 0 ),
@@ -2335,7 +2381,7 @@ class Abilities {
 
 		return array(
 			'id'           => (int) $space->id,
-			'title'        => $space->title ?? '',
+			'title'        => \Jetonomy\plain_text( (string) ( $space->title ?? '' ) ),
 			'description'  => $space->description ?? '',
 			'type'         => $space->type ?? 'forum',
 			'visibility'   => $space->visibility ?? 'public',
@@ -2422,7 +2468,7 @@ class Abilities {
 			return $space_id;
 		}
 		if ( ! $space_id ) {
-			return new WP_Error( 'jetonomy_create_failed', __( 'Failed to create space.', 'jetonomy' ) );
+			return new WP_Error( 'jetonomy_create_failed', __( 'Failed to create space.', 'jetonomy' ), array( 'status' => 500 ) );
 		}
 
 		// Same as the REST route: the creator follows their new space.
@@ -2430,7 +2476,7 @@ class Abilities {
 
 		return array(
 			'id'    => $space_id,
-			'title' => $title,
+			'title' => \Jetonomy\plain_text( (string) ( $title ) ),
 			'slug'  => (string) ( Space::find( (int) $space_id )->slug ?? '' ),
 		);
 	}
@@ -2439,7 +2485,7 @@ class Abilities {
 		$user_id = (int) $input['user_id'];
 		$user    = get_userdata( $user_id );
 		if ( ! $user ) {
-			return new WP_Error( 'jetonomy_not_found', __( 'User not found.', 'jetonomy' ) );
+			return new WP_Error( 'jetonomy_not_found', __( 'User not found.', 'jetonomy' ), array( 'status' => 404 ) );
 		}
 		$profile = UserProfile::find_public( $user_id );
 		return array(
@@ -2672,7 +2718,7 @@ class Abilities {
 		}
 		$post = Post::find( (int) $input['post_id'] );
 		if ( ! $post ) {
-			return new WP_Error( 'jetonomy_not_found', __( 'Post not found.', 'jetonomy' ) );
+			return new WP_Error( 'jetonomy_not_found', __( 'Post not found.', 'jetonomy' ), array( 'status' => 404 ) );
 		}
 		return Permission_Engine::can_read_post( get_current_user_id(), $post );
 	}

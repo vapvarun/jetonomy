@@ -146,6 +146,9 @@ class Settings {
 			),
 			'maxItems' => 50,
 		);
+		$roles = function_exists( 'wp_roles' )
+			? array_merge( $texts, array( 'items' => array_merge( $texts['items'], array( 'enum' => array_keys( wp_roles()->get_names() ) ) ) ) )
+			: $texts;
 		$count = array(
 			'type'    => 'integer',
 			'minimum' => 0,
@@ -165,7 +168,8 @@ class Settings {
 			'guest_read'                    => $s( 'general', 'boolean' ),
 			'front_page'                    => $s( 'general', 'boolean' ),
 			'guest_private_teasers'         => $s( 'general', 'boolean' ),
-			'frontend_space_creation_roles' => $s( 'general', 'array', $texts ),
+			// A role that does not exist is refused, not dropped: dropping it emptied the list and took the right from everyone.
+			'frontend_space_creation_roles' => $s( 'general', 'array', $roles ),
 			'require_email_verification'    => $s( 'general', 'boolean' ),
 			'allow_space_admin_purge'       => $s( 'general', 'boolean', array( 'confirm' => true ) ),
 			'remove_data_on_uninstall'      => $s( 'general', 'boolean', array( 'confirm' => true ) ),
@@ -183,7 +187,15 @@ class Settings {
 			'trust_level_names'             => $s( 'trust', 'array', $texts ),
 			'moderators_can_ban'            => $s( 'trust', 'boolean' ),
 			'member_name_display'           => $s( 'member_name', 'string', array( 'enum' => array( 'display_name', 'handle', 'both' ) ) ),
-			'rate_limits'                   => $s( 'rate_limits', 'object', array( 'additionalProperties' => array_merge( $count, array( 'maximum' => 100000 ) ) ) ),
+			'rate_limits'                   => $s(
+				'rate_limits',
+				'object',
+				array(
+					// The three limits the screen offers; any other name is refused.
+					'properties'           => array_fill_keys( array( 'posts', 'replies', 'votes' ), array_merge( $count, array( 'maximum' => 100000 ) ) ),
+					'additionalProperties' => false,
+				)
+			),
 			'reputation_points'             => $s(
 				'reputation',
 				'object',
@@ -220,7 +232,7 @@ class Settings {
 			'bg_color'                      => $s( 'appearance', 'string', array( 'pattern' => '^(#([0-9a-fA-F]{3}){1,2})?$' ) ),
 			'bg_subtle_color'               => $s( 'appearance', 'string', array( 'pattern' => '^(#([0-9a-fA-F]{3}){1,2})?$' ) ),
 			'border_color'                  => $s( 'appearance', 'string', array( 'pattern' => '^(#([0-9a-fA-F]{3}){1,2})?$' ) ),
-			'layout_density'                => $s( 'appearance', 'string' ),
+			'layout_density'                => $s( 'appearance', 'string', array( 'enum' => array( 'compact', 'comfortable', 'spacious' ) ) ),
 			'subcategory_layout'            => $s( 'appearance', 'string', array( 'enum' => array( 'compact', 'cards' ) ) ),
 			'custom_css'                    => $s( 'appearance', 'string', array( 'maxLength' => 65535 ) ),
 			'container_width'               => $s( 'appearance', 'string', array( 'enum' => array( 'theme', 'full', 'custom' ) ) ),
@@ -816,6 +828,43 @@ class Settings {
 	}
 
 	/**
+	 * An email address setting: empty clears it; anything that is not an address keeps the stored one and says why.
+	 * sanitize_email() turned a typo into an empty value, so one wrong character removed the sender address.
+	 *
+	 * @param array<string, mixed> $input Posted settings.
+	 * @param array<string, mixed> $clean Settings cleaned so far (the stored values).
+	 * @param string               $key   Setting key.
+	 * @param string               $label Field label for the notice.
+	 */
+	private static function email_setting( array $input, array $clean, string $key, string $label ): string {
+		$raw = trim( (string) ( $input[ $key ] ?? '' ) );
+		if ( '' === $raw || is_email( $raw ) ) {
+			return sanitize_email( $raw );
+		}
+		self::notice(
+			'jetonomy_invalid_' . $key,
+			/* translators: %s: settings field label. */
+			sprintf( __( '%s was not changed: it is not an email address. The previous value was kept.', 'jetonomy' ), $label )
+		);
+		return (string) ( $clean[ $key ] ?? '' );
+	}
+
+	/**
+	 * Custom CSS: HTML tags are refused with a reason and the stored CSS kept, instead of being stripped in silence.
+	 *
+	 * @param array<string, mixed> $input Posted settings.
+	 * @param array<string, mixed> $clean Settings cleaned so far (the stored values).
+	 */
+	private static function css_setting( array $input, array $clean ): string {
+		$raw = (string) ( $input['custom_css'] ?? '' );
+		if ( wp_strip_all_tags( $raw ) === $raw ) {
+			return $raw;
+		}
+		self::notice( 'jetonomy_invalid_custom_css', __( 'Custom CSS was not changed: it cannot hold HTML tags. The previous CSS was kept.', 'jetonomy' ) );
+		return (string) ( $clean['custom_css'] ?? '' );
+	}
+
+	/**
 	 * Clean posted settings, section by section, merged over the stored ones.
 	 *
 	 * Moved from Admin::sanitize_settings() in 2.1.0, unchanged apart from the
@@ -1024,7 +1073,7 @@ class Settings {
 		// Only process if email_from_name is present (Email tab was submitted).
 		if ( isset( $input['email_from_name'] ) ) {
 			$clean['email_from_name']   = sanitize_text_field( $input['email_from_name'] );
-			$clean['email_from_email']  = sanitize_email( $input['email_from_email'] ?? '' );
+			$clean['email_from_email']  = self::email_setting( $input, $clean, 'email_from_email', __( 'From Email', 'jetonomy' ) );
 			$clean['email_logo_url']    = self::url_setting( $input, $clean, 'email_logo_url', __( 'Email Logo', 'jetonomy' ) );
 			$clean['email_footer_text'] = sanitize_text_field( $input['email_footer_text'] ?? '' );
 
@@ -1058,7 +1107,7 @@ class Settings {
 				$clean[ $palette_key ] = sanitize_hex_color( (string) ( $input[ $palette_key ] ?? '' ) ) ?: '';
 			}
 			$clean['layout_density'] = sanitize_text_field( $input['layout_density'] ?? 'comfortable' );
-			$clean['custom_css']     = wp_strip_all_tags( $input['custom_css'] ?? '' );
+			$clean['custom_css']     = self::css_setting( $input, $clean );
 
 			$raw_width                       = sanitize_key( (string) ( $input['container_width'] ?? 'theme' ) );
 			$clean['container_width']        = in_array( $raw_width, array( 'theme', 'full', 'custom' ), true ) ? $raw_width : 'theme';

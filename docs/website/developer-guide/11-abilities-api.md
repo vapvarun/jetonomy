@@ -100,6 +100,8 @@ Every ability, Free and Pro, needs the `manage_options` capability. Members and 
 ## Safety Rules
 
 - **Unknown input is refused.** A key the schema does not list returns `ability_invalid_input` (400) and changes nothing.
+- **Settings are all or nothing.** `update-settings` checks every value first. One value the settings screen would refuse (a role that does not exist, an address that is not http or https, a sender that is not an email) answers 400 with the reason, and nothing is saved, the good values included. The REST settings route keeps its own behaviour: it saves what passes and lists each refusal in `notices`.
+- **A missing target is 404.** A member, space or topic that does not exist answers 404, never 403.
 - **`confirm: true` before anything destructive.** Abilities annotated `destructive` (for example `remove-demo` and `remove-content`) refuse without it.
 - **Risky settings need `confirm: true` too.** `update-settings` asks for it when a change sets a new secret, connects an outside service (captcha or Facebook keys, an AI provider, a mailbox), switches a Pro extension, makes course spaces public, or turns on deleting content later (shorter activity log, delete-on-uninstall, purge). A `dry_run` lists those keys in `needs_confirm`.
 - **Secrets stay hidden.** They read as `********`; sending `********` back keeps the stored value, and an empty value removes it.
