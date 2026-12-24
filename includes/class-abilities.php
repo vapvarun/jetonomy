@@ -2527,7 +2527,7 @@ class Abilities {
 			$profile = UserProfile::find_by_user( (int) $m->user_id );
 			$items[] = array(
 				'user_id'      => (int) $m->user_id,
-				'display_name' => $user ? \Jetonomy\user_display_name( $user ) : __( 'Unknown', 'jetonomy' ),
+				'display_name' => $user ? \Jetonomy\user_display_name( $user ) : __( 'Deleted account', 'jetonomy' ),
 				'role'         => $m->role ?? 'member',
 				'trust_level'  => $profile ? (int) $profile->trust_level : 0,
 				'reputation'   => $profile ? (int) $profile->reputation : 0,

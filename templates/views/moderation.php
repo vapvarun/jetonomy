@@ -570,7 +570,7 @@ $crumbs = array(
 				$obj           = $jt_ctx->object;
 				$space         = $jt_ctx->space;
 				$reporter      = get_userdata( (int) $flag->reporter_id );
-				$reporter_name = $reporter ? \Jetonomy\user_display_name( $reporter ) : __( 'Unknown', 'jetonomy' );
+				$reporter_name = $reporter ? \Jetonomy\user_display_name( $reporter ) : __( 'Deleted account', 'jetonomy' );
 				$jt_reports    = (int) ( $jt_ctx->reports['count'] ?? 1 );
 				if ( $jt_reports > 1 ) {
 					/* translators: 1: newest reporter's display name; 2: number of other members who reported the same item. */

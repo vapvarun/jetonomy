@@ -273,6 +273,7 @@ Easier navigation on phones and clearer admin lists.
 * Improve  - Topics, replies and messages of a removed account show Deleted account everywhere.
 * Improve  - Filters say what they show (All Spaces, All Categories), and the dashboard counts Members, the people in the community.
 * Fix      - An incomplete community address, such as /community/s/, opens the community home instead of an unrelated page.
+* Fix      - On phones, the floating Reply button and WPMediaVerse's chat button no longer cover each other.
 
 = 2.2.2 - December 2026 =
 

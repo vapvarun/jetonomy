@@ -87,7 +87,7 @@ foreach ( (array) $jt_spaces as $jt_s ) {
 					<div class="jt-cmedia__body">
 						<p class="jt-cmedia__name"><?php echo esc_html( get_the_title( $jt_id ) ? get_the_title( $jt_id ) : __( '(no title)', 'jetonomy' ) ); ?></p>
 						<p class="jt-cmedia__sub">
-							<?php echo esc_html( $jt_author ? $jt_author : __( 'Unknown', 'jetonomy' ) ); ?>
+							<?php echo esc_html( $jt_author ? $jt_author : __( 'Deleted account', 'jetonomy' ) ); ?>
 							<?php if ( $jt_sid && isset( $jt_space_names[ $jt_sid ] ) ) : ?>
 								<span aria-hidden="true">&middot;</span> <?php echo esc_html( $jt_space_names[ $jt_sid ] ); ?>
 							<?php endif; ?>

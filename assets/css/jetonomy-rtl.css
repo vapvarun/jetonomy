@@ -1216,6 +1216,8 @@
     /* Sticky Reply on long threads: one tap to the composer (single-post.php). */
     .jt-app a.jt-reply-fab { position: fixed; inset-inline-end: var(--jt-space-4); bottom: max(var(--jt-space-4), calc(var(--jt-tab-bar-clearance, 0px) - var(--jt-space-2))); z-index: 998; display: inline-flex; align-items: center; gap: var(--jt-space-2); min-height: var(--jt-tap); padding-inline: var(--jt-space-4); border-radius: var(--jt-radius-full); background: var(--jt-accent); color: var(--jt-accent-fg); font-weight: 600; text-decoration: none; box-shadow: var(--jt-shadow-md); }
     .jt-app a.jt-reply-fab:hover, .jt-app a.jt-reply-fab:focus-visible { color: var(--jt-accent-hover-fg); background: var(--jt-accent-hover); }
+    /* MediaVerse's floating chat button moves above the Reply button while that shows (it adds its own 20px gap). */
+    :root:has(#jt-composer):has(.jt-app a.jt-reply-fab:not(.is-away)):not(:has(.mvs-chat-panel[data-open="true"])) { --mvs-chat-offset-bottom: calc(max(var(--jt-space-4), calc(var(--jt-tab-bar-clearance, 0px) - var(--jt-space-2))) + var(--jt-tap)); }
     /* The new-replies banner floats above the tab bar and the Reply button, not behind them. */
     .jt-app .jt-new-replies-banner { bottom: calc(var(--jt-tab-bar-clearance, 0px) + var(--jt-tap) + var(--jt-space-3)); }
     .jt-container { padding-block-start: 0; }

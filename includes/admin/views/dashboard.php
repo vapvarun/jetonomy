@@ -173,7 +173,7 @@ $stat_cards = array(
 							?>
 							<tr>
 								<td class="column-primary">
-									<strong><?php echo esc_html( $jt_masked ? __( 'Anonymous', 'jetonomy' ) : ( $actor ? $actor->display_name : __( 'Unknown', 'jetonomy' ) ) ); ?></strong>
+									<strong><?php echo esc_html( $jt_masked ? __( 'Anonymous', 'jetonomy' ) : ( $actor ? $actor->display_name : ( $activity->user_id ? __( 'Deleted account', 'jetonomy' ) : __( 'System', 'jetonomy' ) ) ) ); ?></strong>
 									<button type="button" class="toggle-row" aria-expanded="false"><span class="screen-reader-text"><?php esc_html_e( 'Show more details', 'jetonomy' ); ?></span></button>
 								</td>
 								<td data-colname="<?php esc_attr_e( 'Action', 'jetonomy' ); ?>">
