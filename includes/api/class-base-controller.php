@@ -769,7 +769,8 @@ abstract class Base_Controller extends WP_REST_Controller {
 			 * @since 2.2.2
 			 * @param object[] $topics Topic rows of the page.
 			 */
-			do_action( 'jetonomy_prime_topics', array_values( $topics ) );
+			// By reference array: do_action() would hand a list of one topic over as the bare object.
+			do_action_ref_array( 'jetonomy_prime_topics', array( array_values( $topics ) ) );
 		}
 
 		$uid = get_current_user_id();
