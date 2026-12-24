@@ -18,6 +18,11 @@ A demo community any site can show, category covers with a Cards layout, mature 
 - **Phone bottom bar.** The **+** stays visible while you are writing a new topic.
 - **Search finds exact titles.** A title with words like "about" or "what", or a question mark at the end, is found when you search it.
 - **Same-title topics.** Two topics with one title posted at the same moment each get their own address.
+- **Search reads replies too.** A word that is only in an answer now brings up its topic, and the result opens at that reply. See [Search](../search-and-discovery/01-search-filters.md).
+- **Similar topics stay listed.** The list no longer empties when a longer title has one word that does not match.
+- **Leaderboard.** **This week** and **This month** rank members by the points they earned in that time.
+- **Merged topics.** The old address of a merged topic opens the topic it was merged into.
+- **On phones.** The Accept button shows its word, and the community menu shows its labels when BuddyNext supplies the bottom bar.
 - **Connect-app page.** When the app is not enabled for your community, the page says so instead of showing a Connect button.
 
 ## For site owners
@@ -42,6 +47,9 @@ A demo community any site can show, category covers with a Cards layout, mature 
 - **Group roles.** When a group admin or moderator gets a lower role, the role in the linked space follows. A space admin you appointed separately keeps the role.
 - **Faster lists.** Topic lists, drafts, the spaces list and space search ask the database per page instead of per row.
 - **Account deletion.** When a member confirms "Delete my account", the deletion runs in the background. A member with thousands of posts can be deleted, and the log says why if it cannot finish.
+- **Deleted accounts.** Topics, replies and messages of a removed account say **Deleted account** everywhere. Settings > General > **Deleted accounts** can also delete their topics and replies; it is off by default. See [Privacy and GDPR](../admin-settings/20-privacy-and-gdpr.md).
+- **Activity Log.** Find a member by username or email instead of a user number.
+- **Invite links.** A link no longer says a member joined, or uses up one of its uses, when another plugin's rules kept them out.
 
 ## For developers
 
