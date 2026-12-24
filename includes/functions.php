@@ -921,7 +921,8 @@ function client_ip(): string {
  * @return bool
  */
 function is_reserved_display_name( string $name ): bool {
-	$normalized = strtolower( trim( preg_replace( '/\s+/', ' ', $name ) ?? '' ) );
+	// Compared as it reads on screen: "&#65;dmin" is "Admin".
+	$normalized = strtolower( trim( preg_replace( '/\s+/', ' ', plain_text( $name ) ) ?? '' ) );
 	if ( '' === $normalized ) {
 		return false;
 	}
@@ -940,7 +941,7 @@ function is_reserved_display_name( string $name ): bool {
 		'official',
 	);
 
-	$site_title = strtolower( trim( (string) get_bloginfo( 'name' ) ) );
+	$site_title = strtolower( trim( plain_text( (string) get_bloginfo( 'name' ) ) ) );
 	if ( '' !== $site_title ) {
 		$reserved[] = $site_title;
 	}

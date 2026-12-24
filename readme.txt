@@ -275,6 +275,8 @@ Easier navigation on phones and clearer admin lists.
 * Fix      - An incomplete community address, such as /community/s/, opens the community home instead of an unrelated page.
 * Fix      - On phones, the floating Reply button and WPMediaVerse's chat button no longer cover each other.
 * Fix      - An invite link no longer says you joined, or uses up one of its uses, when another plugin's member rules kept you out. It says why.
+* Fix      - Members whose name has an "&" can save their profile again.
+* Fix      - Reserved names are matched as they read on screen.
 
 = 2.2.2 - December 2026 =
 

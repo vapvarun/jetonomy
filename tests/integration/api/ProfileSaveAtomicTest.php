@@ -100,4 +100,27 @@ class ProfileSaveAtomicTest extends WP_UnitTestCase {
 			$this->assertArrayNotHasKey( $key, $data, "{$key} is the member's own data" );
 		}
 	}
+
+	/** WordPress stores "Smith & Sons" as "Smith &amp; Sons"; the website's form and the app send it back as typed. */
+	public function test_a_name_with_an_ampersand_can_be_kept_and_picked(): void {
+		$user_id = self::factory()->user->create( array( 'display_name' => 'Smith &amp; Sons', 'first_name' => '', 'last_name' => '' ) );
+		wp_set_current_user( $user_id );
+		kses_init_filters();
+
+		foreach ( array( 'Smith & Sons', 'Smith &amp; Sons', 'Smith & Sons' ) as $sent ) {
+			$this->assertSame( 200, $this->patch( array( 'display_name' => $sent, 'bio' => 'Hi' ) )->get_status(), $sent );
+			$this->assertSame( 'Smith &amp; Sons', get_userdata( $user_id )->display_name, 'stored once encoded' );
+		}
+		$this->assertSame( 400, $this->patch( array( 'display_name' => 'Smith & Sons Ltd' ) )->get_status(), 'any other name is still refused' );
+	}
+
+	public function test_a_reserved_name_written_as_code_is_refused(): void {
+		$user_id = self::factory()->user->create( array( 'display_name' => 'Bob' ) );
+		wp_set_current_user( $user_id );
+
+		foreach ( array( 'Administrator', '&#65;dministrator' ) as $sent ) {
+			$this->assertSame( 400, $this->patch( array( 'nickname' => '&#65;dministrator', 'display_name' => $sent ) )->get_status(), $sent );
+		}
+		$this->assertSame( 'Bob', get_userdata( $user_id )->display_name );
+	}
 }
