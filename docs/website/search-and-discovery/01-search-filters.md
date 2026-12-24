@@ -1,6 +1,6 @@
 # Search Filters
 
-Jetonomy's search finds content across your entire community in real time - topics, spaces, categories (sub-categories too), and tags - and lets you narrow results with powerful filters so members always land on exactly what they need.
+Jetonomy's search finds content across your entire community in real time - topics, replies, spaces, categories (sub-categories too), and tags - and lets you narrow results with powerful filters so members always land on exactly what they need.
 
 ## What You Will Learn
 
@@ -15,10 +15,11 @@ Jetonomy's search finds content across your entire community in real time - topi
 The search bar sits in the community navigation, visible on every page. Type any keyword and press Enter or click the search icon. Jetonomy searches across:
 
 - Topic titles and content
+- Replies, answers included
 - Space names and descriptions
 - Tag names
 
-Results appear on the search results page at `/community/search/`. Each result card shows the content type, the space it belongs to, the author, the date, and a short excerpt with your search term highlighted.
+Results appear on the search results page at `/community/search/`. Each result card shows the content type, the space it belongs to, the author, the date, and a short excerpt with your search term highlighted. A reply result carries the title of its topic and opens the topic at that reply. You only see replies in spaces you can read.
 
 ![Search results page](../images/search-results.webp)
 
@@ -26,12 +27,13 @@ Results appear on the search results page at `/community/search/`. Each result c
 
 ## Filter Pills
 
-At the top of the results page, four filter pills let you narrow by content type instantly:
+At the top of the results page, six filter pills let you narrow by content type instantly:
 
 | Pill | Shows |
 |------|-------|
 | All | Every matching result |
-| Posts | Topic results only |
+| Topics | Topic results only |
+| Replies | Reply results only |
 | Spaces | Space results only |
 | Categories | Category and sub-category results only |
 | Tags | Tag results only |
@@ -54,7 +56,7 @@ Type a name or username to filter results to a specific author. Jetonomy resolve
 
 ### Tag
 
-Type a tag name to restrict results to posts that carry that tag. Combining author and tag filters is a fast way to find all posts by a specific member on a specific topic.
+Type a tag name to restrict results to posts that carry that tag. Replies have no tags, so they are left out while a tag is set. Combining author and tag filters is a fast way to find all posts by a specific member on a specific topic.
 
 ### Sort Order
 

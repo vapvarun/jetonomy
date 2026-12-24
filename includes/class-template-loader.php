@@ -49,6 +49,13 @@ class Template_Loader {
 			);
 		}
 
+		// ── Old address of a merged topic: on to the topic that was kept ──
+		$merged_url = 'post' === $data['route'] ? self::merged_topic_url( (string) ( $data['slug'] ?? '' ) ) : '';
+		if ( '' !== $merged_url ) {
+			wp_safe_redirect( $merged_url, 301 );
+			exit;
+		}
+
 		// ── Auth redirect for protected routes (BEFORE any output) ──
 		$auth_required_routes = array( 'notifications', 'messages', 'conversation', 'edit-profile', 'new-post', 'my-spaces', 'subscriptions', 'new-space', 'edit-space', 'moderation', 'space-moderation', 'drafts', 'bookmarks', 'connect-app' );
 		if ( in_array( $data['route'], $auth_required_routes, true ) && ! is_user_logged_in() ) {
@@ -1027,6 +1034,31 @@ class Template_Loader {
 			return '';
 		}
 		return str_replace( '{space_name}', (string) $space->title, $pattern );
+	}
+
+	/**
+	 * Where the address of a merged-away topic leads this viewer, or '' to answer it as usual.
+	 *
+	 * Moderators of its space stay on the trashed topic, where Restore and Delete permanently are. A viewer who may not
+	 * read the kept topic gets the ordinary not-found page.
+	 *
+	 * @param string $slug Topic slug.
+	 */
+	public static function merged_topic_url( string $slug ): string {
+		$post = '' !== $slug ? \Jetonomy\Models\Post::find_by_slug( $slug ) : null;
+		if ( ! $post || 'trash' !== $post->status ) {
+			return '';
+		}
+		$viewer = get_current_user_id();
+		if ( $viewer && \Jetonomy\Permissions\Permission_Engine::can( $viewer, 'moderate', (int) $post->space_id ) ) {
+			return '';
+		}
+		$kept = \Jetonomy\Models\Post::merged_into( $post );
+		if ( ! $kept || 'publish' !== $kept->status || ! \Jetonomy\Permissions\Permission_Engine::can_read_post( $viewer, $kept ) ) {
+			return '';
+		}
+		$space = \Jetonomy\Models\Space::find( (int) $kept->space_id );
+		return $space ? route_url( 'post', $space->slug, $kept->slug ) : '';
 	}
 
 	/**

@@ -1065,14 +1065,18 @@
   @media (max-width: 1024px) {
     .jt-community-nav-actions .jt-font-scale { display: none; }
   }
-  /* Tablets and large phones (641-1024): the bottom bar is hidden here, so the top nav is the only navigation and
-     every item needs a visible name. Icon above a one-line label (the phone bar's pattern); the whole link is one
+  /* Tablets and phones: wherever this row shows, Jetonomy's own bottom bar does not (it is hidden above 640px, and
+     under BuddyNext, whose bar has other links), so every item needs a visible name. Icon above a one-line label (the phone bar's pattern); the whole link is one
      target of at least 64x52; the row wraps to a second line instead of scrolling behind a hidden scrollbar, so
      long translated labels are never cut. Overrides the container queries above (more specific on purpose). */
-  @media (min-width: 641px) and (max-width: 1024px) {
+  @media (max-width: 1024px) {
     .jt-community-nav .jt-community-nav-inner .jt-community-nav-links { flex-wrap: wrap; overflow: visible; }
     .jt-community-nav .jt-community-nav-inner .jt-community-nav-links a { flex: 0 0 auto; flex-direction: column; justify-content: center; gap: 2px; min-width: 64px; min-height: 52px; padding: var(--jt-space-1) var(--jt-space-2); font-size: var(--jt-text-xs); }
     .jt-community-nav .jt-community-nav-inner .jt-community-nav-links a > .jt-nav-label { display: block; white-space: nowrap; }
+  }
+  /* Phones: tighter sides so the usual four links stay on one row. */
+  @media (max-width: 640px) {
+    .jt-community-nav .jt-community-nav-inner .jt-community-nav-links a { flex: 1 1 auto; padding-inline: var(--jt-space-1); }
   }
 
   /* ── Phone (≤640px) ────────────────────────────────────────────────
@@ -1103,11 +1107,6 @@
     .jt-row-stat-n { font-size: var(--jt-text-sm); }
     .jt-row-stat-l { font-size: var(--jt-text-2xs); }
     .jt-row-stat:last-child { display: none; }
-
-    /* Community nav: icon-only with title tooltip. Labels hide
-       entirely; `title` + `aria-label` provide the accessible name. */
-    .jt-community-nav-links a { padding: var(--jt-space-3) var(--jt-space-3); gap: 0; min-width: var(--jt-tap); justify-content: center; }
-    .jt-community-nav-links a > .jt-nav-label { display: none; }
 
     /* Name + action cluster can't share a line at phone widths — let the row
        wrap and drop the action group to its own full-width line, left-aligned. */
@@ -1219,6 +1218,8 @@
     /* Sticky Reply on long threads: one tap to the composer (single-post.php). */
     .jt-app a.jt-reply-fab { position: fixed; inset-inline-end: var(--jt-space-4); bottom: max(var(--jt-space-4), calc(var(--jt-tab-bar-clearance, 0px) - var(--jt-space-2))); z-index: 998; display: inline-flex; align-items: center; gap: var(--jt-space-2); min-height: var(--jt-tap); padding-inline: var(--jt-space-4); border-radius: var(--jt-radius-full); background: var(--jt-accent); color: var(--jt-accent-fg); font-weight: 600; text-decoration: none; box-shadow: var(--jt-shadow-md); }
     .jt-app a.jt-reply-fab:hover, .jt-app a.jt-reply-fab:focus-visible { color: var(--jt-accent-hover-fg); background: var(--jt-accent-hover); }
+    /* MediaVerse's floating chat button moves above the Reply button while that shows (it adds its own 20px gap). */
+    :root:has(#jt-composer):has(.jt-app a.jt-reply-fab:not(.is-away)):not(:has(.mvs-chat-panel[data-open="true"])) { --mvs-chat-offset-bottom: calc(max(var(--jt-space-4), calc(var(--jt-tab-bar-clearance, 0px) - var(--jt-space-2))) + var(--jt-tap)); }
     /* The new-replies banner floats above the tab bar and the Reply button, not behind them. */
     .jt-app .jt-new-replies-banner { bottom: calc(var(--jt-tab-bar-clearance, 0px) + var(--jt-tap) + var(--jt-space-3)); }
     .jt-container { padding-block-start: 0; }
@@ -1611,9 +1612,9 @@
 
   /* ── Similar Topics panel ── */
   .jt-similar { margin-top: 8px; border: 1px solid var(--jt-border); border-radius: var(--jt-radius); overflow: hidden; }
-  .jt-similar-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: var(--jt-bg-subtle); border-bottom: 1px solid var(--jt-border); }
+  .jt-similar-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 12px; background: var(--jt-bg-subtle); border-bottom: 1px solid var(--jt-border); }
   .jt-similar-label { font-size: 0.8125rem; font-weight: 600; color: var(--jt-text-secondary); }
-  .jt-similar-toggle { font-size: 0.8125rem; color: var(--jt-text-tertiary); cursor: pointer; display: flex; align-items: center; gap: 4px; }
+  .jt-similar-toggle { font-size: 0.8125rem; color: var(--jt-text-tertiary); cursor: pointer; display: flex; align-items: center; min-height: var(--jt-tap); gap: 4px; }
   .jt-similar-toggle input { width: 0.875rem; height: 0.875rem; accent-color: var(--jt-accent); }
   .jt-similar-item { display: block; padding: 8px 12px; text-decoration: none; border-bottom: 1px solid var(--jt-border); transition: background 0.1s; }
   .jt-similar-item:last-child { border-bottom: none; }
@@ -3687,6 +3688,8 @@ button.jt-mobile-tab { background: none; border: 0; font: inherit; font-size: 0.
 /* ── Discussion row hover effects (non-anchor rows) ── */
 .jt-row { box-shadow: 0 1px 3px rgba(0,0,0,0.04); transition: box-shadow 0.2s ease, transform 0.2s ease, background 0.1s; }
 .jt-row:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); transform: translateY(-1px); }
+/* Reply results on the search page: text only, no votes or counts column. */
+.jt-app .jt-search-replies a.jt-row { grid-template-columns: minmax(0, 1fr); }
 /* Bookmarks page: the per-card "Remove bookmark" toggle (1.5.0). It gets its
    own last grid column; pinned absolutely over the row it covered the
    "1 week ago" cell at desktop and the reply count on phones. Scoped with

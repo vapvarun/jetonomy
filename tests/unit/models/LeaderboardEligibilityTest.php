@@ -38,7 +38,40 @@ class LeaderboardEligibilityTest extends WP_UnitTestCase {
 		$user_id = $this->factory()->user->create();
 		UserProfile::find_or_create( $user_id );
 		$wpdb->update( \Jetonomy\table( 'user_profiles' ), array( 'reputation' => $rep, 'last_seen_at' => current_time( 'mysql', true ) ), array( 'user_id' => $user_id ) ); // phpcs:ignore
+		if ( 0 !== $rep ) {
+			\Jetonomy\Models\ActivityLog::log( $user_id, 'reputation_changed', 'user', $user_id, array( 'delta' => $rep, 'reason' => 'test' ) );
+		}
 		return $user_id;
+	}
+
+	/** This week and this month rank by the points earned in that time, not by the all-time total. */
+	public function test_week_and_month_rank_by_points_earned_in_the_period(): void {
+		global $wpdb;
+		$log   = \Jetonomy\table( 'activity_log' );
+		$old   = $this->member_with_rep( 500 );
+		$fresh = $this->member_with_rep( 5 );
+		$wpdb->update( $log, array( 'created_at' => gmdate( 'Y-m-d H:i:s', time() - 10 * DAY_IN_SECONDS ) ), array( 'user_id' => $old ) ); // phpcs:ignore
+		// Points taken back this week count against this week.
+		\Jetonomy\Models\ActivityLog::log( $this->top, 'reputation_changed', 'user', $this->top, array( 'delta' => -48, 'reason' => 'test_revoked' ) );
+		// Not seen this week, points earned while away: still ranked.
+		$wpdb->update( \Jetonomy\table( 'user_profiles' ), array( 'last_seen_at' => '2020-01-01 00:00:00' ), array( 'user_id' => $fresh ) ); // phpcs:ignore
+		\Jetonomy\Cache::flush();
+
+		$board = static fn( $period ) => array_map( 'intval', array_column( UserProfile::list_for_leaderboard( $period, 50, 0 ), 'reputation', 'user_id' ) );
+		$this->assertSame( array( $fresh => 5, $this->top => 2, $this->low => 1 ), $board( 'week' ) );
+		$this->assertSame( array( $old => 500, $fresh => 5, $this->top => 2, $this->low => 1 ), $board( 'month' ) );
+		$this->assertSame( array( $old, $this->top, $fresh, $this->low ), array_keys( $board( 'all' ) ), 'all time is unchanged' );
+		$this->assertSame( array( 1, 0, 3 ), array( UserProfile::count_for_leaderboard( 'week' ) - 2, UserProfile::rank_for_user( $old, 'week' ), UserProfile::rank_for_user( $this->low, 'week' ) ) );
+
+		$request = new WP_REST_Request( 'GET', '/jetonomy/v1/leaderboards' );
+		$request->set_param( 'period', 'week' );
+		$request->set_param( 'limit', 1 );
+		$request->set_param( 'offset', 1 );
+		$data = rest_do_request( $request )->get_data();
+		$this->assertSame( array( $this->top, 2, 2 ), array( $data['data'][0]['user_id'], $data['data'][0]['reputation'], $data['data'][0]['rank'] ) );
+		$this->assertStringContainsString( get_userdata( $fresh )->display_name, do_shortcode( '[jetonomy_leaderboard period="week" count="1"]' ) );
+		// A site that sorts the board its own way keeps that order inside the period.
+		$this->assertSame( array( $this->top, $this->low, $fresh ), array_map( 'intval', array_column( UserProfile::list_for_leaderboard( 'week', 50, 0, 'user_id ASC' ), 'user_id' ) ) );
 	}
 
 	public function test_list_count_and_rank_exclude_zero_and_negative_for_every_period(): void {

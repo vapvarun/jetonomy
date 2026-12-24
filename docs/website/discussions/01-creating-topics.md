@@ -76,7 +76,7 @@ Tags are space-scoped by default. A "bug" tag in your Support space and a "bug" 
 
 ### Similar Topics Detection
 
-As you type the title, Jetonomy searches for existing topics with similar titles in the current space and shows up to five matches inline below the title field. This is the single best defense against duplicate topics - most duplicates happen because the author simply did not know an existing topic already covered their question.
+As you type the title, Jetonomy searches for existing topics with similar titles in the current space and shows up to five matches inline below the title field. A match does not need every word you typed, so the list stays while you write a longer title. Tick **Search everywhere** to look beyond the current space. This is the single best defense against duplicate topics - most duplicates happen because the author simply did not know an existing topic already covered their question.
 
 If you see your question already answered in the list, click the match to jump to the existing topic instead of submitting a duplicate. If none of the matches fit, keep typing - the search re-runs after every few characters.
 

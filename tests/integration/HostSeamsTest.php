@@ -338,7 +338,7 @@ class HostSeamsTest extends WP_UnitTestCase {
 		$this->assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$subs} WHERE user_id = %d", $leaver ) ) );
 		$this->assertSame( 0, $extension_rows, 'the extension slice ran until it had nothing left' );
 		$this->assertCount( 1, $erased );
-		// Authored content stays, as [deleted].
+		// Authored content stays, as "Deleted account".
 		$this->assertSame( 0, (int) Post::find( $topics[0] )->author_id );
 	}
 

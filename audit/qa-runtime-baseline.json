@@ -74,7 +74,6 @@
         "hook:jetonomy_oembed_response",
         "hook:jetonomy_orphan_purge_batch_seconds",
         "hook:jetonomy_post_actions",
-        "hook:jetonomy_post_merged",
         "hook:jetonomy_post_meta_fields",
         "hook:jetonomy_posts_retyped_migration",
         "hook:jetonomy_privacy_orphan_columns",

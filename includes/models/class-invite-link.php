@@ -193,7 +193,8 @@ class InviteLink extends Model {
 	 *         jetonomy_invite_expired (410), jetonomy_space_not_found (404),
 	 *         jetonomy_login_required (401 — error data carries space_title /
 	 *         space_description / space_slug so the landing page can render
-	 *         the invite panel), or the SpaceMember::add() error.
+	 *         the invite panel), jetonomy_invite_not_joined (403, another plugin
+	 *         took the join back), or the SpaceMember::add() error.
 	 */
 	public static function accept( string $token, int $user_id, bool $commit = true ) {
 		$invite = self::find_by_token( $token );
@@ -261,6 +262,23 @@ class InviteLink extends Model {
 		if ( is_wp_error( $add_result ) ) {
 			self::use_invite( (int) $invite->id, -1 );
 			return $add_result;
+		}
+
+		// A plugin that owns the member list (BuddyNext) may take the person out again on
+		// the join hook: they did not join, so the link keeps its use.
+		if ( ! SpaceMember::is_member( (int) $invite->space_id, $user_id ) ) {
+			self::use_invite( (int) $invite->id, -1 );
+			/**
+			 * Filter the answer when a join through an invite link was taken back.
+			 *
+			 * @since 2.2.2
+			 *
+			 * @param string $message  Plain sentence shown to the person.
+			 * @param int    $user_id  Person who used the link.
+			 * @param int    $space_id Space the link belongs to.
+			 */
+			$message = apply_filters( 'jetonomy_invite_not_joined_message', sprintf( /* translators: %s: the singular Space label, lowercase. */ __( 'This link does not let you into the %s. Ask its owner to add you.', 'jetonomy' ), \Jetonomy\space_label( false, true ) ), $user_id, (int) $space->id );
+			return new \WP_Error( 'jetonomy_invite_not_joined', $message, array( 'status' => 403 ) );
 		}
 
 		return array(

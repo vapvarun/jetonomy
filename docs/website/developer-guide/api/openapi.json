@@ -3493,7 +3493,8 @@
                 "week"
               ],
               "default": "all"
-            }
+            },
+            "description": "month and week rank by points earned in the last 30 or 7 days"
           },
           {
             "name": "limit",
@@ -6845,6 +6846,20 @@
               ],
               "default": "relevance"
             }
+          },
+          {
+            "name": "match",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "any"
+              ],
+              "default": "all"
+            },
+            "description": "all needs every word; any finds topics whose title has some of the words"
           },
           {
             "name": "limit",

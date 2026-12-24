@@ -107,4 +107,40 @@ class RouterFrontPageTest extends WP_UnitTestCase {
 			),
 		);
 	}
+
+	public function test_a_half_typed_community_address_stays_in_the_community(): void {
+		$home  = home_url( '/community/' );
+		$guess = home_url( '/services/' );
+		$this->go_to( home_url( '/?p=99999999' ) );
+		$this->assertTrue( is_404() );
+
+		$this->assertSame( $home, $this->router->keep_unknown_address_in_community( $guess, $home . 's/' ) );
+		$this->assertSame( $home, $this->router->keep_unknown_address_in_community( $guess, $home . 'u?x=1' ) );
+		$this->assertFalse( $this->router->keep_unknown_address_in_community( $guess, $home . 'nothing-here/' ) );
+		$this->assertSame( $guess, $this->router->keep_unknown_address_in_community( $guess, home_url( '/serv/' ) ), 'Other addresses keep the guess.' );
+	}
+
+	/** Core skips its canonical filter when it finds no page to guess, so the redirect may not depend on it. */
+	public function test_every_half_typed_address_redirects_without_a_guess(): void {
+		add_filter( 'do_redirect_guess_404_permalink', '__return_false' );
+		$sent = array();
+		add_filter(
+			'wp_redirect',
+			static function ( $to ) {
+				throw new \RuntimeException( $to ); // Stands in for the exit that follows.
+			}
+		);
+		foreach ( array( 's', 'u', 'tag', 'category', 'invite', 'nothing-here' ) as $part ) {
+			$this->go_to( home_url( '/?p=99999999' ) );
+			$GLOBALS['wp']->request = 'community/' . $part;
+			$sent[ $part ]          = '';
+			try {
+				$this->router->open_community_for_half_address();
+			} catch ( \RuntimeException $e ) {
+				$sent[ $part ] = $e->getMessage();
+			}
+		}
+		$home = home_url( '/community/' );
+		$this->assertSame( array_merge( array_fill_keys( array( 's', 'u', 'tag', 'category', 'invite' ), $home ), array( 'nothing-here' => '' ) ), $sent );
+	}
 }

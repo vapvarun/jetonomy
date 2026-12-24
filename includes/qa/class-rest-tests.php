@@ -1486,7 +1486,7 @@ class REST_Tests {
 	 * Run a deleted member's queued erase now. The erase is a queued job, and Action Scheduler's own runner only fires
 	 * after this request ends (or WP-Cron holds it), so a test reads the finished erase on every site.
 	 *
-	 * @param int $uid Deleted member.
+	 * @param int $uid Deleted account.
 	 */
 	private function drain_erase_job( int $uid ): void {
 		$erase_hook = \Jetonomy\Privacy::ERASE_HOOK;
@@ -2667,7 +2667,7 @@ class REST_Tests {
 	 * created with actor_id = the throwaway user), and a vote. Deletes the
 	 * account via the route and asserts: the WP account is gone, the
 	 * authored content survives tombstoned (author_id = 0, renders
-	 * "[deleted]"), the notification's actor_id is nullified, votes are
+	 * "Deleted account"), the notification's actor_id is nullified, votes are
 	 * purged, and the guard rails (bad password / missing confirm / admin)
 	 * reject correctly.
 	 */
@@ -2818,7 +2818,7 @@ class REST_Tests {
 			$this->check( 'K6: authored post survives with author_id = 0', $post_row && 0 === (int) $post_row->author_id, $post_row ? "author_id={$post_row->author_id}" : 'post missing' );
 			if ( $post_row ) {
 				$display = \Jetonomy\Author::for_display( (int) $post_row->author_id, $post_row );
-				$this->check( 'K6b: tombstoned post renders "[deleted]"', '[deleted]' === $display['name'], 'name=' . $display['name'] );
+				$this->check( 'K6b: tombstoned post renders "Deleted account"', 'Deleted account' === $display['name'], 'name=' . $display['name'] );
 			}
 		} else {
 			$this->check( 'K6: authored post fixture created', false, 'Post::create() failed' );

@@ -134,15 +134,27 @@ class Activity_List_Table extends \WP_List_Table {
 	 * list query, the filter form, and the CSV export all see the same
 	 * values without re-parsing $_GET twice.
 	 *
-	 * @return array{user_id:int, action:string, date_from:string, date_to:string}
+	 * @return array{user_id:int, member:string, action:string, date_from:string, date_to:string}
 	 */
 	public static function read_filters(): array {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only filter UI.
-		$user_id   = isset( $_GET['user_id'] ) ? absint( wp_unslash( $_GET['user_id'] ) ) : 0;
+		$member    = isset( $_GET['user_id'] ) ? sanitize_text_field( wp_unslash( $_GET['user_id'] ) ) : '';
 		$action    = isset( $_GET['action_type'] ) ? sanitize_key( wp_unslash( $_GET['action_type'] ) ) : '';
 		$date_from = isset( $_GET['date_from'] ) ? sanitize_text_field( wp_unslash( $_GET['date_from'] ) ) : '';
 		$date_to   = isset( $_GET['date_to'] ) ? sanitize_text_field( wp_unslash( $_GET['date_to'] ) ) : '';
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+		// A username or email, or the numeric ID older links carry. -1 lists nothing, so a name
+		// nobody has reads as no activity instead of everyone's.
+		$user_id = 0;
+		if ( '' !== $member ) {
+			if ( preg_match( '/^\d+$/D', $member ) ) {
+				$user_id = (int) $member; // Always the ID: a username made of digits must not stand in for another member.
+			} else {
+				$user    = get_user_by( 'login', $member ) ?: get_user_by( 'email', $member );
+				$user_id = $user ? (int) $user->ID : -1;
+			}
+		}
 
 		// Coerce date inputs to YYYY-MM-DD; reject anything that isn't
 		// parseable so a malformed value can't break the WHERE clause.
@@ -151,6 +163,7 @@ class Activity_List_Table extends \WP_List_Table {
 
 		return array(
 			'user_id'   => $user_id,
+			'member'    => $member,
 			'action'    => $action,
 			'date_from' => $date_from,
 			'date_to'   => $date_to,
@@ -266,7 +279,7 @@ class Activity_List_Table extends \WP_List_Table {
 		if ( ! $user ) {
 			return sprintf(
 				/* translators: %d: deleted user id */
-				esc_html__( 'Deleted user (#%d)', 'jetonomy' ),
+				esc_html__( 'Deleted account (#%d)', 'jetonomy' ),
 				$user_id
 			);
 		}
@@ -442,7 +455,7 @@ class Activity_List_Table extends \WP_List_Table {
 				return $user
 					? $link( admin_url( 'admin.php?page=jetonomy-users&user_id=' . $id ), $user->display_name ?: $user->user_login )
 					/* translators: %d: deleted user id */
-					: esc_html( sprintf( __( 'Deleted user (#%d)', 'jetonomy' ), $id ) );
+					: esc_html( sprintf( __( 'Deleted account (#%d)', 'jetonomy' ), $id ) );
 		}
 		return esc_html( sprintf( '%s #%d', Admin::object_type_label( $type ), $id ) );
 	}
@@ -591,16 +604,13 @@ class Activity_List_Table extends \WP_List_Table {
 			<div class="alignleft actions">
 				<?php // Every filter carries a visible label: four bare boxes (one showing "0") gave no clue what each one filtered. ?>
 				<label class="jt-filter-field" for="jt-activity-user">
-					<span class="jt-filter-field__label"><?php esc_html_e( 'User ID', 'jetonomy' ); ?></span>
+					<span class="jt-filter-field__label"><?php echo esc_html( \Jetonomy\jetonomy_label( 'member' ) ); ?></span>
 					<input
-						type="number"
+						type="search"
 						id="jt-activity-user"
 						name="user_id"
-						min="1"
-						step="1"
-						value="<?php echo $filters['user_id'] ? esc_attr( (string) $filters['user_id'] ) : ''; ?>"
-						placeholder="<?php esc_attr_e( 'Any', 'jetonomy' ); ?>"
-						class="small-text"
+						value="<?php echo esc_attr( $filters['member'] ); ?>"
+						placeholder="<?php esc_attr_e( 'Username or email', 'jetonomy' ); ?>"
 					/>
 				</label>
 

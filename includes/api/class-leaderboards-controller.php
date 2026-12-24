@@ -47,7 +47,7 @@ class Leaderboards_Controller extends Base_Controller {
 						'default'     => 'all',
 						// No sanitize_callback: a custom one replaces rest_parse_request_arg(), so the enum would never be checked.
 						'enum'        => array( 'all', 'month', 'week' ),
-						'description' => 'Time period: all, month, or week.',
+						'description' => 'Time period: all, month (last 30 days) or week (last 7 days). month and week rank by the points earned in that time, and each row\'s reputation is those points.',
 					),
 				),
 			)

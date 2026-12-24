@@ -390,7 +390,7 @@ $active_tab = sanitize_text_field( $_GET['tab'] ?? 'posts' );
 									break;
 								case 'reporter':
 									$reporter = get_userdata( $f->reporter_id );
-									echo esc_html( $reporter ? $reporter->display_name : __( 'Unknown', 'jetonomy' ) );
+									echo esc_html( $reporter ? $reporter->display_name : __( 'Deleted account', 'jetonomy' ) );
 									break;
 								case 'date':
 									echo esc_html( \Jetonomy\time_ago( (string) $f->created_at ) );
@@ -498,7 +498,7 @@ $active_tab = sanitize_text_field( $_GET['tab'] ?? 'posts' );
 										echo '<code>' . esc_html( (string) $ban->reason ) . '</code>';
 										break;
 									}
-									echo '<strong>' . esc_html( $ban->display_name ?? $ban->user_login ?? __( 'Unknown', 'jetonomy' ) ) . '</strong>';
+									echo '<strong>' . esc_html( $ban->display_name ?? $ban->user_login ?? __( 'Deleted account', 'jetonomy' ) ) . '</strong>';
 									break;
 								case 'type':
 									$jt_ban_label = match ( (string) $ban->type ) {

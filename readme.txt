@@ -127,7 +127,7 @@ The trust level system is your best spam defense. New accounts can post, but the
 **Developer Tools**
 - 87 REST routes (119 method-endpoints) at `/wp-json/jetonomy/v1/`
 - 75 abilities registered with the WordPress Abilities API (WP 6.9+), 76 with FluentCommunity
-- 310 action hooks and filters for customization (132 actions, 178 filters)
+- 311 action hooks and filters for customization (132 actions, 179 filters)
 - WP-CLI commands for trust level management and imports
 - Template overrides: drop files in `your-theme/jetonomy/` to override any view
 - RTL stylesheet included
@@ -256,7 +256,7 @@ Jetonomy sends email using WordPress's built-in `wp_mail()` function, so any SMT
 
 = Can developers extend Jetonomy? =
 
-Absolutely. Jetonomy has 87 REST routes / 119 method-endpoints (146 routes across the pair with Pro), 60 WordPress Abilities (WP 6.9+), 310 action hooks and filters, WP-CLI commands, and full template override support. The adapter pattern makes it straightforward to integrate external services. See the [Hooks Reference](https://store.wbcomdesigns.com/jetonomy/docs/) for the full list.
+Absolutely. Jetonomy has 87 REST routes / 119 method-endpoints (146 routes across the pair with Pro), 60 WordPress Abilities (WP 6.9+), 311 action hooks and filters, WP-CLI commands, and full template override support. The adapter pattern makes it straightforward to integrate external services. See the [Hooks Reference](https://store.wbcomdesigns.com/jetonomy/docs/) for the full list.
 
 = Does it support WordPress Multisite? =
 
@@ -285,6 +285,11 @@ A demo community any site can show, category covers with a Cards layout, mature 
 * Improve  - Bulk and permanent deletes through abilities first say how many items they change and need a confirm, and get-settings explains each setting of a section.
 * Improve  - Ability lists answer 10 rows by default and at most 100, with the total, whether there are more and a link to the admin screen; edits answer the values they replaced.
 * Improve  - The site admin's AI tools are offered every ability, reports and private messages included; sending a private message or adding a webhook needs a confirm step.
+* Improve  - The Activity Log finds a member by username or email instead of a user number.
+* Improve  - The community menu shows its labels on phones when BuddyNext supplies the bottom bar.
+* Improve  - Topics, replies and messages of a removed account show Deleted account everywhere.
+* Improve  - Filters say what they show (Spaces: all, Categories: all), and the dashboard counts Members, the people in the community.
+* Improve  - Search finds words inside replies, in their own Replies group, and opens the topic at that reply.
 * Fix      - A forum created with a BuddyPress group follows the group through every step of its creation.
 * Fix      - When a group admin or moderator gets a lower role, the role in the linked space follows. A space admin you appointed separately keeps the role.
 * Fix      - A forum created together with a private or hidden BuddyPress group, but left public by mistake, follows the group's privacy again after this update. If you made such a forum public on purpose, set it to public again in the space's settings.
@@ -315,6 +320,16 @@ A demo community any site can show, category covers with a Cards layout, mature 
 * Fix      - A bad sender email or HTML in Custom CSS keeps the saved value and says why, on the settings screen and through the API, instead of saving it empty or stripped.
 * Fix      - Abilities answer 404 for a missing member, space or topic, titles come back as typed, and the setup preview says it will mark setup finished.
 * Fix      - The list-notifications ability with unread only finds unread notifications behind a page of read ones, instead of returning none.
+* Fix      - An incomplete community address, such as /community/s/, opens the community home instead of an unrelated page.
+* Fix      - On phones, the floating Reply button and WPMediaVerse's chat button no longer cover each other.
+* Fix      - An invite link no longer says you joined, or uses up one of its uses, when another plugin's member rules kept you out. It says why.
+* Fix      - Members whose name has an "&" can save their profile again.
+* Fix      - Reserved names are matched as they read on screen.
+* Fix      - Similar topics stay listed while a member types a longer title, instead of vanishing when one word does not match.
+* Fix      - The This week and This month leaderboards rank members by the points they earned in that time, not by their total.
+* Fix      - The old address of a merged topic opens the topic it was merged into, instead of a page not found.
+* Fix      - A pinned topic no longer says it needs an answer in a Q&A space list.
+* Fix      - On phones, the Accept button shows its word, and the similar topics tick box says Search everywhere.
 * Security - Stricter permission checks for spaces linked to BuddyPress groups.
 * Security - The moderation queue API no longer sends the username, profile link or id of an anonymous author to staff who may not reveal them.
 * Security - Signing up or confirming an email no longer signs in an account that is waiting for approval or is banned.
@@ -339,7 +354,7 @@ Follow a whole category, find categories in search, a New pill that works, and a
 * New      - Follow a category once and get every space in it, including spaces added later.
 * New      - Categories and sub-categories are found by name in search, shown as Parent > Child.
 * New      - The New pill on topic cards shows when someone else replied after your last visit.
-* New      - Settings > General > Deleted members: also delete a deleted member's topics and replies, off by default; the personal-data eraser follows the same choice.
+* New      - Settings > General > Deleted accounts: also delete a deleted member's topics and replies, off by default; the personal-data eraser follows the same choice.
 * New      - Reset to defaults for the role capabilities, on the Permissions tab and as wp jetonomy config reset-role-caps.
 * New      - wp jetonomy repair-handles gives members whose public handle was an email login a safe one.
 * Improve  - A member's public handle is their nicename, never their login, on the leaderboard, blocked list, message links and author search.

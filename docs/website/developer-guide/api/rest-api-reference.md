@@ -287,7 +287,7 @@ DELETE /subscriptions/{id}      Unsubscribe
 ### Search
 
 ```
-GET /search?q=...&type=post|reply|space|category|tag|all&sort=relevance|newest|votes&limit=&offset=
+GET /search?q=...&type=post|reply|space|category|tag|all&sort=relevance|newest|votes&match=all|any&limit=&offset=
 ```
 
 MySQL FULLTEXT boolean-mode search. `type=all` returns `{posts, spaces, categories, tags}` grouped, with `limit`/`offset` applying to the `posts` group only. 1.7.1 added real `limit`/`offset` pagination (previously hardcoded to 20/10 per type) plus `X-WP-Total`/`X-WP-TotalPages` headers.
@@ -300,7 +300,7 @@ GET/PATCH/DELETE /categories/{id}        Get / update / delete (jetonomy_manage_
 GET          /tags                       List post tags
 POST         /tags                       Create a tag (jetonomy_manage_settings)
 PATCH/DELETE /tags/{id}                  Rename/re-slug, or delete and detach from every post
-GET          /leaderboards               Reputation ranking (period=all|month|week)
+GET          /leaderboards               Reputation ranking (period=all|month|week; month and week rank by points earned in that time)
 GET/POST     /bookmarks                  List mine / toggle a bookmark
 DELETE       /bookmarks/{post_id}         Remove
 ```

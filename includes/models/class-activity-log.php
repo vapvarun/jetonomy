@@ -322,7 +322,7 @@ class ActivityLog extends Model {
 	private static function filter_where( array $filters ): array {
 		$clauses = array( '1=1' );
 		$args    = array();
-		if ( (int) $filters['user_id'] > 0 ) {
+		if ( 0 !== (int) $filters['user_id'] ) {
 			$clauses[] = 'user_id = %d';
 			$args[]    = (int) $filters['user_id'];
 		}

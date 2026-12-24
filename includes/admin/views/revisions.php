@@ -165,7 +165,7 @@ if ( 'detail' === $mode ) :
 								} elseif ( $author_id > 0 ) {
 									printf(
 										/* translators: %d: deleted user id */
-										esc_html__( 'Deleted user (#%d)', 'jetonomy' ),
+										esc_html__( 'Deleted account (#%d)', 'jetonomy' ),
 										$author_id
 									);
 								} else {

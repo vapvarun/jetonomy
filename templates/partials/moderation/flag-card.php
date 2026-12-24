@@ -66,7 +66,7 @@ foreach ( (array) ( $context->reports['reasons'] ?? array( (string) $flag->reaso
 	$jt_fc_label     = $reason_labels[ $jt_fc_key ] ?? (string) $jt_fc_key;
 	$jt_fc_reasons[] = $jt_fc_n > 1 ? sprintf( '%1$s (%2$s)', $jt_fc_label, number_format_i18n( (int) $jt_fc_n ) ) : $jt_fc_label;
 }
-$jt_fc_reporter = $reporter ? \Jetonomy\user_display_name( $reporter ) : __( 'Unknown', 'jetonomy' );
+$jt_fc_reporter = $reporter ? \Jetonomy\user_display_name( $reporter ) : __( 'Deleted account', 'jetonomy' );
 if ( $jt_fc_count > 1 ) {
 	/* translators: 1: newest reporter's display name; 2: number of other members who reported the same item. */
 	$jt_fc_reporter = sprintf( _n( '%1$s and %2$s other', '%1$s and %2$s others', $jt_fc_count - 1, 'jetonomy' ), $jt_fc_reporter, number_format_i18n( $jt_fc_count - 1 ) );

@@ -141,8 +141,8 @@ class PostsAnonymousRestTest extends WP_UnitTestCase {
 
 		$this->assertSame( 0, $data['author_id'] );
 		// A deleted account renders distinctly from a deliberately-anonymous Pro
-		// post: "[deleted]", never "Anonymous" and never blank (Author::for_display).
-		$this->assertSame( '[deleted]', $data['author_name'] );
+		// post: "Deleted account", never "Anonymous" and never blank (Author::for_display).
+		$this->assertSame( 'Deleted account', $data['author_name'] );
 		$this->assertNotSame( '', $data['author_name'] );
 	}
 
@@ -179,8 +179,8 @@ class PostsAnonymousRestTest extends WP_UnitTestCase {
 		$this->assertNotEmpty( $data['data'] );
 		$reply = $data['data'][0];
 		$this->assertSame( 0, $reply['author_id'] );
-		// Deleted account -> "[deleted]", distinct from anonymous masking.
-		$this->assertSame( '[deleted]', $reply['author_name'] );
+		// Deleted account -> "Deleted account", distinct from anonymous masking.
+		$this->assertSame( 'Deleted account', $reply['author_name'] );
 		$this->assertNotSame( '', $reply['author_name'] );
 	}
 

@@ -356,7 +356,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 - `c-anon-single-post.19` @guest #ui +long: open Grace's General Discussion topic (127-character URL in the body and its long title, list, quote, code block, unbroken 100-character URL) on Reign at 1440 and 390 -> the code block scrolls inside itself, the URL wraps or scrolls, the page has no horizontal scroll.
 - `c-anon-single-post.20` @guest #ui +rtl: open Omar's Arabic topic -> body, replies and the vote column mirror correctly.
 - `c-anon-single-post.21` @guest #ui +many: open the seed's 66-reply topic -> 30 replies show, Load More adds 30 more, and the reply count reads 66.
-- `c-anon-single-post.22` @guest #ui +deleted: view a reply whose author account was deleted -> the author shows as "[deleted]" with the grey user-silhouette avatar (`.jt-avatar-anon`), not a PHP notice or blank.
+- `c-anon-single-post.22` @guest #ui +deleted: view a reply whose author account was deleted -> the author shows as "Deleted account" with the grey user-silhouette avatar (`.jt-avatar-anon`), not a PHP notice or blank.
 - `c-anon-single-post.23` @guest #ui +long: view Grace (long name, no avatar) as author of a reply on 390px -> the name truncates with an ellipsis on one line, the initials avatar shows, and meta does not overlap the vote buttons.
 - `c-anon-single-post.24` @guest #ui +dark: toggle dark mode on a topic with blockquote and code -> contrast stays readable.
 - `c-anon-single-post.25` @guest #ui: use the breadcrumb on a topic -> category > space > topic links work.
@@ -1002,7 +1002,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 - `c-admin-plugin-pages.17` @admin #admin +offline: on Settings, edit a value and Save while the server is unreachable -> the save is a normal form post, so the browser reports the failure (net::ERR_INTERNET_DISCONNECTED) and Back keeps the typed value; once the server answers, Save stores the value and the screen shows 'Settings saved.'.
 - `c-admin-plugin-pages.18` @admin #admin: open Settings > Permissions -> capability labels read 'Create topics', 'Edit own topics' etc. per Terminology, never 'posts'.
 - `c-admin-plugin-pages.19` @admin #admin: open admin.php?page=jetonomy-pro-conversations while WPMediaVerse is active -> the dormant notice shows AND the browser tab title is 'Conversations', not blank ('‹ forums — WordPress').
-- `c-admin-plugin-pages.20` @admin #admin: open Activity Log filtered to Anonymous Author Revealed -> the Details column reads "Real author: <name>" linked to the profile (an audit record on an admin-only screen), or "Deleted member" when the account is gone.
+- `c-admin-plugin-pages.20` @admin #admin: open Activity Log filtered to Anonymous Author Revealed -> the Details column reads "Real author: <name>" linked to the profile (an audit record on an admin-only screen), or "Deleted account" when the account is gone.
 - `c-admin-plugin-pages.21` @admin #admin +many: Spaces list with 50+ spaces -> a Search spaces box, sortable Title, Members and Topics columns, 20 per page.
 - `c-admin-plugin-pages.22` @admin #admin: click the sortable headers (Spaces: Title, Members, Topics; Content: Title, Replies, Views, Date) -> the list re-sorts and the active sort is shown.
 - `c-admin-plugin-pages.23` @admin #admin: with the reveal row present, check every member-facing surface (the topic, the profile, GET /posts, GET /replies, notifications) as a member -> the real author appears nowhere; the reveal shows only on the admin Activity Log and its admin-only CSV export (metadata real_author).
@@ -1075,7 +1075,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 - `c-admin-user-management.11` @moderator #admin !refuse: a staff member with only delegated user management raises their own trust level, then another staff member's -> both refused, and the Users screen still opens with the Manage community users permission.
 - `c-admin-user-management.12` @space_banned #ui !refuse +banned: omar (banned from Off-Topic Lounge only) opens Off-Topic Lounge and tries to post -> refused with "You have been banned from this space and cannot take part in it." (REST jetonomy_user_space_banned), while posting in General Discussion still works.
 - `c-admin-user-management.13` @silenced #ui #rest !refuse: finn tries to create a topic, reply and vote -> create and reply return 403 jetonomy_user_silenced, and vote is a disabled button titled "Your account is currently silenced and cannot post." (REST vote gives the same 403).
-- `c-admin-user-management.14` @admin #rest: ban a member and GET /moderation/ban?type=global_ban -> the ban is listed with the issuer name, and a deleted issuer reads "[deleted]".
+- `c-admin-user-management.14` @admin #rest: ban a member and GET /moderation/ban?type=global_ban -> the ban is listed with the issuer name, and a deleted issuer reads "Deleted account".
 - `c-admin-user-management.15` @admin #admin +many: with 500 members open the Users screen -> it pages, the search still finds a member on page 5, and trust level filters work.
 - `c-admin-user-management.16` @admin #admin +dark: open the Ban dialog in dark mode -> labels and buttons keep contrast.
 - `c-admin-user-management.17` @member #rest !refuse: bob POSTs /admin/users/trust-level -> 403 jetonomy_forbidden and no level changes.
@@ -1551,7 +1551,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 - `c-member-privacy-export-erase.1` @admin #admin: run Tools > Export Personal Data for bob -> the file lists Jetonomy Profile, Jetonomy Posts, Replies, Bookmarks, Votes, Subscriptions, Notifications, Activity Log and Blocked Users groups with his real rows.
 - `c-member-privacy-export-erase.2` @admin #admin +many: export a member with 800 replies -> the export pages through all of them without a timeout and the counts match the profile.
 - `c-member-privacy-export-erase.3` @admin #admin: run Erase Personal Data for Hana (a demo member no persona depends on) -> her bookmarks, votes, subscriptions, notifications, blocks and profile details are removed, and posts she wrote are removed or anonymised.
-- `c-member-privacy-export-erase.4` @guest #ui: open a thread Hana wrote in that others replied to -> the other replies remain and her items show "[deleted]" or an anonymised name, with no broken threading.
+- `c-member-privacy-export-erase.4` @guest #ui: open a thread Hana wrote in that others replied to -> the other replies remain and her items show "Deleted account" or an anonymised name, with no broken threading.
 - `c-member-privacy-export-erase.5` @member #ui: bob's own reply to Hana's erased topic -> still visible and its vote score unchanged.
 - `c-member-privacy-export-erase.6` @admin #admin: after erasing, run `wp jetonomy recount` -> counts for spaces and topics match the remaining content.
 - `c-member-privacy-export-erase.7` @admin #admin: open Settings > Privacy > Policy Guide -> the Jetonomy suggested text appears ("When you open a discussion topic in our community, your browser notes the topic ID in session storage ...").

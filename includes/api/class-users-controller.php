@@ -561,7 +561,9 @@ class Users_Controller extends Base_Controller {
 		if ( '' !== $display_name ) {
 			$wp_user_now = get_userdata( $user_id );
 			$allowed     = $wp_user_now ? \Jetonomy\display_name_choices( $wp_user_now, $name_parts ) : array();
-			if ( ! in_array( $display_name, $allowed, true ) ) {
+			// WordPress stores "A & B" as "A &amp; B", and a form or app sends it back as typed: compare as text, save the allowed name.
+			$match = array_search( \Jetonomy\plain_text( $display_name ), array_map( '\Jetonomy\plain_text', $allowed ), true );
+			if ( false === $match ) {
 				return new WP_Error(
 					'jetonomy_invalid_display_name',
 					__( 'Choose a display name from your own name fields.', 'jetonomy' ),
@@ -571,6 +573,7 @@ class Users_Controller extends Base_Controller {
 					)
 				);
 			}
+			$display_name = $allowed[ $match ];
 		}
 
 		$profile_data = array();
@@ -690,7 +693,7 @@ class Users_Controller extends Base_Controller {
 	 * deletes nothing itself: it files (or reuses) the core remove_personal_data request and emails the member the
 	 * confirmation link. When they open it, Privacy::finish_account_deletion() queues every registered eraser and the
 	 * delete of the account, without waiting for the site owner (Apple requires app-started deletion to complete). Content
-	 * follows the site's eraser policy (anonymized to the [deleted] tombstone by default); the member's own
+	 * follows the site's eraser policy (anonymized to the "Deleted account" tombstone by default); the member's own
 	 * delete-content choice went with the immediate delete (owner decision, 2026-12-20).
 	 *
 	 * @param WP_REST_Request $request

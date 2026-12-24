@@ -205,9 +205,8 @@ function route_url( string $route, ...$args ): string {
 function leaderboard_empty_state( string $period ): array {
 	if ( 'all' !== $period && Models\UserProfile::count_for_leaderboard( 'all' ) > 0 ) {
 		return array(
-			'message'     => 'week' === $period ? __( 'No activity this week.', 'jetonomy' ) : __( 'No activity this month.', 'jetonomy' ),
-			/* translators: %s: plural member label, lowercase. */
-			'description' => sprintf( __( 'No ranked %s were active in this period.', 'jetonomy' ), jetonomy_label( 'member', true, true ) ),
+			'message'     => 'week' === $period ? __( 'No points earned this week.', 'jetonomy' ) : __( 'No points earned this month.', 'jetonomy' ),
+			'description' => __( 'Join in and get votes to be the first on this board.', 'jetonomy' ),
 			'cta_label'   => __( 'See all time', 'jetonomy' ),
 			'cta_url'     => route_url( 'leaderboard' ),
 		);
@@ -921,7 +920,8 @@ function client_ip(): string {
  * @return bool
  */
 function is_reserved_display_name( string $name ): bool {
-	$normalized = strtolower( trim( preg_replace( '/\s+/', ' ', $name ) ?? '' ) );
+	// Compared as it reads on screen: "&#65;dmin" is "Admin".
+	$normalized = strtolower( trim( preg_replace( '/\s+/', ' ', plain_text( $name ) ) ?? '' ) );
 	if ( '' === $normalized ) {
 		return false;
 	}
@@ -940,7 +940,7 @@ function is_reserved_display_name( string $name ): bool {
 		'official',
 	);
 
-	$site_title = strtolower( trim( (string) get_bloginfo( 'name' ) ) );
+	$site_title = strtolower( trim( plain_text( (string) get_bloginfo( 'name' ) ) ) );
 	if ( '' !== $site_title ) {
 		$reserved[] = $site_title;
 	}

@@ -162,4 +162,66 @@ class SpaceAndTopicTemplateFixesTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'A reply from a deleted account.', $html );
 		$this->assertStringNotContainsString( 'jt-reply-op', $html );
 	}
+
+	public function test_a_pinned_topic_in_a_qa_space_is_not_waiting_for_an_answer(): void {
+		$space = $this->space( 'open', 'qa' );
+		$card  = fn( array $state ): string => $this->render_partial(
+			'post-card',
+			array(
+				'space' => $space,
+				'post'  => (object) array_merge( (array) Post::find( (int) Post::create( array( 'space_id' => (int) $space->id, 'author_id' => $this->admin, 'title' => 'Read this first', 'slug' => 'p-' . uniqid(), 'content' => 'x', 'status' => 'publish' ) ) ), $state ),
+			)
+		);
+		$this->assertStringContainsString( 'Needs answer', $card( array() ) );
+		$pinned = $card( array( 'is_sticky' => 1 ) );
+		$this->assertStringContainsString( 'Pinned', $pinned );
+		$this->assertStringNotContainsString( 'Needs answer', $pinned );
+		$this->assertStringContainsString( 'Answered', $card( array( 'is_sticky' => 1, 'accepted_reply_id' => 7 ) ) );
+	}
+
+	/** The search page lists the replies the engine finds, each linking to the reply; one in a hidden space stays out. */
+	public function test_search_page_lists_replies_with_their_topic(): void {
+		$open   = $this->space();
+		$hidden = (int) Space::create( array( 'title' => 'Closed room', 'slug' => 'cr-' . uniqid(), 'category_id' => $this->cat, 'visibility' => 'hidden' ), $this->admin );
+		$ids    = array();
+		foreach ( array( 'Open question' => (int) $open->id, 'Closed question' => $hidden ) as $title => $space_id ) {
+			$post  = (int) Post::create( array( 'space_id' => $space_id, 'author_id' => $this->admin, 'title' => $title, 'slug' => 'q-' . uniqid(), 'content' => 'x', 'status' => 'publish' ) );
+			$ids[] = (int) Reply::create( array( 'post_id' => $post, 'author_id' => $this->admin, 'content' => '<p>' . str_repeat( 'filler ', 40 ) . 'look for queen cells</p>', 'status' => 'publish' ) );
+		}
+		// The test tables have no FULLTEXT index, so an engine that ignores every read rule stands in for MySQL.
+		$engine = new class( $ids ) implements \Jetonomy\Adapters\Search_Query_Adapter {
+			public bool $on = true;
+			public function __construct( private array $ids ) {}
+			public function is_active(): bool {
+				return $this->on;
+			}
+			public function index( string $object_type, int $object_id, array $data ): void {}
+			public function search( string $query, string $type, ?int $space_id, int $limit, int $offset ): array {
+				return array();
+			}
+			public function delete( string $object_type, int $object_id ): void {}
+			public function query( array $args ): array {
+				$rows = 'reply' === $args['type'] ? array_map( static fn( $id ) => Reply::find( $id ), $this->ids ) : array();
+				return array( 'items' => $rows, 'total' => count( $rows ) );
+			}
+		};
+		\Jetonomy\Adapters\Adapter_Registry::register_search( 'reply_page_test', $engine );
+		$pick = static fn() => 'reply_page_test';
+		add_filter( 'jetonomy_search_adapter', $pick );
+		wp_set_current_user( 0 );
+		$_GET = array( 'q' => 'queen cells' );
+		ob_start();
+		include JETONOMY_DIR . 'templates/views/search.php';
+		$html = (string) ob_get_clean();
+		$_GET = array();
+		remove_filter( 'jetonomy_search_adapter', $pick );
+		$engine->on = false;
+
+		$this->assertStringContainsString( 'Open question', $html );
+		$this->assertStringContainsString( '#reply-' . $ids[0] . '"', $html );
+		$this->assertStringContainsString( '<mark class="jt-hl">queen</mark> <mark class="jt-hl">cells</mark>', $html, 'the excerpt starts near the words searched for' );
+		$this->assertStringNotContainsString( 'Closed question', $html );
+		$this->assertStringNotContainsString( '#reply-' . $ids[1], $html );
+		$this->assertStringContainsString( '1 result', $html );
+	}
 }

@@ -169,7 +169,7 @@ $action_param = sanitize_text_field( $_GET['action'] ?? 'list' );
 				<?php /* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */ ?>
 				<input type="search" name="s" value="<?php echo esc_attr( $search_query ); ?>" class="regular-text" placeholder="<?php echo esc_attr( sprintf( __( 'Search %s…', 'jetonomy' ), \Jetonomy\jetonomy_label( 'space', true, true ) ) ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Search %s…', 'jetonomy' ), \Jetonomy\jetonomy_label( 'space', true, true ) ) ); ?>">
 				<select name="category_id" aria-label="<?php /* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */ echo esc_attr( sprintf( __( 'Filter by %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'category', false, true ) ) ); ?>">
-					<option value=""><?php esc_html_e( 'All', 'jetonomy' ); ?></option>
+					<option value=""><?php /* translators: %s: the Space or Category label, plural (e.g. "Spaces"). */ echo esc_html( sprintf( __( '%s: all', 'jetonomy' ), \Jetonomy\jetonomy_label( 'category', true ) ) ); ?></option>
 					<?php foreach ( $categories as $cat ) : ?>
 						<option value="<?php echo absint( $cat->id ); ?>" <?php selected( $filter_category, (int) $cat->id ); ?>><?php echo esc_html( \Jetonomy\Models\Category::picker_label( $cat ) ); ?></option>
 					<?php endforeach; ?>
