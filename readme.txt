@@ -289,6 +289,7 @@ A demo community any site can show, category covers with a Cards layout, mature 
 * Improve  - The community menu shows its labels on phones when BuddyNext supplies the bottom bar.
 * Improve  - Topics, replies and messages of a removed account show Deleted account everywhere.
 * Improve  - Filters say what they show (All Spaces, All Categories), and the dashboard counts Members, the people in the community.
+* Improve  - Search finds words inside replies, in their own Replies group, and opens the topic at that reply.
 * Fix      - A forum created with a BuddyPress group follows the group through every step of its creation.
 * Fix      - When a group admin or moderator gets a lower role, the role in the linked space follows. A space admin you appointed separately keeps the role.
 * Fix      - A forum created together with a private or hidden BuddyPress group, but left public by mistake, follows the group's privacy again after this update. If you made such a forum public on purpose, set it to public again in the space's settings.
@@ -324,6 +325,11 @@ A demo community any site can show, category covers with a Cards layout, mature 
 * Fix      - An invite link no longer says you joined, or uses up one of its uses, when another plugin's member rules kept you out. It says why.
 * Fix      - Members whose name has an "&" can save their profile again.
 * Fix      - Reserved names are matched as they read on screen.
+* Fix      - Similar topics stay listed while a member types a longer title, instead of vanishing when one word does not match.
+* Fix      - The This week and This month leaderboards rank members by the points they earned in that time, not by their total.
+* Fix      - The old address of a merged topic opens the topic it was merged into, instead of a page not found.
+* Fix      - A pinned topic no longer says it needs an answer in a Q&A space list.
+* Fix      - On phones, the Accept button shows its word, and the similar topics tick box says Search everywhere.
 * Security - Stricter permission checks for spaces linked to BuddyPress groups.
 * Security - The moderation queue API no longer sends the username, profile link or id of an anonymous author to staff who may not reveal them.
 * Security - Signing up or confirming an email no longer signs in an account that is waiting for approval or is banned.

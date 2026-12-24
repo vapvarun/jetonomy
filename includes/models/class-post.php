@@ -2559,6 +2559,42 @@ class Post extends Model {
 		return true;
 	}
 
+	/**
+	 * The topic a trashed topic was merged into, or null when it was not merged.
+	 *
+	 * Merging (merge_into()) copies the opening post into the kept topic as a reply by the same author, dated the same second,
+	 * with a "Merged from" line in front. That reply is the record, and it moves along when the kept topic is merged
+	 * again. Rides the author_created index.
+	 *
+	 * shortcut: no redirect once that reply is edited or either row is deleted for good; storing the target id at
+	 * merge time would cover both, if owners ask.
+	 *
+	 * @param object $source Topic row.
+	 */
+	public static function merged_into( object $source ): ?object {
+		$body = (string) ( $source->content ?? '' );
+		if ( 'trash' !== ( $source->status ?? '' ) || '' === $body ) {
+			return null;
+		}
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$copies = static::db()->get_results(
+			static::db()->prepare(
+				'SELECT post_id, content FROM ' . \Jetonomy\table( 'replies' ) . ' WHERE author_id = %d AND created_at = %s AND post_id <> %d LIMIT 20',
+				(int) $source->author_id,
+				(string) $source->created_at,
+				(int) $source->id
+			)
+		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		foreach ( $copies ?: array() as $copy ) {
+			// Longer than the topic by the "Merged from" line: the reply a topic was split from has the same words only.
+			if ( $copy->content !== $body && str_ends_with( (string) $copy->content, $body ) ) {
+				return static::find( (int) $copy->post_id );
+			}
+		}
+		return null;
+	}
+
 
 	// ── wp-admin listings ──
 

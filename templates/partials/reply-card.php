@@ -341,7 +341,7 @@ $jt_reply_permalink = \Jetonomy\reply_permalink(
 			data-post-id="<?php echo (int) $post->id; ?>"
 			title="<?php esc_attr_e( 'Accept as best answer', 'jetonomy' ); ?>"
 			aria-label="<?php esc_attr_e( 'Accept as best answer', 'jetonomy' ); ?>">
-			<?php jetonomy_echo_icon( 'check-circle', 14 ); ?> <span class="jt-btn-label"><?php esc_html_e( 'Accept', 'jetonomy' ); ?></span>
+			<?php jetonomy_echo_icon( 'check-circle', 14 ); ?> <span class="jt-btn-label jt-btn-label--keep"><?php esc_html_e( 'Accept', 'jetonomy' ); ?></span>
 		</button>
 	<?php endif; ?>
 	<?php

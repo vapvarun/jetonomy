@@ -111,7 +111,7 @@ if ( $prefix_name && $space ) {
 			<?php elseif ( $space && 'qa' === ( $space->type ?? '' ) ) : ?>
 				<?php if ( ! empty( $post->accepted_reply_id ) ) : ?>
 					<span class="jt-qa-pill jt-qa-pill-answered"><?php jetonomy_echo_icon( 'check-circle', 12 ); ?> <?php esc_html_e( 'Answered', 'jetonomy' ); ?></span>
-				<?php else : ?>
+				<?php elseif ( empty( $post->is_sticky ) ) : // A pinned notice waits for nobody. ?>
 					<span class="jt-qa-pill jt-qa-pill-needs-answer"><?php esc_html_e( 'Needs answer', 'jetonomy' ); ?></span>
 				<?php endif; ?>
 			<?php endif; ?>
