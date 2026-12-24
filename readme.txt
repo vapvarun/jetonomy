@@ -264,20 +264,6 @@ Each site in a Multisite network gets its own independent community. Network act
 
 == Changelog ==
 
-= 2.2.3 - January 2027 =
-
-Easier navigation on phones and clearer admin lists.
-
-* Improve  - The Activity Log finds a member by username or email instead of a user number.
-* Improve  - The community menu shows its labels on phones when BuddyNext supplies the bottom bar.
-* Improve  - Topics, replies and messages of a removed account show Deleted account everywhere.
-* Improve  - Filters say what they show (All Spaces, All Categories), and the dashboard counts Members, the people in the community.
-* Fix      - An incomplete community address, such as /community/s/, opens the community home instead of an unrelated page.
-* Fix      - On phones, the floating Reply button and WPMediaVerse's chat button no longer cover each other.
-* Fix      - An invite link no longer says you joined, or uses up one of its uses, when another plugin's member rules kept you out. It says why.
-* Fix      - Members whose name has an "&" can save their profile again.
-* Fix      - Reserved names are matched as they read on screen.
-
 = 2.2.2 - December 2026 =
 
 A demo community any site can show, category covers with a Cards layout, mature spaces, forums that close with a private community and follow their BuddyPress group, and faster lists on large communities.
@@ -299,6 +285,10 @@ A demo community any site can show, category covers with a Cards layout, mature 
 * Improve  - Bulk and permanent deletes through abilities first say how many items they change and need a confirm, and get-settings explains each setting of a section.
 * Improve  - Ability lists answer 10 rows by default and at most 100, with the total, whether there are more and a link to the admin screen; edits answer the values they replaced.
 * Improve  - The site admin's AI tools are offered every ability, reports and private messages included; sending a private message or adding a webhook needs a confirm step.
+* Improve  - The Activity Log finds a member by username or email instead of a user number.
+* Improve  - The community menu shows its labels on phones when BuddyNext supplies the bottom bar.
+* Improve  - Topics, replies and messages of a removed account show Deleted account everywhere.
+* Improve  - Filters say what they show (All Spaces, All Categories), and the dashboard counts Members, the people in the community.
 * Fix      - A forum created with a BuddyPress group follows the group through every step of its creation.
 * Fix      - When a group admin or moderator gets a lower role, the role in the linked space follows. A space admin you appointed separately keeps the role.
 * Fix      - A forum created together with a private or hidden BuddyPress group, but left public by mistake, follows the group's privacy again after this update. If you made such a forum public on purpose, set it to public again in the space's settings.
@@ -329,6 +319,11 @@ A demo community any site can show, category covers with a Cards layout, mature 
 * Fix      - A bad sender email or HTML in Custom CSS keeps the saved value and says why, on the settings screen and through the API, instead of saving it empty or stripped.
 * Fix      - Abilities answer 404 for a missing member, space or topic, titles come back as typed, and the setup preview says it will mark setup finished.
 * Fix      - The list-notifications ability with unread only finds unread notifications behind a page of read ones, instead of returning none.
+* Fix      - An incomplete community address, such as /community/s/, opens the community home instead of an unrelated page.
+* Fix      - On phones, the floating Reply button and WPMediaVerse's chat button no longer cover each other.
+* Fix      - An invite link no longer says you joined, or uses up one of its uses, when another plugin's member rules kept you out. It says why.
+* Fix      - Members whose name has an "&" can save their profile again.
+* Fix      - Reserved names are matched as they read on screen.
 * Security - Stricter permission checks for spaces linked to BuddyPress groups.
 * Security - The moderation queue API no longer sends the username, profile link or id of an anonymous author to staff who may not reveal them.
 * Security - Signing up or confirming an email no longer signs in an account that is waiting for approval or is banned.

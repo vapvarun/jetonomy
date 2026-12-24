@@ -271,7 +271,7 @@ class InviteLink extends Model {
 			/**
 			 * Filter the answer when a join through an invite link was taken back.
 			 *
-			 * @since 2.2.3
+			 * @since 2.2.2
 			 *
 			 * @param string $message  Plain sentence shown to the person.
 			 * @param int    $user_id  Person who used the link.
