@@ -288,7 +288,7 @@ A demo community any site can show, category covers with a Cards layout, mature 
 * Improve  - The Activity Log finds a member by username or email instead of a user number.
 * Improve  - The community menu shows its labels on phones when BuddyNext supplies the bottom bar.
 * Improve  - Topics, replies and messages of a removed account show Deleted account everywhere.
-* Improve  - Filters say what they show (All Spaces, All Categories), and the dashboard counts Members, the people in the community.
+* Improve  - Filters say what they show (Spaces: all, Categories: all), and the dashboard counts Members, the people in the community.
 * Improve  - Search finds words inside replies, in their own Replies group, and opens the topic at that reply.
 * Fix      - A forum created with a BuddyPress group follows the group through every step of its creation.
 * Fix      - When a group admin or moderator gets a lower role, the role in the linked space follows. A space admin you appointed separately keeps the role.
