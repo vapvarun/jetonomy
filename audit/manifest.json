@@ -4657,7 +4657,7 @@
     {
       "hook": "jetonomy_bp_restore_forum_privacy",
       "requires": "buddypress",
-      "schedule": "async, once on the 2.2.3 update (step 2.2.2.2); chains one run per 100 paired groups",
+      "schedule": "async, once on the 2.2.2 update (step 2.2.2.2); chains one run per 100 paired groups",
       "purpose": "Give a forum that was created with a private or hidden BuddyPress group, but stayed public, the group's privacy",
       "handler": "Integrations\\BuddyPress::restore_forum_privacy",
       "keep_on_deactivate": false

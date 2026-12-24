@@ -67,7 +67,7 @@ class JoinRequest extends Model {
 	/**
 	 * Which of these spaces the member has a waiting request for (uses the space_user_status key).
 	 *
-	 * @since 2.2.3
+	 * @since 2.2.2
 	 *
 	 * @param int   $user_id   Member.
 	 * @param int[] $space_ids Space ids to check.

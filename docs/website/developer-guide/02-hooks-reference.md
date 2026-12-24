@@ -47,7 +47,7 @@ add_action( 'jetonomy_loaded', function ( \Jetonomy\Jetonomy $jetonomy ) {
 | `jetonomy_post_merged`<br>_action_ | - | `primary_id, secondary_id` | `includes/models/class-post.php` |
 | `jetonomy_post_meta_fields`<br>_action_ | Fires after the post body to display custom field values. | `post_id` | `templates/views/single-post.php` |
 | `jetonomy_post_publish_transition`<br>_action_ | Fired here for posts created directly as publish; Post::update() fires it for later transitions (pending→publish approval, publish→trash,… | `post_id, delta, created_at` | `includes/models/class-post.php` |
-| `jetonomy_prime_topics`<br>_action_ | Fires once before a page of topics is prepared for the API. Load what you add per topic here, in one query. Since 2.2.3. | `object[] $topics` | `includes/api/class-base-controller.php` |
+| `jetonomy_prime_topics`<br>_action_ | Fires once before a page of topics is prepared for the API. Load what you add per topic here, in one query. Since 2.2.2. | `object[] $topics` | `includes/api/class-base-controller.php` |
 | `jetonomy_post_response`<br>_filter_ | Alias filter matching the Pro custom-fields listener contract - lets extensions append per-post payload (custom field values, etc.) to the… | `response, post` | `includes/api/class-posts-controller.php` |
 | `jetonomy_post_updated`<br>_action_ | - | `post_id` | `includes/api/class-posts-controller.php` |
 | `jetonomy_posts_query_args`<br>_filter_ | Filter post query parameters before execution. | - | `includes/models/class-post.php` |

@@ -135,7 +135,7 @@ final class Visibility {
 	/**
 	 * The refusal for a signed-in member the private community holds back.
 	 *
-	 * @since 2.2.3
+	 * @since 2.2.2
 	 */
 	public static function forbidden(): \WP_Error {
 		return new \WP_Error(

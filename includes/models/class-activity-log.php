@@ -87,7 +87,7 @@ class ActivityLog extends Model {
 	/**
 	 * Which of these users have logged $action on this object. Rides object_lookup.
 	 *
-	 * @since 2.2.3
+	 * @since 2.2.2
 	 *
 	 * @param int[] $user_ids One page of user ids.
 	 * @return int[]

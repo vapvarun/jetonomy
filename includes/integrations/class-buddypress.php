@@ -50,7 +50,7 @@ class BuddyPress {
 	/** One-time job (the 2.2.2 update) that queues SYNC_HOOK for every group paired before linking backfilled. */
 	public const PAIRS_HOOK = 'jetonomy_bp_backfill_pairs';
 
-	/** One-time job (the 2.2.3 update) that makes forums created with a private or hidden group, but left public, follow it. */
+	/** One-time job (the 2.2.2 update) that makes forums created with a private or hidden group, but left public, follow it. */
 	public const PRIVACY_HOOK = 'jetonomy_bp_restore_forum_privacy';
 
 	/** Paired groups read per PAIRS_HOOK and PRIVACY_HOOK run. */

@@ -766,7 +766,7 @@ abstract class Base_Controller extends WP_REST_Controller {
 			/**
 			 * A page of topics is about to be prepared for the API: load what you add per topic here, in one query.
 			 *
-			 * @since 2.2.3
+			 * @since 2.2.2
 			 * @param object[] $topics Topic rows of the page.
 			 */
 			do_action( 'jetonomy_prime_topics', array_values( $topics ) );
@@ -811,7 +811,7 @@ abstract class Base_Controller extends WP_REST_Controller {
 	 * Load what prepare_space() reads for a whole page of spaces, one query each instead of four per space: the space
 	 * itself, and the viewer's role, follow and waiting join request.
 	 *
-	 * @since 2.2.3
+	 * @since 2.2.2
 	 * @param object[] $spaces Space rows (mutated in place).
 	 * @return object[] The same array with viewer_join_pending set.
 	 */

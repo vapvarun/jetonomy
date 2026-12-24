@@ -352,7 +352,7 @@ queued args cannot be converted (2.1.0: the per-device push until 2.1.1, the fie
 | `jetonomy_follow_all_spaces_batch` | Free | a member (or an admin, REST or WP-CLI for them) asks to follow every space they can read | user id, last space id, category id (0 = all) | 1 per slice of 200 spaces; one INSERT IGNORE per slice, no notifications |
 | `jetonomy_bp_sync_group_members` | Free | a BuddyPress group is linked to a space (group screen, space edit screen, bbPress import) | group id, space id, page, and `true` when the 2.2.2 update queued it (skips people who left, joins are quiet) | 1 per 200 group members; add-only, stops when the group is unlinked or relinked |
 | `jetonomy_bp_backfill_pairs` | Free | the 2.2.2 update (once) | last group id | 1 per 100 paired groups; queues `jetonomy_bp_sync_group_members` for each |
-| `jetonomy_bp_restore_forum_privacy` | Free | the 2.2.3 update (once) | last group id | 1 per 100 paired groups; a forum created with a private or hidden group, but public, gets the group's privacy |
+| `jetonomy_bp_restore_forum_privacy` | Free | the 2.2.2 update (once) | last group id | 1 per 100 paired groups; a forum created with a private or hidden group, but public, gets the group's privacy |
 | `jetonomy_sweep_space_roster` | Free | an access rule of a space is removed | space id | 1 per space change |
 | `jetonomy_gravatar_check` | Free | a member without a cached avatar check | user id | 1 per member, once |
 | `jetonomy_recount_backfill_batch` | Free | the counter backfill after an update | none (cursor in an option) | 1 per batch, once |

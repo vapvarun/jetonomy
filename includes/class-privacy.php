@@ -140,7 +140,7 @@ class Privacy {
 	/**
 	 * One slice of a confirmed account deletion; queues the next one where it stopped.
 	 *
-	 * @since 2.2.3
+	 * @since 2.2.2
 	 *
 	 * @param int $request_id The user_request post.
 	 * @param int $eraser     Number of the eraser to continue with, in the order the filter gives them.
