@@ -127,7 +127,7 @@ The trust level system is your best spam defense. New accounts can post, but the
 **Developer Tools**
 - 87 REST routes (119 method-endpoints) at `/wp-json/jetonomy/v1/`
 - 75 abilities registered with the WordPress Abilities API (WP 6.9+), 76 with FluentCommunity
-- 310 action hooks and filters for customization (132 actions, 178 filters)
+- 311 action hooks and filters for customization (132 actions, 179 filters)
 - WP-CLI commands for trust level management and imports
 - Template overrides: drop files in `your-theme/jetonomy/` to override any view
 - RTL stylesheet included
@@ -256,7 +256,7 @@ Jetonomy sends email using WordPress's built-in `wp_mail()` function, so any SMT
 
 = Can developers extend Jetonomy? =
 
-Absolutely. Jetonomy has 87 REST routes / 119 method-endpoints (146 routes across the pair with Pro), 60 WordPress Abilities (WP 6.9+), 310 action hooks and filters, WP-CLI commands, and full template override support. The adapter pattern makes it straightforward to integrate external services. See the [Hooks Reference](https://store.wbcomdesigns.com/jetonomy/docs/) for the full list.
+Absolutely. Jetonomy has 87 REST routes / 119 method-endpoints (146 routes across the pair with Pro), 60 WordPress Abilities (WP 6.9+), 311 action hooks and filters, WP-CLI commands, and full template override support. The adapter pattern makes it straightforward to integrate external services. See the [Hooks Reference](https://store.wbcomdesigns.com/jetonomy/docs/) for the full list.
 
 = Does it support WordPress Multisite? =
 
@@ -274,6 +274,7 @@ Easier navigation on phones and clearer admin lists.
 * Improve  - Filters say what they show (All Spaces, All Categories), and the dashboard counts Members, the people in the community.
 * Fix      - An incomplete community address, such as /community/s/, opens the community home instead of an unrelated page.
 * Fix      - On phones, the floating Reply button and WPMediaVerse's chat button no longer cover each other.
+* Fix      - An invite link no longer says you joined, or uses up one of its uses, when another plugin's member rules kept you out. It says why.
 
 = 2.2.2 - December 2026 =
 

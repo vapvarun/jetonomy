@@ -707,6 +707,8 @@ class SpaceMember extends Model {
 	 * @param int $space_id
 	 * @param int $user_id
 	 * @return bool
+	 *
+	 * @phpstan-impure Hooks on a join may take the person out again.
 	 */
 	public static function is_member( int $space_id, int $user_id ): bool {
 		return null !== static::get_role( $space_id, $user_id );

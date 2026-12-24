@@ -2491,6 +2491,13 @@
       "consumed_by": null
     },
     {
+      "name": "jetonomy_invite_not_joined_message",
+      "type": "filter",
+      "args": "message, user_id, space_id",
+      "where": "includes/models/class-invite-link.php (accept)",
+      "consumed_by": "BuddyNext: says why the linked Space did not take the person in"
+    },
+    {
       "name": "jetonomy_before_join_space",
       "type": "filter",
       "args": "user_id, space_id",
