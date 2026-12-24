@@ -97,8 +97,7 @@ $_post_type = \Jetonomy\compose_post_type( (string) $_space_type );
 					<span class="jt-similar-label"><?php printf( /* translators: %s: plural topic label. */ esc_html__( 'Similar %s', 'jetonomy' ), esc_html( \Jetonomy\jetonomy_label( 'topic', true, true ) ) ); ?></span>
 					<label class="jt-similar-toggle">
 						<input type="checkbox" id="jt-similar-all-spaces">
-						<?php /* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */ ?>
-						<?php echo esc_html( sprintf( __( 'Search %s', 'jetonomy' ), \Jetonomy\space_label( true, true ) ) ); ?>
+						<?php esc_html_e( 'Search everywhere', 'jetonomy' ); ?>
 					</label>
 				</div>
 				<div id="jt-similar-results"></div>

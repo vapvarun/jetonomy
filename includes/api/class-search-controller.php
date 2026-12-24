@@ -76,6 +76,12 @@ class Search_Controller extends Base_Controller {
 						'default' => 'relevance',
 						'enum'    => array( 'relevance', 'newest', 'votes' ),
 					),
+					'match'     => array(
+						'type'        => 'string',
+						'default'     => 'all',
+						'enum'        => array( 'all', 'any' ),
+						'description' => 'Topics only. all: every word must match. any: also topics whose title shares some of the words, best match first (the similar-topics list).',
+					),
 					'limit'     => array(
 						'type'        => 'integer',
 						'minimum'     => 1,
@@ -143,6 +149,7 @@ class Search_Controller extends Base_Controller {
 		}
 		$tag_slug = $request->get_param( 'tag' ) ? sanitize_text_field( $request->get_param( 'tag' ) ) : null;
 		$sort     = $request->get_param( 'sort' ) ?? 'relevance';
+		$match    = $request->get_param( 'match' ) ?? 'all';
 
 		// A tag / space / author scope is a valid listing on its own (tag pages,
 		// "posts in this space", "posts by this author"). Only require the 2-char
@@ -181,7 +188,7 @@ class Search_Controller extends Base_Controller {
 		// One search behind every entry point: the built-in MySQL search, or an
 		// adapter a plugin registered.
 		$adapter = \Jetonomy\Adapters\Adapter_Registry::get_search_query();
-		$scope   = compact( 'q', 'space_id', 'date_from', 'date_to', 'author_id', 'tag_slug', 'sort' );
+		$scope   = compact( 'q', 'space_id', 'date_from', 'date_to', 'author_id', 'tag_slug', 'sort', 'match' );
 		// The words to highlight in results, matched as word prefixes.
 		$terms = \Jetonomy\Search\Fulltext_Search::query_terms( (string) $q );
 

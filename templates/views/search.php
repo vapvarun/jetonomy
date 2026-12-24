@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
 $q = isset( $_GET['q'] ) ? sanitize_text_field( wp_unslash( $_GET['q'] ) ) : '';
 // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 $filter = isset( $_GET['filter'] ) ? sanitize_key( $_GET['filter'] ) : 'all';
-if ( ! in_array( $filter, array( 'all', 'posts', 'spaces', 'categories', 'tags' ), true ) ) {
+if ( ! in_array( $filter, array( 'all', 'posts', 'replies', 'spaces', 'categories', 'tags' ), true ) ) {
 	$filter = 'all';
 }
 
@@ -84,6 +84,13 @@ $jt_has_query   = ( '' !== $q && strlen( $q ) >= 2 );
 $jt_searching   = ( $jt_has_query || $jt_has_filters );
 
 $jt_posts_total      = 0;
+$jt_replies          = array();
+$jt_reply_topics     = array();
+$jt_replies_total    = 0;
+$jt_replies_per_page = 10;
+// Replies page on their own param, so Load More on one list does not move the other.
+// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+$jt_replies_offset   = jetonomy_page_offset( \Jetonomy\page_number( $_GET['rpg'] ?? 1 ), $jt_replies_per_page );
 $jt_spaces_total     = 0;
 $jt_categories_total = 0;
 $jt_tags_total       = 0;
@@ -109,6 +116,28 @@ if ( $jt_searching && ! $jt_author_unresolved ) {
 		);
 		$posts          = $jt_found['items'];
 		$jt_posts_total = $jt_found['total'];
+	}
+
+	// Replies are searched by their words, so they need a keyword; they carry no tags.
+	if ( $jt_has_query && ! $tag_slug && in_array( $filter, array( 'all', 'replies' ), true ) ) {
+		$jt_found_replies = $search_adapter->query(
+			array(
+				'type'      => 'reply',
+				'q'         => $q,
+				'date_from' => $date_from ?: null,
+				'date_to'   => $date_to ?: null,
+				'author_id' => $author_id ?: null,
+				'sort'      => $sort,
+				'limit'     => $jt_replies_per_page,
+				'offset'    => $jt_replies_offset,
+			)
+		);
+		$jt_replies       = $jt_found_replies['items'];
+		$jt_replies_total = $jt_found_replies['total'];
+		$jt_reply_topics  = \Jetonomy\Models\Post::list_by_ids( wp_list_pluck( $jt_replies, 'post_id' ) );
+		// A reply under a topic by someone the viewer blocked is still found; that topic's title is not shown.
+		$jt_blocked_ids = \Jetonomy\Models\BlockedUser::blocked_ids( get_current_user_id() );
+		array_walk( $jt_reply_topics, static fn( $jt_topic ) => \Jetonomy\Models\Post::apply_block_tombstone( $jt_topic, $jt_blocked_ids ) );
 	}
 
 	// Spaces and tags are keyword searches - the advanced filters (author, date,
@@ -154,9 +183,9 @@ if ( $jt_searching && ! $jt_author_unresolved ) {
 	}
 }
 
-$total = count( $posts ) + count( $spaces ) + count( $categories ) + count( $tags );
+$total = count( $posts ) + count( $jt_replies ) + count( $spaces ) + count( $categories ) + count( $tags );
 // The header counts every match, not the rows on this page (posts are paged).
-$jt_result_total = $jt_posts_total + $jt_spaces_total + $jt_categories_total + $jt_tags_total;
+$jt_result_total = $jt_posts_total + $jt_replies_total + $jt_spaces_total + $jt_categories_total + $jt_tags_total;
 
 // Words of the query, folded the way the table collation compares them
 // (case- and accent-insensitive), for marking matches in the results.
@@ -227,6 +256,28 @@ $jt_highlight = static function ( string $text ) use ( $jt_hl_terms ): string {
 		$run .= $char;
 	}
 	return $out . ( $in ? '<mark class="jt-hl">' . $esc( $run ) . '</mark>' : $esc( $run ) );
+};
+
+/**
+ * About 25 words of a reply, starting just before the first word searched for: the match can sit deep in a long
+ * answer, and the topic title above it does not say why the row is there.
+ *
+ * @param string $html Reply content.
+ * @return string Plain text.
+ */
+$jt_snippet = static function ( string $html ) use ( $jt_hl_terms ): string {
+	$words = (array) preg_split( '/\s+/u', trim( wp_strip_all_tags( str_replace( '<', ' <', $html ) ) ), -1, PREG_SPLIT_NO_EMPTY );
+	$first = 0;
+	foreach ( $words as $i => $word ) {
+		$word = ltrim( \Jetonomy\lower( remove_accents( (string) $word ) ), '"\'([{' );
+		foreach ( $jt_hl_terms as $term ) {
+			if ( str_starts_with( $word, $term ) ) {
+				$first = max( 0, $i - 5 );
+				break 2;
+			}
+		}
+	}
+	return ( $first ? '… ' : '' ) . implode( ' ', array_slice( $words, $first, 25 ) ) . ( count( $words ) > $first + 25 ? '…' : '' );
 };
 
 $crumbs = array(
@@ -309,6 +360,7 @@ $crumbs = array(
 						$filters = array(
 							'all'        => __( 'All', 'jetonomy' ),
 							'posts'      => \Jetonomy\jetonomy_label( 'topic', true ),
+							'replies'    => \Jetonomy\jetonomy_label( 'reply', true ),
 							'spaces'     => \Jetonomy\space_label( true ),
 							'categories' => \Jetonomy\jetonomy_label( 'category', true ),
 							'tags'       => __( 'Tags', 'jetonomy' ),
@@ -413,6 +465,52 @@ $crumbs = array(
 						</div>
 
 						<?php \Jetonomy\Template_Loader::partial( 'pagination', array( 'has_more' => ( $offset + count( $posts ) ) < $jt_posts_total ) ); ?>
+					<?php endif; ?>
+
+					<?php if ( ! empty( $jt_replies ) ) : ?>
+						<h2 class="jt-section-label">
+							<?php echo esc_html( \Jetonomy\jetonomy_label( 'reply', true ) ); ?>
+						</h2>
+						<div class="jt-topics jt-search-replies jt-mb-lg">
+							<?php
+							// Authors, topics' spaces and each reply's page in one query each, not per row.
+							\Jetonomy\prime_post_cards( array_values( $jt_reply_topics ) );
+							cache_users( array_values( array_unique( array_filter( array_map( 'intval', wp_list_pluck( $jt_replies, 'author_id' ) ) ) ) ) );
+							\Jetonomy\Models\Reply::prime_pages( wp_list_pluck( $jt_replies, 'id' ), \Jetonomy\replies_per_page() );
+							foreach ( $jt_replies as $jt_reply ) :
+								$jt_topic       = $jt_reply_topics[ (int) $jt_reply->post_id ] ?? null;
+								$jt_reply_space = $jt_topic ? \Jetonomy\Models\Space::find( (int) $jt_topic->space_id ) : null;
+								if ( ! $jt_reply_space ) {
+									continue;
+								}
+								$jt_reply_author = \Jetonomy\Author::for_display( (int) $jt_reply->author_id, $jt_reply );
+								?>
+								<a href="<?php echo esc_url( \Jetonomy\reply_permalink( $jt_reply_space->slug, $jt_topic->slug, (int) $jt_reply->id ) ); ?>" class="jt-row">
+									<div class="jt-row-main">
+										<div class="jt-row-title" dir="auto"><?php echo $jt_highlight( jetonomy_post_title_or_excerpt( $jt_topic ) ?: \Jetonomy\jetonomy_label( 'topic' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $jt_highlight escapes every segment. ?></div>
+										<div class="jt-row-sub">
+											<?php echo esc_html( $jt_reply_author['name'] ); ?>
+											&middot;
+											<?php echo esc_html( $jt_reply_space->title ); ?>
+											&middot;
+											<?php echo esc_html( \Jetonomy\time_ago( (string) $jt_reply->created_at ) ); ?>
+										</div>
+										<div class="jt-row-excerpt" dir="auto"><?php echo $jt_highlight( $jt_snippet( (string) $jt_reply->content ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $jt_highlight escapes every segment. ?></div>
+									</div>
+								</a>
+							<?php endforeach; ?>
+						</div>
+
+						<?php
+						\Jetonomy\Template_Loader::partial(
+							'pagination',
+							array(
+								'has_more'  => ( $jt_replies_offset + count( $jt_replies ) ) < $jt_replies_total,
+								'param_key' => 'rpg',
+								'target'    => '.jt-search-replies',
+							)
+						);
+						?>
 					<?php endif; ?>
 
 					<?php if ( ! empty( $spaces ) ) : ?>

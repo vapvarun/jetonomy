@@ -1610,9 +1610,9 @@
 
   /* ── Similar Topics panel ── */
   .jt-similar { margin-top: 8px; border: 1px solid var(--jt-border); border-radius: var(--jt-radius); overflow: hidden; }
-  .jt-similar-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: var(--jt-bg-subtle); border-bottom: 1px solid var(--jt-border); }
+  .jt-similar-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 12px; background: var(--jt-bg-subtle); border-bottom: 1px solid var(--jt-border); }
   .jt-similar-label { font-size: 0.8125rem; font-weight: 600; color: var(--jt-text-secondary); }
-  .jt-similar-toggle { font-size: 0.8125rem; color: var(--jt-text-tertiary); cursor: pointer; display: flex; align-items: center; gap: 4px; }
+  .jt-similar-toggle { font-size: 0.8125rem; color: var(--jt-text-tertiary); cursor: pointer; display: flex; align-items: center; min-height: var(--jt-tap); gap: 4px; }
   .jt-similar-toggle input { width: 0.875rem; height: 0.875rem; accent-color: var(--jt-accent); }
   .jt-similar-item { display: block; padding: 8px 12px; text-decoration: none; border-bottom: 1px solid var(--jt-border); transition: background 0.1s; }
   .jt-similar-item:last-child { border-bottom: none; }
@@ -3685,6 +3685,8 @@ button.jt-mobile-tab { background: none; border: 0; font: inherit; font-size: 0.
 /* ── Discussion row hover effects (non-anchor rows) ── */
 .jt-row { box-shadow: 0 1px 3px rgba(0,0,0,0.04); transition: box-shadow 0.2s ease, transform 0.2s ease, background 0.1s; }
 .jt-row:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); transform: translateY(-1px); }
+/* Reply results on the search page: text only, no votes or counts column. */
+.jt-app .jt-search-replies a.jt-row { grid-template-columns: minmax(0, 1fr); }
 /* Bookmarks page: the per-card "Remove bookmark" toggle (1.5.0). It gets its
    own last grid column; pinned absolutely over the row it covered the
    "1 week ago" cell at desktop and the reply count on phones. Scoped with

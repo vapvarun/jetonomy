@@ -279,6 +279,7 @@ Full-text search across Posts, Replies, Spaces, and Tags. Uses MySQL `FULLTEXT` 
 | `author_id` | int | - | - | Filter by author's WP user ID |
 | `tag` | string | - | - | Filter by tag slug |
 | `sort` | string | - | `relevance` | `relevance`, `newest`, `votes` |
+| `match` | string | - | `all` | `all` needs every word. `any` finds topics whose title has some of the words, for a list of similar topics |
 
 Using `type=all` returns a grouped response with `posts`, `spaces`, `categories`, and `tags` keys. A category row carries `parent_name` for sub-categories, and categories a member may not see (hidden, or with no space they can read) are left out.
 
@@ -465,7 +466,7 @@ The response `meta` carries `total`, `has_more`, `count`, `offset`, and `space_i
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `period` | string | `all` | `all`, `month` or `week` (`month` and `week` count members active in the last 30 or 7 days) |
+| `period` | string | `all` | `all`, `month` or `week` (`month` and `week` rank by points earned in the last 30 or 7 days, and `reputation` on each row is those points) |
 | `limit` | int | 20 | 1 to 100 |
 | `offset` | int | 0 | Rows to skip, for paging |
 

@@ -5287,7 +5287,7 @@ if ( window.wp?.i18n?.setLocaleData && state.localeData ) {
                 }
 
                 const useAllSpaces = allSpacesCheck && allSpacesCheck.checked;
-                let path = '/search?q=' + encodeURIComponent( q ) + '&type=post';
+                let path = '/search?q=' + encodeURIComponent( q ) + '&type=post&match=any';
                 if ( ! useAllSpaces && spaceId ) {
                     path += '&space_id=' + spaceId;
                 }

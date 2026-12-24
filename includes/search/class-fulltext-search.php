@@ -63,6 +63,7 @@ class Fulltext_Search implements Search_Query_Adapter {
 				'author_id'  => null,
 				'tag_slug'   => null,
 				'sort'       => 'relevance',
+				'match'      => 'all',
 				'limit'      => 20,
 				'offset'     => 0,
 				'with_total' => true,
@@ -78,7 +79,7 @@ class Fulltext_Search implements Search_Query_Adapter {
 		 *
 		 * @since 1.0.0
 		 *
-		 * @param array $args Keys: type, q, space_id, date_from, date_to, author_id, tag_slug, sort, limit, offset, with_total.
+		 * @param array $args Keys: type, q, space_id, date_from, date_to, author_id, tag_slug, sort, match, limit, offset, with_total.
 		 */
 		$args = (array) apply_filters( 'jetonomy_search_query_args', $args );
 
@@ -92,11 +93,12 @@ class Fulltext_Search implements Search_Query_Adapter {
 		$limit     = max( 1, (int) $args['limit'] );
 		$offset    = max( 0, (int) $args['offset'] );
 		$count     = ! empty( $args['with_total'] );
+		$any       = 'any' === $args['match'];
 
 		switch ( $args['type'] ) {
 			case 'reply':
 				return array(
-					'items' => $this->search_replies( $q, $space_id, $date_from, $date_to, $author_id, $limit, $offset ),
+					'items' => $this->search_replies( $q, $space_id, $date_from, $date_to, $author_id, $sort, $limit, $offset ),
 					'total' => $count ? $this->count_replies( $q, $space_id, $date_from, $date_to, $author_id ) : 0,
 				);
 			case 'space':
@@ -116,9 +118,9 @@ class Fulltext_Search implements Search_Query_Adapter {
 				);
 			case 'post':
 			default:
-				$match = '' !== $q ? self::post_match( $q ) : null;
+				$match = '' !== $q ? self::post_match( $q, $any ) : null;
 				return array(
-					'items' => $this->search_posts( $q, $match, $space_id, $date_from, $date_to, $author_id, $tag_slug, $sort, $limit, $offset ),
+					'items' => $this->search_posts( $q, $match, $space_id, $date_from, $date_to, $author_id, $tag_slug, $sort, $limit, $offset, $any ),
 					'total' => $count ? $this->count_posts( $match, $space_id, $date_from, $date_to, $author_id, $tag_slug ) : 0,
 				);
 		}
@@ -157,11 +159,26 @@ class Fulltext_Search implements Search_Query_Adapter {
 	 * The topic MATCH predicate plus any topics an extension found another way (Pro's searchable custom fields), so
 	 * search and count agree. Extra ids still pass every other WHERE guard (status, visibility, space, blocks).
 	 *
-	 * @param string $q Raw query.
+	 * @param string $q   Raw query.
+	 * @param bool   $any Also accept topics whose title shares only some of the words (the similar-topics list).
 	 * @return array{0:string,1:array,2:bool} [ sql, params, used_like ]
 	 */
-	private static function post_match( string $q ): array {
+	private static function post_match( string $q, bool $any = false ): array {
 		[ $sql, $params, $used_like ] = self::match_predicate( array( 'p.title', 'p.content_plain' ), $q );
+		$terms                        = self::query_terms( $q );
+		if ( $any && count( $terms ) > 1 ) {
+			// One shared word is not "similar" in a long title: ask for a third of the words, three at most, in the
+			// title. The leading MATCH keeps the FULLTEXT index in use.
+			global $wpdb;
+			$hits   = implode( ' + ', array_fill( 0, count( $terms ), '(p.title LIKE %s)' ) );
+			$sql    = '(MATCH(p.title, p.content_plain) AGAINST(%s IN BOOLEAN MODE) AND ((' . $hits . ') >= %d OR ' . $sql . '))';
+			$params = array_merge(
+				array( self::build_boolean_query( $q, true ) ),
+				array_map( static fn( $t ) => '%' . $wpdb->esc_like( $t ) . '%', $terms ),
+				array( min( 3, (int) ceil( count( $terms ) / 3 ) ) ),
+				$params
+			);
+		}
 		/**
 		 * Filters extra topic ids that match a search, for text Jetonomy does not index (for example Pro's
 		 * searchable custom fields). Capped at 200 ids; every other search guard still applies to them.
@@ -197,9 +214,10 @@ class Fulltext_Search implements Search_Query_Adapter {
 	 * @param string      $sort       One of 'relevance', 'newest', 'votes'.
 	 * @param int         $limit      Page size (default 20, callers clamp to 1..50).
 	 * @param int         $offset     Row offset.
+	 * @param bool        $any        Score topics that hold only some of the words (see post_match()).
 	 * @return object[]
 	 */
-	private function search_posts( string $q, ?array $match, ?int $space_id, ?string $date_from = null, ?string $date_to = null, ?int $author_id = null, ?string $tag_slug = null, string $sort = 'relevance', int $limit = 20, int $offset = 0 ): array {
+	private function search_posts( string $q, ?array $match, ?int $space_id, ?string $date_from = null, ?string $date_to = null, ?int $author_id = null, ?string $tag_slug = null, string $sort = 'relevance', int $limit = 20, int $offset = 0, bool $any = false ): array {
 		global $wpdb;
 		$posts_table = table( 'posts' );
 
@@ -220,7 +238,7 @@ class Fulltext_Search implements Search_Query_Adapter {
 		$where     = array( "p.status = 'publish'" );
 		$params    = array();
 		if ( $match ) {
-			$boolean_q                          = self::build_boolean_query( $q );
+			$boolean_q                          = self::build_boolean_query( $q, $any );
 			[ $match_sql, $params, $used_like ] = $match;
 			$where[]                            = $match_sql;
 		} elseif ( 'relevance' === $sort ) {
@@ -350,11 +368,12 @@ class Fulltext_Search implements Search_Query_Adapter {
 	 * @param string|null $date_from  Date string in Y-m-d format.
 	 * @param string|null $date_to    Date string in Y-m-d format.
 	 * @param int|null    $author_id
+	 * @param string      $sort       One of 'relevance', 'newest', 'votes'.
 	 * @param int         $limit      Page size (default 20, callers clamp to 1..50).
 	 * @param int         $offset     Row offset.
 	 * @return object[]
 	 */
-	private function search_replies( string $q, ?int $space_id, ?string $date_from = null, ?string $date_to = null, ?int $author_id = null, int $limit = 20, int $offset = 0 ): array {
+	private function search_replies( string $q, ?int $space_id, ?string $date_from = null, ?string $date_to = null, ?int $author_id = null, string $sort = 'relevance', int $limit = 20, int $offset = 0 ): array {
 		global $wpdb;
 		$replies_table = table( 'replies' );
 		$posts_table   = table( 'posts' );
@@ -416,14 +435,18 @@ class Fulltext_Search implements Search_Query_Adapter {
 		}
 
 		$where_sql = implode( ' AND ', $r_where );
-		// Order by the same boolean MATCH score so the best topical matches
-		// surface first instead of the most recent replies regardless of
+		// Relevance orders by the same boolean MATCH score so the best topical
+		// matches surface first instead of the most recent replies regardless of
 		// overlap.
+		$order_by     = array(
+			'newest' => '',
+			'votes'  => 'r.vote_score DESC, ',
+		)[ $sort ] ?? 'match_score DESC, ';
 		$score_params = array( $boolean_q );
 		$all_params   = array_merge( $score_params, $r_params, array( $limit, $offset ) );
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$sql = $wpdb->prepare(
-			"SELECT r.*, MATCH(r.content_plain) AGAINST(%s IN BOOLEAN MODE) AS match_score FROM {$replies_table} r INNER JOIN {$posts_table} p ON p.id = r.post_id INNER JOIN {$spaces_table} s ON s.id = p.space_id WHERE {$where_sql} ORDER BY match_score DESC, r.created_at DESC LIMIT %d OFFSET %d",
+			"SELECT r.*, MATCH(r.content_plain) AGAINST(%s IN BOOLEAN MODE) AS match_score FROM {$replies_table} r INNER JOIN {$posts_table} p ON p.id = r.post_id INNER JOIN {$spaces_table} s ON s.id = p.space_id WHERE {$where_sql} ORDER BY {$order_by}r.created_at DESC, r.id DESC LIMIT %d OFFSET %d",
 			...$all_params
 		);
 
@@ -757,9 +780,12 @@ class Fulltext_Search implements Search_Query_Adapter {
 	 * Shared helper: both Fulltext_Search::search() and the REST
 	 * Search_Controller use this so posts + replies + Abilities API
 	 * adapters all apply the same AND-required ranking semantics.
+	 *
+	 * @param string $query Raw query.
+	 * @param bool   $any   Match any of the words instead of requiring all.
 	 */
-	public static function build_boolean_query( string $query ): string {
-		$required = array_map( static fn( $t ) => '+' . $t . '*', self::query_terms( $query ) );
+	public static function build_boolean_query( string $query, bool $any = false ): string {
+		$required = array_map( static fn( $t ) => ( $any ? '' : '+' ) . $t . '*', self::query_terms( $query ) );
 
 		return $required ? implode( ' ', $required ) : $query;
 	}

@@ -31,7 +31,9 @@ interface Search_Query_Adapter extends Search_Adapter {
 	 *
 	 * Keys of $args: type ('post'|'reply'|'space'|'category'|'tag'), q, space_id,
 	 * date_from and date_to (Y-m-d), author_id, tag_slug, sort
-	 * ('relevance'|'newest'|'votes'), limit, offset, with_total. An empty q
+	 * ('relevance'|'newest'|'votes'), match ('all' words, or 'any': topics
+	 * whose title shares some of the words, for the similar-topics list),
+	 * limit, offset, with_total. An empty q
 	 * with a space, tag or author is a listing of that scope, newest first.
 	 *
 	 * @param array $args Query arguments, see above.
