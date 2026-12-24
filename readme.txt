@@ -266,8 +266,18 @@ Each site in a Multisite network gets its own independent community. Network act
 
 = 2.2.3 - December 2026 =
 
+Forums linked to BuddyPress groups follow their group more closely, and long lists and account deletion hold up on large communities.
+
+* Improve  - Topic lists, drafts, the spaces list and space search load faster on large communities.
+* Improve  - A confirmed account deletion runs in the background, so a member with thousands of posts can be deleted. The log says why if it cannot finish.
+* Fix      - A forum created with a BuddyPress group follows the group through every step of its creation.
+* Fix      - When a group admin or moderator gets a lower role, the role in the linked space follows. A space admin you appointed separately keeps the role.
 * Fix      - A forum created together with a private or hidden BuddyPress group, but left public by mistake, follows the group's privacy again after this update. If you made such a forum public on purpose, set it to public again in the space's settings.
 * Fix      - Updating from before 2.2.2 no longer adds people back to a group's space they joined and left in the last 90 days.
+* Security - Stricter permission checks for spaces linked to BuddyPress groups.
+* Dev      - New action jetonomy_prime_topics: extensions load what they add per topic for a whole page in one query.
+* Dev      - Deleting an account over the REST API can answer request-confirmed: the member confirmed it and the deletion is running.
+* Compat   - Released together with Jetonomy Pro 2.2.3. Install both updates together.
 
 = 2.2.2 - December 2026 =
 
