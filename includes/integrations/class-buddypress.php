@@ -12,6 +12,7 @@ namespace Jetonomy\Integrations;
 
 defined( 'ABSPATH' ) || exit;
 
+use Jetonomy\Models\ActivityLog;
 use Jetonomy\Models\Space;
 use Jetonomy\Models\SpaceMember;
 use Jetonomy\Models\Post;
@@ -49,7 +50,10 @@ class BuddyPress {
 	/** One-time job (the 2.2.2 update) that queues SYNC_HOOK for every group paired before linking backfilled. */
 	public const PAIRS_HOOK = 'jetonomy_bp_backfill_pairs';
 
-	/** Paired groups read per PAIRS_HOOK run. */
+	/** One-time job (the 2.2.3 update) that makes forums created with a private or hidden group, but left public, follow it. */
+	public const PRIVACY_HOOK = 'jetonomy_bp_restore_forum_privacy';
+
+	/** Paired groups read per PAIRS_HOOK and PRIVACY_HOOK run. */
 	private const PAIRS_PAGE = 100;
 
 	/**
@@ -142,8 +146,9 @@ class BuddyPress {
 		// An accepted invite or membership request adds the member without groups_join_group (user first, then group).
 		add_action( 'groups_accept_invite', array( $this, 'on_member_accepted' ), 10, 2 );
 		add_action( 'groups_membership_accepted', array( $this, 'on_member_accepted' ), 10, 2 );
-		add_action( self::SYNC_HOOK, array( $this, 'sync_group_members' ), 10, 3 );
+		add_action( self::SYNC_HOOK, array( $this, 'sync_group_members' ), 10, 4 );
 		add_action( self::PAIRS_HOOK, array( $this, 'backfill_existing_pairs' ), 10, 1 );
+		add_action( self::PRIVACY_HOOK, array( $this, 'restore_forum_privacy' ), 10, 1 );
 		add_action( 'groups_promote_member', array( $this, 'on_member_promote' ), 10, 3 );
 		add_action( 'groups_demote_member', array( $this, 'on_member_demote' ), 10, 2 );
 
@@ -1570,11 +1575,13 @@ class BuddyPress {
 	 * locked spaces still refuse (add_unless_blocked). Group admins become space admins,
 	 * group moderators space moderators.
 	 *
-	 * @param int $group_id BP Group ID.
-	 * @param int $space_id Space the group was linked to when the job was queued.
-	 * @param int $page     1-based page of group members.
+	 * @param int  $group_id    BP Group ID.
+	 * @param int  $space_id    Space the group was linked to when the job was queued.
+	 * @param int  $page        1-based page of group members.
+	 * @param bool $from_update Queued by the 2.2.2 update, not by someone linking the group: people who left the space
+	 *                          stay out, and the joins are quiet (no webhook, no customer tag).
 	 */
-	public function sync_group_members( $group_id, $space_id, $page = 1 ): void {
+	public function sync_group_members( $group_id, $space_id, $page = 1, $from_update = false ): void {
 		$group_id = (int) $group_id;
 		$space_id = (int) $space_id;
 		$page     = max( 1, (int) $page );
@@ -1598,18 +1605,31 @@ class BuddyPress {
 		$members = array_values( (array) ( $result['members'] ?? array() ) );
 		// Queue the next page first, so a join listener that fails on one member cannot end the whole backfill.
 		if ( count( $members ) === self::SYNC_PAGE ) {
-			Queue::async( self::SYNC_HOOK, array( $group_id, $space_id, $page + 1 ) );
+			Queue::async( self::SYNC_HOOK, $from_update ? array( $group_id, $space_id, $page + 1, true ) : array( $group_id, $space_id, $page + 1 ) );
 		}
-		$ids     = array_map( static fn( $m ) => (int) ( $m->ID ?? $m->id ?? 0 ), $members );
-		$already = array_flip( SpaceMember::members_among( $space_id, $ids ) );
-		$failed  = 0;
-		foreach ( $members as $i => $member ) {
-			if ( $ids[ $i ] <= 0 || isset( $already[ $ids[ $i ] ] ) ) {
-				continue;
+		$ids  = array_map( static fn( $m ) => (int) ( $m->ID ?? $m->id ?? 0 ), $members );
+		$skip = array_flip( SpaceMember::members_among( $space_id, $ids ) );
+		if ( $from_update ) {
+			// Joined once and not a member now: they left, or were removed.
+			// shortcut: joins are kept as long as the activity log is (90 days by default), so an older leaver is not
+			// recognised; record leaves if that ever matters.
+			$skip += array_flip( ActivityLog::users_among( $ids, 'joined_space', 'space', $space_id ) );
+			add_filter( 'jetonomy_quiet_space_join', '__return_true' );
+		}
+		$failed = 0;
+		try {
+			foreach ( $members as $i => $member ) {
+				if ( $ids[ $i ] <= 0 || isset( $skip[ $ids[ $i ] ] ) ) {
+					continue;
+				}
+				$role = ! empty( $member->is_admin ) ? 'admin' : ( ! empty( $member->is_mod ) ? 'moderator' : 'member' );
+				if ( is_wp_error( SpaceMember::add_unless_blocked( $space_id, $ids[ $i ], $role ) ) ) {
+					++$failed;
+				}
 			}
-			$role = ! empty( $member->is_admin ) ? 'admin' : ( ! empty( $member->is_mod ) ? 'moderator' : 'member' );
-			if ( is_wp_error( SpaceMember::add_unless_blocked( $space_id, $ids[ $i ], $role ) ) ) {
-				++$failed;
+		} finally {
+			if ( $from_update ) {
+				remove_filter( 'jetonomy_quiet_space_join', '__return_true' );
 			}
 		}
 		if ( $failed ) {
@@ -1626,11 +1646,35 @@ class BuddyPress {
 	public function backfill_existing_pairs( $after = 0 ): void {
 		$rows = \Jetonomy\BP_Pairs_Backfill::page( self::META_KEY, (int) $after, self::PAIRS_PAGE );
 		foreach ( $rows as $row ) {
-			Queue::async_once( self::SYNC_HOOK, array( (int) $row->group_id, (int) $row->meta_value, 1 ) );
+			Queue::async_once( self::SYNC_HOOK, array( (int) $row->group_id, (int) $row->meta_value, 1, true ) );
 		}
 		$last = end( $rows );
 		if ( $last && count( $rows ) === self::PAIRS_PAGE ) {
 			Queue::async( self::PAIRS_HOOK, array( (int) $last->group_id ) );
+		}
+	}
+
+	/**
+	 * Give a forum that was created with its group, and stayed public when the group became private or hidden, the
+	 * group's privacy. An existing space linked to a group later keeps what its admin chose.
+	 *
+	 * @param int $after Last group id handled (0 to start).
+	 */
+	public function restore_forum_privacy( $after = 0 ): void {
+		$rows = \Jetonomy\BP_Pairs_Backfill::page( self::META_KEY, (int) $after, self::PAIRS_PAGE );
+		$last = end( $rows );
+		if ( $last && count( $rows ) === self::PAIRS_PAGE ) {
+			Queue::async( self::PRIVACY_HOOK, array( (int) $last->group_id ) ); // First, so one failing space cannot end the walk.
+		}
+		foreach ( $rows as $row ) {
+			$space_id = (int) $row->meta_value;
+			$group    = groups_get_group( (int) $row->group_id );
+			$status   = (string) $group->status;
+			if ( in_array( $status, array( 'private', 'hidden' ), true )
+				&& 'public' === (string) ( Space::find( $space_id )->visibility ?? '' )
+				&& self::made_with_group( $space_id, $group ) ) {
+				Space::update( $space_id, array( 'visibility' => self::VISIBILITY[ $status ] ) );
+			}
 		}
 	}
 

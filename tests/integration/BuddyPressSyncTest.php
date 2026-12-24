@@ -274,8 +274,56 @@ class BuddyPressSyncTest extends WP_UnitTestCase {
 		$wpdb->insert( $table, array( 'group_id' => 81, 'meta_key' => BuddyPress::META_KEY, 'meta_value' => '501' ) ); // phpcs:ignore WordPress.DB
 		$wpdb->insert( $table, array( 'group_id' => 82, 'meta_key' => 'other_key', 'meta_value' => '502' ) ); // phpcs:ignore WordPress.DB
 		do_action( BuddyPress::PAIRS_HOOK, 0 ); // Through the queued hook, so the listener is proven wired.
-		$this->assertTrue( \Jetonomy\Queue::is_queued( BuddyPress::SYNC_HOOK, array( 81, 501, 1 ) ), 'a paired group' );
-		$this->assertFalse( \Jetonomy\Queue::is_queued( BuddyPress::SYNC_HOOK, array( 82, 502, 1 ) ), 'another meta key' );
+		$this->assertTrue( \Jetonomy\Queue::is_queued( BuddyPress::SYNC_HOOK, array( 81, 501, 1, true ) ), 'a paired group' );
+		$this->assertFalse( \Jetonomy\Queue::is_queued( BuddyPress::SYNC_HOOK, array( 82, 502, 1, true ) ), 'another meta key' );
+	}
+
+	/** Owner 2026-12-24 (10634790759): the update adds missing members quietly, and nobody who left. */
+	public function test_the_update_skips_people_who_left_and_is_quiet(): void {
+		$space                = $this->linked_space( 'active' );
+		list( $left, $never ) = self::factory()->user->create_many( 2 );
+		( new \Jetonomy\Activity_Tracker() )->on_space_join( $space, $left, 'member' );
+		self::$members[77] = array_map( static fn( $id ) => (object) array( 'ID' => $id, 'is_admin' => 0, 'is_mod' => 0 ), array( $left, $never ) );
+		$quiet             = array();
+		$listen            = static function () use ( &$quiet ) {
+			$quiet[] = apply_filters( 'jetonomy_quiet_space_join', false );
+		};
+		add_action( 'jetonomy_user_joined_space', $listen );
+
+		do_action( BuddyPress::SYNC_HOOK, 77, $space, 1, true ); // Through the queued hook: the fourth argument must arrive.
+		$this->assertFalse( SpaceMember::is_member( $space, $left ), 'left once: stays out' );
+		$this->assertTrue( SpaceMember::is_member( $space, $never ), 'never joined: added' );
+
+		do_action( BuddyPress::SYNC_HOOK, 77, $space, 1 );
+		$this->assertTrue( SpaceMember::is_member( $space, $left ), 'linking by hand adds every group member, as before' );
+		$this->assertSame( array( true, false ), $quiet, 'only the update is quiet' );
+		remove_action( 'jetonomy_user_joined_space', $listen );
+	}
+
+	/** Owner 2026-12-24: a forum created with a private or hidden group, but public, follows the group again. */
+	public function test_the_update_closes_forums_that_were_left_public(): void {
+		global $wpdb;
+		require_once JETONOMY_DIR . 'includes/db/migrations/class-migration_2_2_2_2.php';
+		( new \Jetonomy\DB\Migrations\Migration_2_2_2_2() )->up();
+		$this->assertTrue( \Jetonomy\Queue::is_queued( BuddyPress::PRIVACY_HOOK, array( 0 ) ), 'the update queues the walk' );
+
+		self::$joined = gmdate( 'Y-m-d H:i:s', time() - 60 ); // The creator joined just before the spaces below were made.
+		$make         = function ( int $group, string $status, string $visibility, int $creator ) use ( $wpdb ): int {
+			$space = $this->linked_space( 'active' );
+			Space::update( $space, array( 'visibility' => $visibility ) );
+			$this->group( $group, $status, $creator );
+			$wpdb->insert( $wpdb->prefix . 'bp_groups_groupmeta', array( 'group_id' => $group, 'meta_key' => BuddyPress::META_KEY, 'meta_value' => (string) $space ) ); // phpcs:ignore WordPress.DB
+			return $space;
+		};
+		$private = $make( 91, 'private', 'public', 1 );
+		$hidden  = $make( 92, 'hidden', 'public', 1 );
+		$public  = $make( 93, 'public', 'public', 1 );
+		$chosen  = $make( 94, 'private', 'hidden', 1 );
+		$linked  = $make( 95, 'private', 'public', $this->member ); // Someone else's space, linked later.
+
+		do_action( BuddyPress::PRIVACY_HOOK, 0 );
+		$now = static fn( int $id ): string => (string) Space::find( $id )->visibility;
+		$this->assertSame( array( 'private', 'hidden', 'public', 'hidden', 'public' ), array_map( $now, array( $private, $hidden, $public, $chosen, $linked ) ) );
 	}
 
 	/** QA card 10627393210: an unchanged re-link (every space save sends one) does not re-add members who left. */

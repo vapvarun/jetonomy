@@ -264,6 +264,11 @@ Each site in a Multisite network gets its own independent community. Network act
 
 == Changelog ==
 
+= 2.2.3 - December 2026 =
+
+* Fix      - A forum created together with a private or hidden BuddyPress group, but left public by mistake, follows the group's privacy again after this update. If you made such a forum public on purpose, set it to public again in the space's settings.
+* Fix      - Updating from before 2.2.2 no longer adds people back to a group's space they joined and left in the last 90 days.
+
 = 2.2.2 - December 2026 =
 
 A demo community any site can show, category covers with a Cards layout, mature spaces, forums that close with a private community, tags and sharing for the mobile app, and fixes to demo removal, the moderation queue, post types and the database check.

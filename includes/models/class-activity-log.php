@@ -85,6 +85,35 @@ class ActivityLog extends Model {
 	}
 
 	/**
+	 * Which of these users have logged $action on this object. Rides object_lookup.
+	 *
+	 * @since 2.2.3
+	 *
+	 * @param int[] $user_ids One page of user ids.
+	 * @return int[]
+	 */
+	public static function users_among( array $user_ids, string $action, string $object_type, int $object_id ): array {
+		$user_ids = array_values( array_filter( array_map( 'intval', $user_ids ) ) );
+		if ( ! $user_ids ) {
+			return array();
+		}
+		$in = implode( ',', array_fill( 0, count( $user_ids ), '%d' ) );
+		return array_map(
+			'intval',
+			self::db()->get_col(
+				self::db()->prepare(
+					// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- table name and placeholder list.
+					'SELECT DISTINCT user_id FROM ' . self::table() . " WHERE object_type = %s AND object_id = %d AND action = %s AND user_id IN ( {$in} )",
+					$object_type,
+					$object_id,
+					$action,
+					...$user_ids
+				)
+			)
+		);
+	}
+
+	/**
 	 * Net times $reason was applied to this object for $user_id: awards minus
 	 * the matching "{$reason}_revoked" rows written by Reputation::revoke().
 	 * The ledger lives in reputation_changed rows (Activity_Tracker::on_reputation).
