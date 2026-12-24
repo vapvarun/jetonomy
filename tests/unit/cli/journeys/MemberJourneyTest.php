@@ -113,6 +113,13 @@ class MemberJourneyTest extends WP_UnitTestCase {
 		$this->assertSame( 'admin', SpaceMember::get_role( $this->open_space_id, $this->user_id ) );
 	}
 
+	/** The command lowers a role, not only raises it. */
+	public function test_set_role_lowers_a_role(): void {
+		$this->journey->set_role( $this->open_space_id, $this->user_id, 'moderator' );
+		$this->assertTrue( $this->journey->set_role( $this->open_space_id, $this->user_id, 'member' )->is_success() );
+		$this->assertSame( 'member', SpaceMember::get_role( $this->open_space_id, $this->user_id ) );
+	}
+
 	public function test_is_member_returns_boolean(): void {
 		$before = $this->journey->is_member( $this->open_space_id, $this->user_id );
 		$this->assertTrue( $before->is_success() );

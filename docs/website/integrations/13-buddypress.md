@@ -28,7 +28,9 @@ Group-to-space pairs are set directly inside BuddyPress's group creation wizard 
 
 The pairing is stored as `jetonomy_space_id` in BuddyPress's group meta (one value per group). Unpairing a group is as simple as setting the dropdown back to "No forum".
 
-When a group is paired, its existing members are added to the space in the background, about 200 at a time: group admins as space admins, group moderators as moderators, everyone else as members. Anyone already in the space keeps their role, and banned members are skipped. Groups that were paired before version 2.2.2 get the same one-time backfill when the site updates.
+When a group is paired, its existing members are added to the space in the background, about 200 at a time: group admins as space admins, group moderators as moderators, everyone else as members. Anyone already in the space keeps their role, and banned members are skipped. Groups that were paired before version 2.2.2 get the same one-time backfill when the site updates. That one-time run leaves out people who joined the space in the last 90 days (or as long as your activity log is kept) and left it again, and it sends no "member joined" webhooks and no customer tags. Pairing a group yourself does both, for every group member.
+
+Version 2.2.2 also corrects forums that were created together with a private or hidden group but stayed public: once, when the site updates, they get the group's privacy. An existing space that was linked to a group later is not changed. If you made such a forum public on purpose, set it to public again in the space's settings; it stays that way.
 
 ## Member Sync
 

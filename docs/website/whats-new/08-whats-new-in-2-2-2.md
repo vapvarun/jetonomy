@@ -6,7 +6,7 @@ order: 8
 
 # What's New in 2.2.2
 
-A demo community any site can show, category covers with a Cards layout, mature spaces, tags and sharing for the mobile app, and fixes to demo removal, the moderation queue, post types and the database check.
+A demo community any site can show, category covers with a Cards layout, mature spaces, tags and sharing for the mobile app, forums that follow their BuddyPress group more closely, faster lists on large communities, and fixes to demo removal, the moderation queue, post types and the database check.
 
 > **Note:** Jetonomy 2.2.2 and Jetonomy Pro 2.2.2 are released together. Jetonomy Pro 2.2.2 needs Jetonomy 2.2.2 or later, so update both at the same time.
 
@@ -38,6 +38,10 @@ A demo community any site can show, category covers with a Cards layout, mature 
 - **Private space rules.** Adding an Everyone or Logged In rule to a private space asks with what the rule really allows, such as read only.
 - **Your labels in every language.** If you rename Space, Topic, Reply or Member, translated sites can now word every sentence correctly. No text puts "this", "new", "my" or "all" right before your label, because gendered languages must match that word to a noun only you chose. A few short texts read differently in English, such as **Memberships** and **Started by me** in the header menu, and **Posted where you follow** for the notification about places you follow. Until your language's translation is updated, these new texts show in English.
 - **Anonymous authors stay anonymous.** The moderation queue API no longer sends the username, profile link or id of an anonymous author to staff who may not reveal them.
+- **Group forums keep the group's privacy.** A forum created together with a private or hidden BuddyPress group, but left public by mistake, gets the group's privacy after this update. If you made such a forum public on purpose, set it to public again in the space's settings. See [BuddyPress](../integrations/13-buddypress.md).
+- **Group roles.** When a group admin or moderator gets a lower role, the role in the linked space follows. A space admin you appointed separately keeps the role.
+- **Faster lists.** Topic lists, drafts, the spaces list and space search ask the database per page instead of per row.
+- **Account deletion.** When a member confirms "Delete my account", the deletion runs in the background. A member with thousands of posts can be deleted, and the log says why if it cannot finish.
 
 ## For developers
 
@@ -46,10 +50,14 @@ A demo community any site can show, category covers with a Cards layout, mature 
 - **Compose block and shortcode.** The `types` attribute is gone: the space decides the post type.
 - **Your own profile.** `GET /users/me` returns `first_name`, `last_name` and `nickname`; another member's profile never carries them.
 - **Demo removal.** `DELETE /admin/demo-data` answers `409 jetonomy_demo_owner_content` until it gets `force=true`; `wp jetonomy demo-cleanup` asks, and `--yes` answers. The `jetonomy_demo_seed_extra` filter receives `poll_topics`.
+- **New action.** `jetonomy_prime_topics` fires once before a page of topics is prepared for the API, so an extension can load what it adds in one query. See [Hooks Reference](../developer-guide/02-hooks-reference.md).
+- **Account deletion.** Deleting an account over REST can answer `request-confirmed`: the member confirmed it and the deletion is running.
 
 ## What's new in Pro
 
 - **Demo polls.** The sample topics that ask for a poll get one.
 - **Reactions in the app.** The app shows only the reactions the site has switched on.
 - **Auto-Rule holds say why.** A post held by an Auto-Rule shows which kind of rule held it, such as a filtered word or too many links.
+- **Reply by email.** A reply with a photo in the text posts all of its text. The quoted message and the line above it stay out, also from HTML mail and when the answer is below the quote.
+- **Custom fields.** Topic lists load all custom field values at once.
 - **Upgrades on older databases.** On MariaDB and MySQL before 8.0.17, upgrades no longer rebuild 19 Pro columns every time.

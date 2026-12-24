@@ -65,6 +65,25 @@ class JoinRequest extends Model {
 	}
 
 	/**
+	 * Which of these spaces the member has a waiting request for (uses the space_user_status key).
+	 *
+	 * @since 2.2.2
+	 *
+	 * @param int   $user_id   Member.
+	 * @param int[] $space_ids Space ids to check.
+	 * @return int[]
+	 */
+	public static function pending_space_ids( int $user_id, array $space_ids ): array {
+		if ( ! $space_ids ) {
+			return array();
+		}
+		$placeholders = implode( ',', array_fill( 0, count( $space_ids ), '%d' ) );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$sql = self::db()->prepare( 'SELECT space_id FROM ' . self::table() . " WHERE space_id IN ({$placeholders}) AND user_id = %d AND status = 'pending'", ...array_merge( $space_ids, array( $user_id ) ) );
+		return array_map( 'intval', self::db()->get_col( $sql ) );
+	}
+
+	/**
 	 * One page of a space's pending requests, newest first (uses the
 	 * space_status_created index).
 	 *

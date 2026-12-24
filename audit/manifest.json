@@ -3338,6 +3338,13 @@
       ]
     },
     {
+      "name": "jetonomy_prime_topics",
+      "type": "action",
+      "args": "topics",
+      "where": "includes/api/class-base-controller.php",
+      "consumed_by": "jetonomy-pro"
+    },
+    {
       "name": "jetonomy_post_response",
       "type": "filter",
       "args": "response, post",
@@ -4643,8 +4650,16 @@
       "hook": "jetonomy_bp_backfill_pairs",
       "requires": "buddypress",
       "schedule": "async, once on the 2.2.2 update; chains one run per 100 paired groups",
-      "purpose": "Queue the member backfill for every BuddyPress group paired before linking backfilled members",
+      "purpose": "Queue the member backfill for every BuddyPress group paired before linking backfilled members; people who left the space stay out, joins are quiet (jetonomy_quiet_space_join)",
       "handler": "Integrations\\BuddyPress::backfill_existing_pairs",
+      "keep_on_deactivate": false
+    },
+    {
+      "hook": "jetonomy_bp_restore_forum_privacy",
+      "requires": "buddypress",
+      "schedule": "async, once on the 2.2.2 update (step 2.2.2.2); chains one run per 100 paired groups",
+      "purpose": "Give a forum that was created with a private or hidden BuddyPress group, but stayed public, the group's privacy",
+      "handler": "Integrations\\BuddyPress::restore_forum_privacy",
       "keep_on_deactivate": false
     },
     {

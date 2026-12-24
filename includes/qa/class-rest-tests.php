@@ -2793,6 +2793,9 @@ class REST_Tests {
 		// The member opens the confirmation link: core marks it confirmed, Jetonomy erases and deletes the account.
 		wp_set_current_user( 0 );
 		do_action( 'user_request_action_confirmed', $request_id ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's own action, fired as its confirm link does.
+		$finish = array( $request_id, 0, 1 );
+		\Jetonomy\Queue::cancel( \Jetonomy\Privacy::FINISH_HOOK, $finish );
+		do_action_ref_array( \Jetonomy\Privacy::FINISH_HOOK, $finish ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- a jetonomy_ constant.
 		clean_post_cache( $request_id );
 		$this->check( 'K4e: confirming finishes the request without the site owner (request-completed)', 'request-completed' === get_post_status( $request_id ), (string) get_post_status( $request_id ) );
 

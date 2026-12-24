@@ -116,9 +116,10 @@ class Fulltext_Search implements Search_Query_Adapter {
 				);
 			case 'post':
 			default:
+				$match = '' !== $q ? self::post_match( $q ) : null;
 				return array(
-					'items' => $this->search_posts( $q, $space_id, $date_from, $date_to, $author_id, $tag_slug, $sort, $limit, $offset ),
-					'total' => $count ? $this->count_posts( $q, $space_id, $date_from, $date_to, $author_id, $tag_slug ) : 0,
+					'items' => $this->search_posts( $q, $match, $space_id, $date_from, $date_to, $author_id, $tag_slug, $sort, $limit, $offset ),
+					'total' => $count ? $this->count_posts( $match, $space_id, $date_from, $date_to, $author_id, $tag_slug ) : 0,
 				);
 		}
 	}
@@ -172,7 +173,12 @@ class Fulltext_Search implements Search_Query_Adapter {
 		 */
 		$extra = array_slice( array_values( array_filter( array_map( 'intval', (array) apply_filters( 'jetonomy_search_extra_post_ids', array(), $q ) ) ) ), 0, 200 );
 		if ( $extra ) {
-			$sql    = '(' . $sql . ' OR p.id IN (' . implode( ',', array_fill( 0, count( $extra ), '%d' ) ) . '))';
+			$in = 'p.id IN (' . implode( ',', array_fill( 0, count( $extra ), '%d' ) ) . ')';
+			// "MATCH OR id IN" makes MySQL read every topic. The derived table keeps the FULLTEXT index; without it MySQL
+			// runs the UNION once per topic. The LIKE fallback reads every title either way.
+			$sql    = $used_like
+				? '(' . $sql . ' OR ' . $in . ')'
+				: 'p.id IN (SELECT id FROM (SELECT p.id FROM ' . table( 'posts' ) . ' p WHERE ' . $sql . ' UNION SELECT p.id FROM ' . table( 'posts' ) . ' p WHERE ' . $in . ') found)';
 			$params = array_merge( $params, $extra );
 		}
 		return array( $sql, $params, $used_like );
@@ -182,6 +188,7 @@ class Fulltext_Search implements Search_Query_Adapter {
 	 * Full-text search on jt_posts with optional date, author, tag, and sort filters.
 	 *
 	 * @param string      $q
+	 * @param array|null  $match      post_match() of $q, null for an empty query.
 	 * @param int|null    $space_id
 	 * @param string|null $date_from  Date string in Y-m-d format.
 	 * @param string|null $date_to    Date string in Y-m-d format.
@@ -192,7 +199,7 @@ class Fulltext_Search implements Search_Query_Adapter {
 	 * @param int         $offset     Row offset.
 	 * @return object[]
 	 */
-	private function search_posts( string $q, ?int $space_id, ?string $date_from = null, ?string $date_to = null, ?int $author_id = null, ?string $tag_slug = null, string $sort = 'relevance', int $limit = 20, int $offset = 0 ): array {
+	private function search_posts( string $q, ?array $match, ?int $space_id, ?string $date_from = null, ?string $date_to = null, ?int $author_id = null, ?string $tag_slug = null, string $sort = 'relevance', int $limit = 20, int $offset = 0 ): array {
 		global $wpdb;
 		$posts_table = table( 'posts' );
 
@@ -212,11 +219,10 @@ class Fulltext_Search implements Search_Query_Adapter {
 		$used_like = false;
 		$where     = array( "p.status = 'publish'" );
 		$params    = array();
-		if ( '' !== $q ) {
-			$boolean_q                                = self::build_boolean_query( $q );
-			[ $match_sql, $match_params, $used_like ] = self::post_match( $q );
-			$where[]                                  = $match_sql;
-			$params                                   = $match_params;
+		if ( $match ) {
+			$boolean_q                          = self::build_boolean_query( $q );
+			[ $match_sql, $params, $used_like ] = $match;
+			$where[]                            = $match_sql;
 		} elseif ( 'relevance' === $sort ) {
 			// No query to rank against — recency is the only sensible order.
 			$sort = 'newest';
@@ -544,7 +550,7 @@ class Fulltext_Search implements Search_Query_Adapter {
 	 * Mirrors viewer-aware visibility + tag/date/author filters so meta.total
 	 * matches what the user would page through.
 	 *
-	 * @param string      $q
+	 * @param array|null  $match     post_match() of the query, null for an empty one.
 	 * @param int|null    $space_id
 	 * @param string|null $date_from
 	 * @param string|null $date_to
@@ -552,7 +558,7 @@ class Fulltext_Search implements Search_Query_Adapter {
 	 * @param string|null $tag_slug
 	 * @return int
 	 */
-	private function count_posts( string $q, ?int $space_id, ?string $date_from = null, ?string $date_to = null, ?int $author_id = null, ?string $tag_slug = null ): int {
+	private function count_posts( ?array $match, ?int $space_id, ?string $date_from = null, ?string $date_to = null, ?int $author_id = null, ?string $tag_slug = null ): int {
 		global $wpdb;
 		$posts_table  = table( 'posts' );
 		$spaces_table = table( 'spaces' );
@@ -561,10 +567,9 @@ class Fulltext_Search implements Search_Query_Adapter {
 		// so meta.total counts the tag/space/author rows, not zero.
 		$where  = array( "p.status = 'publish'" );
 		$params = array();
-		if ( '' !== $q ) {
-			[ $match_sql, $match_params ] = self::post_match( $q );
-			$where[]                      = $match_sql;
-			$params                       = $match_params;
+		if ( $match ) {
+			[ $match_sql, $params ] = $match;
+			$where[]                = $match_sql;
 		}
 
 		// Shared visibility guard (single source of truth) — see Fulltext_Search.

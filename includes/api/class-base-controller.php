@@ -756,8 +756,21 @@ abstract class Base_Controller extends WP_REST_Controller {
 	 * @return object[] The same array with viewer_vote + is_bookmarked set.
 	 */
 	protected function enrich_viewer_state( array $posts ): array {
-		// One query for the page's tags, for every caller (prepare_post() reads the memo).
+		// One query each for the page's tags, attachments and spaces, for every caller (prepare_post() reads the memos).
 		\Jetonomy\Models\Tag::for_posts( array_map( static fn( $p ) => (int) ( $p->id ?? 0 ), array_filter( $posts, 'is_object' ) ) );
+		$topics = array_filter( $posts, static fn( $p ) => is_object( $p ) && isset( $p->id, $p->space_id ) );
+		if ( $topics ) {
+			\Jetonomy\Models\Attachment::get_for_many( 'post', array_map( static fn( $p ) => (int) $p->id, $topics ) );
+			\Jetonomy\Models\Space::prime( array_map( static fn( $p ) => (int) $p->space_id, $topics ) );
+
+			/**
+			 * A page of topics is about to be prepared for the API: load what you add per topic here, in one query.
+			 *
+			 * @since 2.2.2
+			 * @param object[] $topics Topic rows of the page.
+			 */
+			do_action( 'jetonomy_prime_topics', array_values( $topics ) );
+		}
 
 		$uid = get_current_user_id();
 		if ( ! $uid || empty( $posts ) ) {
@@ -792,6 +805,30 @@ abstract class Base_Controller extends WP_REST_Controller {
 		}
 
 		return $posts;
+	}
+
+	/**
+	 * Load what prepare_space() reads for a whole page of spaces, one query each instead of four per space: the space
+	 * itself, and the viewer's role, follow and waiting join request.
+	 *
+	 * @since 2.2.2
+	 * @param object[] $spaces Space rows (mutated in place).
+	 * @return object[] The same array with viewer_join_pending set.
+	 */
+	protected function enrich_space_viewer_state( array $spaces ): array {
+		$uid = get_current_user_id();
+		$ids = array_map( static fn( $s ) => (int) $s->id, $spaces );
+		\Jetonomy\Models\Space::prime( $ids );
+		if ( ! $uid || ! $ids ) {
+			return $spaces;
+		}
+		\Jetonomy\Models\SpaceMember::warm_viewer_roles( $uid, $ids );
+		\Jetonomy\Models\Subscription::warm_viewer_subscriptions( $uid, 'space', $ids );
+		$pending = array_flip( \Jetonomy\Models\JoinRequest::pending_space_ids( $uid, $ids ) );
+		foreach ( $spaces as $space ) {
+			$space->viewer_join_pending = isset( $pending[ (int) $space->id ] );
+		}
+		return $spaces;
 	}
 
 	/**
@@ -983,7 +1020,7 @@ abstract class Base_Controller extends WP_REST_Controller {
 		// and it is a point lookup on the space_user_status unique key.
 		$data['viewer_join_pending'] = $uid && ! $data['is_member']
 			&& 'request' === \Jetonomy\Models\Space::join_mode( (string) ( $space->visibility ?? 'public' ), (string) ( $space->join_policy ?? 'open' ) )
-			&& null !== \Jetonomy\Models\JoinRequest::find_pending( (int) $space->id, $uid );
+			&& ( $space->viewer_join_pending ?? null !== \Jetonomy\Models\JoinRequest::find_pending( (int) $space->id, $uid ) );
 
 		/**
 		 * Filter the REST response data for a single space.

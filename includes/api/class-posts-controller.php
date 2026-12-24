@@ -303,7 +303,7 @@ class Posts_Controller extends Base_Controller {
 		$pagination = $this->get_pagination( $request );
 		$offset     = (int) $pagination['offset'];
 		$drafts     = Post::list_drafts_by_user( $user_id, (int) $pagination['limit'], $offset );
-		$items      = array_map( array( $this, 'prepare_post' ), $drafts );
+		$items      = array_map( array( $this, 'prepare_post' ), $this->enrich_viewer_state( $this->enrich_with_author( $drafts ) ) );
 
 		return $this->paginated_response(
 			$items,

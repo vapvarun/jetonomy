@@ -256,7 +256,7 @@ class Search_Controller extends Base_Controller {
 								$item         = $this->prepare_space( $row );
 								$item['type'] = 'space';
 								return $item; },
-							$spaces
+							$this->enrich_space_viewer_state( $spaces )
 						),
 						'categories' => array_map(
 							function ( $row ) {
@@ -324,6 +324,8 @@ class Search_Controller extends Base_Controller {
 		// the base method's type-gate additionally refuses reply/space rows.
 		if ( 'post' === $type ) {
 			$results = $this->enrich_viewer_state( $results );
+		} elseif ( 'space' === $type ) {
+			$results = $this->enrich_space_viewer_state( $results );
 		}
 
 		$items = array_map(

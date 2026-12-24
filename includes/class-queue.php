@@ -316,6 +316,7 @@ final class Queue {
 	 * - jetonomy_space_purge_batch: deletes the rows of a space the owner deleted (the space row is already gone).
 	 * - jetonomy_erase_user: erases a deleted member's community data slice by slice; cancelled midway, the member's
 	 *   votes, notifications and profile rows stay behind.
+	 * - jetonomy_finish_account_deletion: deletes the account of a member who confirmed "Delete my account".
 	 * - jetonomy_publish_scheduled: publishes topics their authors scheduled.
 	 * - jetonomy_fanout_post_subscribers / jetonomy_fanout_reply_subscribers: writes the in-app notifications for a
 	 *   topic or reply already published; push and email are delivery and may be dropped, the in-app record may not.
@@ -337,6 +338,7 @@ final class Queue {
 	public const KEEP_ON_DEACTIVATE = array(
 		'jetonomy_space_purge_batch',
 		'jetonomy_erase_user',
+		'jetonomy_finish_account_deletion',
 		'jetonomy_publish_scheduled',
 		'jetonomy_fanout_post_subscribers',
 		'jetonomy_fanout_reply_subscribers',

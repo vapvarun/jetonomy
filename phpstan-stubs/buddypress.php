@@ -235,3 +235,27 @@ class BP_Activity_Activity {
 	 */
 	public static function get( $args = array() ) {}
 }
+
+/**
+ * @param int $user_id  User ID.
+ * @param int $group_id Group ID.
+ * @return int|bool ID of the membership if the user is a group admin, otherwise false.
+ */
+function groups_is_user_admin( $user_id, $group_id ) {}
+
+/**
+ * BuddyPress group membership object.
+ */
+class BP_Groups_Member {
+
+	/** @var string|null UTC MySQL date; null when the user is not in the group. */
+	public $date_modified;
+
+	/**
+	 * @param int      $user_id       User ID.
+	 * @param int      $group_id      Group ID.
+	 * @param int|bool $id            Membership ID.
+	 * @param bool     $populate      Load the membership.
+	 */
+	public function __construct( $user_id = 0, $group_id = 0, $id = false, $populate = true ) {}
+}

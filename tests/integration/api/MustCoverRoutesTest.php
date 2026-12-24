@@ -463,6 +463,9 @@ class MustCoverRoutesTest extends WP_UnitTestCase {
 
 		// The member opens the emailed link.
 		do_action( 'user_request_action_confirmed', (int) $gone->get_data()['request_id'] ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's own action.
+		$job = array( (int) $gone->get_data()['request_id'], 0, 1 );
+		$this->assertTrue( \Jetonomy\Queue::is_queued( \Jetonomy\Privacy::FINISH_HOOK, $job ), 'confirming queues the deletion' );
+		do_action_ref_array( \Jetonomy\Privacy::FINISH_HOOK, $job );
 		clean_user_cache( $this->outsider );
 		$this->assertFalse( get_userdata( $this->outsider ) );
 		$this->assertSame( 'request-completed', get_post_status( (int) $gone->get_data()['request_id'] ) );

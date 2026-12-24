@@ -10,6 +10,33 @@
  */
 
 defined( 'ABSPATH' ) || exit;
+
+/** The cover picker, the same in the add form and the edit dialog. */
+$cover_field = static function ( string $id ): void {
+	?>
+	<div class="jetonomy-form-field">
+		<span class="jetonomy-form-label" id="<?php echo esc_attr( $id ); ?>-label"><?php esc_html_e( 'Cover Image', 'jetonomy' ); ?></span>
+		<div class="jetonomy-media-upload" aria-labelledby="<?php echo esc_attr( $id ); ?>-label">
+			<input type="hidden" id="<?php echo esc_attr( $id ); ?>" class="jetonomy-cover-value" value="">
+			<div class="jetonomy-cover-preview" style="display:none;">
+				<img src="" alt="">
+				<div class="jetonomy-cover-actions">
+					<button type="button" class="button jetonomy-remove-cover">
+						<span class="dashicons dashicons-trash" aria-hidden="true"></span>
+						<?php esc_html_e( 'Remove', 'jetonomy' ); ?>
+					</button>
+				</div>
+			</div>
+			<button type="button" class="button jetonomy-cover-upload">
+				<span class="dashicons dashicons-format-image" aria-hidden="true"></span>
+				<?php esc_html_e( 'Select Cover Image', 'jetonomy' ); ?>
+			</button>
+		</div>
+		<?php /* translators: %s: singular category label, lowercase (e.g. category). */ ?>
+		<p class="description"><?php echo esc_html( sprintf( __( 'Shown on the %s page and, with the Cards layout, on its card. Without one, the icon shows on the color.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'category', false, true ) ) ); ?></p>
+	</div>
+	<?php
+};
 ?>
 <div class="wrap jetonomy-admin">
 	<h1><?php echo esc_html( \Jetonomy\jetonomy_label( 'category', true ) ); ?></h1>
@@ -74,27 +101,7 @@ defined( 'ABSPATH' ) || exit;
 				<?php /* translators: %s: plural category label (e.g. categories). */ ?>
 				<p class="description" id="cat-color-help"><?php echo esc_html( sprintf( __( 'Shown as an accent beside top-level %s on the community home.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'category', true, true ) ) ); ?></p>
 			</div>
-			<div class="jetonomy-form-field">
-				<span class="jetonomy-form-label" id="cat-cover-label"><?php esc_html_e( 'Cover Image', 'jetonomy' ); ?></span>
-				<div class="jetonomy-media-upload" aria-labelledby="cat-cover-label">
-					<input type="hidden" id="cat-cover" class="jetonomy-cover-value" value="">
-					<div class="jetonomy-cover-preview" style="display:none;">
-						<img src="" alt="">
-						<div class="jetonomy-cover-actions">
-							<button type="button" class="button jetonomy-remove-cover">
-								<span class="dashicons dashicons-trash" aria-hidden="true"></span>
-								<?php esc_html_e( 'Remove', 'jetonomy' ); ?>
-							</button>
-						</div>
-					</div>
-					<button type="button" class="button jetonomy-cover-upload">
-						<span class="dashicons dashicons-format-image" aria-hidden="true"></span>
-						<?php esc_html_e( 'Select Cover Image', 'jetonomy' ); ?>
-					</button>
-				</div>
-				<?php /* translators: %s: singular category label, lowercase (e.g. category). */ ?>
-				<p class="description"><?php echo esc_html( sprintf( __( 'Shown on the %s page and, with the Cards layout, on its card. Without one, the icon shows on the color.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'category', false, true ) ) ); ?></p>
-			</div>
+			<?php $cover_field( 'cat-cover' ); ?>
 		</div>
 		<p>
 			<button type="button" class="button button-primary" id="jetonomy-save-category"><?php /* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */ echo esc_html( sprintf( __( 'Add %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'category' ) ) ); ?></button>
@@ -335,27 +342,7 @@ defined( 'ABSPATH' ) || exit;
 					<?php /* translators: %s: plural category label (e.g. categories). */ ?>
 					<p class="description" id="edit-cat-color-help"><?php echo esc_html( sprintf( __( 'Shown as an accent beside top-level %s on the community home.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'category', true, true ) ) ); ?></p>
 				</div>
-				<div class="jetonomy-form-field">
-					<span class="jetonomy-form-label" id="edit-cat-cover-label"><?php esc_html_e( 'Cover Image', 'jetonomy' ); ?></span>
-					<div class="jetonomy-media-upload" aria-labelledby="edit-cat-cover-label">
-						<input type="hidden" id="edit-cat-cover" class="jetonomy-cover-value" value="">
-						<div class="jetonomy-cover-preview" style="display:none;">
-							<img src="" alt="">
-							<div class="jetonomy-cover-actions">
-								<button type="button" class="button jetonomy-remove-cover">
-									<span class="dashicons dashicons-trash" aria-hidden="true"></span>
-									<?php esc_html_e( 'Remove', 'jetonomy' ); ?>
-								</button>
-							</div>
-						</div>
-						<button type="button" class="button jetonomy-cover-upload">
-							<span class="dashicons dashicons-format-image" aria-hidden="true"></span>
-							<?php esc_html_e( 'Select Cover Image', 'jetonomy' ); ?>
-						</button>
-					</div>
-					<?php /* translators: %s: singular category label, lowercase (e.g. category). */ ?>
-					<p class="description"><?php echo esc_html( sprintf( __( 'Shown on the %s page and, with the Cards layout, on its card. Without one, the icon shows on the color.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'category', false, true ) ) ); ?></p>
-				</div>
+				<?php $cover_field( 'edit-cat-cover' ); ?>
 			</div>
 			<p class="jetonomy-modal__actions">
 				<button type="button" class="button button-primary" id="jetonomy-update-category"><?php /* translators: %s: the label of the item being saved (the configured noun). */ echo esc_html( sprintf( __( 'Update %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'category' ) ) ); ?></button>

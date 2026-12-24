@@ -123,16 +123,25 @@ final class Visibility {
 			return true;
 		}
 		if ( is_user_logged_in() ) {
-			return new \WP_Error(
-				'jetonomy_community_forbidden',
-				__( 'Your account cannot open this community yet.', 'jetonomy' ),
-				array( 'status' => 403 )
-			);
+			return self::forbidden();
 		}
 		return new \WP_Error(
 			'community_private',
 			__( 'This community is private. Please log in to view content.', 'jetonomy' ),
 			array( 'status' => 401 )
+		);
+	}
+
+	/**
+	 * The refusal for a signed-in member the private community holds back.
+	 *
+	 * @since 2.2.2
+	 */
+	public static function forbidden(): \WP_Error {
+		return new \WP_Error(
+			'jetonomy_community_forbidden',
+			__( 'Your account cannot open this community yet.', 'jetonomy' ),
+			array( 'status' => 403 )
 		);
 	}
 }

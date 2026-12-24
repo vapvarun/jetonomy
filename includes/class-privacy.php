@@ -17,8 +17,14 @@ class Privacy {
 	/** Marks an erasure request a member started with "Delete my account"; only these finish on their own. */
 	public const APP_DELETE_FLAG = 'jetonomy_delete_account';
 
-	/** Pages per eraser the confirmation request runs before it leaves the rest to the site owner. */
-	private const FINISH_PAGE_CAP = 100;
+	/** Job that finishes a confirmed "Delete my account", a slice at a time. Args: request id, eraser number, page. */
+	public const FINISH_HOOK = 'jetonomy_finish_account_deletion';
+
+	/** Seconds one slice of FINISH_HOOK works before it queues the next. */
+	private const FINISH_SECONDS = 20;
+
+	/** Pages per eraser before the job gives up: only stops an eraser that never says it is done. */
+	private const FINISH_PAGE_CAP = 10000;
 
 	public function __construct() {
 		add_filter( 'wp_privacy_personal_data_exporters', array( $this, 'register_exporters' ) );
@@ -51,15 +57,17 @@ class Privacy {
 		// "Delete my account" (DELETE /users/me) files WordPress's own erasure request; when the member confirms it from
 		// the email, it finishes here, after core's own handler (priority 10) has marked it confirmed (owner, 2026-12-20).
 		add_action( 'user_request_action_confirmed', array( $this, 'finish_account_deletion' ), 20 );
+		add_action( self::FINISH_HOOK, array( $this, 'run_finish_job' ), 10, 3 );
 	}
 
 	/**
 	 * File (or reuse) the WordPress erasure request for a member deleting their own account, and email the link.
 	 *
-	 * A request the member already confirmed finishes at once: they have just proved who they are again.
+	 * A request the member already confirmed is queued to finish, without a second email: they have just proved who
+	 * they are again.
 	 *
 	 * @param \WP_User $user The member.
-	 * @return array{status:string,request_id:int}|\WP_Error status is request-pending (link sent) or request-completed.
+	 * @return array{status:string,request_id:int}|\WP_Error status is request-pending (link sent), request-confirmed (being deleted) or request-completed.
 	 */
 	public static function request_account_deletion( \WP_User $user ) {
 		$email      = (string) $user->user_email;
@@ -95,7 +103,7 @@ class Privacy {
 				);
 			}
 			if ( 'request-confirmed' === get_post_status( $request_id ) ) {
-				( new self() )->finish_account_deletion( $request_id );
+				self::finish_account_deletion( $request_id );
 				return array(
 					'status'     => (string) get_post_status( $request_id ),
 					'request_id' => $request_id,
@@ -114,48 +122,117 @@ class Privacy {
 	}
 
 	/**
-	 * When the member confirms a "Delete my account" request, run WordPress's erasers and delete the account.
+	 * When the member confirms a "Delete my account" request, queue the job that erases their data and deletes the
+	 * account. A member with thousands of topics takes longer than a page request may run.
 	 *
 	 * Apple requires deletion started in an app to complete, so it does not wait for the site owner. An erasure
-	 * request filed any other way is left to the owner, as before. If an eraser does not finish within the page cap or
-	 * throws, the request stays confirmed and the owner finishes it from Tools > Erase Personal Data.
+	 * request filed any other way is left to the owner, as before.
 	 *
 	 * @param int $request_id The user_request post.
 	 */
-	public function finish_account_deletion( $request_id ): void {
-		$request = wp_get_user_request( (int) $request_id );
-		if ( ! $request || 'remove_personal_data' !== $request->action_name || empty( $request->request_data[ self::APP_DELETE_FLAG ] ) ) {
-			return;
+	public static function finish_account_deletion( $request_id ): void {
+		$request_id = (int) $request_id;
+		if ( self::member_to_delete( $request_id ) && ! Queue::async_once( self::FINISH_HOOK, array( $request_id, 0, 1 ) ) ) {
+			self::finish_now( $request_id, 0, 1, INF ); // No scheduler accepts the job.
+		}
+	}
+
+	/**
+	 * One slice of a confirmed account deletion; queues the next one where it stopped.
+	 *
+	 * @since 2.2.2
+	 *
+	 * @param int $request_id The user_request post.
+	 * @param int $eraser     Number of the eraser to continue with, in the order the filter gives them.
+	 * @param int $page       1-based page of that eraser.
+	 */
+	public function run_finish_job( $request_id, $eraser = 0, $page = 1 ): void {
+		$next = self::finish_now( (int) $request_id, (int) $eraser, max( 1, (int) $page ), Queue::now() + self::FINISH_SECONDS );
+		if ( $next && ! Queue::async( self::FINISH_HOOK, $next ) ) {
+			self::log_unfinished( (int) $request_id, 'the next slice could not be queued' );
+		}
+	}
+
+	/**
+	 * Run WordPress's erasers from a given point, then delete the account.
+	 *
+	 * If an eraser throws or never ends, the request stays confirmed and the owner finishes it from Tools > Erase
+	 * Personal Data; the log says why.
+	 *
+	 * @param int   $request_id The user_request post.
+	 * @param int   $eraser     Eraser to start with.
+	 * @param int   $page       Page to start with.
+	 * @param float $deadline   Queue::now() after which to stop.
+	 * @return array{0:int,1:int,2:int}|null Arguments of the next slice, null when there is nothing left to queue.
+	 */
+	private static function finish_now( int $request_id, int $eraser, int $page, float $deadline ): ?array {
+		$user = self::member_to_delete( $request_id );
+		if ( ! $user ) {
+			// A later slice lost the member, for example because another plugin's eraser changed their email.
+			if ( ( $eraser > 0 || $page > 1 ) && 'request-confirmed' === get_post_status( $request_id ) ) {
+				self::log_unfinished( $request_id, 'no member has its email address any more' );
+			}
+			return null;
+		}
+
+		$erasers = array_values( (array) apply_filters( 'wp_privacy_personal_data_erasers', array() ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's own filter.
+		$count   = count( $erasers );
+		for ( ; $eraser < $count; $eraser++, $page = 1 ) {
+			if ( ! is_array( $erasers[ $eraser ] ) || ! is_callable( $erasers[ $eraser ]['callback'] ?? null ) ) {
+				continue;
+			}
+			do {
+				if ( Queue::now() >= $deadline ) {
+					return array( $request_id, $eraser, $page );
+				}
+				if ( $page > self::FINISH_PAGE_CAP ) {
+					self::log_unfinished( $request_id, "eraser {$eraser} did not finish" );
+					return null;
+				}
+				try {
+					$result = call_user_func( $erasers[ $eraser ]['callback'], $user->user_email, $page );
+				} catch ( \Throwable $e ) {
+					self::log_unfinished( $request_id, "eraser {$eraser} failed: " . $e->getMessage() );
+					return null;
+				}
+				++$page;
+			} while ( is_array( $result ) && empty( $result['done'] ) );
+		}
+
+		if ( ! self::delete_account( (int) $user->ID ) ) {
+			self::log_unfinished( $request_id, 'WordPress did not delete the account' );
+			return null;
+		}
+		if ( ! function_exists( '_wp_privacy_completed_request' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/privacy-tools.php';
+		}
+		_wp_privacy_completed_request( $request_id );
+		return null;
+	}
+
+	/**
+	 * The member a confirmed "Delete my account" request is about, or null when it must not finish on its own.
+	 *
+	 * @param int $request_id The user_request post.
+	 */
+	private static function member_to_delete( int $request_id ): ?\WP_User {
+		$request = wp_get_user_request( $request_id );
+		if ( ! $request || 'remove_personal_data' !== $request->action_name || 'request-confirmed' !== $request->status || empty( $request->request_data[ self::APP_DELETE_FLAG ] ) ) {
+			return null;
 		}
 		$user = get_user_by( 'email', $request->email );
-		if ( ! $user || user_can( $user, 'manage_options' ) ) {
-			return;
-		}
+		return $user && ! user_can( $user, 'manage_options' ) ? $user : null;
+	}
 
-		try {
-			foreach ( (array) apply_filters( 'wp_privacy_personal_data_erasers', array() ) as $eraser ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's own filter.
-				if ( ! is_array( $eraser ) || ! isset( $eraser['callback'] ) || ! is_callable( $eraser['callback'] ) ) {
-					continue;
-				}
-				$done = false;
-				for ( $page = 1; $page <= self::FINISH_PAGE_CAP && ! $done; $page++ ) {
-					$result = call_user_func( $eraser['callback'], $request->email, $page );
-					$done   = ! is_array( $result ) || ! empty( $result['done'] );
-				}
-				if ( ! $done ) {
-					return;
-				}
-			}
-		} catch ( \Throwable $e ) {
-			return;
-		}
-
-		if ( self::delete_account( (int) $user->ID ) ) {
-			if ( ! function_exists( '_wp_privacy_completed_request' ) ) {
-				require_once ABSPATH . 'wp-admin/includes/privacy-tools.php';
-			}
-			_wp_privacy_completed_request( (int) $request_id );
-		}
+	/**
+	 * Say in the log that a member's account still exists, and where the owner finishes it.
+	 *
+	 * @param int    $request_id The user_request post.
+	 * @param string $why        What stopped it.
+	 */
+	private static function log_unfinished( int $request_id, string $why ): void {
+		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+		error_log( "[Jetonomy] Delete my account: request {$request_id} is not finished, {$why}. Finish it in Tools > Erase Personal Data." );
 	}
 
 	/**

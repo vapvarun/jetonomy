@@ -127,7 +127,7 @@ The trust level system is your best spam defense. New accounts can post, but the
 **Developer Tools**
 - 87 REST routes (119 method-endpoints) at `/wp-json/jetonomy/v1/`
 - 75 abilities registered with the WordPress Abilities API (WP 6.9+), 76 with FluentCommunity
-- 309 action hooks and filters for customization (131 actions, 178 filters)
+- 310 action hooks and filters for customization (132 actions, 178 filters)
 - WP-CLI commands for trust level management and imports
 - Template overrides: drop files in `your-theme/jetonomy/` to override any view
 - RTL stylesheet included
@@ -256,7 +256,7 @@ Jetonomy sends email using WordPress's built-in `wp_mail()` function, so any SMT
 
 = Can developers extend Jetonomy? =
 
-Absolutely. Jetonomy has 87 REST routes / 119 method-endpoints (146 routes across the pair with Pro), 60 WordPress Abilities (WP 6.9+), 309 action hooks and filters, WP-CLI commands, and full template override support. The adapter pattern makes it straightforward to integrate external services. See the [Hooks Reference](https://store.wbcomdesigns.com/jetonomy/docs/) for the full list.
+Absolutely. Jetonomy has 87 REST routes / 119 method-endpoints (146 routes across the pair with Pro), 60 WordPress Abilities (WP 6.9+), 310 action hooks and filters, WP-CLI commands, and full template override support. The adapter pattern makes it straightforward to integrate external services. See the [Hooks Reference](https://store.wbcomdesigns.com/jetonomy/docs/) for the full list.
 
 = Does it support WordPress Multisite? =
 
@@ -266,15 +266,15 @@ Each site in a Multisite network gets its own independent community. Network act
 
 = 2.2.2 - December 2026 =
 
-A demo community any site can show, category covers with a Cards layout, mature spaces, forums that close with a private community, tags and sharing for the mobile app, and fixes to demo removal, the moderation queue, post types and the database check.
-
-Installed the first 2.2.2, released on 22 December 2026? Download 2.2.2 again and reinstall it: the version number is the same, so WordPress will not offer it as an update.
+A demo community any site can show, category covers with a Cards layout, mature spaces, forums that close with a private community and follow their BuddyPress group, and faster lists on large communities.
 
 * New      - Mark a space as Mature in its settings; the mobile app hides it until a member chooses to see mature content.
 * New      - Categories and sub-categories take a cover image, shown on the category page banner.
 * New      - A Cards layout for sub-categories: each shows its cover and space count and opens its spaces in place. Compact stays the default.
 * New      - Site admins and their AI assistant can describe the community, change settings, finish setup and add or remove the sample content through WordPress abilities, with a preview and a confirm step before risky changes; abilities are now for admins only.
 * New      - Admins' AI assistants can now run the admin screens' everyday jobs through abilities: categories, spaces, members, access rules, join requests, invites, bans, trust levels, tags, edits to topics and replies, ordering, bulk changes, email templates and tests, link repair and the BuddyPress and FluentCommunity settings, plus Pro's badges, moderation rules, custom fields, webhooks, site announcements, attachment files, AI, digest, space SEO and polls.
+* Improve  - Topic lists, drafts, the spaces list and space search load faster on large communities.
+* Improve  - A confirmed account deletion runs in the background, so a member with thousands of posts can be deleted. The log says why if it cannot finish.
 * Improve  - The demo is a general community written like real members: introductions, help questions with answers, show and tell, ideas, meetups and off-topic, with no template titles.
 * Improve  - Each demo space shows as last active when its newest topic or reply was, and the two demo hosts moderate every space.
 * Improve  - Topics in the REST API carry their tags and their page link, so the mobile app shows tags and can share a topic.
@@ -285,6 +285,9 @@ Installed the first 2.2.2, released on 22 December 2026? Download 2.2.2 again an
 * Improve  - Bulk and permanent deletes through abilities first say how many items they change and need a confirm, and get-settings explains each setting of a section.
 * Improve  - Ability lists answer 10 rows by default and at most 100, with the total, whether there are more and a link to the admin screen; edits answer the values they replaced.
 * Improve  - The site admin's AI tools are offered every ability, reports and private messages included; sending a private message or adding a webhook needs a confirm step.
+* Fix      - A forum created with a BuddyPress group follows the group through every step of its creation.
+* Fix      - When a group admin or moderator gets a lower role, the role in the linked space follows. A space admin you appointed separately keeps the role.
+* Fix      - A forum created together with a private or hidden BuddyPress group, but left public by mistake, follows the group's privacy again after this update. If you made such a forum public on purpose, set it to public again in the space's settings.
 * Fix      - The app can now show your first name, last name and nickname, so you can switch back to an earlier display name.
 * Fix      - Importing the demo sends no email, from Jetonomy or any other plugin, and mail to demo members is never sent later.
 * Fix      - Removing the demo asks first when your own topics or replies are inside a demo space, on the Dashboard, in WP-CLI and over REST.
@@ -312,9 +315,12 @@ Installed the first 2.2.2, released on 22 December 2026? Download 2.2.2 again an
 * Fix      - A bad sender email or HTML in Custom CSS keeps the saved value and says why, on the settings screen and through the API, instead of saving it empty or stripped.
 * Fix      - Abilities answer 404 for a missing member, space or topic, titles come back as typed, and the setup preview says it will mark setup finished.
 * Fix      - The list-notifications ability with unread only finds unread notifications behind a page of read ones, instead of returning none.
+* Security - Stricter permission checks for spaces linked to BuddyPress groups.
 * Security - The moderation queue API no longer sends the username, profile link or id of an anonymous author to staff who may not reveal them.
 * Security - Signing up or confirming an email no longer signs in an account that is waiting for approval or is banned.
 * Security - A moderator the private community holds back no longer reads the moderation queue or the members list through the REST API.
+* Dev      - New action jetonomy_prime_topics: extensions load what they add per topic for a whole page in one query.
+* Dev      - Deleting an account over the REST API can answer request-confirmed: the member confirmed it and the deletion is running.
 * Dev      - DELETE /admin/demo-data answers 409 jetonomy_demo_owner_content until it gets force=true; wp jetonomy demo-cleanup asks, and --yes answers.
 * Dev      - The jetonomy_demo_seed_extra filter receives poll_topics, the topics whose demo content asks for a poll.
 * Dev      - The compose-topic block and shortcode no longer take a types attribute; the space decides the post type.
@@ -324,7 +330,7 @@ Installed the first 2.2.2, released on 22 December 2026? Download 2.2.2 again an
 * Dev      - POST /auth/register answers signed_in, which is false when a sign-in check holds the new account.
 * Dev      - The moderate-content ability is replaced by approve-content, which needs no confirm, and remove-content (trash or spam), which needs confirm.
 * Dev      - New jetonomy_ability_settings_groups filter lets settings kept in their own option join get-settings and update-settings, saved all or nothing.
-* Compat   - Aligned with Jetonomy Pro 2.2.2. Install both updates together.
+* Compat   - Released together with Jetonomy Pro 2.2.2. Install both updates together.
 
 = 2.2.0 - December 2026 =
 

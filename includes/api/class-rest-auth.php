@@ -67,14 +67,7 @@ class REST_Auth {
 	 * @param int $user_id Signed-in user ID.
 	 */
 	public static function community_forbidden( int $user_id ): ?WP_Error {
-		if ( \Jetonomy\Visibility::can_view( $user_id ) ) {
-			return null;
-		}
-		return new WP_Error(
-			'jetonomy_community_forbidden',
-			__( 'Your account cannot open this community yet.', 'jetonomy' ),
-			array( 'status' => 403 )
-		);
+		return \Jetonomy\Visibility::can_view( $user_id ) ? null : \Jetonomy\Visibility::forbidden();
 	}
 
 	/**
