@@ -236,7 +236,7 @@ class Privacy {
 	}
 
 	/**
-	 * Delete a member's account and keep their uploaded media, reassigned to the [deleted] tombstone.
+	 * Delete a member's account and keep their uploaded media, reassigned to the "Deleted account" tombstone.
 	 *
 	 * Their community content is handled by the erase job the delete hooks queue. On multisite the member is removed
 	 * from this site only, unless `jetonomy_delete_account_network_wide` says this community owns the network.
@@ -1114,7 +1114,7 @@ class Privacy {
 		// Anonymize authored content (kept: threads and the denormalized counters stay intact), bounded per table.
 		foreach ( self::ANON_TABLES as $authored ) {
 			if ( $deleting && in_array( $authored, array( 'posts', 'replies' ), true ) ) {
-				continue; // Deleted above: anonymising first would strand the rest as [deleted] rows no later slice finds.
+				continue; // Deleted above: anonymising first would strand the rest as "Deleted account" rows no later slice finds.
 			}
 			if ( 'spaces' === $authored ) {
 				continue; // Ownership is handed over, never blanked: any still owned found no successor.
@@ -1298,7 +1298,7 @@ class Privacy {
 				echo esc_html(
 					sprintf(
 						/* translators: 1: plural Topic label, lowercase. 2: plural Reply label, lowercase. 3: plural Space label, lowercase. 4: singular Topic label, lowercase. */
-						$keep ? __( 'Their %1$s and %2$s stay and show as [deleted]. Votes, follows, bookmarks, notifications, memberships and profile are erased in the background, so a large account may take a few minutes. A %3$s they own passes to another admin and is archived if nobody is left to run it.', 'jetonomy' ) : __( 'Their %1$s and %2$s are deleted, with the %2$s under a deleted %4$s, and so are their votes, follows, bookmarks, notifications, memberships and profile, in the background, so a large account may take a few minutes. A %3$s they own passes to another admin and is archived if nobody is left to run it.', 'jetonomy' ),
+						$keep ? __( 'Their %1$s and %2$s stay and show as "Deleted account". Votes, follows, bookmarks, notifications, memberships and profile are erased in the background, so a large account may take a few minutes. A %3$s they own passes to another admin and is archived if nobody is left to run it.', 'jetonomy' ) : __( 'Their %1$s and %2$s are deleted, with the %2$s under a deleted %4$s, and so are their votes, follows, bookmarks, notifications, memberships and profile, in the background, so a large account may take a few minutes. A %3$s they own passes to another admin and is archived if nobody is left to run it.', 'jetonomy' ),
 						\Jetonomy\jetonomy_label( 'topic', true, true ),
 						\Jetonomy\jetonomy_label( 'reply', true, true ),
 						\Jetonomy\space_label( false, true ),

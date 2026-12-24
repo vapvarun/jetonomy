@@ -103,6 +103,7 @@ class Router {
 		// less-looking /…-sitemap.xml URL (301 -> …/) before the sitemap emits.
 		// Skip it for the sitemap route so the XML is served directly.
 		add_filter( 'redirect_canonical', array( $this, 'skip_canonical_for_sitemap' ) );
+		add_filter( 'redirect_canonical', array( $this, 'keep_unknown_address_in_community' ), 10, 2 );
 
 		// `add_rewrite_rule( …, 'top' )` only prepends against the rules that
 		// exist WHEN IT RUNS, so 'top' is a last-writer-wins race, not a
@@ -130,6 +131,28 @@ class Router {
 	 */
 	public function skip_canonical_for_sitemap( $redirect_url ) {
 		return 'sitemap' === get_query_var( 'jetonomy_route' ) ? false : $redirect_url;
+	}
+
+	/**
+	 * Keep an unknown community address in the community.
+	 *
+	 * Core answers a 404 by guessing a page whose slug starts with the last segment, so /community/s/ opened
+	 * a page beginning with "s". An address that is only the first half of a real one (/s/, /u/, /tag/,
+	 * /category/, /invite/) goes to the community home, which lists the Spaces; anything else stays a 404.
+	 *
+	 * @param string|false $redirect_url  The URL WP wants to redirect to.
+	 * @param string       $requested_url The requested URL.
+	 * @return string|false
+	 */
+	public function keep_unknown_address_in_community( $redirect_url, $requested_url ) {
+		$home = home_url( '/' . base_slug() . '/' );
+		if ( ! is_404() || ! str_starts_with( (string) $requested_url, $home ) ) {
+			return $redirect_url;
+		}
+
+		$rest = trim( (string) strtok( substr( $requested_url, strlen( $home ) ), '?' ), '/' );
+
+		return in_array( $rest, array( 's', 'u', 'tag', 'category', 'invite' ), true ) ? $home : false;
 	}
 
 	/**

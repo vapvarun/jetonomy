@@ -63,7 +63,7 @@ $stat_cards = array(
 		'icon'  => 'dashicons-networking',
 	),
 	'users'         => array(
-		'label' => __( 'Registered Users', 'jetonomy' ),
+		'label' => \Jetonomy\jetonomy_label( 'member', true ),
 		'icon'  => 'dashicons-admin-users',
 	),
 	'pending_flags' => array(
@@ -166,13 +166,13 @@ $stat_cards = array(
 							$object_html = \Jetonomy\Admin\Activity_List_Table::object_html( $activity, $jt_context );
 							?>
 							<?php
-							// column-primary + data-colname put this table on the same
+							// column-primary plus data-colname on the other cells put this table on the same
 							// mobile collapse contract as every other admin list, and
 							// collapse it around WHO acted rather than leaving the
 							// phone with four unlabelled cells.
 							?>
 							<tr>
-								<td class="column-primary" data-colname="<?php esc_attr_e( 'User', 'jetonomy' ); ?>">
+								<td class="column-primary">
 									<strong><?php echo esc_html( $jt_masked ? __( 'Anonymous', 'jetonomy' ) : ( $actor ? $actor->display_name : __( 'Unknown', 'jetonomy' ) ) ); ?></strong>
 									<button type="button" class="toggle-row" aria-expanded="false"><span class="screen-reader-text"><?php esc_html_e( 'Show more details', 'jetonomy' ); ?></span></button>
 								</td>

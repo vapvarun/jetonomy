@@ -690,7 +690,7 @@ class Users_Controller extends Base_Controller {
 	 * deletes nothing itself: it files (or reuses) the core remove_personal_data request and emails the member the
 	 * confirmation link. When they open it, Privacy::finish_account_deletion() queues every registered eraser and the
 	 * delete of the account, without waiting for the site owner (Apple requires app-started deletion to complete). Content
-	 * follows the site's eraser policy (anonymized to the [deleted] tombstone by default); the member's own
+	 * follows the site's eraser policy (anonymized to the "Deleted account" tombstone by default); the member's own
 	 * delete-content choice went with the immediate delete (owner decision, 2026-12-20).
 	 *
 	 * @param WP_REST_Request $request

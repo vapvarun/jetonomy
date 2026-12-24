@@ -264,6 +264,16 @@ Each site in a Multisite network gets its own independent community. Network act
 
 == Changelog ==
 
+= 2.2.3 - January 2027 =
+
+Easier navigation on phones and clearer admin lists.
+
+* Improve  - The Activity Log finds a member by username or email instead of a user number.
+* Improve  - The community menu shows its labels on phones when BuddyNext supplies the bottom bar.
+* Improve  - Topics, replies and messages of a removed account show Deleted account everywhere.
+* Improve  - Filters say what they show (All Spaces, All Categories), and the dashboard counts Members, the people in the community.
+* Fix      - An incomplete community address, such as /community/s/, opens the community home instead of an unrelated page.
+
 = 2.2.2 - December 2026 =
 
 A demo community any site can show, category covers with a Cards layout, mature spaces, forums that close with a private community and follow their BuddyPress group, and faster lists on large communities.
@@ -339,7 +349,7 @@ Follow a whole category, find categories in search, a New pill that works, and a
 * New      - Follow a category once and get every space in it, including spaces added later.
 * New      - Categories and sub-categories are found by name in search, shown as Parent > Child.
 * New      - The New pill on topic cards shows when someone else replied after your last visit.
-* New      - Settings > General > Deleted members: also delete a deleted member's topics and replies, off by default; the personal-data eraser follows the same choice.
+* New      - Settings > General > Deleted accounts: also delete a deleted member's topics and replies, off by default; the personal-data eraser follows the same choice.
 * New      - Reset to defaults for the role capabilities, on the Permissions tab and as wp jetonomy config reset-role-caps.
 * New      - wp jetonomy repair-handles gives members whose public handle was an email login a safe one.
 * Improve  - A member's public handle is their nicename, never their login, on the leaderboard, blocked list, message links and author search.

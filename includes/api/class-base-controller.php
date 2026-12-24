@@ -865,7 +865,7 @@ abstract class Base_Controller extends WP_REST_Controller {
 
 			// author_name routes through the SAME seam every other render
 			// surface uses (\Jetonomy\Author::for_display()) so a tombstoned
-			// (author_id = 0, deleted-account) row reads "[deleted]" here too,
+			// (author_id = 0, deleted-account) row reads "Deleted account" here too,
 			// instead of drifting to "Anonymous". Passing the already-batch-loaded $user avoids
 			// a redundant get_userdata() per row (author_id > 0 case).
 			$item_obj    = is_object( $item ) ? $item : (object) $item;
@@ -1101,7 +1101,7 @@ abstract class Base_Controller extends WP_REST_Controller {
 			$profile = $author_id ? \Jetonomy\Models\UserProfile::find_by_user( $author_id ) : null;
 			// Routed through the same seam as everywhere else so a deleted
 			// account (author_id = 0, tombstoned by Privacy::on_user_delete())
-			// reads "[deleted]" here too instead of "Anonymous". $author is
+			// reads "Deleted account" here too instead of "Anonymous". $author is
 			// already fetched above — passed through to avoid a second query.
 			$author_name   = \Jetonomy\Author::for_display( $author_id, $post, $author ?: null )['name'] ?: __( 'Anonymous', 'jetonomy' );
 			$author_avatar = $author ? \Jetonomy\Avatar::display_url( $author_id, 64 ) : '';

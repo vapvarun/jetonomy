@@ -365,7 +365,7 @@ class Revisions_List_Table extends \WP_List_Table {
 		if ( ! $user ) {
 			return sprintf(
 				/* translators: %d: deleted user id */
-				esc_html__( 'Deleted user (#%d)', 'jetonomy' ),
+				esc_html__( 'Deleted account (#%d)', 'jetonomy' ),
 				$user_id
 			);
 		}

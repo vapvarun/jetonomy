@@ -285,7 +285,7 @@ if ( ! $cancel_url ) {
 					<?php
 					foreach ( $jt_blocked_ids as $jt_blocked_id ) :
 						$jt_blocked_user = get_userdata( $jt_blocked_id );
-						$jt_blocked_name = $jt_blocked_user ? \Jetonomy\user_display_name( $jt_blocked_user ) : __( 'Deleted user', 'jetonomy' );
+						$jt_blocked_name = $jt_blocked_user ? \Jetonomy\user_display_name( $jt_blocked_user ) : __( 'Deleted account', 'jetonomy' );
 						?>
 						<li class="jt-blocked-row">
 							<?php

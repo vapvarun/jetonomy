@@ -361,7 +361,7 @@ $crumbs = array(
 								<code class="jt-mod-flag-space" id="<?php echo esc_attr( 'jt-ban-' . absint( $jt_ban->id ) . '-who' ); ?>"><?php echo esc_html( (string) $jt_ban->reason ); ?></code>
 							<?php else : ?>
 							<a class="jt-mod-flag-space" id="<?php echo esc_attr( 'jt-ban-' . absint( $jt_ban->id ) . '-who' ); ?>" href="<?php echo esc_url( $jt_banned_user ? \Jetonomy\get_profile_url( (int) $jt_banned_user->ID ) : '' ); ?>">
-								<?php echo esc_html( $jt_banned_user ? \Jetonomy\user_display_name( $jt_banned_user ) : __( '[deleted]', 'jetonomy' ) ); ?>
+								<?php echo esc_html( $jt_banned_user ? \Jetonomy\user_display_name( $jt_banned_user ) : __( 'Deleted account', 'jetonomy' ) ); ?>
 							</a>
 							<?php endif; ?>
 							<?php if ( $jt_ban_space ) : ?>

@@ -110,7 +110,7 @@ Members can delete their own account from the mobile app or the REST API (`DELET
 
 **The member confirms by email.** Since 2.2.2, asking to delete the account sends the member an email with a confirmation link, the standard WordPress personal-data request. Nothing is deleted until they open it. Then their personal data is erased and the account is deleted straight away, without waiting for the site owner.
 
-**Deleting the account does not delete the member's posts by default.** Their topics and replies stay in place, reassigned to an anonymous `[deleted]` author, so discussions other members took part in stay readable. If the site owner set erasure to delete content (Settings > General), the topics and replies are deleted instead.
+**Deleting the account does not delete the member's posts by default.** Their topics and replies stay in place, reassigned to an anonymous "Deleted account" author, so discussions other members took part in stay readable. If the site owner set erasure to delete content (Settings > General), the topics and replies are deleted instead.
 
 Either way the deletion is permanent and cannot be undone from the community front end. Two further guards apply: the route refuses to delete a user who holds `manage_options` (an administrator has to be removed through WordPress itself), and it is rate limited to 5 attempts per hour per IP.
 

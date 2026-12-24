@@ -1063,14 +1063,18 @@
   @media (max-width: 1024px) {
     .jt-community-nav-actions .jt-font-scale { display: none; }
   }
-  /* Tablets and large phones (641-1024): the bottom bar is hidden here, so the top nav is the only navigation and
-     every item needs a visible name. Icon above a one-line label (the phone bar's pattern); the whole link is one
+  /* Tablets and phones: wherever this row shows, Jetonomy's own bottom bar does not (it is hidden above 640px, and
+     under BuddyNext, whose bar has other links), so every item needs a visible name. Icon above a one-line label (the phone bar's pattern); the whole link is one
      target of at least 64x52; the row wraps to a second line instead of scrolling behind a hidden scrollbar, so
      long translated labels are never cut. Overrides the container queries above (more specific on purpose). */
-  @media (min-width: 641px) and (max-width: 1024px) {
+  @media (max-width: 1024px) {
     .jt-community-nav .jt-community-nav-inner .jt-community-nav-links { flex-wrap: wrap; overflow: visible; }
     .jt-community-nav .jt-community-nav-inner .jt-community-nav-links a { flex: 0 0 auto; flex-direction: column; justify-content: center; gap: 2px; min-width: 64px; min-height: 52px; padding: var(--jt-space-1) var(--jt-space-2); font-size: var(--jt-text-xs); }
     .jt-community-nav .jt-community-nav-inner .jt-community-nav-links a > .jt-nav-label { display: block; white-space: nowrap; }
+  }
+  /* Phones: tighter sides so the usual four links stay on one row. */
+  @media (max-width: 640px) {
+    .jt-community-nav .jt-community-nav-inner .jt-community-nav-links a { flex: 1 1 auto; padding-inline: var(--jt-space-1); }
   }
 
   /* ── Phone (≤640px) ────────────────────────────────────────────────
@@ -1101,11 +1105,6 @@
     .jt-row-stat-n { font-size: var(--jt-text-sm); }
     .jt-row-stat-l { font-size: var(--jt-text-2xs); }
     .jt-row-stat:last-child { display: none; }
-
-    /* Community nav: icon-only with title tooltip. Labels hide
-       entirely; `title` + `aria-label` provide the accessible name. */
-    .jt-community-nav-links a { padding: var(--jt-space-3) var(--jt-space-3); gap: 0; min-width: var(--jt-tap); justify-content: center; }
-    .jt-community-nav-links a > .jt-nav-label { display: none; }
 
     /* Name + action cluster can't share a line at phone widths — let the row
        wrap and drop the action group to its own full-width line, left-aligned. */

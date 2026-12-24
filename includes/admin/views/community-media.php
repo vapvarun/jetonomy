@@ -38,7 +38,7 @@ foreach ( (array) $jt_spaces as $jt_s ) {
 
 		<label class="screen-reader-text" for="jt_space"><?php /* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */ echo esc_html( sprintf( __( 'Filter by %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'space', false, true ) ) ); ?></label>
 		<select id="jt_space" name="jt_space">
-			<option value="0"><?php esc_html_e( 'All', 'jetonomy' ); ?></option>
+			<option value="0"><?php /* translators: %s: the Space label, plural (e.g. "Spaces"). */ echo esc_html( sprintf( __( '%s: all', 'jetonomy' ), \Jetonomy\jetonomy_label( 'space', true ) ) ); ?></option>
 			<?php foreach ( $jt_space_names as $jt_sid => $jt_sname ) : ?>
 				<option value="<?php echo esc_attr( (string) $jt_sid ); ?>" <?php selected( $jt_space, $jt_sid ); ?>><?php echo esc_html( $jt_sname ); ?></option>
 			<?php endforeach; ?>

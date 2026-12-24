@@ -26,7 +26,7 @@ $export_url = wp_nonce_url(
 			array(
 				'page'        => 'jetonomy-activity',
 				'action'      => 'export_csv',
-				'user_id'     => $filters['user_id'] ?: null,
+				'user_id'     => $filters['member'] ?: null,
 				'action_type' => $filters['action'] ?: null,
 				'date_from'   => $filters['date_from'] ?: null,
 				'date_to'     => $filters['date_to'] ?: null,

@@ -901,10 +901,10 @@ class Moderation_Controller extends Base_Controller {
 			$items[] = array(
 				'id'             => (int) $row->id,
 				'user_id'        => $uid,
-				// An IP ban belongs to no member (user_id 0), so it has no user rather than a "[deleted]" one.
+				// An IP ban belongs to no member (user_id 0), so it has no user rather than a "Deleted account" one.
 				'user'           => $uid ? array(
 					'id'           => $uid,
-					'display_name' => $banned ? $banned->display_name : __( '[deleted]', 'jetonomy' ),
+					'display_name' => $banned ? $banned->display_name : __( 'Deleted account', 'jetonomy' ),
 					'user_login'   => $banned ? $banned->user_login : '',
 					'avatar_url'   => $banned ? \Jetonomy\Avatar::display_url( $uid, 64 ) : '',
 				) : null,
@@ -916,7 +916,7 @@ class Moderation_Controller extends Base_Controller {
 				'ip'             => 'ip_ban' === $row->type ? (string) $row->reason : null,
 				'reason'         => null !== $row->reason && 'ip_ban' !== $row->type ? (string) $row->reason : null,
 				'issued_by'      => (int) $row->issued_by,
-				'issuer_name'    => $issuer ? \Jetonomy\user_display_name( $issuer ) : ( (int) $row->issued_by ? __( '[deleted]', 'jetonomy' ) : __( 'System', 'jetonomy' ) ),
+				'issuer_name'    => $issuer ? \Jetonomy\user_display_name( $issuer ) : ( (int) $row->issued_by ? __( 'Deleted account', 'jetonomy' ) : __( 'System', 'jetonomy' ) ),
 				'expires_at'     => $row->expires_at ?: null,
 				'expires_at_gmt' => \Jetonomy\to_iso8601_z( $row->expires_at ?? null ),
 				'created_at'     => $row->created_at,

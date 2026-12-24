@@ -69,12 +69,12 @@ class Author {
 		// was deleted — Privacy::on_user_delete() / erase_data() reassign
 		// authored posts/replies/revisions to author_id = 0 as a tombstone
 		// rather than deleting the row (see class-privacy.php ANON_TABLES).
-		// Render it distinctly from a deliberately-anonymous Pro post ("[deleted]"
+		// Render it distinctly from a deliberately-anonymous Pro post ("Deleted account"
 		// vs "Anonymous") and never as a blank name.
 		if ( 0 === $author_id ) {
 			return array(
 				'id'     => 0,
-				'name'   => __( '[deleted]', 'jetonomy' ),
+				'name'   => __( 'Deleted account', 'jetonomy' ),
 				'avatar' => '',
 				'url'    => '',
 			);

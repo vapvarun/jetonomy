@@ -107,4 +107,16 @@ class RouterFrontPageTest extends WP_UnitTestCase {
 			),
 		);
 	}
+
+	public function test_a_half_typed_community_address_stays_in_the_community(): void {
+		$home  = home_url( '/community/' );
+		$guess = home_url( '/services/' );
+		$this->go_to( home_url( '/?p=99999999' ) );
+		$this->assertTrue( is_404() );
+
+		$this->assertSame( $home, $this->router->keep_unknown_address_in_community( $guess, $home . 's/' ) );
+		$this->assertSame( $home, $this->router->keep_unknown_address_in_community( $guess, $home . 'u?x=1' ) );
+		$this->assertFalse( $this->router->keep_unknown_address_in_community( $guess, $home . 'nothing-here/' ) );
+		$this->assertSame( $guess, $this->router->keep_unknown_address_in_community( $guess, home_url( '/serv/' ) ), 'Other addresses keep the guess.' );
+	}
 }

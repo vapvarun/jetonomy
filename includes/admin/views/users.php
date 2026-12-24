@@ -98,8 +98,8 @@ $restriction_labels = array(
 				<input type="hidden" name="page" value="jetonomy-users">
 				<input type="hidden" name="orderby" value="<?php echo esc_attr( $orderby ); ?>">
 				<input type="hidden" name="order" value="<?php echo esc_attr( $order ); ?>">
-				<input type="search" name="s" value="<?php echo esc_attr( $search ); ?>" placeholder="<?php esc_attr_e( 'Search users...', 'jetonomy' ); ?>" class="regular-text">
-				<select name="trust_level">
+				<input type="search" name="s" value="<?php echo esc_attr( $search ); ?>" placeholder="<?php esc_attr_e( 'Search users...', 'jetonomy' ); ?>" aria-label="<?php esc_attr_e( 'Search users', 'jetonomy' ); ?>" class="regular-text">
+				<select name="trust_level" aria-label="<?php esc_attr_e( 'Filter by trust level', 'jetonomy' ); ?>">
 					<option value=""><?php esc_html_e( 'All Trust Levels', 'jetonomy' ); ?></option>
 					<?php for ( $i = 0; $i <= 5; $i++ ) : ?>
 						<option value="<?php echo absint( $i ); ?>" <?php selected( $filter_trust, (string) $i ); ?>><?php echo esc_html( $i . ' - ' . $trust_labels[ $i ] ); ?></option>
@@ -111,8 +111,8 @@ $restriction_labels = array(
 		<div class="alignright">
 			<span class="displaying-num">
 				<?php
-				/* translators: %s: number of users */
-				printf( esc_html( _n( '%s user', '%s users', $total, 'jetonomy' ) ), esc_html( number_format_i18n( $total ) ) );
+				// Forum profiles, not WordPress accounts: someone who has never opened the community is not listed.
+				echo esc_html( number_format_i18n( $total ) . ' ' . \Jetonomy\jetonomy_label( 'member', 1 !== (int) $total, true ) );
 				?>
 			</span>
 		</div>
