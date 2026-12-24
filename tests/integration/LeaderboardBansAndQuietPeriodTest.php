@@ -23,7 +23,7 @@ class LeaderboardBansAndQuietPeriodTest extends WP_UnitTestCase {
 		$wpdb->query( "DELETE FROM {$wpdb->prefix}jt_user_profiles" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	}
 
-	/** A member with reputation, last seen $days_ago days back. */
+	/** A member who earned their reputation, and was last seen, $days_ago days back. */
 	private function ranked( int $reputation, int $days_ago = 0 ): int {
 		global $wpdb;
 		$id = self::factory()->user->create();
@@ -36,6 +36,10 @@ class LeaderboardBansAndQuietPeriodTest extends WP_UnitTestCase {
 			),
 			array( 'user_id' => $id )
 		);
+		if ( $reputation ) {
+			$log = \Jetonomy\Models\ActivityLog::log( $id, 'reputation_changed', 'user', $id, array( 'delta' => $reputation, 'reason' => 'test' ) );
+			$wpdb->update( $wpdb->prefix . 'jt_activity_log', array( 'created_at' => gmdate( 'Y-m-d H:i:s', time() - $days_ago * DAY_IN_SECONDS ) ), array( 'id' => $log ) );
+		}
 		\Jetonomy\Cache::flush();
 		return $id;
 	}
@@ -97,15 +101,15 @@ class LeaderboardBansAndQuietPeriodTest extends WP_UnitTestCase {
 		return $html;
 	}
 
-	public function test_a_quiet_week_says_no_activity_not_no_members(): void {
+	public function test_a_quiet_week_says_no_points_earned_not_no_members(): void {
 		$this->ranked( 80, 40 ); // Ranked all time, not seen this week or month.
 
 		$week = $this->board( 'week' );
-		$this->assertStringContainsString( 'No activity this week.', $week );
+		$this->assertStringContainsString( 'No points earned this week.', $week );
 		$this->assertStringNotContainsString( 'yet.', $week );
 		$this->assertStringNotContainsString( 'jt-leader-head', $week, 'an empty period rendered a table' );
 
-		$this->assertStringContainsString( 'No activity this month.', $this->board( 'month' ) );
+		$this->assertStringContainsString( 'No points earned this month.', $this->board( 'month' ) );
 	}
 
 	/**
@@ -115,6 +119,6 @@ class LeaderboardBansAndQuietPeriodTest extends WP_UnitTestCase {
 	 */
 	public function test_a_brand_new_community_still_says_no_members_yet(): void {
 		$this->assertStringContainsString( 'yet.', $this->board( 'week' ) );
-		$this->assertStringNotContainsString( 'No activity', $this->board( 'week' ) );
+		$this->assertStringNotContainsString( 'No points earned', $this->board( 'week' ) );
 	}
 }

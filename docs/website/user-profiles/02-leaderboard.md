@@ -16,7 +16,7 @@ The community leaderboard is available at `/community/leaderboard/`. Any member 
 
 ![Leaderboard page](../images/leaderboard.webp)
 
-Members are ranked by total reputation score, highest first. Members tied on the same score are listed newest account first, in the leaderboard, the Top Members widget and the API. Only members with a reputation above zero are ranked: a new member starts at 0 and appears on the board, the Top Members widget and the "Your rank" badge once they earn their first point. Members whose score has dropped to zero or below are left off too. The total shown next to "Your rank" counts the same ranked members. The leaderboard updates in real time as reputation changes - there is no daily cache delay between earning reputation and appearing in the rankings.
+Members are ranked by total reputation score, highest first. Members tied on the same score are listed newest account first, in the leaderboard, the Top Members widget and the API. Only members with a reputation above zero are ranked: a new member starts at 0 and appears on the board, the Top Members widget and the "Your rank" badge once they earn their first point. Members whose score has dropped to zero or below are left off too. The total shown next to "Your rank" counts the same ranked members. The all-time leaderboard updates in real time as reputation changes - there is no daily cache delay between earning reputation and appearing in the rankings.
 
 ### How Reputation Is Earned
 
@@ -24,15 +24,17 @@ Reputation is what drives a member's position on the board. Members earn it thro
 
 ## Time Period Filter
 
-The leaderboard page has a row of period pills at the top that scope which members appear:
+The leaderboard page has a row of period pills at the top that choose the time the board covers:
 
 | Pill | What it shows |
 |------|---------------|
-| All time | Every member, ranked by reputation (the default) |
-| This month | Only members active within the last 30 days, ranked by reputation |
-| This week | Only members active within the last 7 days, ranked by reputation |
+| All time | Every member, ranked by total reputation (the default) |
+| This month | Members ranked by the points they earned in the last 30 days |
+| This week | Members ranked by the points they earned in the last 7 days |
 
-The month and week filters narrow the board to recently active members - ranking is still by total reputation score within each window, not by reputation earned during that period.
+On the month and week boards the Rep number is the points earned in that time, not the member's total. A member who earned nothing in the period is not listed. These two boards can be up to five minutes behind.
+
+Period points are counted from the activity log. If you keep activity log entries for fewer than 30 days, **This month** only covers the days the log still holds.
 
 ## What Each Row Shows
 

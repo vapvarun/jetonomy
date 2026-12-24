@@ -509,16 +509,14 @@ class UserProfile extends Model {
 	}
 
 	/**
-	 * Build the recent-activity WHERE clause for leaderboard queries.
+	 * Who may hold a leaderboard position, as a WHERE clause on this table.
 	 *
-	 * Centralises the period window shared by the server-rendered leaderboard
-	 * view and the REST leaderboards controller so both surfaces filter on an
-	 * identical population. Returns an empty string for the all-time board.
+	 * One population for the page, the total, the rank and the REST route, on
+	 * the all-time board and on the week and month boards alike.
 	 *
-	 * @param string $period One of 'week', 'month', or 'all' (default).
 	 * @return string SQL fragment beginning with ' WHERE '.
 	 */
-	protected static function leaderboard_period_where( string $period ): string {
+	protected static function leaderboard_where(): string {
 		/*
 		 * A profile whose WP user is gone is not a member, and must not occupy a rank:
 		 * the view cannot render it (no user to name or link), so dropping it after its
@@ -550,15 +548,39 @@ class UserProfile extends Model {
 		 */
 		// A member banned site-wide holds no rank either: member_sql() leaves
 		// them out (one anti-join on the restrictions (user_id, type) index).
-		$eligible = "{$is_member} AND reputation > 0";
+		return " WHERE {$is_member} AND reputation > 0";
+	}
 
-		if ( 'week' === $period ) {
-			return " WHERE {$eligible} AND last_seen_at > DATE_SUB(UTC_TIMESTAMP(), INTERVAL 7 DAY)";
-		}
-		if ( 'month' === $period ) {
-			return " WHERE {$eligible} AND last_seen_at > DATE_SUB(UTC_TIMESTAMP(), INTERVAL 30 DAY)";
-		}
-		return " WHERE {$eligible}";
+	/**
+	 * Points each ranked member earned in the last 7 or 30 days, best first (same tie order as the all-time board).
+	 *
+	 * Read from the dated reputation_changed rows of the activity log, points taken back included. One range scan on
+	 * the log's created index, cached 5 minutes like the REST board, and shared by the list, the total and the ranks.
+	 *
+	 * shortcut: the activity log keeps 90 days by default; an owner who keeps fewer than 30 gets a shorter month board.
+	 *
+	 * @param string $period 'week' or 'month'.
+	 * @return array<int,int> Points keyed by user id.
+	 */
+	private static function points_earned( string $period ): array {
+		return (array) \Jetonomy\Cache::remember(
+			"lb:earned:{$period}",
+			static function () use ( $period ): array {
+				$log = \Jetonomy\table( 'activity_log' );
+				// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				$rows = static::db()->get_results(
+					static::db()->prepare(
+						"SELECT user_id, earned FROM ( SELECT user_id AS uid, SUM( CAST( SUBSTRING_INDEX( SUBSTRING_INDEX( metadata, '\"delta\":', -1 ), ',', 1 ) AS SIGNED ) ) AS earned
+							FROM {$log} WHERE action = 'reputation_changed' AND created_at > %s GROUP BY user_id HAVING earned > 0 ) e
+							INNER JOIN " . static::table() . ' ON user_id = uid' . static::leaderboard_where() . ' ORDER BY earned DESC, user_id DESC',
+						gmdate( 'Y-m-d H:i:s', time() - ( 'week' === $period ? WEEK_IN_SECONDS : 30 * DAY_IN_SECONDS ) )
+					)
+				);
+				// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				return array_map( 'intval', array_column( $rows ?: array(), 'earned', 'user_id' ) );
+			},
+			300
+		);
 	}
 
 	/**
@@ -573,7 +595,10 @@ class UserProfile extends Model {
 	 * @return int Total profile count for the period.
 	 */
 	public static function count_for_leaderboard( string $period = 'all' ): int {
-		$where = static::leaderboard_period_where( $period );
+		if ( 'all' !== $period ) {
+			return count( self::points_earned( $period ) );
+		}
+		$where = static::leaderboard_where();
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		return (int) static::db()->get_var( 'SELECT COUNT(*) FROM ' . static::table() . $where );
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
@@ -602,13 +627,27 @@ class UserProfile extends Model {
 	 *                         filesorts the whole table on every page view
 	 *                         (14 ms vs 0.25 ms at 20k profiles). Tied members
 	 *                         share one competition rank either way.
-	 * @return object[] Profile rows for the page (empty array when none).
+	 * @return object[] Profile rows for the page (empty array when none). On the week and month boards `reputation`
+	 *                  holds the points earned in that period, the number the row is ranked by.
 	 */
 	public static function list_for_leaderboard( string $period = 'all', int $limit = 20, int $offset = 0, string $order_by = 'reputation DESC, user_id DESC' ): array {
 		// Deliberately NOT block-filtered — a ranking, not a content feed.
 		// Per-viewer filtering would re-rank the board and leak "you blocked
 		// someone" via rank gaps.
-		$where = static::leaderboard_period_where( $period );
+		$where  = static::leaderboard_where();
+		$earned = 'all' === $period ? array() : self::points_earned( $period );
+		if ( 'all' !== $period ) {
+			$ids = array_keys( $earned );
+			if ( 'reputation DESC, user_id DESC' === $order_by ) {
+				$ids      = array_slice( $ids, $offset, $limit ); // Already in this order.
+				$order_by = 'FIELD( user_id, ' . implode( ',', $ids ) . ' )';
+				$offset   = 0;
+			}
+			if ( ! $ids ) {
+				return array();
+			}
+			$where = ' WHERE user_id IN ( ' . implode( ',', $ids ) . ' )';
+		}
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$rows = static::db()->get_results(
 			static::db()->prepare(
@@ -618,6 +657,9 @@ class UserProfile extends Model {
 			)
 		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		foreach ( $earned ? (array) $rows : array() as $row ) {
+			$row->reputation = $earned[ (int) $row->user_id ];
+		}
 		return $rows ? static::with_public_counts( $rows ) : array();
 	}
 
@@ -667,9 +709,9 @@ class UserProfile extends Model {
 	 * Competition rank of one user on the leaderboard for a period.
 	 *
 	 * Two scalar queries (the user's reputation, then a COUNT of profiles ahead
-	 * of them) using the same period filter as the board — O(1), no full scan.
+	 * of them) on the all-time board, the shared points list on the others.
 	 * Ties share a rank (standard "1224" competition ranking). Returns 0 when
-	 * the user has no profile or isn't active in the period (i.e. unranked).
+	 * the user has no profile or earned nothing in the period (i.e. unranked).
 	 *
 	 * @param int    $user_id User to rank.
 	 * @param string $period  One of 'week', 'month', or 'all'.
@@ -679,14 +721,18 @@ class UserProfile extends Model {
 		if ( $user_id < 1 ) {
 			return 0;
 		}
-		$where = static::leaderboard_period_where( $period );
-		$glue  = '' === $where ? ' WHERE' : ' AND';
+		if ( 'all' !== $period ) {
+			$earned = self::points_earned( $period );
+			$mine   = $earned[ $user_id ] ?? 0;
+			return $mine ? 1 + count( array_filter( $earned, static fn( int $points ): bool => $points > $mine ) ) : 0;
+		}
+		$where = static::leaderboard_where();
 		$table = static::table();
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$rep = static::db()->get_var(
 			static::db()->prepare(
-				'SELECT reputation FROM ' . $table . $where . $glue . ' user_id = %d',
+				'SELECT reputation FROM ' . $table . $where . ' AND user_id = %d',
 				$user_id
 			)
 		);
@@ -695,7 +741,7 @@ class UserProfile extends Model {
 		}
 		$ahead = (int) static::db()->get_var(
 			static::db()->prepare(
-				'SELECT COUNT(*) FROM ' . $table . $where . $glue . ' reputation > %d',
+				'SELECT COUNT(*) FROM ' . $table . $where . ' AND reputation > %d',
 				(int) $rep
 			)
 		);
