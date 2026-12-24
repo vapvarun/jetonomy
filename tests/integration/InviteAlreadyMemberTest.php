@@ -10,12 +10,6 @@ use Jetonomy\Models\SpaceMember;
 /**
  * An invite link opened by someone already in the space says so, with a link
  * in, instead of silently bouncing them.
- *
- * The old view printed a meta refresh and exit()ed; a separate process turns
- * that exit into a recorded error instead of ending the whole run.
- *
- * @runTestsInSeparateProcesses
- * @preserveGlobalState disabled
  */
 class InviteAlreadyMemberTest extends WP_UnitTestCase {
 
@@ -25,6 +19,13 @@ class InviteAlreadyMemberTest extends WP_UnitTestCase {
 		\Jetonomy\Cache::flush();
 	}
 
+	/**
+	 * The old view printed a meta refresh and exit()ed; a separate process turns
+	 * that exit into a recorded error instead of ending the whole run.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
 	public function test_invite_link_tells_an_existing_member_they_are_already_in(): void {
 		$admin  = self::factory()->user->create( array( 'role' => 'administrator' ) );
 		$member = self::factory()->user->create( array( 'role' => 'subscriber' ) );
