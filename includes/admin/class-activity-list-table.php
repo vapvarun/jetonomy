@@ -148,7 +148,7 @@ class Activity_List_Table extends \WP_List_Table {
 		// nobody has reads as no activity instead of everyone's.
 		$user_id = 0;
 		if ( '' !== $member ) {
-			if ( ctype_digit( $member ) ) {
+			if ( preg_match( '/^\d+$/D', $member ) ) {
 				$user_id = (int) $member; // Always the ID: a username made of digits must not stand in for another member.
 			} else {
 				$user    = get_user_by( 'login', $member ) ?: get_user_by( 'email', $member );
