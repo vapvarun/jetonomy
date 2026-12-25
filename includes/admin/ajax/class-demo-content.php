@@ -233,6 +233,7 @@ class Demo_Content {
 			// Moderators.
 			array(
 				'login'       => 'maya',
+				'face'        => 'grace-okafor',
 				'display'     => 'Maya Okafor',
 				'email'       => 'maya.demo@jetonomy.local',
 				'role'        => 'moderator',
@@ -242,6 +243,7 @@ class Demo_Content {
 			),
 			array(
 				'login'       => 'theo',
+				'face'        => 'marcus-obrien',
 				'display'     => 'Theo Lindqvist',
 				'email'       => 'theo.demo@jetonomy.local',
 				'role'        => 'moderator',
@@ -252,7 +254,8 @@ class Demo_Content {
 			// Members, trust levels spread 0-4.
 			array(
 				'login'       => 'alice',
-				'display'     => 'Alice Chen',
+				'face'        => 'chloe-martin',
+				'display'     => 'Alice Martin',
 				'email'       => 'alice.demo@jetonomy.local',
 				'role'        => 'member',
 				'trust_level' => 4,
@@ -261,6 +264,7 @@ class Demo_Content {
 			),
 			array(
 				'login'       => 'bob',
+				'face'        => 'diego-morales',
 				'display'     => 'Bob Martinez',
 				'email'       => 'bob.demo@jetonomy.local',
 				'role'        => 'member',
@@ -270,6 +274,7 @@ class Demo_Content {
 			),
 			array(
 				'login'       => 'priya',
+				'face'        => 'priya-nair',
 				'display'     => 'Priya Nair',
 				'email'       => 'priya.demo@jetonomy.local',
 				'role'        => 'member',
@@ -279,7 +284,8 @@ class Demo_Content {
 			),
 			array(
 				'login'       => 'david',
-				'display'     => 'David Kim',
+				'face'        => 'tom-becker',
+				'display'     => 'David Becker',
 				'email'       => 'david.demo@jetonomy.local',
 				'role'        => 'member',
 				'trust_level' => 3,
@@ -288,6 +294,7 @@ class Demo_Content {
 			),
 			array(
 				'login'       => 'sofia',
+				'face'        => 'lucia-moretti',
 				'display'     => 'Sofia Romano',
 				'email'       => 'sofia.demo@jetonomy.local',
 				'role'        => 'member',
@@ -297,6 +304,7 @@ class Demo_Content {
 			),
 			array(
 				'login'       => 'jamal',
+				'face'        => 'kwame-mensah',
 				'display'     => 'Jamal Reed',
 				'email'       => 'jamal.demo@jetonomy.local',
 				'role'        => 'member',
@@ -306,6 +314,7 @@ class Demo_Content {
 			),
 			array(
 				'login'       => 'lena',
+				'face'        => 'sara-lindqvist',
 				'display'     => 'Lena Fischer',
 				'email'       => 'lena.demo@jetonomy.local',
 				'role'        => 'member',
@@ -315,6 +324,7 @@ class Demo_Content {
 			),
 			array(
 				'login'       => 'carlos',
+				'face'        => 'alex-rivera',
 				'display'     => 'Carlos Mendes',
 				'email'       => 'carlos.demo@jetonomy.local',
 				'role'        => 'member',
@@ -324,6 +334,7 @@ class Demo_Content {
 			),
 			array(
 				'login'       => 'aisha',
+				'face'        => 'fatima-zahra',
 				'display'     => 'Aisha Khan',
 				'email'       => 'aisha.demo@jetonomy.local',
 				'role'        => 'member',
@@ -333,6 +344,7 @@ class Demo_Content {
 			),
 			array(
 				'login'       => 'noah',
+				'face'        => 'noah-kim',
 				'display'     => 'Noah Bennett',
 				'email'       => 'noah.demo@jetonomy.local',
 				'role'        => 'member',
@@ -342,6 +354,7 @@ class Demo_Content {
 			),
 			array(
 				'login'       => 'yuki',
+				'face'        => 'yuki-tanaka',
 				'display'     => 'Yuki Tanaka',
 				'email'       => 'yuki.demo@jetonomy.local',
 				'role'        => 'member',
@@ -351,6 +364,7 @@ class Demo_Content {
 			),
 			array(
 				'login'       => 'grace',
+				'face'        => 'amina-diallo',
 				'display'     => 'Grace Adeyemi',
 				'email'       => 'grace.demo@jetonomy.local',
 				'role'        => 'member',
@@ -360,6 +374,7 @@ class Demo_Content {
 			),
 			array(
 				'login'       => 'marco',
+				'face'        => 'mateo-silva',
 				'display'     => 'Marco Silva',
 				'email'       => 'marco.demo@jetonomy.local',
 				'role'        => 'member',
@@ -369,6 +384,7 @@ class Demo_Content {
 			),
 			array(
 				'login'       => 'elena',
+				'face'        => 'emma-johansson',
 				'display'     => 'Elena Petrova',
 				'email'       => 'elena.demo@jetonomy.local',
 				'role'        => 'member',
@@ -378,6 +394,7 @@ class Demo_Content {
 			),
 			array(
 				'login'       => 'omar',
+				'face'        => 'omar-haddad',
 				'display'     => 'Omar Haddad',
 				'email'       => 'omar.demo@jetonomy.local',
 				'role'        => 'member',
@@ -387,7 +404,8 @@ class Demo_Content {
 			),
 			array(
 				'login'       => 'hana',
-				'display'     => 'Hana Park',
+				'face'        => 'hannah-weber',
+				'display'     => 'Hana Weber',
 				'email'       => 'hana.demo@jetonomy.local',
 				'role'        => 'member',
 				'trust_level' => 0,
@@ -396,6 +414,7 @@ class Demo_Content {
 			),
 			array(
 				'login'       => 'finn',
+				'face'        => 'liam-walsh',
 				'display'     => 'Finn O\'Brien',
 				'email'       => 'finn.demo@jetonomy.local',
 				'role'        => 'member',

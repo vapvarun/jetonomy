@@ -330,6 +330,7 @@ A demo community any site can show, category covers with a Cards layout, mature 
 * Fix      - The old address of a merged topic opens the topic it was merged into, instead of a page not found.
 * Fix      - A pinned topic no longer says it needs an answer in a Q&A space list.
 * Fix      - On phones, the Accept button shows its word, and the similar topics tick box says Search everywhere.
+* Fix      - The sample community has a picture for every member, its votes, joins and reports carry believable dates, and its preview says how much it adds.
 * Security - Stricter permission checks for spaces linked to BuddyPress groups.
 * Security - The moderation queue API no longer sends the username, profile link or id of an anonymous author to staff who may not reveal them.
 * Security - Signing up or confirming an email no longer signs in an account that is waiting for approval or is banned.
