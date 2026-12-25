@@ -468,7 +468,7 @@ class Abilities {
 					array(
 						'kind'          => 'posts',
 						'label'         => jetonomy_label( 'topic', true ),
-						'default_count' => null,
+						'default_count' => \Jetonomy\Admin\Ajax\Demo_Seeder::planned()['posts'],
 					),
 					array(
 						'kind'          => 'replies',
@@ -853,7 +853,8 @@ class Abilities {
 							array( 'status' => 409 )
 						);
 					} elseif ( $dry ) {
-						$notes[] = __( 'Would add the sample community.', 'jetonomy' );
+						$notes[]         = __( 'Would add the sample community.', 'jetonomy' );
+						$state['counts'] = Demo_Seeder::planned();
 					} else {
 						$made = Demo_Seeder::import( get_current_user_id(), $force );
 						if ( is_wp_error( $made ) ) {

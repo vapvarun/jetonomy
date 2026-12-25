@@ -162,6 +162,22 @@ class Demo_Seeder {
 	}
 
 	/**
+	 * How much a load adds. Replies are left out: their number differs a little each time.
+	 *
+	 * @return array<string,int>
+	 */
+	public static function planned(): array {
+		$spaces = array_merge( ...array_column( Demo_Content::taxonomy(), 'spaces' ) );
+		$topics = Demo_Content::anchor_topics();
+		return array(
+			'users'      => count( Demo_Content::users() ),
+			'categories' => count( Demo_Content::taxonomy() ),
+			'spaces'     => count( $spaces ),
+			'posts'      => array_sum( array_map( static fn( $space ) => count( $topics[ $space['slug'] ] ?? array() ), $spaces ) ),
+		);
+	}
+
+	/**
 	 * Seed the full model-community dataset and return a manifest for cleanup.
 	 *
 	 * @param int $admin_id WP user ID of the site administrator.
@@ -538,10 +554,62 @@ class Demo_Seeder {
 			$holders  = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.DirectDatabaseQuery -- $holders is only %d placeholders.
 			$wpdb->query( $wpdb->prepare( "UPDATE %i s SET s.last_activity_at = COALESCE((SELECT MAX(GREATEST(p.created_at, COALESCE(p.last_reply_at, p.created_at))) FROM %i p WHERE p.space_id = s.id AND p.status = 'publish'), s.last_activity_at), s.updated_at = s.last_activity_at WHERE s.id IN ({$holders})", $spaces_t, $posts_t, ...$ids ) );
+			self::date_records( $demo, $now );
 			\Jetonomy\Cache::flush();
 		}
 
 		return $demo;
+	}
+
+	/**
+	 * Date what the models stamped with the moment of the load: a member joins before they first
+	 * write, and votes, flags and log lines come after that and after the topic or reply they are about.
+	 *
+	 * @param array  $demo Manifest of the seeded rows.
+	 * @param string $now  Current UTC datetime.
+	 */
+	private static function date_records( array $demo, string $now ): void {
+		global $wpdb;
+		$list  = static fn( string $key ): string => implode( ',', array_map( 'intval', (array) $demo[ $key ] ) ?: array( 0 ) );
+		$start = gmdate( 'Y-m-d H:i:s', strtotime( $now ) - ( self::SPREAD_DAYS + 5 ) * DAY_IN_SECONDS );
+		$t     = array();
+		foreach ( array( 'posts', 'replies', 'votes', 'flags', 'activity_log', 'user_profiles', 'space_members', 'spaces', 'categories' ) as $name ) {
+			$t[ $name ] = table( $name );
+		}
+		$users  = $list( 'users' );
+		$spaces = $list( 'spaces' );
+		// A moment after both the topic or reply and the joining of the member who acts.
+		$later = static function ( string $who ) use ( $t, $now ): string {
+			$from = "GREATEST(o.created_at, COALESCE((SELECT p.created_at FROM {$t['user_profiles']} p WHERE p.user_id = r.{$who}), o.created_at))";
+			return "DATE_ADD({$from}, INTERVAL FLOOR(RAND(r.id) * TIMESTAMPDIFF(SECOND, {$from}, '{$now}')) SECOND)";
+		};
+		$first = "LEAST(pr.created_at, COALESCE((SELECT MIN(created_at) FROM {$t['posts']} WHERE author_id = pr.user_id), pr.created_at), COALESCE((SELECT MIN(created_at) FROM {$t['replies']} WHERE author_id = pr.user_id), pr.created_at))";
+
+		$sql = array(
+			"UPDATE {$t['categories']} SET created_at = '{$start}' WHERE id IN ({$list( 'categories' )})",
+			"UPDATE {$t['spaces']} SET created_at = '{$start}' WHERE id IN ({$spaces})",
+			"UPDATE {$t['user_profiles']} pr SET pr.created_at = {$first} WHERE pr.user_id IN ({$users})",
+			"UPDATE {$wpdb->users} u JOIN {$t['user_profiles']} pr ON pr.user_id = u.ID SET u.user_registered = pr.created_at WHERE u.ID IN ({$users})",
+			"UPDATE {$t['space_members']} SET joined_at = '{$start}' WHERE space_id IN ({$spaces})",
+			"UPDATE {$t['space_members']} m JOIN {$t['user_profiles']} pr ON pr.user_id = m.user_id SET m.joined_at = pr.created_at WHERE m.space_id IN ({$spaces}) AND m.user_id IN ({$users})",
+			"UPDATE {$t['activity_log']} r JOIN {$t['space_members']} m ON m.user_id = r.user_id AND m.space_id = r.object_id SET r.created_at = m.joined_at WHERE r.object_type = 'space' AND r.object_id IN ({$spaces})",
+		);
+		foreach ( array(
+			'post'  => 'posts',
+			'reply' => 'replies',
+		) as $type => $key ) {
+			foreach ( array(
+				'votes' => 'user_id',
+				'flags' => 'reporter_id',
+			) as $name => $who ) {
+				$sql[] = "UPDATE {$t[ $name ]} r JOIN {$t[ $key ]} o ON o.id = r.object_id SET r.created_at = {$later( $who )} WHERE r.object_type = '{$type}' AND o.id IN ({$list( $key )})";
+			}
+			// The author's own line is the moment it was written; anybody else's comes later.
+			$sql[] = "UPDATE {$t['activity_log']} r JOIN {$t[ $key ]} o ON o.id = r.object_id SET r.created_at = IF(r.user_id = o.author_id, o.created_at, {$later( 'user_id' )}) WHERE r.object_type = '{$type}' AND o.id IN ({$list( $key )})";
+		}
+		foreach ( $sql as $query ) {
+			$wpdb->query( $query ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery -- integer ids and dates made here, never input.
+		}
 	}
 
 	// ── Full reset (dev-gated) ───────────────────────────────────────────────
@@ -902,6 +970,7 @@ class Demo_Seeder {
 				array(
 					'trust_level' => $def['trust_level'],
 					'reputation'  => $def['reputation'],
+					'avatar_url'  => empty( $def['face'] ) ? '' : JETONOMY_URL . 'assets/images/demo-people/' . $def['face'] . '.webp',
 					'created_at'  => $joined,
 					'updated_at'  => $now,
 				),
