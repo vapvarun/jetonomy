@@ -563,7 +563,7 @@ class Demo_Seeder {
 
 	/**
 	 * Date what the models stamped with the moment of the load: a member joins before they first
-	 * write, and votes, flags and log lines come after the topic or reply they are about.
+	 * write, and votes, flags and log lines come after that and after the topic or reply they are about.
 	 *
 	 * @param array  $demo Manifest of the seeded rows.
 	 * @param string $now  Current UTC datetime.
@@ -578,8 +578,12 @@ class Demo_Seeder {
 		}
 		$users  = $list( 'users' );
 		$spaces = $list( 'spaces' );
-		$later  = "DATE_ADD(o.created_at, INTERVAL FLOOR(RAND(r.id) * TIMESTAMPDIFF(SECOND, o.created_at, '{$now}')) SECOND)";
-		$first  = "LEAST(pr.created_at, COALESCE((SELECT MIN(created_at) FROM {$t['posts']} WHERE author_id = pr.user_id), pr.created_at), COALESCE((SELECT MIN(created_at) FROM {$t['replies']} WHERE author_id = pr.user_id), pr.created_at))";
+		// A moment after both the topic or reply and the joining of the member who acts.
+		$later = static function ( string $who ) use ( $t, $now ): string {
+			$from = "GREATEST(o.created_at, COALESCE((SELECT p.created_at FROM {$t['user_profiles']} p WHERE p.user_id = r.{$who}), o.created_at))";
+			return "DATE_ADD({$from}, INTERVAL FLOOR(RAND(r.id) * TIMESTAMPDIFF(SECOND, {$from}, '{$now}')) SECOND)";
+		};
+		$first = "LEAST(pr.created_at, COALESCE((SELECT MIN(created_at) FROM {$t['posts']} WHERE author_id = pr.user_id), pr.created_at), COALESCE((SELECT MIN(created_at) FROM {$t['replies']} WHERE author_id = pr.user_id), pr.created_at))";
 
 		$sql = array(
 			"UPDATE {$t['categories']} SET created_at = '{$start}' WHERE id IN ({$list( 'categories' )})",
@@ -594,11 +598,14 @@ class Demo_Seeder {
 			'post'  => 'posts',
 			'reply' => 'replies',
 		) as $type => $key ) {
-			foreach ( array( 'votes', 'flags' ) as $name ) {
-				$sql[] = "UPDATE {$t[ $name ]} r JOIN {$t[ $key ]} o ON o.id = r.object_id SET r.created_at = {$later} WHERE r.object_type = '{$type}' AND o.id IN ({$list( $key )})";
+			foreach ( array(
+				'votes' => 'user_id',
+				'flags' => 'reporter_id',
+			) as $name => $who ) {
+				$sql[] = "UPDATE {$t[ $name ]} r JOIN {$t[ $key ]} o ON o.id = r.object_id SET r.created_at = {$later( $who )} WHERE r.object_type = '{$type}' AND o.id IN ({$list( $key )})";
 			}
 			// The author's own line is the moment it was written; anybody else's comes later.
-			$sql[] = "UPDATE {$t['activity_log']} r JOIN {$t[ $key ]} o ON o.id = r.object_id SET r.created_at = IF(r.user_id = o.author_id, o.created_at, {$later}) WHERE r.object_type = '{$type}' AND o.id IN ({$list( $key )})";
+			$sql[] = "UPDATE {$t['activity_log']} r JOIN {$t[ $key ]} o ON o.id = r.object_id SET r.created_at = IF(r.user_id = o.author_id, o.created_at, {$later( 'user_id' )}) WHERE r.object_type = '{$type}' AND o.id IN ({$list( $key )})";
 		}
 		foreach ( $sql as $query ) {
 			$wpdb->query( $query ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery -- integer ids and dates made here, never input.

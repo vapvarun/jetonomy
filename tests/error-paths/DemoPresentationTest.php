@@ -36,6 +36,14 @@ class DemoPresentationTest extends WP_UnitTestCase {
 		$early  = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . table( 'votes' ) . ' v JOIN ' . table( 'posts' ) . " p ON p.id = v.object_id AND v.object_type = 'post' WHERE p.id IN ({$posts}) AND ( v.created_at < p.created_at OR v.created_at > '{$now}' )" ); // phpcs:ignore
 		$joined = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . table( 'space_members' ) . " WHERE space_id IN ({$spaces}) AND joined_at > '{$hour}'" ); // phpcs:ignore
 		$before = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . table( 'posts' ) . ' p JOIN ' . table( 'space_members' ) . " m ON m.space_id = p.space_id AND m.user_id = p.author_id WHERE p.id IN ({$posts}) AND p.created_at < m.joined_at" ); // phpcs:ignore
+		$users  = implode( ',', array_map( 'intval', $demo['users'] ) );
+		foreach ( array(
+			'votes'        => 'user_id',
+			'flags'        => 'reporter_id',
+			'activity_log' => 'user_id',
+		) as $name => $who ) {
+			$this->assertSame( 0, (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . table( $name ) . " r JOIN {$wpdb->users} u ON u.ID = r.{$who} WHERE u.ID IN ({$users}) AND r.created_at < u.user_registered" ), "A row in {$name} is older than its member." ); // phpcs:ignore
+		}
 
 		$this->assertSame( 0, $early, 'A vote is older than its topic.' );
 		$this->assertSame( 0, $joined, 'Members joined at the moment of the load.' );
