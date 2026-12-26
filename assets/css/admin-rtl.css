@@ -687,6 +687,7 @@
 	width: 6px;
 	height: 6px;
 	border-radius: 50%;
+	background: currentcolor;
 	flex-shrink: 0;
 }
 
@@ -2216,13 +2217,14 @@ tr.jetonomy-moderated td {
 	display: inline-block;
 }
 
-/* The label is a pixel wider than core's button and painted over its edge. */
+/* The label is a pixel wider than core's button and painted over its edge.
+   It keeps a plain background: the button behind it is the chosen color. */
 .jetonomy-admin .wp-picker-container .wp-color-result.button {
 	overflow: hidden;
 }
 
 .jetonomy-admin .wp-color-result-text {
-	background: none;
+	background: var(--jt-admin-surface-1);
 }
 
 /* ═══════════════════════════════════════════════════════════
