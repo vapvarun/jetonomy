@@ -638,7 +638,8 @@ details.jt-nav-category[open] > summary.jt-nav-category-title::after {
 	border-radius: var(--jt-radius-lg);
 	box-shadow: var(--jt-shadow-sm);
 	padding: 20px;
-	margin: 0 0 24px;
+	/* Bottom only: the theme owns the space above a block, as it does for the Leaderboard. */
+	margin-block-end: 24px;
 }
 
 .jt-feed-header {
@@ -714,9 +715,13 @@ details.jt-nav-category[open] > summary.jt-nav-category-title::after {
 	flex-direction: column;
 	gap: var(--jt-space-1);
 	padding: var(--jt-space-2) var(--jt-space-3);
-	border-radius: var(--jt-radius);
 	transition: background-color 0.15s ease;
 }
+/* faces="yes": the author's photo beside the text. */
+.jt-shortcode-post--faces { flex-direction: row; gap: var(--jt-space-3); }
+.jt-shortcode-post-body { display: flex; flex-direction: column; gap: var(--jt-space-1); min-width: 0; flex: 1 1 auto; }
+.jt-shortcode-post--faces .jt-sc-avatar { inline-size: 36px; block-size: 36px; }
+.jt-sc-answered { color: var(--jt-success-strong); font-weight: 600; }
 .jt-shortcode-post + .jt-shortcode-post {
 	border-top: 1px solid var(--jt-border);
 }
@@ -764,10 +769,10 @@ details.jt-nav-category[open] > summary.jt-nav-category-title::after {
 	text-align: center;
 }
 
-/* Spaces grid */
+/* Spaces grid. --jt-sc-cols (the Columns setting) is the most columns; fewer show when a card would get under 200px. */
 .jt-shortcode-spaces {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(max(200px, calc((100% - (var(--jt-sc-cols, 99) - 1) * var(--jt-space-3)) / var(--jt-sc-cols, 99))), 1fr));
 	gap: var(--jt-space-3);
 }
 .jt-shortcode-space {
@@ -843,6 +848,8 @@ details.jt-nav-category[open] > summary.jt-nav-category-title::after {
 	gap: var(--jt-space-3);
 	padding: var(--jt-space-2) 0;
 }
+/* A theme's list spacing (Reign: 10px) would push each row off center between its lines. */
+.jt-shortcode-leaderboard ol > li { margin: 0; }
 .jt-shortcode-leaderboard li::before {
 	content: counter(jt-rank);
 	flex: 0 0 28px;

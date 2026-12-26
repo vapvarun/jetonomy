@@ -102,6 +102,7 @@
 							],
 							function ( next ) { set( { sort: next } ); }
 						),
+						toggleControl( __( 'Show author photos and answered topics', 'jetonomy' ), a.showFaces, function ( v ) { set( { showFaces: v } ); } ),
 						toggleControl( __( 'Show header', 'jetonomy' ), a.showHeader, function ( v ) { set( { showHeader: v } ); } ),
 						a.showHeader ? textControl( __( 'Header title (optional)', 'jetonomy' ), a.title, function ( v ) { set( { title: v } ); } ) : null
 					)
@@ -143,7 +144,8 @@
 				createElement( InspectorControls, {},
 					createElement( PanelBody, { title: __( 'Space List', 'jetonomy' ), initialOpen: true },
 						numberControl( __( 'Count', 'jetonomy' ), a.count, function ( v ) { set( { count: v } ); } ),
-						numberControl( __( 'Category ID (0 = all)', 'jetonomy' ), a.categoryId, function ( v ) { set( { categoryId: v } ); } )
+						numberControl( __( 'Category ID (0 = all)', 'jetonomy' ), a.categoryId, function ( v ) { set( { categoryId: v } ); } ),
+						numberControl( __( 'Most columns (1 to 4)', 'jetonomy' ), a.columns, function ( v ) { set( { columns: Math.max( 0, Math.min( 4, v ) ) } ); }, __( 'Leave empty for as many as fit.', 'jetonomy' ) )
 					)
 				),
 				previewCard(
@@ -170,7 +172,9 @@
 							{ label: __( 'All time', 'jetonomy' ), value: 'all' },
 							{ label: __( 'This month', 'jetonomy' ), value: 'month' },
 							{ label: __( 'This week', 'jetonomy' ), value: 'week' },
-						], function ( v ) { set( { period: v } ); } )
+						], function ( v ) { set( { period: v } ); } ),
+						toggleControl( __( 'Show header', 'jetonomy' ), a.showHeader, function ( v ) { set( { showHeader: v } ); } ),
+						a.showHeader ? textControl( __( 'Header title (optional)', 'jetonomy' ), a.title, function ( v ) { set( { title: v } ); } ) : null
 					)
 				),
 				previewCard( __( 'Jetonomy · Leaderboard', 'jetonomy' ), __( 'Top members by reputation', 'jetonomy' ) )

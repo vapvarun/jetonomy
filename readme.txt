@@ -270,6 +270,9 @@ Clearer notification settings, and level names in the mobile app.
 
 * Improve  - Notification settings use plain wording that speaks to the member, such as "Replies to your topics".
 * Improve  - The mobile app shows the level name beside each member on the leaderboard.
+* Improve  - Forum Feed block: author photos and a mark on answered topics can be switched on.
+* Improve  - Space List block: choose 1 to 4 columns. Leaderboard block: a header with your own title.
+* Fix      - Forum Feed block: the same space above it as other blocks, and straight lines between topics. Leaderboard rows sit centered between their lines.
 * Fix      - Dark mode: main buttons are deep with white text; on Reign they were pale with dark text.
 * Fix      - With BuddyNext active, forums use the community's color when it differs from the theme's.
 * Dev      - `GET /leaderboards` sends `trust_level_name` and `trust_level_label` (the name on your site) for each member.
