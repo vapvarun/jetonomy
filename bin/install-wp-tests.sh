@@ -45,10 +45,12 @@ elif [[ $WP_VERSION =~ [0-9]+\.[0-9]+\.[0-9]+ ]]; then
 elif [[ $WP_VERSION == 'nightly' || $WP_VERSION == 'trunk' ]]; then
     WP_TESTS_TAG="trunk"
 else
-    download http://api.wordpress.org/core/version-check/1.7/ /tmp/wp-latest.json
-    grep '[0-9]+\.[0-9]+(\.[0-9]+)?' /tmp/wp-latest.json
-    LATEST_VERSION=$(grep -o '"version":"[^"]*"' /tmp/wp-latest.json | head -1 | sed 's/"version":"//;s/"//')
-    if [[ -z "$LATEST_VERSION" ]]; then
+    # HTTPS, a private temp file, and a strict version match: the answer becomes part of the svn and download URLs below.
+    WP_LATEST_JSON=$(mktemp)
+    download https://api.wordpress.org/core/version-check/1.7/ "$WP_LATEST_JSON"
+    LATEST_VERSION=$(grep -o '"version":"[^"]*"' "$WP_LATEST_JSON" | head -1 | sed 's/"version":"//;s/"//')
+    rm -f "$WP_LATEST_JSON"
+    if [[ ! "$LATEST_VERSION" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
         echo "Latest WordPress version could not be found"
         exit 1
     fi
@@ -84,8 +86,6 @@ install_wp() {
         mv $WP_EXTRACT_DIR/wordpress/* $WP_CORE_DIR
         rm -rf $WP_EXTRACT_DIR
     fi
-
-    download https://raw.github.com/markoheijnen/wp-mysqli/master/db.php $WP_CORE_DIR/wp-content/db.php
 }
 
 install_test_suite() {
@@ -103,14 +103,14 @@ install_test_suite() {
 
     # Set up testing suite.
     mkdir -p $WP_TESTS_DIR
-    svn co --quiet --ignore-externals https://develop.svn.wordpress.org/${WP_TESTS_TAG}/tests/phpunit/includes/ $WP_TESTS_DIR/includes
-    svn co --quiet --ignore-externals https://develop.svn.wordpress.org/${WP_TESTS_TAG}/tests/phpunit/data/ $WP_TESTS_DIR/data
+    svn co --quiet --ignore-externals "https://develop.svn.wordpress.org/${WP_TESTS_TAG}/tests/phpunit/includes/" "$WP_TESTS_DIR/includes"
+    svn co --quiet --ignore-externals "https://develop.svn.wordpress.org/${WP_TESTS_TAG}/tests/phpunit/data/" "$WP_TESTS_DIR/data"
 
     if [ -f "$WP_TESTS_DIR/wp-tests-config.php" ]; then
         return;
     fi
 
-    download https://develop.svn.wordpress.org/${WP_TESTS_TAG}/wp-tests-config-sample.php "$WP_TESTS_DIR"/wp-tests-config.php
+    download "https://develop.svn.wordpress.org/${WP_TESTS_TAG}/wp-tests-config-sample.php" "$WP_TESTS_DIR/wp-tests-config.php"
     # Remove all forward slashes in the end.
     WP_CORE_DIR=$(echo $WP_CORE_DIR | sed "s:/\+$::")
     sed $ioption "s:dirname( __FILE__ ) . '/src/':'$WP_CORE_DIR/':" "$WP_TESTS_DIR"/wp-tests-config.php
