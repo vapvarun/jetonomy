@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Jetonomy
- * Plugin URI:  https://store.wbcomdesigns.com/jetonomy/
+ * Plugin URI:  https://wbcomdesigns.com/downloads/jetonomy/
  * Description: Next-gen discussion platform for WordPress - forums, Q&A, and more.
  * Version:     2.2.2
  * Requires at least: 6.7

@@ -40,7 +40,7 @@ New enrollments and cancellations are handled automatically after the rule is cr
 
 Instead of manually creating a space for each course:
 
-1. Go to **Jetonomy → Settings → Integrations**.
+1. Go to **Jetonomy → Settings → Add-ons**.
 2. Under **Auto-Create Spaces for Courses**, enable the Tutor LMS toggle.
 3. Choose the default space type (Q&A, Forum, or Feed).
 4. Click **Save Settings**.
@@ -69,7 +69,7 @@ Content (posts and replies) created by the student remains in the space - only a
 
 ## Troubleshooting
 
-**Tutor Course does not appear in the rule type dropdown** - Confirm Jetonomy Pro and Tutor LMS are both active. Check **Jetonomy → Settings → Integrations** to see the Tutor LMS status.
+**Tutor Course does not appear in the rule type dropdown** - Confirm Jetonomy Pro and Tutor LMS are both active. Check **Jetonomy → Settings → Add-ons** to see the Tutor LMS status.
 
 **Students still have access after cancellation** - Confirm the cancellation uses Tutor's standard enrollment management. Set the space to **Private** to fully restrict access.
 

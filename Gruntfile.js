@@ -146,6 +146,7 @@ module.exports = function( grunt ) {
 			'--domain=jetonomy',
 			'--exclude=dist,vendor,node_modules,tests,libs,build,*.min.js',
 			'--headers=' + JSON.stringify( {
+				'Report-Msgid-Bugs-To': 'https://wbcomdesigns.com/support/#submit-ticket-section',
 				'Plural-Forms': 'nplurals=2; plural=(n != 1);',
 				'X-Poedit-Country': 'United States',
 				'X-Poedit-SourceCharset': 'UTF-8',

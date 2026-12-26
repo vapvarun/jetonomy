@@ -51,16 +51,13 @@ Subscribe to any combination of these events:
 | `reply.created` | A new reply is posted |
 | `reply.updated` | A reply is edited |
 | `reply.deleted` | A reply is deleted or trashed |
-| `vote.cast` | A member votes on a post or reply |
-| `answer.accepted` | A Q&A answer is accepted |
-| `member.joined` | A new user joins the community |
-| `member.left` | A member leaves a space |
-| `member.banned` | A member is banned |
 | `user.registered` | A new user account is created |
-| `trust_level.changed` | A member is promoted or demoted |
+| `user.trust_level_changed` | A member is promoted or demoted |
+| `vote.cast` | A member votes on a topic or reply |
 | `flag.created` | Content is flagged by a member |
 | `flag.resolved` | A flag is resolved by a moderator |
-| `moderation.action` | A moderator approves, spams, or trashes content |
+| `space.member_joined` | A member joins a space |
+| `space.member_left` | A member leaves a space |
 
 You can create multiple webhooks pointing to different URLs with different event subsets - for example, one webhook for a Zapier workflow (post events only) and one for your CRM (member events only).
 
@@ -72,18 +69,18 @@ Every webhook delivers a JSON body with this structure:
 {
   "event": "post.created",
   "timestamp": "2026-03-26T08:14:32Z",
-  "site_url": "https://yoursite.com",
+  "text": "Topic created - How do I reset my password? - Priya Sharma - Support - https://yoursite.com/community/s/support/t/how-do-i-reset-my-password/",
   "data": {
-    "post_id": 1024,
+    "id": 1024,
     "title": "How do I reset my password?",
     "author_id": 45,
-    "author_name": "Priya Sharma",
     "space_id": 3,
-    "space_slug": "support",
-    "url": "https://yoursite.com/community/s/support/t/how-do-i-reset-my-password/"
+    "created_at": "2026-03-26 08:14:32"
   }
 }
 ```
+
+`text` is the event as one readable line, with a link where there is one. `data` depends on the event.
 
 The `data` object varies by event type. All events include `event`, `timestamp`, and `site_url`.
 
@@ -110,7 +107,7 @@ Before you point a webhook at a production system, send a test:
 
 1. Open the webhook in **Jetonomy → Webhooks**.
 2. Click **Send Test**.
-3. Jetonomy sends a sample `ping` event to your URL and shows the HTTP response code and body inline.
+3. Jetonomy sends a sample `test` event to your URL and shows the HTTP response code and body inline.
 
 Use a tool like [webhook.site](https://webhook.site) to inspect the full request during development.
 
@@ -123,14 +120,14 @@ Every delivery attempt is logged. Go to **Jetonomy → Webhooks → [webhook nam
 - Response body (first 500 characters)
 - Whether the delivery succeeded or failed
 
-Failed deliveries are retried up to three times with exponential backoff (5 min, 30 min, 2 hrs). After the third failure, the delivery is marked as permanently failed and no further retries are attempted.
+A failed delivery is not sent again. After five failures in a row the webhook is switched off; fix the address, then tick **Active** to switch it back on.
 
 > **Tip:** If you see consistent failures, check that your endpoint returns a `2xx` response within 15 seconds. Jetonomy waits 15 seconds, then treats the delivery as failed. Developers can change the wait with the `jetonomy_pro_webhook_timeout` filter.
 
 ## Use Case Examples
 
-- **Slack notifications** - Point the webhook at a Zapier or n8n workflow that posts to a Slack channel whenever a new topic is created. Slack's own incoming-webhook URL expects Slack's message format, so it will not accept the Jetonomy payload directly.
-- **CRM sync** - Push `member.joined` events to HubSpot or Salesforce to trigger a welcome sequence.
+- **Slack notifications** - Create an incoming webhook in Slack, paste its address as the **Payload URL** and choose your events. Each event arrives in the channel as one readable line.
+- **CRM sync** - Push `user.registered` events to HubSpot or Salesforce to trigger a welcome sequence.
 - **Zapier** - Connect any event to thousands of apps via a Zapier webhook trigger - no custom code needed.
 - **Analytics pipeline** - Stream all events to a data warehouse like BigQuery or Amplitude for long-term retention and custom analysis.
 

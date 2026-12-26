@@ -34,7 +34,7 @@ Click the **Sync Members** button next to any rule to pull in all currently enro
 
 ## Auto-Create Spaces for New Courses
 
-1. Go to **Jetonomy → Settings → Integrations**.
+1. Go to **Jetonomy → Settings → Add-ons**.
 2. Enable the **MasterStudy LMS** toggle under Auto-Create Spaces for Courses.
 3. Choose the default space type and save.
 
@@ -57,7 +57,7 @@ MasterStudy LMS does not fire a hook when students are removed from courses. Thi
 
 ## Troubleshooting
 
-**MasterStudy Course does not appear in dropdown** - Confirm Jetonomy Pro and MasterStudy LMS are both active. Check **Jetonomy → Settings → Integrations**.
+**MasterStudy Course does not appear in dropdown** - Confirm Jetonomy Pro and MasterStudy LMS are both active. Check **Jetonomy → Settings → Add-ons**.
 
 **Students remain in space after course access revoked** - MasterStudy does not fire removal hooks. Remove students manually from the space Members tab or use the Sync Members button to verify current enrollment.
 

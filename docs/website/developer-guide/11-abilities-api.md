@@ -44,7 +44,7 @@ With Jetonomy Pro, `get-settings` and `update-settings` also reach Pro's setting
 | Group | Settings screen | What it holds |
 |-------|-----------------|---------------|
 | `extensions` | Jetonomy > Extensions | Each extension on or off (every switch needs `confirm: true`) |
-| `integrations` | Settings > Integrations | Course spaces for each learning plugin |
+| `integrations` | Settings > Add-ons | Course spaces for each learning plugin |
 | `ai` | Settings > AI | Providers, models, keys, budget, and the AI features |
 | `web_push` | Settings > Web Push | Notification title and icon |
 | `email_digest` | Settings > Email Digest | Default frequency and the sender |

@@ -49,9 +49,9 @@ New enrollments and removals are handled automatically after the rule is created
 
 ## Auto-Create Spaces for New Courses
 
-The **Auto-Create Spaces for Courses** card and the integration status table both live on the Integrations tab shown in the screenshot at the top of this guide (**Jetonomy → Settings → Integrations**).
+The **Auto-Create Spaces for Courses** card and the integration status table both live on the Integrations tab shown in the screenshot at the top of this guide (**Jetonomy → Settings → Add-ons**).
 
-1. Go to **Jetonomy → Settings → Integrations**.
+1. Go to **Jetonomy → Settings → Add-ons**.
 2. Enable the **LearnDash** toggle under Auto-Create Spaces for Courses.
 3. Choose the default space type (Q&A, Forum, or Feed).
 4. Click **Save Settings**.
@@ -88,7 +88,7 @@ Content (posts and replies) remains in the space - only access is revoked.
 
 ## Troubleshooting
 
-**LearnDash Course does not appear in the rule type dropdown** - Confirm Jetonomy Pro and LearnDash are both active. Check **Jetonomy → Settings → Integrations** to see the LearnDash status.
+**LearnDash Course does not appear in the rule type dropdown** - Confirm Jetonomy Pro and LearnDash are both active. Check **Jetonomy → Settings → Add-ons** to see the LearnDash status.
 
 **Students still have access after un-enrolling** - Confirm the un-enrollment uses LearnDash's standard course access management. Custom enrollment plugins that bypass the `learndash_update_course_access` hook will not trigger removal.
 

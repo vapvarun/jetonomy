@@ -167,7 +167,7 @@ Jetonomy Pro extends the free plugin with power-user and enterprise features:
 * **White-label branding** - Remove Jetonomy branding, use your own logo
 * **Custom badge builder** - Design badges and award them manually or automatically
 
-[Learn more about Jetonomy Pro →](https://store.wbcomdesigns.com/jetonomy-pro/)
+[Learn more about Jetonomy Pro →](https://wbcomdesigns.com/downloads/jetonomy-pro/)
 
 ---
 
@@ -256,7 +256,7 @@ Jetonomy sends email using WordPress's built-in `wp_mail()` function, so any SMT
 
 = Can developers extend Jetonomy? =
 
-Absolutely. Jetonomy has 87 REST routes / 119 method-endpoints (146 routes across the pair with Pro), 60 WordPress Abilities (WP 6.9+), 311 action hooks and filters, WP-CLI commands, and full template override support. The adapter pattern makes it straightforward to integrate external services. See the [Hooks Reference](https://store.wbcomdesigns.com/jetonomy/docs/) for the full list.
+Absolutely. Jetonomy has 87 REST routes / 119 method-endpoints (146 routes across the pair with Pro), 60 WordPress Abilities (WP 6.9+), 311 action hooks and filters, WP-CLI commands, and full template override support. The adapter pattern makes it straightforward to integrate external services. See the [Hooks Reference](https://jetonomy.org/docs/) for the full list.
 
 = Does it support WordPress Multisite? =
 
@@ -290,6 +290,9 @@ A demo community any site can show, category covers with a Cards layout, mature 
 * Improve  - Topics, replies and messages of a removed account show Deleted account everywhere.
 * Improve  - Filters say what they show (Spaces: all, Categories: all), and the dashboard counts Members, the people in the community.
 * Improve  - Search finds words inside replies, in their own Replies group, and opens the topic at that reply.
+* Improve  - The Add-ons page lists the plugins on your site, what you can add, our themes and the Wbcom Collection, and installs a free plugin, the Wbcom Assistant included, in one click.
+* Improve  - A new Free vs Pro page shows what each edition does for you, and offers Activate when Pro is installed but not active.
+* Improve  - Every settings screen has the same clear layout, with larger fields and buttons and a menu that fits a phone.
 * Fix      - A forum created with a BuddyPress group follows the group through every step of its creation.
 * Fix      - When a group admin or moderator gets a lower role, the role in the linked space follows. A space admin you appointed separately keeps the role.
 * Fix      - A forum created together with a private or hidden BuddyPress group, but left public by mistake, follows the group's privacy again after this update. If you made such a forum public on purpose, set it to public again in the space's settings.

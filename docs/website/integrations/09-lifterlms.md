@@ -34,7 +34,7 @@ Click the **Sync Members** button next to any rule to pull in all currently enro
 
 ## Auto-Create Spaces for New Courses
 
-1. Go to **Jetonomy → Settings → Integrations**.
+1. Go to **Jetonomy → Settings → Add-ons**.
 2. Enable the **LifterLMS** toggle under Auto-Create Spaces for Courses.
 3. Choose the default space type and save.
 
@@ -61,7 +61,7 @@ LifterLMS memberships can auto-enroll students in multiple courses. When a stude
 
 ## Troubleshooting
 
-**LifterLMS Course does not appear in dropdown** - Confirm Jetonomy Pro and LifterLMS are both active. Check **Jetonomy → Settings → Integrations**.
+**LifterLMS Course does not appear in dropdown** - Confirm Jetonomy Pro and LifterLMS are both active. Check **Jetonomy → Settings → Add-ons**.
 
 **Membership students not getting access** - Ensure the access rule uses the membership level ID (shows as "Membership Name (LifterLMS Membership)" in the search). Course-level rules only apply to direct course enrollment.
 
