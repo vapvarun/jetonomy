@@ -270,7 +270,7 @@ Clearer notification settings, and level names in the mobile app.
 
 * Improve  - Notification settings use plain wording that speaks to the member, such as "Replies to your topics".
 * Improve  - The mobile app shows the level name beside each member on the leaderboard.
-* Dev      - `GET /leaderboards` sends `trust_level_name` for each member.
+* Dev      - `GET /leaderboards` sends `trust_level_name` and `trust_level_label` (the name on your site) for each member.
 
 = 2.2.2 - December 2026 =
 

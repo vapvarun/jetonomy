@@ -21,20 +21,20 @@ Jetonomy ships with ten notification types. Each one sends email by default, or 
 
 | Notification type | Email sent by default |
 |-------------------|-----------------------|
-| Reply to your topic | Yes |
-| Reply to your reply | No |
-| @mention | Yes |
-| Answer accepted (Q&A) | Yes |
+| Replies to your topics | Yes |
+| Replies to your replies | No |
+| Mention (@username) | Yes |
+| Your answer accepted (Q&A) | Yes |
 | Status changes on your ideas | Yes |
-| New post in followed space | No |
+| New activity where you follow | No |
 | Badge earned (Jetonomy Pro) | No |
-| Vote on your post | No |
+| Votes on your topics | No |
 | Moderator action on your content | Yes |
 | Space join request | Yes |
 
 The defaults above apply to every member who has not saved their own choice for that type. Administrators set these site-wide defaults in **Jetonomy → Settings → Email**; the full settings reference, including the matching web (in-app) defaults, lives in [Email Settings](../admin-settings/03-email.md). Each member can then override any type for themselves (see "How Members Control Their Preferences" below).
 
-> **Tip:** "New post in followed space", vote, and badge emails are off by default because they can occur frequently. A member who follows many active spaces would otherwise receive a high volume of email. Let members opt in rather than having to opt out.
+> **Tip:** "New activity where you follow", vote, and badge emails are off by default because they can occur frequently. A member who follows many active spaces would otherwise receive a high volume of email. Let members opt in rather than having to opt out.
 
 ## Editable Email Templates *(updated in 1.4.1)*
 

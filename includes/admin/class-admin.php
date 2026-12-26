@@ -589,15 +589,17 @@ class Admin {
 	 * @return array<string, array{label: string, toggle: bool, note: string}>
 	 */
 	public static function email_types(): array {
-		$topic = \Jetonomy\jetonomy_label( 'topic', false, true );
-		$types = array(
+		$topic   = \Jetonomy\jetonomy_label( 'topic', false, true );
+		$topics  = \Jetonomy\jetonomy_label( 'topic', true, true );
+		$replies = \Jetonomy\jetonomy_label( 'reply', true, true );
+		$types   = array(
 			'user_welcome'           => array( __( 'Welcome: someone joined', 'jetonomy' ), false ),
 			/* translators: 1: reply label (e.g. "Reply"). 2: the item replied to, lowercase (e.g. "topic" or "reply"). */
-			'reply_to_post'          => array( sprintf( __( '%1$s to your %2$s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply' ), $topic ), true ),
-			/* translators: 1: reply label (e.g. "Reply"). 2: singular topic label, lowercase. */
-			'reply_in_followed'      => array( sprintf( __( '%1$s in a %2$s you follow', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply' ), $topic ), false, sprintf( /* translators: 1: singular topic label, lowercase. 2: singular reply label, lowercase. */ __( 'Sent to followers who did not start the %1$s. On or off follows the %2$s notification above.', 'jetonomy' ), $topic, \Jetonomy\jetonomy_label( 'reply', false, true ) ) ),
+			'reply_to_post'          => array( \Jetonomy\upper_first( sprintf( __( '%1$s to your %2$s', 'jetonomy' ), $replies, $topics ) ), true ),
+			/* translators: 1: plural reply label (e.g. "replies"). 2: singular topic label, lowercase. */
+			'reply_in_followed'      => array( \Jetonomy\upper_first( sprintf( __( '%1$s in a %2$s you follow', 'jetonomy' ), $replies, $topic ) ), false, sprintf( /* translators: 1: singular topic label, lowercase. 2: singular reply label, lowercase. */ __( 'Sent to followers who did not start the %1$s. On or off follows the %2$s notification above.', 'jetonomy' ), $topic, \Jetonomy\jetonomy_label( 'reply', false, true ) ) ),
 			/* translators: 1: reply label (e.g. "Reply"). 2: the item replied to, lowercase (e.g. "topic" or "reply"). */
-			'reply_to_reply'         => array( sprintf( __( '%1$s to your %2$s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply' ), \Jetonomy\jetonomy_label( 'reply', false, true ) ), true ),
+			'reply_to_reply'         => array( \Jetonomy\upper_first( sprintf( __( '%1$s to your %2$s', 'jetonomy' ), $replies, $replies ) ), true ),
 			'mention'                => array( __( 'Mention (@username)', 'jetonomy' ), true ),
 			'accepted_answer'        => array( __( 'Your answer accepted', 'jetonomy' ), true ),
 			'idea_status_changed'    => array( __( 'Status changes on your ideas', 'jetonomy' ), true ),
@@ -605,10 +607,10 @@ class Admin {
 			'badge_earned'           => array( __( 'Badge earned', 'jetonomy' ), true ),
 			// Sent by Jetonomy Pro's Site announcements when an announcement is pinned. Email is off unless the member or owner turns it on.
 			'announcement'           => array( __( 'Site announcements', 'jetonomy' ), true ),
-			/* translators: %s: singular topic label, lowercase. */
-			'vote_on_post'           => array( sprintf( __( 'Vote on your %s', 'jetonomy' ), $topic ), true ),
-			/* translators: %s: singular topic label, lowercase. */
-			'reaction'               => array( sprintf( __( 'Reaction on your %s', 'jetonomy' ), $topic ), true ),
+			/* translators: %s: plural topic label. */
+			'vote_on_post'           => array( sprintf( __( 'Votes on your %s', 'jetonomy' ), $topics ), true ),
+			/* translators: %s: plural topic label. */
+			'reaction'               => array( sprintf( __( 'Reactions on your %s', 'jetonomy' ), $topics ), true ),
 			'moderation'             => array( __( 'Moderator action on your content', 'jetonomy' ), true ),
 			'flag_created'           => array( __( 'New report for moderators', 'jetonomy' ), false, __( 'Sent to moderators when content is reported. On or off follows Moderator action on your content.', 'jetonomy' ) ),
 			'flag_resolved'          => array( __( 'Your report was reviewed', 'jetonomy' ), true ),
