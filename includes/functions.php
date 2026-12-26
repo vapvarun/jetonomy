@@ -2387,7 +2387,7 @@ function member_notification_prefs( int $user_id ): array {
 		/* translators: %s: plural topic label. */
 		'vote_on_post'        => sprintf( __( 'Votes on your %s', 'jetonomy' ), jetonomy_label( 'topic', true, true ) ),
 		'accepted_answer'     => __( 'Your answer accepted', 'jetonomy' ),
-		'idea_status_changed' => __( 'Your idea roadmap status changed', 'jetonomy' ),
+		'idea_status_changed' => __( 'Status changes on your ideas', 'jetonomy' ),
 		'new_post_in_sub'     => __( 'New activity where you follow', 'jetonomy' ),
 		'badge_earned'        => __( 'Badge earned', 'jetonomy' ),
 		'join_request_result' => __( 'Your join request was answered', 'jetonomy' ),

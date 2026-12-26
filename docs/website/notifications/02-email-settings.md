@@ -25,7 +25,7 @@ Jetonomy ships with ten notification types. Each one sends email by default, or 
 | Reply to your reply | No |
 | @mention | Yes |
 | Answer accepted (Q&A) | Yes |
-| Idea roadmap status changed | Yes |
+| Status changes on your ideas | Yes |
 | New post in followed space | No |
 | Badge earned (Jetonomy Pro) | No |
 | Vote on your post | No |

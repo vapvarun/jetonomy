@@ -300,7 +300,7 @@ GET/PATCH/DELETE /categories/{id}        Get / update / delete (jetonomy_manage_
 GET          /tags                       List post tags
 POST         /tags                       Create a tag (jetonomy_manage_settings)
 PATCH/DELETE /tags/{id}                  Rename/re-slug, or delete and detach from every post
-GET          /leaderboards               Reputation ranking (period=all|month|week; month and week rank by points earned in that time)
+GET          /leaderboards               Reputation ranking (period=all|month|week; month and week rank by points earned in that time). Each row has `trust_level` and its name on this site, `trust_level_name` (since 2.2.3)
 GET/POST     /bookmarks                  List mine / toggle a bookmark
 DELETE       /bookmarks/{post_id}         Remove
 ```

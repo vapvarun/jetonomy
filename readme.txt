@@ -264,6 +264,14 @@ Each site in a Multisite network gets its own independent community. Network act
 
 == Changelog ==
 
+= 2.2.3 - January 2027 =
+
+Clearer notification settings, and level names in the mobile app.
+
+* Improve  - Notification settings use plain wording that speaks to the member, such as "Replies to your topics".
+* Improve  - The mobile app shows the level name beside each member on the leaderboard.
+* Dev      - `GET /leaderboards` sends `trust_level_name` for each member.
+
 = 2.2.2 - December 2026 =
 
 A demo community any site can show, category covers with a Cards layout, mature spaces, forums that close with a private community and follow their BuddyPress group, and faster lists on large communities.

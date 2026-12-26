@@ -52,7 +52,7 @@ The rows are:
 - Reply to your reply
 - Mention (@username)
 - Your answer accepted
-- Your idea roadmap status changed
+- Status changes on your ideas
 - New activity where you follow
 - Badge earned
 - Vote on your post

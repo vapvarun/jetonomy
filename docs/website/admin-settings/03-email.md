@@ -72,7 +72,7 @@ Each notification type has an independent toggle for both **web** (in-app bell) 
 | Reply to a reply you made | On | Off |
 | @mention | On | On |
 | Accepted answer (Q&A) | On | On |
-| Your idea roadmap status changed | On | On |
+| Status changes on your ideas | On | On |
 | New post in followed space | On | Off |
 | Badge earned | On | Off |
 | Vote on your post | On | Off |
