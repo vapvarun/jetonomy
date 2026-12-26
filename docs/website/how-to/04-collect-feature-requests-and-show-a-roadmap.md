@@ -93,7 +93,7 @@ There is no block or shortcode that embeds the roadmap board in a page, so link 
 ## Common questions
 
 **Who is told when I change a status?**
-The person who posted the idea gets a notification. You get none for your own ideas. They also get an email if they switched on **My idea roadmap status changed** under **Notification Preferences** on their profile. Email is off by default. You can change the default under **Jetonomy → Settings → Email → Notification Defaults**, on the **Your idea roadmap status changed** row.
+The person who posted the idea gets a notification. You get none for your own ideas. They also get an email if they switched on **Your idea roadmap status changed** under **Notification Preferences** on their profile. Email is off by default. You can change the default under **Jetonomy → Settings → Email → Notification Defaults**, on the **Your idea roadmap status changed** row.
 
 **Can guests see the roadmap?**
 Yes, in a public space. Guests can read it but cannot vote. In a private space only members can see it.

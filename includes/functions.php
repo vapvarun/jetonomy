@@ -2377,19 +2377,20 @@ function member_notification_prefs( int $user_id ): array {
 	$settings = $profile ? json_decode( $profile->settings ?? '{}', true ) : array();
 	$prefs    = is_array( $settings['notifications'] ?? null ) ? $settings['notifications'] : array();
 	$defaults = get_option( 'jetonomy_settings', array() )['notification_defaults'] ?? array();
+	$replies  = jetonomy_label( 'reply', true, true );
 	$types    = array(
-		/* translators: %s: the plural reply label (e.g. Replies). */
-		'reply_to_post'       => sprintf( __( '%s to what I started', 'jetonomy' ), jetonomy_label( 'reply', true ) ),
-		/* translators: %s: the plural reply label (e.g. Replies). */
-		'reply_to_reply'      => sprintf( __( '%s to what I wrote', 'jetonomy' ), jetonomy_label( 'reply', true ) ),
-		'mention'             => __( '@Mention', 'jetonomy' ),
-		'vote_on_post'        => __( 'Votes on what I started', 'jetonomy' ),
-		'accepted_answer'     => __( 'Accepted answer', 'jetonomy' ),
-		'idea_status_changed' => __( 'My idea roadmap status changed', 'jetonomy' ),
-		'new_post_in_sub'     => __( 'Posted where you follow', 'jetonomy' ),
+		/* translators: 1: reply label (e.g. "Reply"). 2: the item replied to, lowercase (e.g. "topic" or "reply"). */
+		'reply_to_post'       => upper_first( sprintf( __( '%1$s to your %2$s', 'jetonomy' ), $replies, jetonomy_label( 'topic', true, true ) ) ),
+		/* translators: 1: reply label (e.g. "Reply"). 2: the item replied to, lowercase (e.g. "topic" or "reply"). */
+		'reply_to_reply'      => upper_first( sprintf( __( '%1$s to your %2$s', 'jetonomy' ), $replies, $replies ) ),
+		'mention'             => __( 'Mention (@username)', 'jetonomy' ),
+		/* translators: %s: plural topic label. */
+		'vote_on_post'        => sprintf( __( 'Votes on your %s', 'jetonomy' ), jetonomy_label( 'topic', true, true ) ),
+		'accepted_answer'     => __( 'Your answer accepted', 'jetonomy' ),
+		'idea_status_changed' => __( 'Your idea roadmap status changed', 'jetonomy' ),
+		'new_post_in_sub'     => __( 'New activity where you follow', 'jetonomy' ),
 		'badge_earned'        => __( 'Badge earned', 'jetonomy' ),
-		/* translators: %s: singular space label, lowercase. */
-		'join_request_result' => sprintf( __( 'Answer to my request to join a %s', 'jetonomy' ), space_label( false, true ) ),
+		'join_request_result' => __( 'Your join request was answered', 'jetonomy' ),
 	);
 	if ( messaging_active() ) {
 		$types['message'] = __( 'Private message', 'jetonomy' );

@@ -190,7 +190,7 @@ class Community_Notification_Contract {
 		$spaces  = \Jetonomy\space_label( true, true );
 		$defs    = array(
 			'new_post_in_sub'     => array(
-				'label'       => \Jetonomy\upper_first( __( 'Posted where you follow', 'jetonomy' ) ),
+				'label'       => \Jetonomy\upper_first( __( 'New activity where you follow', 'jetonomy' ) ),
 				'description' => __( 'Something new was posted where you follow.', 'jetonomy' ),
 			),
 			'reply_to_post'       => array(

@@ -601,7 +601,7 @@ class Admin {
 			'mention'                => array( __( 'Mention (@username)', 'jetonomy' ), true ),
 			'accepted_answer'        => array( __( 'Your answer accepted', 'jetonomy' ), true ),
 			'idea_status_changed'    => array( __( 'Your idea roadmap status changed', 'jetonomy' ), true ),
-			'new_post_in_sub'        => array( __( 'Posted where you follow', 'jetonomy' ), true ),
+			'new_post_in_sub'        => array( __( 'New activity where you follow', 'jetonomy' ), true ),
 			'badge_earned'           => array( __( 'Badge earned', 'jetonomy' ), true ),
 			// Sent by Jetonomy Pro's Site announcements when an announcement is pinned. Email is off unless the member or owner turns it on.
 			'announcement'           => array( __( 'Site announcements', 'jetonomy' ), true ),

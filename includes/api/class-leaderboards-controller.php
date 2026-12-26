@@ -94,9 +94,9 @@ class Leaderboards_Controller extends Base_Controller {
 		// jetonomy_leaderboard_items enrichment filter below runs on every
 		// response, cached or not, so host-plugin rows never freeze.
 		$lb_cacheable = ! has_filter( 'jetonomy_users_query_args' );
-		// "v2" key: the board excludes reputation <= 0, and TTL-only keys have no bust path,
-		// so bumping the key is how an upgraded site stops serving a stale page and total.
-		$lb_cache_key = "lb:v2:{$period}:{$limit}:{$offset}";
+		// Versioned key: TTL-only keys have no bust path, so bump it when a row's shape or the
+		// population changes (v3 added trust_level_name) and an upgraded site drops stale pages.
+		$lb_cache_key = "lb:v3:{$period}:{$limit}:{$offset}";
 		if ( $lb_cacheable ) {
 			$cached = \Jetonomy\Cache::get( $lb_cache_key );
 			if ( is_array( $cached ) && isset( $cached['items'], $cached['total'] ) ) {
@@ -187,6 +187,7 @@ class Leaderboards_Controller extends Base_Controller {
 				'post_count'       => (int) $leader->post_count,
 				'reply_count'      => (int) $leader->reply_count,
 				'trust_level'      => (int) $leader->trust_level,
+				'trust_level_name' => \Jetonomy\Trust\Trust_Levels::name( (int) $leader->trust_level ),
 				'last_seen_at'     => $lb_profile ? $lb_profile->last_seen_at : null,
 				'last_seen_at_gmt' => \Jetonomy\to_iso8601_z( $lb_profile ? $lb_profile->last_seen_at : null ),
 			);

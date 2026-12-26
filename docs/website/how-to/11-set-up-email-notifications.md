@@ -53,7 +53,7 @@ The rows are:
 - Mention (@username)
 - Your answer accepted
 - Your idea roadmap status changed
-- Posted where you follow
+- New activity where you follow
 - Badge earned
 - Vote on your post
 - Reaction on your post

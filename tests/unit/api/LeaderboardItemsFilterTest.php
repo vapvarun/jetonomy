@@ -45,6 +45,7 @@ class LeaderboardItemsFilterTest extends WP_UnitTestCase {
 		$this->assertNotEmpty( $data['data'] );
 		foreach ( (array) $data['data'] as $row ) {
 			$this->assertSame( 'gold', $row['wb_gam_level'] ?? null, 'Filter-injected key must survive to the response' );
+			$this->assertSame( \Jetonomy\Trust\Trust_Levels::name( (int) $row['trust_level'] ), $row['trust_level_name'] );
 		}
 	}
 }
