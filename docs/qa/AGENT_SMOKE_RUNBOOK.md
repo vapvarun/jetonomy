@@ -202,7 +202,7 @@ At walk end, archive the diff window to `docs/qa/.debug-log-<release_version>-<r
 **Depth note:** infrastructure check with one role; refusal is covered by the idempotency check.
 
 ### A3 - Pro pairs cleanly (if Pro is also being installed)
-**Covers:** includes/class-jetonomy.php, includes/integrations/class-companion-registry.php, includes/integrations/class-companion-installer.php, includes/integrations/views/companion-cards.php
+**Covers:** includes/class-jetonomy.php, includes/integrations/class-companion-registry.php, includes/integrations/class-companion-installer.php, includes/integrations/views/companion-cards.php, includes/integrations/class-collection-offer.php, includes/integrations/class-product-pages.php, includes/integrations/free-vs-pro.php
 **Verified:** 11e21b47 pro:05e4a11
 **What to verify:** activating Pro on top of free does not fatal, adds Pro-only tables, and both version constants agree.
 
