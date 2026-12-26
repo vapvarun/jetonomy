@@ -82,7 +82,7 @@ Every webhook delivers a JSON body with this structure:
 
 `text` is the event as one readable line, with a link where there is one. `data` depends on the event.
 
-The `data` object varies by event type. All events include `event`, `timestamp`, and `site_url`.
+The `data` object varies by event type. All events include `event`, `timestamp`, `text` and `data`.
 
 ## Verifying Payloads
 
