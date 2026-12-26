@@ -55,6 +55,8 @@ The free plugin supports invisible CAPTCHA (Google reCAPTCHA v3 or Cloudflare Tu
 **What is the difference between free and Pro?**
 The free plugin delivers the full community (spaces, discussions, moderation, trust, search, integrations, mobile API). Jetonomy Pro adds extensions such as private messaging, polls, reactions, custom badges, advanced moderation, analytics, webhooks, and AI. See [Getting Started with Pro](../pro-features/00-getting-started-pro.md).
 
+To compare them on your own site, open **Jetonomy → Settings → Free vs Pro**. It shows which edition fits common situations and a table of features. The tab shows only while Jetonomy Pro is not active. If Pro is installed but switched off, it offers **Activate**.
+
 **How do I activate my license and turn on Pro extensions?**
 Paste your key under Jetonomy -> Settings -> License and click Activate, then enable each extension you want on the Extensions tab. See [Getting Started with Pro](../pro-features/00-getting-started-pro.md) and [License](../admin-settings/14-license.md).
 
