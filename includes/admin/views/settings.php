@@ -14,13 +14,14 @@ $jetonomy_schema = \Jetonomy\Settings::schema();
 ?>
 <div class="wrap jetonomy-admin">
 	<?php
-	// Screen-reader page heading + the WP notice anchor. Without `.wp-header-end`
+	// Page heading + the WP notice anchor. Without `.wp-header-end`
 	// WordPress core relocates admin notices to just after the first <h2> it
 	// finds, which on the Integrations tab is the family-header title — so the
 	// "settings saved" / companion notice rendered inside `.jt-fam-header__body`.
 	// Anchoring here keeps every tab's notices at the top of the page.
 	?>
-	<h1 class="screen-reader-text"><?php /* translators: %s: product name shown in wp-admin (default "Jetonomy"). */ echo esc_html( sprintf( __( '%s Settings', 'jetonomy' ), \Jetonomy\Admin\Admin::brand_name() ) ); ?></h1>
+	<h1><?php esc_html_e( 'Settings', 'jetonomy' ); ?></h1>
+	<p class="jt-settings-intro"><?php esc_html_e( 'How your community looks, who can do what, and what it emails.', 'jetonomy' ); ?></p>
 	<hr class="wp-header-end">
 	<?php
 	ob_start();
@@ -85,7 +86,7 @@ $jetonomy_schema = \Jetonomy\Settings::schema();
 	// BuddyPress broadcast / comment-bridge toggles inside it render only when
 	// BP Groups is active.
 	$tab_icons['integrations']  = 'dashicons-networking';
-	$tab_labels['integrations'] = __( 'Integrations', 'jetonomy' );
+	$tab_labels['integrations'] = __( 'Add-ons', 'jetonomy' );
 	?>
 
 	<?php settings_errors(); ?>
@@ -529,7 +530,7 @@ $jetonomy_schema = \Jetonomy\Settings::schema();
 					<p class="jt-settings-card__desc"><?php /* translators: %s: member label, singular, lowercase (e.g. "member"). */ echo esc_html( sprintf( __( 'A %s needs every figure in a row. A figure left at 0 is not checked. Levels go up automatically and never down; you can lower one by hand on the Users screen.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', false, true ) ) ); ?></p>
 					<p class="jt-settings-card__desc"><?php esc_html_e( "Level 3's moderation powers only apply to roles you gave those capabilities without Moderate (queue, flags, bans). Moderators (Editor by default) are not held to trust levels.", 'jetonomy' ); ?></p>
 				</div>
-				<table class="wp-list-table widefat fixed jt-settings-matrix" style="margin:0;border:none;box-shadow:none;border-radius:0;">
+				<table class="wp-list-table widefat fixed jt-settings-matrix jt-trust-table" style="margin:0;border:none;box-shadow:none;border-radius:0;">
 					<thead>
 						<tr>
 							<th><?php esc_html_e( 'Level', 'jetonomy' ); ?></th>
@@ -1003,7 +1004,7 @@ $jetonomy_schema = \Jetonomy\Settings::schema();
 				<?php
 				$tmpl_types = $email_types;
 				?>
-				<table class="widefat striped jetonomy-email-templates-table jt-settings-matrix" style="margin-top:12px;">
+				<table class="widefat jetonomy-email-templates-table jt-settings-matrix">
 					<thead>
 						<tr>
 							<th class="jt-col-l"><?php esc_html_e( 'Notification', 'jetonomy' ); ?></th>
@@ -1636,83 +1637,7 @@ $jetonomy_schema = \Jetonomy\Settings::schema();
 
 		<?php elseif ( 'free-vs-pro' === $active_tab && ! defined( 'JETONOMY_PRO_VERSION' ) ) : ?>
 
-			<!-- Hero -->
-			<div class="jt-settings-card" style="background: linear-gradient(135deg, var(--jt-admin-pro-light, #EDE9FE), var(--jt-admin-warn-light, #FEF3C7)); border: none;">
-				<div style="text-align: center; padding: 12px 0;">
-					<h2 style="margin: 0 0 8px; font-size: 22px; color: var(--jt-admin-text, #1F2937);"><?php esc_html_e( 'Unlock Pro Extensions', 'jetonomy' ); ?></h2>
-					<p style="margin: 0 0 16px; color: var(--jt-admin-text-2, #4B5563); font-size: 14px; max-width: 520px; margin-left: auto; margin-right: auto;">
-						<?php esc_html_e( 'Your community is growing. Give it reactions, messaging, polls, analytics, badges, webhooks, and more. Each feature is an independent module you enable only when you need it.', 'jetonomy' ); ?>
-					</p>
-					<?php // No price or coupon in a translatable string: prices change, translations do not. ?>
-					<a href="<?php echo esc_url( \Jetonomy\Admin\Admin::PRO_URL ); ?>" class="button button-primary button-hero" target="_blank" rel="noopener noreferrer" style="font-size: 14px; padding: 8px 28px;">
-						<?php esc_html_e( 'View pricing', 'jetonomy' ); ?>
-					</a>
-				</div>
-			</div>
-
-			<!-- Free vs Pro table: Pro rows come from Admin::pro_extensions(), checked against Pro's own list by Pro's QA run. -->
-			<div class="jt-settings-card">
-				<div class="jt-settings-card__head">
-					<p class="jt-settings-card__title"><?php esc_html_e( 'Free and Pro side by side', 'jetonomy' ); ?></p>
-					<p class="jt-settings-card__desc"><?php esc_html_e( 'Each Pro extension is independent. Enable only what you need. Disabled extensions load zero code.', 'jetonomy' ); ?></p>
-				</div>
-				<?php
-				$jt_free_rows = array(
-					/* translators: 1: plural space label. 2: plural topic label. 3: plural reply label (all lowercase). */
-					sprintf( __( '%1$s, %2$s and %3$s with voting and accepted answers', 'jetonomy' ), \Jetonomy\space_label( true ), \Jetonomy\jetonomy_label( 'topic', true, true ), \Jetonomy\jetonomy_label( 'reply', true, true ) ),
-					__( 'Trust levels and reputation', 'jetonomy' ),
-					__( 'Moderation queue, flags and bans', 'jetonomy' ),
-					__( 'Search, notifications and subscriptions', 'jetonomy' ),
-					__( 'Importers and the REST API', 'jetonomy' ),
-				);
-				$jt_yes       = '<span class="dashicons dashicons-yes" aria-hidden="true"></span><span class="screen-reader-text">' . esc_html__( 'Included', 'jetonomy' ) . '</span>';
-				$jt_no        = '<span aria-hidden="true">&#8211;</span><span class="screen-reader-text">' . esc_html__( 'Not included', 'jetonomy' ) . '</span>';
-				?>
-				<table class="widefat striped jt-fvp-table"><!-- jetonomy-audit-table-ok: static read-only comparison of shipped features, no data rows -->
-					<caption class="screen-reader-text"><?php esc_html_e( 'What Jetonomy Free and Jetonomy Pro include', 'jetonomy' ); ?></caption>
-					<thead>
-						<tr>
-							<th scope="col"><?php esc_html_e( 'Feature', 'jetonomy' ); ?></th>
-							<th scope="col" class="jt-fvp-table__col"><?php esc_html_e( 'Free', 'jetonomy' ); ?></th>
-							<th scope="col" class="jt-fvp-table__col"><?php esc_html_e( 'Pro', 'jetonomy' ); ?></th>
-						</tr>
-					</thead>
-					<tbody>
-						<?php foreach ( $jt_free_rows as $jt_row ) : ?>
-							<tr>
-								<th scope="row"><?php echo esc_html( $jt_row ); ?></th>
-								<td class="jt-fvp-table__col"><?php echo wp_kses_post( $jt_yes ); ?></td>
-								<td class="jt-fvp-table__col"><?php echo wp_kses_post( $jt_yes ); ?></td>
-							</tr>
-						<?php endforeach; ?>
-						<?php foreach ( \Jetonomy\Admin\Admin::pro_extensions() as $jt_ext ) : ?>
-							<tr>
-								<th scope="row"><strong><?php echo esc_html( $jt_ext['name'] ); ?></strong><span class="jt-fvp-table__desc"><?php echo esc_html( $jt_ext['desc'] ); ?></span></th>
-								<td class="jt-fvp-table__col"><?php echo wp_kses_post( $jt_no ); ?></td>
-								<td class="jt-fvp-table__col"><?php echo wp_kses_post( $jt_yes ); ?></td>
-							</tr>
-						<?php endforeach; ?>
-					</tbody>
-				</table>
-				<p class="jt-fvp-links">
-					<a class="button button-primary" href="<?php echo esc_url( \Jetonomy\Admin\Admin::PRO_URL ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'View pricing', 'jetonomy' ); ?><span class="screen-reader-text"> <?php esc_html_e( '(opens in a new tab)', 'jetonomy' ); ?></span></a>
-					<a class="button" href="https://github.com/vapvarun/jetonomy/tree/HEAD/docs/website/pro-features" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Read the Pro docs', 'jetonomy' ); ?><span class="screen-reader-text"> <?php esc_html_e( '(opens in a new tab)', 'jetonomy' ); ?></span></a>
-				</p>
-			</div>
-
-			<div class="jt-settings-card" id="jt-pro-faq">
-				<div class="jt-settings-card__head">
-					<p class="jt-settings-card__title"><?php esc_html_e( 'Questions', 'jetonomy' ); ?></p>
-				</div>
-				<dl class="jt-pro-faq">
-					<dt><?php esc_html_e( 'What happens if my licence lapses?', 'jetonomy' ); ?></dt>
-					<dd><?php esc_html_e( 'Everything keeps working. The licence only brings updates.', 'jetonomy' ); ?></dd>
-					<dt><?php esc_html_e( 'Do I lose anything if I switch Pro off?', 'jetonomy' ); ?></dt>
-					<dd><?php esc_html_e( 'No. Your community, its content and its attachments stay. Only the Pro features pause until Pro is back on.', 'jetonomy' ); ?></dd>
-					<dt><?php esc_html_e( 'Can I hide these suggestions?', 'jetonomy' ); ?></dt>
-					<dd><?php esc_html_e( 'Yes. Dismiss any card for yourself, or turn off "Show Pro suggestions" under Settings > General to hide them for every admin.', 'jetonomy' ); ?></dd>
-				</dl>
-			</div>
+			<?php \Jetonomy\Integrations\Product_Pages::render_free_vs_pro( \Jetonomy\Admin\Admin::PRO_URL ); ?>
 
 		<?php elseif ( 'license' === $active_tab && defined( 'JETONOMY_PRO_VERSION' ) ) : ?>
 

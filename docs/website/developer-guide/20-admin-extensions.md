@@ -317,7 +317,7 @@ add_filter( 'jetonomy_admin_footer_text', function( string $text ): string {
 
 ## Wbcom Companion Catalog
 
-The **Jetonomy → Settings → Integrations** tab shows a card grid of companion Wbcom plugins (see [Wbcom Stack Install](../admin-settings/16-wbcom-stack-install.md) for the customer-facing walkthrough). The catalog itself is filterable, so a third-party plugin - or a Pro extension - can add its own card without touching core:
+The **Jetonomy → Settings → Add-ons** tab shows a card grid of companion Wbcom plugins (see [Wbcom Stack Install](../admin-settings/16-wbcom-stack-install.md) for the customer-facing walkthrough). The catalog itself is filterable, so a third-party plugin - or a Pro extension - can add its own card without touching core:
 
 ```php
 add_filter( 'jetonomy_companions', function( array $companions ): array {

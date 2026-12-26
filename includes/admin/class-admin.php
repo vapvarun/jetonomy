@@ -27,7 +27,7 @@ use function Jetonomy\now;
 class Admin {
 
 	/** Jetonomy Pro's product page; the only place a Pro promo links off site. */
-	public const PRO_URL = 'https://store.wbcomdesigns.com/jetonomy-pro/';
+	public const PRO_URL = 'https://wbcomdesigns.com/downloads/jetonomy-pro/';
 
 	/** User meta: the Pro promo ids this admin dismissed (array). Removed on uninstall with every jetonomy_ key. */
 	private const PROMO_DISMISS_META = 'jetonomy_dismissed_promos';
@@ -261,6 +261,10 @@ class Admin {
 			'jetonomy-settings',
 			array( $this, 'render_settings' )
 		);
+		\Jetonomy\Integrations\Product_Pages::add_tab_to_menu( 'jetonomy', 'jetonomy_manage_settings', __( 'Add-ons', 'jetonomy' ), 'jetonomy-settings', 'integrations' );
+		if ( ! defined( 'JETONOMY_PRO_VERSION' ) ) {
+			\Jetonomy\Integrations\Product_Pages::add_tab_to_menu( 'jetonomy', 'jetonomy_manage_settings', __( 'Free vs Pro', 'jetonomy' ), 'jetonomy-settings', 'free-vs-pro' );
+		}
 
 		// Pro-only subpages — only show when Pro is active.
 		if ( defined( 'JETONOMY_PRO_VERSION' ) ) {

@@ -3,14 +3,15 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Jetonomy 1.6.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/jetonomy\n"
-"POT-Creation-Date: 2026-12-24T18:45:13+00:00\n"
+"Report-Msgid-Bugs-To: https://wbcomdesigns.com/support/#submit-ticket-"
+"section\n"
+"POT-Creation-Date: 2026-12-26T09:13:49+00:00\n"
 "PO-Revision-Date: 2026-06-28 11:51:58+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
 "Language: ko\n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=utf-8\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Poedit-Country: United States\n"
@@ -23,10 +24,6 @@ msgstr ""
 "X-Textdomain-Support: yes\n"
 "X-Generator: grunt-wp-i18n 1.0.4\n"
 
-#: assets/js/admin-common.js:116
-msgid "2"
-msgstr "2"
-
 #. Plugin Name of the plugin
 #: jetonomy.php includes/admin/class-admin.php:116 includes/functions.php:2663
 msgid "Jetonomy"
@@ -34,8 +31,8 @@ msgstr "Jetonomy"
 
 #. Plugin URI of the plugin
 #: jetonomy.php
-msgid "https://store.wbcomdesigns.com/jetonomy/"
-msgstr "https://store.wbcomdesigns.com/jetonomy/"
+msgid "https://wbcomdesigns.com/downloads/jetonomy/"
+msgstr ""
 
 #. Description of the plugin
 #: jetonomy.php
@@ -94,7 +91,7 @@ msgid "MasterStudy"
 msgstr "MasterStudy"
 
 #: includes/adapters/class-adapter-registry.php:62
-#: includes/integrations/class-companion-registry.php:86
+#: includes/integrations/class-companion-registry.php:85
 msgid "Learnomy"
 msgstr "Learnomy"
 
@@ -141,7 +138,7 @@ msgid "Ollama returned invalid JSON."
 msgstr "Ollama가 잘못된 JSON을 반환했어요."
 
 #: includes/adapters/class-pmpro-adapter.php:140
-#: includes/admin/views/settings.php:535
+#: includes/admin/views/settings.php:536
 #: includes/integrations/class-buddypress.php:1276
 msgid "Level"
 msgstr "레벨"
@@ -572,7 +569,7 @@ msgstr "커뮤니티 링크를 복구했어요."
 
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
 #: includes/admin/ajax/class-setup-handler.php:65
-#: includes/admin/views/settings.php:73
+#: includes/admin/views/settings.php:74
 #: includes/admin/views/setup-wizard.php:200
 #: includes/admin/views/space-edit.php:42 includes/class-abilities.php:408
 #: includes/class-abilities.php:710 assets/js/setup-wizard.js:152
@@ -602,11 +599,11 @@ msgstr "%1$s이(가) 생성되었어요. 주소는 %2$s예요."
 
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
 #: includes/admin/ajax/class-spaces-handler.php:393
-#: includes/admin/class-admin.php:1543 includes/admin/class-admin.php:1985
+#: includes/admin/class-admin.php:1547 includes/admin/class-admin.php:1989
 #: includes/api/class-base-controller.php:98
 #: includes/api/class-spaces-controller.php:366
 #: includes/api/class-spaces-controller.php:385
-#: includes/class-abilities.php:2949 includes/models/class-reply.php:659
+#: includes/class-abilities.php:2950 includes/models/class-reply.php:659
 #: includes/models/class-reply.php:663 includes/models/class-reply.php:738
 #: includes/models/class-reply.php:742
 #: includes/models/class-space-member.php:383
@@ -650,7 +647,7 @@ msgstr "필수 항목이 비어 있어요."
 
 #: includes/admin/ajax/class-spaces-handler.php:483
 #: includes/api/class-spaces-controller.php:1139
-#: includes/class-abilities.php:2598 includes/models/class-blocked-user.php:77
+#: includes/class-abilities.php:2599 includes/models/class-blocked-user.php:77
 #: templates/views/user-profile.php:20
 msgid "User not found."
 msgstr "사용자를 찾을 수 없어요."
@@ -939,7 +936,7 @@ msgid "System"
 msgstr "시스템"
 
 #: includes/admin/class-activity-list-table.php:276
-#: includes/admin/class-admin.php:1746
+#: includes/admin/class-admin.php:1750
 #: includes/admin/class-revisions-list-table.php:362
 #: includes/admin/views/dashboard.php:176
 #: includes/admin/views/revisions.php:162
@@ -1153,7 +1150,7 @@ msgid "Moderation"
 msgstr "운영"
 
 #: includes/admin/class-admin.php:212 includes/admin/class-admin.php:213
-#: includes/admin/views/activity.php:41 includes/admin/views/settings.php:388
+#: includes/admin/views/activity.php:41 includes/admin/views/settings.php:389
 #: includes/class-settings.php:922
 msgid "Activity Log"
 msgstr "활동 로그"
@@ -1174,108 +1171,117 @@ msgid "Import"
 msgstr "가져오기"
 
 #: includes/admin/class-admin.php:258 includes/admin/class-admin.php:259
-#: includes/admin/views/settings.php:104 includes/admin/views/space-edit.php:45
-#: includes/class-admin-bar.php:169 templates/partials/header.php:310
-#: templates/partials/icon-picker.php:134 templates/views/notifications.php:155
+#: includes/admin/views/settings.php:23 includes/admin/views/settings.php:105
+#: includes/admin/views/space-edit.php:45 includes/class-admin-bar.php:169
+#: templates/partials/header.php:310 templates/partials/icon-picker.php:134
+#: templates/views/notifications.php:155
 msgid "Settings"
 msgstr "설정"
 
-#: includes/admin/class-admin.php:269 includes/admin/class-admin.php:270
+#: includes/admin/class-admin.php:264 includes/admin/views/settings.php:89
+msgid "Add-ons"
+msgstr "추가 기능"
+
+#: includes/admin/class-admin.php:266 includes/admin/views/settings.php:121
+msgid "Free vs Pro"
+msgstr "무료 vs Pro"
+
+#: includes/admin/class-admin.php:273 includes/admin/class-admin.php:274
 msgid "Extensions"
 msgstr "확장 기능"
 
 #. translators: %s: product name shown in wp-admin (default "Jetonomy").
-#: includes/admin/class-admin.php:279 includes/admin/views/setup-wizard.php:39
+#: includes/admin/class-admin.php:283 includes/admin/views/setup-wizard.php:39
 #: includes/admin/views/setup-wizard.php:94
 #, php-format
 msgid "%s Setup"
 msgstr "%s 설정"
 
-#: includes/admin/class-admin.php:293
+#: includes/admin/class-admin.php:297
 msgid "Insufficient permissions."
 msgstr "권한이 충분하지 않아요."
 
-#: includes/admin/class-admin.php:317 includes/admin/class-admin.php:377
+#: includes/admin/class-admin.php:321 includes/admin/class-admin.php:381
 msgid "See what Pro adds"
 msgstr "Pro에서 추가되는 기능 보기"
 
-#: includes/admin/class-admin.php:319 includes/admin/views/moderation.php:402
+#: includes/admin/class-admin.php:323 includes/admin/views/moderation.php:402
 #: templates/partials/moderation/flag-card.php:196
 msgid "Dismiss"
 msgstr "닫기"
 
-#: includes/admin/class-admin.php:340 includes/admin/class-admin.php:360
-#: includes/admin/class-admin.php:374
+#: includes/admin/class-admin.php:344 includes/admin/class-admin.php:364
+#: includes/admin/class-admin.php:378
 msgid "PRO"
 msgstr "PRO"
 
-#: includes/admin/class-admin.php:393
+#: includes/admin/class-admin.php:397
 msgid "Emoji Reactions"
 msgstr "이모지 반응"
 
 #. translators: 1: topic label, plural, lowercase (e.g. "topics"). 2: reply label, plural, lowercase (e.g. "replies").
-#: includes/admin/class-admin.php:395
+#: includes/admin/class-admin.php:399
 #, php-format
 msgid "Like, love, and celebrate with Slack-style reactions on %1$s and %2$s."
 msgstr ""
 "%1$s 및 %2$s에 Slack 스타일 반응으로 좋아요, 사랑해요, 축하해요를 표현해 보세"
 "요."
 
-#: includes/admin/class-admin.php:398
+#: includes/admin/class-admin.php:402
 msgid "Private Messaging"
 msgstr "개인 메시지"
 
 #. translators: %s: member label, plural, lowercase (e.g. "members").
-#: includes/admin/class-admin.php:400
+#: includes/admin/class-admin.php:404
 #, php-format
 msgid "One-on-one and group conversations between community %s."
 msgstr "커뮤니티 %s 간의 1:1 및 그룹 대화예요."
 
-#: includes/admin/class-admin.php:403
+#: includes/admin/class-admin.php:407
 msgid "Polls"
 msgstr "투표"
 
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
-#: includes/admin/class-admin.php:405
+#: includes/admin/class-admin.php:409
 #, php-format
 msgid "Create polls within %s for community voting and decision-making."
 msgstr "%s 안에 투표를 만들어 커뮤니티의 의견을 모으고 결정을 내려 보세요."
 
-#: includes/admin/class-admin.php:408
+#: includes/admin/class-admin.php:412
 msgid "Analytics Dashboard"
 msgstr "분석 대시보드"
 
 #. translators: 1: the plural space label the site owner configured (e.g. spaces, groups). 2: topic label, lowercase (e.g. "topic").
-#: includes/admin/class-admin.php:410
+#: includes/admin/class-admin.php:414
 #, php-format
 msgid "Engagement graphs, user growth, top %1$s, %2$s trends, and CSV export."
 msgstr ""
 "참여도 그래프, 사용자 성장, 상위 %1$s, %2$s 추이, CSV 내보내기를 제공해요."
 
-#: includes/admin/class-admin.php:413
+#: includes/admin/class-admin.php:417
 msgid "Email Digests"
 msgstr "요약 메일"
 
-#: includes/admin/class-admin.php:414
+#: includes/admin/class-admin.php:418
 msgid ""
 "Daily and weekly email digests of community activity for subscribed users."
 msgstr "구독한 사용자에게 커뮤니티 활동의 일간 및 주간 요약 메일을 발송해요."
 
-#: includes/admin/class-admin.php:417
+#: includes/admin/class-admin.php:421
 msgid "Web Push"
 msgstr "웹 푸시"
 
 #. translators: %s: reply label, plural, lowercase (e.g. "replies").
-#: includes/admin/class-admin.php:419
+#: includes/admin/class-admin.php:423
 #, php-format
 msgid "Browser push notifications for %s, mentions, and forum events."
 msgstr "%s, 멘션, 포럼 이벤트에 대한 브라우저 푸시 알림이에요."
 
-#: includes/admin/class-admin.php:422
+#: includes/admin/class-admin.php:426
 msgid "Webhooks"
 msgstr "웹훅"
 
-#: includes/admin/class-admin.php:423
+#: includes/admin/class-admin.php:427
 msgid ""
 "Fire HTTP POST requests to Zapier, Slack, n8n, or any endpoint on forum "
 "events."
@@ -1283,31 +1289,31 @@ msgstr ""
 "포럼 이벤트가 발생하면 Zapier, Slack, n8n 또는 원하는 엔드포인트로 HTTP POST "
 "요청을 전송해요."
 
-#: includes/admin/class-admin.php:426
+#: includes/admin/class-admin.php:430
 msgid "Reply by Email"
 msgstr "이메일로 답글 달기"
 
 #. translators: %s: member label, plural (e.g. "Members").
-#: includes/admin/class-admin.php:428
+#: includes/admin/class-admin.php:432
 #, php-format
 msgid "%s reply to notifications by email. No login required."
 msgstr "%s: 알림 이메일에 바로 답글을 보낼 수 있어요. 로그인은 필요 없어요."
 
-#: includes/admin/class-admin.php:431
+#: includes/admin/class-admin.php:435
 msgid "Custom Badges"
 msgstr "커스텀 배지"
 
-#: includes/admin/class-admin.php:432
+#: includes/admin/class-admin.php:436
 msgid ""
 "Create and auto-award custom badges based on community activity criteria."
 msgstr "커뮤니티 활동 기준에 따라 커스텀 배지를 만들고 자동으로 수여해요."
 
-#: includes/admin/class-admin.php:435 includes/admin/views/space-edit.php:59
+#: includes/admin/class-admin.php:439 includes/admin/views/space-edit.php:59
 msgid "Custom Fields"
 msgstr "커스텀 필드"
 
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
-#: includes/admin/class-admin.php:437
+#: includes/admin/class-admin.php:441
 #, php-format
 msgid ""
 "Add custom fields to %s and user profiles: text, select, checkbox, date, and "
@@ -1316,23 +1322,23 @@ msgstr ""
 "%s 및 사용자 프로필에 텍스트, 선택, 체크박스, 날짜 등의 커스텀 필드를 추가해"
 "요."
 
-#: includes/admin/class-admin.php:440
+#: includes/admin/class-admin.php:444
 msgid "Advanced Moderation"
 msgstr "고급 관리"
 
-#: includes/admin/class-admin.php:441
+#: includes/admin/class-admin.php:445
 msgid ""
 "Auto-moderation rules engine: keyword filters, regex, link limits, and spam "
 "scoring."
 msgstr ""
 "자동 관리 규칙 엔진: 키워드 필터, 정규식, 링크 제한, 스팸 점수를 지원해요."
 
-#: includes/admin/class-admin.php:444
+#: includes/admin/class-admin.php:448
 msgid "AI Assistant"
 msgstr "AI 어시스턴트"
 
 #. translators: 1: topic label, plural, lowercase. 2: reply label, plural, lowercase.
-#: includes/admin/class-admin.php:446
+#: includes/admin/class-admin.php:450
 #, php-format
 msgid ""
 "Spam and toxicity review, summaries and suggested answers for %1$s and %2$s, "
@@ -1341,12 +1347,12 @@ msgstr ""
 "선택한 AI 제공자를 통해 %1$s과(와) %2$s에 대한 스팸 및 유해성 검토, 요약, 추"
 "천 답변을 제공해요."
 
-#: includes/admin/class-admin.php:449
+#: includes/admin/class-admin.php:453
 msgid "Anonymous Posting"
 msgstr "익명 게시"
 
 #. translators: %s: member label, plural, lowercase (e.g. "members").
-#: includes/admin/class-admin.php:451
+#: includes/admin/class-admin.php:455
 #, php-format
 msgid ""
 "Let %s write without showing their name; only site owners can reveal the "
@@ -1355,22 +1361,22 @@ msgstr ""
 "%s이(가) 이름을 드러내지 않고 글을 쓸 수 있도록 해요. 작성자는 사이트 운영자"
 "만 확인할 수 있으며, 확인할 때마다 기록돼요."
 
-#: includes/admin/class-admin.php:454
+#: includes/admin/class-admin.php:458
 msgid "Site Announcements"
 msgstr "사이트 공지"
 
 #. translators: 1: topic label, singular, lowercase. 2: the plural space label, lowercase (e.g. "spaces").
-#: includes/admin/class-admin.php:456
+#: includes/admin/class-admin.php:460
 #, php-format
 msgid "Feature an important %1$s at the top of every one of your %2$s."
 msgstr "모든 %2$s 상단에 중요한 %1$s을(를) 강조해서 표시할 수 있어요."
 
-#: includes/admin/class-admin.php:459
+#: includes/admin/class-admin.php:463
 msgid "File Attachments"
 msgstr "파일 첨부"
 
 #. translators: 1: topic label, plural, lowercase. 2: reply label, plural, lowercase. 3: space label, singular, lowercase. 4: member label, plural, lowercase.
-#: includes/admin/class-admin.php:461
+#: includes/admin/class-admin.php:465
 #, php-format
 msgid ""
 "Attach images and files to %1$s and %2$s; files in a private %3$s are served "
@@ -1379,12 +1385,12 @@ msgstr ""
 "%1$s과(와) %2$s에 이미지와 파일을 첨부할 수 있어요. 비공개 %3$s의 파일은 해"
 "당 %4$s 멤버에게만 제공돼요."
 
-#: includes/admin/class-admin.php:464 includes/admin/views/settings.php:1538
+#: includes/admin/class-admin.php:468 includes/admin/views/settings.php:1539
 msgid "SEO Pro"
 msgstr "SEO Pro"
 
 #. translators: %s: the singular space label the site owner configured (e.g. space, group).
-#: includes/admin/class-admin.php:466
+#: includes/admin/class-admin.php:470
 #, php-format
 msgid ""
 "Per-%s meta titles, Open Graph, Twitter Cards, Schema.org, sitemap controls."
@@ -1392,11 +1398,11 @@ msgstr ""
 "%s별 메타 제목, Open Graph, Twitter Cards, Schema.org, 사이트맵 설정을 지원해"
 "요."
 
-#: includes/admin/class-admin.php:469 includes/admin/views/settings.php:1343
+#: includes/admin/class-admin.php:473 includes/admin/views/settings.php:1344
 msgid "White Label"
 msgstr "화이트 라벨"
 
-#: includes/admin/class-admin.php:470
+#: includes/admin/class-admin.php:474
 msgid ""
 "Replace Jetonomy branding: community name, footer text, and wp-admin menu "
 "label and icon."
@@ -1405,56 +1411,56 @@ msgstr ""
 "콘."
 
 #. translators: %s: topic label, lowercase (e.g. "topic").
-#: includes/admin/class-admin.php:550
+#: includes/admin/class-admin.php:554
 #, php-format
 msgid "Started a %s"
 msgstr "%s 작성을 시작했어요"
 
-#: includes/admin/class-admin.php:552
+#: includes/admin/class-admin.php:556
 msgid "Replied"
 msgstr "답글을 작성했어요"
 
-#: includes/admin/class-admin.php:554
+#: includes/admin/class-admin.php:558
 msgid "Voted"
 msgstr "투표했어요"
 
-#: includes/admin/class-admin.php:556
+#: includes/admin/class-admin.php:560
 msgid "Trust level changed"
 msgstr "신뢰 레벨이 변경됐어요"
 
-#: includes/admin/class-admin.php:558
+#: includes/admin/class-admin.php:562
 msgid "Approved content"
 msgstr "콘텐츠를 승인했어요"
 
-#: includes/admin/class-admin.php:560
+#: includes/admin/class-admin.php:564
 msgid "Trashed content"
 msgstr "콘텐츠를 휴지통으로 이동했어요"
 
-#: includes/admin/class-admin.php:562
+#: includes/admin/class-admin.php:566
 #: templates/partials/moderation/approval-card.php:90
 msgid "Marked as spam"
 msgstr "스팸으로 표시했어요"
 
-#: includes/admin/class-admin.php:564
+#: includes/admin/class-admin.php:568
 msgid "Reputation changed"
 msgstr "평판이 변경됐어요"
 
 #. translators: %s: space label, lowercase (e.g. "space").
-#: includes/admin/class-admin.php:567
+#: includes/admin/class-admin.php:571
 #, php-format
 msgid "Joined the %s"
 msgstr "%s에 참여했어요"
 
-#: includes/admin/class-admin.php:569
+#: includes/admin/class-admin.php:573
 msgid "Updated idea roadmap status"
 msgstr "아이디어 로드맵 상태를 업데이트했어요"
 
-#: includes/admin/class-admin.php:590
+#: includes/admin/class-admin.php:594
 msgid "Welcome: someone joined"
 msgstr "환영해요: 새 멤버가 가입했어요"
 
 #. translators: 1: reply label (e.g. "Reply"). 2: the item replied to, lowercase (e.g. "topic" or "reply").
-#: includes/admin/class-admin.php:592 includes/admin/class-admin.php:596
+#: includes/admin/class-admin.php:596 includes/admin/class-admin.php:600
 #: includes/notifications/class-community-notification-contract.php:198
 #: includes/notifications/class-community-notification-contract.php:203
 #, php-format
@@ -1462,13 +1468,13 @@ msgid "%1$s to your %2$s"
 msgstr "내 %2$s에 달린 %1$s"
 
 #. translators: 1: reply label (e.g. "Reply"). 2: singular topic label, lowercase.
-#: includes/admin/class-admin.php:594
+#: includes/admin/class-admin.php:598
 #, php-format
 msgid "%1$s in a %2$s you follow"
 msgstr "팔로우 중인 %2$s의 %1$s"
 
 #. translators: 1: singular topic label, lowercase. 2: singular reply label, lowercase.
-#: includes/admin/class-admin.php:594
+#: includes/admin/class-admin.php:598
 #, php-format
 msgid ""
 "Sent to followers who did not start the %1$s. On or off follows the %2$s "
@@ -1477,53 +1483,53 @@ msgstr ""
 "%1$s을(를) 시작하지 않은 팔로워에게 전송돼요. 켜짐/꺼짐 설정은 위의 %2$s 알림"
 "을 따라요."
 
-#: includes/admin/class-admin.php:597
+#: includes/admin/class-admin.php:601
 msgid "Mention (@username)"
 msgstr "멘션 (@username)"
 
-#: includes/admin/class-admin.php:598
+#: includes/admin/class-admin.php:602
 msgid "Your answer accepted"
 msgstr "내 답변이 채택됨"
 
-#: includes/admin/class-admin.php:599
+#: includes/admin/class-admin.php:603
 msgid "Your idea roadmap status changed"
 msgstr "내 아이디어의 로드맵 상태가 변경됨"
 
-#: includes/admin/class-admin.php:600 includes/functions.php:2389
+#: includes/admin/class-admin.php:604 includes/functions.php:2389
 #: includes/notifications/class-community-notification-contract.php:193
 msgid "Posted where you follow"
 msgstr "팔로우하는 곳에 게시됨"
 
-#: includes/admin/class-admin.php:601 includes/functions.php:2390
+#: includes/admin/class-admin.php:605 includes/functions.php:2390
 msgid "Badge earned"
 msgstr "배지 획득"
 
-#: includes/admin/class-admin.php:603
+#: includes/admin/class-admin.php:607
 #: includes/notifications/class-community-notification-contract.php:247
 msgid "Site announcements"
 msgstr "사이트 공지"
 
 #. translators: %s: singular topic label, lowercase.
-#: includes/admin/class-admin.php:605
+#: includes/admin/class-admin.php:609
 #, php-format
 msgid "Vote on your %s"
 msgstr "내 %s에 대한 투표"
 
 #. translators: %s: singular topic label, lowercase.
-#: includes/admin/class-admin.php:607
+#: includes/admin/class-admin.php:611
 #, php-format
 msgid "Reaction on your %s"
 msgstr "내 %s에 대한 반응"
 
-#: includes/admin/class-admin.php:608
+#: includes/admin/class-admin.php:612
 msgid "Moderator action on your content"
 msgstr "내 콘텐츠에 대한 운영자 조치"
 
-#: includes/admin/class-admin.php:609
+#: includes/admin/class-admin.php:613
 msgid "New report for moderators"
 msgstr "운영자용 새 신고"
 
-#: includes/admin/class-admin.php:609
+#: includes/admin/class-admin.php:613
 msgid ""
 "Sent to moderators when content is reported. On or off follows Moderator "
 "action on your content."
@@ -1531,26 +1537,26 @@ msgstr ""
 "콘텐츠가 신고되면 운영자에게 전송돼요. 켜짐/꺼짐 설정은 \"내 콘텐츠에 대한 운"
 "영자 조치\"를 따라요."
 
-#: includes/admin/class-admin.php:610
+#: includes/admin/class-admin.php:614
 msgid "Your report was reviewed"
 msgstr "내 신고가 검토됨"
 
 #. translators: %s: the singular space label the site owner configured (e.g. space, group).
-#: includes/admin/class-admin.php:612
+#: includes/admin/class-admin.php:616
 #, php-format
 msgid "%s join request"
 msgstr "%s 가입 요청"
 
-#: includes/admin/class-admin.php:613
+#: includes/admin/class-admin.php:617
 #: includes/notifications/class-notifier.php:1945
 msgid "Your join request was answered"
 msgstr "내 가입 요청에 대한 답변이 도착함"
 
-#: includes/admin/class-admin.php:614
+#: includes/admin/class-admin.php:618
 msgid "Confirm your email (new accounts)"
 msgstr "이메일 확인 (신규 계정)"
 
-#: includes/admin/class-admin.php:614
+#: includes/admin/class-admin.php:618
 msgid ""
 "The confirmation link is always added below your text. Placeholders here: "
 "{site} and {user}."
@@ -1558,28 +1564,28 @@ msgstr ""
 "확인 링크는 항상 작성한 텍스트 아래에 추가돼요. 여기에서 사용할 수 있는 자리 "
 "표시자는 {site}와 {user}예요."
 
-#: includes/admin/class-admin.php:615
+#: includes/admin/class-admin.php:619
 msgid "Verification reminder"
 msgstr "인증 알림"
 
 #. translators: %s: reply label, lowercase (e.g. "reply").
-#: includes/admin/class-admin.php:617
+#: includes/admin/class-admin.php:621
 #, php-format
 msgid "Emailed %s not posted"
 msgstr "이메일로 보낸 %s이(가) 게시되지 않음"
 
-#: includes/admin/class-admin.php:621 includes/functions.php:2395
+#: includes/admin/class-admin.php:625 includes/functions.php:2395
 msgid "Private message"
 msgstr "비공개 메시지"
 
 #. translators: %s: product name shown in wp-admin (default "Jetonomy").
-#: includes/admin/class-admin.php:652 includes/admin/class-admin.php:683
+#: includes/admin/class-admin.php:656 includes/admin/class-admin.php:687
 #, php-format
 msgid "%s:"
 msgstr "%s:"
 
 #. translators: %s: product name shown in wp-admin (default "Jetonomy").
-#: includes/admin/class-admin.php:653
+#: includes/admin/class-admin.php:657
 msgid ""
 "your community cannot be reached while permalinks are set to Plain. Visitors "
 "see the homepage instead."
@@ -1587,30 +1593,30 @@ msgstr ""
 "고유주소가 기본으로 설정되어 있으면 커뮤니티에 접속할 수 없어요. 방문자에게"
 "는 대신 홈페이지가 표시돼요."
 
-#: includes/admin/class-admin.php:655
+#: includes/admin/class-admin.php:659
 msgid "Choose a permalink structure"
 msgstr "고유주소 구조 선택"
 
-#: includes/admin/class-admin.php:673
+#: includes/admin/class-admin.php:677
 msgid "search highlighting and non-English text matching are limited"
 msgstr "검색어 강조와 영어가 아닌 텍스트 일치 검색이 제한돼요"
 
-#: includes/admin/class-admin.php:674
+#: includes/admin/class-admin.php:678
 msgid "link previews show only a plain link"
 msgstr "링크 미리보기에는 일반 링크만 표시돼요"
 
-#: includes/admin/class-admin.php:675
+#: includes/admin/class-admin.php:679
 msgid "a few number checks use a slower fallback"
 msgstr "일부 숫자 확인은 더 느린 대체 방식을 사용해요"
 
 #. translators: 1: a name (a PHP extension or a membership level). 2: what it limits, or what kind of level it is (e.g. Course, Group).
-#: includes/admin/class-admin.php:679 includes/models/class-access-rule.php:875
+#: includes/admin/class-admin.php:683 includes/models/class-access-rule.php:875
 #, php-format
 msgid "%1$s (%2$s)"
 msgstr "%1$s (%2$s)"
 
 #. translators: %s: list of missing PHP extensions with what each limits.
-#: includes/admin/class-admin.php:684
+#: includes/admin/class-admin.php:688
 #, php-format
 msgid ""
 "your server is missing: %s. Jetonomy keeps working; ask your host to enable "
@@ -1620,21 +1626,21 @@ msgstr ""
 "화를 요청해 주세요."
 
 #. translators: 1: reply label (e.g. "Reply"). 2: title of the topic the flagged reply belongs to.
-#: includes/admin/class-admin.php:832
+#: includes/admin/class-admin.php:836
 #, php-format
 msgid "%1$s on \"%2$s\""
 msgstr "\"%2$s\"의 %1$s"
 
-#: includes/admin/class-admin.php:965 includes/admin/views/settings.php:667
+#: includes/admin/class-admin.php:969 includes/admin/views/settings.php:668
 msgid "Only administrators can change the role capability mapping."
 msgstr "역할 권한 매핑은 관리자만 변경할 수 있어요."
 
-#: includes/admin/class-admin.php:975
+#: includes/admin/class-admin.php:979
 msgid "Role capabilities are back to the Jetonomy defaults."
 msgstr "역할 권한이 Jetonomy 기본값으로 되돌아갔어요."
 
 #. translators: 1: member label, plural (e.g. "Members"). 2: role name. 3: the Subscriber role name.
-#: includes/admin/class-admin.php:1021
+#: includes/admin/class-admin.php:1025
 #, php-format
 msgid ""
 "%1$s with the %2$s role now have the same access as the %3$s role. Their "
@@ -1644,23 +1650,23 @@ msgstr ""
 "인할 수 있으며, 체크를 켜거나 꺼서 바꿀 수 있습니다."
 
 #. translators: %s: plugin name.
-#: includes/admin/class-admin.php:1058
+#: includes/admin/class-admin.php:1062
 #, php-format
 msgid "Thank you for building your community with %s."
 msgstr "%s와(과) 함께 커뮤니티를 만들어 주셔서 감사해요."
 
-#: includes/admin/class-admin.php:1165
+#: includes/admin/class-admin.php:1169
 msgid "Community emails"
 msgstr "커뮤니티 이메일"
 
 #. translators: %s: product name shown in wp-admin (default "Jetonomy").
-#: includes/admin/class-admin.php:1169
+#: includes/admin/class-admin.php:1173
 #, php-format
 msgid "Pause all %s email notifications for this user."
 msgstr "이 사용자에게 보내는 모든 %s 이메일 알림을 일시 중지해요."
 
 #. translators: %s: product name shown in wp-admin (default "Jetonomy").
-#: includes/admin/class-admin.php:1171
+#: includes/admin/class-admin.php:1175
 #, php-format
 msgid ""
 "When enabled, the email verification reminder and other %s emails are "
@@ -1669,41 +1675,41 @@ msgstr ""
 "활성화하면 이메일 인증 안내와 기타 %s 이메일이 발송되지 않아요. 웹 알림에는 "
 "영향이 없어요."
 
-#: includes/admin/class-admin.php:1521
+#: includes/admin/class-admin.php:1525
 #: includes/api/class-spaces-controller.php:297
 msgid "Only site administrators can manage access rules here."
 msgstr "여기서는 사이트 관리자만 접근 규칙을 관리할 수 있어요."
 
-#: includes/admin/class-admin.php:1522 includes/admin/views/space-edit.php:44
+#: includes/admin/class-admin.php:1526 includes/admin/views/space-edit.php:44
 msgid "Access Rules"
 msgstr "접근 규칙"
 
 #. translators: %s: where the link returns to - the configured space label, or a specific space title.
-#: includes/admin/class-admin.php:1527 includes/admin/views/space-edit.php:37
+#: includes/admin/class-admin.php:1531 includes/admin/views/space-edit.php:37
 #: includes/integrations/class-fluent-community.php:837
 #: templates/views/new-post.php:59 templates/views/new-post.php:105
 #, php-format
 msgid "Back to %s"
 msgstr "%s(으)로 돌아가기"
 
-#: includes/admin/class-admin.php:1534
+#: includes/admin/class-admin.php:1538
 msgid "Sorry, you are not allowed to access this page."
 msgstr "죄송해요, 이 페이지에 접근할 권한이 없어요."
 
-#: includes/admin/class-admin.php:1662
+#: includes/admin/class-admin.php:1666
 msgid "Entries per page"
 msgstr "페이지당 항목 수"
 
-#: includes/admin/class-admin.php:1694 includes/admin/class-admin.php:1785
+#: includes/admin/class-admin.php:1698 includes/admin/class-admin.php:1789
 msgid "You do not have sufficient permissions to access this page."
 msgstr "이 페이지에 접근할 권한이 없어요."
 
-#: includes/admin/class-admin.php:1719
+#: includes/admin/class-admin.php:1723
 msgid "You do not have sufficient permissions to export activity."
 msgstr "활동 내역을 내보낼 권한이 없어요."
 
 #. translators: 1: reply label (e.g. "Reply"). 2: parent post title.
-#: includes/admin/class-admin.php:1843
+#: includes/admin/class-admin.php:1847
 #: includes/admin/class-revisions-list-table.php:310
 #, php-format
 msgid "%1$s to: %2$s"
@@ -2088,8 +2094,7 @@ msgstr "%s 필터"
 msgid "%s username or email"
 msgstr "%s 사용자 이름 또는 이메일"
 
-#. translators: %s: the Space label, plural (e.g. "Spaces").
-#. translators: %s: the Category label, plural (e.g. "Categories").
+#. translators: %s: the Space or Category label, plural (e.g. "Spaces").
 #: includes/admin/views/community-media.php:41
 #: includes/admin/views/content.php:70 includes/admin/views/spaces.php:172
 #, php-format
@@ -2139,7 +2144,7 @@ msgstr "(제목 없음)"
 #: includes/admin/views/moderation.php:501
 #: includes/api/class-moderation-controller.php:907
 #: includes/api/class-moderation-controller.php:919
-#: includes/class-abilities.php:2530 includes/class-author.php:77
+#: includes/class-abilities.php:2531 includes/class-author.php:77
 #: templates/partials/moderation/flag-card.php:69
 #: templates/views/edit-profile.php:288 templates/views/moderation.php:364
 #: templates/views/moderation.php:573
@@ -2463,7 +2468,7 @@ msgid "User"
 msgstr "사용자"
 
 #: includes/admin/views/dashboard.php:135
-#: includes/admin/views/dashboard.php:179 includes/admin/views/settings.php:811
+#: includes/admin/views/dashboard.php:179 includes/admin/views/settings.php:812
 #: includes/class-privacy.php:657
 msgid "Action"
 msgstr "활동"
@@ -2902,8 +2907,8 @@ msgstr "지금 검토를 기다리는 항목이 없어요: %s"
 #: includes/admin/views/moderation.php:241
 #: includes/admin/views/moderation.php:355
 #: includes/admin/views/moderation.php:484
-#: includes/admin/views/settings.php:1012
-#: includes/admin/views/settings.php:1046
+#: includes/admin/views/settings.php:1013
+#: includes/admin/views/settings.php:1047
 #: includes/admin/views/space-edit.php:297
 #: includes/admin/views/space-edit.php:425
 #: includes/admin/views/space-edit.php:578
@@ -3103,72 +3108,62 @@ msgstr ""
 "%1$s과(와) %2$s의 모든 편집을 최신순으로 보여 드려요. 제목을 클릭하면 각 버전"
 "과 변경된 내용을 확인할 수 있어요."
 
-#. translators: %s: product name shown in wp-admin (default "Jetonomy").
-#: includes/admin/views/settings.php:23
-#, php-format
-msgid "%s Settings"
-msgstr "%s 설정"
+#: includes/admin/views/settings.php:24
+msgid "How your community looks, who can do what, and what it emails."
+msgstr "커뮤니티의 디자인, 권한, 발송 이메일."
 
-#: includes/admin/views/settings.php:74
+#: includes/admin/views/settings.php:75
 msgid "Permissions"
 msgstr "권한"
 
-#: includes/admin/views/settings.php:75 includes/admin/views/settings.php:935
-#: includes/admin/views/settings.php:957 includes/class-abilities.php:413
+#: includes/admin/views/settings.php:76 includes/admin/views/settings.php:936
+#: includes/admin/views/settings.php:958 includes/class-abilities.php:413
 #: includes/class-blocks.php:912 templates/views/edit-profile.php:200
 #: templates/views/subscriptions.php:44
 msgid "Email"
 msgstr "이메일"
 
-#: includes/admin/views/settings.php:76 includes/class-abilities.php:414
+#: includes/admin/views/settings.php:77 includes/class-abilities.php:414
 msgid "Appearance"
 msgstr "외관"
 
-#: includes/admin/views/settings.php:77 includes/class-abilities.php:416
+#: includes/admin/views/settings.php:78 includes/class-abilities.php:416
 msgid "SEO"
 msgstr "SEO"
 
-#: includes/admin/views/settings.php:78 includes/class-abilities.php:415
+#: includes/admin/views/settings.php:79 includes/class-abilities.php:415
 msgid "Anti-Spam"
 msgstr "스팸 방지"
 
-#: includes/admin/views/settings.php:88
-msgid "Integrations"
-msgstr "연동"
-
-#: includes/admin/views/settings.php:107
+#: includes/admin/views/settings.php:108
 msgid "Settings navigation"
 msgstr "설정 탐색"
 
-#: includes/admin/views/settings.php:120
-msgid "Free vs Pro"
-msgstr "무료 vs Pro"
-
-#: includes/admin/views/settings.php:126
+#: includes/admin/views/settings.php:127
 msgid "License"
 msgstr "라이선스"
 
-#: includes/admin/views/settings.php:131
+#: includes/admin/views/settings.php:132
 msgid "Advanced"
 msgstr "고급"
 
-#: includes/admin/views/settings.php:150 includes/class-abilities.php:226
+#: includes/admin/views/settings.php:151 includes/class-abilities.php:226
 msgid "Community Setup"
 msgstr "커뮤니티 설정"
 
-#: includes/admin/views/settings.php:151
+#: includes/admin/views/settings.php:152
 msgid "Core settings for your community URL and content types."
 msgstr "커뮤니티 URL과 콘텐츠 유형에 대한 기본 설정이에요."
 
-#: includes/admin/views/settings.php:155
+#: includes/admin/views/settings.php:156
 msgid "Community Base URL"
 msgstr "커뮤니티 기본 URL"
 
-#: includes/admin/views/settings.php:162
+#: includes/admin/views/settings.php:163
 msgid "Community Title"
 msgstr "커뮤니티 제목"
 
-#: includes/admin/views/settings.php:164 includes/class-blocks.php:626
+#: includes/admin/views/settings.php:165 includes/class-blocks.php:626
 #: includes/class-nav-menus.php:96 includes/class-settings.php:905
 #: includes/class-template-loader.php:47 includes/functions.php:60
 #: includes/functions.php:81
@@ -3176,28 +3171,28 @@ msgstr "커뮤니티 제목"
 msgid "Community"
 msgstr "커뮤니티"
 
-#: includes/admin/views/settings.php:165
+#: includes/admin/views/settings.php:166
 msgid "Displayed as the main heading on the community home page."
 msgstr "커뮤니티 홈 페이지의 메인 제목으로 표시돼요."
 
-#: includes/admin/views/settings.php:169 includes/class-settings.php:907
+#: includes/admin/views/settings.php:170 includes/class-settings.php:907
 msgid "Terms of Service URL"
 msgstr "서비스 이용약관 URL"
 
 #. translators: %s: member label, plural, lowercase (e.g. "members").
-#: includes/admin/views/settings.php:172
+#: includes/admin/views/settings.php:173
 #, php-format
 msgid ""
 "Shown to %s before they sign up in the mobile app. Leave empty if you have "
 "none."
 msgstr "모바일 앱에서 가입하기 전에 %s에게 표시돼요. 없으면 비워 두세요."
 
-#: includes/admin/views/settings.php:176 includes/class-settings.php:908
+#: includes/admin/views/settings.php:177 includes/class-settings.php:908
 msgid "Privacy Policy URL"
 msgstr "개인정보처리방침 URL"
 
 #. translators: %s: member label, plural, lowercase (e.g. "members").
-#: includes/admin/views/settings.php:179
+#: includes/admin/views/settings.php:180
 #, php-format
 msgid ""
 "Shown to %s before they sign up in the mobile app. Leave empty to use your "
@@ -3206,13 +3201,13 @@ msgstr ""
 "모바일 앱에서 가입하기 전에 %s에게 표시돼요. 비워 두면 WordPress 개인정보처리"
 "방침 페이지를 사용해요."
 
-#: includes/admin/views/settings.php:183 includes/class-abilities.php:274
+#: includes/admin/views/settings.php:184 includes/class-abilities.php:274
 #: includes/class-settings.php:909
 msgid "Support URL"
 msgstr "지원 URL"
 
 #. translators: %s: member label, plural, lowercase (e.g. "members").
-#: includes/admin/views/settings.php:186
+#: includes/admin/views/settings.php:187
 #, php-format
 msgid ""
 "Where %s can reach you for help. Shown in the mobile app settings. Leave "
@@ -3221,23 +3216,23 @@ msgstr ""
 "%s에게 안내할 도움말 문의처예요. 모바일 앱 설정에 표시돼요. 비워 두면 링크를 "
 "숨겨요."
 
-#: includes/admin/views/settings.php:190
+#: includes/admin/views/settings.php:191
 msgid "Terminology"
 msgstr "용어"
 
-#: includes/admin/views/settings.php:200 includes/functions.php:372
+#: includes/admin/views/settings.php:201 includes/functions.php:372
 msgid "Space"
 msgstr "스페이스"
 
-#: includes/admin/views/settings.php:201 includes/functions.php:373
+#: includes/admin/views/settings.php:202 includes/functions.php:373
 msgid "Topic"
 msgstr "토픽"
 
-#: includes/admin/views/settings.php:202 includes/functions.php:374
+#: includes/admin/views/settings.php:203 includes/functions.php:374
 msgid "Reply"
 msgstr "답글"
 
-#: includes/admin/views/settings.php:203
+#: includes/admin/views/settings.php:204
 #: includes/admin/views/space-edit.php:243
 #: includes/admin/views/space-edit.php:329 includes/functions.php:375
 #: includes/functions.php:2067 includes/trust/class-trust-levels.php:204
@@ -3245,19 +3240,19 @@ msgstr "답글"
 msgid "Member"
 msgstr "멤버"
 
-#: includes/admin/views/settings.php:204 includes/functions.php:376
+#: includes/admin/views/settings.php:205 includes/functions.php:376
 msgid "Category"
 msgstr "카테고리"
 
-#: includes/admin/views/settings.php:214
+#: includes/admin/views/settings.php:215
 msgid "Singular"
 msgstr "단수형"
 
-#: includes/admin/views/settings.php:218
+#: includes/admin/views/settings.php:219
 msgid "Plural"
 msgstr "복수형"
 
-#: includes/admin/views/settings.php:225
+#: includes/admin/views/settings.php:226
 msgid ""
 "Rename the nouns your community uses, singular and plural (e.g. Space → "
 "Forum / Forums, Topic → Thread / Threads, Member → Player / Players). Leave "
@@ -3271,31 +3266,31 @@ msgstr ""
 "되고 번역되지 않으니, 영어가 아닌 사이트에서는 사용하는 언어로 입력하세요."
 
 #. translators: %s: member label (e.g. "Member").
-#: includes/admin/views/settings.php:229
+#: includes/admin/views/settings.php:230
 #, php-format
 msgid "%s Names"
 msgstr "%s 이름"
 
-#: includes/admin/views/settings.php:233
+#: includes/admin/views/settings.php:234
 msgid "Display name only - Alex Rivera"
 msgstr "표시 이름만 - Alex Rivera"
 
-#: includes/admin/views/settings.php:234
+#: includes/admin/views/settings.php:235
 msgid "Handle only - @alex-rivera"
 msgstr "핸들만 - @alex-rivera"
 
-#: includes/admin/views/settings.php:235
+#: includes/admin/views/settings.php:236
 msgid "Both - Alex Rivera @alex-rivera"
 msgstr "둘 다 - Alex Rivera @alex-rivera"
 
 #. translators: 1: member label, plural, lowercase (e.g. "members"). 2: member label, lowercase (e.g. "member").
-#: includes/admin/views/settings.php:238
+#: includes/admin/views/settings.php:239
 #, php-format
 msgid "How %1$s are identified on bylines, %2$s lists and the leaderboard."
 msgstr "작성자 표시줄, %2$s 목록, 순위에서 쓰는 %1$s 식별 방식이에요."
 
 #. translators: 1: member label, plural, lowercase (e.g. "members"). 2: member label, lowercase (e.g. "member").
-#: includes/admin/views/settings.php:240
+#: includes/admin/views/settings.php:241
 #, php-format
 msgid ""
 "Display names are not unique - WordPress lets any number of accounts share "
@@ -3308,15 +3303,15 @@ msgstr ""
 "은 각 %2$s의 고유한 사용자 이름이며, @멘션도 이미 핸들을 기준으로 연결돼요. "
 "읽기 쉬우면서도 서로 구분되는 이름을 원하시면 ‘둘 다’를 선택하세요."
 
-#: includes/admin/views/settings.php:245
+#: includes/admin/views/settings.php:246
 msgid "Community as Homepage"
 msgstr "커뮤니티를 홈페이지로 사용"
 
-#: includes/admin/views/settings.php:249
+#: includes/admin/views/settings.php:250
 msgid "Show the community home on the site front page."
 msgstr "사이트 첫 페이지에 커뮤니티 홈을 표시해요."
 
-#: includes/admin/views/settings.php:251
+#: includes/admin/views/settings.php:252
 msgid ""
 "Visitors to your site root see the community home page. This takes "
 "precedence over the WordPress \"Your homepage displays\" setting. All "
@@ -3327,12 +3322,12 @@ msgstr ""
 "드는 그대로 작동해요."
 
 #. translators: %s: the singular space label the site owner configured (e.g. space, group).
-#: includes/admin/views/settings.php:256
+#: includes/admin/views/settings.php:257
 #, php-format
 msgid "Default %s Type"
 msgstr "기본 %s 유형"
 
-#: includes/admin/views/settings.php:259
+#: includes/admin/views/settings.php:260
 #: includes/admin/views/setup-wizard.php:150
 #: includes/admin/views/space-edit.php:115 includes/admin/views/spaces.php:67
 #: includes/admin/views/spaces.php:179 includes/admin/views/spaces.php:228
@@ -3342,14 +3337,14 @@ msgstr "기본 %s 유형"
 msgid "Forum"
 msgstr "포럼"
 
-#: includes/admin/views/settings.php:260
+#: includes/admin/views/settings.php:261
 #: includes/admin/views/space-edit.php:116 includes/admin/views/spaces.php:68
 #: includes/admin/views/spaces.php:180 includes/admin/views/spaces.php:229
 #: templates/partials/icon-picker.php:68 templates/partials/sidebar.php:85
 msgid "Q&A"
 msgstr "Q&A"
 
-#: includes/admin/views/settings.php:261
+#: includes/admin/views/settings.php:262
 #: includes/admin/views/setup-wizard.php:164
 #: includes/admin/views/space-edit.php:117 includes/admin/views/spaces.php:69
 #: includes/admin/views/spaces.php:181 includes/admin/views/spaces.php:230
@@ -3358,40 +3353,40 @@ msgstr "Q&A"
 msgid "Ideas"
 msgstr "아이디어"
 
-#: includes/admin/views/settings.php:262
+#: includes/admin/views/settings.php:263
 #: includes/admin/views/setup-wizard.php:171
 #: includes/admin/views/space-edit.php:118 includes/admin/views/spaces.php:70
 #: includes/admin/views/spaces.php:182 includes/admin/views/spaces.php:231
 msgid "Feed"
 msgstr "피드"
 
-#: includes/admin/views/settings.php:264
+#: includes/admin/views/settings.php:265
 msgid "The type that is pre-selected when one is created."
 msgstr "새로 만들 때 기본으로 선택되는 유형이에요."
 
 #. translators: %s: the singular space label the site owner configured (e.g. space, group).
-#: includes/admin/views/settings.php:269
+#: includes/admin/views/settings.php:270
 #, php-format
 msgid "Front-end %s creation"
 msgstr "프런트엔드 %s 만들기"
 
-#: includes/admin/views/settings.php:284
+#: includes/admin/views/settings.php:285
 msgid "WordPress"
 msgstr "WordPress"
 
-#: includes/admin/views/settings.php:288
+#: includes/admin/views/settings.php:289
 msgid "Community & Forums"
 msgstr "커뮤니티 및 포럼"
 
-#: includes/admin/views/settings.php:292
+#: includes/admin/views/settings.php:293
 msgid "LMS & Memberships"
 msgstr "LMS 및 멤버십"
 
-#: includes/admin/views/settings.php:296
+#: includes/admin/views/settings.php:297
 msgid "E-commerce"
 msgstr "전자상거래"
 
-#: includes/admin/views/settings.php:300 includes/admin/views/settings.php:1489
+#: includes/admin/views/settings.php:301 includes/admin/views/settings.php:1490
 #: includes/models/class-flag.php:31
 #: templates/partials/moderation/flag-card.php:40
 #: templates/views/moderation.php:238
@@ -3399,13 +3394,13 @@ msgid "Other"
 msgstr "기타"
 
 #. translators: %s: the plural space label the site owner configured (e.g. spaces, groups).
-#: includes/admin/views/settings.php:325
+#: includes/admin/views/settings.php:326
 #, php-format
 msgid "Roles allowed to create %s from the front end"
 msgstr "프런트엔드에서 %s을(를) 만들 수 있는 역할"
 
 #. translators: 1: plural space label, 2: singular space label.
-#: includes/admin/views/settings.php:341
+#: includes/admin/views/settings.php:342
 #, php-format
 msgid ""
 "Site administrators always qualify. Tick any additional WordPress roles you "
@@ -3416,18 +3411,18 @@ msgstr ""
 "들 수 있게 할 WordPress 역할을 추가로 선택하세요. 아무것도 선택하지 않으면 프"
 "런트엔드에서는 관리자만 %2$s을(를) 만들 수 있어요."
 
-#: includes/admin/views/settings.php:345
+#: includes/admin/views/settings.php:346
 msgid "Email verification"
 msgstr "이메일 인증"
 
 #. translators: %s: the plural member label, lowercase (e.g. members).
-#: includes/admin/views/settings.php:349
+#: includes/admin/views/settings.php:350
 #, php-format
 msgid "Require %s to confirm their email before they can first sign in"
 msgstr "%s이(가) 처음 로그인하기 전에 이메일을 확인하도록 요구해요"
 
 #. translators: 1: member label, plural (e.g. "Members"). 2: member label, plural, lowercase (e.g. "members").
-#: includes/admin/views/settings.php:351
+#: includes/admin/views/settings.php:352
 #, php-format
 msgid ""
 "When on, the Login block sends a confirmation email after sign-up. %1$s "
@@ -3437,20 +3432,20 @@ msgstr ""
 "인할 수 없어요 (대상: %1$s). 이미 가입한 %2$s은(는) 영향을 받지 않아요."
 
 #. translators: %s: space label, plural, lowercase (e.g. "spaces").
-#: includes/admin/views/settings.php:355
+#: includes/admin/views/settings.php:356
 #, php-format
 msgid "Deleting %s"
 msgstr "%s 삭제"
 
 #. translators: %s: space label, lowercase (e.g. "space").
-#: includes/admin/views/settings.php:359
+#: includes/admin/views/settings.php:360
 #, php-format
 msgid "Let %1$s admins permanently delete their %1$s and everything in it"
 msgstr ""
 "%1$s 관리자가 자신의 %1$s과(와) 그 안의 모든 내용을 영구 삭제하도록 허용"
 
 #. translators: 1: space label, lowercase (e.g. "space"). 2: member label, plural, lowercase (e.g. "members"). 3: topic label, plural, lowercase (e.g. "topics"). 4: reply label, plural, lowercase (e.g. "replies").
-#: includes/admin/views/settings.php:361
+#: includes/admin/views/settings.php:362
 #, php-format
 msgid ""
 "Off by default. A deleted %1$s is normally transferred and archived, because "
@@ -3463,17 +3458,17 @@ msgstr ""
 "사라지기 때문이에요. 이 옵션을 켜면 %1$s 관리자가 영구 삭제를 선택할 수 있어"
 "요. 사이트 관리자는 항상 둘 중 하나를 고를 수 있어요."
 
-#: includes/admin/views/settings.php:370
+#: includes/admin/views/settings.php:371
 #: templates/partials/pagination-nav.php:35
 msgid "Pagination"
 msgstr "페이지네이션"
 
-#: includes/admin/views/settings.php:371
+#: includes/admin/views/settings.php:372
 msgid "How many items to show per page on list views."
 msgstr "목록 보기에서 페이지당 표시할 항목 수예요."
 
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
-#: includes/admin/views/settings.php:375 includes/admin/views/settings.php:379
+#: includes/admin/views/settings.php:376 includes/admin/views/settings.php:380
 #: includes/admin/views/space-edit.php:777 includes/class-settings.php:919
 #: includes/class-settings.php:923
 #, php-format
@@ -3481,41 +3476,41 @@ msgid "%s Per Page"
 msgstr "페이지당 %s"
 
 #. translators: %s: product name shown in wp-admin (default "Jetonomy").
-#: includes/admin/views/settings.php:389
+#: includes/admin/views/settings.php:390
 #, php-format
 msgid "The log under %s > Activity records what happens in your community."
 msgstr "%s > 활동 아래의 로그에 커뮤니티에서 일어난 일이 기록돼요."
 
-#: includes/admin/views/settings.php:393
+#: includes/admin/views/settings.php:394
 msgid "Keep entries for"
 msgstr "보관 기간"
 
-#: includes/admin/views/settings.php:395
+#: includes/admin/views/settings.php:396
 msgid "days"
 msgstr "일"
 
-#: includes/admin/views/settings.php:396
+#: includes/admin/views/settings.php:397
 msgid "Older entries are deleted automatically once a day. Default 90."
 msgstr "오래된 항목은 하루에 한 번 자동으로 삭제돼요. 기본값은 90이에요."
 
-#: includes/admin/views/settings.php:405
+#: includes/admin/views/settings.php:406
 msgid "Access Control"
 msgstr "접근 제어"
 
-#: includes/admin/views/settings.php:406
+#: includes/admin/views/settings.php:407
 msgid "Who can read and participate in your community."
 msgstr "커뮤니티를 읽고 참여할 수 있는 사용자예요."
 
-#: includes/admin/views/settings.php:410
+#: includes/admin/views/settings.php:411
 msgid "Community Access"
 msgstr "커뮤니티 접근"
 
-#: includes/admin/views/settings.php:419
+#: includes/admin/views/settings.php:420
 msgid "Public community"
 msgstr "공개 커뮤니티"
 
 #. translators: 1: topic label, plural, lowercase (e.g. "topics"). 2: reply label, plural, lowercase (e.g. "replies").
-#: includes/admin/views/settings.php:421
+#: includes/admin/views/settings.php:422
 #, php-format
 msgid ""
 "Anyone can read %1$s and %2$s. Visitors must log in to post, reply, or vote."
@@ -3523,12 +3518,12 @@ msgstr ""
 "%1$s과(와) %2$s은(는) 누구나 읽을 수 있어요. 방문자는 글을 쓰거나 답글을 달거"
 "나 투표하려면 로그인해야 해요."
 
-#: includes/admin/views/settings.php:426
+#: includes/admin/views/settings.php:427
 msgid "Private community"
 msgstr "비공개 커뮤니티"
 
 #. translators: %s: member label, plural, lowercase (e.g. "members").
-#: includes/admin/views/settings.php:428
+#: includes/admin/views/settings.php:429
 #, php-format
 msgid ""
 "Only logged-in %s can view any forum content. Everyone else is redirected to "
@@ -3536,7 +3531,7 @@ msgid ""
 msgstr ""
 "로그인한 %s만 포럼 콘텐츠를 볼 수 있어요. 그 외에는 로그인 페이지로 이동해요."
 
-#: includes/admin/views/settings.php:434
+#: includes/admin/views/settings.php:435
 msgid ""
 "Another plugin on this site has made the whole site private, so signed-out "
 "visitors are asked to log in here too. Turn that off where it was turned on "
@@ -3547,19 +3542,19 @@ msgstr ""
 "서 이 설정을 끄세요."
 
 #. translators: %s: plural space label the site owner configured.
-#: includes/admin/views/settings.php:440
+#: includes/admin/views/settings.php:441
 #, php-format
 msgid "Private %s for visitors"
 msgstr "방문자에게 보이는 비공개 %s"
 
 #. translators: %s: plural space label the site owner configured.
-#: includes/admin/views/settings.php:444
+#: includes/admin/views/settings.php:445
 #, php-format
 msgid "Show private %s to logged-out visitors"
 msgstr "로그아웃한 방문자에게 비공개 %s 표시"
 
 #. translators: 1: topic label, plural, lowercase (e.g. "topics"). 2: space label, plural, lowercase (e.g. "spaces").
-#: includes/admin/views/settings.php:446
+#: includes/admin/views/settings.php:447
 #, php-format
 msgid ""
 "They appear in listings with a lock, so visitors know they exist and can log "
@@ -3570,20 +3565,20 @@ msgstr ""
 "입해서 참여를 요청할 수 있어요. 그 안의 %1$s은(는) 계속 숨겨져요. 숨김 처리"
 "된 %2$s은(는) 절대 표시되지 않아요."
 
-#: includes/admin/views/settings.php:455
+#: includes/admin/views/settings.php:456
 msgid "Jetonomy Pro"
 msgstr "Jetonomy Pro"
 
-#: includes/admin/views/settings.php:459
+#: includes/admin/views/settings.php:460
 msgid "Pro suggestions"
 msgstr "Pro 추천"
 
-#: includes/admin/views/settings.php:464
+#: includes/admin/views/settings.php:465
 msgid "Show Pro suggestions"
 msgstr "Pro 추천 표시"
 
 #. translators: %s: member label, plural, lowercase (e.g. "members").
-#: includes/admin/views/settings.php:466
+#: includes/admin/views/settings.php:467
 #, php-format
 msgid ""
 "Short cards on these admin screens that point to the matching Pro feature. "
@@ -3594,11 +3589,11 @@ msgstr ""
 "운영자에게 숨겨지며, 각 카드는 개별적으로 닫을 수도 있어요. %s에게는 표시되"
 "지 않아요."
 
-#: includes/admin/views/settings.php:476
+#: includes/admin/views/settings.php:477
 msgid "Data"
 msgstr "데이터"
 
-#: includes/admin/views/settings.php:477
+#: includes/admin/views/settings.php:478
 msgid ""
 "What happens to community data when someone leaves or the plugin is deleted."
 msgstr ""
@@ -3606,19 +3601,19 @@ msgstr ""
 "요."
 
 #. translators: %s: the singular Member label, lowercase.
-#: includes/admin/views/settings.php:481
+#: includes/admin/views/settings.php:482
 #, php-format
 msgid "When a %s is deleted"
 msgstr "%s이(가) 삭제될 때"
 
 #. translators: 1: topic label, plural, lowercase. 2: reply label, plural, lowercase. 3: member label, singular, lowercase.
-#: includes/admin/views/settings.php:485
+#: includes/admin/views/settings.php:486
 #, php-format
 msgid "Also delete their %1$s and %2$s when a %3$s's account is deleted"
 msgstr "%3$s 계정이 삭제되면 그 사람의 %1$s과(와) %2$s도 함께 삭제해요"
 
 #. translators: 1: topic label, plural, lowercase. 2: reply label, plural, lowercase. 3: topic label, singular, lowercase.
-#: includes/admin/views/settings.php:487
+#: includes/admin/views/settings.php:488
 #, php-format
 msgid ""
 "Off by default: their %1$s and %2$s stay and show as \"Deleted account\", so "
@@ -3633,18 +3628,18 @@ msgstr ""
 "제 도구도 같은 방식으로 동작해요. 삭제 요청을 반드시 처리해야 할 때 사용하세"
 "요. 이 작업은 되돌릴 수 없어요."
 
-#: includes/admin/views/settings.php:491
+#: includes/admin/views/settings.php:492
 msgid "On delete"
 msgstr "삭제 시"
 
 #. translators: %s: product name shown in wp-admin (default "Jetonomy").
-#: includes/admin/views/settings.php:495
+#: includes/admin/views/settings.php:496
 #, php-format
 msgid "Remove all community data when %s is deleted"
 msgstr "%s 삭제 시 모든 커뮤니티 데이터 제거"
 
 #. translators: 1: space label, plural, lowercase. 2: topic label, plural, lowercase. 3: reply label, plural, lowercase. 4: product name shown in wp-admin (default "Jetonomy").
-#: includes/admin/views/settings.php:497
+#: includes/admin/views/settings.php:498
 #, php-format
 msgid ""
 "Off by default, so deleting and reinstalling the plugin keeps everything. "
@@ -3662,16 +3657,16 @@ msgstr ""
 "것도 제거되지 않아요."
 
 #. translators: 1: trust level number, 2: trust level name.
-#: includes/admin/views/settings.php:517
+#: includes/admin/views/settings.php:518
 #, php-format
 msgid "Level %1$d: %2$s"
 msgstr "레벨 %1$d: %2$s"
 
-#: includes/admin/views/settings.php:527
+#: includes/admin/views/settings.php:528
 msgid "Trust Level Thresholds"
 msgstr "신뢰 레벨 기준값"
 
-#: includes/admin/views/settings.php:528
+#: includes/admin/views/settings.php:529
 msgid ""
 "Define what users must achieve to advance through trust levels. Higher "
 "levels unlock posting privileges and reduce moderation scrutiny."
@@ -3680,7 +3675,7 @@ msgstr ""
 "록 게시 권한이 열리고 관리 심사가 줄어들어요."
 
 #. translators: %s: member label, singular, lowercase (e.g. "member").
-#: includes/admin/views/settings.php:529
+#: includes/admin/views/settings.php:530
 #, php-format
 msgid ""
 "A %s needs every figure in a row. A figure left at 0 is not checked. Levels "
@@ -3691,7 +3686,7 @@ msgstr ""
 "자동으로 올라가며 내려가지 않아요. 사용자 화면에서 직접 낮출 수 있어요."
 
 #. translators: %s: member label, singular, lowercase (e.g. "member").
-#: includes/admin/views/settings.php:530
+#: includes/admin/views/settings.php:531
 msgid ""
 "Level 3's moderation powers only apply to roles you gave those capabilities "
 "without Moderate (queue, flags, bans). Moderators (Editor by default) are "
@@ -3702,17 +3697,17 @@ msgstr ""
 "않아요."
 
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
-#: includes/admin/views/settings.php:536 includes/admin/views/settings.php:552
+#: includes/admin/views/settings.php:537 includes/admin/views/settings.php:553
 #, php-format
 msgid "%1$s and %2$s Written"
 msgstr "작성한 %1$s 및 %2$s"
 
-#: includes/admin/views/settings.php:538 includes/admin/views/settings.php:554
+#: includes/admin/views/settings.php:539 includes/admin/views/settings.php:555
 msgid "Days Active"
 msgstr "활동 일수"
 
 #. translators: %s: trust level name.
-#: includes/admin/views/settings.php:539 includes/admin/views/settings.php:555
+#: includes/admin/views/settings.php:540 includes/admin/views/settings.php:556
 #: includes/admin/views/users.php:145 includes/class-abilities.php:412
 #: includes/class-privacy.php:730
 #: includes/integrations/class-buddypress.php:1275
@@ -3721,63 +3716,63 @@ msgid "Reputation"
 msgstr "평판"
 
 #. translators: %s: reply label, plural (e.g. "Replies").
-#: includes/admin/views/settings.php:540 includes/admin/views/settings.php:557
+#: includes/admin/views/settings.php:541 includes/admin/views/settings.php:558
 #, php-format
 msgid "%s Received"
 msgstr "받은 %s"
 
-#: includes/admin/views/settings.php:542 includes/admin/views/settings.php:559
+#: includes/admin/views/settings.php:543 includes/admin/views/settings.php:560
 msgid "What this unlocks"
 msgstr "이 레벨에서 열리는 기능"
 
 #. translators: 1: topic label, plural (e.g. "Topics"). 2: reply label, plural (e.g. "Replies"). 3: trust level name.
-#: includes/admin/views/settings.php:552
+#: includes/admin/views/settings.php:553
 #, php-format
 msgid "%1$s and %2$s written, required for %3$s"
 msgstr "%3$s에 필요한 %1$s 및 %2$s 작성 수"
 
 #. translators: %s: trust level name.
-#: includes/admin/views/settings.php:554
+#: includes/admin/views/settings.php:555
 #, php-format
 msgid "Days Active for %s"
 msgstr "%s에 필요한 활동 일수"
 
 #. translators: %s: trust level name.
-#: includes/admin/views/settings.php:555
+#: includes/admin/views/settings.php:556
 #, php-format
 msgid "Reputation for %s"
 msgstr "%s에 필요한 평판"
 
 #. translators: 1: reply label, plural (e.g. "Replies"). 2: trust level name.
-#: includes/admin/views/settings.php:557
+#: includes/admin/views/settings.php:558
 #, php-format
 msgid "%1$s Received for %2$s"
 msgstr "%2$s에 필요한 받은 %1$s"
 
-#: includes/admin/views/settings.php:564
+#: includes/admin/views/settings.php:565
 msgid "No daily posting limits"
 msgstr "일일 게시 제한 없음"
 
-#: includes/admin/views/settings.php:565
+#: includes/admin/views/settings.php:566
 msgid "Skips the CAPTCHA (when CAPTCHA is on)"
 msgstr "CAPTCHA 건너뜀 (CAPTCHA를 켠 경우)"
 
-#: includes/admin/views/settings.php:566
+#: includes/admin/views/settings.php:567
 msgid "Edit other people's content"
 msgstr "다른 사람의 콘텐츠 수정"
 
-#: includes/admin/views/settings.php:567
+#: includes/admin/views/settings.php:568
 msgid "Delete other people's content"
 msgstr "다른 사람의 콘텐츠 삭제"
 
 #. translators: %s: topic label, plural, lowercase (e.g. "topics").
-#: includes/admin/views/settings.php:569
+#: includes/admin/views/settings.php:570
 #, php-format
 msgid "Move %s"
 msgstr "%s 이동"
 
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
-#: includes/admin/views/settings.php:571
+#: includes/admin/views/settings.php:572
 #: includes/permissions/class-capabilities.php:369
 #: templates/views/single-post.php:849
 #, php-format
@@ -3785,22 +3780,22 @@ msgid "Close %s"
 msgstr "%s 닫기"
 
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
-#: includes/admin/views/settings.php:573
+#: includes/admin/views/settings.php:574
 #: includes/permissions/class-capabilities.php:370
 #, php-format
 msgid "Pin %s"
 msgstr "%s 고정"
 
-#: includes/admin/views/settings.php:585
+#: includes/admin/views/settings.php:586
 #: templates/partials/compose-fields.php:125
 msgid "None"
 msgstr "없음"
 
-#: includes/admin/views/settings.php:589
+#: includes/admin/views/settings.php:590
 msgid "Only for roles that already have these permissions."
 msgstr "이미 이 권한이 있는 역할에만 적용돼요."
 
-#: includes/admin/views/settings.php:597
+#: includes/admin/views/settings.php:598
 msgid ""
 "Leave a field empty for that level's default (shown when you clear it). 0 "
 "means no requirement for that measure."
@@ -3808,12 +3803,12 @@ msgstr ""
 "필드를 비워 두면 해당 레벨의 기본값이 적용돼요(비우면 기본값이 표시돼요). 0"
 "은 해당 항목에 대한 요구 사항이 없음을 뜻해요."
 
-#: includes/admin/views/settings.php:600 includes/class-abilities.php:288
+#: includes/admin/views/settings.php:601 includes/class-abilities.php:288
 msgid "Trust level names"
 msgstr "신뢰 레벨 이름"
 
 #. translators: %s: plural member label, lowercase (e.g. members).
-#: includes/admin/views/settings.php:601
+#: includes/admin/views/settings.php:602
 #, php-format
 msgid ""
 "What %s see on profiles, hover cards and badges. Leave a field blank to keep "
@@ -3823,54 +3818,54 @@ msgstr ""
 "입력란을 비워 두세요."
 
 #. translators: %d: trust level number.
-#: includes/admin/views/settings.php:605
+#: includes/admin/views/settings.php:606
 #, php-format
 msgid "Level %d"
 msgstr "레벨 %d"
 
-#: includes/admin/views/settings.php:616 includes/class-settings.php:1029
+#: includes/admin/views/settings.php:617 includes/class-settings.php:1029
 msgid "Rate Limits for New Users (Level 0)"
 msgstr "신규 사용자 게시 제한 (레벨 0)"
 
-#: includes/admin/views/settings.php:617
+#: includes/admin/views/settings.php:618
 msgid "Limit how much brand-new users can post in a single day to reduce spam."
 msgstr "스팸을 줄이기 위해 신규 사용자가 하루에 게시할 수 있는 양을 제한해요."
 
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
-#: includes/admin/views/settings.php:621 includes/admin/views/settings.php:625
+#: includes/admin/views/settings.php:622 includes/admin/views/settings.php:626
 #, php-format
 msgid "%s per Day"
 msgstr "하루 %s"
 
 #. translators: %d: default daily limit.
-#: includes/admin/views/settings.php:622 includes/admin/views/settings.php:626
-#: includes/admin/views/settings.php:630
+#: includes/admin/views/settings.php:623 includes/admin/views/settings.php:627
+#: includes/admin/views/settings.php:631
 #, php-format
 msgid "Leave empty for the default of %d. 0 turns this limit off."
 msgstr "비워 두면 기본값 %d이(가) 적용돼요. 0으로 설정하면 이 제한이 꺼져요."
 
-#: includes/admin/views/settings.php:629
+#: includes/admin/views/settings.php:630
 msgid "Votes per Day"
 msgstr "하루 투표 수"
 
 #. translators: %s: space label, singular (e.g. "Space").
-#: includes/admin/views/settings.php:638
+#: includes/admin/views/settings.php:639
 #, php-format
 msgid "%s Moderators"
 msgstr "%s 모더레이터"
 
-#: includes/admin/views/settings.php:642
+#: includes/admin/views/settings.php:643
 msgid "Banning"
 msgstr "차단"
 
 #. translators: 1: space label (e.g. "Space"). 2: member label, plural, lowercase (e.g. "members").
-#: includes/admin/views/settings.php:646
+#: includes/admin/views/settings.php:647
 #, php-format
 msgid "%1$s moderators can ban %2$s"
 msgstr "%1$s 모더레이터는 %2$s을(를) 차단할 수 있어요"
 
 #. translators: 1: space label, lowercase (e.g. "space"). 2: member label, singular, lowercase (e.g. "member").
-#: includes/admin/views/settings.php:651
+#: includes/admin/views/settings.php:652
 #, php-format
 msgid ""
 "When on, a %1$s moderator can ban a %2$s of their own %1$s from that %1$s, "
@@ -3883,12 +3878,12 @@ msgstr ""
 "터 또는 사이트 관리자를 절대 차단할 수 없어요. 기본값은 꺼짐이에요. 이 설정"
 "은 관리자만 변경할 수 있어요."
 
-#: includes/admin/views/settings.php:662 includes/admin/views/settings.php:738
+#: includes/admin/views/settings.php:663 includes/admin/views/settings.php:739
 msgid "Role Capability Mapping"
 msgstr "역할별 권한 매핑"
 
 #. translators: %s: product name shown in wp-admin (default "Jetonomy").
-#: includes/admin/views/settings.php:663
+#: includes/admin/views/settings.php:664
 #, php-format
 msgid ""
 "Which %s capabilities each WordPress role holds. Administrators always hold "
@@ -3898,7 +3893,7 @@ msgstr ""
 "크를 해제하고 저장하면 해당 권한이 회수돼요."
 
 #. translators: 1: comma-separated role names. 2: member label, plural, lowercase (e.g. "members").
-#: includes/admin/views/settings.php:699
+#: includes/admin/views/settings.php:700
 #, php-format
 msgid ""
 "No WordPress read capability: %1$s. Their %2$s can read but cannot post, "
@@ -3908,7 +3903,7 @@ msgstr ""
 "글쓰기, 투표, 가입은 할 수 없으므로 '커뮤니티 읽기'만 체크할 수 있습니다."
 
 #. translators: 1: member label, plural (e.g. "Members"). 2: role name, e.g. Customer. 3: space label, lowercase (e.g. "space").
-#: includes/admin/views/settings.php:722
+#: includes/admin/views/settings.php:723
 #, php-format
 msgid ""
 "%1$s with the %2$s role cannot read or post in any %3$s, because nothing is "
@@ -3918,29 +3913,29 @@ msgstr ""
 "나 게시할 수 없어요."
 
 #. translators: 1: role name. 2: member label, plural, lowercase (e.g. "members"). 3: the Subscriber role name.
-#: includes/admin/views/settings.php:727
+#: includes/admin/views/settings.php:728
 #, php-format
 msgid "Give %1$s %2$s the same access as the %3$s role"
 msgstr "%1$s 역할의 %2$s에게 %3$s 역할과 같은 권한 부여"
 
-#: includes/admin/views/settings.php:734
+#: includes/admin/views/settings.php:735
 msgid ""
 "Scroll sideways to see every role. The capability column stays in place."
 msgstr "옆으로 스크롤하면 모든 역할을 볼 수 있어요. 권한 열은 그대로 고정돼요."
 
-#: includes/admin/views/settings.php:743
+#: includes/admin/views/settings.php:744
 #: includes/admin/views/space-edit.php:504 includes/functions.php:2099
 msgid "Capability"
 msgstr "권한"
 
 #. translators: 1: capability label, 2: role name
-#: includes/admin/views/settings.php:759
+#: includes/admin/views/settings.php:760
 #, php-format
 msgid "%1$s for %2$s"
 msgstr "%2$s의 %1$s"
 
 #. translators: %s: product name shown in wp-admin (default "Jetonomy").
-#: includes/admin/views/settings.php:771
+#: includes/admin/views/settings.php:772
 #, php-format
 msgid ""
 "Put every role back to the %s defaults? Unsaved ticks on this tab are "
@@ -3950,54 +3945,54 @@ msgstr ""
 "은 버려져요."
 
 #. translators: %s: product name shown in wp-admin (default "Jetonomy").
-#: includes/admin/views/settings.php:772
+#: includes/admin/views/settings.php:773
 msgid "Reset to defaults"
 msgstr "기본값으로 재설정"
 
-#: includes/admin/views/settings.php:774
+#: includes/admin/views/settings.php:775
 msgid "Restores the original capabilities of every role."
 msgstr "모든 역할의 원래 권한을 복원해요."
 
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
-#: includes/admin/views/settings.php:787 includes/admin/views/settings.php:789
+#: includes/admin/views/settings.php:788 includes/admin/views/settings.php:790
 #, php-format
 msgid "%s upvoted"
 msgstr "%s 추천받음"
 
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
-#: includes/admin/views/settings.php:791 includes/admin/views/settings.php:793
+#: includes/admin/views/settings.php:792 includes/admin/views/settings.php:794
 #, php-format
 msgid "%s downvoted"
 msgstr "%s 비추천받음"
 
 #. translators: %s: reply label (e.g. "Reply").
-#: includes/admin/views/settings.php:795
+#: includes/admin/views/settings.php:796
 #, php-format
 msgid "%s accepted as answer"
 msgstr "답변으로 채택된 %s"
 
-#: includes/admin/views/settings.php:796
+#: includes/admin/views/settings.php:797
 msgid "Idea moved to Planned/Shipped"
 msgstr "아이디어가 계획됨/출시됨으로 이동됨"
 
-#: includes/admin/views/settings.php:797
+#: includes/admin/views/settings.php:798
 msgid "Flag confirmed (reporter)"
 msgstr "신고 확인됨 (신고자)"
 
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
-#: includes/admin/views/settings.php:799
+#: includes/admin/views/settings.php:800
 msgid "Content reported"
 msgstr "신고된 콘텐츠"
 
-#: includes/admin/views/settings.php:800
+#: includes/admin/views/settings.php:801
 msgid "Content removed by moderator"
 msgstr "운영자가 삭제한 콘텐츠"
 
-#: includes/admin/views/settings.php:805
+#: includes/admin/views/settings.php:806
 msgid "Reputation Points"
 msgstr "평판 포인트"
 
-#: includes/admin/views/settings.php:806
+#: includes/admin/views/settings.php:807
 msgid ""
 "How many points each action awards (or deducts). Positive numbers reward, "
 "negative numbers penalize. Leave a row at its default if you have no reason "
@@ -4006,29 +4001,29 @@ msgstr ""
 "각 행동에 부여(또는 차감)되는 포인트 수예요. 양수는 보상, 음수는 감점이에요. "
 "변경할 이유가 없다면 기본값을 유지하세요."
 
-#: includes/admin/views/settings.php:812 includes/admin/views/settings.php:826
+#: includes/admin/views/settings.php:813 includes/admin/views/settings.php:827
 msgid "Points"
 msgstr "포인트"
 
-#: includes/admin/views/settings.php:813 includes/admin/views/settings.php:836
+#: includes/admin/views/settings.php:814 includes/admin/views/settings.php:837
 #: includes/admin/views/space-edit.php:786 templates/views/space-edit.php:226
 msgid "Default"
 msgstr "기본값"
 
 #. translators: %s: reputation action label
-#: includes/admin/views/settings.php:829
+#: includes/admin/views/settings.php:830
 #, php-format
 msgid "Points for %s"
 msgstr "%s 포인트"
 
 #. translators: %s: member label, plural (e.g. "Members").
-#: includes/admin/views/settings.php:847
+#: includes/admin/views/settings.php:848
 #, php-format
 msgid "Let %s attach files and write anonymously"
 msgstr "%s이(가) 파일을 첨부하고 익명으로 글을 쓸 수 있도록 허용해요"
 
 #. translators: 1: topic label, singular, lowercase. 2: reply label, singular, lowercase. 3: plural space label, lowercase. 4: member label, plural, lowercase.
-#: includes/admin/views/settings.php:849
+#: includes/admin/views/settings.php:850
 #, php-format
 msgid ""
 "Pro adds images and files on any %1$s or %2$s (in private %3$s served only "
@@ -4039,28 +4034,28 @@ msgstr ""
 "당 %4$s 멤버에게만 제공), 사이트 운영자만 확인할 수 있는 익명 글쓰기를 추가해"
 "요. 확인할 때마다 기록돼요."
 
-#: includes/admin/views/settings.php:859
+#: includes/admin/views/settings.php:860
 msgid "Email Sender"
 msgstr "이메일 발신자 정보"
 
-#: includes/admin/views/settings.php:860
+#: includes/admin/views/settings.php:861
 msgid ""
 "Configure the name and address that appear in outgoing community emails."
 msgstr "커뮤니티에서 발송하는 이메일에 표시되는 이름과 주소를 설정해 주세요."
 
-#: includes/admin/views/settings.php:864
+#: includes/admin/views/settings.php:865
 msgid "From Name"
 msgstr "발신자 이름"
 
-#: includes/admin/views/settings.php:870 includes/class-settings.php:1078
+#: includes/admin/views/settings.php:871 includes/class-settings.php:1078
 msgid "From Email"
 msgstr "발신 이메일 주소"
 
-#: includes/admin/views/settings.php:876 includes/class-settings.php:1079
+#: includes/admin/views/settings.php:877 includes/class-settings.php:1079
 msgid "Email Logo"
 msgstr "이메일 로고"
 
-#: includes/admin/views/settings.php:879
+#: includes/admin/views/settings.php:880
 msgid ""
 "URL to your logo image for notification emails. Recommended: 200x40px, PNG "
 "or SVG. Leave empty to use site name as text."
@@ -4068,15 +4063,15 @@ msgstr ""
 "알림 이메일에 사용할 로고 이미지의 URL이에요. 권장 크기: 200x40px, PNG 또는 "
 "SVG. 비워 두면 사이트 이름이 텍스트로 표시돼요."
 
-#: includes/admin/views/settings.php:883 includes/class-settings.php:1085
+#: includes/admin/views/settings.php:884 includes/class-settings.php:1085
 msgid "Email Verification Reminder"
 msgstr "이메일 인증 안내"
 
-#: includes/admin/views/settings.php:886
+#: includes/admin/views/settings.php:887
 msgid "hours"
 msgstr "시간"
 
-#: includes/admin/views/settings.php:887
+#: includes/admin/views/settings.php:888
 msgid ""
 "Send a one-time &quot;confirm your email&quot; reminder this many hours "
 "after signup if the email is still unverified. Leave empty for the default "
@@ -4086,39 +4081,39 @@ msgstr ""
 "지나면 &quot;이메일 확인&quot; 알림을 한 번 보냅니다. 기본값인 24를 사용하려"
 "면 비워 두세요. 0으로 설정하면 비활성화됩니다."
 
-#: includes/admin/views/settings.php:891
+#: includes/admin/views/settings.php:892
 msgid "Email Adapter"
 msgstr "이메일 어댑터"
 
-#: includes/admin/views/settings.php:894
+#: includes/admin/views/settings.php:895
 msgid "WordPress Default (wp_mail)"
 msgstr "WordPress 기본값(wp_mail)"
 
-#: includes/admin/views/settings.php:896
+#: includes/admin/views/settings.php:897
 msgid "Uses your WordPress email configuration. SMTP plugins are supported."
 msgstr "WordPress 이메일 설정을 사용해요. SMTP 플러그인도 지원해요."
 
-#: includes/admin/views/settings.php:900
+#: includes/admin/views/settings.php:901
 msgid "Test Email"
 msgstr "테스트 이메일"
 
-#: includes/admin/views/settings.php:904
+#: includes/admin/views/settings.php:905
 #: includes/class-route-abilities.php:1113
 msgid "Send Test Email"
 msgstr "테스트 이메일 보내기"
 
 #. translators: %s: admin email
-#: includes/admin/views/settings.php:910
+#: includes/admin/views/settings.php:911
 #, php-format
 msgid "Sends a test email to %s"
 msgstr "%s(으)로 테스트 이메일을 보내요"
 
-#: includes/admin/views/settings.php:921
+#: includes/admin/views/settings.php:922
 msgid "Notification Defaults"
 msgstr "알림 기본값"
 
 #. translators: %s: member label, plural (e.g. "Members").
-#: includes/admin/views/settings.php:922
+#: includes/admin/views/settings.php:923
 #, php-format
 msgid ""
 "Default on/off state for each notification type. %s can override these in "
@@ -4127,32 +4122,32 @@ msgstr ""
 "알림 유형별 기본 켜짐/꺼짐 상태예요. 각 사용자는 프로필 설정에서 이 값을 직"
 "접 바꿀 수 있어요. (대상: %s)"
 
-#: includes/admin/views/settings.php:933
+#: includes/admin/views/settings.php:934
 msgid "Notification Type"
 msgstr "알림 유형"
 
-#: includes/admin/views/settings.php:934 includes/admin/views/settings.php:950
+#: includes/admin/views/settings.php:935 includes/admin/views/settings.php:951
 #: templates/views/edit-profile.php:199 templates/views/subscriptions.php:43
 msgid "Web"
 msgstr "웹"
 
 #. translators: %s: notification type
-#: includes/admin/views/settings.php:952
+#: includes/admin/views/settings.php:953
 #, php-format
 msgid "Web notification for %s"
 msgstr "%s 웹 알림"
 
 #. translators: %s: notification type
-#: includes/admin/views/settings.php:959
+#: includes/admin/views/settings.php:960
 #, php-format
 msgid "Email notification for %s"
 msgstr "%s 이메일 알림"
 
-#: includes/admin/views/settings.php:973
+#: includes/admin/views/settings.php:974
 msgid "Email Templates"
 msgstr "이메일 템플릿"
 
-#: includes/admin/views/settings.php:975
+#: includes/admin/views/settings.php:976
 msgid ""
 "Customize subject and intro copy per notification type. Leave blank to use "
 "defaults."
@@ -4160,87 +4155,87 @@ msgstr ""
 "알림 유형별로 제목과 소개 문구를 직접 설정해 주세요. 비워 두면 기본값을 사용"
 "해요."
 
-#: includes/admin/views/settings.php:977
+#: includes/admin/views/settings.php:978
 msgid "Placeholders:"
 msgstr "플레이스홀더:"
 
-#: includes/admin/views/settings.php:985
+#: includes/admin/views/settings.php:986
 msgid "Footer Text"
 msgstr "푸터 문구"
 
-#: includes/admin/views/settings.php:987
+#: includes/admin/views/settings.php:988
 msgid "You received this because you are part of the community."
 msgstr "커뮤니티 회원이시라 이 이메일을 받으셨어요."
 
-#: includes/admin/views/settings.php:988
+#: includes/admin/views/settings.php:989
 msgid "Appears at the bottom of every branded notification email."
 msgstr "브랜드가 적용된 모든 알림 이메일의 하단에 표시돼요."
 
-#: includes/admin/views/settings.php:1009
+#: includes/admin/views/settings.php:1010
 #: includes/api/class-base-controller.php:87
 msgid "Notification"
 msgstr "알림"
 
-#: includes/admin/views/settings.php:1010
-#: includes/admin/views/settings.php:1030
+#: includes/admin/views/settings.php:1011
+#: includes/admin/views/settings.php:1031
 msgid "Subject"
 msgstr "제목"
 
-#: includes/admin/views/settings.php:1011
-#: includes/admin/views/settings.php:1038
+#: includes/admin/views/settings.php:1012
+#: includes/admin/views/settings.php:1039
 msgid "Body / Intro"
 msgstr "본문 / 소개"
 
 #. translators: %s: notification type
-#: includes/admin/views/settings.php:1032
+#: includes/admin/views/settings.php:1033
 #, php-format
 msgid "Email subject for %s"
 msgstr "%s 이메일 제목"
 
 #. translators: %s: notification type
-#: includes/admin/views/settings.php:1040
+#: includes/admin/views/settings.php:1041
 #, php-format
 msgid "Email body for %s"
 msgstr "%s 이메일 본문"
 
-#: includes/admin/views/settings.php:1048
+#: includes/admin/views/settings.php:1049
 msgid "Preview"
 msgstr "미리보기"
 
-#: includes/admin/views/settings.php:1050
 #: includes/admin/views/settings.php:1051
+#: includes/admin/views/settings.php:1052
 msgid "Send test"
 msgstr "테스트 보내기"
 
-#: includes/admin/views/settings.php:1065
+#: includes/admin/views/settings.php:1066
 msgid "Reset to default"
 msgstr "기본값으로 되돌리기"
 
-#: includes/admin/views/settings.php:1078 assets/js/admin-settings.js:14
+#: includes/admin/views/settings.php:1079 assets/js/admin-settings.js:14
 msgid "Email Preview"
 msgstr "이메일 미리보기"
 
-#: includes/admin/views/settings.php:1080
+#: includes/admin/views/settings.php:1081
 msgid "Preview rendered with sample data. Save the page to persist overrides."
 msgstr ""
 "샘플 데이터로 만든 미리보기예요. 변경 내용을 유지하려면 페이지를 저장해 주세"
 "요."
 
-#: includes/admin/views/settings.php:1082
+#: includes/admin/views/settings.php:1083
 msgid "Email preview"
 msgstr "이메일 미리보기"
 
-#: includes/admin/views/settings.php:1084 includes/admin/views/tags.php:227
+#: includes/admin/views/settings.php:1085 includes/admin/views/tags.php:227
 #: assets/js/header.js:717
 msgid "Close"
 msgstr "닫기"
 
-#: includes/admin/views/settings.php:1092
+#: includes/admin/views/settings.php:1093
 msgid "Email Digest"
 msgstr "요약 메일"
 
 #. translators: %s: member label, plural, lowercase (e.g. "members").
-#: includes/admin/views/settings.php:1094
+#: includes/admin/views/settings.php:1095
 #, php-format
 msgid ""
 "Send daily or weekly email digests to re-engage %s who haven't visited "
@@ -4249,21 +4244,21 @@ msgstr ""
 "최근 방문하지 않은 %s을(를) 다시 찾아오게 하려고 매일 또는 매주 요약 메일을 "
 "보내요."
 
-#: includes/admin/views/settings.php:1103
+#: includes/admin/views/settings.php:1104
 msgid "Theme Integration"
 msgstr "테마 연동"
 
 #. translators: %s: product name shown in wp-admin (default "Jetonomy").
-#: includes/admin/views/settings.php:1104
+#: includes/admin/views/settings.php:1105
 #, php-format
 msgid "Control how %s adopts your active theme's design tokens."
 msgstr "%s이(가) 사용 중인 테마의 디자인 토큰을 적용하는 방식을 설정해요."
 
-#: includes/admin/views/settings.php:1108
+#: includes/admin/views/settings.php:1109
 msgid "Theme appearance"
 msgstr "테마 외관"
 
-#: includes/admin/views/settings.php:1111
+#: includes/admin/views/settings.php:1112
 msgid ""
 "Fonts and colours follow your active theme automatically. To use a different "
 "accent, set one below, or leave it at the default to keep matching your "
@@ -4272,11 +4267,11 @@ msgstr ""
 "글꼴과 색상은 사용 중인 테마를 자동으로 따라가요. 다른 강조색을 쓰려면 아래에"
 "서 지정하고, 테마와 계속 맞추려면 기본값으로 두세요."
 
-#: includes/admin/views/settings.php:1121
+#: includes/admin/views/settings.php:1122
 msgid "Logo"
 msgstr "로고"
 
-#: includes/admin/views/settings.php:1122
+#: includes/admin/views/settings.php:1123
 msgid ""
 "Your community logo. Shown in the mobile app (login + header) and anywhere a "
 "brand mark is needed. Square or wide PNG/SVG; leave empty to show the "
@@ -4286,12 +4281,12 @@ msgstr ""
 "요. 정사각형 또는 가로형 PNG/SVG를 사용하고, 비워 두면 커뮤니티 제목이 텍스트"
 "로 표시돼요."
 
-#: includes/admin/views/settings.php:1126 includes/class-abilities.php:300
+#: includes/admin/views/settings.php:1127 includes/class-abilities.php:300
 #: includes/class-settings.php:1106
 msgid "Logo URL"
 msgstr "로고 URL"
 
-#: includes/admin/views/settings.php:1129
+#: includes/admin/views/settings.php:1130
 msgid ""
 "Paste an image URL (e.g. from Media Library). Recommended: at least 512px on "
 "the longest side, transparent PNG."
@@ -4299,12 +4294,12 @@ msgstr ""
 "이미지 URL을 붙여넣으세요(예: 미디어 라이브러리). 권장: 긴 변 기준 최소 "
 "512px, 투명 PNG."
 
-#: includes/admin/views/settings.php:1138
+#: includes/admin/views/settings.php:1139
 msgid "Color Palette"
 msgstr "색상 팔레트"
 
 #. translators: %s: product name shown in wp-admin (default "Jetonomy").
-#: includes/admin/views/settings.php:1139
+#: includes/admin/views/settings.php:1140
 #, php-format
 msgid ""
 "Set the community colors directly. This is useful when your theme has no "
@@ -4317,52 +4312,52 @@ msgstr ""
 "다 우선해요. 기본값을 유지하려면 입력란을 비워 두세요. 보조 색조(마우스 오"
 "버, 흐린 텍스트)는 자동으로 만들어져요."
 
-#: includes/admin/views/settings.php:1143
+#: includes/admin/views/settings.php:1144
 msgid "Accent"
 msgstr "강조색"
 
-#: includes/admin/views/settings.php:1146
+#: includes/admin/views/settings.php:1147
 msgid "Buttons, links, active states, and notification emails."
 msgstr "버튼, 링크, 활성 상태, 알림 이메일에 사용돼요."
 
-#: includes/admin/views/settings.php:1150
+#: includes/admin/views/settings.php:1151
 msgid "Text"
 msgstr "텍스트"
 
-#: includes/admin/views/settings.php:1153
+#: includes/admin/views/settings.php:1154
 msgid "Body copy and headings. Secondary and muted text derive from it."
 msgstr ""
 "본문과 제목에 사용돼요. 보조 텍스트와 흐린 텍스트는 이 색에서 파생돼요."
 
-#: includes/admin/views/settings.php:1157
+#: includes/admin/views/settings.php:1158
 msgid "Background"
 msgstr "배경"
 
-#: includes/admin/views/settings.php:1160
+#: includes/admin/views/settings.php:1161
 msgid "Cards and content surfaces."
 msgstr "카드와 콘텐츠 영역에 사용돼요."
 
-#: includes/admin/views/settings.php:1164
+#: includes/admin/views/settings.php:1165
 msgid "Subtle Background"
 msgstr "은은한 배경"
 
-#: includes/admin/views/settings.php:1167
+#: includes/admin/views/settings.php:1168
 msgid "Secondary surfaces: table headers, code, quiet panels."
 msgstr "보조 영역(표 머리글, 코드, 차분한 패널)에 사용돼요."
 
-#: includes/admin/views/settings.php:1171
+#: includes/admin/views/settings.php:1172
 msgid "Border"
 msgstr "테두리"
 
-#: includes/admin/views/settings.php:1174
+#: includes/admin/views/settings.php:1175
 msgid "Card outlines, dividers, and input borders."
 msgstr "카드 윤곽선, 구분선, 입력란 테두리에 사용돼요."
 
-#: includes/admin/views/settings.php:1188
+#: includes/admin/views/settings.php:1189
 msgid "Layout"
 msgstr "레이아웃"
 
-#: includes/admin/views/settings.php:1189
+#: includes/admin/views/settings.php:1190
 msgid ""
 "Control how community pages fit inside your active theme. \"Theme Default\" "
 "leaves your theme in charge."
@@ -4370,74 +4365,74 @@ msgstr ""
 "커뮤니티 페이지가 사용 중인 테마 안에서 표시되는 방식을 제어해요. \"테마 기본"
 "값\"을 선택하면 테마가 레이아웃을 담당해요."
 
-#: includes/admin/views/settings.php:1193
+#: includes/admin/views/settings.php:1194
 msgid "Container Width"
 msgstr "컨테이너 너비"
 
-#: includes/admin/views/settings.php:1198
-#: includes/admin/views/settings.php:1223
+#: includes/admin/views/settings.php:1199
+#: includes/admin/views/settings.php:1224
 msgid "Theme Default"
 msgstr "테마 기본값"
 
-#: includes/admin/views/settings.php:1203
+#: includes/admin/views/settings.php:1204
 msgid "Full Width"
 msgstr "전체 너비"
 
-#: includes/admin/views/settings.php:1208 includes/class-settings.php:1116
+#: includes/admin/views/settings.php:1209 includes/class-settings.php:1116
 msgid "Custom width"
 msgstr "사용자 지정 너비"
 
-#: includes/admin/views/settings.php:1211
+#: includes/admin/views/settings.php:1212
 msgid "px"
 msgstr "px"
 
 #. translators: %s: plural space label.
-#: includes/admin/views/settings.php:1214
+#: includes/admin/views/settings.php:1215
 #, php-format
 msgid "Applies to community pages only (%s, Discussions, Profile, etc.)."
 msgstr "커뮤니티 페이지에만 적용돼요(%s, 토론, 프로필 등)."
 
-#: includes/admin/views/settings.php:1218
+#: includes/admin/views/settings.php:1219
 msgid "Page Padding"
 msgstr "페이지 여백"
 
-#: includes/admin/views/settings.php:1228
+#: includes/admin/views/settings.php:1229
 msgid "None (edge to edge)"
 msgstr "없음(가장자리까지)"
 
-#: includes/admin/views/settings.php:1233
-#: includes/admin/views/settings.php:1243
+#: includes/admin/views/settings.php:1234
+#: includes/admin/views/settings.php:1244
 msgid "Comfortable"
 msgstr "넉넉하게"
 
-#: includes/admin/views/settings.php:1239
+#: includes/admin/views/settings.php:1240
 msgid "Layout Density"
 msgstr "레이아웃 밀도"
 
-#: includes/admin/views/settings.php:1242
+#: includes/admin/views/settings.php:1243
 msgid "Compact"
 msgstr "촘촘하게"
 
-#: includes/admin/views/settings.php:1244
+#: includes/admin/views/settings.php:1245
 msgid "Spacious"
 msgstr "여유롭게"
 
 #. translators: %s: singular category label (e.g. Category).
-#: includes/admin/views/settings.php:1251
+#: includes/admin/views/settings.php:1252
 #, php-format
 msgid "Sub%s Layout"
 msgstr "하위 %s 레이아웃"
 
-#: includes/admin/views/settings.php:1256
+#: includes/admin/views/settings.php:1257
 msgid "Compact (a row of chips)"
 msgstr "간결하게 (칩 한 줄)"
 
-#: includes/admin/views/settings.php:1261
+#: includes/admin/views/settings.php:1262
 msgid "Cards (cover image, opens its list in place)"
 msgstr "카드 (커버 이미지, 목록을 그 자리에서 열어요)"
 
 #. translators: 1: singular category label, lowercase (e.g. category). 2: plural space label, lowercase (e.g. spaces).
-#: includes/admin/views/settings.php:1264
+#: includes/admin/views/settings.php:1265
 #, php-format
 msgid ""
 "Cards show a card for each sub%1$s, with its cover, after the %1$s's own "
@@ -4446,20 +4441,20 @@ msgstr ""
 "카드 레이아웃에서는 %1$s 자체 %2$s 뒤에 각 하위 %1$s의 커버가 포함된 카드를 "
 "보여주고, 모든 %1$s 페이지에 커버 배너를 표시해요."
 
-#: includes/admin/views/settings.php:1275
+#: includes/admin/views/settings.php:1276
 #: templates/partials/sidebar/trending.php:23
 #: templates/partials/sidebar/trending.php:25 assets/js/blocks-editor.js:123
 msgid "Trending"
 msgstr "인기 급상승"
 
 #. translators: 1: topic label, plural, lowercase (e.g. "topics"). 2: space label, singular, lowercase (e.g. "space").
-#: includes/admin/views/settings.php:1277
+#: includes/admin/views/settings.php:1278
 #, php-format
 msgid "The top-voted %1$s, in the current %2$s or across the community."
 msgstr "현재 %2$s 또는 커뮤니티 전체에서 추천을 가장 많이 받은 %1$s입니다."
 
 #. translators: %s: plural member label.
-#: includes/admin/views/settings.php:1281
+#: includes/admin/views/settings.php:1282
 #: includes/class-template-loader.php:1235
 #: includes/class-template-loader.php:1481
 #: includes/widgets/class-leaderboard-widget.php:39
@@ -4470,27 +4465,27 @@ msgid "Top %s"
 msgstr "인기 %s"
 
 #. translators: %s: member label, plural, lowercase (e.g. "members").
-#: includes/admin/views/settings.php:1283
+#: includes/admin/views/settings.php:1284
 #, php-format
 msgid "The five %s with the highest reputation."
 msgstr "평판이 가장 높은 %s 5개입니다."
 
-#: includes/admin/views/settings.php:1286
+#: includes/admin/views/settings.php:1287
 #: templates/partials/sidebar/popular-tags.php:42
 #: templates/partials/sidebar/popular-tags.php:44
 msgid "Popular Tags"
 msgstr "인기 태그"
 
-#: includes/admin/views/settings.php:1287
+#: includes/admin/views/settings.php:1288
 msgid "The most used tags across the community."
 msgstr "커뮤니티 전체에서 가장 많이 사용된 태그입니다."
 
-#: includes/admin/views/settings.php:1294
+#: includes/admin/views/settings.php:1295
 msgid "Community Sidebar Widgets"
 msgstr "커뮤니티 사이드바 위젯"
 
 #. translators: %s: space label, lowercase (e.g. "space").
-#: includes/admin/views/settings.php:1295
+#: includes/admin/views/settings.php:1296
 #, php-format
 msgid ""
 "Choose which widgets show in the community sidebar and drag them into the "
@@ -4500,26 +4495,26 @@ msgstr ""
 "이지에서는 소개와 관리 주체 위젯이 항상 맨 앞에 표시됩니다."
 
 #. translators: %s: what to show: a sidebar widget name (e.g. Trending), or a count with the reply label (e.g. "3 answers").
-#: includes/admin/views/settings.php:1307
+#: includes/admin/views/settings.php:1308
 #: includes/class-template-loader.php:2024
 #, php-format
 msgid "Show %s"
 msgstr "%s 보기"
 
 #. translators: %s: widget name.
-#: includes/admin/views/settings.php:1313
+#: includes/admin/views/settings.php:1314
 #, php-format
 msgid "Move %s up"
 msgstr "%s 위로 이동"
 
 #. translators: %s: widget name.
-#: includes/admin/views/settings.php:1314
+#: includes/admin/views/settings.php:1315
 #, php-format
 msgid "Move %s down"
 msgstr "%s 아래로 이동"
 
 #. translators: %s: space label, lowercase (e.g. "space").
-#: includes/admin/views/settings.php:1320
+#: includes/admin/views/settings.php:1321
 #, php-format
 msgid ""
 "No widgets selected: the sidebar will show only About, Managed by (on a %s "
@@ -4528,11 +4523,11 @@ msgstr ""
 "선택된 위젯이 없습니다. 사이드바에는 소개, 관리 주체(%s 페이지에서) 및 직접 "
 "추가한 WordPress 위젯만 표시됩니다."
 
-#: includes/admin/views/settings.php:1328 includes/class-abilities.php:307
+#: includes/admin/views/settings.php:1329 includes/class-abilities.php:307
 msgid "Custom CSS"
 msgstr "사용자 지정 CSS"
 
-#: includes/admin/views/settings.php:1329
+#: includes/admin/views/settings.php:1330
 msgid ""
 "Extra CSS injected into the community frontend. Use browser DevTools to find "
 "selectors."
@@ -4540,7 +4535,7 @@ msgstr ""
 "커뮤니티 프런트엔드에 추가로 적용되는 CSS예요. 브라우저 개발자 도구에서 선택"
 "자를 찾아 사용하세요."
 
-#: includes/admin/views/settings.php:1344
+#: includes/admin/views/settings.php:1345
 msgid ""
 "Replace Jetonomy branding with your own community name, footer text, and wp-"
 "admin menu label and icon."
@@ -4548,73 +4543,73 @@ msgstr ""
 "Jetonomy 브랜딩을 사이트 고유의 커뮤니티 이름, 푸터 텍스트, wp-admin 메뉴 이"
 "름과 아이콘으로 바꿔요."
 
-#: includes/admin/views/settings.php:1353
+#: includes/admin/views/settings.php:1354
 msgid "Title Templates"
 msgstr "제목 템플릿"
 
-#: includes/admin/views/settings.php:1354
+#: includes/admin/views/settings.php:1355
 msgid "Control how page titles are formatted for community pages."
 msgstr "커뮤니티 페이지의 페이지 제목 형식을 설정해요."
 
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
-#: includes/admin/views/settings.php:1358
+#: includes/admin/views/settings.php:1359
 #, php-format
 msgid "%s page title"
 msgstr "%s 페이지 제목"
 
-#: includes/admin/views/settings.php:1361
+#: includes/admin/views/settings.php:1362
 msgid "Tokens: {post_title}, {space_name}, {site_name}"
 msgstr "토큰: {post_title}, {space_name}, {site_name}"
 
 #. translators: %s: the singular space label the site owner configured (e.g. space, group).
-#: includes/admin/views/settings.php:1366
+#: includes/admin/views/settings.php:1367
 #, php-format
 msgid "%s Title"
 msgstr "%s 제목"
 
-#: includes/admin/views/settings.php:1369
+#: includes/admin/views/settings.php:1370
 msgid "Tokens: {space_name}, {site_name}"
 msgstr "토큰: {space_name}, {site_name}"
 
-#: includes/admin/views/settings.php:1378
+#: includes/admin/views/settings.php:1379
 msgid "Structured Data & Indexing"
 msgstr "구조화 데이터 및 색인"
 
-#: includes/admin/views/settings.php:1379
+#: includes/admin/views/settings.php:1380
 msgid "Schema markup, sitemap inclusion, and noindex rules."
 msgstr "스키마 마크업, 사이트맵 포함 여부, noindex 규칙을 설정해요."
 
-#: includes/admin/views/settings.php:1383
+#: includes/admin/views/settings.php:1384
 msgid "Schema Markup"
 msgstr "스키마 마크업"
 
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
-#: includes/admin/views/settings.php:1387
+#: includes/admin/views/settings.php:1388
 #, php-format
 msgid "Enable DiscussionForumPosting schema on %s pages"
 msgstr "%s 페이지에서 DiscussionForumPosting 스키마를 사용해요"
 
-#: includes/admin/views/settings.php:1392
+#: includes/admin/views/settings.php:1393
 msgid "XML Sitemap"
 msgstr "XML 사이트맵"
 
-#: includes/admin/views/settings.php:1396
+#: includes/admin/views/settings.php:1397
 msgid "Include community pages in the WordPress XML sitemap"
 msgstr "WordPress XML 사이트맵에 커뮤니티 페이지를 포함해요"
 
-#: includes/admin/views/settings.php:1401
+#: includes/admin/views/settings.php:1402
 msgid "Noindex"
 msgstr "Noindex"
 
-#: includes/admin/views/settings.php:1406
+#: includes/admin/views/settings.php:1407
 msgid "Noindex user profile pages"
 msgstr "회원 프로필 페이지에 noindex를 적용해요"
 
-#: includes/admin/views/settings.php:1411 includes/class-abilities.php:321
+#: includes/admin/views/settings.php:1412 includes/class-abilities.php:321
 msgid "Noindex search result pages"
 msgstr "검색 결과 페이지에 noindex를 적용해요"
 
-#: includes/admin/views/settings.php:1414
+#: includes/admin/views/settings.php:1415
 msgid ""
 "Moderation queues, composer pages, notifications, edit profile, and invite "
 "landings always emit noindex (administrative or personal views, not for "
@@ -4623,11 +4618,11 @@ msgstr ""
 "검토 대기열, 작성 페이지, 알림, 프로필 편집, 초대 랜딩 페이지에는 항상 "
 "noindex가 적용돼요. 관리용 또는 개인용 화면이라 검색 결과에 노출되지 않아요."
 
-#: includes/admin/views/settings.php:1418 includes/class-abilities.php:322
+#: includes/admin/views/settings.php:1419 includes/class-abilities.php:322
 msgid "Twitter / X handle"
 msgstr "Twitter / X 계정명"
 
-#: includes/admin/views/settings.php:1421
+#: includes/admin/views/settings.php:1422
 msgid ""
 "Site handle emitted as twitter:site on every public route. Leave blank to "
 "omit."
@@ -4635,12 +4630,12 @@ msgstr ""
 "모든 공개 경로에 twitter:site로 출력되는 사이트 계정명이에요. 비워 두면 출력"
 "하지 않아요."
 
-#: includes/admin/views/settings.php:1425 includes/class-abilities.php:323
+#: includes/admin/views/settings.php:1426 includes/class-abilities.php:323
 #: includes/class-settings.php:1164
 msgid "Default share image"
 msgstr "기본 공유 이미지"
 
-#: includes/admin/views/settings.php:1428
+#: includes/admin/views/settings.php:1429
 msgid ""
 "og:image URL when a route has no image of its own. Falls back to the "
 "WordPress site logo / icon when this is empty."
@@ -4648,16 +4643,16 @@ msgstr ""
 "경로에 자체 이미지가 없을 때 사용하는 og:image URL이에요. 비워 두면 "
 "WordPress 사이트 로고/아이콘을 사용해요."
 
-#: includes/admin/views/settings.php:1432
+#: includes/admin/views/settings.php:1433
 msgid "Verify SEO"
 msgstr "SEO 확인"
 
-#: includes/admin/views/settings.php:1435
+#: includes/admin/views/settings.php:1436
 msgid "Open XML sitemap"
 msgstr "XML 사이트맵 열기"
 
 #. translators: 1: plural space label, 2: plural topic label.
-#: includes/admin/views/settings.php:1438
+#: includes/admin/views/settings.php:1439
 #, php-format
 msgid ""
 "Confirms /wp-sitemap.xml is reachable and that community URLs (%1$s + %2$s) "
@@ -4667,11 +4662,11 @@ msgstr ""
 "/wp-sitemap.xml에 접근할 수 있고 커뮤니티 URL(%1$s + %2$s)이 포함되어 있는지 "
 "확인해요. 새로 만든 URL은 다음 핑 이후 나타나기까지 몇 분이 걸릴 수 있어요."
 
-#: includes/admin/views/settings.php:1447
+#: includes/admin/views/settings.php:1448
 msgid "Social Embeds (Instagram & Facebook)"
 msgstr "소셜 임베드 (Instagram & Facebook)"
 
-#: includes/admin/views/settings.php:1449
+#: includes/admin/views/settings.php:1450
 msgid ""
 "YouTube, Vimeo, TikTok, Twitter/X, Spotify, SoundCloud, and TED Talks embed "
 "automatically with no setup required. Instagram and Facebook require a free "
@@ -4682,28 +4677,28 @@ msgstr ""
 "정 없이 자동으로 임베드돼요. Instagram과 Facebook은 Meta가 2020년 10월에 익"
 "명 oEmbed 접근을 중단했기 때문에 무료 Meta 개발자 앱이 필요해요."
 
-#: includes/admin/views/settings.php:1454
+#: includes/admin/views/settings.php:1455
 msgid "Facebook App ID"
 msgstr "Facebook App ID"
 
-#: includes/admin/views/settings.php:1457
+#: includes/admin/views/settings.php:1458
 msgid "Numeric App ID from your Meta Developer dashboard."
 msgstr "Meta 개발자 대시보드의 숫자 App ID예요."
 
-#: includes/admin/views/settings.php:1461
+#: includes/admin/views/settings.php:1462
 msgid "Facebook App Secret"
 msgstr "Facebook App Secret"
 
-#: includes/admin/views/settings.php:1464
+#: includes/admin/views/settings.php:1465
 msgid "Secret is stored in wp_options and never exposed to the frontend."
 msgstr "Secret은 wp_options에 저장되며 프런트엔드에는 노출되지 않아요."
 
-#: includes/admin/views/settings.php:1471
+#: includes/admin/views/settings.php:1472
 msgid "How to create a Facebook App (5 minutes, free)"
 msgstr "Facebook 앱 만드는 방법 (5분, 무료)"
 
 #. translators: 1: developers.facebook.com URL, 2: Create App button label
-#: includes/admin/views/settings.php:1478
+#: includes/admin/views/settings.php:1479
 #, php-format
 msgid ""
 "Go to %1$s and log in with a Facebook account. Click %2$s in the top-right "
@@ -4712,12 +4707,12 @@ msgstr ""
 "%1$s에 접속해서 Facebook 계정으로 로그인하세요. 오른쪽 상단의 %2$s를 클릭하세"
 "요."
 
-#: includes/admin/views/settings.php:1480
+#: includes/admin/views/settings.php:1481
 msgid "Create App"
 msgstr "앱 만들기"
 
 #. translators: 1: "Other" use-case label, 2: "Business" app type label
-#: includes/admin/views/settings.php:1488
+#: includes/admin/views/settings.php:1489
 #, php-format
 msgid ""
 "When asked \"What do you want your app to do?\", pick %1$s. When asked for "
@@ -4727,12 +4722,12 @@ msgstr ""
 "앱 유형을 물으면 %2$s을(를) 선택하세요. 이름은 \"내 포럼 임베드\"처럼 원하는 "
 "대로 정하면 돼요."
 
-#: includes/admin/views/settings.php:1490
+#: includes/admin/views/settings.php:1491
 msgid "Business"
 msgstr "비즈니스"
 
 #. translators: %s: "oEmbed Read" product label
-#: includes/admin/views/settings.php:1498
+#: includes/admin/views/settings.php:1499
 #, php-format
 msgid ""
 "On the new app's dashboard, find the %s product in the Products list and "
@@ -4740,12 +4735,12 @@ msgid ""
 msgstr ""
 "새 앱 대시보드의 제품 목록에서 %s 제품을 찾아 설정을 클릭하세요. 무료예요."
 
-#: includes/admin/views/settings.php:1499
+#: includes/admin/views/settings.php:1500
 msgid "oEmbed Read"
 msgstr "oEmbed Read"
 
 #. translators: 1: "Settings > Basic" breadcrumb, 2: App ID label, 3: App Secret label
-#: includes/admin/views/settings.php:1507
+#: includes/admin/views/settings.php:1508
 #, php-format
 msgid ""
 "Open %1$s. Copy the %2$s and %3$s and paste them into the two fields above."
@@ -4753,20 +4748,20 @@ msgstr ""
 "%1$s을(를) 여세요. %2$s와(과) %3$s을(를) 복사해서 위의 두 입력란에 붙여넣으세"
 "요."
 
-#: includes/admin/views/settings.php:1508
+#: includes/admin/views/settings.php:1509
 msgid "Settings → Basic"
 msgstr "설정 → 기본"
 
-#: includes/admin/views/settings.php:1509
+#: includes/admin/views/settings.php:1510
 msgid "App ID"
 msgstr "App ID"
 
-#: includes/admin/views/settings.php:1510
+#: includes/admin/views/settings.php:1511
 msgid "App Secret"
 msgstr "App Secret"
 
 #. translators: 1: "App Review > Requests" breadcrumb, 2: "oembed_read" permission name
-#: includes/admin/views/settings.php:1518
+#: includes/admin/views/settings.php:1519
 #, php-format
 msgid ""
 "Go to %1$s and request the %2$s permission. Meta typically approves in 1-3 "
@@ -4777,12 +4772,12 @@ msgstr ""
 "에 승인해요. 승인되기 전까지 앱은 개발 모드로 유지되며, 승인 전에도 앱을 만"
 "든 관리자에게는 임베드가 작동해요."
 
-#: includes/admin/views/settings.php:1519
+#: includes/admin/views/settings.php:1520
 msgid "App Review → Requests"
 msgstr "앱 검토 → 요청"
 
 #. translators: 1: topic label, plural, lowercase (e.g. "topics"). 2: reply label, plural, lowercase (e.g. "replies").
-#: includes/admin/views/settings.php:1525
+#: includes/admin/views/settings.php:1526
 #, php-format
 msgid ""
 "Save the settings here. Instagram and Facebook URLs pasted into %1$s and "
@@ -4791,11 +4786,11 @@ msgstr ""
 "여기에서 설정을 저장하세요. 이제 %1$s 및 %2$s에 붙여넣은 Instagram과 "
 "Facebook URL이 리치 임베드로 표시돼요."
 
-#: includes/admin/views/settings.php:1529
+#: includes/admin/views/settings.php:1530
 msgid "Privacy note:"
 msgstr "개인정보 안내:"
 
-#: includes/admin/views/settings.php:1530
+#: includes/admin/views/settings.php:1531
 msgid ""
 "Jetonomy only sends oEmbed requests to Meta when a user pastes an Instagram/"
 "Facebook URL. No tracking, no user data: just the public post URL and your "
@@ -4808,7 +4803,7 @@ msgstr ""
 "우 URL은 클릭할 수 있는 일반 링크로 표시돼요."
 
 #. translators: %s: the singular space label the site owner configured (e.g. space, group).
-#: includes/admin/views/settings.php:1540
+#: includes/admin/views/settings.php:1541
 #, php-format
 msgid ""
 "Open Graph tags, per-%s canonical URLs, breadcrumb schema, and advanced "
@@ -4818,7 +4813,7 @@ msgstr ""
 "요."
 
 #. translators: 1: the plural topic label, lowercase. 2: the plural reply label, lowercase. 3: a link to add the key.
-#: includes/admin/views/settings.php:1552
+#: includes/admin/views/settings.php:1553
 #, php-format
 msgid ""
 "Akismet is active but has no API key, so posted %1$s and %2$s are not "
@@ -4827,16 +4822,16 @@ msgstr ""
 "Akismet이 활성화되어 있지만 API 키가 없어서 게시된 %1$s과(와) %2$s의 스팸 검"
 "사가 이루어지지 않아요. %3$s"
 
-#: includes/admin/views/settings.php:1555
+#: includes/admin/views/settings.php:1556
 msgid "Add an Akismet API key"
 msgstr "Akismet API 키 추가"
 
-#: includes/admin/views/settings.php:1565
+#: includes/admin/views/settings.php:1566
 msgid "CAPTCHA Provider"
 msgstr "CAPTCHA 제공자"
 
 #. translators: 1: topic label, lowercase (e.g. "topic"). 2: reply label, lowercase (e.g. "reply"). 3: member label, plural, lowercase (e.g. "members").
-#: includes/admin/views/settings.php:1566
+#: includes/admin/views/settings.php:1567
 #, php-format
 msgid ""
 "Protect %1$s and %2$s forms from bots. Trusted %3$s (trust level 2+) are "
@@ -4845,7 +4840,7 @@ msgstr ""
 "%1$s 및 %2$s 작성 양식을 봇으로부터 보호해요. 신뢰 레벨 2 이상의 %3$s에게는 "
 "이 보호가 항상 적용되지 않아요."
 
-#: includes/admin/views/settings.php:1575
+#: includes/admin/views/settings.php:1576
 msgid ""
 "A CAPTCHA provider is selected but the Site Key and/or Secret Key is empty. "
 "The CAPTCHA will not render until both keys are filled in."
@@ -4853,7 +4848,7 @@ msgstr ""
 "CAPTCHA 제공업체가 선택되었지만 사이트 키 및/또는 비밀 키가 비어 있어요. 두 "
 "키가 모두 입력되어야 CAPTCHA가 표시돼요."
 
-#: includes/admin/views/settings.php:1577
+#: includes/admin/views/settings.php:1578
 msgid ""
 "CAPTCHA keys are saved but the Provider is set to Disabled, so no CAPTCHA "
 "renders. Select Cloudflare Turnstile or reCAPTCHA above to activate it."
@@ -4862,55 +4857,55 @@ msgstr ""
 "되지 않아요. 위에서 Cloudflare Turnstile 또는 reCAPTCHA를 선택하면 활성화돼"
 "요."
 
-#: includes/admin/views/settings.php:1582
+#: includes/admin/views/settings.php:1583
 msgid "Heads up:"
 msgstr "참고:"
 
-#: includes/admin/views/settings.php:1590
+#: includes/admin/views/settings.php:1591
 msgid "Provider"
 msgstr "제공자"
 
-#: includes/admin/views/settings.php:1593
+#: includes/admin/views/settings.php:1594
 msgid "Disabled"
 msgstr "비활성화"
 
-#: includes/admin/views/settings.php:1594
+#: includes/admin/views/settings.php:1595
 msgid "Google reCAPTCHA v3 (invisible)"
 msgstr "Google reCAPTCHA v3 (보이지 않음)"
 
-#: includes/admin/views/settings.php:1595
+#: includes/admin/views/settings.php:1596
 msgid "Cloudflare Turnstile (privacy-friendly)"
 msgstr "Cloudflare Turnstile (개인정보 친화적)"
 
-#: includes/admin/views/settings.php:1600
+#: includes/admin/views/settings.php:1601
 msgid "Site Key"
 msgstr "사이트 키"
 
 #. translators: %s: link to the Google reCAPTCHA admin console.
-#: includes/admin/views/settings.php:1607
+#: includes/admin/views/settings.php:1608
 #, php-format
 msgid "reCAPTCHA: get keys at %s."
 msgstr "reCAPTCHA: %s에서 키를 발급받으세요."
 
 #. translators: %s: link to the Cloudflare Turnstile dashboard.
-#: includes/admin/views/settings.php:1613
+#: includes/admin/views/settings.php:1614
 #, php-format
 msgid "Turnstile: get keys at %s."
 msgstr "Turnstile: %s에서 키를 발급받으세요."
 
-#: includes/admin/views/settings.php:1621
+#: includes/admin/views/settings.php:1622
 msgid "Secret Key"
 msgstr "비밀 키"
 
-#: includes/admin/views/settings.php:1624
+#: includes/admin/views/settings.php:1625
 msgid "Stored securely. Never shared with visitors."
 msgstr "안전하게 저장돼요. 방문자와 절대 공유되지 않아요."
 
-#: includes/admin/views/settings.php:1628
+#: includes/admin/views/settings.php:1629
 msgid "Score Threshold"
 msgstr "점수 임계값"
 
-#: includes/admin/views/settings.php:1631
+#: includes/admin/views/settings.php:1632
 msgid ""
 "reCAPTCHA v3 only. Scores below this value are treated as bots (0.1 = "
 "permissive, 0.9 = strict). Default: 0.5."
@@ -4918,132 +4913,11 @@ msgstr ""
 "reCAPTCHA v3 전용이에요. 이 값보다 낮은 점수는 봇으로 처리돼요(0.1 = 느슨함, "
 "0.9 = 엄격함). 기본값: 0.5."
 
-#: includes/admin/views/settings.php:1642
-msgid "Unlock Pro Extensions"
-msgstr "Pro 확장 기능 잠금 해제"
-
-#: includes/admin/views/settings.php:1644
-msgid ""
-"Your community is growing. Give it reactions, messaging, polls, analytics, "
-"badges, webhooks, and more. Each feature is an independent module you enable "
-"only when you need it."
-msgstr ""
-"커뮤니티가 성장하고 있어요. 반응, 메시지, 투표, 분석, 배지, 웹훅 등 다양한 기"
-"능을 추가해 보세요. 각 기능은 필요할 때만 켜서 쓰는 독립 모듈이에요."
-
-#: includes/admin/views/settings.php:1648
-#: includes/admin/views/settings.php:1698
-msgid "View pricing"
-msgstr "가격 보기"
-
-#: includes/admin/views/settings.php:1656
-msgid "Free and Pro side by side"
-msgstr "무료 버전과 Pro 나란히 비교"
-
-#: includes/admin/views/settings.php:1657
-msgid ""
-"Each Pro extension is independent. Enable only what you need. Disabled "
-"extensions load zero code."
-msgstr ""
-"각 Pro 확장 기능은 독립적입니다. 필요한 것만 활성화하세요. 비활성화된 확장 기"
-"능은 코드를 전혀 불러오지 않습니다."
-
-#. translators: 1: plural space label. 2: plural topic label. 3: plural reply label (all lowercase).
-#: includes/admin/views/settings.php:1662
-#, php-format
-msgid "%1$s, %2$s and %3$s with voting and accepted answers"
-msgstr "투표와 채택된 답변이 포함된 %1$s, %2$s, %3$s"
-
-#: includes/admin/views/settings.php:1663
-msgid "Trust levels and reputation"
-msgstr "신뢰 등급과 평판"
-
-#: includes/admin/views/settings.php:1664
-msgid "Moderation queue, flags and bans"
-msgstr "검토 대기열, 신고 및 차단"
-
-#: includes/admin/views/settings.php:1665
-msgid "Search, notifications and subscriptions"
-msgstr "검색, 알림 및 구독"
-
-#: includes/admin/views/settings.php:1666
-msgid "Importers and the REST API"
-msgstr "가져오기 도구와 REST API"
-
-#: includes/admin/views/settings.php:1668
-msgid "Included"
-msgstr "포함됨"
-
-#: includes/admin/views/settings.php:1669
-msgid "Not included"
-msgstr "포함되지 않음"
-
-#: includes/admin/views/settings.php:1672
-msgid "What Jetonomy Free and Jetonomy Pro include"
-msgstr "Jetonomy 무료 버전과 Jetonomy Pro에 포함된 기능"
-
-#: includes/admin/views/settings.php:1675
-msgid "Feature"
-msgstr "기능"
-
-#: includes/admin/views/settings.php:1676
-msgid "Free"
-msgstr "무료"
-
-#: includes/admin/views/settings.php:1677
-msgid "Pro"
-msgstr "Pro"
-
-#: includes/admin/views/settings.php:1698
-#: includes/admin/views/settings.php:1699
-msgid "(opens in a new tab)"
-msgstr "(새 탭에서 열림)"
-
-#: includes/admin/views/settings.php:1699
-msgid "Read the Pro docs"
-msgstr "Pro 문서 읽기"
-
-#: includes/admin/views/settings.php:1705 templates/partials/space-tabs.php:32
-msgid "Questions"
-msgstr "질문"
-
-#: includes/admin/views/settings.php:1708
-msgid "What happens if my licence lapses?"
-msgstr "라이선스가 만료되면 어떻게 되나요?"
-
-#: includes/admin/views/settings.php:1709
-msgid "Everything keeps working. The licence only brings updates."
-msgstr "모든 기능이 계속 작동합니다. 라이선스는 업데이트만 제공합니다."
-
-#: includes/admin/views/settings.php:1710
-msgid "Do I lose anything if I switch Pro off?"
-msgstr "Pro를 끄면 무언가를 잃나요?"
-
-#: includes/admin/views/settings.php:1711
-msgid ""
-"No. Your community, its content and its attachments stay. Only the Pro "
-"features pause until Pro is back on."
-msgstr ""
-"아니요. 커뮤니티, 콘텐츠 및 첨부 파일은 그대로 유지됩니다. Pro를 다시 켤 때까"
-"지 Pro 기능만 일시 중지됩니다."
-
-#: includes/admin/views/settings.php:1712
-msgid "Can I hide these suggestions?"
-msgstr "이 제안을 숨길 수 있나요?"
-
-#: includes/admin/views/settings.php:1713
-msgid ""
-"Yes. Dismiss any card for yourself, or turn off \"Show Pro suggestions\" "
-"under Settings > General to hide them for every admin."
-msgstr ""
-"네. 카드를 닫아 개인적으로 숨기거나, 설정 > 일반에서 \\\"Pro 제안 표시\\\"를 "
-"끄면 모든 관리자에게서 숨길 수 있습니다."
-
-#: includes/admin/views/settings.php:1721
+#: includes/admin/views/settings.php:1646
 msgid "Jetonomy Pro License"
 msgstr "Jetonomy Pro 라이선스"
 
-#: includes/admin/views/settings.php:1722
+#: includes/admin/views/settings.php:1647
 msgid ""
 "Activate or manage your license key to receive Pro updates. Every Pro "
 "feature works with or without it."
@@ -5051,25 +4925,25 @@ msgstr ""
 "Pro 업데이트를 받으려면 라이선스 키를 활성화하거나 관리하세요. 모든 Pro 기능"
 "은 라이선스 유무와 관계없이 작동합니다."
 
-#: includes/admin/views/settings.php:1743
+#: includes/admin/views/settings.php:1668
 #: includes/integrations/class-buddypress.php:1735
 msgid "BuddyPress"
 msgstr "BuddyPress"
 
 #. translators: %s: product name shown in wp-admin (default "Jetonomy").
-#: includes/admin/views/settings.php:1744
+#: includes/admin/views/settings.php:1669
 #, php-format
 msgid "Control how %s and BuddyPress group activity stay in sync."
 msgstr "%s와(과) BuddyPress 그룹 활동을 동기화하는 방식을 설정해요."
 
 #. translators: %s: topic label, plural, lowercase (e.g. "topics").
-#: includes/admin/views/settings.php:1752
+#: includes/admin/views/settings.php:1677
 #, php-format
 msgid "Broadcast %s to group activity"
 msgstr "%s을(를) 그룹 활동에 게시"
 
 #. translators: 1: product name shown in wp-admin (default "Jetonomy"). 2: the plural topic label, lowercase.
-#: includes/admin/views/settings.php:1757
+#: includes/admin/views/settings.php:1682
 #, php-format
 msgid ""
 "Post %1$s %2$s to the paired BuddyPress group activity stream as they are "
@@ -5077,12 +4951,12 @@ msgid ""
 msgstr ""
 "%1$s %2$s을(를) 만들 때마다 연결된 BuddyPress 그룹 활동 스트림에 게시해요."
 
-#: includes/admin/views/settings.php:1762
+#: includes/admin/views/settings.php:1687
 msgid "Round-trip activity comments"
 msgstr "활동 댓글 양방향 동기화"
 
 #. translators: 1: product name shown in wp-admin (default "Jetonomy"). 2: reply label, plural, lowercase (e.g. "replies").
-#: includes/admin/views/settings.php:1767
+#: includes/admin/views/settings.php:1692
 #, php-format
 msgid ""
 "Mirror BuddyPress activity comments on broadcast items back as %1$s %2$s."
@@ -5090,25 +4964,25 @@ msgstr ""
 "게시된 항목에 달린 BuddyPress 활동 댓글을 %1$s %2$s(으)로 다시 반영해요."
 
 #. translators: %s: topic label, plural, lowercase (e.g. "topics").
-#: includes/admin/views/settings.php:1769
+#: includes/admin/views/settings.php:1694
 #, php-format
 msgid "Requires \"Broadcast %s to group activity\" to be enabled."
 msgstr "\"%s을(를) 그룹 활동에 게시\" 설정을 켜야 해요."
 
-#: includes/admin/views/settings.php:1773
-#: includes/admin/views/settings.php:1807
+#: includes/admin/views/settings.php:1698
+#: includes/admin/views/settings.php:1732
 #: includes/admin/views/space-edit.php:849
 msgid "Save Settings"
 msgstr "설정 저장"
 
-#: includes/admin/views/settings.php:1796
+#: includes/admin/views/settings.php:1721
 msgid ""
 "This settings tab is not available. It may belong to an extension that is "
 "turned off."
 msgstr ""
 "이 설정 탭을 사용할 수 없어요. 꺼져 있는 확장 기능에 속한 탭일 수 있어요."
 
-#: includes/admin/views/settings.php:1797
+#: includes/admin/views/settings.php:1722
 msgid "Go to General settings"
 msgstr "일반 설정으로 이동"
 
@@ -5331,7 +5205,8 @@ msgid "Join Policy"
 msgstr "가입 정책"
 
 #: includes/admin/views/space-edit.php:134 includes/admin/views/spaces.php:87
-#: includes/functions.php:2173 jetonomy.php:650
+#: includes/functions.php:2173
+#: includes/integrations/class-product-pages.php:273 jetonomy.php:650
 msgid "Open"
 msgstr "공개"
 
@@ -5357,6 +5232,8 @@ msgstr ""
 
 #: includes/admin/views/space-edit.php:161 includes/admin/views/spaces.php:97
 #: includes/admin/views/spaces.php:186 includes/functions.php:2150
+#: includes/integrations/class-product-pages.php:179
+#: includes/integrations/class-product-pages.php:239
 msgid "Active"
 msgstr "활성"
 
@@ -6725,7 +6602,7 @@ msgid ""
 msgstr "같은 시간으로 이미 예약했어요. 프로필의 임시글에서 확인해 보세요."
 
 #: includes/api/class-posts-controller.php:694
-#: includes/class-abilities.php:2260
+#: includes/class-abilities.php:2261
 msgid "Failed to create post."
 msgstr "게시물 작성에 실패했어요."
 
@@ -7584,11 +7461,11 @@ msgstr ""
 msgid "Would add the sample community."
 msgstr "샘플 커뮤니티를 추가할 거예요."
 
-#: includes/class-abilities.php:888
+#: includes/class-abilities.php:889
 msgid "Remove Sample Content"
 msgstr "샘플 콘텐츠 삭제"
 
-#: includes/class-abilities.php:889
+#: includes/class-abilities.php:890
 msgid ""
 "Remove only what seed-demo added. It refuses while the site's own members "
 "have posted inside a sample space, so their posts are never removed; the "
@@ -7599,7 +7476,7 @@ msgstr ""
 "의 동의를 받아 삭제할 수 있어요."
 
 #. translators: 1: number of posts. 2: plural space label, lowercase (e.g. spaces).
-#: includes/class-abilities.php:906
+#: includes/class-abilities.php:907
 #, php-format
 msgid ""
 "%1$s post by the site's own members is inside the sample %2$s, so nothing "
@@ -7614,11 +7491,11 @@ msgstr[0] ""
 "어요. 사이트 소유자가 동의하면 관리자 도구 화면에서 샘플 콘텐츠를 삭제할 수 "
 "있어요."
 
-#: includes/class-abilities.php:936
+#: includes/class-abilities.php:937
 msgid "Update Community Settings"
 msgstr "커뮤니티 설정 업데이트"
 
-#: includes/class-abilities.php:937
+#: includes/class-abilities.php:938
 msgid ""
 "Change some settings through the settings screen's own checks. Answers the "
 "old and new value of each key sent. All or nothing: one refused value "
@@ -7634,16 +7511,16 @@ msgstr ""
 "값, 외부 서비스, 나중에 콘텐츠 삭제 등)를 needs_confirm에 나열해요. 가려진 비"
 "밀 값을 변경 없이 그대로 보내면 유지되고, 빈 비밀 값을 보내면 삭제돼요."
 
-#: includes/class-abilities.php:944
+#: includes/class-abilities.php:945
 msgid "Setting key => new value. Only keys get-settings lists; at most 50."
 msgstr ""
 "설정 키 => 새 값이에요. get-settings가 나열하는 키만 가능하며, 최대 50개예요."
 
-#: includes/class-abilities.php:953
+#: includes/class-abilities.php:954
 msgid "Check and answer what would be saved, without saving."
 msgstr "저장하지 않고 저장될 내용을 확인해서 알려줘요."
 
-#: includes/class-abilities.php:958
+#: includes/class-abilities.php:959
 msgid ""
 "Needed when a key in needs_confirm is changed. Ask the site owner first."
 msgstr ""
@@ -7651,18 +7528,18 @@ msgstr ""
 "요."
 
 #. translators: %s: comma-separated setting keys.
-#: includes/class-abilities.php:993
+#: includes/class-abilities.php:994
 #, php-format
 msgid "These changes need confirm: true, so ask the site owner first: %s."
 msgstr ""
 "다음 변경 사항은 confirm: true가 필요하므로 먼저 사이트 소유자에게 확인하세"
 "요: %s"
 
-#: includes/class-abilities.php:1067
+#: includes/class-abilities.php:1068
 msgid "Create Post"
 msgstr "게시물 작성"
 
-#: includes/class-abilities.php:1068
+#: includes/class-abilities.php:1069
 msgid ""
 "Create a new topic, question, or discussion post in a community space. "
 "Supports tags and auto-subscribes the author."
@@ -7670,11 +7547,11 @@ msgstr ""
 "커뮤니티 스페이스에 새 토픽, 질문, 토론 게시물을 작성해요. 태그를 지원하며 작"
 "성자를 자동으로 구독 등록해요."
 
-#: includes/class-abilities.php:1156
+#: includes/class-abilities.php:1157
 msgid "Get Post"
 msgstr "게시물 조회"
 
-#: includes/class-abilities.php:1157
+#: includes/class-abilities.php:1158
 msgid ""
 "Retrieve a single forum post by ID, including its author, vote score, reply "
 "count, and metadata."
@@ -7682,11 +7559,11 @@ msgstr ""
 "ID로 포럼 게시물 하나를 조회해요. 작성자, 투표 점수, 답글 수, 메타데이터를 포"
 "함해요."
 
-#: includes/class-abilities.php:1206
+#: includes/class-abilities.php:1207
 msgid "List Posts"
 msgstr "게시물 목록"
 
-#: includes/class-abilities.php:1207
+#: includes/class-abilities.php:1208
 msgid ""
 "List posts in a community space with pagination. Returns titles, authors, "
 "scores, and reply counts."
@@ -7694,11 +7571,11 @@ msgstr ""
 "커뮤니티 스페이스의 게시물을 페이지 단위로 나열해요. 제목, 작성자, 점수, 답"
 "글 수를 반환해요."
 
-#: includes/class-abilities.php:1258
+#: includes/class-abilities.php:1259
 msgid "Create Reply"
 msgstr "답글 작성"
 
-#: includes/class-abilities.php:1259
+#: includes/class-abilities.php:1260
 msgid ""
 "Reply to an existing forum post. Supports threaded replies up to 3 levels "
 "via parent_id."
@@ -7706,17 +7583,17 @@ msgstr ""
 "기존 포럼 게시물에 답글을 달아요. parent_id를 통해 최대 3단계 스레드 답글을 "
 "지원해요."
 
-#: includes/class-abilities.php:1297 includes/class-abilities.php:2304
-#: includes/class-abilities.php:2362 includes/class-abilities.php:2972
+#: includes/class-abilities.php:1298 includes/class-abilities.php:2305
+#: includes/class-abilities.php:2363 includes/class-abilities.php:2973
 #: includes/moderation/class-moderation-service.php:1104
 msgid "Post not found."
 msgstr "게시물을 찾을 수 없어요."
 
-#: includes/class-abilities.php:1328
+#: includes/class-abilities.php:1329
 msgid "List Replies"
 msgstr "답글 목록"
 
-#: includes/class-abilities.php:1329
+#: includes/class-abilities.php:1330
 msgid ""
 "List replies for a forum post with pagination. Includes author info, vote "
 "scores, and thread structure."
@@ -7724,11 +7601,11 @@ msgstr ""
 "포럼 게시물의 답글을 페이지 단위로 나열해요. 작성자 정보, 투표 점수, 스레드 "
 "구조를 포함해요."
 
-#: includes/class-abilities.php:1382
+#: includes/class-abilities.php:1383
 msgid "Vote on Content"
 msgstr "콘텐츠 투표"
 
-#: includes/class-abilities.php:1383
+#: includes/class-abilities.php:1384
 msgid ""
 "Upvote or downvote a post or reply. Toggles if voting the same direction "
 "again."
@@ -7736,15 +7613,15 @@ msgstr ""
 "게시물이나 답글을 추천하거나 비추천해요. 같은 방향으로 다시 투표하면 취소돼"
 "요."
 
-#: includes/class-abilities.php:1426
+#: includes/class-abilities.php:1427
 msgid "Authentication required."
 msgstr "로그인이 필요해요."
 
-#: includes/class-abilities.php:1450
+#: includes/class-abilities.php:1451
 msgid "List Spaces"
 msgstr "스페이스 목록"
 
-#: includes/class-abilities.php:1451
+#: includes/class-abilities.php:1452
 msgid ""
 "List all community spaces (forums, Q&A boards, idea boards) the current user "
 "can access, grouped by category."
@@ -7752,22 +7629,22 @@ msgstr ""
 "현재 사용자가 접근할 수 있는 모든 커뮤니티 스페이스(포럼, Q&A 게시판, 아이디"
 "어 게시판)를 카테고리별로 묶어 나열해요."
 
-#: includes/class-abilities.php:1491
+#: includes/class-abilities.php:1492
 msgid "Get Space Details"
 msgstr "스페이스 상세 정보"
 
-#: includes/class-abilities.php:1492
+#: includes/class-abilities.php:1493
 msgid ""
 "Retrieve detailed information about a community space including description, "
 "rules, member count, and settings."
 msgstr ""
 "설명, 규칙, 멤버 수, 설정을 포함한 커뮤니티 스페이스의 상세 정보를 조회해요."
 
-#: includes/class-abilities.php:1538
+#: includes/class-abilities.php:1539
 msgid "Join Space"
 msgstr "스페이스 가입"
 
-#: includes/class-abilities.php:1539
+#: includes/class-abilities.php:1540
 msgid ""
 "Join a space as yourself. It follows the space's join policy: an open space "
 "joins at once, a space that approves members files a request and answers "
@@ -7777,29 +7654,29 @@ msgstr ""
 "스는 바로 가입되고, 회원 승인이 필요한 스페이스는 요청을 접수하고 "
 "pending_approval로 응답하며, 초대 전용이나 비공개 스페이스는 거부해요."
 
-#: includes/class-abilities.php:1583
+#: includes/class-abilities.php:1584
 msgid "List Space Members"
 msgstr "스페이스 멤버 목록"
 
-#: includes/class-abilities.php:1584
+#: includes/class-abilities.php:1585
 msgid ""
 "List members of a community space with their roles, trust levels, and "
 "reputation."
 msgstr "커뮤니티 스페이스의 멤버를 역할, 신뢰 레벨, 평판과 함께 나열해요."
 
-#: includes/class-abilities.php:1628
+#: includes/class-abilities.php:1629
 msgid "Create Space"
 msgstr "스페이스 만들기"
 
-#: includes/class-abilities.php:1629
+#: includes/class-abilities.php:1630
 msgid "Create a new community space (forum, Q&A, ideas, or social)."
 msgstr "커뮤니티 공간(포럼, Q&A, 아이디어 또는 소셜)을 새로 만들어요."
 
-#: includes/class-abilities.php:1699
+#: includes/class-abilities.php:1700
 msgid "Get User Profile"
 msgstr "사용자 프로필 조회"
 
-#: includes/class-abilities.php:1700
+#: includes/class-abilities.php:1701
 msgid ""
 "Retrieve a community member's profile including bio, trust level, "
 "reputation, post/reply counts, and badges."
@@ -7807,11 +7684,11 @@ msgstr ""
 "커뮤니티 멤버의 프로필(소개, 신뢰 레벨, 평판, 게시물/답글 수, 배지 포함)을 조"
 "회해요."
 
-#: includes/class-abilities.php:1744
+#: includes/class-abilities.php:1745
 msgid "List Notifications"
 msgstr "알림 목록"
 
-#: includes/class-abilities.php:1745
+#: includes/class-abilities.php:1746
 msgid ""
 "List the current user's community notifications (replies, mentions, votes, "
 "badges) with read/unread status."
@@ -7819,19 +7696,19 @@ msgstr ""
 "현재 사용자의 커뮤니티 알림(답글, 멘션, 투표, 배지)을 읽음/읽지 않음 상태와 "
 "함께 나열해요."
 
-#: includes/class-abilities.php:1787
+#: includes/class-abilities.php:1788
 msgid "Mark Notifications Read"
 msgstr "알림 읽음 표시"
 
-#: includes/class-abilities.php:1788
+#: includes/class-abilities.php:1789
 msgid "Mark one or all of the current user's notifications as read."
 msgstr "현재 사용자의 알림 하나 또는 전체를 읽음으로 표시해요."
 
-#: includes/class-abilities.php:1828
+#: includes/class-abilities.php:1829
 msgid "Get Activity Feed"
 msgstr "활동 피드 조회"
 
-#: includes/class-abilities.php:1829
+#: includes/class-abilities.php:1830
 msgid ""
 "Retrieve the community activity feed showing recent posts, replies, votes, "
 "and other events."
@@ -7839,11 +7716,11 @@ msgstr ""
 "최근 게시물, 답글, 투표 등 다양한 이벤트를 보여주는 커뮤니티 활동 피드를 조회"
 "해요."
 
-#: includes/class-abilities.php:1887
+#: includes/class-abilities.php:1888
 msgid "Flag Content"
 msgstr "콘텐츠 신고"
 
-#: includes/class-abilities.php:1888
+#: includes/class-abilities.php:1889
 msgid ""
 "Report a post, reply or member for moderator review. Provide a reason (spam, "
 "offensive, off_topic, harassment, other)."
@@ -7851,36 +7728,36 @@ msgstr ""
 "게시물, 답글 또는 멤버를 운영자가 검토하도록 신고해요. 사유(spam, offensive, "
 "off_topic, harassment, other)를 입력해 주세요."
 
-#: includes/class-abilities.php:1949
+#: includes/class-abilities.php:1950
 msgid "Approve Content"
 msgstr "콘텐츠 승인"
 
-#: includes/class-abilities.php:1950
+#: includes/class-abilities.php:1951
 msgid "Approve a held or flagged topic or reply, so members can see it again."
 msgstr ""
 "보류되거나 신고된 주제나 답글을 승인해서 회원들이 다시 볼 수 있게 해요."
 
-#: includes/class-abilities.php:1995
+#: includes/class-abilities.php:1996
 msgid "Remove Content"
 msgstr "콘텐츠 삭제"
 
-#: includes/class-abilities.php:1996
+#: includes/class-abilities.php:1997
 msgid "Move a topic or reply to the trash or mark it as spam. Needs confirm."
 msgstr "주제나 답글을 휴지통으로 옮기거나 스팸으로 표시해요. 확인이 필요해요."
 
-#: includes/class-abilities.php:2048
+#: includes/class-abilities.php:2049
 msgid "List Pending Flags"
 msgstr "대기 중인 신고 목록"
 
-#: includes/class-abilities.php:2049
+#: includes/class-abilities.php:2050
 msgid "List all pending content flags awaiting moderator review."
 msgstr "운영자 검토를 기다리는 모든 콘텐츠 신고 목록을 보여줘요."
 
-#: includes/class-abilities.php:2097
+#: includes/class-abilities.php:2098
 msgid "Search Community"
 msgstr "커뮤니티 검색"
 
-#: includes/class-abilities.php:2098
+#: includes/class-abilities.php:2099
 msgid ""
 "Full-text search across posts, spaces, and tags. Supports filtering by type "
 "(posts, spaces, tags, all) and returns ranked results."
@@ -7888,15 +7765,15 @@ msgstr ""
 "게시물, 스페이스, 태그 전반을 전체 텍스트로 검색해요. 유형(게시물, 스페이스, "
 "태그, 전체)별 필터링을 지원하며 순위가 매겨진 결과를 반환해요."
 
-#: includes/class-abilities.php:2581
+#: includes/class-abilities.php:2582
 msgid "Failed to create space."
 msgstr "스페이스를 만들지 못했어요."
 
-#: includes/class-abilities.php:2858
+#: includes/class-abilities.php:2859
 msgid "Rows to return. Default 10, at most 100."
 msgstr "가져올 행 수예요. 기본값은 10이고, 최대 100까지 가능해요."
 
-#: includes/class-abilities.php:2871
+#: includes/class-abilities.php:2872
 msgid "Rows to skip. For the next page send next_cursor from the last answer."
 msgstr ""
 "건너뛸 행 수예요. 다음 페이지를 가져오려면 이전 응답의 next_cursor를 보내세"
@@ -10665,6 +10542,13 @@ msgstr "아이디어 공유하기"
 msgid "New Status"
 msgstr "새 상태"
 
+#. translators: 1: visibility level, e.g. "Private". 2: what it means.
+#: includes/functions.php:2030
+#, php-format
+msgctxt "space visibility option"
+msgid "%1$s: %2$s"
+msgstr "%1$s: %2$s"
+
 #: includes/functions.php:2082 jetonomy.php:629
 msgid "Planned"
 msgstr "계획됨"
@@ -11092,25 +10976,66 @@ msgstr "여기서 시작된 %s 각각을 연결된 그룹의 활동 스트림에
 msgid "A comment on that activity becomes a %1$s on the %2$s."
 msgstr "해당 활동의 댓글은 %2$s 안의 %1$s 항목이 돼요."
 
+#: includes/integrations/class-collection-offer.php:81
+msgid "Limited time: 25% off"
+msgstr "기간 한정: 25% 할인"
+
+#: includes/integrations/class-collection-offer.php:83
+msgid "The whole Wbcom Collection. One lifetime license."
+msgstr "전체 Wbcom Collection을 평생 라이선스 하나로."
+
+#. translators: %s: list of product names, e.g. BuddyNext Pro and Jetonomy Pro.
+#: includes/integrations/class-collection-offer.php:88
+#, php-format
+msgid ""
+"You already have %s. The Collection adds every other Pro plugin and our "
+"community themes. Pay once."
+msgstr ""
+"이미 %s을(를) 사용 중이에요. 컬렉션에는 나머지 모든 Pro 플러그인과 커뮤니티 "
+"테마가 포함돼요. 한 번만 결제하면 돼요."
+
+#: includes/integrations/class-collection-offer.php:90
+msgid ""
+"BuddyNext Pro, forums, media, courses, events, listings, jobs and our "
+"community themes. Pay once."
+msgstr ""
+"BuddyNext Pro, 포럼, 미디어, 강의, 이벤트, 목록, 채용, 커뮤니티 테마. 한 번"
+"만 결제하면 돼요."
+
+#: includes/integrations/class-collection-offer.php:101
+msgid "See the Wbcom Collection"
+msgstr "Wbcom Collection 보기"
+
+#: includes/integrations/class-collection-offer.php:103
+#: templates/partials/composer.php:44 templates/partials/editor-toolbar.php:16
+msgid "Code"
+msgstr "코드"
+
+#. translators: %s: coupon code.
+#: includes/integrations/class-collection-offer.php:125
+#, php-format
+msgid "Limited time: 25%% off Pro with code %s"
+msgstr "기간 한정: 코드 %s 사용 시 Pro 25%% 할인"
+
 #: includes/integrations/class-companion-installer.php:45
 msgid "Unknown integration."
 msgstr "알 수 없는 연동이에요."
 
-#: includes/integrations/class-companion-installer.php:57
+#: includes/integrations/class-companion-installer.php:64
 msgid "This integration cannot be installed automatically. Visit the store."
 msgstr "이 연동은 자동으로 설치할 수 없어요. 스토어를 방문해 주세요."
 
-#: includes/integrations/class-companion-installer.php:63
+#: includes/integrations/class-companion-installer.php:70
 msgid "A license key is required for this download."
 msgstr "이 다운로드에는 라이선스 키가 필요해요."
 
-#: includes/integrations/class-companion-installer.php:112
+#: includes/integrations/class-companion-installer.php:113
 msgid "Could not reach the store to activate the license. Please try again."
 msgstr ""
 "라이선스를 활성화하기 위해 스토어에 연결할 수 없어요. 다시 시도해 주세요."
 
 #. translators: %s: the store's activation error reason.
-#: includes/integrations/class-companion-installer.php:129
+#: includes/integrations/class-companion-installer.php:130
 #, php-format
 msgid ""
 "The store would not activate this free license for your site (reason: %s). "
@@ -11119,19 +11044,19 @@ msgstr ""
 "스토어에서 이 무료 라이선스를 사이트에 활성화하지 않았어요 (이유: %s). 사이"
 "트 오류가 아니라 스토어 측 라이선스 설정 문제예요."
 
-#: includes/integrations/class-companion-installer.php:152
+#: includes/integrations/class-companion-installer.php:153
 msgid "Could not reach the store. Please try again."
 msgstr "스토어에 연결할 수 없어요. 다시 시도해 주세요."
 
-#: includes/integrations/class-companion-installer.php:158
+#: includes/integrations/class-companion-installer.php:159
 msgid "That license is not valid for this product."
 msgstr "해당 라이선스는 이 제품에 유효하지 않아요."
 
-#: includes/integrations/class-companion-installer.php:163
+#: includes/integrations/class-companion-installer.php:164
 msgid "The store did not return a download for this plugin."
 msgstr "스토어에서 이 플러그인의 다운로드를 제공하지 않았어요."
 
-#: includes/integrations/class-companion-installer.php:183
+#: includes/integrations/class-companion-installer.php:184
 msgid ""
 "WordPress needs filesystem access to install plugins. Configure direct file "
 "access or install from the Plugins screen."
@@ -11140,7 +11065,7 @@ msgstr ""
 "일 접근을 설정하거나 플러그인 화면에서 설치해 주세요."
 
 #. translators: 1: HTTP status, 2: store reason text.
-#: includes/integrations/class-companion-installer.php:203
+#: includes/integrations/class-companion-installer.php:204
 #, php-format
 msgid ""
 "The store rejected the download (HTTP %1$d: %2$s). This is a store-side "
@@ -11149,15 +11074,15 @@ msgstr ""
 "스토어에서 다운로드를 거부했어요 (HTTP %1$d: %2$s). 스토어 측 라이선스/권한 "
 "문제예요."
 
-#: includes/integrations/class-companion-installer.php:205
+#: includes/integrations/class-companion-installer.php:206
 msgid "no reason given"
 msgstr "이유가 제공되지 않았어요"
 
-#: includes/integrations/class-companion-installer.php:217
+#: includes/integrations/class-companion-installer.php:218
 msgid "The plugin could not be installed."
 msgstr "플러그인을 설치할 수 없었어요."
 
-#: includes/integrations/class-companion-installer.php:231
+#: includes/integrations/class-companion-installer.php:232
 msgid ""
 "Installed, but the plugin could not be activated automatically. Activate it "
 "from the Plugins screen."
@@ -11176,8 +11101,8 @@ msgid "Points, badges, and leaderboards for posts, %s, and community activity."
 msgstr "게시물, %s, 커뮤니티 활동에 대한 포인트, 배지, 순위를 제공해요."
 
 #: includes/integrations/class-companion-registry.php:58
-msgid "Gamified points and badges across your community."
-msgstr "커뮤니티 전반에서 포인트와 배지를 게임처럼 즐길 수 있어요."
+msgid "Members earn points for taking part in discussions."
+msgstr "멤버가 토론에 참여하면 포인트를 받아요."
 
 #: includes/integrations/class-companion-registry.php:61
 msgid "MediaVerse"
@@ -11190,28 +11115,20 @@ msgid ""
 msgstr ""
 "소셜 미디어 레이어로, 커뮤니티 토론과 함께 사진 및 동영상 피드를 제공해요."
 
-#. translators: %s: the plural Space label, lowercase.
-#: includes/integrations/class-companion-registry.php:70
-#, php-format
-msgid "Media-rich social posting next to your %s."
-msgstr "%s 옆에서 사진과 동영상이 풍부한 소셜 게시를 즐길 수 있어요."
-
-#: includes/integrations/class-companion-registry.php:73
+#: includes/integrations/class-companion-registry.php:72
 msgid "BuddyNext"
 msgstr "BuddyNext"
 
-#: includes/integrations/class-companion-registry.php:75
+#: includes/integrations/class-companion-registry.php:74
 msgid "Community engine - profiles, activity feeds, and member spaces."
 msgstr "커뮤니티 엔진으로, 프로필, 활동 피드, 멤버 스페이스를 제공해요."
 
-#. translators: 1: the singular Member label, lowercase, 2: the plural Space label, lowercase.
-#: includes/integrations/class-companion-registry.php:83
-#, php-format
-msgid "Community feed + %1$s profiles around your %2$s."
-msgstr "커뮤니티 피드와 %2$s 중심의 %1$s 프로필을 제공해요."
+#: includes/integrations/class-companion-registry.php:82
+msgid "New discussions appear in the community feed."
+msgstr "새 토론이 커뮤니티 피드에 나타나요."
 
 #. translators: %s: the plural Space label, lowercase.
-#: includes/integrations/class-companion-registry.php:87
+#: includes/integrations/class-companion-registry.php:86
 #, php-format
 msgid ""
 "Sell and deliver online courses. With Jetonomy Pro, community %s can be "
@@ -11221,26 +11138,38 @@ msgstr ""
 "라 커뮤니티 %s 접근을 제한할 수 있어요."
 
 #. translators: %s: the plural Space label, lowercase.
-#: includes/integrations/class-companion-registry.php:96
+#: includes/integrations/class-companion-registry.php:95
 #, php-format
 msgid "Course-gated %s: enrolled students get in automatically."
 msgstr "강좌 연동 %s: 수강생은 자동으로 입장해요."
 
-#: includes/integrations/class-companion-registry.php:99
+#: includes/integrations/class-companion-registry.php:98
 msgid "WP Career Board"
 msgstr "WP Career Board"
 
-#: includes/integrations/class-companion-registry.php:100
+#: includes/integrations/class-companion-registry.php:99
 msgid "Job listings and applicant management with employer profiles."
 msgstr "고용주 프로필과 함께 구인 목록 및 지원자 관리를 제공해요."
 
 #: includes/integrations/class-companion-registry.php:110
+msgid "Events, RSVPs and calendars."
+msgstr "이벤트, 참석 응답, 캘린더."
+
+#: includes/integrations/class-companion-registry.php:120
 msgid "Listora"
 msgstr "Listora"
 
-#: includes/integrations/class-companion-registry.php:112
+#: includes/integrations/class-companion-registry.php:122
 msgid "Member-submitted directory listings."
 msgstr "멤버가 제출한 디렉터리 목록이에요."
+
+#: includes/integrations/class-companion-registry.php:134
+msgid ""
+"Sets up your site and fills it with sample people and content, then removes "
+"the samples in one click."
+msgstr ""
+"사이트를 설정하고 샘플 사용자와 콘텐츠로 채운 뒤, 클릭 한 번으로 샘플을 삭제"
+"해요."
 
 #. translators: %s: FluentCommunity-configured site title (e.g. "Acme Community").
 #: includes/integrations/class-fluent-community.php:642
@@ -11288,6 +11217,7 @@ msgstr "포럼에서 전체 보기"
 
 #: includes/integrations/class-fluent-community.php:1011
 #: includes/integrations/class-fluent-community.php:1133
+#: includes/integrations/free-vs-pro.php:24
 #: templates/partials/space-tabs.php:31 templates/partials/space-tabs.php:41
 msgid "Discussions"
 msgstr "토론"
@@ -11512,65 +11442,272 @@ msgstr ""
 "추가해요. 아무도 제거되지 않아요. 연결 하나당 실행마다 최대 5000개까지이며, "
 "capped가 true이면 다시 실행해 주세요."
 
-#: includes/integrations/views/companion-cards.php:30
-msgid "Integration installed and activated."
-msgstr "연동이 설치되고 활성화되었어요."
-
-#: includes/integrations/views/companion-cards.php:41
-msgid "Wbcom"
-msgstr "Wbcom"
-
-#: includes/integrations/views/companion-cards.php:46
-msgid "Part of the Wbcom family"
-msgstr "Wbcom 패밀리의 일원"
-
-#: includes/integrations/views/companion-cards.php:48
+#. translators: %s: Pro product name.
+#: includes/integrations/class-product-pages.php:43
+#, php-format
 msgid ""
-"Jetonomy is part of the Wbcom community stack: gamification, courses, "
-"messaging, listings, jobs, and more. Every plugin works on its own, and you "
-"can add any of them below in one click. The family keeps growing, so check "
-"back for new releases."
+"%s is installed but not active. Activate it to use everything on this page."
 msgstr ""
-"Jetonomy는 Wbcom 제품군의 일원이에요. 게이미피케이션, 강좌, 메시징, 목록, 채"
-"용 등 다양한 기능을 제공해요. 각 플러그인은 독립적으로 작동하며, 아래에서 원"
-"하는 플러그인을 한 번의 클릭으로 추가할 수 있어요. 제품군이 계속 늘어나고 있"
-"으니 새 버전을 자주 확인해 보세요."
+"%s이(가) 설치되었지만 활성화되지 않았어요. 이 페이지의 모든 기능을 사용하려"
+"면 활성화해 주세요."
 
-#: includes/integrations/views/companion-cards.php:54
-msgid "Explore the full Wbcom family"
-msgstr "전체 Wbcom 패밀리 살펴보기"
+#. translators: %s: Pro product name.
+#: includes/integrations/class-product-pages.php:48
+#, php-format
+msgid "Activate %s"
+msgstr "%s 활성화"
 
-#: includes/integrations/views/companion-cards.php:72
-msgid "Connected"
-msgstr "연결됨"
+#. translators: %s: Pro product name.
+#: includes/integrations/class-product-pages.php:51
+#, php-format
+msgid "Upgrade to %s"
+msgstr "%s(으)로 업그레이드"
 
-#: includes/integrations/views/companion-cards.php:75
-msgid "Installed, activate"
-msgstr "설치됨, 활성화 필요"
+#. translators: %s: Pro product name.
+#: includes/integrations/class-product-pages.php:60
+#, php-format
+msgid "What you can do with %s"
+msgstr "%s(으)로 할 수 있는 일"
 
-#: includes/integrations/views/companion-cards.php:78
-msgid "Not installed"
-msgstr "설치 안 됨"
+#: includes/integrations/class-product-pages.php:71
+msgid "Every feature, and what it does for you"
+msgstr "모든 기능과 그 혜택"
 
-#: includes/integrations/views/companion-cards.php:114
-msgid "Activate"
-msgstr "활성화"
+#: includes/integrations/class-product-pages.php:76
+msgid "Feature"
+msgstr "기능"
 
-#: includes/integrations/views/companion-cards.php:115
+#: includes/integrations/class-product-pages.php:77
+msgctxt "plugin edition, not a price"
+msgid "Free"
+msgstr "Free"
+
+#: includes/integrations/class-product-pages.php:78
+msgid "Pro"
+msgstr "Pro"
+
+#. translators: %s: link to the customer's account, "your account".
+#: includes/integrations/class-product-pages.php:100
+#, php-format
+msgid ""
+"Already bought it? Download it from %s and upload it under Plugins > Add "
+"Plugin."
+msgstr ""
+"이미 구매하셨나요? %s에서 다운로드한 뒤 플러그인 > 플러그인 추가에서 업로드하"
+"세요."
+
+#: includes/integrations/class-product-pages.php:101
+msgid "your account"
+msgstr "내 계정"
+
+#: includes/integrations/class-product-pages.php:105
+msgid "Read the docs"
+msgstr "문서 읽기"
+
+#: includes/integrations/class-product-pages.php:119
+msgid "Included"
+msgstr "포함됨"
+
+#: includes/integrations/class-product-pages.php:122
+msgid "Not included"
+msgstr "포함되지 않음"
+
+#: includes/integrations/class-product-pages.php:141
+msgid "On this site"
+msgstr "이 사이트에 있음"
+
+#: includes/integrations/class-product-pages.php:142
+msgid "Add to your site"
+msgstr "사이트에 추가"
+
+#: includes/integrations/class-product-pages.php:169
+msgid "Free community theme. Our plugins follow its colors and its dark mode."
+msgstr "무료 커뮤니티 테마. 저희 플러그인이 테마의 색상과 다크 모드를 따라요."
+
+#: includes/integrations/class-product-pages.php:170
+msgid "Everything in BuddyX, with more header, layout and color choices."
+msgstr "BuddyX의 모든 기능에 더 많은 헤더, 레이아웃, 색상 옵션을 제공해요."
+
+#: includes/integrations/class-product-pages.php:171
+msgid "Premium community theme with ready-made designs you can start from."
+msgstr "바로 시작할 수 있는 완성형 디자인을 갖춘 프리미엄 커뮤니티 테마."
+
+#: includes/integrations/class-product-pages.php:173
+msgid "Recommended themes"
+msgstr "추천 테마"
+
+#: includes/integrations/class-product-pages.php:177
+msgid "Free"
+msgstr "무료"
+
+#: includes/integrations/class-product-pages.php:177
+msgid "Premium"
+msgstr "프리미엄"
+
+#: includes/integrations/class-product-pages.php:179
+#: includes/integrations/class-product-pages.php:240
+msgid "Installed, not active"
+msgstr "설치됨, 비활성"
+
+#: includes/integrations/class-product-pages.php:191
+msgid "Customize"
+msgstr "사용자 정의"
+
+#: includes/integrations/class-product-pages.php:193
+msgid "Preview and activate"
+msgstr "미리보기 후 활성화"
+
+#: includes/integrations/class-product-pages.php:195
+#: includes/integrations/class-product-pages.php:269
 msgid "Install free"
 msgstr "무료 설치"
 
-#: includes/integrations/views/companion-cards.php:126
+#: includes/integrations/class-product-pages.php:197
+#: includes/integrations/class-product-pages.php:276
 msgid "Learn more"
 msgstr "자세히 보기"
 
-#: includes/integrations/views/companion-cards.php:135
+#: includes/integrations/class-product-pages.php:239
+msgid "Connected"
+msgstr "연결됨"
+
+#: includes/integrations/class-product-pages.php:241
+msgid "Not installed"
+msgstr "설치 안 됨"
+
+#: includes/integrations/class-product-pages.php:269
+msgid "Activate"
+msgstr "활성화"
+
+#: includes/integrations/class-product-pages.php:276
+msgid "Get it free"
+msgstr "무료로 받기"
+
+#. translators: 1: plural space label. 2: plural topic label. 3: plural reply label (all lowercase).
+#: includes/integrations/free-vs-pro.php:28
+#, php-format
+msgid "%1$s, %2$s and %3$s with voting and accepted answers"
+msgstr "투표와 채택된 답변이 포함된 %1$s, %2$s, %3$s"
+
+#. translators: 1: plural space label. 2: plural topic label. 3: plural reply label (all lowercase).
+#: includes/integrations/free-vs-pro.php:28
+msgid "The best answer rises to the top."
+msgstr "가장 좋은 답변이 맨 위에 올라와요."
+
+#: includes/integrations/free-vs-pro.php:29
+msgid "Search, notifications and subscriptions"
+msgstr "검색, 알림 및 구독"
+
+#: includes/integrations/free-vs-pro.php:29
+msgid "Members find answers and hear about new ones."
+msgstr "멤버는 답을 찾고 새 답변 소식을 받아요."
+
+#: includes/integrations/free-vs-pro.php:34
+msgid "Messages and email"
+msgstr "메시지와 이메일"
+
+#: includes/integrations/free-vs-pro.php:36
+msgid "Trust and safety"
+msgstr "신뢰와 안전"
+
+#: includes/integrations/free-vs-pro.php:39
+msgid "Trust levels and reputation"
+msgstr "신뢰 등급과 평판"
+
+#: includes/integrations/free-vs-pro.php:39
+msgid "Regular members earn more freedom over time."
+msgstr "꾸준한 멤버는 시간이 지나며 더 많은 권한을 얻어요."
+
+#: includes/integrations/free-vs-pro.php:40
+msgid "Moderation queue, flags and bans"
+msgstr "검토 대기열, 신고 및 차단"
+
+#: includes/integrations/free-vs-pro.php:40
+msgid "Members report, and you decide."
+msgstr "멤버가 신고하면 결정은 내가 해요."
+
+#: includes/integrations/free-vs-pro.php:46
+msgid "Growth and branding"
+msgstr "성장과 브랜딩"
+
+#: includes/integrations/free-vs-pro.php:48
+msgid "Importers and the REST API"
+msgstr "가져오기 도구와 REST API"
+
+#: includes/integrations/free-vs-pro.php:48
+msgid "Move in from another forum and connect your own tools."
+msgstr "다른 포럼에서 옮겨 오고 나만의 도구를 연결하세요."
+
+#: includes/integrations/free-vs-pro.php:59
 msgid ""
-"Every product above is a standalone Wbcom plugin. Jetonomy detects each one "
-"and lights up the matching features automatically when it is active."
+"You have Jetonomy Free, a complete forum. Pro adds private messages, email "
+"digests, paid access, analytics and an AI assistant."
 msgstr ""
-"위의 모든 제품은 독립형 Wbcom 플러그인이에요. Jetonomy는 각 플러그인을 감지하"
-"고, 활성화되면 해당 기능을 자동으로 켜 줘요."
+"완전한 포럼인 Jetonomy Free를 사용 중이에요. Pro를 사용하면 비공개 메시지, 이"
+"메일 요약, 유료 접근, 분석, AI 도우미가 추가돼요."
+
+#: includes/integrations/free-vs-pro.php:62
+msgid "Keep conversations going"
+msgstr "대화 이어 가기"
+
+#: includes/integrations/free-vs-pro.php:62
+msgid ""
+"Members react, vote in polls, share files and carry on in private messages."
+msgstr ""
+"멤버가 반응하고, 투표하고, 파일을 공유하며, 비공개 메시지로 대화를 이어 가요."
+
+#: includes/integrations/free-vs-pro.php:63
+msgid "Bring members back"
+msgstr "멤버 다시 불러오기"
+
+#: includes/integrations/free-vs-pro.php:63
+msgid ""
+"Daily or weekly digests, browser notifications, and answers sent straight "
+"from an email."
+msgstr "일간 또는 주간 요약, 브라우저 알림, 이메일에서 바로 보내는 답변."
+
+#: includes/integrations/free-vs-pro.php:64
+msgid "Sell access"
+msgstr "접근 권한 판매"
+
+#: includes/integrations/free-vs-pro.php:64
+msgid ""
+"Open private areas to customers of WooCommerce, LearnDash, Tutor LMS and "
+"other course or membership plugins."
+msgstr ""
+"WooCommerce, LearnDash, Tutor LMS 및 기타 강의·멤버십 플러그인 고객에게 비공"
+"개 영역을 열어 주세요."
+
+#: includes/integrations/free-vs-pro.php:65
+msgid "Spend less time moderating"
+msgstr "모더레이션 시간 줄이기"
+
+#: includes/integrations/free-vs-pro.php:65
+msgid ""
+"Your rules catch bad words, links and spam, so you only look at what is left."
+msgstr "규칙이 나쁜 단어, 링크, 스팸을 걸러 내므로 남은 것만 확인하면 돼요."
+
+#: includes/integrations/free-vs-pro.php:66
+msgid "Answer faster with AI"
+msgstr "AI로 더 빠르게 답변"
+
+#: includes/integrations/free-vs-pro.php:66
+msgid ""
+"Long threads get a summary, and members get a suggested answer, with the AI "
+"service you choose."
+msgstr "선택한 AI 서비스로 긴 글타래는 요약되고, 멤버는 추천 답변을 받아요."
+
+#: includes/integrations/free-vs-pro.php:67
+msgid "See growth and make it yours"
+msgstr "성장을 확인하고 내 브랜드로"
+
+#: includes/integrations/free-vs-pro.php:67
+msgid "Follow activity and top members, and put your own name on every screen."
+msgstr "활동과 우수 멤버를 추적하고 모든 화면에 내 이름을 표시하세요."
+
+#: includes/integrations/views/companion-cards.php:21
+msgid "Integration installed and activated."
+msgstr "연동이 설치되고 활성화되었어요."
 
 #. translators: %s: the Who Can Post option for members, as the dropdown shows it (e.g. "Members Only").
 #: includes/models/class-access-rule.php:173
@@ -13302,6 +13439,26 @@ msgstr "여기서는 투표할 수 없어요."
 msgid "Score %1$d. %2$s"
 msgstr "점수 %1$d점. %2$s"
 
+#: jetonomy.php:674
+msgctxt "space type label"
+msgid "Q&A"
+msgstr "Q&A"
+
+#: jetonomy.php:676
+msgctxt "space type label"
+msgid "Ideas"
+msgstr "아이디어"
+
+#: jetonomy.php:678
+msgctxt "space type label"
+msgid "Feed"
+msgstr "피드"
+
+#: jetonomy.php:681
+msgctxt "space type label"
+msgid "Forum"
+msgstr "포럼"
+
 #: jetonomy.php:716 templates/views/new-space.php:99
 #: templates/views/space-edit.php:176
 msgid "Approval required"
@@ -13523,10 +13680,6 @@ msgstr "굵게"
 #: templates/partials/composer.php:43 templates/partials/editor-toolbar.php:15
 msgid "Italic"
 msgstr "기울임꼴"
-
-#: templates/partials/composer.php:44 templates/partials/editor-toolbar.php:16
-msgid "Code"
-msgstr "코드"
 
 #: templates/partials/composer.php:45 templates/partials/editor-toolbar.php:17
 msgid "Code block"
@@ -14090,6 +14243,10 @@ msgstr "보관됨: %1$s과(와) %2$s은(는) 더 이상 받지 않아요."
 #, php-format
 msgid "Locked: %1$s and %2$s are not allowed."
 msgstr "잠김: %1$s과(와) %2$s은(는) 허용되지 않아요."
+
+#: templates/partials/space-tabs.php:32
+msgid "Questions"
+msgstr "질문"
 
 #. translators: %s: the singular space label the site owner configured (e.g. space, group).
 #: templates/partials/space-tabs.php:92
@@ -16024,6 +16181,10 @@ msgstr "구독자"
 msgid "edit_posts"
 msgstr "edit_posts"
 
+#: assets/js/admin-common.js:116
+msgid "2"
+msgstr "2"
+
 #: assets/js/admin-common.js:1030
 msgid ""
 "Could not search the full list. Showing the levels already loaded. Try again."
@@ -16509,6 +16670,11 @@ msgstr "원본 크기로 열기"
 msgid "Search discussions…"
 msgstr "토론 검색…"
 
+#: assets/js/header.js:510
+msgctxt "keyboard key label shown next to the search overlay"
+msgid "ESC"
+msgstr "ESC"
+
 #: assets/js/header.js:557
 msgid "No results found."
 msgstr "검색 결과가 없어요."
@@ -16529,6 +16695,11 @@ msgstr "/ 또는 Ctrl+K"
 #: assets/js/header.js:698
 msgid "Navigate up/down"
 msgstr "위/아래로 이동"
+
+#: assets/js/header.js:699
+msgctxt "keyboard key"
+msgid "Enter"
+msgstr "Enter"
 
 #: assets/js/header.js:699
 msgid "Open selected"
@@ -16619,43 +16790,6 @@ msgid "%s new reply. Click to refresh."
 msgid_plural "%s new replies. Click to refresh."
 msgstr[0] "새 답글 %s개가 있어요. 눌러서 새로고침하세요."
 
-#. translators: 1: visibility level, e.g. "Private". 2: what it means.
-#: includes/functions.php:2030
-#, php-format
-msgctxt "space visibility option"
-msgid "%1$s: %2$s"
-msgstr "%1$s: %2$s"
-
-#: jetonomy.php:674
-msgctxt "space type label"
-msgid "Q&A"
-msgstr "Q&A"
-
-#: jetonomy.php:676
-msgctxt "space type label"
-msgid "Ideas"
-msgstr "아이디어"
-
-#: jetonomy.php:678
-msgctxt "space type label"
-msgid "Feed"
-msgstr "피드"
-
-#: jetonomy.php:681
-msgctxt "space type label"
-msgid "Forum"
-msgstr "포럼"
-
-#: assets/js/header.js:510
-msgctxt "keyboard key label shown next to the search overlay"
-msgid "ESC"
-msgstr "ESC"
-
-#: assets/js/header.js:699
-msgctxt "keyboard key"
-msgid "Enter"
-msgstr "Enter"
-
 #: theme.json
 msgctxt "Font size name"
 msgid "Small"
@@ -16715,6 +16849,116 @@ msgstr "6"
 msgctxt "Space size name"
 msgid "7"
 msgstr "7"
+
+#~ msgid "https://store.wbcomdesigns.com/jetonomy/"
+#~ msgstr "https://store.wbcomdesigns.com/jetonomy/"
+
+#, php-format
+#~ msgid "%s Settings"
+#~ msgstr "%s 설정"
+
+#~ msgid "Integrations"
+#~ msgstr "연동"
+
+#~ msgid "Unlock Pro Extensions"
+#~ msgstr "Pro 확장 기능 잠금 해제"
+
+#~ msgid ""
+#~ "Your community is growing. Give it reactions, messaging, polls, "
+#~ "analytics, badges, webhooks, and more. Each feature is an independent "
+#~ "module you enable only when you need it."
+#~ msgstr ""
+#~ "커뮤니티가 성장하고 있어요. 반응, 메시지, 투표, 분석, 배지, 웹훅 등 다양"
+#~ "한 기능을 추가해 보세요. 각 기능은 필요할 때만 켜서 쓰는 독립 모듈이에요."
+
+#~ msgid "View pricing"
+#~ msgstr "가격 보기"
+
+#~ msgid "Free and Pro side by side"
+#~ msgstr "무료 버전과 Pro 나란히 비교"
+
+#~ msgid ""
+#~ "Each Pro extension is independent. Enable only what you need. Disabled "
+#~ "extensions load zero code."
+#~ msgstr ""
+#~ "각 Pro 확장 기능은 독립적입니다. 필요한 것만 활성화하세요. 비활성화된 확"
+#~ "장 기능은 코드를 전혀 불러오지 않습니다."
+
+#~ msgid "What Jetonomy Free and Jetonomy Pro include"
+#~ msgstr "Jetonomy 무료 버전과 Jetonomy Pro에 포함된 기능"
+
+#~ msgid "(opens in a new tab)"
+#~ msgstr "(새 탭에서 열림)"
+
+#~ msgid "Read the Pro docs"
+#~ msgstr "Pro 문서 읽기"
+
+#~ msgid "What happens if my licence lapses?"
+#~ msgstr "라이선스가 만료되면 어떻게 되나요?"
+
+#~ msgid "Everything keeps working. The licence only brings updates."
+#~ msgstr "모든 기능이 계속 작동합니다. 라이선스는 업데이트만 제공합니다."
+
+#~ msgid "Do I lose anything if I switch Pro off?"
+#~ msgstr "Pro를 끄면 무언가를 잃나요?"
+
+#~ msgid ""
+#~ "No. Your community, its content and its attachments stay. Only the Pro "
+#~ "features pause until Pro is back on."
+#~ msgstr ""
+#~ "아니요. 커뮤니티, 콘텐츠 및 첨부 파일은 그대로 유지됩니다. Pro를 다시 켤 "
+#~ "때까지 Pro 기능만 일시 중지됩니다."
+
+#~ msgid "Can I hide these suggestions?"
+#~ msgstr "이 제안을 숨길 수 있나요?"
+
+#~ msgid ""
+#~ "Yes. Dismiss any card for yourself, or turn off \"Show Pro suggestions\" "
+#~ "under Settings > General to hide them for every admin."
+#~ msgstr ""
+#~ "네. 카드를 닫아 개인적으로 숨기거나, 설정 > 일반에서 \\\"Pro 제안 표시\\"
+#~ "\"를 끄면 모든 관리자에게서 숨길 수 있습니다."
+
+#~ msgid "Gamified points and badges across your community."
+#~ msgstr "커뮤니티 전반에서 포인트와 배지를 게임처럼 즐길 수 있어요."
+
+#, php-format
+#~ msgid "Media-rich social posting next to your %s."
+#~ msgstr "%s 옆에서 사진과 동영상이 풍부한 소셜 게시를 즐길 수 있어요."
+
+#, php-format
+#~ msgid "Community feed + %1$s profiles around your %2$s."
+#~ msgstr "커뮤니티 피드와 %2$s 중심의 %1$s 프로필을 제공해요."
+
+#~ msgid "Wbcom"
+#~ msgstr "Wbcom"
+
+#~ msgid "Part of the Wbcom family"
+#~ msgstr "Wbcom 패밀리의 일원"
+
+#~ msgid ""
+#~ "Jetonomy is part of the Wbcom community stack: gamification, courses, "
+#~ "messaging, listings, jobs, and more. Every plugin works on its own, and "
+#~ "you can add any of them below in one click. The family keeps growing, so "
+#~ "check back for new releases."
+#~ msgstr ""
+#~ "Jetonomy는 Wbcom 제품군의 일원이에요. 게이미피케이션, 강좌, 메시징, 목록, "
+#~ "채용 등 다양한 기능을 제공해요. 각 플러그인은 독립적으로 작동하며, 아래에"
+#~ "서 원하는 플러그인을 한 번의 클릭으로 추가할 수 있어요. 제품군이 계속 늘어"
+#~ "나고 있으니 새 버전을 자주 확인해 보세요."
+
+#~ msgid "Explore the full Wbcom family"
+#~ msgstr "전체 Wbcom 패밀리 살펴보기"
+
+#~ msgid "Installed, activate"
+#~ msgstr "설치됨, 활성화 필요"
+
+#~ msgid ""
+#~ "Every product above is a standalone Wbcom plugin. Jetonomy detects each "
+#~ "one and lights up the matching features automatically when it is active."
+#~ msgstr ""
+#~ "위의 모든 제품은 독립형 Wbcom 플러그인이에요. Jetonomy는 각 플러그인을 감"
+#~ "지하고, 활성화되면 해당 기능을 자동으로 켜 줘요."
 
 #, php-format
 #~ msgid "Deleted user (#%d)"

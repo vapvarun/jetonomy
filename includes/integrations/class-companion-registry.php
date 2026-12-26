@@ -45,7 +45,7 @@ final class Companion_Registry {
 		return (array) apply_filters(
 			'jetonomy_companions',
 			array(
-				'wb-gamification' => array(
+				'wb-gamification'      => array(
 					'label'     => __( 'WB Gamification', 'jetonomy' ),
 					'why'       => sprintf( /* translators: %s: the plural Reply label, lowercase. */ __( 'Points, badges, and leaderboards for posts, %s, and community activity.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'reply', true, true ) ),
 					'detect'    => static fn() => defined( 'WB_GAM_VERSION' ) || function_exists( 'wb_gam' ),
@@ -54,10 +54,10 @@ final class Companion_Registry {
 						'key'      => 'wbcomfree6e2a9c1d7b4f3c8a0e5d9b2f1a7c6e11',
 						'basename' => 'wb-gamification/wb-gamification.php',
 					),
-					'store_url' => 'https://wbcomdesigns.com',
-					'unlocks'   => __( 'Gamified points and badges across your community.', 'jetonomy' ),
+					'store_url' => 'https://wbcomdesigns.com/downloads/wordpress-gamification-plugin/',
+					'unlocks'   => __( 'Members earn points for taking part in discussions.', 'jetonomy' ), // jt-terms-ok: describes the plugin to the site owner.
 				),
-				'wpmediaverse'    => array(
+				'wpmediaverse'         => array(
 					'label'     => __( 'MediaVerse', 'jetonomy' ),
 					'why'       => __( 'A social media layer - photo and video feeds alongside your community discussions.', 'jetonomy' ),
 					'detect'    => static fn() => defined( 'MVS_VERSION' ) || function_exists( 'mvs' ),
@@ -66,10 +66,9 @@ final class Companion_Registry {
 						'key'      => 'wbcomfree7a9c2e5d1f8b4c6a3e0d9b2f7c1a8e44',
 						'basename' => 'wpmediaverse/wpmediaverse.php',
 					),
-					'store_url' => 'https://wbcomdesigns.com',
-					'unlocks'   => sprintf( /* translators: %s: the plural Space label, lowercase. */ __( 'Media-rich social posting next to your %s.', 'jetonomy' ), \Jetonomy\space_label( true, true ) ),
+					'store_url' => 'https://wbcomdesigns.com/downloads/mediaverse/',
 				),
-				'buddynext'       => array(
+				'buddynext'            => array(
 					'label'     => __( 'BuddyNext', 'jetonomy' ),
 					// jt-terms-ok: BuddyNext's own feature names.
 					'why'       => __( 'Community engine - profiles, activity feeds, and member spaces.', 'jetonomy' ),
@@ -80,9 +79,9 @@ final class Companion_Registry {
 						'basename' => 'buddynext/buddynext.php',
 					),
 					'store_url' => 'https://wbcomdesigns.com/downloads/buddynext/',
-					'unlocks'   => sprintf( /* translators: 1: the singular Member label, lowercase, 2: the plural Space label, lowercase. */ __( 'Community feed + %1$s profiles around your %2$s.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', false, true ), \Jetonomy\space_label( true, true ) ),
+					'unlocks'   => __( 'New discussions appear in the community feed.', 'jetonomy' ),
 				),
-				'learnomy'        => array(
+				'learnomy'             => array(
 					'label'     => __( 'Learnomy', 'jetonomy' ),
 					'why'       => sprintf( /* translators: %s: the plural Space label, lowercase. */ __( 'Sell and deliver online courses. With Jetonomy Pro, community %s can be gated on course enrollment.', 'jetonomy' ), \Jetonomy\space_label( true, true ) ),
 					'detect'    => static fn() => defined( 'LEARNOMY_VERSION' ) || class_exists( '\\Learnomy\\Learnomy' ),
@@ -91,11 +90,11 @@ final class Companion_Registry {
 						'key'      => 'wbcomfree5d8a1f3c7b2e9a4c6f0d1e8b3c9a7f25',
 						'basename' => 'learnomy/learnomy.php',
 					),
-					'store_url' => 'https://wbcomdesigns.com',
+					'store_url' => 'https://wbcomdesigns.com/downloads/learnomy/',
 					// The access adapter ships in Pro; never claim it on a free-only site.
 					'unlocks'   => defined( 'JETONOMY_PRO_VERSION' ) ? sprintf( /* translators: %s: the plural Space label, lowercase. */ __( 'Course-gated %s: enrolled students get in automatically.', 'jetonomy' ), \Jetonomy\space_label( true, true ) ) : '',
 				),
-				'wp-career-board' => array(
+				'wp-career-board'      => array(
 					'label'     => __( 'WP Career Board', 'jetonomy' ),
 					'why'       => __( 'Job listings and applicant management with employer profiles.', 'jetonomy' ),
 					'detect'    => static fn() => defined( 'WCB_VERSION' ) || class_exists( '\\WCB\\Core\\Plugin' ),
@@ -106,7 +105,18 @@ final class Companion_Registry {
 					),
 					'store_url' => 'https://wbcomdesigns.com/downloads/wp-career-board/',
 				),
-				'wb-listora'      => array(
+				'eventonomy'           => array(
+					'label'     => 'Eventonomy',
+					'why'       => __( 'Events, RSVPs and calendars.', 'jetonomy' ),
+					'detect'    => static fn() => defined( 'EVENTONOMY_VERSION' ),
+					'free'      => array(
+						'item_id'  => 1666307,
+						'key'      => 'eventonomyfree7a9c2e5d1f8b4c6a3e0d9b2f7c1a8e44',
+						'basename' => 'eventonomy/eventonomy.php',
+					),
+					'store_url' => 'https://wbcomdesigns.com/downloads/eventonomy/',
+				),
+				'wb-listora'           => array(
 					'label'     => __( 'Listora', 'jetonomy' ),
 					// jt-terms-ok: Listora's own feature description.
 					'why'       => __( 'Member-submitted directory listings.', 'jetonomy' ),
@@ -117,6 +127,16 @@ final class Companion_Registry {
 						'basename' => 'wb-listora/wb-listora.php',
 					),
 					'store_url' => 'https://wbcomdesigns.com/downloads/listora/',
+				),
+				// No store key yet, so the page links to the free download instead of a one-click install.
+				'wbcom-demo-installer' => array(
+					'label'     => 'Wbcom Assistant',
+					'why'       => __( 'Sets up your site and fills it with sample people and content, then removes the samples in one click.', 'jetonomy' ),
+					'detect'    => static fn(): bool => defined( 'WBCOM_DEMO_DIR' ),
+					'free'      => array( 'basename' => 'wbcom-demo-installer/wbcom-demo-installer.php' ),
+					'store_url' => 'https://wbcomdesigns.com/downloads/wbcom-demo-installer/',
+					'screen'    => 'wbcom-demo',
+					'logo'      => 'wbcom',
 				),
 			)
 		);

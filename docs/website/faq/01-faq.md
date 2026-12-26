@@ -84,7 +84,7 @@ Yes. Access Rules connect a space to MemberPress or Paid Memberships Pro (free),
 Yes, with Jetonomy Pro. Access Rules support LearnDash, Tutor LMS, LifterLMS, Sensei LMS, MasterStudy LMS, and Learnomy (by course or membership plan), adding and removing members as their enrolment changes. See the [Integrations Overview](../integrations/00-overview.md) and [Learnomy Integration](../integrations/14-learnomy.md).
 
 **Does Jetonomy work with BuddyPress?**
-Yes. When BuddyPress Groups is active, Jetonomy pairs groups with spaces for two-way member sync and can broadcast new topics to the group activity stream; the broadcast toggle lives under Jetonomy -> Settings -> Integrations. See [BuddyPress Integration](../integrations/13-buddypress.md).
+Yes. When BuddyPress Groups is active, Jetonomy pairs groups with spaces for two-way member sync and can broadcast new topics to the group activity stream; the broadcast toggle lives under Jetonomy -> Settings -> Add-ons. See [BuddyPress Integration](../integrations/13-buddypress.md).
 
 ## Data & Privacy
 

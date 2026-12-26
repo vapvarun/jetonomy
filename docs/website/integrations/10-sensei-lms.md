@@ -34,7 +34,7 @@ Click the **Sync Members** button next to any rule to pull in all currently enro
 
 ## Auto-Create Spaces for New Courses
 
-1. Go to **Jetonomy → Settings → Integrations**.
+1. Go to **Jetonomy → Settings → Add-ons**.
 2. Enable the **Sensei LMS** toggle under Auto-Create Spaces for Courses.
 3. Choose the default space type and save.
 
@@ -60,7 +60,7 @@ Sensei LMS integrates with WooCommerce for paid courses. When a student purchase
 
 ## Troubleshooting
 
-**Sensei Course does not appear in dropdown** - Confirm Jetonomy Pro and Sensei LMS are both active. Check **Jetonomy → Settings → Integrations**.
+**Sensei Course does not appear in dropdown** - Confirm Jetonomy Pro and Sensei LMS are both active. Check **Jetonomy → Settings → Add-ons**.
 
 **Students not losing access after withdrawal** - Ensure the withdrawal uses Sensei's standard enrollment management. Set the space to **Private** to fully restrict access.
 
