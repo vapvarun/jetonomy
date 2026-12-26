@@ -36,7 +36,7 @@ Member-submitted directory listings. It runs alongside your community; listings 
 Events, tickets and calendars. It runs alongside your community.
 
 **Wbcom Assistant**
-Sets up your site and fills it with sample people and content, then removes the samples in one click. The card links to its product page, where you can get it free.
+Sets up your site and fills it with sample people and content, then removes the samples in one click.
 
 ## Recommended Themes
 

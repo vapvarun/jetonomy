@@ -290,7 +290,7 @@ A demo community any site can show, category covers with a Cards layout, mature 
 * Improve  - Topics, replies and messages of a removed account show Deleted account everywhere.
 * Improve  - Filters say what they show (Spaces: all, Categories: all), and the dashboard counts Members, the people in the community.
 * Improve  - Search finds words inside replies, in their own Replies group, and opens the topic at that reply.
-* Improve  - The Add-ons page lists the plugins on your site, what you can add, our themes and the Wbcom Collection, and installs a free plugin in one click.
+* Improve  - The Add-ons page lists the plugins on your site, what you can add, our themes and the Wbcom Collection, and installs a free plugin, the Wbcom Assistant included, in one click.
 * Improve  - A new Free vs Pro page shows what each edition does for you, and offers Activate when Pro is installed but not active.
 * Improve  - Every settings screen has the same clear layout, with larger fields and buttons and a menu that fits a phone.
 * Fix      - A forum created with a BuddyPress group follows the group through every step of its creation.
