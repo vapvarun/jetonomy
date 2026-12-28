@@ -380,11 +380,12 @@ class UserProfile extends Model {
 	 * @return bool
 	 */
 	public static function is_online( int $user_id ): bool {
-		// BuddyNext owns presence when active: its service decides who is online and who may see it, including a
-		// member who hid their status (still shown to themselves and to staff, as on BuddyNext's own pages). It reads
-		// jetonomy_hide_online too, so it is asked before the opt-out check below.
-		if ( ! self::online_choice_available() && class_exists( '\\BuddyNext\\Realtime\\PresenceService' ) ) {
-			return \BuddyNext\Realtime\PresenceService::visible_to_viewer( get_current_user_id() )
+		// BuddyNext owns presence when active. Its is_online() is the plain fact; can_see() is who may see it (the
+		// site's audience, followers only, a member who hid their status: still shown to themselves and to staff), the
+		// same pair BuddyNext's own pages ask. It reads jetonomy_hide_online too, so it is asked before the opt-out
+		// check below.
+		if ( ! self::online_choice_available() && method_exists( '\\BuddyNext\\Realtime\\PresenceService', 'can_see' ) ) {
+			return \BuddyNext\Realtime\PresenceService::can_see( get_current_user_id(), $user_id )
 				&& \BuddyNext\Realtime\PresenceService::is_online( $user_id );
 		}
 

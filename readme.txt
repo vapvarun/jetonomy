@@ -277,6 +277,7 @@ Topic counts match what each visitor can see, clearer notification settings, and
 * Improve  - The mobile app shows the level name beside each member on the leaderboard.
 * Improve  - Forum Feed block: author photos and a mark on answered topics can be switched on.
 * Improve  - Space List block: choose 1 to 4 columns. Leaderboard block: a header with your own title.
+* Fix      - With BuddyNext active, a forum member's online dot follows BuddyNext's choice of who can see online status, so on a followers-only community only their followers see it.
 * Fix      - The limit on delete account requests counts each member, so members on one office or mobile network no longer block each other.
 * Fix      - The mobile app in a web browser can post, reply and re-read lists on a site without BuddyNext; the site now allows its request headers across origins.
 * Fix      - A space's topic count leaves out private topics the visitor cannot read, on every page, block and in the API.
