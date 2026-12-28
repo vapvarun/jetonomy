@@ -465,3 +465,5 @@ There is no spacing scale yet (gap to fill in a future task). Until a `--jt-spac
 | In progress | `9706083024` |
 | In Testing | `9706083581` |
 | Done | `9706083025` |
+
+Handoff and resume point: in the private Pro repo, docs/plans/HANDOFF.md (app: docs/plans/app/HANDOFF.md).
