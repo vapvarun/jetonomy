@@ -1302,11 +1302,20 @@ const watchRegion = () => {
 };
 watchRegion();
 
+// A page without the forum region (the login page, once a login has ended) cannot be
+// swapped in: the router takes the old view away and leaves nothing. Load it in full.
+const reloadWithoutRegion = () => {
+    if ( document.querySelector( '[data-wp-router-region="jetonomy/main"]' ) ) return false;
+    window.location.reload();
+    return true;
+};
+
 // Re-render the router region from the server at the current URL. The swap is
 // the router's own work, not a hand edit, so later tab clicks stay soft.
 const reloadRegion = async () => {
     const router = await import( '@wordpress/interactivity-router' );
     await router.actions.navigate( window.location.href, { force: true, replace: true } );
+    if ( reloadWithoutRegion() ) return;
     regionDirty = false;
     watchRegion();
     if ( regionObserver ) regionObserver.takeRecords();
@@ -1445,6 +1454,7 @@ const { state, actions } = store( 'jetonomy', {
                 // those copies are out of date, so fetch this one fresh.
                 const writes = window.jetonomyRest?.writes || 0;
                 yield router.actions.navigate( href, writes !== seenWrites ? { force: true } : {} );
+                if ( reloadWithoutRegion() ) return;
                 seenWrites = writes;
                 // The swap was the router's own work, not a hand edit.
                 regionDirty = false;

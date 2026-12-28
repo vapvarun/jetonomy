@@ -278,6 +278,7 @@ Topic counts match what each visitor can see, clearer notification settings, and
 * Fix      - Forum Feed block: the same space above it as other blocks, and straight lines between topics. Leaderboard rows sit centered between their lines.
 * Fix      - Dark mode: main buttons are deep with white text; on Reign they were pale with dark text.
 * Fix      - With BuddyNext active, forums use the community's color when it differs from the theme's.
+* Fix      - When a login ends while a forum page is open, the next click on Notifications or another members-only page opens the login page instead of a broken one.
 * Security - The license library no longer stores the license holder's name and email, and removes them where an older version stored them.
 * Dev      - `GET /bookmarks` sends each saved topic in the same shape as the other topic lists, with `bookmarked_at`.
 * Dev      - `post_count` on a space in the REST API is the number the current user can read.
