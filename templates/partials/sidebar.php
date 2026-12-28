@@ -71,8 +71,8 @@ $bn_active = did_action( 'buddynext_loaded' );
 			<?php endif; ?>
 			<div class="jt-sidebar-stats">
 				<div class="jt-sidebar-stat">
-					<strong><?php echo (int) ( $space->post_count ?? 0 ); ?></strong>
-					<span><?php echo esc_html( \Jetonomy\count_noun( (int) ( $space->post_count ?? 0 ), 'topic' ) ); ?></span>
+					<strong><?php echo \Jetonomy\Models\Space::visible_post_count( $space ); ?></strong>
+					<span><?php echo esc_html( \Jetonomy\count_noun( \Jetonomy\Models\Space::visible_post_count( $space ), 'topic' ) ); ?></span>
 				</div>
 				<div class="jt-sidebar-stat">
 					<strong><?php echo (int) ( $space->member_count ?? 0 ); ?></strong>

@@ -3,7 +3,7 @@ Contributors: wbcomdesigns, vapvarun
 Tags: forum, community, discussion, Q&A, bbpress alternative
 Requires at least: 6.7
 Tested up to: 7.1
-Stable tag: 2.2.2
+Stable tag: 2.2.3
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -256,7 +256,7 @@ Jetonomy sends email using WordPress's built-in `wp_mail()` function, so any SMT
 
 = Can developers extend Jetonomy? =
 
-Absolutely. Jetonomy has 87 REST routes / 119 method-endpoints (146 routes across the pair with Pro), 60 WordPress Abilities (WP 6.9+), 311 action hooks and filters, WP-CLI commands, and full template override support. The adapter pattern makes it straightforward to integrate external services. See the [Hooks Reference](https://jetonomy.org/docs/) for the full list.
+Absolutely. Jetonomy has 87 REST routes / 119 method-endpoints (146 routes across the pair with Pro), 61 WordPress Abilities (WP 6.9+), 311 action hooks and filters, WP-CLI commands, and full template override support. The adapter pattern makes it straightforward to integrate external services. See the [Hooks Reference](https://jetonomy.org/docs/) for the full list.
 
 = Does it support WordPress Multisite? =
 
@@ -266,16 +266,22 @@ Each site in a Multisite network gets its own independent community. Network act
 
 = 2.2.3 - January 2027 =
 
-Clearer notification settings, and level names in the mobile app.
+Topic counts match what each visitor can see, clearer notification settings, and level names in the mobile app.
 
+* New      - AI assistants can read your community totals: spaces, topics, replies, topics today, open reports and members, for administrators only.
+* Improve  - Saved topics in the mobile app can show the author and the Resolved mark.
 * Improve  - Notification settings use plain wording that speaks to the member, such as "Replies to your topics".
 * Improve  - The mobile app shows the level name beside each member on the leaderboard.
 * Improve  - Forum Feed block: author photos and a mark on answered topics can be switched on.
 * Improve  - Space List block: choose 1 to 4 columns. Leaderboard block: a header with your own title.
+* Fix      - A space's topic count leaves out private topics the visitor cannot read, on every page, block and in the API.
 * Fix      - Forum Feed block: the same space above it as other blocks, and straight lines between topics. Leaderboard rows sit centered between their lines.
 * Fix      - Dark mode: main buttons are deep with white text; on Reign they were pale with dark text.
 * Fix      - With BuddyNext active, forums use the community's color when it differs from the theme's.
+* Dev      - `GET /bookmarks` sends each saved topic in the same shape as the other topic lists, with `bookmarked_at`.
+* Dev      - `post_count` on a space in the REST API is the number the current user can read.
 * Dev      - `GET /leaderboards` sends `trust_level_name` and `trust_level_label` (the name on your site) for each member.
+* Compat   - Released together with Jetonomy Pro 2.2.3. Install both updates together.
 
 = 2.2.2 - December 2026 =
 

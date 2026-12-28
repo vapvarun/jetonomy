@@ -3,7 +3,7 @@
   "plugin": {
     "slug": "jetonomy",
     "name": "Jetonomy",
-    "version": "2.2.2",
+    "version": "2.2.3",
     "namespace": "Jetonomy",
     "main_file": "jetonomy.php",
     "text_domain": "jetonomy",
@@ -707,7 +707,7 @@
         ],
         "handler": "Bookmarks_Controller::list_items,toggle_item",
         "permission": "is_user_logged_in",
-        "purpose": "List or toggle user bookmarks",
+        "purpose": "List or toggle user bookmarks. 2.2.3: GET rows are the shared post shape (prepare_post) plus bookmarked_at.",
         "auth": "login_required",
         "capability": null,
         "ownership_check": null,

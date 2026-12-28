@@ -820,6 +820,7 @@ abstract class Base_Controller extends WP_REST_Controller {
 		$uid = get_current_user_id();
 		$ids = array_map( static fn( $s ) => (int) $s->id, $spaces );
 		\Jetonomy\Models\Space::prime( $ids );
+		\Jetonomy\Models\Post::warm_hidden_counts( $ids, $uid );
 		if ( ! $uid || ! $ids ) {
 			return $spaces;
 		}
@@ -998,7 +999,7 @@ abstract class Base_Controller extends WP_REST_Controller {
 			'settings'         => ! empty( $space->settings ) ? json_decode( $space->settings, true ) : array(),
 			'is_mature'        => \Jetonomy\Models\Space::is_mature( (int) $space->id ),
 			'member_count'     => (int) ( $space->member_count ?? 0 ),
-			'post_count'       => (int) ( $space->post_count ?? 0 ),
+			'post_count'       => \Jetonomy\Models\Space::visible_post_count( $space ),
 			'sort_order'       => (int) ( $space->sort_order ?? 0 ),
 			'author_id'        => $space->author_id ? (int) $space->author_id : null,
 			'created_at'       => $space->created_at ?? null,

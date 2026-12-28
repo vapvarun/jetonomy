@@ -95,6 +95,7 @@ class Categories_Controller extends Base_Controller {
 		$children = Category::children_by_parent();
 		$tree     = Space::top_by_category( (int) $request->get_param( 'per_category' ) );
 		$top      = Category::list_top_level();
+		\Jetonomy\Models\Post::warm_hidden_counts( array_column( array_merge( ...array_values( $tree['spaces'] ) ), 'id' ) );
 		if ( get_current_user_id() ) {
 			// One IN-query for every category's is_subscribed, not one per row.
 			$cat_ids = array_map( static fn( $c ) => (int) $c->id, $top );
@@ -106,7 +107,7 @@ class Categories_Controller extends Base_Controller {
 
 		$node = function ( object $category ) use ( $tree ): array {
 			$item           = $this->prepare_category( $category );
-			$item['spaces'] = $tree['spaces'][ (int) $category->id ] ?? array();
+			$item['spaces'] = $this->with_visible_counts( $tree['spaces'][ (int) $category->id ] ?? array() );
 			// The viewer's TRUE count (may exceed count( spaces ) when per_category
 			// caps the list), not the stored one: the stored total includes
 			// private and hidden spaces the viewer cannot see.
@@ -126,6 +127,24 @@ class Categories_Controller extends Base_Controller {
 	}
 
 	/**
+	 * Space rows carrying the topic count this viewer may see. Clones: the rows may belong to the shared tree cache.
+	 *
+	 * @param object[] $spaces Space rows.
+	 * @return object[]
+	 */
+	private function with_visible_counts( array $spaces ): array {
+		\Jetonomy\Models\Post::warm_hidden_counts( array_column( $spaces, 'id' ) );
+		return array_map(
+			static function ( object $space ): object {
+				$row             = clone $space;
+				$row->post_count = (string) Space::visible_post_count( $space ); // A string, as these raw rows send it.
+				return $row;
+			},
+			$spaces
+		);
+	}
+
+	/**
 	 * GET /categories/{id} — Get a single category with its spaces.
 	 */
 	public function get_item( $request ) {
@@ -141,7 +160,7 @@ class Categories_Controller extends Base_Controller {
 		}
 
 		$data           = $this->prepare_category( $category );
-		$data['spaces'] = Space::list_by_category( $id );
+		$data['spaces'] = $this->with_visible_counts( Space::list_by_category( $id ) );
 		// Matches the list above (see list_items()).
 		$data['space_count'] = count( $data['spaces'] );
 

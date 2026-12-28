@@ -551,7 +551,7 @@ The Updates endpoint powers the "N new replies" banner in single-post view. It i
 
 | Method | Route | Auth | Description |
 |--------|-------|------|-------------|
-| GET | `/bookmarks` | Logged in | List the current user's bookmarked posts |
+| GET | `/bookmarks` | Logged in | List the current user's bookmarked posts, in the same shape as the other post lists plus `bookmarked_at` |
 | POST | `/bookmarks` | Logged in | Toggle a bookmark on a post (adds if absent, removes if present) |
 | DELETE | `/bookmarks/{post_id}` | Logged in | Remove a specific bookmark by post ID |
 

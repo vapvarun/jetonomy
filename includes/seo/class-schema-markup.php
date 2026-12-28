@@ -280,7 +280,7 @@ class Schema_Markup {
 			'url'         => $space_url,
 			'mainEntity'  => array(
 				'@type'           => 'ItemList',
-				'numberOfItems'   => (int) $space->post_count,
+				'numberOfItems'   => \Jetonomy\Models\Space::visible_post_count( $space ),
 				'itemListElement' => $item_entries,
 			),
 		);

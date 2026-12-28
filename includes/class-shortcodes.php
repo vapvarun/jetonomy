@@ -419,7 +419,8 @@ class Shortcodes {
 		}
 
 		$columns = min( 4, absint( $atts['columns'] ) );
-		$out     = '<div class="jt-shortcode jt-shortcode-spaces"' . ( $columns ? ' style="--jt-sc-cols:' . $columns . '"' : '' ) . '>';
+		Models\Post::warm_hidden_counts( array_column( $spaces, 'id' ) );
+		$out = '<div class="jt-shortcode jt-shortcode-spaces"' . ( $columns ? ' style="--jt-sc-cols:' . $columns . '"' : '' ) . '>';
 		foreach ( $spaces as $space ) {
 			$url  = route_url( 'space', $space->slug );
 			$out .= '<a href="' . esc_url( $url ) . '" class="jt-shortcode-space">';
@@ -427,7 +428,7 @@ class Shortcodes {
 			if ( ! empty( $space->description ) ) {
 				$out .= '<span class="jt-shortcode-space-desc">' . esc_html( wp_trim_words( $space->description, 12 ) ) . '</span>';
 			}
-			$out .= '<span class="jt-shortcode-space-stats">' . esc_html( \Jetonomy\count_label( (int) $space->post_count, 'topic' ) ) . '</span>';
+			$out .= '<span class="jt-shortcode-space-stats">' . esc_html( \Jetonomy\count_label( Models\Space::visible_post_count( $space ), 'topic' ) ) . '</span>';
 			$out .= '</a>';
 		}
 		$out .= '</div>';

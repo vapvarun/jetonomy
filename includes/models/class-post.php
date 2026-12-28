@@ -1675,6 +1675,67 @@ class Post extends Model {
 	}
 
 	/**
+	 * Per-request memo: topics hidden from a viewer, keyed "space|viewer".
+	 *
+	 * @var array<string,int>
+	 */
+	private static array $hidden_memo = array();
+
+	/**
+	 * Load, in one query, how many private topics of each space the viewer may not read. A space's stored counter
+	 * includes them, so every count shown to a visitor takes them off (Space::visible_post_count()).
+	 *
+	 * @since 2.2.3
+	 * @param int[]    $space_ids Spaces about to be shown.
+	 * @param int|null $user_id   Viewer (0 for guest); null for the current user.
+	 */
+	public static function warm_hidden_counts( array $space_ids, ?int $user_id = null ): void {
+		static $registered = false;
+		if ( ! $registered ) {
+			$registered = true;
+			Cache::register_memo_reset(
+				static function (): void {
+					self::$hidden_memo = array();
+				}
+			);
+		}
+
+		$user_id = $user_id ?? get_current_user_id();
+		$ids     = array();
+		foreach ( array_unique( array_map( 'intval', $space_ids ) ) as $id ) {
+			if ( $id > 0 && ! isset( self::$hidden_memo[ "{$id}|{$user_id}" ] ) ) {
+				self::$hidden_memo[ "{$id}|{$user_id}" ] = 0;
+				$ids[]                                   = $id;
+			}
+		}
+		[ $read_sql, $read_vals ] = self::private_reader_sql( $user_id, 'p' );
+		if ( ! $ids || '1=1' === $read_sql ) {
+			return;
+		}
+
+		$ph = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- literal SQL, every value bound; reads private rows only (space_private_reply index).
+		$rows = static::db()->get_results( static::db()->prepare( 'SELECT p.space_id, COUNT(*) AS n FROM ' . static::table() . " p WHERE p.space_id IN ({$ph}) AND p.is_private = 1 AND p.status = 'publish' AND NOT ({$read_sql}) GROUP BY p.space_id", ...array_merge( $ids, $read_vals ) ) );
+		foreach ( $rows ?: array() as $row ) {
+			self::$hidden_memo[ "{$row->space_id}|{$user_id}" ] = (int) $row->n;
+		}
+	}
+
+	/**
+	 * Private topics of one space the viewer may not read. Lists call warm_hidden_counts() first.
+	 *
+	 * @since 2.2.3
+	 * @param int      $space_id Space.
+	 * @param int|null $user_id  Viewer (0 for guest); null for the current user.
+	 * @return int
+	 */
+	public static function hidden_count( int $space_id, ?int $user_id = null ): int {
+		$user_id = $user_id ?? get_current_user_id();
+		self::warm_hidden_counts( array( $space_id ), $user_id );
+		return self::$hidden_memo[ "{$space_id}|{$user_id}" ] ?? 0;
+	}
+
+	/**
 	 * Filter for a space's post lists: private topics only for their author
 	 * and space staff, and nothing from authors the viewer blocked.
 	 *
@@ -2623,7 +2684,7 @@ class Post extends Model {
 	 *
 	 * @param string   $since  UTC MySQL datetime.
 	 * @param int|null $viewer Null = every topic; a user id (0 = guest) counts
-	 *                         only topics in spaces that viewer can read.
+	 *                         only topics that viewer can read.
 	 * @return int
 	 */
 	public static function count_published_since( string $since, ?int $viewer = null ): int {
@@ -2632,13 +2693,15 @@ class Post extends Model {
 				static::db()->prepare( 'SELECT COUNT(*) FROM ' . static::table() . " WHERE status = 'publish' AND created_at >= %s", $since )
 			);
 		}
-		[ $where, $values ] = Space::content_visibility_sql( $viewer, 's' );
+		[ $where, $values ]     = Space::content_visibility_sql( $viewer, 's' );
+		[ $read, $read_values ] = self::private_reader_sql( $viewer );
 		return (int) static::db()->get_var(
 			static::db()->prepare(
 				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $where is literal SQL plus %d placeholders from content_visibility_sql().
-				'SELECT COUNT(*) FROM ' . static::table() . ' p INNER JOIN ' . \Jetonomy\table( 'spaces' ) . " s ON s.id = p.space_id WHERE p.status = 'publish' AND p.created_at >= %s AND {$where}",
+				'SELECT COUNT(*) FROM ' . static::table() . ' p INNER JOIN ' . \Jetonomy\table( 'spaces' ) . " s ON s.id = p.space_id WHERE p.status = 'publish' AND p.created_at >= %s AND {$where} AND {$read}",
 				$since,
-				...$values
+				...$values,
+				...$read_values
 			)
 		);
 	}

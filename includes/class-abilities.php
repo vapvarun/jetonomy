@@ -637,6 +637,39 @@ class Abilities {
 			)
 		);
 
+		$total = array( 'type' => 'integer', 'minimum' => 0 ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
+		wp_register_ability(
+			'jetonomy/get-site-overview',
+			array(
+				'label'               => __( 'Get Community Totals', 'jetonomy' ),
+				'description'         => __( 'How big the community is, the same numbers as the Jetonomy dashboard: active spaces, published discussions and replies, discussions started today, reports waiting for review, and members.', 'jetonomy' ),
+				'category'            => 'jetonomy-admin',
+				'input_schema'        => array( 'type' => 'object' ),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'required'   => array( 'spaces', 'discussions', 'replies', 'discussions_today', 'open_flags', 'members' ),
+					'properties' => array(
+						'spaces'            => $total,
+						'discussions'       => $total,
+						'replies'           => $total,
+						'discussions_today' => $total,
+						'open_flags'        => $total,
+						'members'           => $total,
+					),
+				),
+				'execute_callback'    => array( $this, 'execute_get_site_overview' ),
+				'permission_callback' => static fn() => current_user_can( 'manage_options' ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
+					'show_in_rest' => true,
+				),
+			)
+		);
+
 		wp_register_ability(
 			'jetonomy/run-setup',
 			array(
@@ -2462,6 +2495,18 @@ class Abilities {
 		}
 
 		return self::short_list( $items, $total, $after, 'jetonomy-spaces' );
+	}
+
+	/** The dashboard's totals (Admin::render_dashboard()), through the same count methods. */
+	public function execute_get_site_overview(): array {
+		return array(
+			'spaces'            => Space::count( array( 'status' => 'active' ) ),
+			'discussions'       => Post::count( array( 'status' => 'publish' ) ),
+			'replies'           => Reply::count( array( 'status' => 'publish' ) ),
+			'discussions_today' => Post::count_published_since( \Jetonomy\day_bounds_utc()[0] ),
+			'open_flags'        => Flag::count_pending( \Jetonomy\Moderation\Moderation_Permissions::unreadable_space_ids( get_current_user_id() ) ),
+			'members'           => UserProfile::count_members(),
+		);
 	}
 
 	public function execute_get_space( $input ) {

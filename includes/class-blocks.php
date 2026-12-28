@@ -551,7 +551,7 @@ class Blocks {
 		$active_cls = $is_active ? ' is-active' : '';
 		$count_html = '';
 		if ( $show_count && isset( $space->post_count ) ) {
-			$count_html = ' <span class="jt-nav-count">' . (int) $space->post_count . '</span>';
+			$count_html = ' <span class="jt-nav-count">' . Space::visible_post_count( $space ) . '</span>';
 		}
 		return sprintf(
 			'<li class="jt-nav-space%s"><a href="%s"%s>%s%s</a></li>',
@@ -592,6 +592,9 @@ class Blocks {
 		// never per-page HTML.
 		$spaces_by_cat = Space::top_by_category( 200, $user_id )['spaces'];
 		$children      = Category::children_by_parent( $user_id );
+		if ( $show_count ) {
+			\Jetonomy\Models\Post::warm_hidden_counts( array_column( array_merge( ...array_values( $spaces_by_cat ) ), 'id' ), $user_id );
+		}
 
 		$sections = array();
 

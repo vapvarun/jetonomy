@@ -31,6 +31,7 @@ These use the same code as the setup wizard, the settings screen and the Tools s
 | `jetonomy/describe` | Version, whether Pro is active and its licence, what visitors do, the sample content set, and the settings sections |
 | `jetonomy/get-settings` | Current settings (pass `keys` for some); secrets come back as `********` |
 | `jetonomy/update-settings` | Change settings with the settings screen's checks. Answers `previous` and new values. `dry_run` saves nothing and lists `needs_confirm` |
+| `jetonomy/get-site-overview` | Community totals, the same numbers as the Jetonomy dashboard: active spaces, topics, replies, topics today, open reports, members |
 | `jetonomy/get-setup-state` | Each setup step (address and default type, pretty permalinks, a first space, finished) with what is missing and where to fix it |
 | `jetonomy/run-setup` | Does what the wizard does for whatever is missing. Never replaces a value the owner saved (those come back in `kept`); `dry_run` |
 | `jetonomy/get-demo-state` | Whether the sample community is on the site, with its counts |
