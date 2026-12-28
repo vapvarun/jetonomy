@@ -115,4 +115,22 @@ class DeleteAccountProofTest extends WP_UnitTestCase {
 		}
 		$this->assertSame( 429, $this->ask( $uid, array( 'method' => 'email' ) )[0] );
 	}
+
+	/**
+	 * A request confirmed some other way (the site owner's own, for another purpose) is never a member's proof: without
+	 * the password it goes back to waiting for the member's own emailed link.
+	 */
+	public function test_the_email_path_never_adopts_a_request_confirmed_some_other_way(): void {
+		$uid   = $this->member();
+		$owner = wp_create_user_request( get_userdata( $uid )->user_email, 'remove_personal_data' );
+		$this->assertIsInt( $owner );
+		_wp_privacy_account_request_confirmed( $owner );
+		$this->assertSame( 'request-confirmed', get_post_status( $owner ) );
+
+		[ $status, $data ] = $this->ask( $uid, array( 'method' => 'email' ) );
+		$this->assertSame( 200, $status, wp_json_encode( $data ) );
+		$this->assertFalse( Privacy::is_paused( $uid ), 'no password and no link opened: nothing starts' );
+		$this->assertSame( 'pending', $data['status'] );
+		$this->assertSame( 'request-pending', get_post_status( $owner ) );
+	}
 }

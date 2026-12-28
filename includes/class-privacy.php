@@ -114,7 +114,21 @@ class Privacy {
 			// own. open_request_id() never returns a request that names another member.
 			$request = wp_get_user_request( $request_id );
 			$data    = $request ? (array) $request->request_data : array();
-			if ( empty( $data[ self::APP_DELETE_FLAG ] ) || empty( $data[ self::REQUEST_USER_KEY ] ) ) {
+			$ours    = ! empty( $data[ self::APP_DELETE_FLAG ] ) && ! empty( $data[ self::REQUEST_USER_KEY ] );
+			$done    = 'request-confirmed' === get_post_status( $request_id );
+			if ( $done && ! $ours && ! $confirmed ) {
+				// Confirmed some other way (the site owner's own request): that proves nothing about this member. Without
+				// the password it goes back to waiting for the member's own link. (Core files one request per address.)
+				delete_post_meta( $request_id, '_wp_user_request_confirmed_timestamp' );
+				wp_update_post(
+					array(
+						'ID'          => $request_id,
+						'post_status' => 'request-pending',
+					)
+				);
+				$done = false;
+			}
+			if ( ! $ours ) {
 				$data[ self::APP_DELETE_FLAG ]  = true;
 				$data[ self::REQUEST_USER_KEY ] = (int) $user->ID;
 				wp_update_post(
@@ -124,7 +138,8 @@ class Privacy {
 					)
 				);
 			}
-			if ( 'request-confirmed' === get_post_status( $request_id ) ) {
+			if ( $done ) {
+				// The member's own request, confirmed before (or confirmed by the password just checked).
 				self::start_wait( $request_id );
 				return self::deletion_status( (int) $user->ID );
 			}
