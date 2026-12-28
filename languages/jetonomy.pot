@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-28T19:42:29+00:00\n"
+"POT-Creation-Date: 2026-12-28T20:03:30+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -7643,14 +7643,14 @@ msgstr ""
 #. translators: 1: date, 2: plural Topic label, lowercase, 3: plural Reply label, lowercase.
 #: includes/class-privacy.php:507
 #, php-format
-msgid "Your account will be deleted on %1$s, with everything you posted: your %2$s, %3$s, votes, files and any private messages you sent. Until then it is paused: you can't post, and others can't see your profile or posts. Changed your mind? Choose Cancel deletion in the app's Settings or on your Edit Profile page before that date."
+msgid "Your account will be deleted on %1$s, with everything you posted: your %2$s, %3$s, votes and files. Private messages you sent stay in the other person's conversation, from a deleted account, without the photos and files you sent in them. Until then it is paused: you can't post, and others can't see your profile or posts. Changed your mind? Choose Cancel deletion in the app's Settings or on your Edit Profile page before that date."
 msgstr ""
 
 #. translators: 1: number of days, 2: plural Topic label, lowercase, 3: plural Reply label, lowercase.
 #: includes/class-privacy.php:511
 #, php-format
-msgid "After you confirm, your account is paused and deleted %1$d day later, with everything you posted: your %2$s, %3$s, votes, files and any private messages you sent. You can cancel any time before then in the app's Settings or on your Edit Profile page."
-msgid_plural "After you confirm, your account is paused and deleted %1$d days later, with everything you posted: your %2$s, %3$s, votes, files and any private messages you sent. You can cancel any time before then in the app's Settings or on your Edit Profile page."
+msgid "After you confirm, your account is paused and deleted %1$d day later, with everything you posted: your %2$s, %3$s, votes and files. Private messages you sent stay in the other person's conversation, from a deleted account, without the photos and files you sent in them. You can cancel any time before then in the app's Settings or on your Edit Profile page."
+msgid_plural "After you confirm, your account is paused and deleted %1$d days later, with everything you posted: your %2$s, %3$s, votes and files. Private messages you sent stay in the other person's conversation, from a deleted account, without the photos and files you sent in them. You can cancel any time before then in the app's Settings or on your Edit Profile page."
 msgstr[0] ""
 msgstr[1] ""
 

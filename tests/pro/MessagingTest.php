@@ -580,8 +580,9 @@ class MessagingTest extends WP_UnitTestCase {
 		}
 	}
 
-	// A member's own deletion takes the messages they wrote; one that only they wrote in goes whole. Deleted by an
-	// admin, the messages stay without a name. In both, no notice or "left the conversation" line names them.
+	// Messages the member sent stay in the other person's conversation, shown as from a deleted account (sender 0),
+	// whether they deleted their own account or an admin did (Account Deletion Standard, owner 2026-12-28). In both,
+	// no notice or "left the conversation" line names them.
 	public function test_account_deletion_and_the_members_messages(): void {
 		global $wpdb;
 		$p = $wpdb->prefix . 'jt_pro_';
@@ -621,15 +622,21 @@ class MessagingTest extends WP_UnitTestCase {
 				. $wpdb->get_var( "SELECT GROUP_CONCAT(last_message_preview) FROM {$p}conversations WHERE id IN ({$both},{$alone},{$group})" );
 			$this->assertStringNotContainsString( 'Zebrafinch', $words . $wpdb->get_var( 'SELECT GROUP_CONCAT(message) FROM ' . \Jetonomy\table( 'notifications' ) ) );
 			$this->assertStringContainsString( 'Anna words', $words );
-			$row = $wpdb->get_row( "SELECT message_count, last_message_preview FROM {$p}conversations WHERE id = {$both}", ARRAY_N );
-			if ( $own ) {
-				$this->assertStringNotContainsString( 'Mia', $words );
-				$this->assertEquals( array( 1, 'Anna words' ), $row );
-				$this->assertNull( $wpdb->get_row( "SELECT id FROM {$p}conversations WHERE id = {$alone}" ) );
-			} else {
-				$this->assertStringContainsString( 'Mia secret', $words );
-				$this->assertSame( '0', $wpdb->get_var( "SELECT sender_id FROM {$p}messages WHERE content = 'Mia secret' ORDER BY id DESC LIMIT 1" ) );
-			}
+			$how = $own ? 'own deletion' : 'admin deletion';
+			$this->assertStringContainsString( 'Mia secret', $words, $how );
+			$this->assertStringContainsString( 'Mia alone', $words, "$how: the other person keeps the conversation" );
+			$this->assertNotNull( $wpdb->get_row( "SELECT id FROM {$p}conversations WHERE id = {$alone}" ), $how );
+			$this->assertSame( '0', $wpdb->get_var( "SELECT sender_id FROM {$p}messages WHERE content = 'Mia secret' ORDER BY id DESC LIMIT 1" ), "$how: from a deleted account" );
+			$this->assertSame( '0', (string) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$p}messages WHERE sender_id = %d", $mia ) ), $how );
+			// phpcs:enable WordPress.DB
+
+			// The one-to-one conversation stays readable for Bob, but nothing more goes into it; the group goes on.
+			$this->assertSame( 200, $this->do_request( 'GET', "/jetonomy/v1/conversations/{$alone}", array(), $bob )->get_status(), $how );
+			$sent = $this->do_request( 'POST', "/jetonomy/v1/conversations/{$alone}/messages", array( 'content' => 'Hello?' ), $bob );
+			$this->assertSame( 403, $sent->get_status(), $how );
+			$this->assertSame( 'jetonomy_recipient_deleted', $sent->get_data()['code'] ?? '', $how );
+			$this->assertSame( 201, $this->do_request( 'POST', "/jetonomy/v1/conversations/{$group}/messages", array( 'content' => 'Still here' ), $anna )->get_status(), $how );
+			// phpcs:disable WordPress.DB
 			// phpcs:enable WordPress.DB
 		}
 	}
