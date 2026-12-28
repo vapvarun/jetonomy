@@ -692,9 +692,9 @@ class Users_Controller extends Base_Controller {
 	 * Apple Guideline 5.1.1(v) / GDPR Art. 17. Body: { password?: string, confirm: "DELETE" }. Since 2.2.2 this call
 	 * deletes nothing itself: it files (or reuses) the core remove_personal_data request and emails the member the
 	 * confirmation link. When they open it, Privacy::finish_account_deletion() queues every registered eraser and the
-	 * delete of the account, without waiting for the site owner (Apple requires app-started deletion to complete). Content
-	 * follows the site's eraser policy (anonymized to the "Deleted account" tombstone by default); the member's own
-	 * delete-content choice went with the immediate delete (owner decision, 2026-12-20).
+	 * delete of the account, without waiting for the site owner (Apple requires app-started deletion to complete). The
+	 * member's topics and replies are deleted with the account, whatever the site's setting (Privacy::deletes_content(),
+	 * owner 2026-12-28); there is no choice on screen.
 	 *
 	 * @param WP_REST_Request $request
 	 * @return WP_REST_Response|WP_Error
@@ -782,8 +782,18 @@ class Users_Controller extends Base_Controller {
 				'message'    => $completed
 					? __( 'Your account has been deleted.', 'jetonomy' )
 					: ( $running
-						? __( 'You already confirmed. Your account and your data are being deleted. This can take a few minutes.', 'jetonomy' )
-						: __( 'We sent a confirmation link to your email address. When you open it, your account and your data are deleted. This can take a few minutes.', 'jetonomy' ) ),
+						? sprintf(
+							/* translators: 1: plural Topic label, lowercase. 2: plural Reply label, lowercase. */
+							__( 'You already confirmed. Your account, your %1$s and %2$s, and your data are being deleted. This can take a few minutes.', 'jetonomy' ),
+							\Jetonomy\jetonomy_label( 'topic', true, true ),
+							\Jetonomy\jetonomy_label( 'reply', true, true )
+						)
+						: sprintf(
+							/* translators: 1: plural Topic label, lowercase. 2: plural Reply label, lowercase. */
+							__( 'We sent a confirmation link to your email address. When you open it, your account, your %1$s and %2$s, and your data are deleted. This can take a few minutes.', 'jetonomy' ),
+							\Jetonomy\jetonomy_label( 'topic', true, true ),
+							\Jetonomy\jetonomy_label( 'reply', true, true )
+						) ),
 			),
 			200
 		);

@@ -144,4 +144,40 @@ class DeleteContentOnAccountDeleteTest extends WP_UnitTestCase {
 
 		$this->assertNull( Post::find( (int) $id ) );
 	}
+
+	public function test_a_member_deleting_their_own_account_loses_their_content_with_the_setting_off(): void {
+		delete_option( 'jetonomy_settings' );
+		[ $leaver, $mine, $reply ] = $this->fixture();
+		$request = wp_create_user_request( get_userdata( $leaver )->user_email, 'remove_personal_data', array( Privacy::APP_DELETE_FLAG => true ) );
+		wp_update_post( array( 'ID' => $request, 'post_status' => 'request-confirmed' ) ); // The member opened the email link.
+
+		$this->drain( $leaver );
+
+		$this->assertNull( Post::find( $mine ), 'their topic is gone' );
+		$this->assertNull( Reply::find( $reply ), 'their reply is gone' );
+	}
+
+	public function test_an_erasure_request_the_owner_filed_still_anonymises(): void {
+		delete_option( 'jetonomy_settings' );
+		[ $leaver, $mine, $reply ] = $this->fixture();
+		wp_create_user_request( get_userdata( $leaver )->user_email, 'remove_personal_data' );
+
+		$this->drain( $leaver );
+
+		Post::bust_cache( $mine );
+		$this->assertSame( 0, (int) Post::find( $mine )->author_id, 'kept, anonymised' );
+		$this->assertSame( 0, (int) Reply::find( $reply )->author_id );
+	}
+
+	public function test_a_request_the_member_has_not_confirmed_yet_still_anonymises(): void {
+		delete_option( 'jetonomy_settings' );
+		[ $leaver, $mine, $reply ] = $this->fixture();
+		wp_create_user_request( get_userdata( $leaver )->user_email, 'remove_personal_data', array( Privacy::APP_DELETE_FLAG => true ) );
+
+		$this->drain( $leaver );
+
+		Post::bust_cache( $mine );
+		$this->assertSame( 0, (int) Post::find( $mine )->author_id, 'kept until the email link is opened' );
+		$this->assertSame( 0, (int) Reply::find( $reply )->author_id );
+	}
 }
