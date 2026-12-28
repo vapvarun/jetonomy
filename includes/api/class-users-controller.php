@@ -733,11 +733,11 @@ class Users_Controller extends Base_Controller {
 	/**
 	 * POST /account/delete (and DELETE /users/me, kept for app builds before 2.2.3) — "Delete my account".
 	 *
-	 * Apple Guideline 5.1.1(v) / GDPR Art. 17. Body: { password?: string, confirm: "DELETE" }. This call deletes
-	 * nothing itself: it files (or reuses) the core remove_personal_data request and emails the member the confirmation
-	 * link. When they open it the account is paused for the wait (default 7 days, Cancel deletion restores it), then
-	 * Jetonomy's delete job removes everything they posted and the account (Account Deletion Standard, owner
-	 * 2026-12-28). There is no choice on screen.
+	 * Apple Guideline 5.1.1(v) / GDPR Art. 17. Body: { password } or { method: "email" } (a `confirm` from older apps is
+	 * ignored). A correct password files the core remove_personal_data request confirmed and pauses the account for the
+	 * wait at once; "email" sends the core confirmation link instead, and opening it starts the wait. Both are limited
+	 * per member. After the wait (default 7 days, Cancel deletion restores it) Jetonomy's delete job removes everything
+	 * they posted and the account (Account Deletion Standard, owner 2026-12-29). There is no choice on screen.
 	 *
 	 * @param WP_REST_Request $request
 	 * @return WP_REST_Response|WP_Error
@@ -759,7 +759,15 @@ class Users_Controller extends Base_Controller {
 			);
 		}
 
-		if ( ! self::check_rate_limit( 'delete_account', 5, HOUR_IN_SECONDS, 'user:' . $user_id ) ) {
+		$wp_user = get_userdata( $user_id );
+		if ( ! $wp_user ) {
+			return $this->not_found( 'User' );
+		}
+
+		// "I don't know my password" (social sign-in, or forgotten): email the confirmation link; opening it starts the
+		// wait. Its own per-user limit, so link requests can't use up password tries or the other way round.
+		$by_email = 'email' === $request->get_param( 'method' );
+		if ( ! self::check_rate_limit( $by_email ? 'delete_account_email' : 'delete_account', $by_email ? 3 : 5, HOUR_IN_SECONDS, 'user:' . $user_id ) ) {
 			return new WP_Error(
 				'jetonomy_rate_limited',
 				__( 'Too many attempts. Please wait a while and try again.', 'jetonomy' ),
@@ -767,41 +775,28 @@ class Users_Controller extends Base_Controller {
 			);
 		}
 
-		$wp_user = get_userdata( $user_id );
-		if ( ! $wp_user ) {
-			return $this->not_found( 'User' );
-		}
-
-		// "Type DELETE to confirm" is the only guard available to accounts
-		// with no usable password (SSO / social login) and is always required.
-		$confirm = (string) $request->get_param( 'confirm' );
-		if ( ! hash_equals( 'DELETE', $confirm ) ) {
-			return new WP_Error(
-				'jetonomy_confirm_required',
-				__( 'Type DELETE to confirm you want to permanently delete your account.', 'jetonomy' ),
-				array( 'status' => 400 )
-			);
-		}
-
-		// SSO / social-login accounts are commonly provisioned with no usable
-		// WP password — an empty user_pass is the detectable signal. Those
-		// accounts rely on the confirm check above only; every other account
-		// must additionally prove the current password.
-		$has_password = '' !== (string) $wp_user->user_pass;
-		if ( $has_password ) {
+		// The password stops someone holding an unlocked phone or a copied app session. Counted above, before the check.
+		if ( ! $by_email ) {
 			$password = (string) $request->get_param( 'password' );
+			if ( '' === (string) $wp_user->user_pass ) {
+				return new WP_Error(
+					'jetonomy_bad_password',
+					__( 'Your account has no password. Choose "I don\'t know my password" and we\'ll email you a link to confirm.', 'jetonomy' ),
+					array( 'status' => 403 )
+				);
+			}
 			if ( '' === $password || ! wp_check_password( $password, $wp_user->user_pass, $user_id ) ) {
 				return new WP_Error(
 					'jetonomy_bad_password',
-					__( 'That password is incorrect.', 'jetonomy' ),
+					__( 'That password is incorrect. If you don\'t know it, choose "I don\'t know my password".', 'jetonomy' ),
 					array( 'status' => 403 )
 				);
 			}
 		}
 
-		// WordPress's own erasure request: the member confirms from the email, the account is paused for the wait, then
-		// deleted with everything they posted (Privacy::start_wait). Nothing is deleted by this call.
-		$filed = \Jetonomy\Privacy::request_account_deletion( $wp_user );
+		// WordPress's own erasure request, confirmed now (password) or by the emailed link. The account is then paused
+		// for the wait and deleted with everything they posted (Privacy::start_wait). Nothing is deleted by this call.
+		$filed = \Jetonomy\Privacy::request_account_deletion( $wp_user, ! $by_email );
 		if ( is_wp_error( $filed ) ) {
 			// The request is kept when only the email failed, so trying again resends it.
 			$mail = 'privacy_email_error' === $filed->get_error_code();
@@ -883,9 +878,10 @@ class Users_Controller extends Base_Controller {
 				'type'     => 'string',
 				'required' => false,
 			),
-			'confirm'  => array(
+			'method'   => array(
 				'type'     => 'string',
-				'required' => true,
+				'enum'     => array( 'password', 'email' ),
+				'required' => false,
 			),
 		);
 	}

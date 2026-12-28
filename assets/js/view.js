@@ -2126,6 +2126,25 @@ const { state, actions } = store( 'jetonomy', {
             btn.disabled = false;
             if ( window.bnToast ) window.bnToast( ( res.data && res.data.message ) || state.i18n?.networkError || 'Network error. Please try again.' );
         },
+        // Delete my account on the website: the account password, or "I don't know my password" (data-method="email")
+        // to have the confirmation link emailed. The page then shows the date and Cancel deletion.
+        *deleteAccount( event ) {
+            const btn = triggerOf( event );
+            const box = btn && btn.closest( '.jt-account-delete' );
+            if ( ! box ) return;
+            const byEmail = 'email' === btn.getAttribute( 'data-method' );
+            const input = box.querySelector( '[data-jt-delete-password]' );
+            const body = byEmail ? { method: 'email' } : { password: input ? input.value : '' };
+            btn.disabled = true;
+            const res = yield window.jetonomyRest.restFetch( '/account/delete', { method: 'POST', body } );
+            if ( res.ok ) {
+                window.location.hash = 'account-deletion';
+                window.location.reload();
+                return;
+            }
+            btn.disabled = false;
+            if ( window.bnToast ) window.bnToast( ( res.data && res.data.message ) || state.i18n?.networkError || 'Network error. Please try again.' );
+        },
         // Cancel deletion on the website (account deletion's second entry point; the app has the first).
         *cancelAccountDeletion( event ) {
             const btn = triggerOf( event );

@@ -1638,6 +1638,12 @@
   /* Moderator Restore / Delete permanently on a trashed topic. Wraps under 390px. */
   .jt-notice-actions { display: flex; flex-wrap: wrap; gap: var(--jt-space-2); margin-block-start: var(--jt-space-3); }
   .jt-reschedule { margin-block-start: var(--jt-space-3); }
+  /* Delete account on Edit Profile: a closed step that opens to the warning and the password. */
+  .jt-account-delete { margin-block-start: var(--jt-space-6); }
+  .jt-account-delete > summary { list-style: none; cursor: pointer; display: inline-flex; min-height: var(--jt-tap); align-items: center; }
+  .jt-account-delete > summary::-webkit-details-marker { display: none; }
+  .jt-account-delete[open] > summary { margin-block-end: var(--jt-space-3); }
+  @media (max-width: 640px) { .jt-account-delete .jt-notice-actions > .jt-btn { flex: 1 1 100%; justify-content: center; } }
   /* Connect-app screen: Connect and Cancel side by side (stacked on phones),
      and the account switch is a full tap target, not a 20px text line. */
   .jt-connect-app-actions { display: flex; flex-wrap: wrap; gap: var(--jt-space-3); margin-block: var(--jt-space-4); }

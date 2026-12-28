@@ -2678,7 +2678,6 @@ class REST_Tests {
 		// hour instead of tripping its own limiter on the second run — the
 		// same reason the rest of this suite never exercises the real
 		// login/register/lost-password endpoints via REST either.
-		delete_transient( 'jt_auth_delete_account_' . md5( \Jetonomy\client_ip() ?: 'unknown' ) );
 
 		if ( ! $this->post_id ) {
 			$this->skip( 'K: account deletion', 'no fixture post' );
@@ -2737,39 +2736,24 @@ class REST_Tests {
 		$notif_before = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$notifications_tbl} WHERE actor_id = %d", $uid ) );
 		$this->check( 'K0: fixture notification exists with actor_id = throwaway user', $notif_before > 0, "notif_before={$notif_before}" );
 
-		// K1: missing confirm → 400 (schema-required arg).
-		$r = $this->rest( 'DELETE', '/users/me', array( 'password' => $password ), $uid );
-		$this->check( 'K1: DELETE /users/me without confirm → 400', 400 === $r->get_status(), "HTTP {$r->get_status()}" );
+		// K1: no password → 403 (the password, or "I don't know my password", is the proof).
+		$r = $this->rest( 'DELETE', '/users/me', array(), $uid );
+		$this->check( 'K1: DELETE /users/me without a password → 403', 403 === $r->get_status(), "HTTP {$r->get_status()}" );
 
 		// K2: wrong password → 403.
-		$r = $this->rest(
-			'DELETE',
-			'/users/me',
-			array(
-				'password' => 'definitely-the-wrong-password',
-				'confirm'  => 'DELETE',
-			),
-			$uid
-		);
+		$r = $this->rest( 'DELETE', '/users/me', array( 'password' => 'definitely-the-wrong-password' ), $uid );
 		$this->check( 'K2: DELETE /users/me with wrong password → 403', 403 === $r->get_status(), "HTTP {$r->get_status()}" );
 
 		// K3: admins are refused — they use wp-admin instead.
-		$r = $this->rest( 'DELETE', '/users/me', array( 'confirm' => 'DELETE' ), $this->admin_id );
+		$r = $this->rest( 'DELETE', '/users/me', array( 'password' => $password ), $this->admin_id );
 		$this->check( 'K3: admin DELETE /users/me → 403', 403 === $r->get_status(), "HTTP {$r->get_status()}" );
 
-		// K4: correct password + confirm → 200: WordPress's erasure request is filed and emailed; nothing is deleted yet.
-		// Mail is stubbed: WP-CLI's PHP may have no working mailer, and this group tests the request, not delivery.
+		// K4: "I don't know my password" → 200: WordPress's erasure request is filed and emailed; nothing is deleted yet.
+		// (The password path confirms at once; DeleteAccountProofTest covers it.) Mail is stubbed: WP-CLI's PHP may
+		// have no working mailer, and this group tests the request, not delivery.
 		add_filter( 'pre_wp_mail', '__return_true' );
-		$send = function () use ( $password, $uid ) {
-			return $this->rest(
-				'DELETE',
-				'/users/me',
-				array(
-					'password' => $password,
-					'confirm'  => 'DELETE',
-				),
-				$uid
-			);
+		$send = function () use ( $uid ) {
+			return $this->rest( 'DELETE', '/users/me', array( 'method' => 'email' ), $uid );
 		};
 		$r          = $send();
 		$data       = $r->get_data();
