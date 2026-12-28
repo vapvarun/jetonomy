@@ -435,42 +435,51 @@ class Attachment {
 	public const ERASE_OF = '_jetonomy_erase_of';
 
 	/**
-	 * A member's own community uploads (uploaded through Jetonomy, META_ORIGIN = upload), still on their account or
-	 * set aside for their deletion. Merely flagged or imported media is not theirs to delete: it goes with the
-	 * account's other site content.
+	 * A member's own community uploads (uploaded through Jetonomy, META_ORIGIN = upload): still on their account, and
+	 * with $set_aside also those set aside for their deletion. Merely flagged or imported media is not theirs to
+	 * delete: it goes with the account's other site content. Each half is its own indexed select (post_author, and
+	 * the ERASE_OF meta_key); one OR across both would scan every attachment.
 	 *
-	 * @param int $user_id Member.
-	 * @param int $limit   Max ids.
+	 * @param int  $user_id   Member.
+	 * @param int  $limit     Max ids.
+	 * @param bool $set_aside Include uploads set aside for the member's deletion.
 	 * @return int[]
 	 */
-	private static function own_upload_ids( int $user_id, int $limit ): array {
+	private static function own_upload_ids( int $user_id, int $limit, bool $set_aside ): array {
 		global $wpdb;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$ids = $wpdb->get_col( $wpdb->prepare( "SELECT p.ID FROM {$wpdb->posts} p INNER JOIN {$wpdb->postmeta} o ON o.post_id = p.ID AND o.meta_key = %s AND o.meta_value = 'upload' WHERE p.post_type = 'attachment' AND ( p.post_author = %d OR EXISTS ( SELECT 1 FROM {$wpdb->postmeta} e WHERE e.post_id = p.ID AND e.meta_key = %s AND e.meta_value = %s ) ) LIMIT %d", \Jetonomy\Media_Library::META_ORIGIN, $user_id, self::ERASE_OF, (string) $user_id, $limit ) );
+		$own = "SELECT p.ID FROM {$wpdb->posts} p INNER JOIN {$wpdb->postmeta} o ON o.post_id = p.ID AND o.meta_key = %s AND o.meta_value = 'upload' WHERE p.post_author = %d AND p.post_type = 'attachment' LIMIT %d";
+		if ( ! $set_aside ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared
+			$ids = $wpdb->get_col( $wpdb->prepare( $own, \Jetonomy\Media_Library::META_ORIGIN, $user_id, $limit ) );
+			return array_map( 'intval', (array) $ids );
+		}
+		$aside = "SELECT e.post_id FROM {$wpdb->postmeta} e INNER JOIN {$wpdb->postmeta} o ON o.post_id = e.post_id AND o.meta_key = %s AND o.meta_value = 'upload' WHERE e.meta_key = %s AND e.meta_value = %s LIMIT %d";
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared
+		$ids = $wpdb->get_col( $wpdb->prepare( "( {$own} ) UNION ( {$aside} ) LIMIT %d", \Jetonomy\Media_Library::META_ORIGIN, $user_id, $limit, \Jetonomy\Media_Library::META_ORIGIN, self::ERASE_OF, (string) $user_id, $limit, $limit ) );
 		return array_map( 'intval', (array) $ids );
 	}
 
 	/**
 	 * Take a member's own uploads off their account before core deletes it (core would delete them, or hand them to
-	 * the reassign user): uploader cleared, the member's id kept in ERASE_OF for their delete job. Bounded.
+	 * the reassign user): uploader cleared and, when their content is deleted, the member's id kept in ERASE_OF for
+	 * their delete job. When their content is kept the files stay with it, owned by nobody. Bounded; only uploads
+	 * still on the account are selected, so repeated calls drain them all.
 	 *
-	 * @param int $user_id Member being deleted.
-	 * @param int $limit   Max media items this call.
-	 * @return int Media items set aside.
+	 * @param int  $user_id Member being deleted.
+	 * @param int  $limit   Max media items this call.
+	 * @param bool $for_job Mark them for the member's delete job (content deleted), or just clear the uploader (kept).
+	 * @return int Media items taken off the account.
 	 */
-	public static function set_aside_uploads( int $user_id, int $limit ): int {
+	public static function set_aside_uploads( int $user_id, int $limit, bool $for_job = true ): int {
 		global $wpdb;
-		$ids = array();
-		foreach ( self::own_upload_ids( $user_id, $limit ) as $id ) {
-			if ( (int) get_post_field( 'post_author', $id ) === $user_id ) {
-				$ids[] = $id;
-			}
-		}
+		$ids = self::own_upload_ids( $user_id, $limit, false );
 		if ( ! $ids ) {
 			return 0;
 		}
-		foreach ( $ids as $id ) {
-			update_post_meta( $id, self::ERASE_OF, (string) $user_id );
+		if ( $for_job ) {
+			foreach ( $ids as $id ) {
+				update_post_meta( $id, self::ERASE_OF, (string) $user_id );
+			}
 		}
 		$in = implode( ',', $ids ); // intval'd ids.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
@@ -493,8 +502,8 @@ class Attachment {
 	public static function delete_uploads_by( int $user_id, int $limit ): int {
 		global $wpdb;
 		$done = 0;
-		foreach ( self::own_upload_ids( $user_id, $limit ) as $id ) {
-			if ( \Jetonomy\Media_Library::is_ours( $id ) && ! \Jetonomy\Media_Library::is_referenced( $id ) && wp_delete_attachment( $id, true ) ) {
+		foreach ( self::own_upload_ids( $user_id, $limit, true ) as $id ) {
+			if ( ! \Jetonomy\Media_Library::is_referenced( $id ) && wp_delete_attachment( $id, true ) ) {
 				++$done;
 				continue;
 			}

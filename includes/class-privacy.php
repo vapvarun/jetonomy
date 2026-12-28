@@ -557,31 +557,35 @@ class Privacy {
 	 * The last step of a member's own deletion: their data is gone, so delete the account on this site (never an
 	 * administrator) and complete the request.
 	 *
+	 * The member stays paused (listed under Users > Deletion pending) until the account is gone: on failure it is
+	 * logged and false comes back.
+	 *
 	 * @param int $request_id The user_request post.
 	 * @param int $user_id    The member.
+	 * @return bool True once the account is gone and the request completed.
 	 */
-	private static function finish_self_delete( int $request_id, int $user_id ): void {
+	private static function finish_self_delete( int $request_id, int $user_id ): bool {
 		if ( get_userdata( $user_id ) ) {
 			if ( user_can( $user_id, 'manage_options' ) ) {
 				self::log_unfinished( $user_id, 'an administrator is never deleted this way' );
-				return;
+				return false;
 			}
 			// Their site content (posts, pages, products an editor, author or shop manager wrote) goes to the first site
 			// administrator, the same owner of last resort a space falls back to; never deleted with the account.
 			$heir = Models\Space::fallback_owner( $user_id );
 			if ( ! $heir ) {
 				self::log_unfinished( $user_id, 'there is no site administrator to keep their site content' );
-				return;
+				return false;
 			}
-			self::unpause( $user_id );
 			if ( ! function_exists( 'wp_delete_user' ) ) {
 				require_once ABSPATH . 'wp-admin/includes/user.php';
 			}
 			// Single site: the account goes. Multisite: the member leaves this site only.
 			if ( ! wp_delete_user( $user_id, $heir ) ) {
 				self::log_unfinished( $user_id, 'WordPress did not delete the account' );
-				return;
+				return false;
 			}
+			self::unpause( $user_id ); // On multisite the account stays on the network; its pause here goes.
 		}
 		if ( 'request-confirmed' === get_post_status( $request_id ) ) {
 			if ( ! function_exists( '_wp_privacy_completed_request' ) ) {
@@ -589,6 +593,7 @@ class Privacy {
 			}
 			_wp_privacy_completed_request( $request_id );
 		}
+		return true;
 	}
 
 	/**
@@ -1450,7 +1455,7 @@ class Privacy {
 		}
 		// The files on kept content follow it: kept, uploader cleared. Deleted content's files: below, once it is gone.
 		if ( ! $deleting ) {
-			$work += Models\Attachment::anonymize_uploader( $uid, $batch );
+			$work += Models\Attachment::anonymize_uploader( $uid, $batch ) + Models\Attachment::set_aside_uploads( $uid, $batch, false );
 		}
 
 		// Delete personal data, bounded per table (shared list - see PURGE_TABLES).
@@ -1494,7 +1499,8 @@ class Privacy {
 		// The member's own uploads, once everything that could show them is gone: deleted with their file, or kept with
 		// no uploader where surviving content still uses them. Before wp_delete_user() hands their site content over.
 		if ( $deleting && 0 === $work ) {
-			$n        = Models\Attachment::delete_uploads_by( $uid, $batch );
+			// Each upload costs up to six LIKE scans of content (Media_Library::is_referenced()), so far fewer per page.
+			$n        = Models\Attachment::delete_uploads_by( $uid, min( $batch, 10 ) );
 			$work    += $n;
 			$removed += $n;
 		}
@@ -1621,7 +1627,8 @@ class Privacy {
 		$guard = 200;
 		$aside = 0;
 		while ( $guard-- > 0 ) {
-			$n = $state['delete'] ? Models\Attachment::set_aside_uploads( $user_id, 500 ) : Models\Attachment::anonymize_uploader( $user_id, 500 );
+			// Kept content: linked media and the member's own uploads (inline in their posts) stay, with no uploader.
+			$n = $state['delete'] ? Models\Attachment::set_aside_uploads( $user_id, 500 ) : Models\Attachment::anonymize_uploader( $user_id, 500 ) + Models\Attachment::set_aside_uploads( $user_id, 500, false );
 			if ( ! $n ) {
 				break;
 			}
@@ -1728,8 +1735,8 @@ class Privacy {
 		$batch = max( 1, (int) apply_filters( 'jetonomy_account_delete_batch', 100 ) );
 		$pass  = $this->erase_pass( $user_id, (int) $state['page'], true, (bool) $state['delete'], $batch );
 
-		Queue::cancel( self::ERASE_HOOK, $args ); // This page finished: drop its retry.
 		if ( $pass['work'] > 0 ) {
+			Queue::cancel( self::ERASE_HOOK, $args ); // This page finished: drop its retry.
 			$state          = (array) get_option( $key, array() ) + $state;
 			$state['page']  = (int) $state['page'] + 1;
 			$state['tries'] = 0;
@@ -1746,10 +1753,14 @@ class Privacy {
 			return;
 		}
 
-		$this->finish_erase( $user_id, true );
-		if ( $request_id ) {
-			self::finish_self_delete( $request_id, $user_id );
+		// A member's own deletion ends with the account. Until it is gone the job state, the pause and the retry stay,
+		// so a step killed inside wp_delete_user() runs again; a refusal is logged and needs no retry.
+		if ( $request_id && ! self::finish_self_delete( $request_id, $user_id ) ) {
+			Queue::cancel( self::ERASE_HOOK, $args );
+			return;
 		}
+		Queue::cancel( self::ERASE_HOOK, $args ); // The retry, and the job core's delete_user queued for the same erase.
+		$this->finish_erase( $user_id, true );
 	}
 
 	/**

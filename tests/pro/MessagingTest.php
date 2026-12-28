@@ -159,6 +159,50 @@ class MessagingTest extends WP_UnitTestCase {
 		$this->assertSame( 'jetonomy_validation', $response->get_data()['code'] ?? '' );
 	}
 
+	/**
+	 * A thread that existed before the pause no longer delivers to (or notifies) the paused member, and the composer's
+	 * typeahead does not offer them. Cancel restores both.
+	 */
+	public function test_paused_member_gets_no_messages_in_an_existing_thread_or_suggestions(): void {
+		add_filter( 'pre_wp_mail', '__return_true' );
+		$create = $this->do_request(
+			'POST',
+			'/jetonomy/v1/conversations',
+			array(
+				'recipient_ids' => array( $this->recipient_id ),
+				'message'       => 'Before the pause.',
+			),
+			$this->admin_id
+		);
+		$conv_id = (int) $create->get_data()['conversation_id'];
+		// The sender joins the thread and shares a space with the recipient (the typeahead's scope).
+		global $wpdb;
+		$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prefix . 'jt_pro_conversation_participants',
+			array(
+				'conversation_id' => $conv_id,
+				'user_id'         => $this->sender_id,
+			)
+		);
+		$space = (int) Space::create( array( 'title' => 'Shared ' . wp_rand( 1000, 9999 ), 'visibility' => 'public' ) );
+		\Jetonomy\Models\SpaceMember::add( $space, $this->sender_id );
+		\Jetonomy\Models\SpaceMember::add( $space, $this->recipient_id );
+		wp_update_user( array( 'ID' => $this->recipient_id, 'display_name' => 'Pausedperson' ) );
+		\Jetonomy\Cache::delete( "profile:{$this->sender_id}" ); // set_up raised the trust level past the cached row.
+
+		$filed = \Jetonomy\Privacy::request_account_deletion( get_userdata( $this->recipient_id ) );
+		do_action( 'user_request_action_confirmed', $filed['request_id'] );
+
+		$send = $this->do_request( 'POST', "/jetonomy/v1/conversations/{$conv_id}/messages", array( 'content' => 'After.' ), $this->sender_id );
+		$this->assertSame( 403, $send->get_status() );
+		$ids = static fn( $r ) => array_map( static fn( $row ) => (int) $row['id'], (array) $r->get_data() );
+		$this->assertNotContains( $this->recipient_id, $ids( $this->do_request( 'GET', '/jetonomy/v1/messaging/recipient-suggestions', array( 'q' => 'Pausedperson' ), $this->sender_id ) ) );
+
+		\Jetonomy\Privacy::cancel_account_deletion( $this->recipient_id );
+		$this->assertSame( 201, $this->do_request( 'POST', "/jetonomy/v1/conversations/{$conv_id}/messages", array( 'content' => 'Back.' ), $this->sender_id )->get_status() );
+		$this->assertContains( $this->recipient_id, $ids( $this->do_request( 'GET', '/jetonomy/v1/messaging/recipient-suggestions', array( 'q' => 'Pausedperson' ), $this->sender_id ) ) );
+	}
+
 	public function test_create_conversation_returns_201_with_conversation_id(): void {
 		$response = $this->do_request(
 			'POST',
