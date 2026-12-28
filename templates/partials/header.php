@@ -87,7 +87,7 @@ if ( ! apply_filters( 'jetonomy_show_community_nav', true ) ) {
 				<span class="jt-nav-label"><?php esc_html_e( 'Leaderboard', 'jetonomy' ); ?></span>
 			</a>
 			<?php if ( $user_id ) : ?>
-				<a href="<?php echo esc_url( \Jetonomy\get_profile_url( $user_id ) ); ?>" class="jt-nav-dup<?php echo 'profile' === $current_route ? ' active' : ''; ?>" title="<?php esc_attr_e( 'My Profile', 'jetonomy' ); ?>">
+				<a href="<?php echo esc_url( \Jetonomy\get_profile_url( $user_id ) ); ?>" class="jt-nav-dup<?php echo 'profile' === $current_route && \Jetonomy\profile_user( (string) ( $data['slug'] ?? '' ) )?->ID === $user_id ? ' active' : ''; ?>" title="<?php esc_attr_e( 'My Profile', 'jetonomy' ); ?>">
 					<?php jetonomy_echo_icon( 'user', 18 ); ?>
 					<span class="jt-nav-label"><?php esc_html_e( 'My Profile', 'jetonomy' ); ?></span>
 				</a>

@@ -276,6 +276,8 @@ Topic counts match what each visitor can see, clearer notification settings, and
 * Improve  - Space List block: choose 1 to 4 columns. Leaderboard block: a header with your own title.
 * Fix      - A space's topic count leaves out private topics the visitor cannot read, on every page, block and in the API.
 * Fix      - Clicks from the forum home, search, leaderboard, category and profile pages open the next page in place; they reloaded the whole page.
+* Fix      - After the browser's Back or Forward button the menu marks the page you see, and the next click opens in place.
+* Fix      - My Profile is marked in the menu on your own profile only, not on every member's.
 * Fix      - The topic and reply numbers on profiles and the leaderboard count only what the visitor can read. Private and anonymous topics no longer show in them.
 * Fix      - Forum Feed block: the same space above it as other blocks, and straight lines between topics. Leaderboard rows sit centered between their lines.
 * Fix      - Dark mode: main buttons are deep with white text; on Reign they were pale with dark text.

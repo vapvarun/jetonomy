@@ -1312,23 +1312,40 @@ const reloadWithoutRegion = () => {
     return true;
 };
 
-// Re-render the router region from the server at the current URL. The swap is
-// the router's own work, not a hand edit, so later tab clicks stay soft.
-const reloadRegion = async () => {
-    const router = await import( '@wordpress/interactivity-router' );
-    await router.actions.navigate( window.location.href, { force: true, replace: true } );
-    if ( reloadWithoutRegion() ) return;
+// The page the region shows, so a Back between two #fragments of one page is not a page change.
+const pageKey = () => window.location.pathname + window.location.search;
+let shownPage = pageKey();
+
+// Every swap of the region ends here: a click, Back, Forward or a reload after a write.
+const afterSwap = () => {
+    shownPage = pageKey();
+    // The swap was the router's own work, not a hand edit, so the next click stays soft.
     regionDirty = false;
     watchRegion();
     if ( regionObserver ) regionObserver.takeRecords();
+    // The top nav is outside the region. The phone bar's active tab is recomputed by header.js (syncMobileTabs),
+    // which knows that a topic or space page belongs to Spaces and not just an exact path match.
+    document.querySelectorAll( '.jt-community-nav-links a' ).forEach( ( a ) => {
+        a.classList.toggle( 'active', a.pathname === window.location.pathname );
+    } );
+    // The iAPI store auto-hydrates swapped content, but classic content scripts (Load More, link previews)
+    // bind on page load and don't observe the swap. Fire a hook they re-init from.
     document.dispatchEvent( new CustomEvent( 'jetonomy:navigated', { detail: { href: window.location.href } } ) );
 };
 
-// Back and Forward repaint the router's cached copy of the page. After a write
-// that copy is out of date, so fetch the page again.
+// Re-render the router region at the current URL, from the server unless its cached copy is still good.
+const reloadRegion = async ( force = true ) => {
+    const router = await import( '@wordpress/interactivity-router' );
+    await router.actions.navigate( window.location.href, { force, replace: true } );
+    if ( reloadWithoutRegion() ) return;
+    afterSwap();
+};
+
+// Back and Forward: the router's own handler repaints the page but does not say when it is done.
+// After a write its cached copy is out of date, so fetch the page again.
 window.addEventListener( 'popstate', () => {
-    if ( ( window.jetonomyRest?.writes || 0 ) !== seenWrites && document.querySelector( '[data-wp-router-region="jetonomy/main"]' ) ) {
-        reloadRegion();
+    if ( pageKey() !== shownPage && document.querySelector( '[data-wp-router-region="jetonomy/main"]' ) ) {
+        reloadRegion( ( window.jetonomyRest?.writes || 0 ) !== seenWrites );
     }
 } );
 
@@ -1458,22 +1475,10 @@ const { state, actions } = store( 'jetonomy', {
                 yield router.actions.navigate( href, writes !== seenWrites ? { force: true } : {} );
                 if ( reloadWithoutRegion() ) return;
                 seenWrites = writes;
-                // The swap was the router's own work, not a hand edit.
-                regionDirty = false;
-                watchRegion();
-                if ( regionObserver ) regionObserver.takeRecords();
-
-                // The iAPI store auto-hydrates swapped content, but classic
-                // content scripts (Load More, link previews) bind on page load
-                // and don't observe the swap. Fire a hook they re-init from.
-                document.dispatchEvent(
-                    new CustomEvent( 'jetonomy:navigated', { detail: { href } } )
-                );
+                afterSwap();
 
                 // A11y: move focus + scroll to the freshly-swapped region so
-                // keyboard + screen-reader users land on the new content, and
-                // sync the persistent nav's active state (it lives outside the
-                // region, so the server-rendered .active class is now stale).
+                // keyboard + screen-reader users land on the new content.
                 const region = document.querySelector( '[data-wp-router-region="jetonomy/main"]' );
                 if ( region ) {
                     if ( ! region.hasAttribute( 'tabindex' ) ) {
@@ -1505,11 +1510,6 @@ const { state, actions } = store( 'jetonomy', {
                 if ( ! jtScrolled ) {
                     window.scrollTo( 0, 0 );
                 }
-                // The top nav only: the phone bar's active tab is recomputed by header.js (syncMobileTabs), which knows that
-                // a topic or space page belongs to Spaces and not just an exact path match.
-                document.querySelectorAll( '.jt-community-nav-links a' ).forEach( ( a ) => {
-                    a.classList.toggle( 'active', a.pathname === window.location.pathname );
-                } );
             } catch ( e ) {
                 window.location.href = href; // never strand the user
             }
