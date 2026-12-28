@@ -1490,15 +1490,11 @@ class REST_Tests {
 	 */
 	private function drain_erase_job( int $uid ): void {
 		$erase_hook = \Jetonomy\Privacy::ERASE_HOOK;
-		$erase_args = array( $uid, get_current_blog_id(), 1 );
-		for ( $slice = 0; $slice < 50; $slice++ ) {
+		$erase_args = array( $uid, get_current_blog_id() );
+		// One job per member at a time: run it while it is pending, each run queues the next page.
+		for ( $slice = 0; $slice < 500 && \Jetonomy\Queue::is_pending( $erase_hook, $erase_args ); $slice++ ) {
 			\Jetonomy\Queue::cancel( $erase_hook, $erase_args );
 			do_action_ref_array( $erase_hook, $erase_args );
-			$next = array_values( array_filter( \Jetonomy\Queue::pending_args( $erase_hook ), static fn( $a ) => (int) ( $a[0] ?? 0 ) === $uid ) );
-			if ( ! $next ) {
-				break;
-			}
-			$erase_args = $next[0];
 		}
 	}
 
@@ -2779,7 +2775,7 @@ class REST_Tests {
 		$data       = $r->get_data();
 		$request_id = (int) ( $data['request_id'] ?? 0 );
 		$request    = $request_id ? wp_get_user_request( $request_id ) : null;
-		$this->check( 'K4: DELETE /users/me → 200 with a pending erasure request', 200 === $r->get_status() && ! empty( $data['requested'] ) && empty( $data['deleted'] ) && 'request-pending' === ( $data['status'] ?? '' ), "HTTP {$r->get_status()} status=" . ( $data['status'] ?? '' ) );
+		$this->check( 'K4: DELETE /users/me → 200 with a pending erasure request', 200 === $r->get_status() && ! empty( $data['requested'] ) && empty( $data['deleted'] ) && 'pending' === ( $data['status'] ?? '' ), "HTTP {$r->get_status()} status=" . ( $data['status'] ?? '' ) );
 		$this->check(
 			'K4b: the request is core\'s remove_personal_data for the member\'s email, marked as started from the app',
 			$request && 'remove_personal_data' === $request->action_name && $request->email === get_userdata( $uid )->user_email && ! empty( $request->request_data[ \Jetonomy\Privacy::APP_DELETE_FLAG ] )
@@ -2790,16 +2786,18 @@ class REST_Tests {
 		$again = $send();
 		$this->check( 'K4d: asking again reuses the same request instead of filing a second one', 200 === $again->get_status() && (int) ( $again->get_data()['request_id'] ?? 0 ) === $request_id, 'request_id=' . (int) ( $again->get_data()['request_id'] ?? 0 ) );
 
-		// The member opens the confirmation link: core marks it confirmed, Jetonomy erases and deletes the account.
+		// The member opens the confirmation link: core marks it confirmed, Jetonomy pauses the account for the wait.
 		wp_set_current_user( 0 );
 		do_action( 'user_request_action_confirmed', $request_id ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's own action, fired as its confirm link does.
-		$finish = array( $request_id, 0, 1 );
-		\Jetonomy\Queue::cancel( \Jetonomy\Privacy::FINISH_HOOK, $finish );
-		do_action_ref_array( \Jetonomy\Privacy::FINISH_HOOK, $finish ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- a jetonomy_ constant.
-		clean_post_cache( $request_id );
-		$this->check( 'K4e: confirming finishes the request without the site owner (request-completed)', 'request-completed' === get_post_status( $request_id ), (string) get_post_status( $request_id ) );
+		$this->check( 'K4e: confirming pauses the account until the wait ends, nothing deleted', \Jetonomy\Privacy::delete_after( $uid ) > time() && (bool) get_userdata( $uid ), 'delete_after=' . \Jetonomy\Privacy::delete_after( $uid ) );
+		$paused = $this->rest( 'POST', "/posts/{$this->post_id}/vote", array( 'value' => 1 ), $uid );
+		$this->check( 'K4f: a paused member\'s write is refused (403)', 403 === $paused->get_status(), "HTTP {$paused->get_status()}" );
 
+		// The wait is over: the delete job removes everything they posted, then the account, and completes the request.
+		update_user_option( $uid, \Jetonomy\Privacy::PAUSE_OPTION, time() - 1 );
 		$this->drain_erase_job( $uid );
+		clean_post_cache( $request_id );
+		$this->check( 'K4g: after the wait the request is completed without the site owner', 'request-completed' === get_post_status( $request_id ), (string) get_post_status( $request_id ) );
 
 		// K5: the WP account is gone. Checked against the DB row directly, not
 		// just get_userdata() — core's wp_delete_user() does not check the
@@ -2812,21 +2810,15 @@ class REST_Tests {
 		$row_still_present = (bool) $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->users} WHERE ID = %d", $uid ) );
 		$this->check( 'K5: wp_users row gone', ! $row_still_present, 'row still present in wp_users after DELETE /users/me reported success' );
 
-		// K6/K7: authored content survives, tombstoned.
+		// K6/K7: a member who deletes their own account takes what they posted with it (owner, 2026-12-28).
 		if ( $post_id ) {
-			$post_row = \Jetonomy\Models\Post::find( $post_id );
-			$this->check( 'K6: authored post survives with author_id = 0', $post_row && 0 === (int) $post_row->author_id, $post_row ? "author_id={$post_row->author_id}" : 'post missing' );
-			if ( $post_row ) {
-				$display = \Jetonomy\Author::for_display( (int) $post_row->author_id, $post_row );
-				$this->check( 'K6b: tombstoned post renders "Deleted account"', 'Deleted account' === $display['name'], 'name=' . $display['name'] );
-			}
+			$this->check( 'K6: authored post deleted', null === \Jetonomy\Models\Post::find( $post_id ) );
 		} else {
 			$this->check( 'K6: authored post fixture created', false, 'Post::create() failed' );
 		}
 
 		if ( $reply_id ) {
-			$reply_row = \Jetonomy\Models\Reply::find( $reply_id );
-			$this->check( 'K7: authored reply survives with author_id = 0', $reply_row && 0 === (int) $reply_row->author_id, $reply_row ? "author_id={$reply_row->author_id}" : 'reply missing' );
+			$this->check( 'K7: authored reply deleted', null === \Jetonomy\Models\Reply::find( $reply_id ) );
 		} else {
 			$this->check( 'K7: authored reply fixture created', false, 'reply create returned no id' );
 		}

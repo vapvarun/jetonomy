@@ -349,27 +349,30 @@ class BlockedUser extends Model {
 	 */
 	public static function exclusion_sql( ?int $viewer_id, string $alias = '', string $column = 'author_id' ): array {
 		$viewer_id = $viewer_id ?? get_current_user_id();
-		if ( $viewer_id <= 0 ) {
-			return array( '', array() );
-		}
+		$col       = ( '' !== $alias ? $alias . '.' : '' ) . $column;
 
-		$ids = self::blocked_ids( $viewer_id );
+		// Members whose account is paused for deletion are hidden from everyone but themselves and site admins (2.2.3),
+		// guests included, through this same fragment so every list that hides blocked authors hides them too.
+		$paused = \Jetonomy\Privacy::hidden_author_ids( max( 0, $viewer_id ) );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- absint()'d user ids, inlined for the reason below.
+		$paused_sql = $paused ? "{$col} NOT IN (" . implode( ',', array_map( 'absint', $paused ) ) . ')' : '';
+
+		$ids = $viewer_id > 0 ? self::blocked_ids( $viewer_id ) : array();
 		if ( empty( $ids ) ) {
-			return array( '', array() );
+			return array( $paused_sql, array() );
 		}
-
-		$col = ( '' !== $alias ? $alias . '.' : '' ) . $column;
+		$and = '' !== $paused_sql ? $paused_sql . ' AND ' : '';
 
 		if ( count( $ids ) > self::INLINE_CAP ) {
 			return array(
 				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $col is built from a fixed alias/column, not user input; the %d placeholder still carries $viewer_id.
-				"{$col} NOT IN (SELECT blocked_id FROM " . static::table() . ' WHERE blocker_id = %d)',
+				$and . "{$col} NOT IN (SELECT blocked_id FROM " . static::table() . ' WHERE blocker_id = %d)',
 				array( $viewer_id ),
 			);
 		}
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- ids are absint()'d bigint-unsigned PK values from blocked_ids(); inlining (instead of %d placeholders) keeps $params empty so this fragment never shifts the ordinal position of a caller's own prepare() params.
-		return array( "{$col} NOT IN (" . implode( ',', $ids ) . ')', array() );
+		return array( $and . "{$col} NOT IN (" . implode( ',', $ids ) . ')', array() );
 	}
 
 	/**

@@ -1311,6 +1311,10 @@ function profile_user( string $slug ): ?\WP_User {
 		$login = rawurldecode( $slug );
 		$user  = is_email( $login ) ? false : get_user_by( 'login', $login );
 	}
+	// A profile whose account is paused for deletion is not found by others (2.2.3).
+	if ( $user && in_array( (int) $user->ID, Privacy::hidden_author_ids( get_current_user_id() ), true ) ) {
+		return null;
+	}
 	return $user ?: null;
 }
 

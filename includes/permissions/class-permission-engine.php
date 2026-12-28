@@ -623,6 +623,11 @@ class Permission_Engine {
 			}
 		}
 
+		// The author's account is paused for deletion (2.2.3): hidden from all but them and site admins.
+		if ( in_array( (int) $post->author_id, \Jetonomy\Privacy::hidden_author_ids( $user_id ), true ) ) {
+			return false;
+		}
+
 		// Public posts are readable by anyone with space access.
 		if ( empty( $post->is_private ) ) {
 			return true;

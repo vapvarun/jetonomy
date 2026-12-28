@@ -125,9 +125,9 @@ The trust level system is your best spam defense. New accounts can post, but the
 - FULLTEXT indexes for instant search
 
 **Developer Tools**
-- 87 REST routes (119 method-endpoints) at `/wp-json/jetonomy/v1/`
+- 89 REST routes (122 method-endpoints) at `/wp-json/jetonomy/v1/`
 - 75 abilities registered with the WordPress Abilities API (WP 6.9+), 76 with FluentCommunity
-- 311 action hooks and filters for customization (132 actions, 179 filters)
+- 316 action hooks and filters for customization (134 actions, 182 filters)
 - WP-CLI commands for trust level management and imports
 - Template overrides: drop files in `your-theme/jetonomy/` to override any view
 - RTL stylesheet included
@@ -256,7 +256,7 @@ Jetonomy sends email using WordPress's built-in `wp_mail()` function, so any SMT
 
 = Can developers extend Jetonomy? =
 
-Absolutely. Jetonomy has 87 REST routes / 119 method-endpoints (146 routes across the pair with Pro), 61 WordPress Abilities (WP 6.9+), 311 action hooks and filters, WP-CLI commands, and full template override support. The adapter pattern makes it straightforward to integrate external services. See the [Hooks Reference](https://jetonomy.org/docs/) for the full list.
+Absolutely. Jetonomy has 89 REST routes / 122 method-endpoints (148 routes across the pair with Pro), 61 WordPress Abilities (WP 6.9+), 316 action hooks and filters, WP-CLI commands, and full template override support. The adapter pattern makes it straightforward to integrate external services. See the [Hooks Reference](https://jetonomy.org/docs/) for the full list.
 
 = Does it support WordPress Multisite? =
 
@@ -269,7 +269,9 @@ Each site in a Multisite network gets its own independent community. Network act
 Topic counts match what each visitor can see, clearer notification settings, and level names in the mobile app.
 
 * New      - AI assistants can read your community totals: spaces, topics, replies, topics today, open reports and members, for administrators only.
-* Improve  - A member who deletes their own account has their topics and replies deleted with it, as app stores expect.
+* New      - Delete my account waits 7 days after the member confirms by email. Meanwhile the account is paused and hidden, and Cancel deletion restores it.
+* Improve  - Account deletion runs in small background steps and removes everything the member posted, so even a very active member is deleted without timing out.
+* Improve  - When anyone deletes a user (the Users screen, WP-CLI or another plugin), Jetonomy clears that member's forum data in small background steps.
 * Improve  - Saved topics in the mobile app can show the author and the Resolved mark.
 * Improve  - Notification settings use plain wording that speaks to the member, such as "Replies to your topics".
 * Improve  - The mobile app shows the level name beside each member on the leaderboard.
@@ -288,6 +290,8 @@ Topic counts match what each visitor can see, clearer notification settings, and
 * Dev      - `GET /bookmarks` sends each saved topic in the same shape as the other topic lists, with `bookmarked_at`.
 * Dev      - `post_count` on a space, and `post_count` and `reply_count` on a member, are in the REST API the numbers the current user can read.
 * Dev      - `GET /leaderboards` sends `trust_level_name` and `trust_level_label` (the name on your site) for each member.
+* Dev      - `GET /account/delete`, `POST /account/delete` and `POST /account/delete/cancel`; `/app/config` sends `account_deletion`. Filters `jetonomy_account_delete_wait`, `jetonomy_account_delete_batch` and `jetonomy_account_delete_gap`.
+* Dev      - The `jetonomy_delete_account_network_wide` filter is removed: on multisite a member who deletes their own account leaves this site only.
 * Compat   - Released together with Jetonomy Pro 2.2.3. Install both updates together.
 
 = 2.2.2 - December 2026 =

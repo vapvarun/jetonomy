@@ -223,27 +223,38 @@ DELETE /replies/{id}/vote           Remove my vote
 ```
 GET    /users/me                   My full profile
 PATCH  /users/me                    Update my profile
-DELETE /users/me                    Delete my account (Apple 5.1.1(v) / GDPR Art. 17)
+DELETE /users/me                    Delete my account (same as POST /account/delete; kept for older apps)
+GET    /account/delete              Where my account deletion stands
+POST   /account/delete              Delete my account (Apple 5.1.1(v) / GDPR Art. 17)
+POST   /account/delete/cancel       Cancel my account deletion during the wait
 GET    /users/{id}                 Public profile by ID
 GET    /users/by-login/{login}     Public profile by username
 GET    /users/{id}/posts           A user's public posts
 GET    /users/suggest              @mention typeahead (login required)
 ```
 
-`DELETE /users/me` example:
+`POST /account/delete` example:
 
 ```bash
-curl -X DELETE https://your-site.com/wp-json/jetonomy/v1/users/me \
+curl -X POST https://your-site.com/wp-json/jetonomy/v1/account/delete \
   -H "Content-Type: application/json" -H "X-WP-Nonce: $NONCE" --cookie "$COOKIES" \
   -d '{"password":"correct horse battery staple","confirm":"DELETE"}'
 ```
 
 ```json
-{ "deleted": false, "requested": true, "status": "request-pending", "request_id": 412,
+{ "status": "pending", "requested": true, "deleted": false, "request_id": 412,
+  "delete_after": null, "delete_after_label": "", "can_cancel": true,
   "message": "We sent a confirmation link to your email address. ..." }
 ```
 
-Since 2.2.2 this call deletes nothing itself. It files WordPress's own erasure request (`remove_personal_data`, the one in Tools > Erase Personal Data) and emails the member the confirmation link. When the member opens it, Jetonomy runs every registered eraser and deletes the account, without waiting for the site owner. Since 2.2.2 this happens in the background, so the account can exist for a few minutes after the click. Asking again reuses the open request and resends the link; for a request the member already confirmed it sends no email and returns `"deleted": false, "status": "request-confirmed"` until the account is gone. If the background job cannot finish, the reason is in the error log and the request stays in Tools > Erase Personal Data. The member's topics and replies are deleted with the account, whatever the site's Settings > General choice (since 2.2.3; that setting still decides for accounts the owner deletes or erases). An erasure request the site owner files for a member is not finished automatically. A failed email returns `500 jetonomy_delete_account_email_failed`; the request is kept, so trying again resends it.
+This call deletes nothing itself. It files WordPress's own erasure request (`remove_personal_data`, the one in Tools > Erase Personal Data) and emails the member the confirmation link. `GET /account/delete` and `POST /account/delete/cancel` answer in the same shape. `status` is one of:
+
+- `none` - nothing requested.
+- `pending` - the email was sent and not opened yet. Cancel withdraws the request.
+- `scheduled` - the member opened the link (since 2.2.3). The account is paused until `delete_after` (UTC, ISO 8601; `delete_after_label` is the same time in the site's format): every Jetonomy write from the member gets `403 jetonomy_account_paused`, and their profile and posts are hidden from everyone but them and site administrators. `can_cancel` is true.
+- `deleting` - the wait is over and a background job is deleting everything they posted, a page at a time, then the account. It can no longer be cancelled (`409 jetonomy_delete_not_cancellable`).
+
+Asking again reuses the open request and resends the link while it is pending. The route refuses administrators (`403 jetonomy_admin_must_use_wp_admin`) and is rate limited. A failed email returns `500 jetonomy_delete_account_email_failed`; the request is kept, so trying again resends it. An erasure request the site owner files is never finished automatically. `/app/config` sends `account_deletion` (`wait_days`, `notice`) for the delete screen's wording.
 
 ### Blocks (member-to-member blocking)
 

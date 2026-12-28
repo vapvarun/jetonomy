@@ -68,6 +68,46 @@ class Users_Controller extends Base_Controller {
 			)
 		);
 
+		// The member's own deletion (Account Deletion Standard): status, start (same as DELETE /users/me), cancel.
+		register_rest_route(
+			$this->namespace,
+			'/account/delete',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'get_account_deletion' ),
+					'permission_callback' => '__return_true',
+				),
+				array(
+					'methods'             => \WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'delete_account' ),
+					'permission_callback' => REST_Auth::auth_mutation(
+						'read',
+						array(
+							'allow_banned'     => true,
+							'allow_unverified' => true,
+						)
+					),
+					'args'                => $this->get_delete_account_args(),
+				),
+			)
+		);
+		register_rest_route(
+			$this->namespace,
+			'/account/delete/cancel',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'cancel_account_deletion' ),
+				'permission_callback' => REST_Auth::auth_mutation(
+					'read',
+					array(
+						'allow_banned'     => true,
+						'allow_unverified' => true,
+					)
+				),
+			)
+		);
+
 		// Public profile by ID.
 		register_rest_route(
 			$ns,
@@ -403,7 +443,7 @@ class Users_Controller extends Base_Controller {
 		$id = absint( $request->get_param( 'id' ) );
 
 		$wp_user = get_userdata( $id );
-		if ( ! $wp_user ) {
+		if ( ! $wp_user || in_array( $id, \Jetonomy\Privacy::hidden_author_ids( get_current_user_id() ), true ) ) {
 			return $this->not_found( 'User' );
 		}
 
@@ -687,14 +727,13 @@ class Users_Controller extends Base_Controller {
 	}
 
 	/**
-	 * DELETE /users/me — "Delete my account": files WordPress's own erasure request.
+	 * POST /account/delete (and DELETE /users/me, kept for app builds before 2.2.3) — "Delete my account".
 	 *
-	 * Apple Guideline 5.1.1(v) / GDPR Art. 17. Body: { password?: string, confirm: "DELETE" }. Since 2.2.2 this call
-	 * deletes nothing itself: it files (or reuses) the core remove_personal_data request and emails the member the
-	 * confirmation link. When they open it, Privacy::finish_account_deletion() queues every registered eraser and the
-	 * delete of the account, without waiting for the site owner (Apple requires app-started deletion to complete). The
-	 * member's topics and replies are deleted with the account, whatever the site's setting (Privacy::deletes_content(),
-	 * owner 2026-12-28); there is no choice on screen.
+	 * Apple Guideline 5.1.1(v) / GDPR Art. 17. Body: { password?: string, confirm: "DELETE" }. This call deletes
+	 * nothing itself: it files (or reuses) the core remove_personal_data request and emails the member the confirmation
+	 * link. When they open it the account is paused for the wait (default 7 days, Cancel deletion restores it), then
+	 * Jetonomy's delete job removes everything they posted and the account (Account Deletion Standard, owner
+	 * 2026-12-28). There is no choice on screen.
 	 *
 	 * @param WP_REST_Request $request
 	 * @return WP_REST_Response|WP_Error
@@ -756,8 +795,8 @@ class Users_Controller extends Base_Controller {
 			}
 		}
 
-		// WordPress's own erasure request: the member confirms from the email, and the account is erased and deleted
-		// then (Privacy::finish_account_deletion). Nothing is deleted by this call (owner, 2026-12-20).
+		// WordPress's own erasure request: the member confirms from the email, the account is paused for the wait, then
+		// deleted with everything they posted (Privacy::start_wait). Nothing is deleted by this call.
 		$filed = \Jetonomy\Privacy::request_account_deletion( $wp_user );
 		if ( is_wp_error( $filed ) ) {
 			// The request is kept when only the email failed, so trying again resends it.
@@ -770,32 +809,64 @@ class Users_Controller extends Base_Controller {
 				array( 'status' => 500 )
 			);
 		}
+		return new WP_REST_Response( $this->deletion_payload( $filed ), 200 );
+	}
 
-		$completed = 'request-completed' === $filed['status'];
-		$running   = 'request-confirmed' === $filed['status'];
-		return new WP_REST_Response(
-			array(
-				'deleted'    => $completed,
-				'requested'  => true,
-				'status'     => $filed['status'],
-				'request_id' => $filed['request_id'],
-				'message'    => $completed
-					? __( 'Your account has been deleted.', 'jetonomy' )
-					: ( $running
-						? sprintf(
-							/* translators: 1: plural Topic label, lowercase. 2: plural Reply label, lowercase. */
-							__( 'You already confirmed. Your account, your %1$s and %2$s, and your data are being deleted. This can take a few minutes.', 'jetonomy' ),
-							\Jetonomy\jetonomy_label( 'topic', true, true ),
-							\Jetonomy\jetonomy_label( 'reply', true, true )
-						)
-						: sprintf(
-							/* translators: 1: plural Topic label, lowercase. 2: plural Reply label, lowercase. */
-							__( 'We sent a confirmation link to your email address. When you open it, your account, your %1$s and %2$s, and your data are deleted. This can take a few minutes.', 'jetonomy' ),
-							\Jetonomy\jetonomy_label( 'topic', true, true ),
-							\Jetonomy\jetonomy_label( 'reply', true, true )
-						) ),
-			),
-			200
+	/**
+	 * GET /account/delete — where the signed-in member's own deletion stands, for the app's Settings.
+	 */
+	public function get_account_deletion(): WP_REST_Response|WP_Error {
+		$user_id = $this->require_auth();
+		if ( is_wp_error( $user_id ) ) {
+			return $user_id;
+		}
+		$response = new WP_REST_Response( $this->deletion_payload( \Jetonomy\Privacy::deletion_status( $user_id ) ), 200 );
+		$response->header( 'Cache-Control', 'private, no-cache' );
+		return $response;
+	}
+
+	/**
+	 * POST /account/delete/cancel — Cancel deletion: unpauses the account and withdraws the request, before the
+	 * deleting starts.
+	 */
+	public function cancel_account_deletion(): WP_REST_Response|WP_Error {
+		$user_id = $this->require_auth();
+		if ( is_wp_error( $user_id ) ) {
+			return $user_id;
+		}
+		$done = \Jetonomy\Privacy::cancel_account_deletion( $user_id );
+		if ( is_wp_error( $done ) ) {
+			return $done;
+		}
+		$data            = $this->deletion_payload( \Jetonomy\Privacy::deletion_status( $user_id ) );
+		$data['message'] = __( 'Deletion cancelled. Your account is back to normal.', 'jetonomy' );
+		return new WP_REST_Response( $data, 200 );
+	}
+
+	/**
+	 * The member-facing shape of Privacy::deletion_status(), with the site's own words.
+	 *
+	 * @param array{status:string,request_id:int,delete_after:int,can_cancel:bool} $state Status.
+	 */
+	private function deletion_payload( array $state ): array {
+		$after   = (int) $state['delete_after'];
+		$message = '';
+		if ( 'pending' === $state['status'] ) {
+			$message = __( 'We sent a confirmation link to your email address. Open it to confirm. Nothing is deleted until then.', 'jetonomy' ) . ' ' . \Jetonomy\Privacy::wait_notice( 0 );
+		} elseif ( 'scheduled' === $state['status'] ) {
+			$message = \Jetonomy\Privacy::wait_notice( $after );
+		} elseif ( 'deleting' === $state['status'] ) {
+			$message = __( 'Your account and everything you posted are being deleted. This can take a few minutes.', 'jetonomy' );
+		}
+		return array(
+			'status'             => $state['status'],
+			'requested'          => 'none' !== $state['status'],
+			'deleted'            => false,
+			'request_id'         => (int) $state['request_id'],
+			'delete_after'       => $after ? gmdate( 'Y-m-d\TH:i:s\Z', $after ) : null,
+			'delete_after_label' => $after ? \Jetonomy\date_label( gmdate( 'Y-m-d H:i:s', $after ) ) : '',
+			'can_cancel'         => (bool) $state['can_cancel'],
+			'message'            => $message,
 		);
 	}
 
@@ -821,7 +892,7 @@ class Users_Controller extends Base_Controller {
 	public function get_user_posts( WP_REST_Request $request ): WP_REST_Response|WP_Error {
 		$id = absint( $request->get_param( 'id' ) );
 
-		if ( ! get_userdata( $id ) ) {
+		if ( ! get_userdata( $id ) || in_array( $id, \Jetonomy\Privacy::hidden_author_ids( get_current_user_id() ), true ) ) {
 			return $this->not_found( 'User' );
 		}
 

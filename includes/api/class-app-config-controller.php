@@ -194,6 +194,12 @@ class App_Config_Controller extends Base_Controller {
 				'abuse_contact'  => '',
 			),
 			'links'            => $this->links(),
+			// "Delete my account" (Account Deletion Standard): the site's words for the delete screen. The member's own
+			// pending date and Cancel come from GET /account/delete, never from this shared, cached payload.
+			'account_deletion' => array(
+				'wait_days' => (int) round( (int) apply_filters( 'jetonomy_account_delete_wait', WEEK_IN_SECONDS, 0 ) / DAY_IN_SECONDS ), // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- documented in Privacy::start_wait().
+				'notice'    => \Jetonomy\Privacy::wait_notice( 0 ),
+			),
 		);
 
 		/**

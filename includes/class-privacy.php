@@ -11,33 +11,42 @@ defined( 'ABSPATH' ) || exit;
 
 class Privacy {
 
-	/** Cursor job that erases one departing member's community data a bounded slice at a time. Args: user id, blog id, page. */
+	/** Cursor job that deletes or erases one member's community data, a page per run. Args: user id, blog id. */
 	public const ERASE_HOOK = 'jetonomy_erase_user';
 
-	/** Marks an erasure request a member started with "Delete my account"; only these finish on their own. */
+	/** Marks an erasure request a member filed with "Delete my account"; only these wait, then finish on their own. */
 	public const APP_DELETE_FLAG = 'jetonomy_delete_account';
 
-	/** Job that finishes a confirmed "Delete my account", a slice at a time. Args: request id, eraser number, page. */
-	public const FINISH_HOOK = 'jetonomy_finish_account_deletion';
+	/** Per-site user option: UTC time the paused account starts being deleted. Set while the account is paused. */
+	public const PAUSE_OPTION = 'jetonomy_delete_after';
 
-	/** Seconds one slice of FINISH_HOOK works before it queues the next. */
-	private const FINISH_SECONDS = 20;
+	/** 2.2.2's finish job. A copy still queued on an updated site starts the wait instead. */
+	private const LEGACY_FINISH_HOOK = 'jetonomy_finish_account_deletion';
 
-	/** Pages per eraser before the job gives up: only stops an eraser that never says it is done. */
-	private const FINISH_PAGE_CAP = 10000;
+	/** Tries per page before the job stops and logs; a killed or failed page runs again after 5, 10, then 20 minutes. */
+	private const STEP_TRIES = 3;
+
+	/** Seconds before the first retry of a page; doubles per try. Longer than any page takes, so a retry never overlaps. */
+	private const RETRY_AFTER = 300;
+
+	/**
+	 * Per-request memo of paused member ids; null until read.
+	 *
+	 * @var int[]|null
+	 */
+	private static ?array $paused_memo = null;
 
 	public function __construct() {
 		add_filter( 'wp_privacy_personal_data_exporters', array( $this, 'register_exporters' ) );
 		add_filter( 'wp_privacy_personal_data_erasers', array( $this, 'register_erasers' ) );
-		add_action( 'delete_user', array( $this, 'queue_user_erase' ) );
 
-		// Multisite: `wp_delete_user()` removes the account from the ENTIRE network, but a site admin removes a member from
-		// ONE site with `remove_user_from_blog()`, and a network admin's "delete" runs `wpmu_delete_user()` - which itself
-		// calls `remove_user_from_blog()` once per site the user belongs to, each inside switch_to_blog(). Neither fires
-		// `delete_user`, so all three are hooked. Jetonomy's tables are per site, so each site queues its own erase and
-		// the job carries the blog id (a job queued inside switch_to_blog() may run on another site's request). A user
-		// who stays on other sites keeps their data there. The hooks pass more arguments; only the user id is read, and
-		// the current blog is the one being left.
+		// Any account removed, by anyone (wp-admin, WP-CLI, another plugin, our own self-delete): queue the job that
+		// clears what Jetonomy stored for that user id. `delete_user` fires before core deletes the member's posts, which
+		// is when a kept file must lose its uploader. Multisite: a site admin removes a member from ONE site with
+		// `remove_user_from_blog()`, and a network delete runs `wpmu_delete_user()`, which calls `remove_user_from_blog()`
+		// per site inside switch_to_blog(); neither fires `delete_user`, so all three are hooked. Jetonomy's tables are
+		// per site, so each site queues its own job with its blog id.
+		add_action( 'delete_user', array( $this, 'queue_user_erase' ) );
 		add_action( 'remove_user_from_blog', array( $this, 'queue_user_erase' ) );
 		add_action( 'wpmu_delete_user', array( $this, 'queue_user_erase' ) );
 		add_action( self::ERASE_HOOK, array( $this, 'run_erase_job' ), 10, 3 );
@@ -45,52 +54,42 @@ class Privacy {
 		// The core Delete Users screen says what happens to community data before the admin confirms.
 		add_action( 'delete_user_form', array( $this, 'render_delete_screen_note' ), 10, 2 );
 
-		// Remediation for accounts deleted BEFORE the above listeners existed. Those hooks only help users deleted from
-		// now on; every account removed while the gap was open left its rows behind, and they are still in the
-		// database. Privacy_Backfill finds those orphans and fires this action per id, routing them into the very same
-		// erase body a live deletion runs (inline here: the CLI sweep has no request to protect) - so the cleanup can
-		// never drift from the fix.
+		// Remediation for accounts deleted BEFORE the above listeners existed: Privacy_Backfill fires this per orphan id,
+		// into the same erase body a live deletion runs (inline: the CLI sweep has no request to protect).
 		add_action( 'jetonomy_purge_orphan_user', array( $this, 'on_user_delete' ) );
 
 		add_action( 'admin_init', array( $this, 'add_privacy_policy_content' ) );
 
-		// "Delete my account" (DELETE /users/me) files WordPress's own erasure request; when the member confirms it from
-		// the email, it finishes here, after core's own handler (priority 10) has marked it confirmed (owner, 2026-12-20).
-		add_action( 'user_request_action_confirmed', array( $this, 'finish_account_deletion' ), 20 );
-		add_action( self::FINISH_HOOK, array( $this, 'run_finish_job' ), 10, 3 );
+		// "Delete my account": the member confirms from the core email, after core's own handler (priority 10) marked
+		// the request confirmed. The account is paused for the wait, then the erase job deletes it (owner, 2026-12-28).
+		add_action( 'user_request_action_confirmed', array( __CLASS__, 'start_wait' ), 20 );
+		add_action( self::LEGACY_FINISH_HOOK, array( __CLASS__, 'start_wait' ) );
+		add_filter( 'user_request_action_email_content', array( __CLASS__, 'request_email_note' ), 10, 2 );
+		add_filter( 'user_request_action_confirmed_message', array( __CLASS__, 'confirmed_message' ), 10, 2 );
+
+		// A paused member changes nothing in the community until they cancel.
+		add_filter( 'rest_pre_dispatch', array( __CLASS__, 'refuse_paused_writes' ), 10, 3 );
 	}
 
 	/**
 	 * File (or reuse) the WordPress erasure request for a member deleting their own account, and email the link.
 	 *
-	 * A request the member already confirmed is queued to finish, without a second email: they have just proved who
-	 * they are again.
+	 * A request the member already confirmed is not emailed again: the account is already paused (or is paused now, for
+	 * a request the site owner filed earlier).
 	 *
-	 * @param \WP_User $user The member.
-	 * @return array{status:string,request_id:int}|\WP_Error status is request-pending (link sent), request-confirmed (being deleted) or request-completed.
+	 * @param \WP_User $user The member; the caller has checked the password.
+	 * @return array{status:string,request_id:int,delete_after:int,can_cancel:bool}|\WP_Error status is none, pending, scheduled or deleting.
 	 */
 	public static function request_account_deletion( \WP_User $user ) {
-		$email      = (string) $user->user_email;
-		$found      = get_posts(
-			array(
-				'post_type'      => 'user_request',
-				'post_name__in'  => array( 'remove_personal_data' ),
-				'title'          => $email,
-				'post_status'    => array( 'request-pending', 'request-confirmed' ),
-				'fields'         => 'ids',
-				'posts_per_page' => 1,
-				'no_found_rows'  => true,
-			)
-		);
-		$request_id = (int) ( $found[0] ?? 0 );
+		$request_id = self::open_request_id( (string) $user->user_email );
 
 		if ( ! $request_id ) {
-			$request_id = wp_create_user_request( $email, 'remove_personal_data', array( self::APP_DELETE_FLAG => true ) );
+			$request_id = wp_create_user_request( (string) $user->user_email, 'remove_personal_data', array( self::APP_DELETE_FLAG => true ) );
 			if ( is_wp_error( $request_id ) ) {
 				return $request_id;
 			}
 		} else {
-			// A request the site owner filed for this member becomes one that finishes on its own too.
+			// A request the site owner filed for this member becomes the member's own.
 			$request = wp_get_user_request( $request_id );
 			$data    = $request ? (array) $request->request_data : array();
 			if ( empty( $data[ self::APP_DELETE_FLAG ] ) ) {
@@ -103,11 +102,8 @@ class Privacy {
 				);
 			}
 			if ( 'request-confirmed' === get_post_status( $request_id ) ) {
-				self::finish_account_deletion( $request_id );
-				return array(
-					'status'     => (string) get_post_status( $request_id ),
-					'request_id' => $request_id,
-				);
+				self::start_wait( $request_id );
+				return self::deletion_status( (int) $user->ID );
 			}
 		}
 
@@ -115,103 +111,314 @@ class Privacy {
 		if ( is_wp_error( $sent ) ) {
 			return $sent;
 		}
+		return self::deletion_status( (int) $user->ID );
+	}
+
+	/**
+	 * Where a member's own deletion stands, for the app's Settings.
+	 *
+	 * @param int $user_id The member.
+	 * @return array{status:string,request_id:int,delete_after:int,can_cancel:bool} status: none, pending (email not
+	 *     confirmed yet), scheduled (paused, deleting starts at delete_after, UTC) or deleting (started; no way back).
+	 */
+	public static function deletion_status( int $user_id ): array {
+		$user       = get_userdata( $user_id );
+		$request_id = $user ? self::open_request_id( (string) $user->user_email, true ) : 0;
+		$after      = self::delete_after( $user_id );
+		$status     = 'none';
+		if ( $after ) {
+			$status = time() < $after ? 'scheduled' : 'deleting';
+		} elseif ( $request_id && 'request-pending' === get_post_status( $request_id ) ) {
+			$status = 'pending';
+		}
 		return array(
-			'status'     => 'request-pending',
-			'request_id' => (int) $request_id,
+			'status'       => $status,
+			'request_id'   => $request_id,
+			'delete_after' => $after,
+			'can_cancel'   => in_array( $status, array( 'pending', 'scheduled' ), true ),
 		);
 	}
 
 	/**
-	 * When the member confirms a "Delete my account" request, queue the job that erases their data and deletes the
-	 * account. A member with thousands of topics takes longer than a page request may run.
+	 * Cancel a member's own deletion before it starts: unpause, stop the job, withdraw the request. Nothing was deleted
+	 * during the wait, so the community is as it was.
 	 *
-	 * Apple requires deletion started in an app to complete, so it does not wait for the site owner. An erasure
-	 * request filed any other way is left to the owner, as before.
+	 * @param int $user_id The member.
+	 * @return true|\WP_Error 409 once deleting has started, or when there is nothing to cancel.
+	 */
+	public static function cancel_account_deletion( int $user_id ) {
+		$state = self::deletion_status( $user_id );
+		if ( ! $state['can_cancel'] ) {
+			return new \WP_Error(
+				'jetonomy_delete_not_cancellable',
+				'deleting' === $state['status'] ? __( 'Your account is already being deleted, so it can no longer be cancelled.', 'jetonomy' ) : __( 'There is no account deletion to cancel.', 'jetonomy' ),
+				array( 'status' => 409 )
+			);
+		}
+		$args = array( $user_id, get_current_blog_id() );
+		Queue::cancel( self::ERASE_HOOK, $args );
+		$erase = get_option( self::erase_key( $user_id ) );
+		if ( is_array( $erase ) && ! empty( $erase['request'] ) ) {
+			delete_option( self::erase_key( $user_id ) );
+		}
+		delete_user_option( $user_id, self::PAUSE_OPTION );
+		self::$paused_memo = null;
+		if ( $state['request_id'] ) {
+			wp_delete_post( $state['request_id'], true );
+		}
+
+		/**
+		 * Fires when a member cancels their own account deletion; the account is no longer paused.
+		 *
+		 * @since 2.2.3
+		 *
+		 * @param int $user_id The member.
+		 */
+		do_action( 'jetonomy_account_delete_cancelled', $user_id );
+		return true;
+	}
+
+	/**
+	 * When the member confirms a "Delete my account" request, pause the account and queue the erase job for the end of
+	 * the wait (filter `jetonomy_account_delete_wait`, seconds, default 7 days). An erasure request filed any other way,
+	 * and any administrator, is left to the site owner.
 	 *
 	 * @param int $request_id The user_request post.
 	 */
-	public static function finish_account_deletion( $request_id ): void {
+	public static function start_wait( $request_id ): void {
 		$request_id = (int) $request_id;
-		if ( self::member_to_delete( $request_id ) && ! Queue::async_once( self::FINISH_HOOK, array( $request_id, 0, 1 ) ) ) {
-			self::finish_now( $request_id, 0, 1, INF ); // No scheduler accepts the job.
+		$user       = self::member_to_delete( $request_id );
+		if ( ! $user || self::delete_after( (int) $user->ID ) ) {
+			return;
 		}
+		$user_id = (int) $user->ID;
+
+		/**
+		 * Seconds between the member confirming "Delete my account" and the start of the deleting. The account is
+		 * paused and can be restored with Cancel deletion during this time.
+		 *
+		 * @since 2.2.3
+		 *
+		 * @param int $wait    Seconds. Default one week.
+		 * @param int $user_id The member.
+		 */
+		$after = time() + max( 0, (int) apply_filters( 'jetonomy_account_delete_wait', WEEK_IN_SECONDS, $user_id ) );
+		update_user_option( $user_id, self::PAUSE_OPTION, $after );
+		self::$paused_memo = null;
+		Cache::delete( "user:{$user_id}" );
+
+		update_option(
+			self::erase_key( $user_id ),
+			array(
+				'request' => $request_id,
+				'delete'  => true,
+				'page'    => 1,
+				'tries'   => 0,
+			),
+			false
+		);
+		if ( ! Queue::at( $after, self::ERASE_HOOK, array( $user_id, get_current_blog_id() ), true ) ) {
+			self::log_unfinished( $user_id, 'the delete job could not be queued' );
+		}
+
+		wp_mail(
+			(string) $user->user_email,
+			sprintf(
+				/* translators: 1: site name, 2: date. */
+				__( '[%1$s] Your account will be deleted on %2$s', 'jetonomy' ),
+				wp_specialchars_decode( (string) get_option( 'blogname' ), ENT_QUOTES ),
+				self::date( $after )
+			),
+			self::wait_notice( $after )
+		);
+
+		/**
+		 * Fires when a member's account is paused for deletion.
+		 *
+		 * @since 2.2.3
+		 *
+		 * @param int $user_id The member.
+		 * @param int $after   UTC time the deleting starts.
+		 */
+		do_action( 'jetonomy_account_delete_paused', $user_id, $after );
 	}
 
 	/**
-	 * One slice of a confirmed account deletion; queues the next one where it stopped.
+	 * UTC time a member's paused account starts being deleted; 0 when it is not paused.
 	 *
-	 * @since 2.2.2
-	 *
-	 * @param int $request_id The user_request post.
-	 * @param int $eraser     Number of the eraser to continue with, in the order the filter gives them.
-	 * @param int $page       1-based page of that eraser.
+	 * @param int $user_id The member.
 	 */
-	public function run_finish_job( $request_id, $eraser = 0, $page = 1 ): void {
-		$next = self::finish_now( (int) $request_id, (int) $eraser, max( 1, (int) $page ), Queue::now() + self::FINISH_SECONDS );
-		if ( $next && ! Queue::async( self::FINISH_HOOK, $next ) ) {
-			self::log_unfinished( (int) $request_id, 'the next slice could not be queued' );
-		}
+	public static function delete_after( int $user_id ): int {
+		return $user_id > 0 ? (int) get_user_option( self::PAUSE_OPTION, $user_id ) : 0;
 	}
 
 	/**
-	 * Run WordPress's erasers from a given point, then delete the account.
+	 * Whether a member's account is paused for deletion: they change nothing, and others don't see their content.
 	 *
-	 * If an eraser throws or never ends, the request stays confirmed and the owner finishes it from Tools > Erase
-	 * Personal Data; the log says why.
-	 *
-	 * @param int   $request_id The user_request post.
-	 * @param int   $eraser     Eraser to start with.
-	 * @param int   $page       Page to start with.
-	 * @param float $deadline   Queue::now() after which to stop.
-	 * @return array{0:int,1:int,2:int}|null Arguments of the next slice, null when there is nothing left to queue.
+	 * @param int $user_id The member.
 	 */
-	private static function finish_now( int $request_id, int $eraser, int $page, float $deadline ): ?array {
-		$user = self::member_to_delete( $request_id );
-		if ( ! $user ) {
-			// A later slice lost the member, for example because another plugin's eraser changed their email.
-			if ( ( $eraser > 0 || $page > 1 ) && 'request-confirmed' === get_post_status( $request_id ) ) {
-				self::log_unfinished( $request_id, 'no member has its email address any more' );
-			}
-			return null;
-		}
-
-		$erasers = array_values( (array) apply_filters( 'wp_privacy_personal_data_erasers', array() ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's own filter.
-		$count   = count( $erasers );
-		for ( ; $eraser < $count; $eraser++, $page = 1 ) {
-			if ( ! is_array( $erasers[ $eraser ] ) || ! is_callable( $erasers[ $eraser ]['callback'] ?? null ) ) {
-				continue;
-			}
-			do {
-				if ( Queue::now() >= $deadline ) {
-					return array( $request_id, $eraser, $page );
-				}
-				if ( $page > self::FINISH_PAGE_CAP ) {
-					self::log_unfinished( $request_id, "eraser {$eraser} did not finish" );
-					return null;
-				}
-				try {
-					$result = call_user_func( $erasers[ $eraser ]['callback'], $user->user_email, $page );
-				} catch ( \Throwable $e ) {
-					self::log_unfinished( $request_id, "eraser {$eraser} failed: " . $e->getMessage() );
-					return null;
-				}
-				++$page;
-			} while ( is_array( $result ) && empty( $result['done'] ) );
-		}
-
-		if ( ! self::delete_account( (int) $user->ID ) ) {
-			self::log_unfinished( $request_id, 'WordPress did not delete the account' );
-			return null;
-		}
-		if ( ! function_exists( '_wp_privacy_completed_request' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/privacy-tools.php';
-		}
-		_wp_privacy_completed_request( $request_id );
-		return null;
+	public static function is_paused( int $user_id ): bool {
+		return in_array( $user_id, self::paused_ids(), true );
 	}
 
 	/**
-	 * The member a confirmed "Delete my account" request is about, or null when it must not finish on its own.
+	 * Authors whose content the viewer must not see: every paused member but the viewer; none for a site admin, who
+	 * moderates. Read by BlockedUser::exclusion_sql() (lists) and Permission_Engine (single views).
+	 *
+	 * @param int $viewer_id Viewer, 0 for a guest.
+	 * @return int[]
+	 */
+	public static function hidden_author_ids( int $viewer_id ): array {
+		$ids = self::paused_ids();
+		if ( ! $ids || ( $viewer_id > 0 && user_can( $viewer_id, 'manage_options' ) ) ) {
+			return array();
+		}
+		return array_values( array_diff( $ids, array( $viewer_id ) ) );
+	}
+
+	/**
+	 * Paused member ids on this site: one indexed meta_key read per request.
+	 *
+	 * @return int[]
+	 */
+	private static function paused_ids(): array {
+		if ( null === self::$paused_memo ) {
+			global $wpdb;
+			if ( ! self::$memo_registered ) {
+				self::$memo_registered = true;
+				Cache::register_memo_reset(
+					static function (): void {
+						self::$paused_memo = null;
+					}
+				);
+			}
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$ids               = $wpdb->get_col( $wpdb->prepare( "SELECT user_id FROM {$wpdb->usermeta} WHERE meta_key = %s", $wpdb->get_blog_prefix() . self::PAUSE_OPTION ) );
+			self::$paused_memo = array_map( 'intval', (array) $ids );
+		}
+		return self::$paused_memo;
+	}
+
+	/**
+	 * Set once the paused-ids memo reset is registered with Cache.
+	 *
+	 * @var bool|null
+	 */
+	private static ?bool $memo_registered = null;
+
+	/**
+	 * Refuse every Jetonomy (and Jetonomy Pro) REST write from a paused member, except their own deletion routes.
+	 *
+	 * @param mixed            $result  Response so far.
+	 * @param \WP_REST_Server  $server  Server.
+	 * @param \WP_REST_Request $request Request.
+	 * @return mixed
+	 */
+	public static function refuse_paused_writes( $result, $server, $request ) {
+		unset( $server );
+		if ( null !== $result || ! $request instanceof \WP_REST_Request || in_array( $request->get_method(), array( 'GET', 'HEAD', 'OPTIONS' ), true ) ) {
+			return $result;
+		}
+		$route = $request->get_route();
+		if ( 0 !== strpos( $route, '/jetonomy' ) || 0 === strpos( $route, '/jetonomy/v1/account/delete' ) || '/jetonomy/v1/users/me' === $route ) {
+			return $result;
+		}
+		if ( ! self::delete_after( get_current_user_id() ) ) {
+			return $result;
+		}
+		return new \WP_Error(
+			'jetonomy_account_paused',
+			__( 'Your account is waiting to be deleted, so it can\'t post or change anything. Cancel the deletion in Settings to use it again.', 'jetonomy' ),
+			array( 'status' => 403 )
+		);
+	}
+
+	/**
+	 * The core confirmation email of a "Delete my account" request says what confirming does.
+	 *
+	 * @param string $content    Email text with core's placeholders.
+	 * @param array  $email_data Core's email data; `request` is the WP_User_Request.
+	 */
+	public static function request_email_note( $content, $email_data ): string {
+		$request = $email_data['request'] ?? null;
+		if ( ! $request instanceof \WP_User_Request || empty( $request->request_data[ self::APP_DELETE_FLAG ] ) ) {
+			return (string) $content;
+		}
+		return str_replace( '###CONFIRM_URL###', "###CONFIRM_URL###\n\n" . self::wait_notice( 0 ), (string) $content );
+	}
+
+	/**
+	 * The page the confirmation link opens says when the account will be deleted, and how to cancel.
+	 *
+	 * @param string $message    Core's message (HTML).
+	 * @param int    $request_id The request.
+	 */
+	public static function confirmed_message( $message, $request_id ): string {
+		$user  = self::member_to_delete( (int) $request_id );
+		$after = $user ? self::delete_after( (int) $user->ID ) : 0;
+		return $after ? '<p class="message">' . esc_html( self::wait_notice( $after ) ) . '</p>' : (string) $message;
+	}
+
+	/**
+	 * The words for the wait, shared by the email, the confirmation page and /app/config.
+	 *
+	 * @param int $after UTC time the deleting starts; 0 before the member confirmed.
+	 */
+	public static function wait_notice( int $after ): string {
+		$topics  = \Jetonomy\jetonomy_label( 'topic', true, true );
+		$replies = \Jetonomy\jetonomy_label( 'reply', true, true );
+		if ( $after ) {
+			/* translators: 1: date, 2: plural Topic label, lowercase, 3: plural Reply label, lowercase. */
+			return sprintf( __( 'Your account will be deleted on %1$s, with everything you posted: your %2$s, %3$s, votes and files. Until then it is paused: you can\'t post, and others can\'t see your profile or posts. Changed your mind? Open the app and choose Cancel deletion in Settings before that date.', 'jetonomy' ), self::date( $after ), $topics, $replies );
+		}
+		$days = max( 1, (int) round( (int) apply_filters( 'jetonomy_account_delete_wait', WEEK_IN_SECONDS, 0 ) / DAY_IN_SECONDS ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- documented in start_wait().
+		/* translators: 1: number of days, 2: plural Topic label, lowercase, 3: plural Reply label, lowercase. */
+		return sprintf( _n( 'After you confirm, your account is paused and deleted %1$d day later, with everything you posted: your %2$s, %3$s, votes and files. You can cancel any time before then in the app\'s Settings.', 'After you confirm, your account is paused and deleted %1$d days later, with everything you posted: your %2$s, %3$s, votes and files. You can cancel any time before then in the app\'s Settings.', $days, 'jetonomy' ), $days, $topics, $replies );
+	}
+
+	/**
+	 * A date in the site's time zone, through the one formatter.
+	 *
+	 * @param int $timestamp UTC timestamp.
+	 */
+	private static function date( int $timestamp ): string {
+		return \Jetonomy\date_label( gmdate( 'Y-m-d H:i:s', $timestamp ) );
+	}
+
+	/**
+	 * The member's open erasure request (pending or confirmed), newest first.
+	 *
+	 * @param string $email        Member email.
+	 * @param bool   $flagged_only Only one the member filed with "Delete my account".
+	 * @return int Request id, or 0.
+	 */
+	private static function open_request_id( string $email, bool $flagged_only = false ): int {
+		if ( '' === $email ) {
+			return 0;
+		}
+		$found = get_posts(
+			array(
+				'post_type'      => 'user_request',
+				'post_name__in'  => array( 'remove_personal_data' ),
+				'title'          => $email,
+				'post_status'    => array( 'request-pending', 'request-confirmed' ),
+				'fields'         => 'ids',
+				'posts_per_page' => 5,
+				'no_found_rows'  => true,
+			)
+		);
+		foreach ( $found as $id ) {
+			$request = wp_get_user_request( (int) $id );
+			if ( $request && ( ! $flagged_only || ! empty( $request->request_data[ self::APP_DELETE_FLAG ] ) ) ) {
+				return (int) $id;
+			}
+		}
+		return 0;
+	}
+
+	/**
+	 * The member a confirmed "Delete my account" request is about, or null when it must not finish on its own (not
+	 * confirmed, filed by the site owner, no such member, or an administrator).
 	 *
 	 * @param int $request_id The user_request post.
 	 */
@@ -225,79 +432,46 @@ class Privacy {
 	}
 
 	/**
-	 * Say in the log that a member's account still exists, and where the owner finishes it.
+	 * Say in the log that a member's deletion stopped, and where the owner finishes it.
 	 *
-	 * @param int    $request_id The user_request post.
-	 * @param string $why        What stopped it.
+	 * @param int    $user_id The member.
+	 * @param string $why     What stopped it.
 	 */
-	private static function log_unfinished( int $request_id, string $why ): void {
+	private static function log_unfinished( int $user_id, string $why ): void {
 		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-		error_log( "[Jetonomy] Delete my account: request {$request_id} is not finished, {$why}. Finish it in Tools > Erase Personal Data." );
+		error_log( "[Jetonomy] Deleting the data of user {$user_id} stopped: {$why}. Finish it in Tools > Erase Personal Data, then delete the user in Users." );
 	}
 
 	/**
-	 * Delete a member's account and keep their uploaded media, reassigned to the "Deleted account" tombstone.
+	 * The last step of a member's own deletion: their data is gone, so delete the account on this site (never an
+	 * administrator) and complete the request.
 	 *
-	 * Their community content is handled by the erase job the delete hooks queue. On multisite the member is removed
-	 * from this site only, unless `jetonomy_delete_account_network_wide` says this community owns the network.
-	 *
-	 * @param int $user_id Member.
-	 * @return bool Whether the account is gone.
+	 * @param int $request_id The user_request post.
+	 * @param int $user_id    The member.
 	 */
-	public static function delete_account( int $user_id ): bool {
-		// Kept: wp_delete_user() would hard-delete every attachment the member owns, though their surviving,
-		// anonymized posts still show those images.
-		$attachment_ids = get_posts(
-			array(
-				'post_type'              => 'attachment',
-				'author'                 => $user_id,
-				'post_status'            => 'any',
-				'fields'                 => 'ids',
-				'posts_per_page'         => -1,
-				'no_found_rows'          => true,
-				'update_post_meta_cache' => false,
-				'update_post_term_cache' => false,
-			)
-		);
-		$keep_media     = static fn( array $types ): array => array_values( array_diff( $types, array( 'attachment' ) ) );
-		add_filter( 'post_types_to_delete_with_user', $keep_media );
-
-		if ( is_multisite() ) {
-			/**
-			 * Whether account deletion should remove the member from the ENTIRE multisite network rather than just
-			 * the current site. Default false: a shared network account is not this site's to fully delete.
-			 *
-			 * @since 1.7.1
-			 * @param bool $network_wide Default false.
-			 * @param int  $user_id      Account being deleted.
-			 */
-			if ( (bool) apply_filters( 'jetonomy_delete_account_network_wide', false, $user_id ) ) {
-				if ( ! function_exists( 'wpmu_delete_user' ) ) {
-					require_once ABSPATH . 'wp-admin/includes/ms.php';
-				}
-				$deleted = (bool) wpmu_delete_user( $user_id );
-			} else {
-				$deleted = ! is_wp_error( remove_user_from_blog( $user_id, get_current_blog_id() ) );
+	private static function finish_self_delete( int $request_id, int $user_id ): void {
+		if ( get_userdata( $user_id ) ) {
+			if ( user_can( $user_id, 'manage_options' ) ) {
+				self::log_unfinished( $user_id, 'an administrator is never deleted this way' );
+				return;
 			}
-		} else {
+			delete_user_option( $user_id, self::PAUSE_OPTION );
+			self::$paused_memo = null;
 			if ( ! function_exists( 'wp_delete_user' ) ) {
 				require_once ABSPATH . 'wp-admin/includes/user.php';
 			}
-			$deleted = (bool) wp_delete_user( $user_id );
-		}
-		remove_filter( 'post_types_to_delete_with_user', $keep_media );
-
-		if ( $deleted && $attachment_ids ) {
-			global $wpdb;
-			$ids          = array_map( 'absint', $attachment_ids );
-			$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-			$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->posts} SET post_author = 0 WHERE ID IN ({$placeholders})", ...$ids ) );
-			foreach ( $ids as $id ) {
-				clean_post_cache( $id );
+			// Single site: the account goes. Multisite: the member leaves this site only. Their media goes with them.
+			if ( ! wp_delete_user( $user_id ) ) {
+				self::log_unfinished( $user_id, 'WordPress did not delete the account' );
+				return;
 			}
 		}
-		return $deleted;
+		if ( 'request-confirmed' === get_post_status( $request_id ) ) {
+			if ( ! function_exists( '_wp_privacy_completed_request' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/privacy-tools.php';
+			}
+			_wp_privacy_completed_request( $request_id );
+		}
 	}
 
 	/**
@@ -907,7 +1081,9 @@ class Privacy {
 			$this->transfer_spaces_to_site_admin( $uid );
 		}
 
-		$pass    = $this->erase_pass( $uid, $page, false );
+		$deleted = self::deletes_content( $uid );
+		/** This filter is documented in erase_pass(). */
+		$pass    = $this->erase_pass( $uid, $page, false, $deleted, max( 1, (int) apply_filters( 'jetonomy_erase_batch_size', 1000 ) ) );
 		$removed = $pass['removed'];
 
 		// Drained once a full pass touched nothing.
@@ -915,7 +1091,6 @@ class Privacy {
 		if ( $done ) {
 			$this->finish_erase( $uid, false );
 		}
-		$deleted = $done && self::deletes_content( $uid );
 
 		return array(
 			'items_removed'  => $removed,
@@ -1107,36 +1282,27 @@ class Privacy {
 	 * @param int  $uid             The member.
 	 * @param int  $page            1-based page; 1 captures the recompute state.
 	 * @param bool $account_deleted True from the account-delete job, false from the GDPR eraser.
+	 * @param bool $deleting        Delete the member's topics and replies instead of anonymising them.
+	 * @param int  $batch           Row cap per table. The GDPR eraser reads `jetonomy_erase_batch_size` (since 1.6.0,
+	 *                              default 1000); the delete job reads `jetonomy_account_delete_batch` (default 100).
 	 * @return array{work:int,removed:int} Rows touched, and rows deleted; work 0 means drained.
 	 */
-	private function erase_pass( int $uid, int $page, bool $account_deleted ): array {
-		/**
-		 * Filters the number of rows the personal-data eraser removes per request.
-		 *
-		 * @since 1.6.0
-		 *
-		 * @param int $batch_size Rows per batch. Default 1000.
-		 * @return int Rows per batch.
-		 */
-		$batch   = max( 1, (int) apply_filters( 'jetonomy_erase_batch_size', 1000 ) );
+	private function erase_pass( int $uid, int $page, bool $account_deleted, bool $deleting, int $batch ): array {
 		$work    = 0;
 		$removed = 0;
 
-		if ( 1 === $page ) {
-			update_option(
-				'jetonomy_erase_' . $uid,
-				array(
-					'votes'  => $this->collect_vote_objects( $uid ),
-					'spaces' => $this->collect_member_spaces( $uid ),
-				),
-				false
-			);
+		// Captured once per erase, so a page that runs again after a failure does not capture what is already gone.
+		$state = get_option( self::erase_key( $uid ) );
+		$state = is_array( $state ) ? $state : array();
+		if ( 1 === $page && ! isset( $state['votes'] ) ) {
+			$state['votes']  = $this->collect_vote_objects( $uid );
+			$state['spaces'] = $this->collect_member_spaces( $uid );
+			update_option( self::erase_key( $uid ), $state, false );
 		}
 
 		// The owner's opt-in (Settings > General): delete the topics and replies instead of keeping them anonymised.
 		// Through the models, so counters, dependents and jetonomy_after_delete_* run; bounded like every other table.
 		// A topic goes with the replies under it (the existing topic-delete rule), then the member's remaining replies.
-		$deleting = self::deletes_content( $uid );
 		if ( $deleting ) {
 			foreach ( Models\Post::ids_by_author( $uid, $batch, true ) as $id ) {
 				$gone     = true === Models\Post::delete( $id ) ? 1 : 0;
@@ -1160,8 +1326,10 @@ class Privacy {
 			}
 			$work += $this->batch_anonymize_author( $authored, $uid, $batch );
 		}
-		// The files on that content follow it: kept, uploader cleared.
-		$work += Models\Attachment::anonymize_uploader( $uid, $batch );
+		// The files on kept content follow it: kept, uploader cleared. Deleted content's files go with the account.
+		if ( ! $deleting ) {
+			$work += Models\Attachment::anonymize_uploader( $uid, $batch );
+		}
 
 		// Delete personal data, bounded per table (shared list - see PURGE_TABLES).
 		foreach ( self::PURGE_TABLES as [ $table_key, $user_col ] ) {
@@ -1214,7 +1382,7 @@ class Privacy {
 	 * @param bool $account_deleted Whether the account is going away (also clears the cached user row and tells extensions).
 	 */
 	private function finish_erase( int $uid, bool $account_deleted ): void {
-		$state_key = 'jetonomy_erase_' . $uid;
+		$state_key = self::erase_key( $uid );
 		$state     = get_option( $state_key );
 		if ( is_array( $state ) ) {
 			$this->recompute_counters_after_purge( (array) ( $state['votes'] ?? array() ), (array) ( $state['spaces'] ?? array() ) );
@@ -1237,12 +1405,54 @@ class Privacy {
 	}
 
 	/**
-	 * Hook target for delete_user, remove_user_from_blog and wpmu_delete_user: hand the erase to a cursor job.
+	 * Option holding one member's erase: the delete job's place (page, tries, own-deletion request, delete or anonymise)
+	 * and the page-1 capture the closing recompute needs. Per site, keyed by the stored user id.
 	 *
-	 * Spaces the member owned change hands now (bounded by spaces owned, and they must have an owner the moment the
-	 * account goes). Everything else is a Queue job keyed on the user id and blog id, one slice per run, so a member with
-	 * a hundred thousand rows never holds a request. Queued once per user and site even when core fires two of the hooks
-	 * for one removal. If no scheduler accepts the job the erase runs here, as it did before the job existed.
+	 * @param int $uid The member.
+	 */
+	private static function erase_key( int $uid ): string {
+		return 'jetonomy_erase_' . $uid;
+	}
+
+	/**
+	 * Whether Jetonomy holds anything for this user id, so a member with nothing to clear queues no job. Authored and
+	 * personal rows only (indexed user columns); a stale pointer alone (edited_by and the like) is left to the backfill.
+	 *
+	 * @param int $uid The member.
+	 */
+	private static function has_data( int $uid ): bool {
+		global $wpdb;
+		$checks = array_merge(
+			array_map( static fn( string $t ): array => array( $t, 'author_id' ), array_diff( self::ANON_TABLES, array( 'spaces' ) ) ),
+			self::PURGE_TABLES,
+			array( array( 'blocked_users', 'blocked_id' ) )
+		);
+		foreach ( $checks as [ $table_key, $col ] ) {
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			if ( $wpdb->get_var( $wpdb->prepare( 'SELECT 1 FROM ' . table( $table_key ) . " WHERE {$col} = %d LIMIT 1", $uid ) ) ) {
+				return true;
+			}
+		}
+		/**
+		 * Whether an extension holds data for this user id, so the delete job is queued for it. Jetonomy Pro answers
+		 * for its own tables; return true when yours has rows the `jetonomy_erase_user_pass` slice would clear.
+		 *
+		 * @since 2.2.3
+		 *
+		 * @param bool $has Default false (Free found nothing).
+		 * @param int  $uid The member.
+		 */
+		return (bool) apply_filters( 'jetonomy_member_has_data', false, $uid );
+	}
+
+	/**
+	 * Hook target for delete_user, remove_user_from_blog and wpmu_delete_user: whoever removes the account (wp-admin,
+	 * WP-CLI, another plugin, our own self-delete), queue the job that clears what Jetonomy stored for that user id.
+	 *
+	 * Spaces the member owned change hands now (they must have an owner the moment the account goes). Files on content
+	 * that stays lose their uploader now too: core deletes the member's media right after this hook. Everything else is
+	 * the delete job, one page per run. Nothing is queued for a member with nothing here, and a member whose own deletion
+	 * is waiting keeps that one job, brought forward to now. If no scheduler accepts the job the erase runs here.
 	 *
 	 * @param int $user_id The departing user.
 	 */
@@ -1252,45 +1462,138 @@ class Privacy {
 		}
 		$this->transfer_spaces_to_site_admin( $user_id );
 
-		// Must happen before core runs on: wp_delete_user() fires `delete_user` first and then deletes the member's
-		// media-library posts, so a file still shown on a kept topic has to lose its uploader NOW, not in the job.
-		$guard = 200;
-		while ( $guard-- > 0 && Models\Attachment::anonymize_uploader( $user_id, 500 ) > 0 ) {
-			continue;
+		$key   = self::erase_key( $user_id );
+		$state = get_option( $key );
+		$state = is_array( $state ) ? $state : array();
+		$state = array_merge(
+			array(
+				'request' => 0,
+				'delete'  => self::deletes_content( $user_id ),
+				'page'    => 1,
+				'tries'   => 0,
+			),
+			$state
+		);
+
+		if ( ! $state['delete'] ) {
+			$guard = 200;
+			while ( $guard-- > 0 && Models\Attachment::anonymize_uploader( $user_id, 500 ) > 0 ) {
+				continue;
+			}
 		}
 
-		$args = array( $user_id, get_current_blog_id(), 1 );
-		if ( Queue::async_once( self::ERASE_HOOK, $args ) ) {
+		$args = array( $user_id, get_current_blog_id() );
+		if ( empty( $state['request'] ) && ! isset( $state['votes'] ) && ! self::has_data( $user_id ) ) {
 			return;
 		}
-		$this->purge_now( $user_id );
+		update_option( $key, $state, false );
+		Queue::cancel( self::ERASE_HOOK, $args );
+		if ( ! Queue::at( time(), self::ERASE_HOOK, $args, true ) ) {
+			$this->purge_now( $user_id );
+		}
 	}
 
 	/**
-	 * Run one slice of a departing member's erase and queue the next while rows remain.
+	 * One page of a member's delete job; queues the next page when it ends, so a member never has more than one job
+	 * waiting. Before the page it queues a retry of itself (5, 10, then 20 minutes out) that a finished page cancels:
+	 * a page that fails or is killed runs again from the stored place, and after three tries the job stops and logs.
 	 *
-	 * @param int $user_id The departing user.
-	 * @param int $blog_id Site the member left (a job queued inside switch_to_blog() may run on another site's request).
-	 * @param int $page    1-based slice number.
+	 * For a member's own deletion the job first checks the account is still paused (Cancel deletes the pause and the
+	 * job) and the wait is over; its last page deletes the account and completes the request.
+	 *
+	 * @param int $user_id The member (the account may already be gone).
+	 * @param int $blog_id Site the data is on (a job queued inside switch_to_blog() may run on another site's request).
+	 * @param int $legacy_page Page argument of a job queued by 2.2.2 or earlier; the place is now stored.
 	 */
-	public function run_erase_job( int $user_id, int $blog_id = 0, int $page = 1 ): void {
+	public function run_erase_job( int $user_id, int $blog_id = 0, int $legacy_page = 1 ): void {
 		$switched = is_multisite() && $blog_id > 0 && get_current_blog_id() !== $blog_id;
 		if ( $switched ) {
 			switch_to_blog( $blog_id );
 		}
 
 		try {
-			$pass = $this->erase_pass( $user_id, max( 1, $page ), true );
-			if ( $pass['work'] > 0 ) {
-				// A copy of this slice that is running now does not block the next one (Queue::at() unique rule).
-				Queue::async( self::ERASE_HOOK, array( $user_id, get_current_blog_id(), max( 1, $page ) + 1 ) );
-			} else {
-				$this->finish_erase( $user_id, true );
-			}
+			$this->run_erase_step( $user_id, $legacy_page );
 		} finally {
 			if ( $switched ) {
 				restore_current_blog();
 			}
+		}
+	}
+
+	/**
+	 * The body of run_erase_job(), on the right site.
+	 *
+	 * @param int $user_id     The member.
+	 * @param int $legacy_page Page of a 2.2.2 job with no stored place.
+	 */
+	private function run_erase_step( int $user_id, int $legacy_page ): void {
+		$key   = self::erase_key( $user_id );
+		$args  = array( $user_id, get_current_blog_id() );
+		$state = get_option( $key );
+		if ( ! is_array( $state ) || ! isset( $state['page'] ) ) {
+			$state = array_merge(
+				is_array( $state ) ? $state : array(),
+				array(
+					'request' => 0,
+					'delete'  => self::deletes_content( $user_id ),
+					'page'    => max( 1, $legacy_page ),
+					'tries'   => 0,
+				)
+			);
+		}
+		$request_id = (int) $state['request'];
+
+		if ( $request_id && get_userdata( $user_id ) ) {
+			$after = self::delete_after( $user_id );
+			if ( ! $after || ! self::member_to_delete( $request_id ) ) {
+				delete_option( $key ); // Cancelled, withdrawn, or no longer this member's own request.
+				return;
+			}
+			if ( time() < $after ) {
+				Queue::at( $after, self::ERASE_HOOK, $args, true );
+				return;
+			}
+		}
+
+		if ( (int) $state['tries'] >= self::STEP_TRIES ) {
+			self::log_unfinished( $user_id, sprintf( 'page %d failed %d times', (int) $state['page'], (int) $state['tries'] ) );
+			return;
+		}
+		++$state['tries'];
+		update_option( $key, $state, false );
+		Queue::at( time() + self::RETRY_AFTER * ( 2 ** ( (int) $state['tries'] - 1 ) ), self::ERASE_HOOK, $args, true );
+
+		/**
+		 * Rows per table one page of the delete job clears.
+		 *
+		 * @since 2.2.3
+		 *
+		 * @param int $batch Rows. Default 100.
+		 */
+		$batch = max( 1, (int) apply_filters( 'jetonomy_account_delete_batch', 100 ) );
+		$pass  = $this->erase_pass( $user_id, (int) $state['page'], true, (bool) $state['delete'], $batch );
+
+		Queue::cancel( self::ERASE_HOOK, $args ); // This page finished: drop its retry.
+		if ( $pass['work'] > 0 ) {
+			$state          = (array) get_option( $key, array() ) + $state;
+			$state['page']  = (int) $state['page'] + 1;
+			$state['tries'] = 0;
+			update_option( $key, $state, false );
+
+			/**
+			 * Seconds between two pages of the delete job, so it shares Action Scheduler with the rest of the site.
+			 *
+			 * @since 2.2.3
+			 *
+			 * @param int $gap Seconds. Default 5.
+			 */
+			Queue::at( time() + max( 0, (int) apply_filters( 'jetonomy_account_delete_gap', 5 ) ), self::ERASE_HOOK, $args, true );
+			return;
+		}
+
+		$this->finish_erase( $user_id, true );
+		if ( $request_id ) {
+			self::finish_self_delete( $request_id, $user_id );
 		}
 	}
 
@@ -1301,9 +1604,13 @@ class Privacy {
 	 * @param int $user_id The departing user.
 	 */
 	private function purge_now( int $user_id ): void {
-		// A hundred thousand rows at a thousand a slice is a hundred slices; the cap only stops a runaway loop.
-		for ( $page = 1; $page <= 10000; $page++ ) {
-			if ( 0 === $this->erase_pass( $user_id, $page, true )['work'] ) {
+		$state  = get_option( self::erase_key( $user_id ) );
+		$delete = is_array( $state ) && isset( $state['delete'] ) ? (bool) $state['delete'] : self::deletes_content( $user_id );
+		/** This filter is documented in run_erase_step(). */
+		$batch = max( 1, (int) apply_filters( 'jetonomy_account_delete_batch', 100 ) );
+		// A hundred thousand rows at a hundred a slice is a thousand slices; the cap only stops a runaway loop.
+		for ( $page = 1; $page <= 100000; $page++ ) {
+			if ( 0 === $this->erase_pass( $user_id, $page, true, $delete, $batch )['work'] ) {
 				break;
 			}
 		}

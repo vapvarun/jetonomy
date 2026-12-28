@@ -458,14 +458,20 @@ class MustCoverRoutesTest extends WP_UnitTestCase {
 			)
 		);
 		$this->assertSame( 200, $gone->get_status(), (string) ( $gone->get_data()['code'] ?? '' ) );
-		$this->assertSame( 'request-pending', $gone->get_data()['status'] ?? '', 'files the erasure request and emails the link' );
+		$this->assertSame( 'pending', $gone->get_data()['status'] ?? '', 'files the erasure request and emails the link' );
 		$this->assertNotFalse( get_userdata( $this->outsider ), 'nothing is deleted before the member confirms' );
 
-		// The member opens the emailed link.
+		// The member opens the emailed link: paused for the wait, then the delete job runs.
 		do_action( 'user_request_action_confirmed', (int) $gone->get_data()['request_id'] ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's own action.
-		$job = array( (int) $gone->get_data()['request_id'], 0, 1 );
-		$this->assertTrue( \Jetonomy\Queue::is_queued( \Jetonomy\Privacy::FINISH_HOOK, $job ), 'confirming queues the deletion' );
-		do_action_ref_array( \Jetonomy\Privacy::FINISH_HOOK, $job );
+		$status = $this->call( $this->outsider, 'GET', '/account/delete' )->get_data();
+		$this->assertSame( 'scheduled', $status['status'] ?? '', 'confirming pauses the account for the wait' );
+		$this->assertTrue( $status['can_cancel'] ?? false );
+		update_user_option( $this->outsider, \Jetonomy\Privacy::PAUSE_OPTION, time() - 1 );
+		$job = array( $this->outsider, get_current_blog_id() );
+		for ( $i = 0; $i < 20 && \Jetonomy\Queue::is_pending( \Jetonomy\Privacy::ERASE_HOOK, $job ); $i++ ) {
+			\Jetonomy\Queue::cancel( \Jetonomy\Privacy::ERASE_HOOK, $job );
+			do_action_ref_array( \Jetonomy\Privacy::ERASE_HOOK, $job );
+		}
 		clean_user_cache( $this->outsider );
 		$this->assertFalse( get_userdata( $this->outsider ) );
 		$this->assertSame( 'request-completed', get_post_status( (int) $gone->get_data()['request_id'] ) );

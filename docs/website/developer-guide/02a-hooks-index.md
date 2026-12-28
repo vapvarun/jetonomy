@@ -190,7 +190,6 @@ Plugin version: 2.2.2 - 132 actions, 179 filters.
 | `jetonomy_content_plain_backfill_batch_seconds` | $seconds (float, default 15.0) | includes/class-content-backfill.php (Content_Backfill::run_batch) |
 | `jetonomy_cron_batch_size` |  | includes/class-cron.php:121 |
 | `jetonomy_default_handle` | string $handle, string $display_name, int $exclude_id | includes/class-handles.php |
-| `jetonomy_delete_account_network_wide` | $network_wide (bool, default false), $user_id | includes/api/class-users-controller.php (Users_Controller::delete_wp_account) |
 | `jetonomy_demo_reset_tables` | string[] | includes/admin/ajax/class-demo-seeder.php |
 | `jetonomy_demo_seed_extra` | delta, admin_id, u, demo, now | includes/admin/ajax/class-demo-seeder.php |
 | `jetonomy_describe` | describe | includes/class-abilities.php describe() (the jetonomy/describe answer, since 2.2.2) |
@@ -210,6 +209,10 @@ Plugin version: 2.2.2 - 132 actions, 179 filters.
 | `jetonomy_email_template_path` | path, template | includes/class-template-loader.php |
 | `jetonomy_enabled_extensions` | string[] | includes/functions.php |
 | `jetonomy_erase_batch_size` | $size (int, default 1000) | includes/class-privacy.php (Privacy::erase_data) |
+| `jetonomy_account_delete_wait` | $wait (int seconds, default one week), $user_id | includes/class-privacy.php (Privacy::start_wait) - since 2.2.3 |
+| `jetonomy_account_delete_batch` | $batch (int rows per table, default 100) | includes/class-privacy.php (Privacy::run_erase_step) - since 2.2.3 |
+| `jetonomy_account_delete_gap` | $gap (int seconds, default 5) | includes/class-privacy.php (Privacy::run_erase_step) - since 2.2.3 |
+| `jetonomy_member_has_data` | $has (bool), $uid (int) | includes/class-privacy.php (Privacy::has_data) - an extension says it holds rows for the user, since 2.2.3 |
 | `jetonomy_erase_user_pass` | $work (int), $uid (int), $batch (int), $page (int) | includes/class-privacy.php (Privacy::erase_pass) |
 | `jetonomy_external_registration_url` | $url | includes/functions.php |
 | `jetonomy_finished_action_retention_days` | days (int, default 7) | includes/class-queue.php Queue::prune_history() |
