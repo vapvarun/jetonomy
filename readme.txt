@@ -274,6 +274,7 @@ Topic counts match what each visitor can see, clearer notification settings, and
 * Improve  - Account deletion runs in small background steps and removes everything the member posted, so even a very active member is deleted without timing out.
 * Improve  - When anyone deletes a user (the Users screen, WP-CLI or another plugin), Jetonomy clears that member's forum data in small background steps.
 * Improve  - Saved topics in the mobile app can show the author and the Resolved mark.
+* Improve  - Replies by the author of a topic carry the word "Author" instead of "OP".
 * Improve  - Notification settings use plain wording that speaks to the member, such as "Replies to your topics".
 * Improve  - The mobile app shows the level name beside each member on the leaderboard.
 * Improve  - Forum Feed block: author photos and a mark on answered topics can be switched on.
@@ -292,6 +293,7 @@ Topic counts match what each visitor can see, clearer notification settings, and
 * Fix      - When a login ends while a forum page is open, the next click on Notifications or another members-only page opens the login page instead of a broken one.
 * Fix      - While an account waits for deletion, its replies say "This content is not available" and name nobody, on the page, in the API and in search engine data.
 * Fix      - Deleting a member also deletes the notifications that carry their name.
+* Security - Anonymous topics and replies keep their author private in one more place.
 * Security - The license library no longer stores the license holder's name and email, and removes them where an older version stored them.
 * Dev      - `GET /bookmarks` sends each saved topic in the same shape as the other topic lists, with `bookmarked_at`.
 * Dev      - `post_count` on a space, and `post_count` and `reply_count` on a member, are in the REST API the numbers the current user can read.
