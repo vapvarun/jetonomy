@@ -797,6 +797,9 @@ class Users_Controller extends Base_Controller {
 		// WordPress's own erasure request, confirmed now (password) or by the emailed link. The account is then paused
 		// for the wait and deleted with everything they posted (Privacy::start_wait). Nothing is deleted by this call.
 		$filed = \Jetonomy\Privacy::request_account_deletion( $wp_user, ! $by_email );
+		if ( is_wp_error( $filed ) && 'jetonomy_delete_use_password' === $filed->get_error_code() ) {
+			return $filed;
+		}
 		if ( is_wp_error( $filed ) ) {
 			// The request is kept when only the email failed, so trying again resends it.
 			$mail = 'privacy_email_error' === $filed->get_error_code();

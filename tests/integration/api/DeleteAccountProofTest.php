@@ -128,9 +128,67 @@ class DeleteAccountProofTest extends WP_UnitTestCase {
 		$this->assertSame( 'request-confirmed', get_post_status( $owner ) );
 
 		[ $status, $data ] = $this->ask( $uid, array( 'method' => 'email' ) );
-		$this->assertSame( 200, $status, wp_json_encode( $data ) );
+		$this->assertSame( 409, $status, wp_json_encode( $data ) );
+		$this->assertSame( 'jetonomy_delete_use_password', $data['code'] ?? '' );
 		$this->assertFalse( Privacy::is_paused( $uid ), 'no password and no link opened: nothing starts' );
+		$this->assertSame( 'request-confirmed', get_post_status( $owner ), "the owner's request is left as it was" );
+		$this->assertNotEmpty( get_post_meta( $owner, '_wp_user_request_confirmed_timestamp', true ) );
+		$this->assertEmpty( wp_get_user_request( $owner )->request_data, 'and not marked as the member\'s' );
+	}
+
+	/**
+	 * A request the site owner filed, adopted by the member's password, goes back to the owner as it was on Cancel:
+	 * never deleted. Only requests the plugin filed are deleted.
+	 */
+	public function test_cancel_gives_an_adopted_owner_request_back(): void {
+		foreach ( array( 'pending', 'confirmed' ) as $how ) {
+			$uid   = $this->member();
+			$owner = wp_create_user_request( get_userdata( $uid )->user_email, 'remove_personal_data', array( 'note' => 'owner' ) );
+			if ( 'confirmed' === $how ) {
+				_wp_privacy_account_request_confirmed( $owner );
+			}
+			[ $status, $data ] = $this->ask( $uid, array( 'password' => 'right-horse-battery' ) );
+			$this->assertSame( 200, $status, wp_json_encode( $data ) );
+			$this->assertTrue( Privacy::is_paused( $uid ) );
+			$this->assertSame( $owner, (int) $data['request_id'], 'the owner request is reused' );
+
+			wp_set_current_user( $uid );
+			$this->assertTrue( Privacy::cancel_account_deletion( $uid ) );
+			$this->assertFalse( Privacy::is_paused( $uid ) );
+			$back = wp_get_user_request( $owner );
+			$this->assertNotFalse( $back, "$how: the owner's request is not deleted" );
+			$this->assertSame( 'request-' . $how, $back->status, "$how: back to its own status" );
+			$this->assertSame( array( 'note' => 'owner' ), (array) $back->request_data, "$how: without the member's marks" );
+			$this->assertSame( 'pending' === $how, empty( get_post_meta( $owner, '_wp_user_request_confirmed_timestamp', true ) ) );
+		}
+
+		// The plugin's own request is deleted on Cancel.
+		$uid = $this->member();
+		[ , $data ] = $this->ask( $uid, array( 'password' => 'right-horse-battery' ) );
+		$this->assertTrue( Privacy::cancel_account_deletion( $uid ) );
+		$this->assertNull( get_post( (int) $data['request_id'] ) );
+	}
+
+	/** While the emailed link waits, the password still starts the wait (Edit Profile and the app offer both). */
+	public function test_the_password_starts_the_wait_while_a_link_is_pending(): void {
+		$uid = $this->member();
+		[ , $data ] = $this->ask( $uid, array( 'method' => 'email' ) );
 		$this->assertSame( 'pending', $data['status'] );
-		$this->assertSame( 'request-pending', get_post_status( $owner ) );
+		[ $status, $data ] = $this->ask( $uid, array( 'password' => 'right-horse-battery' ) );
+		$this->assertSame( 200, $status, wp_json_encode( $data ) );
+		$this->assertSame( 'scheduled', $data['status'] );
+		$this->assertTrue( Privacy::is_paused( $uid ) );
+	}
+
+	/** Cancel, from any door (they all go through cancel_account_deletion()), sends one email saying so. */
+	public function test_cancel_sends_one_email_with_the_change_password_line(): void {
+		$uid = $this->member();
+		$this->ask( $uid, array( 'password' => 'right-horse-battery' ) );
+		$this->mails = array();
+		$this->assertTrue( Privacy::cancel_account_deletion( $uid ) );
+		$this->assertCount( 1, $this->mails );
+		$this->assertSame( get_userdata( $uid )->user_email, $this->mails[0]['to'] );
+		$this->assertStringContainsString( 'cancelled', $this->mails[0]['subject'] );
+		$this->assertStringContainsString( "If this wasn't you, change your password.", $this->mails[0]['message'] );
 	}
 }

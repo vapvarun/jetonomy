@@ -271,6 +271,8 @@ Topic counts match what each visitor can see, clearer notification settings, and
 * New      - AI assistants can read your community totals: spaces, topics, replies, topics today, open reports and members, for administrators only.
 * New      - Delete my account asks for the account password, or emails a confirmation link to members who don't know it, then waits 7 days. Meanwhile the account is paused and hidden, and Cancel deletion, in the app, on Edit Profile or from the emailed link, restores it.
 * New      - Members can delete their account from their Edit Profile page on the website, not only in the app.
+* New      - Cancelling an account deletion, from any place, emails the member to say so, with a reminder to change the password if it wasn't them.
+* Compat   - Members who have no password need the latest app to use "I don't know my password"; until they update, they can delete their account from Edit Profile on the website.
 * Improve  - Account deletion runs in small background steps and removes everything the member posted, so even a very active member is deleted without timing out.
 * Improve  - When anyone deletes a user (the Users screen, WP-CLI or another plugin), Jetonomy clears that member's forum data in small background steps.
 * Improve  - Saved topics in the mobile app can show the author and the Resolved mark.
