@@ -321,7 +321,22 @@ class License {
 	 * @return void
 	 */
 	public function save( $license_data ) {
+		// The store's reply names the licence holder; a site needs only the licence itself.
+		unset( $license_data->customer_name, $license_data->customer_email );
 		update_option( $this->get_status_option_name(), $license_data, false );
+	}
+
+	/**
+	 * Removes the holder's name and email that versions before 1.0.4.6 stored.
+	 *
+	 * @since 1.0.4.6
+	 * @return void
+	 */
+	public function forget_holder() {
+		$stored = get_option( $this->get_status_option_name() );
+		if ( is_object( $stored ) && ( isset( $stored->customer_name ) || isset( $stored->customer_email ) ) ) {
+			$this->save( $stored );
+		}
 	}
 
 	/**
