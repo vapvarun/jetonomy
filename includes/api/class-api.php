@@ -15,6 +15,7 @@ class Api {
 
 	public function __construct() {
 		add_action( 'rest_api_init', array( $this, 'register_routes' ) );
+		Cors::register();
 	}
 
 	public function register_routes(): void {

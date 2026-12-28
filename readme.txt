@@ -277,6 +277,7 @@ Topic counts match what each visitor can see, clearer notification settings, and
 * Improve  - The mobile app shows the level name beside each member on the leaderboard.
 * Improve  - Forum Feed block: author photos and a mark on answered topics can be switched on.
 * Improve  - Space List block: choose 1 to 4 columns. Leaderboard block: a header with your own title.
+* Fix      - The mobile app in a web browser can post, reply and re-read lists on a site without BuddyNext; the site now allows its request headers across origins.
 * Fix      - A space's topic count leaves out private topics the visitor cannot read, on every page, block and in the API.
 * Fix      - Clicks from the forum home, search, leaderboard, category and profile pages open the next page in place; they reloaded the whole page.
 * Fix      - After the browser's Back or Forward button the menu marks the page you see, and the next click opens in place.
