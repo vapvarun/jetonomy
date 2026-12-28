@@ -2146,7 +2146,16 @@ const { state, actions } = store( 'jetonomy', {
                 return;
             }
             btn.disabled = false;
-            if ( window.bnToast ) window.bnToast( ( res.data && res.data.message ) || state.i18n?.networkError || 'Network error. Please try again.' );
+            // Under the password field, read out (a toast was easy to miss).
+            const errEl = box.querySelector( '[data-jt-delete-error]' );
+            const msg = ( res.data && res.data.message ) || state.i18n?.networkError || 'Network error. Please try again.';
+            if ( errEl ) {
+                errEl.textContent = msg;
+                errEl.hidden = false;
+                if ( input && ! byEmail ) input.focus();
+            } else if ( window.bnToast ) {
+                window.bnToast( msg );
+            }
         },
         // Cancel deletion on the website (account deletion's second entry point; the app has the first).
         *cancelAccountDeletion( event ) {

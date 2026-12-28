@@ -189,6 +189,6 @@ class DeleteAccountProofTest extends WP_UnitTestCase {
 		$this->assertCount( 1, $this->mails );
 		$this->assertSame( get_userdata( $uid )->user_email, $this->mails[0]['to'] );
 		$this->assertStringContainsString( 'cancelled', $this->mails[0]['subject'] );
-		$this->assertStringContainsString( "If this wasn't you, change your password.", $this->mails[0]['message'] );
+		$this->assertStringContainsString( "If this wasn't you, change your password: " . wp_lostpassword_url(), $this->mails[0]['message'] );
 	}
 }
