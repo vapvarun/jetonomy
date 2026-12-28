@@ -521,8 +521,8 @@ class UserProfile extends Model {
 		// them out (one anti-join on the restrictions (user_id, type) index).
 		// A member paused for deletion holds no rank while hidden (2.2.3). The same set for every viewer, so ranks
 		// never differ per viewer; ints only.
-		$paused = array_map( 'intval', \Jetonomy\Privacy::hidden_author_ids( 0 ) );
-		$hidden = $paused ? ' AND user_id NOT IN (' . implode( ',', $paused ) . ')' : '';
+		$paused = \Jetonomy\Privacy::hidden_sql( 'user_id', 0 );
+		$hidden = $paused ? " AND {$paused}" : '';
 		return " WHERE {$is_member} AND reputation > 0{$hidden}";
 	}
 

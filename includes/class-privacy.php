@@ -208,7 +208,7 @@ class Privacy {
 		$request_id = (int) $request_id;
 		// At confirmation the request's email must still be the member's own: the link went to that address.
 		$user = self::member_to_delete( $request_id, 0, true );
-		if ( ! $user || self::delete_after( (int) $user->ID ) ) {
+		if ( ! $user || self::is_paused( (int) $user->ID ) ) {
 			return;
 		}
 		$user_id = (int) $user->ID;
@@ -226,6 +226,7 @@ class Privacy {
 		update_user_option( $user_id, self::PAUSE_OPTION, $after );
 		Cache::reset_memos();
 		Cache::delete( "user:{$user_id}" );
+		SEO\Sitemap_Emitter::flush(); // Their topics leave the sitemap while paused.
 
 		update_option(
 			self::erase_key( $user_id ),
@@ -300,6 +301,18 @@ class Privacy {
 	}
 
 	/**
+	 * SQL that leaves out the authors hidden_author_ids() hides from the viewer, or '' when nobody is hidden. Ids are
+	 * inlined (ints), so the fragment never shifts a caller's prepare() params.
+	 *
+	 * @param string $col       Column holding the user id, alias included (e.g. 'p.author_id').
+	 * @param int    $viewer_id Viewer, 0 for a guest (and for lists that must be the same for every viewer).
+	 */
+	public static function hidden_sql( string $col, int $viewer_id ): string {
+		$ids = array_map( 'absint', self::hidden_author_ids( $viewer_id ) );
+		return $ids ? "{$col} NOT IN (" . implode( ',', $ids ) . ')' : '';
+	}
+
+	/**
 	 * Paused member ids on this site: one indexed meta_key read per request.
 	 *
 	 * @return int[]
@@ -349,12 +362,13 @@ class Privacy {
 		delete_user_option( $user_id, self::PAUSE_OPTION );
 		Cache::reset_memos();
 		Cache::delete( "user:{$user_id}" );
+		SEO\Sitemap_Emitter::flush();
 	}
 
 	/**
-	 * Second layer behind REST_Auth::auth_mutation(): refuse every Jetonomy (and Jetonomy Pro) REST write from a
-	 * paused member, whatever permission callback the route uses. A route a paused member must still reach (their own
-	 * deletion and its Cancel) says so with `allow_paused` in its endpoint args; no path is matched.
+	 * The one REST gate for paused members: refuse every Jetonomy (and Jetonomy Pro) REST write from a paused member,
+	 * before any permission callback runs. A route a paused member must still reach (their own
+	 * deletion and its Cancel, sign-in, sign-out) says so with `allow_paused` in its endpoint args; no path is matched.
 	 *
 	 * @param mixed            $response Response so far.
 	 * @param array            $handler  Matched endpoint.
@@ -369,7 +383,7 @@ class Privacy {
 		if ( 0 !== strpos( strtolower( '/' . ltrim( $request->get_route(), '/' ) ), '/jetonomy' ) ) {
 			return $response;
 		}
-		return self::delete_after( get_current_user_id() ) ? self::paused_error() : $response;
+		return self::is_paused( get_current_user_id() ) ? self::paused_error() : $response;
 	}
 
 	/**
@@ -436,10 +450,10 @@ class Privacy {
 	private static function open_request_id( \WP_User $user, bool $flagged_only = false ): int {
 		global $wpdb;
 		$uid = (int) $user->ID;
-		// Request data is stored as JSON in post_content; user_request posts are few, so the LIKE is a short scan,
-		// and the exact id is checked below.
+		// Request data is stored as JSON in post_content; user_request posts are few, so the LIKE is a short scan. The id
+		// is matched whole (followed by , or }), so member 12 never collects 120's or 1234's requests into the LIMIT.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$own   = $uid ? $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'user_request' AND post_name = 'remove_personal_data' AND post_status IN ('request-pending','request-confirmed') AND post_content LIKE %s ORDER BY ID DESC LIMIT 10", '%' . $wpdb->esc_like( '"' . self::REQUEST_USER_KEY . '":' . $uid ) . '%' ) ) : array();
+		$own   = $uid ? $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'user_request' AND post_name = 'remove_personal_data' AND post_status IN ('request-pending','request-confirmed') AND ( post_content LIKE %s OR post_content LIKE %s ) ORDER BY ID DESC LIMIT 10", '%' . $wpdb->esc_like( '"' . self::REQUEST_USER_KEY . '":' . $uid . ',' ) . '%', '%' . $wpdb->esc_like( '"' . self::REQUEST_USER_KEY . '":' . $uid . '}' ) . '%' ) ) : array();
 		$email = '' !== (string) $user->user_email ? get_posts(
 			array(
 				'post_type'      => 'user_request',
@@ -537,12 +551,19 @@ class Privacy {
 				self::log_unfinished( $user_id, 'an administrator is never deleted this way' );
 				return;
 			}
+			// Their site content (posts, pages, products an editor, author or shop manager wrote) goes to the first site
+			// administrator, the same owner of last resort a space falls back to; never deleted with the account.
+			$heir = Models\Space::fallback_owner( $user_id );
+			if ( ! $heir ) {
+				self::log_unfinished( $user_id, 'there is no site administrator to keep their site content' );
+				return;
+			}
 			self::unpause( $user_id );
 			if ( ! function_exists( 'wp_delete_user' ) ) {
 				require_once ABSPATH . 'wp-admin/includes/user.php';
 			}
-			// Single site: the account goes. Multisite: the member leaves this site only. Their media goes with them.
-			if ( ! wp_delete_user( $user_id ) ) {
+			// Single site: the account goes. Multisite: the member leaves this site only.
+			if ( ! wp_delete_user( $user_id, $heir ) ) {
 				self::log_unfinished( $user_id, 'WordPress did not delete the account' );
 				return;
 			}

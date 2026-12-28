@@ -125,11 +125,6 @@ class REST_Auth {
 	 *                                           who never confirmed their email
 	 *                                           must still be able to delete the
 	 *                                           account they created. Default false.
-	 *     @type bool          $allow_paused     Skip the paused-for-deletion gate. Only for
-	 *                                           the member's own deletion and its Cancel;
-	 *                                           the route also sets `allow_paused` in its
-	 *                                           endpoint args for the second REST layer
-	 *                                           (Privacy::refuse_paused_writes). Default false.
 	 *     @type string        $forbidden_message Sentence for the 403 when the
 	 *                                           capability check fails, so the
 	 *                                           refusal says who may do this.
@@ -173,12 +168,6 @@ class REST_Auth {
 					__( 'Confirm your email to finish signing up before posting.', 'jetonomy' ),
 					array( 'status' => 403 )
 				);
-			}
-
-			// 1b'. A member whose account is paused for deletion changes nothing; only their own deletion and its
-			// Cancel declare allow_paused.
-			if ( empty( $opts['allow_paused'] ) && $current_uid > 0 && \Jetonomy\Privacy::delete_after( $current_uid ) ) {
-				return \Jetonomy\Privacy::paused_error();
 			}
 
 			// 1c. A member the private community holds back changes nothing here either

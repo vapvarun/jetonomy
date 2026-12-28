@@ -44,6 +44,8 @@ class Auth_Controller extends Base_Controller {
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'login' ),
 					'permission_callback' => REST_Auth::auth_public_write(),
+					// A member paused for deletion signs in to reach Cancel deletion.
+					'allow_paused'        => true,
 					'args'                => array(
 						// The login and password, by these names (the site's login block) or by the shared app
 						// login's (`user` or `username`, `password`); checked for empty in the handler.
@@ -252,6 +254,8 @@ class Auth_Controller extends Base_Controller {
 						'methods'             => \WP_REST_Server::CREATABLE,
 						'callback'            => array( $this, 'app_connect' ),
 						'permission_callback' => REST_Auth::auth_mutation( 'read' ),
+						// A member paused for deletion signs in to the app to reach Cancel deletion.
+						'allow_paused'        => true,
 						'args'                => array(
 							'scheme'       => array(
 								'required'          => true,
