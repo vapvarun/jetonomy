@@ -430,14 +430,18 @@ abstract class Base_Controller extends WP_REST_Controller {
 	 * Defaults to 5 attempts per minute. Caller can override for tighter or
 	 * looser buckets.
 	 *
+	 * Signed-in actions pass the member as $who, so members behind one office or
+	 * mobile network never use up each other's attempts.
+	 *
 	 * @param string $bucket  Unique bucket key, e.g. 'login' / 'delete_account'.
 	 * @param int    $max     Max attempts in the window.
 	 * @param int    $seconds Window size in seconds.
+	 * @param string $who     Who is counted. Empty = the client IP (signed-out routes).
 	 * @return bool True when within limit, false when exhausted.
 	 */
-	protected static function check_rate_limit( string $bucket, int $max = 5, int $seconds = MINUTE_IN_SECONDS ): bool {
-		$ip  = \Jetonomy\client_ip() ?: 'unknown';
-		$key = 'jt_auth_' . $bucket . '_' . md5( $ip );
+	protected static function check_rate_limit( string $bucket, int $max = 5, int $seconds = MINUTE_IN_SECONDS, string $who = '' ): bool {
+		$who = '' !== $who ? $who : ( \Jetonomy\client_ip() ?: 'unknown' );
+		$key = 'jt_auth_' . $bucket . '_' . md5( $who );
 		$now = time();
 
 		// Store BOTH the hit count AND a fixed expiry timestamp in the

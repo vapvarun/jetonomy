@@ -759,7 +759,7 @@ class Users_Controller extends Base_Controller {
 			);
 		}
 
-		if ( ! self::check_rate_limit( 'delete_account', 5, HOUR_IN_SECONDS ) ) {
+		if ( ! self::check_rate_limit( 'delete_account', 5, HOUR_IN_SECONDS, 'user:' . $user_id ) ) {
 			return new WP_Error(
 				'jetonomy_rate_limited',
 				__( 'Too many attempts. Please wait a while and try again.', 'jetonomy' ),
