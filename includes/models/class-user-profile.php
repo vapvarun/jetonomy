@@ -383,10 +383,20 @@ class UserProfile extends Model {
 		// BuddyNext owns presence when active. Its is_online() is the plain fact; can_see() is who may see it (the
 		// site's audience, followers only, a member who hid their status: still shown to themselves and to staff), the
 		// same pair BuddyNext's own pages ask. It reads jetonomy_hide_online too, so it is asked before the opt-out
-		// check below.
-		if ( ! self::online_choice_available() && method_exists( '\\BuddyNext\\Realtime\\PresenceService', 'can_see' ) ) {
-			return \BuddyNext\Realtime\PresenceService::can_see( get_current_user_id(), $user_id )
-				&& \BuddyNext\Realtime\PresenceService::is_online( $user_id );
+		// check below. It fails closed: a BuddyNext before can_see() (1.3.0) gets its viewer-level gate, and with no
+		// presence service at all nobody shows as online.
+		if ( ! self::online_choice_available() ) {
+			$presence = '\\BuddyNext\\Realtime\\PresenceService';
+			if ( ! class_exists( $presence ) ) {
+				return false;
+			}
+			$viewer = get_current_user_id();
+			if ( method_exists( $presence, 'can_see' ) ) {
+				$may_see = $presence::can_see( $viewer, $user_id );
+			} else {
+				$may_see = method_exists( $presence, 'visible_to_viewer' ) && $presence::visible_to_viewer( $viewer );
+			}
+			return $may_see && $presence::is_online( $user_id );
 		}
 
 		// Without BuddyNext: never a dot for a member who opted out.
