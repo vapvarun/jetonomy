@@ -591,10 +591,12 @@ class Privacy {
 	 * @param int  $expect_user When set, null unless the request is this member's.
 	 * @param bool $same_email  At confirmation: null unless the request's email is still the member's own. After the
 	 *                          wait has started the request is matched by user id alone.
+	 * @param bool $or_completed The erase job: a request the site owner completed during the wait still counts.
 	 */
-	private static function member_to_delete( int $request_id, int $expect_user = 0, bool $same_email = false ): ?\WP_User {
+	private static function member_to_delete( int $request_id, int $expect_user = 0, bool $same_email = false, bool $or_completed = false ): ?\WP_User {
 		$request = wp_get_user_request( $request_id );
-		if ( ! $request || 'remove_personal_data' !== $request->action_name || 'request-confirmed' !== $request->status || empty( $request->request_data[ self::APP_DELETE_FLAG ] ) ) {
+		$states  = $or_completed ? array( 'request-confirmed', 'request-completed' ) : array( 'request-confirmed' );
+		if ( ! $request || 'remove_personal_data' !== $request->action_name || ! in_array( $request->status, $states, true ) || empty( $request->request_data[ self::APP_DELETE_FLAG ] ) ) {
 			return null;
 		}
 		// Matched by the stored user id; an email can change or be reused. Requests filed by 2.2.2 carry no id.
@@ -1267,6 +1269,22 @@ class Privacy {
 		}
 
 		$uid = $user->ID;
+		if ( self::is_paused( $uid ) ) {
+			// The member's own deletion is waiting (they can still cancel): their data goes with the account on that
+			// date, not early because the site owner pressed Erase Personal Data.
+			return array(
+				'items_removed'  => 0,
+				'items_retained' => 0,
+				'messages'       => array(
+					sprintf(
+						/* translators: %s: date. */
+						__( 'Jetonomy: the person asked to delete their own account; this data is deleted with it on %s.', 'jetonomy' ),
+						self::date( self::delete_after( $uid ) )
+					),
+				),
+				'done'           => true,
+			);
+		}
 		if ( 1 === $page ) {
 			// Spaces go to their successor first, the same rule as account
 			// deletion, or the erase strands them with no admin.
@@ -1789,8 +1807,10 @@ class Privacy {
 				delete_option( $key ); // Cancelled.
 				return;
 			}
-			if ( ! self::member_to_delete( $request_id, $user_id ) ) {
-				// Withdrawn, completed elsewhere, or no longer this member's own request: nothing is deleted, and the
+			// Completed (the site owner pressed Erase Personal Data during the wait, so other plugins' data may already be
+			// gone) still ends in deleting the account: never back to a member with their content erased.
+			if ( ! self::member_to_delete( $request_id, $user_id, false, true ) ) {
+				// Withdrawn, or no longer this member's own request: nothing is deleted, and the
 				// account must not stay paused with no job to end it.
 				delete_option( $key );
 				self::unpause( $user_id );

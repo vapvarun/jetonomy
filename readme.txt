@@ -272,6 +272,7 @@ Topic counts match what each visitor can see, clearer notification settings, and
 * New      - Delete my account asks for the account password, or emails a confirmation link to members who don't know it, then waits 7 days. Meanwhile the account is paused and hidden, and Cancel deletion, in the app, on Edit Profile or from the emailed link, restores it.
 * New      - Members can delete their account from their Edit Profile page on the website, not only in the app.
 * New      - Cancelling an account deletion, from any place, emails the member to say so, with a link to change the password if it wasn't them.
+* Fix      - Erase Personal Data pressed while a member's own deletion waits no longer deletes their data early, and the deletion still completes on its date.
 * Compat   - Members who have no password need the latest app to use "I don't know my password"; until they update, they can delete their account from Edit Profile on the website.
 * Improve  - Account deletion runs in small background steps and removes everything the member posted, so even a very active member is deleted without timing out.
 * Improve  - When anyone deletes a user (the Users screen, WP-CLI or another plugin), Jetonomy clears that member's forum data in small background steps.
