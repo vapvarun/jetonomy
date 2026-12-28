@@ -134,9 +134,13 @@ class AccountDeletionWaitTest extends WP_UnitTestCase {
 		return (int) $filed['request_id'];
 	}
 
-	private function rest( string $method, string $route, int $as ): \WP_REST_Response {
+	private function rest( string $method, string $route, int $as, array $params = array() ): \WP_REST_Response {
 		wp_set_current_user( $as );
-		$response = rest_do_request( new \WP_REST_Request( $method, '/jetonomy/v1' . $route ) );
+		$request = new \WP_REST_Request( $method, '/jetonomy/v1' . $route );
+		foreach ( $params as $k => $v ) {
+			$request->set_param( $k, $v );
+		}
+		$response = rest_do_request( $request );
 		wp_set_current_user( 0 );
 		return $response;
 	}
@@ -152,7 +156,7 @@ class AccountDeletionWaitTest extends WP_UnitTestCase {
 		$this->assertSame( 'scheduled', $status['status'] );
 		$this->assertTrue( $status['can_cancel'] );
 		$this->assertEqualsWithDelta( time() + HOUR_IN_SECONDS, $status['delete_after'], 5 );
-		$this->assertSame( 'jetonomy_account_paused', $this->rest( 'POST', "/posts/{$this->other_topic}/vote", $uid )->get_data()['code'] ?? '' );
+		$this->assertSame( 'jetonomy_account_paused', $this->rest( 'POST', "/posts/{$this->other_topic}/vote", $uid, array( 'value' => 1 ) )->get_data()['code'] ?? '' );
 		$this->assertSame( 404, $this->rest( 'GET', "/users/{$uid}", 0 )->get_status(), 'profile hidden from guests' );
 		$this->assertFalse( Permission_Engine::can_read_post( 0, Post::find( $topic ) ), 'topic hidden from guests' );
 		$this->assertTrue( Permission_Engine::can_read_post( $uid, Post::find( $topic ) ), 'the member still sees their own' );
@@ -216,7 +220,7 @@ class AccountDeletionWaitTest extends WP_UnitTestCase {
 		$this->assertSame( $total, $this->rows( $uid ), 'nothing was deleted' );
 		$this->assertTrue( Permission_Engine::can_read_post( 0, Post::find( $topic ) ) );
 		$this->assertSame( 200, $this->rest( 'GET', "/users/{$uid}", 0 )->get_status() );
-		$this->assertNotSame( 'jetonomy_account_paused', $this->rest( 'POST', "/posts/{$this->other_topic}/vote", $uid )->get_data()['code'] ?? '' );
+		$this->assertNotSame( 'jetonomy_account_paused', $this->rest( 'POST', "/posts/{$this->other_topic}/vote", $uid, array( 'value' => 1 ) )->get_data()['code'] ?? '' );
 		$this->assertSame( 409, $this->rest( 'POST', '/account/delete/cancel', $uid )->get_status(), 'nothing left to cancel' );
 	}
 

@@ -298,6 +298,9 @@ class SpaceMember extends Model {
 	 * @param int    $user_id Joining user.
 	 */
 	public static function join_blocked( object $space, int $user_id ): ?\WP_Error {
+		if ( \Jetonomy\Privacy::is_paused( $user_id ) ) {
+			return \Jetonomy\Privacy::paused_error();
+		}
 		if ( in_array( (string) ( $space->status ?? 'active' ), array( 'archived', 'locked' ), true ) ) {
 			return new \WP_Error( 'jetonomy_space_restricted', sprintf( /* translators: %s: the plural member label, lowercase (e.g. members). */ __( 'Archived or locked: not taking more %s.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', true, true ) ), array( 'status' => 403 ) );
 		}
@@ -762,6 +765,22 @@ class SpaceMember extends Model {
 	 * @return array{0:string,1:array}
 	 */
 	private static function space_where( int $space_id, string $search, bool $names_only = false ): array {
+		[ $where, $args ] = self::space_search_where( $space_id, $search, $names_only );
+		// Members whose account is paused for deletion are left out of the roster, as from every other list.
+		$hidden = \Jetonomy\Privacy::hidden_author_ids( get_current_user_id() );
+		if ( $hidden ) {
+			$where .= ' AND user_id NOT IN (' . implode( ',', array_fill( 0, count( $hidden ), '%d' ) ) . ')';
+			$args   = array_merge( $args, $hidden );
+		}
+		return array( $where, $args );
+	}
+
+	/**
+	 * space_where() before the viewer-dependent part.
+	 *
+	 * @return array{0:string,1:array}
+	 */
+	private static function space_search_where( int $space_id, string $search, bool $names_only ): array {
 		if ( '' === $search ) {
 			return array( 'space_id = %d', array( $space_id ) );
 		}

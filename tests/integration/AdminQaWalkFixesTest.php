@@ -124,6 +124,7 @@ class AdminQaWalkFixesTest extends WP_Ajax_UnitTestCase {
 			return $m[0] ?? '';
 		};
 
+		get_option( 'jetonomy_settings' ); // An earlier test may leave this option uncached; that read is not per row.
 		list( $html, $queries_one ) = $render();
 		$this->assertStringContainsString( '>Banned from Off-Topic Lounge<', $row( $html, $omar ) );
 		$this->assertStringContainsString( '>Silenced<', $row( $html, $silent ), 'a silence keeps its wording' );

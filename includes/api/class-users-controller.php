@@ -61,9 +61,11 @@ class Users_Controller extends Base_Controller {
 						array(
 							'allow_banned'     => true,
 							'allow_unverified' => true,
+							'allow_paused'     => true,
 						)
 					),
 					'args'                => $this->get_delete_account_args(),
+					'allow_paused'        => true,
 				),
 			)
 		);
@@ -86,9 +88,11 @@ class Users_Controller extends Base_Controller {
 						array(
 							'allow_banned'     => true,
 							'allow_unverified' => true,
+							'allow_paused'     => true,
 						)
 					),
 					'args'                => $this->get_delete_account_args(),
+					'allow_paused'        => true,
 				),
 			)
 		);
@@ -98,11 +102,13 @@ class Users_Controller extends Base_Controller {
 			array(
 				'methods'             => \WP_REST_Server::CREATABLE,
 				'callback'            => array( $this, 'cancel_account_deletion' ),
+				'allow_paused'        => true,
 				'permission_callback' => REST_Auth::auth_mutation(
 					'read',
 					array(
 						'allow_banned'     => true,
 						'allow_unverified' => true,
+						'allow_paused'     => true,
 					)
 				),
 			)
@@ -299,7 +305,8 @@ class Users_Controller extends Base_Controller {
 		// Exclude blocked users in the query itself, not after the LIMIT — a
 		// post-fetch filter would trim the capped set of 10 down to fewer and the
 		// typeahead would show a short, uneven list. Loaded once here.
-		$blocked_ids = \Jetonomy\Models\BlockedUser::blocked_ids( get_current_user_id() );
+		// Members paused for deletion are not offered either (2.2.3); both branches below share this exclude list.
+		$blocked_ids = array_values( array_unique( array_merge( \Jetonomy\Models\BlockedUser::blocked_ids( get_current_user_id() ), \Jetonomy\Privacy::hidden_author_ids( get_current_user_id() ) ) ) );
 
 		$users = array();
 		if ( $space_id > 0 ) {

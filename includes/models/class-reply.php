@@ -1092,7 +1092,7 @@ class Reply extends Model {
 		$blocked_ids = BlockedUser::blocked_ids( $viewer_id );
 		$parent_post = Post::find( $post_id );
 
-		self::scrub_tree( $nodes, $blocked_ids, $parent_post, $viewer_id, array(), \Jetonomy\Privacy::hidden_author_ids( $viewer_id ) );
+		self::scrub_tree( $nodes, $blocked_ids, $parent_post, $viewer_id );
 
 		return $nodes;
 	}
@@ -1105,10 +1105,8 @@ class Reply extends Model {
 	 * @param object|null $parent_post Parent post, or null when it is gone.
 	 * @param int         $viewer_id   Current viewer.
 	 * @param int[]       $above       Authors of the private replies above these nodes.
-	 * @param int[]       $paused      Authors whose account is paused for deletion: their text is withheld the way a
-	 *                                 private reply's is, and the node stays so the answers under it keep their place.
 	 */
-	private static function scrub_tree( array &$nodes, array $blocked_ids, ?object $parent_post, int $viewer_id, array $above = array(), array $paused = array() ): void {
+	private static function scrub_tree( array &$nodes, array $blocked_ids, ?object $parent_post, int $viewer_id, array $above = array() ): void {
 		foreach ( $nodes as $node ) {
 			// Answers to a private reply are private even when an old row was never flagged (before 2.2.0): treated so at
 			// render, until the backfill has written the flag. The authors above are handed down, so a tree costs no
@@ -1121,15 +1119,10 @@ class Reply extends Model {
 				self::apply_private_tombstone( $node, $parent_post, $viewer_id );
 			}
 			self::apply_block_tombstone( $node, $blocked_ids );
-			if ( $paused && in_array( (int) ( $node->author_id ?? 0 ), $paused, true ) ) {
-				$node->is_private_hidden = true;
-				$node->content           = '';
-				$node->content_plain     = '';
-			}
 
 			if ( ! empty( $node->children ) && is_array( $node->children ) ) {
 				$below = ! empty( $node->is_private ) ? array_merge( array( (int) ( $node->author_id ?? 0 ) ), $above ) : array();
-				self::scrub_tree( $node->children, $blocked_ids, $parent_post, $viewer_id, $below, $paused );
+				self::scrub_tree( $node->children, $blocked_ids, $parent_post, $viewer_id, $below );
 			}
 		}
 	}
@@ -1497,9 +1490,9 @@ class Reply extends Model {
 	 * @param int       $viewer_id Viewer user ID (0 for guests).
 	 */
 	public static function apply_private_tombstone( \stdClass $reply, \stdClass $post, int $viewer_id ): void {
-		if ( empty( $reply->is_private ) ) {
-			return;
-		}
+		// can_read_reply() is the one rule: a private reply this viewer may not read, and (2.2.3) any reply whose
+		// author's account is paused for deletion. Every reply read (flat list, thread tree, accepted-answer callout)
+		// comes through here.
 		if ( \Jetonomy\Permissions\Permission_Engine::can_read_reply( $viewer_id, $reply, $post ) ) {
 			return;
 		}

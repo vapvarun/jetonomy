@@ -2640,7 +2640,8 @@ class Abilities {
 	public function execute_get_user_profile( $input ) {
 		$user_id = (int) $input['user_id'];
 		$user    = get_userdata( $user_id );
-		if ( ! $user ) {
+		// A member paused for deletion answers like a missing one, as GET /users/{id} does.
+		if ( ! $user || in_array( $user_id, \Jetonomy\Privacy::hidden_author_ids( get_current_user_id() ), true ) ) {
 			return new WP_Error( 'jetonomy_not_found', __( 'User not found.', 'jetonomy' ), array( 'status' => 404 ) );
 		}
 		$profile = UserProfile::find_public( $user_id );
