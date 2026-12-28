@@ -580,8 +580,9 @@ class MessagingTest extends WP_UnitTestCase {
 		}
 	}
 
-	// A member's own deletion takes the messages they wrote; one that only they wrote in goes whole. Deleted by an
-	// admin, the messages stay without a name. In both, no notice or "left the conversation" line names them.
+	// Messages the member sent stay in the other person's conversation, shown as from a deleted account (sender 0),
+	// whether they deleted their own account or an admin did (Account Deletion Standard, owner 2026-12-28). In both,
+	// no notice or "left the conversation" line names them.
 	public function test_account_deletion_and_the_members_messages(): void {
 		global $wpdb;
 		$p = $wpdb->prefix . 'jt_pro_';
@@ -621,15 +622,12 @@ class MessagingTest extends WP_UnitTestCase {
 				. $wpdb->get_var( "SELECT GROUP_CONCAT(last_message_preview) FROM {$p}conversations WHERE id IN ({$both},{$alone},{$group})" );
 			$this->assertStringNotContainsString( 'Zebrafinch', $words . $wpdb->get_var( 'SELECT GROUP_CONCAT(message) FROM ' . \Jetonomy\table( 'notifications' ) ) );
 			$this->assertStringContainsString( 'Anna words', $words );
-			$row = $wpdb->get_row( "SELECT message_count, last_message_preview FROM {$p}conversations WHERE id = {$both}", ARRAY_N );
-			if ( $own ) {
-				$this->assertStringNotContainsString( 'Mia', $words );
-				$this->assertEquals( array( 1, 'Anna words' ), $row );
-				$this->assertNull( $wpdb->get_row( "SELECT id FROM {$p}conversations WHERE id = {$alone}" ) );
-			} else {
-				$this->assertStringContainsString( 'Mia secret', $words );
-				$this->assertSame( '0', $wpdb->get_var( "SELECT sender_id FROM {$p}messages WHERE content = 'Mia secret' ORDER BY id DESC LIMIT 1" ) );
-			}
+			$how = $own ? 'own deletion' : 'admin deletion';
+			$this->assertStringContainsString( 'Mia secret', $words, $how );
+			$this->assertStringContainsString( 'Mia alone', $words, "$how: the other person keeps the conversation" );
+			$this->assertNotNull( $wpdb->get_row( "SELECT id FROM {$p}conversations WHERE id = {$alone}" ), $how );
+			$this->assertSame( '0', $wpdb->get_var( "SELECT sender_id FROM {$p}messages WHERE content = 'Mia secret' ORDER BY id DESC LIMIT 1" ), "$how: from a deleted account" );
+			$this->assertSame( '0', (string) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$p}messages WHERE sender_id = %d", $mia ) ), $how );
 			// phpcs:enable WordPress.DB
 		}
 	}

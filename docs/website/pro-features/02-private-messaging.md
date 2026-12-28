@@ -45,7 +45,7 @@ For group conversations, members add multiple recipients before sending. The gro
 
 A conversation is either **direct** (1:1) or a **group** with multiple participants. Add several recipients in the composer to start a group thread, and every participant sees the same shared history.
 
-Group threads keep a complete record. When a member leaves a group, their past messages stay in place attributed to them with a "left the conversation" note - Jetonomy does not delete the messages, so the thread always reads coherently. The exception is a member who deletes their own account: the messages they sent are deleted with it. Creating a direct message to someone you already have a 1:1 thread with reuses that existing thread instead of starting a duplicate.
+Group threads keep a complete record. When a member leaves a group, their past messages stay in place attributed to them with a "left the conversation" note - Jetonomy does not delete the messages, so the thread always reads coherently. When a member's account is deleted, by them or by the site owner, the messages they sent stay in the other person's conversation, shown as from a deleted account. Creating a direct message to someone you already have a 1:1 thread with reuses that existing thread instead of starting a duplicate.
 
 ## Archive, Leave, and Mute
 
