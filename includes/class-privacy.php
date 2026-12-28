@@ -66,6 +66,7 @@ class Privacy {
 		// "Delete my account": the member confirms from the core email, after core's own handler (priority 10) marked
 		// the request confirmed. The account is paused for the wait, then the erase job deletes it (owner, 2026-12-28).
 		add_action( 'user_request_action_confirmed', array( __CLASS__, 'start_wait' ), 20 );
+		add_action( 'profile_update', array( __CLASS__, 'drop_pending_on_email_change' ), 10, 2 );
 		add_action( self::LEGACY_FINISH_HOOK, array( __CLASS__, 'start_wait' ) );
 		add_filter( 'user_request_action_email_content', array( __CLASS__, 'request_email_note' ), 10, 2 );
 		add_filter( 'user_request_action_confirmed_message', array( __CLASS__, 'confirmed_message' ), 10, 2 );
@@ -84,7 +85,13 @@ class Privacy {
 	 * @return array{status:string,request_id:int,delete_after:int,can_cancel:bool}|\WP_Error status is none, pending, scheduled or deleting.
 	 */
 	public static function request_account_deletion( \WP_User $user ) {
-		$request_id = self::open_request_id( (string) $user->user_email );
+		$request_id = self::open_request_id( $user );
+		$open       = $request_id ? wp_get_user_request( $request_id ) : null;
+		if ( $open && 'request-pending' === $open->status && strtolower( (string) $open->email ) !== strtolower( (string) $user->user_email ) ) {
+			// An unconfirmed request for an address the member no longer uses: its link went there. File a new one.
+			wp_delete_post( $request_id, true );
+			$request_id = 0;
+		}
 
 		if ( ! $request_id ) {
 			$request_id = wp_create_user_request(
@@ -99,10 +106,11 @@ class Privacy {
 				return $request_id;
 			}
 		} else {
-			// A request the site owner filed for this member becomes the member's own.
+			// A request the site owner filed for this member (or one from 2.2.2, with no user id) becomes the member's
+			// own. open_request_id() never returns a request that names another member.
 			$request = wp_get_user_request( $request_id );
 			$data    = $request ? (array) $request->request_data : array();
-			if ( empty( $data[ self::APP_DELETE_FLAG ] ) || (int) ( $data[ self::REQUEST_USER_KEY ] ?? 0 ) !== (int) $user->ID ) {
+			if ( empty( $data[ self::APP_DELETE_FLAG ] ) || empty( $data[ self::REQUEST_USER_KEY ] ) ) {
 				$data[ self::APP_DELETE_FLAG ]  = true;
 				$data[ self::REQUEST_USER_KEY ] = (int) $user->ID;
 				wp_update_post(
@@ -135,7 +143,7 @@ class Privacy {
 	public static function deletion_status( int $user_id ): array {
 		$user       = get_userdata( $user_id );
 		$stored     = (int) ( ( (array) get_option( self::erase_key( $user_id ), array() ) )['request'] ?? 0 );
-		$request_id = $stored && self::member_to_delete( $stored, $user_id ) ? $stored : ( $user ? self::open_request_id( (string) $user->user_email, true ) : 0 );
+		$request_id = $stored && self::member_to_delete( $stored, $user_id ) ? $stored : ( $user ? self::open_request_id( $user, true ) : 0 );
 		$after      = self::delete_after( $user_id );
 		$status     = 'none';
 		if ( $after ) {
@@ -198,7 +206,8 @@ class Privacy {
 	 */
 	public static function start_wait( $request_id ): void {
 		$request_id = (int) $request_id;
-		$user       = self::member_to_delete( $request_id );
+		// At confirmation the request's email must still be the member's own: the link went to that address.
+		$user = self::member_to_delete( $request_id, 0, true );
 		if ( ! $user || self::delete_after( (int) $user->ID ) ) {
 			return;
 		}
@@ -416,30 +425,39 @@ class Privacy {
 	}
 
 	/**
-	 * The member's open erasure request (pending or confirmed), newest first.
+	 * The member's open erasure request (pending or confirmed): first one that names them by user id (found even after
+	 * an email change), then one for their current email that names nobody (filed by the site owner, or by 2.2.2).
+	 * A request naming another member is never returned, so it is never rewritten for this one.
 	 *
-	 * @param string $email        Member email.
-	 * @param bool   $flagged_only Only one the member filed with "Delete my account".
+	 * @param \WP_User $user         The member.
+	 * @param bool     $flagged_only Only one the member filed with "Delete my account".
 	 * @return int Request id, or 0.
 	 */
-	private static function open_request_id( string $email, bool $flagged_only = false ): int {
-		if ( '' === $email ) {
-			return 0;
-		}
-		$found = get_posts(
+	private static function open_request_id( \WP_User $user, bool $flagged_only = false ): int {
+		global $wpdb;
+		$uid = (int) $user->ID;
+		// Request data is stored as JSON in post_content; user_request posts are few, so the LIKE is a short scan,
+		// and the exact id is checked below.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$own   = $uid ? $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'user_request' AND post_name = 'remove_personal_data' AND post_status IN ('request-pending','request-confirmed') AND post_content LIKE %s ORDER BY ID DESC LIMIT 10", '%' . $wpdb->esc_like( '"' . self::REQUEST_USER_KEY . '":' . $uid ) . '%' ) ) : array();
+		$email = '' !== (string) $user->user_email ? get_posts(
 			array(
 				'post_type'      => 'user_request',
 				'post_name__in'  => array( 'remove_personal_data' ),
-				'title'          => $email,
+				'title'          => (string) $user->user_email,
 				'post_status'    => array( 'request-pending', 'request-confirmed' ),
 				'fields'         => 'ids',
 				'posts_per_page' => 5,
 				'no_found_rows'  => true,
 			)
-		);
-		foreach ( $found as $id ) {
+		) : array();
+		foreach ( array_merge( (array) $own, (array) $email ) as $id ) {
 			$request = wp_get_user_request( (int) $id );
-			if ( $request && ( ! $flagged_only || ! empty( $request->request_data[ self::APP_DELETE_FLAG ] ) ) ) {
+			if ( ! $request || ( $flagged_only && empty( $request->request_data[ self::APP_DELETE_FLAG ] ) ) ) {
+				continue;
+			}
+			$named = (int) ( $request->request_data[ self::REQUEST_USER_KEY ] ?? 0 );
+			if ( $named === $uid || ( ! $named && strtolower( (string) $request->email ) === strtolower( (string) $user->user_email ) ) ) {
 				return (int) $id;
 			}
 		}
@@ -447,13 +465,38 @@ class Privacy {
 	}
 
 	/**
+	 * When a member's email changes, drop their unconfirmed "Delete my account" requests: the confirmation link went
+	 * to the old address. A confirmed one stays (the wait has started; it is matched by user id).
+	 *
+	 * @param int      $user_id  The member.
+	 * @param \WP_User $old_data The user before the change.
+	 */
+	public static function drop_pending_on_email_change( $user_id, $old_data ): void {
+		$user = get_userdata( (int) $user_id );
+		if ( ! $user || ! $old_data instanceof \WP_User || strtolower( (string) $old_data->user_email ) === strtolower( (string) $user->user_email ) ) {
+			return;
+		}
+		$old             = clone $user;
+		$old->user_email = $old_data->user_email;
+		for ( $i = 0; $i < 10; $i++ ) {
+			$request_id = self::open_request_id( $old, true );
+			if ( ! $request_id || 'request-pending' !== get_post_status( $request_id ) ) {
+				return;
+			}
+			wp_delete_post( $request_id, true );
+		}
+	}
+
+	/**
 	 * The member a confirmed "Delete my account" request is about, or null when it must not finish on its own (not
 	 * confirmed, filed by the site owner, no such member, or an administrator).
 	 *
-	 * @param int $request_id  The user_request post.
-	 * @param int $expect_user When set, null unless the request is this member's.
+	 * @param int  $request_id  The user_request post.
+	 * @param int  $expect_user When set, null unless the request is this member's.
+	 * @param bool $same_email  At confirmation: null unless the request's email is still the member's own. After the
+	 *                          wait has started the request is matched by user id alone.
 	 */
-	private static function member_to_delete( int $request_id, int $expect_user = 0 ): ?\WP_User {
+	private static function member_to_delete( int $request_id, int $expect_user = 0, bool $same_email = false ): ?\WP_User {
 		$request = wp_get_user_request( $request_id );
 		if ( ! $request || 'remove_personal_data' !== $request->action_name || 'request-confirmed' !== $request->status || empty( $request->request_data[ self::APP_DELETE_FLAG ] ) ) {
 			return null;
@@ -462,6 +505,9 @@ class Privacy {
 		$stored = (int) ( $request->request_data[ self::REQUEST_USER_KEY ] ?? 0 );
 		$user   = $stored ? get_userdata( $stored ) : get_user_by( 'email', $request->email );
 		if ( ! $user || ( $expect_user && (int) $user->ID !== $expect_user ) ) {
+			return null;
+		}
+		if ( $same_email && strtolower( (string) $user->user_email ) !== strtolower( (string) $request->email ) ) {
 			return null;
 		}
 		return user_can( $user, 'manage_options' ) ? null : $user;
