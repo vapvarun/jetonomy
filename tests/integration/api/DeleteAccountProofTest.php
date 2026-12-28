@@ -191,4 +191,49 @@ class DeleteAccountProofTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'cancelled', $this->mails[0]['subject'] );
 		$this->assertStringContainsString( "If this wasn't you, change your password: " . wp_lostpassword_url(), $this->mails[0]['message'] );
 	}
+
+	/** A paused member's app signs out by revoking its application password through core: never refused. */
+	public function test_a_paused_member_can_revoke_their_app_password(): void {
+		add_filter( 'wp_is_application_passwords_available', '__return_true' );
+		$uid = $this->member();
+		[ , $app ] = \WP_Application_Passwords::create_new_application_password( $uid, array( 'name' => 'phone' ) );
+		$this->ask( $uid, array( 'password' => 'right-horse-battery' ) );
+		$this->assertTrue( Privacy::is_paused( $uid ) );
+
+		wp_set_current_user( $uid );
+		$r = rest_get_server()->dispatch( new WP_REST_Request( 'DELETE', '/wp/v2/users/me/application-passwords/' . $app['uuid'] ) );
+		$this->assertSame( 200, $r->get_status(), wp_json_encode( $r->get_data() ) );
+		$this->assertNull( \WP_Application_Passwords::get_user_application_password( $uid, $app['uuid'] ) );
+	}
+
+	/** Erase Personal Data pressed during the wait does not delete early: done, with the date. */
+	public function test_erase_personal_data_waits_for_a_members_own_deletion(): void {
+		global $wpdb;
+		$uid = $this->member();
+		$this->ask( $uid, array( 'password' => 'right-horse-battery' ) );
+		$wpdb->insert( \Jetonomy\table( 'notifications' ), array( 'user_id' => $uid, 'type' => 'qa', 'created_at' => '2026-12-29 00:00:00' ) );
+
+		$eraser = apply_filters( 'wp_privacy_personal_data_erasers', array() )['jetonomy']['callback'];
+		$out    = call_user_func( $eraser, get_userdata( $uid )->user_email, 1 );
+		$this->assertTrue( $out['done'] );
+		$this->assertSame( 0, $out['items_removed'] );
+		$this->assertStringContainsString( wp_date( 'Y', Privacy::delete_after( $uid ) ), implode( ' ', $out['messages'] ) );
+		$this->assertSame( '1', (string) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . \Jetonomy\table( 'notifications' ) . ' WHERE user_id = %d', $uid ) ) );
+	}
+
+	/** A request the owner completed during the wait still ends in deleting the account, never in unpausing it. */
+	public function test_the_job_deletes_the_account_when_the_owner_completed_the_request_early(): void {
+		add_filter( 'jetonomy_account_delete_wait', '__return_zero' );
+		$uid = $this->member();
+		[ , $data ] = $this->ask( $uid, array( 'password' => 'right-horse-battery' ) );
+		$this->assertTrue( Privacy::is_paused( $uid ) );
+		require_once ABSPATH . 'wp-admin/includes/privacy-tools.php';
+		_wp_privacy_completed_request( (int) $data['request_id'] );
+
+		for ( $i = 0; $i < 20 && get_userdata( $uid ); $i++ ) {
+			do_action( Privacy::ERASE_HOOK, $uid, get_current_blog_id() );
+		}
+		clean_user_cache( $uid );
+		$this->assertFalse( get_userdata( $uid ), 'the account is deleted, not handed back without its content' );
+	}
 }

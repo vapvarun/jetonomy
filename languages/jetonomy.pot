@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-28T19:33:53+00:00\n"
+"POT-Creation-Date: 2026-12-28T19:42:29+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -912,8 +912,8 @@ msgstr ""
 #: includes/admin/views/replies.php:321
 #: includes/admin/views/replies.php:343
 #: includes/admin/views/revisions.php:120
-#: includes/class-privacy.php:1152
-#: includes/class-privacy.php:1199
+#: includes/class-privacy.php:1154
+#: includes/class-privacy.php:1201
 #: templates/partials/schedule-fields.php:33
 msgid "Date"
 msgstr ""
@@ -927,7 +927,7 @@ msgstr ""
 #: includes/admin/views/spaces.php:57
 #: includes/admin/views/spaces.php:246
 #: includes/admin/views/users.php:286
-#: includes/class-privacy.php:1004
+#: includes/class-privacy.php:1006
 #: templates/views/new-space.php:79
 #: templates/views/space-edit.php:156
 msgid "Type"
@@ -1168,8 +1168,8 @@ msgstr ""
 #: includes/admin/class-admin.php:189
 #: includes/admin/class-admin.php:190
 #: includes/admin/views/moderation.php:225
-#: includes/class-privacy.php:1148
-#: includes/class-privacy.php:1195
+#: includes/class-privacy.php:1150
+#: includes/class-privacy.php:1197
 #: templates/partials/compose-fields.php:137
 msgid "Content"
 msgstr ""
@@ -1739,7 +1739,7 @@ msgstr ""
 #: includes/admin/views/space-edit.php:89
 #: includes/admin/views/spaces.php:34
 #: includes/admin/views/spaces.php:241
-#: includes/class-privacy.php:1144
+#: includes/class-privacy.php:1146
 #: templates/partials/compose-fields.php:80
 msgid "Title"
 msgstr ""
@@ -2571,7 +2571,7 @@ msgstr ""
 #: includes/admin/views/dashboard.php:135
 #: includes/admin/views/dashboard.php:179
 #: includes/admin/views/settings.php:813
-#: includes/class-privacy.php:1020
+#: includes/class-privacy.php:1022
 msgid "Action"
 msgstr ""
 
@@ -3711,7 +3711,7 @@ msgstr ""
 #: includes/admin/views/settings.php:557
 #: includes/admin/views/users.php:145
 #: includes/class-abilities.php:412
-#: includes/class-privacy.php:1093
+#: includes/class-privacy.php:1095
 #: includes/integrations/class-buddypress.php:1275
 #: templates/views/user-profile.php:280
 msgid "Reputation"
@@ -5236,7 +5236,7 @@ msgstr ""
 
 #: includes/admin/views/space-edit.php:505
 #: includes/admin/views/users.php:141
-#: includes/class-privacy.php:1089
+#: includes/class-privacy.php:1091
 msgid "Trust Level"
 msgstr ""
 
@@ -5517,7 +5517,7 @@ msgid "Pending Join Requests (%d)"
 msgstr ""
 
 #: includes/admin/views/space-edit.php:903
-#: includes/class-privacy.php:1005
+#: includes/class-privacy.php:1007
 #: templates/views/user-profile.php:173
 #: templates/views/user-profile.php:181
 msgid "Message"
@@ -7655,177 +7655,183 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: the singular Topic label, lowercase.
-#: includes/class-privacy.php:674
+#: includes/class-privacy.php:676
 #, php-format
 msgid "Jetonomy sets no cookies on community pages. It counts %s views with the storage described below."
 msgstr ""
 
 #. translators: %s: the singular Topic label, lowercase.
-#: includes/class-privacy.php:675
+#: includes/class-privacy.php:677
 msgid "Suggested text:"
 msgstr ""
 
 #. translators: 1: the singular Topic label, lowercase.
-#: includes/class-privacy.php:676
+#: includes/class-privacy.php:678
 #, php-format
 msgid "When you open a discussion %1$s in our community, your browser notes the %1$s ID in session storage, which is cleared when you close the tab, so reloading the %1$s does not count as a new view. To stop a view from being counted twice, our server also keeps a one-way hash of your IP address and the %1$s ID for 30 minutes. Neither is used for tracking or advertising."
 msgstr ""
 
 #. translators: 1: the plural Topic label, lowercase, 2: the plural Reply label, lowercase.
-#: includes/class-privacy.php:678
+#: includes/class-privacy.php:680
 #, php-format
 msgid "If you have an account, the %1$s, %2$s, votes, reactions, follows and profile details you add to the community are stored with your account. You can request an export or erasure of this data."
 msgstr ""
 
-#: includes/class-privacy.php:844
-#: includes/class-privacy.php:1073
+#: includes/class-privacy.php:846
+#: includes/class-privacy.php:1075
 msgid "Jetonomy Profile"
 msgstr ""
 
-#: includes/class-privacy.php:848
-#: includes/class-privacy.php:1140
+#: includes/class-privacy.php:850
+#: includes/class-privacy.php:1142
 msgid "Jetonomy Posts"
 msgstr ""
 
 #. translators: %s: the plural Reply label.
-#: includes/class-privacy.php:852
-#: includes/class-privacy.php:1191
+#: includes/class-privacy.php:854
+#: includes/class-privacy.php:1193
 #, php-format
 msgid "Jetonomy %s"
 msgstr ""
 
-#: includes/class-privacy.php:858
-#: includes/class-privacy.php:953
+#: includes/class-privacy.php:860
+#: includes/class-privacy.php:955
 msgid "Jetonomy Bookmarks"
 msgstr ""
 
-#: includes/class-privacy.php:862
-#: includes/class-privacy.php:969
+#: includes/class-privacy.php:864
+#: includes/class-privacy.php:971
 msgid "Jetonomy Votes"
 msgstr ""
 
-#: includes/class-privacy.php:866
-#: includes/class-privacy.php:985
+#: includes/class-privacy.php:868
+#: includes/class-privacy.php:987
 msgid "Jetonomy Subscriptions"
 msgstr ""
 
-#: includes/class-privacy.php:870
-#: includes/class-privacy.php:1000
+#: includes/class-privacy.php:872
+#: includes/class-privacy.php:1002
 msgid "Jetonomy Notifications"
 msgstr ""
 
-#: includes/class-privacy.php:874
-#: includes/class-privacy.php:1016
+#: includes/class-privacy.php:876
+#: includes/class-privacy.php:1018
 msgid "Jetonomy Activity Log"
 msgstr ""
 
-#: includes/class-privacy.php:878
-#: includes/class-privacy.php:1033
+#: includes/class-privacy.php:880
+#: includes/class-privacy.php:1035
 msgid "Jetonomy Blocked Users"
 msgstr ""
 
-#: includes/class-privacy.php:957
+#: includes/class-privacy.php:959
 msgid "Post ID"
 msgstr ""
 
-#: includes/class-privacy.php:958
+#: includes/class-privacy.php:960
 msgid "Bookmarked At"
 msgstr ""
 
-#: includes/class-privacy.php:973
+#: includes/class-privacy.php:975
 msgid "On (object ID)"
 msgstr ""
 
 #. translators: %s: topic and reply labels, e.g. "topics and replies".
-#: includes/class-privacy.php:974
+#: includes/class-privacy.php:976
 #: includes/notifications/class-notifier.php:1936
 #: includes/permissions/class-capabilities.php:360
 msgid "Vote"
 msgstr ""
 
-#: includes/class-privacy.php:975
+#: includes/class-privacy.php:977
 msgid "Voted At"
 msgstr ""
 
-#: includes/class-privacy.php:989
+#: includes/class-privacy.php:991
 msgid "Subscribed To (object ID)"
 msgstr ""
 
-#: includes/class-privacy.php:990
+#: includes/class-privacy.php:992
 msgid "Since"
 msgstr ""
 
-#: includes/class-privacy.php:1006
+#: includes/class-privacy.php:1008
 msgid "Received"
 msgstr ""
 
-#: includes/class-privacy.php:1021
+#: includes/class-privacy.php:1023
 msgid "Object Type"
 msgstr ""
 
-#: includes/class-privacy.php:1022
+#: includes/class-privacy.php:1024
 msgid "Object ID"
 msgstr ""
 
-#: includes/class-privacy.php:1023
+#: includes/class-privacy.php:1025
 msgid "At"
 msgstr ""
 
-#: includes/class-privacy.php:1037
+#: includes/class-privacy.php:1039
 msgid "Blocked User ID"
 msgstr ""
 
-#: includes/class-privacy.php:1038
+#: includes/class-privacy.php:1040
 msgid "Blocked At"
 msgstr ""
 
-#: includes/class-privacy.php:1046
+#: includes/class-privacy.php:1048
 msgid "Jetonomy Data"
 msgstr ""
 
-#: includes/class-privacy.php:1077
+#: includes/class-privacy.php:1079
 msgid "Display Name"
 msgstr ""
 
-#: includes/class-privacy.php:1084
+#: includes/class-privacy.php:1086
 #: templates/views/edit-profile.php:140
 msgid "Bio"
 msgstr ""
 
-#: includes/class-privacy.php:1097
+#: includes/class-privacy.php:1099
 msgid "Post Count"
 msgstr ""
 
 #. translators: %s: the singular Reply label.
-#: includes/class-privacy.php:1101
+#: includes/class-privacy.php:1103
 #, php-format
 msgid "%s Count"
 msgstr ""
 
+#. translators: %s: date.
+#: includes/class-privacy.php:1281
+#, php-format
+msgid "Jetonomy: the person asked to delete their own account; this data is deleted with it on %s."
+msgstr ""
+
 #. translators: 1: the plural Topic label, 2: the plural Reply label, lowercase.
-#: includes/class-privacy.php:1290
+#: includes/class-privacy.php:1308
 #, php-format
 msgid "Jetonomy: %1$s and %2$s deleted. Personal data deleted."
 msgstr ""
 
 #. translators: 1: the plural Topic label, 2: the plural Reply label, lowercase.
-#: includes/class-privacy.php:1290
+#: includes/class-privacy.php:1308
 #, php-format
 msgid "Jetonomy: %1$s and %2$s anonymized. Personal data deleted."
 msgstr ""
 
-#: includes/class-privacy.php:1893
+#: includes/class-privacy.php:1913
 msgid "Jetonomy community data"
 msgstr ""
 
 #. translators: 1: plural Topic label, lowercase. 2: plural Reply label, lowercase. 3: plural Space label, lowercase. 4: singular Topic label, lowercase.
-#: includes/class-privacy.php:1900
+#: includes/class-privacy.php:1920
 #, php-format
 msgid "Their %1$s and %2$s stay and show as \"Deleted account\". Votes, follows, bookmarks, notifications, memberships and profile are erased in the background, so a large account may take a few minutes. A %3$s they own passes to another admin and is archived if nobody is left to run it."
 msgstr ""
 
 #. translators: 1: plural Topic label, lowercase. 2: plural Reply label, lowercase. 3: plural Space label, lowercase. 4: singular Topic label, lowercase.
-#: includes/class-privacy.php:1900
+#: includes/class-privacy.php:1920
 #, php-format
 msgid "Their %1$s and %2$s are deleted, with the %2$s under a deleted %4$s, and so are their votes, follows, bookmarks, notifications, memberships and profile, in the background, so a large account may take a few minutes. A %3$s they own passes to another admin and is archived if nobody is left to run it."
 msgstr ""
