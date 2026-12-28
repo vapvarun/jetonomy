@@ -937,7 +937,9 @@ class Privacy {
 	}
 
 	/**
-	 * True while the member has an open "Delete my account" request (filed by request_account_deletion()).
+	 * True while the member has a confirmed "Delete my account" request (filed by request_account_deletion()). Only a
+	 * confirmed one: the email link is the member's consent, and a pending request must not change what another delete
+	 * path does to their content.
 	 *
 	 * @param int $uid The member.
 	 */
@@ -946,20 +948,20 @@ class Privacy {
 		if ( ! $user || '' === (string) $user->user_email ) {
 			return false;
 		}
-		$open = get_posts(
+		$confirmed = get_posts(
 			array(
 				'post_type'      => 'user_request',
 				'post_name__in'  => array( 'remove_personal_data' ),
 				'title'          => (string) $user->user_email,
-				'post_status'    => array( 'request-pending', 'request-confirmed' ),
+				'post_status'    => array( 'request-confirmed' ),
 				'fields'         => 'ids',
 				'posts_per_page' => 5,
 				'no_found_rows'  => true,
 			)
 		);
-		foreach ( $open as $request_id ) {
+		foreach ( $confirmed as $request_id ) {
 			$request = wp_get_user_request( (int) $request_id );
-			if ( $request && ! empty( $request->request_data[ self::APP_DELETE_FLAG ] ) ) {
+			if ( $request && 'remove_personal_data' === $request->action_name && 'request-confirmed' === $request->status && ! empty( $request->request_data[ self::APP_DELETE_FLAG ] ) ) {
 				return true;
 			}
 		}
