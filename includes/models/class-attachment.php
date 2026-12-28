@@ -432,6 +432,27 @@ class Attachment {
 	}
 
 	/**
+	 * Delete a member's community uploads, file and all: media they uploaded through Jetonomy (META_ORIGIN or
+	 * META_FLAG) or that is linked to forum content. Used when their content is deleted, so a self-deleting member's
+	 * forum files are not handed to the administrator with their site content. Bounded so the paged job drains it.
+	 *
+	 * @param int $user_id Member being deleted.
+	 * @param int $limit   Max media items this call.
+	 * @return int Media items deleted.
+	 */
+	public static function delete_uploads_by( int $user_id, int $limit ): int {
+		global $wpdb;
+		$table = static::table();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$ids  = $wpdb->get_col( $wpdb->prepare( "SELECT p.ID FROM {$wpdb->posts} p WHERE p.post_author = %d AND p.post_type = 'attachment' AND ( p.ID IN ( SELECT attachment_id FROM {$table} ) OR EXISTS ( SELECT 1 FROM {$wpdb->postmeta} m WHERE m.post_id = p.ID AND m.meta_key IN ( %s, %s ) ) ) LIMIT %d", $user_id, \Jetonomy\Media_Library::META_ORIGIN, \Jetonomy\Media_Library::META_FLAG, $limit ) );
+		$gone = 0;
+		foreach ( array_map( 'intval', (array) $ids ) as $id ) {
+			$gone += wp_delete_attachment( $id, true ) ? 1 : 0;
+		}
+		return $gone;
+	}
+
+	/**
 	 * Delete link rows whose WP attachment no longer exists (a media-library
 	 * delete that bypassed the cascade). Deletes no files.
 	 *

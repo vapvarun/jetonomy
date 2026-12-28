@@ -135,7 +135,7 @@ class AccountPauseReviewTest extends WP_UnitTestCase {
 	}
 
 	// An author who deletes their own account keeps their WordPress posts on the site, owned by the first admin;
-	// their community content is gone.
+	// their community content and forum uploads are gone.
 	public function test_self_delete_hands_site_content_to_the_first_admin(): void {
 		$author = self::factory()->user->create( array( 'role' => 'author' ) );
 		$page   = self::factory()->post->create( array( 'post_author' => $author ) );
@@ -148,6 +148,12 @@ class AccountPauseReviewTest extends WP_UnitTestCase {
 				'status'    => 'publish',
 			)
 		);
+		// A forum upload (Jetonomy marks its origin) goes with the account, file and all; it is not handed over.
+		$upload = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
+		wp_update_post( array( 'ID' => $upload, 'post_author' => $author ) );
+		update_post_meta( $upload, \Jetonomy\Media_Library::META_ORIGIN, 'upload' );
+		$file = get_attached_file( $upload );
+		$this->assertFileExists( $file );
 		$heir   = Space::fallback_owner( $author );
 		$this->assertGreaterThan( 0, $heir );
 
@@ -165,5 +171,7 @@ class AccountPauseReviewTest extends WP_UnitTestCase {
 		$this->assertNotNull( get_post( $page ), 'their WordPress post survives' );
 		$this->assertSame( $heir, (int) get_post( $page )->post_author );
 		$this->assertNull( Post::find( $topic ), 'their community content is gone' );
+		$this->assertNull( get_post( $upload ), 'their forum upload is deleted, not handed over' );
+		$this->assertFileDoesNotExist( $file );
 	}
 }

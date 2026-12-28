@@ -1433,8 +1433,13 @@ class Privacy {
 			}
 			$work += $this->batch_anonymize_author( $authored, $uid, $batch );
 		}
-		// The files on kept content follow it: kept, uploader cleared. Deleted content's files go with the account.
-		if ( ! $deleting ) {
+		// The files on kept content follow it: kept, uploader cleared. Deleted content's files are deleted here, before
+		// the account goes: wp_delete_user() hands what is left to the site administrator.
+		if ( $deleting ) {
+			$n        = Models\Attachment::delete_uploads_by( $uid, $batch );
+			$work    += $n;
+			$removed += $n;
+		} else {
 			$work += Models\Attachment::anonymize_uploader( $uid, $batch );
 		}
 
