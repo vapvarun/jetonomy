@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-28T19:23:56+00:00\n"
+"POT-Creation-Date: 2026-12-28T19:33:53+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -880,8 +880,8 @@ msgid "Deleted on"
 msgstr ""
 
 #: includes/admin/class-account-deletions.php:134
-#: templates/views/edit-profile.php:75
-#: templates/views/edit-profile.php:80
+#: templates/views/edit-profile.php:76
+#: templates/views/edit-profile.php:81
 msgid "Cancel deletion"
 msgstr ""
 
@@ -912,8 +912,8 @@ msgstr ""
 #: includes/admin/views/replies.php:321
 #: includes/admin/views/replies.php:343
 #: includes/admin/views/revisions.php:120
-#: includes/class-privacy.php:1148
-#: includes/class-privacy.php:1195
+#: includes/class-privacy.php:1152
+#: includes/class-privacy.php:1199
 #: templates/partials/schedule-fields.php:33
 msgid "Date"
 msgstr ""
@@ -927,7 +927,7 @@ msgstr ""
 #: includes/admin/views/spaces.php:57
 #: includes/admin/views/spaces.php:246
 #: includes/admin/views/users.php:286
-#: includes/class-privacy.php:1000
+#: includes/class-privacy.php:1004
 #: templates/views/new-space.php:79
 #: templates/views/space-edit.php:156
 msgid "Type"
@@ -1168,8 +1168,8 @@ msgstr ""
 #: includes/admin/class-admin.php:189
 #: includes/admin/class-admin.php:190
 #: includes/admin/views/moderation.php:225
-#: includes/class-privacy.php:1144
-#: includes/class-privacy.php:1191
+#: includes/class-privacy.php:1148
+#: includes/class-privacy.php:1195
 #: templates/partials/compose-fields.php:137
 msgid "Content"
 msgstr ""
@@ -1739,7 +1739,7 @@ msgstr ""
 #: includes/admin/views/space-edit.php:89
 #: includes/admin/views/spaces.php:34
 #: includes/admin/views/spaces.php:241
-#: includes/class-privacy.php:1140
+#: includes/class-privacy.php:1144
 #: templates/partials/compose-fields.php:80
 msgid "Title"
 msgstr ""
@@ -2112,8 +2112,8 @@ msgstr ""
 #: templates/partials/compose-fields.php:216
 #: templates/partials/composer.php:104
 #: templates/views/connect-app.php:139
-#: templates/views/edit-profile.php:198
-#: templates/views/edit-profile.php:375
+#: templates/views/edit-profile.php:199
+#: templates/views/edit-profile.php:376
 #: templates/views/new-space.php:175
 #: templates/views/space-edit.php:277
 #: assets/js/jetonomy-modals.js:41
@@ -2198,7 +2198,7 @@ msgstr ""
 #: includes/class-abilities.php:2576
 #: includes/class-author.php:77
 #: templates/partials/moderation/flag-card.php:69
-#: templates/views/edit-profile.php:323
+#: templates/views/edit-profile.php:324
 #: templates/views/moderation.php:364
 #: templates/views/moderation.php:573
 msgid "Deleted account"
@@ -2571,7 +2571,7 @@ msgstr ""
 #: includes/admin/views/dashboard.php:135
 #: includes/admin/views/dashboard.php:179
 #: includes/admin/views/settings.php:813
-#: includes/class-privacy.php:1016
+#: includes/class-privacy.php:1020
 msgid "Action"
 msgstr ""
 
@@ -3161,7 +3161,7 @@ msgstr ""
 
 #: includes/admin/views/revisions.php:222
 #: templates/partials/pagination-nav.php:41
-#: templates/views/edit-profile.php:353
+#: templates/views/edit-profile.php:354
 #: templates/views/space-members.php:361
 #: templates/views/space-members.php:578
 #: templates/views/subscriptions.php:144
@@ -3196,7 +3196,7 @@ msgstr ""
 #: includes/admin/views/settings.php:959
 #: includes/class-abilities.php:413
 #: includes/class-blocks.php:956
-#: templates/views/edit-profile.php:235
+#: templates/views/edit-profile.php:236
 #: templates/views/subscriptions.php:44
 msgid "Email"
 msgstr ""
@@ -3711,7 +3711,7 @@ msgstr ""
 #: includes/admin/views/settings.php:557
 #: includes/admin/views/users.php:145
 #: includes/class-abilities.php:412
-#: includes/class-privacy.php:1089
+#: includes/class-privacy.php:1093
 #: includes/integrations/class-buddypress.php:1275
 #: templates/views/user-profile.php:280
 msgid "Reputation"
@@ -4087,7 +4087,7 @@ msgstr ""
 
 #: includes/admin/views/settings.php:936
 #: includes/admin/views/settings.php:952
-#: templates/views/edit-profile.php:234
+#: templates/views/edit-profile.php:235
 #: templates/views/subscriptions.php:43
 msgid "Web"
 msgstr ""
@@ -5236,7 +5236,7 @@ msgstr ""
 
 #: includes/admin/views/space-edit.php:505
 #: includes/admin/views/users.php:141
-#: includes/class-privacy.php:1085
+#: includes/class-privacy.php:1089
 msgid "Trust Level"
 msgstr ""
 
@@ -5517,7 +5517,7 @@ msgid "Pending Join Requests (%d)"
 msgstr ""
 
 #: includes/admin/views/space-edit.php:903
-#: includes/class-privacy.php:1001
+#: includes/class-privacy.php:1005
 #: templates/views/user-profile.php:173
 #: templates/views/user-profile.php:181
 msgid "Message"
@@ -7403,7 +7403,7 @@ msgstr ""
 #: includes/class-template-loader.php:1524
 #: templates/partials/header.php:119
 #: templates/partials/header.php:127
-#: templates/views/edit-profile.php:89
+#: templates/views/edit-profile.php:90
 #: templates/views/notifications.php:39
 #: templates/views/notifications.php:144
 msgid "Notifications"
@@ -7618,34 +7618,36 @@ msgstr ""
 msgid "Your account deletion was cancelled and your account is back to normal."
 msgstr ""
 
-#: includes/class-privacy.php:244
-msgid "If this wasn't you, change your password."
+#. translators: %s: link to set a new password.
+#: includes/class-privacy.php:246
+#, php-format
+msgid "If this wasn't you, change your password: %s"
 msgstr ""
 
 #. translators: 1: site name, 2: date.
-#: includes/class-privacy.php:308
+#: includes/class-privacy.php:312
 #, php-format
 msgid "[%1$s] Your account will be deleted on %2$s"
 msgstr ""
 
 #. translators: %s: link to the member's Edit Profile page.
-#: includes/class-privacy.php:314
+#: includes/class-privacy.php:318
 #, php-format
 msgid "Didn't ask for this, or changed your mind? Cancel deletion here: %s"
 msgstr ""
 
-#: includes/class-privacy.php:429
+#: includes/class-privacy.php:433
 msgid "Your account is waiting to be deleted, so it can't post or change anything. Cancel the deletion in Settings to use it again."
 msgstr ""
 
 #. translators: 1: date, 2: plural Topic label, lowercase, 3: plural Reply label, lowercase.
-#: includes/class-privacy.php:503
+#: includes/class-privacy.php:507
 #, php-format
 msgid "Your account will be deleted on %1$s, with everything you posted: your %2$s, %3$s, votes, files and any private messages you sent. Until then it is paused: you can't post, and others can't see your profile or posts. Changed your mind? Choose Cancel deletion in the app's Settings or on your Edit Profile page before that date."
 msgstr ""
 
 #. translators: 1: number of days, 2: plural Topic label, lowercase, 3: plural Reply label, lowercase.
-#: includes/class-privacy.php:507
+#: includes/class-privacy.php:511
 #, php-format
 msgid "After you confirm, your account is paused and deleted %1$d day later, with everything you posted: your %2$s, %3$s, votes, files and any private messages you sent. You can cancel any time before then in the app's Settings or on your Edit Profile page."
 msgid_plural "After you confirm, your account is paused and deleted %1$d days later, with everything you posted: your %2$s, %3$s, votes, files and any private messages you sent. You can cancel any time before then in the app's Settings or on your Edit Profile page."
@@ -7653,177 +7655,177 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: the singular Topic label, lowercase.
-#: includes/class-privacy.php:670
+#: includes/class-privacy.php:674
 #, php-format
 msgid "Jetonomy sets no cookies on community pages. It counts %s views with the storage described below."
 msgstr ""
 
 #. translators: %s: the singular Topic label, lowercase.
-#: includes/class-privacy.php:671
+#: includes/class-privacy.php:675
 msgid "Suggested text:"
 msgstr ""
 
 #. translators: 1: the singular Topic label, lowercase.
-#: includes/class-privacy.php:672
+#: includes/class-privacy.php:676
 #, php-format
 msgid "When you open a discussion %1$s in our community, your browser notes the %1$s ID in session storage, which is cleared when you close the tab, so reloading the %1$s does not count as a new view. To stop a view from being counted twice, our server also keeps a one-way hash of your IP address and the %1$s ID for 30 minutes. Neither is used for tracking or advertising."
 msgstr ""
 
 #. translators: 1: the plural Topic label, lowercase, 2: the plural Reply label, lowercase.
-#: includes/class-privacy.php:674
+#: includes/class-privacy.php:678
 #, php-format
 msgid "If you have an account, the %1$s, %2$s, votes, reactions, follows and profile details you add to the community are stored with your account. You can request an export or erasure of this data."
 msgstr ""
 
-#: includes/class-privacy.php:840
-#: includes/class-privacy.php:1069
+#: includes/class-privacy.php:844
+#: includes/class-privacy.php:1073
 msgid "Jetonomy Profile"
 msgstr ""
 
-#: includes/class-privacy.php:844
-#: includes/class-privacy.php:1136
+#: includes/class-privacy.php:848
+#: includes/class-privacy.php:1140
 msgid "Jetonomy Posts"
 msgstr ""
 
 #. translators: %s: the plural Reply label.
-#: includes/class-privacy.php:848
-#: includes/class-privacy.php:1187
+#: includes/class-privacy.php:852
+#: includes/class-privacy.php:1191
 #, php-format
 msgid "Jetonomy %s"
 msgstr ""
 
-#: includes/class-privacy.php:854
-#: includes/class-privacy.php:949
+#: includes/class-privacy.php:858
+#: includes/class-privacy.php:953
 msgid "Jetonomy Bookmarks"
 msgstr ""
 
-#: includes/class-privacy.php:858
-#: includes/class-privacy.php:965
+#: includes/class-privacy.php:862
+#: includes/class-privacy.php:969
 msgid "Jetonomy Votes"
 msgstr ""
 
-#: includes/class-privacy.php:862
-#: includes/class-privacy.php:981
+#: includes/class-privacy.php:866
+#: includes/class-privacy.php:985
 msgid "Jetonomy Subscriptions"
 msgstr ""
 
-#: includes/class-privacy.php:866
-#: includes/class-privacy.php:996
+#: includes/class-privacy.php:870
+#: includes/class-privacy.php:1000
 msgid "Jetonomy Notifications"
 msgstr ""
 
-#: includes/class-privacy.php:870
-#: includes/class-privacy.php:1012
+#: includes/class-privacy.php:874
+#: includes/class-privacy.php:1016
 msgid "Jetonomy Activity Log"
 msgstr ""
 
-#: includes/class-privacy.php:874
-#: includes/class-privacy.php:1029
+#: includes/class-privacy.php:878
+#: includes/class-privacy.php:1033
 msgid "Jetonomy Blocked Users"
 msgstr ""
 
-#: includes/class-privacy.php:953
+#: includes/class-privacy.php:957
 msgid "Post ID"
 msgstr ""
 
-#: includes/class-privacy.php:954
+#: includes/class-privacy.php:958
 msgid "Bookmarked At"
 msgstr ""
 
-#: includes/class-privacy.php:969
+#: includes/class-privacy.php:973
 msgid "On (object ID)"
 msgstr ""
 
 #. translators: %s: topic and reply labels, e.g. "topics and replies".
-#: includes/class-privacy.php:970
+#: includes/class-privacy.php:974
 #: includes/notifications/class-notifier.php:1936
 #: includes/permissions/class-capabilities.php:360
 msgid "Vote"
 msgstr ""
 
-#: includes/class-privacy.php:971
+#: includes/class-privacy.php:975
 msgid "Voted At"
 msgstr ""
 
-#: includes/class-privacy.php:985
+#: includes/class-privacy.php:989
 msgid "Subscribed To (object ID)"
 msgstr ""
 
-#: includes/class-privacy.php:986
+#: includes/class-privacy.php:990
 msgid "Since"
 msgstr ""
 
-#: includes/class-privacy.php:1002
+#: includes/class-privacy.php:1006
 msgid "Received"
 msgstr ""
 
-#: includes/class-privacy.php:1017
+#: includes/class-privacy.php:1021
 msgid "Object Type"
 msgstr ""
 
-#: includes/class-privacy.php:1018
+#: includes/class-privacy.php:1022
 msgid "Object ID"
 msgstr ""
 
-#: includes/class-privacy.php:1019
+#: includes/class-privacy.php:1023
 msgid "At"
 msgstr ""
 
-#: includes/class-privacy.php:1033
+#: includes/class-privacy.php:1037
 msgid "Blocked User ID"
 msgstr ""
 
-#: includes/class-privacy.php:1034
+#: includes/class-privacy.php:1038
 msgid "Blocked At"
 msgstr ""
 
-#: includes/class-privacy.php:1042
+#: includes/class-privacy.php:1046
 msgid "Jetonomy Data"
 msgstr ""
 
-#: includes/class-privacy.php:1073
+#: includes/class-privacy.php:1077
 msgid "Display Name"
 msgstr ""
 
-#: includes/class-privacy.php:1080
-#: templates/views/edit-profile.php:139
+#: includes/class-privacy.php:1084
+#: templates/views/edit-profile.php:140
 msgid "Bio"
 msgstr ""
 
-#: includes/class-privacy.php:1093
+#: includes/class-privacy.php:1097
 msgid "Post Count"
 msgstr ""
 
 #. translators: %s: the singular Reply label.
-#: includes/class-privacy.php:1097
+#: includes/class-privacy.php:1101
 #, php-format
 msgid "%s Count"
 msgstr ""
 
 #. translators: 1: the plural Topic label, 2: the plural Reply label, lowercase.
-#: includes/class-privacy.php:1286
+#: includes/class-privacy.php:1290
 #, php-format
 msgid "Jetonomy: %1$s and %2$s deleted. Personal data deleted."
 msgstr ""
 
 #. translators: 1: the plural Topic label, 2: the plural Reply label, lowercase.
-#: includes/class-privacy.php:1286
+#: includes/class-privacy.php:1290
 #, php-format
 msgid "Jetonomy: %1$s and %2$s anonymized. Personal data deleted."
 msgstr ""
 
-#: includes/class-privacy.php:1889
+#: includes/class-privacy.php:1893
 msgid "Jetonomy community data"
 msgstr ""
 
 #. translators: 1: plural Topic label, lowercase. 2: plural Reply label, lowercase. 3: plural Space label, lowercase. 4: singular Topic label, lowercase.
-#: includes/class-privacy.php:1896
+#: includes/class-privacy.php:1900
 #, php-format
 msgid "Their %1$s and %2$s stay and show as \"Deleted account\". Votes, follows, bookmarks, notifications, memberships and profile are erased in the background, so a large account may take a few minutes. A %3$s they own passes to another admin and is archived if nobody is left to run it."
 msgstr ""
 
 #. translators: 1: plural Topic label, lowercase. 2: plural Reply label, lowercase. 3: plural Space label, lowercase. 4: singular Topic label, lowercase.
-#: includes/class-privacy.php:1896
+#: includes/class-privacy.php:1900
 #, php-format
 msgid "Their %1$s and %2$s are deleted, with the %2$s under a deleted %4$s, and so are their votes, follows, bookmarks, notifications, memberships and profile, in the background, so a large account may take a few minutes. A %3$s they own passes to another admin and is archived if nobody is left to run it."
 msgstr ""
@@ -12793,7 +12795,7 @@ msgid "Resources"
 msgstr ""
 
 #: templates/partials/icon-picker.php:128
-#: templates/views/edit-profile.php:88
+#: templates/views/edit-profile.php:89
 msgid "Profile"
 msgstr ""
 
@@ -12966,7 +12968,7 @@ msgstr ""
 
 #. translators: 1: current page, 2: total pages
 #: templates/partials/pagination-nav.php:47
-#: templates/views/edit-profile.php:355
+#: templates/views/edit-profile.php:356
 #: templates/views/space-members.php:367
 #: templates/views/space-members.php:584
 #: templates/views/tag.php:166
@@ -12975,7 +12977,7 @@ msgid "Page %1$d of %2$d"
 msgstr ""
 
 #: templates/partials/pagination-nav.php:52
-#: templates/views/edit-profile.php:357
+#: templates/views/edit-profile.php:358
 #: templates/views/space-members.php:372
 #: templates/views/space-members.php:589
 #: templates/views/subscriptions.php:147
@@ -13022,7 +13024,7 @@ msgstr ""
 
 #. translators: %s: member display name.
 #: templates/partials/reply-card.php:27
-#: templates/views/edit-profile.php:343
+#: templates/views/edit-profile.php:344
 msgid "Unblock"
 msgstr ""
 
@@ -13304,148 +13306,148 @@ msgstr ""
 msgid "Or enter your password"
 msgstr ""
 
-#: templates/views/edit-profile.php:74
-#: templates/views/edit-profile.php:394
+#: templates/views/edit-profile.php:75
+#: templates/views/edit-profile.php:396
 msgid "Delete my account"
 msgstr ""
 
-#: templates/views/edit-profile.php:87
+#: templates/views/edit-profile.php:88
 msgid "Profile sections"
 msgstr ""
 
-#: templates/views/edit-profile.php:91
-#: templates/views/edit-profile.php:287
+#: templates/views/edit-profile.php:92
+#: templates/views/edit-profile.php:288
 msgid "Privacy"
 msgstr ""
 
-#: templates/views/edit-profile.php:93
-#: templates/views/edit-profile.php:314
+#: templates/views/edit-profile.php:94
+#: templates/views/edit-profile.php:315
 msgid "People you have blocked"
 msgstr ""
 
-#: templates/views/edit-profile.php:101
+#: templates/views/edit-profile.php:102
 msgid "First Name"
 msgstr ""
 
-#: templates/views/edit-profile.php:106
+#: templates/views/edit-profile.php:107
 msgid "Last Name"
 msgstr ""
 
-#: templates/views/edit-profile.php:111
+#: templates/views/edit-profile.php:112
 msgid "Nickname"
 msgstr ""
 
-#: templates/views/edit-profile.php:113
+#: templates/views/edit-profile.php:114
 msgid "Required. Only shown if you pick it below."
 msgstr ""
 
-#: templates/views/edit-profile.php:126
+#: templates/views/edit-profile.php:127
 msgid "Display name publicly as"
 msgstr ""
 
-#: templates/views/edit-profile.php:140
+#: templates/views/edit-profile.php:141
 msgid "Tell us about yourself..."
 msgstr ""
 
-#: templates/views/edit-profile.php:144
+#: templates/views/edit-profile.php:145
 msgid "Avatar"
 msgstr ""
 
-#: templates/views/edit-profile.php:169
+#: templates/views/edit-profile.php:170
 msgid "Upload photo"
 msgstr ""
 
-#: templates/views/edit-profile.php:173
+#: templates/views/edit-profile.php:174
 msgid "Remove photo"
 msgstr ""
 
-#: templates/views/edit-profile.php:176
+#: templates/views/edit-profile.php:177
 msgid "JPG, PNG, GIF or WebP. Square images look best - you can crop after choosing a photo. Without a photo, your Gravatar is used."
 msgstr ""
 
-#: templates/views/edit-profile.php:178
+#: templates/views/edit-profile.php:179
 msgid "Your Gravatar is used as your photo."
 msgstr ""
 
-#: templates/views/edit-profile.php:184
+#: templates/views/edit-profile.php:185
 msgid "Crop your photo"
 msgstr ""
 
-#: templates/views/edit-profile.php:185
+#: templates/views/edit-profile.php:186
 msgid "Drag to reposition. Use the slider to zoom."
 msgstr ""
 
-#: templates/views/edit-profile.php:191
-#: templates/views/edit-profile.php:193
+#: templates/views/edit-profile.php:192
+#: templates/views/edit-profile.php:194
 msgid "Zoom"
 msgstr ""
 
-#: templates/views/edit-profile.php:200
+#: templates/views/edit-profile.php:201
 msgid "Crop and upload"
 msgstr ""
 
-#: templates/views/edit-profile.php:215
+#: templates/views/edit-profile.php:216
 msgid "Notification Preferences"
 msgstr ""
 
-#: templates/views/edit-profile.php:219
+#: templates/views/edit-profile.php:220
 msgid "your community settings"
 msgstr ""
 
 #. translators: %s: the name of the plugin that manages notifications (BuddyNext).
-#: templates/views/edit-profile.php:221
+#: templates/views/edit-profile.php:222
 #, php-format
 msgid "Web and email notifications are managed in %s."
 msgstr ""
 
 #. translators: %s: the name of the plugin that manages notifications (BuddyNext).
-#: templates/views/edit-profile.php:226
+#: templates/views/edit-profile.php:227
 #, php-format
 msgid "Managed in %s"
 msgstr ""
 
-#: templates/views/edit-profile.php:266
+#: templates/views/edit-profile.php:267
 msgid "Pause all email notifications. You will still see web notifications in the community."
 msgstr ""
 
-#: templates/views/edit-profile.php:291
+#: templates/views/edit-profile.php:292
 msgid "Show when I'm online"
 msgstr ""
 
 #. translators: 1: member label, plural, lowercase (e.g. "members").
-#: templates/views/edit-profile.php:294
+#: templates/views/edit-profile.php:295
 #, php-format
 msgid "Off: other %1$s never see you online or when you were last active, and you do not see their status either. Moderators and admins can still see when %1$s were last active. Your posts stay visible."
 msgstr ""
 
-#: templates/views/edit-profile.php:317
+#: templates/views/edit-profile.php:318
 msgid "You haven't blocked anyone."
 msgstr ""
 
 #. translators: %s: member display name.
-#: templates/views/edit-profile.php:343
+#: templates/views/edit-profile.php:344
 #: templates/views/user-profile.php:205
 #, php-format
 msgid "Unblock %s"
 msgstr ""
 
-#: templates/views/edit-profile.php:351
+#: templates/views/edit-profile.php:352
 msgid "Blocked list pages"
 msgstr ""
 
-#: templates/views/edit-profile.php:376
+#: templates/views/edit-profile.php:377
 msgid "Save Profile"
 msgstr ""
 
-#: templates/views/edit-profile.php:386
+#: templates/views/edit-profile.php:387
 msgid "Delete account"
 msgstr ""
 
-#: templates/views/edit-profile.php:390
+#: templates/views/edit-profile.php:391
 msgid "Your password"
 msgstr ""
 
-#: templates/views/edit-profile.php:395
+#: templates/views/edit-profile.php:397
 msgid "I don't know my password"
 msgstr ""
 
@@ -15725,7 +15727,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of new replies.
-#: assets/js/view.js:5060
+#: assets/js/view.js:5069
 #, js-format
 msgid "%s new reply. Click to refresh."
 msgid_plural "%s new replies. Click to refresh."

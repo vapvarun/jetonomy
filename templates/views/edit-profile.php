@@ -68,7 +68,8 @@ if ( ! $cancel_url ) {
 				<form class="jt-account-delete" data-wp-interactive="jetonomy" data-wp-on--submit="actions.deleteAccount">
 					<div class="jt-form-group">
 						<label class="jt-label" for="jt-delete-password-pending"><?php esc_html_e( 'Or enter your password', 'jetonomy' ); ?></label>
-						<input type="password" id="jt-delete-password-pending" class="jt-input" autocomplete="current-password" required data-jt-delete-password>
+						<input type="password" id="jt-delete-password-pending" class="jt-input" autocomplete="current-password" required aria-describedby="jt-delete-password-pending-error" data-jt-delete-password>
+						<p class="jt-form-error" id="jt-delete-password-pending-error" role="alert" aria-live="assertive" data-jt-delete-error hidden></p>
 					</div>
 					<div class="jt-notice-actions">
 						<button type="submit" class="jt-btn jt-btn-fill jt-btn-danger jt-btn-sm"><?php esc_html_e( 'Delete my account', 'jetonomy' ); ?></button>
@@ -388,7 +389,8 @@ if ( ! $cancel_url ) {
 				<p><?php echo esc_html( \Jetonomy\Privacy::wait_notice( 0 ) ); ?></p>
 				<div class="jt-form-group">
 					<label class="jt-label" for="jt-delete-password"><?php esc_html_e( 'Your password', 'jetonomy' ); ?></label>
-					<input type="password" id="jt-delete-password" class="jt-input" autocomplete="current-password" required data-jt-delete-password>
+					<input type="password" id="jt-delete-password" class="jt-input" autocomplete="current-password" required aria-describedby="jt-delete-password-error" data-jt-delete-password>
+						<p class="jt-form-error" id="jt-delete-password-error" role="alert" aria-live="assertive" data-jt-delete-error hidden></p>
 				</div>
 				<div class="jt-notice-actions">
 					<button type="submit" class="jt-btn jt-btn-fill jt-btn-danger jt-btn-sm"><?php esc_html_e( 'Delete my account', 'jetonomy' ); ?></button>

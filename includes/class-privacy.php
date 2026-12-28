@@ -241,7 +241,11 @@ class Privacy {
 					__( '[%s] Your account deletion was cancelled', 'jetonomy' ),
 					wp_specialchars_decode( (string) get_option( 'blogname' ), ENT_QUOTES )
 				),
-				__( 'Your account deletion was cancelled and your account is back to normal.', 'jetonomy' ) . "\n\n" . __( "If this wasn't you, change your password.", 'jetonomy' )
+				__( 'Your account deletion was cancelled and your account is back to normal.', 'jetonomy' ) . "\n\n" . sprintf(
+					/* translators: %s: link to set a new password. */
+					__( "If this wasn't you, change your password: %s", 'jetonomy' ),
+					wp_lostpassword_url()
+				)
 			);
 		}
 
