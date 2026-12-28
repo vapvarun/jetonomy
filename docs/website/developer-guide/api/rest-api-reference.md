@@ -238,23 +238,23 @@ GET    /users/suggest              @mention typeahead (login required)
 ```bash
 curl -X POST https://your-site.com/wp-json/jetonomy/v1/account/delete \
   -H "Content-Type: application/json" -H "X-WP-Nonce: $NONCE" --cookie "$COOKIES" \
-  -d '{"password":"correct horse battery staple","confirm":"DELETE"}'
+  -d '{"password":"correct horse battery staple"}'
 ```
 
 ```json
-{ "status": "pending", "requested": true, "deleted": false, "request_id": 412,
-  "delete_after": null, "delete_after_label": "", "can_cancel": true,
-  "message": "We sent a confirmation link to your email address. ..." }
+{ "status": "scheduled", "requested": true, "deleted": false, "request_id": 412,
+  "delete_after": "2027-01-05T10:00:00Z", "delete_after_label": "January 5, 2027", "can_cancel": true,
+  "message": "Your account will be deleted on January 5, 2027, ..." }
 ```
 
-This call deletes nothing itself. It files WordPress's own erasure request (`remove_personal_data`, the one in Tools > Erase Personal Data) and emails the member the confirmation link. `GET /account/delete` and `POST /account/delete/cancel` answer in the same shape. `status` is one of:
+This call deletes nothing itself. It files WordPress's own erasure request (`remove_personal_data`, the one in Tools > Erase Personal Data). With the account `password` the request is confirmed at once and the wait starts; the member gets one email with the date and a Cancel link. A member who doesn't know their password sends `{"method":"email"}` instead: the answer is `pending` and WordPress emails the confirmation link, which starts the wait when opened. A wrong or missing password is `403 jetonomy_bad_password`. Password tries (5 an hour) and link requests (3 an hour) are limited per member, each on its own, and a password try counts before it is checked (`429 jetonomy_rate_limited`). A `confirm` field sent by older apps is ignored. `GET /account/delete` and `POST /account/delete/cancel` answer in the same shape. `status` is one of:
 
 - `none` - nothing requested.
 - `pending` - the email was sent and not opened yet. Cancel withdraws the request.
-- `scheduled` - the member opened the link (since 2.2.3). The account is paused until `delete_after` (UTC, ISO 8601; `delete_after_label` is the same time in the site's format): every Jetonomy write from the member gets `403 jetonomy_account_paused` (REST, including `PATCH /users/me`, and the website's forms alike; only this route and its Cancel stay open), and their profile, topics and replies are hidden from everyone but them and site administrators (`GET /users/{id}` and `GET /replies/{id}` answer 404, and they leave the member lists, mention suggestions and the leaderboard). `can_cancel` is true.
+- `scheduled` - the member confirmed with their password or opened the link (since 2.2.3). The account is paused until `delete_after` (UTC, ISO 8601; `delete_after_label` is the same time in the site's format): every Jetonomy write from the member gets `403 jetonomy_account_paused` (REST, including `PATCH /users/me`, and the website's forms alike; only this route and its Cancel stay open), and their profile, topics and replies are hidden from everyone but them and site administrators (`GET /users/{id}` and `GET /replies/{id}` answer 404, and they leave the member lists, mention suggestions and the leaderboard). `can_cancel` is true.
 - `deleting` - the wait is over and a background job is deleting everything they posted, a page at a time, then the account. It can no longer be cancelled (`409 jetonomy_delete_not_cancellable`).
 
-Asking again reuses the open request and resends the link while it is pending. The route refuses administrators (`403 jetonomy_admin_must_use_wp_admin`) and is rate limited. A failed email returns `500 jetonomy_delete_account_email_failed`; the request is kept, so trying again resends it. An erasure request the site owner files is never finished automatically. `/app/config` sends `account_deletion.notice` for the delete screen's wording.
+Asking again reuses the open request: a password confirms it, `method: email` resends the link while it is pending. The route refuses administrators (`403 jetonomy_admin_must_use_wp_admin`) and is rate limited. A failed email returns `500 jetonomy_delete_account_email_failed`; the request is kept, so trying again resends it. An erasure request the site owner files is never finished automatically. `/app/config` sends `account_deletion.notice` for the delete screen's wording.
 
 ### Blocks (member-to-member blocking)
 

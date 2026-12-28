@@ -362,6 +362,27 @@ if ( ! $cancel_url ) {
 			<button type="submit" class="jt-btn jt-btn-fill" data-wp-bind--disabled="state.isSubmitting"><?php esc_html_e( 'Save Profile', 'jetonomy' ); ?></button>
 		</div>
 	</form>
+
+	<?php
+	// "Delete my account" on the website (the app has the same two steps): the warning, then the account password or,
+	// for a member who doesn't know it, an emailed link. Administrators use wp-admin.
+	if ( 'none' === $jt_deletion['status'] && ! current_user_can( 'manage_options' ) ) :
+		?>
+		<details class="jt-account-delete" id="delete-account" data-wp-interactive="jetonomy">
+			<summary class="jt-btn jt-btn-ghost jt-btn-sm"><?php esc_html_e( 'Delete account', 'jetonomy' ); ?></summary>
+			<div class="jt-notice jt-notice-warning">
+				<p><?php echo esc_html( \Jetonomy\Privacy::wait_notice( 0 ) ); ?></p>
+				<div class="jt-form-group">
+					<label class="jt-label" for="jt-delete-password"><?php esc_html_e( 'Your password', 'jetonomy' ); ?></label>
+					<input type="password" id="jt-delete-password" class="jt-input" autocomplete="current-password" data-jt-delete-password>
+				</div>
+				<div class="jt-notice-actions">
+					<button type="button" class="jt-btn jt-btn-danger jt-btn-sm" data-wp-on--click="actions.deleteAccount"><?php esc_html_e( 'Delete my account', 'jetonomy' ); ?></button>
+					<button type="button" class="jt-btn jt-btn-ghost jt-btn-sm" data-method="email" data-wp-on--click="actions.deleteAccount"><?php esc_html_e( 'I don\'t know my password', 'jetonomy' ); ?></button>
+				</div>
+			</div>
+		</details>
+	<?php endif; ?>
 </div>
 </main>
 <?php \Jetonomy\Template_Loader::partial( 'sidebar' ); ?>

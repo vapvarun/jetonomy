@@ -115,8 +115,8 @@ The **Code** column is the identifier the REST API returns. You will see it in a
 
 | Message | Code | What it means |
 |---|---|---|
-| Type DELETE to confirm you want to permanently delete your account. | `jetonomy_confirm_required` | Account deletion needs the literal word DELETE as confirmation. |
-| That password is incorrect. | `jetonomy_bad_password` | The password given to confirm account deletion was wrong. |
+| That password is incorrect. If you don't know it, choose "I don't know my password". | `jetonomy_bad_password` | The password given to confirm account deletion was wrong or missing. A member without one uses I don't know my password, which emails a confirmation link. |
+| Too many attempts. Please wait a while and try again. | `jetonomy_rate_limited` | 5 password tries or 3 emailed links an hour per member. |
 | Site administrators can\ | `jetonomy_admin_must_use_wp_admin` | Accounts holding `manage_options` cannot be self-deleted through the community. Remove them in WordPress under Users. |
 | We couldn | `jetonomy_delete_account_failed` |  |
 | Choose a display name from your own name fields. | `jetonomy_invalid_display_name` |  |

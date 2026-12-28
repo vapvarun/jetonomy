@@ -76,15 +76,19 @@ class Privacy {
 	}
 
 	/**
-	 * File (or reuse) the WordPress erasure request for a member deleting their own account, and email the link.
+	 * File (or reuse) the WordPress erasure request for a member deleting their own account (Account Deletion
+	 * Standard, "Proof of the request", owner 2026-12-29). With $confirmed (the caller checked the member's password)
+	 * the request is confirmed now, the way the email link confirms it, and the wait starts at once (start_wait()).
+	 * Without it ("I don't know my password") core emails the confirmation link and opening it starts the wait.
 	 *
 	 * A request the member already confirmed is not emailed again: the account is already paused (or is paused now, for
 	 * a request the site owner filed earlier).
 	 *
-	 * @param \WP_User $user The member; the caller has checked the password.
+	 * @param \WP_User $user      The member.
+	 * @param bool     $confirmed The caller checked the member's password.
 	 * @return array{status:string,request_id:int,delete_after:int,can_cancel:bool}|\WP_Error status is none, pending, scheduled or deleting.
 	 */
-	public static function request_account_deletion( \WP_User $user ) {
+	public static function request_account_deletion( \WP_User $user, bool $confirmed = false ) {
 		$request_id = self::open_request_id( $user );
 		$open       = $request_id ? wp_get_user_request( $request_id ) : null;
 		if ( $open && 'request-pending' === $open->status && strtolower( (string) $open->email ) !== strtolower( (string) $user->user_email ) ) {
@@ -124,6 +128,13 @@ class Privacy {
 				self::start_wait( $request_id );
 				return self::deletion_status( (int) $user->ID );
 			}
+		}
+
+		if ( $confirmed ) {
+			// Core marks the request confirmed (Tools > Erase Personal Data shows it) and tells the site owner, as the
+			// email link would; start_wait() then pauses the account.
+			do_action( 'user_request_action_confirmed', $request_id ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's hook.
+			return self::deletion_status( (int) $user->ID );
 		}
 
 		$sent = wp_send_user_request( $request_id );
@@ -250,7 +261,11 @@ class Privacy {
 				wp_specialchars_decode( (string) get_option( 'blogname' ), ENT_QUOTES ),
 				self::date( $after )
 			),
-			self::wait_notice( $after )
+			self::wait_notice( $after ) . "\n\n" . sprintf(
+				/* translators: %s: link to the member's Edit Profile page. */
+				__( 'Didn\'t ask for this, or changed your mind? Cancel deletion here: %s', 'jetonomy' ),
+				route_url( 'edit-profile', (string) $user->user_nicename ) . '#account-deletion'
+			)
 		);
 
 		/**

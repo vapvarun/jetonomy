@@ -269,7 +269,8 @@ Each site in a Multisite network gets its own independent community. Network act
 Topic counts match what each visitor can see, clearer notification settings, and level names in the mobile app.
 
 * New      - AI assistants can read your community totals: spaces, topics, replies, topics today, open reports and members, for administrators only.
-* New      - Delete my account waits 7 days after the member confirms by email. Meanwhile the account is paused and hidden, and Cancel deletion restores it.
+* New      - Delete my account asks for the account password, or emails a confirmation link to members who don't know it, then waits 7 days. Meanwhile the account is paused and hidden, and Cancel deletion, in the app, on Edit Profile or from the emailed link, restores it.
+* New      - Members can delete their account from their Edit Profile page on the website, not only in the app.
 * Improve  - Account deletion runs in small background steps and removes everything the member posted, so even a very active member is deleted without timing out.
 * Improve  - When anyone deletes a user (the Users screen, WP-CLI or another plugin), Jetonomy clears that member's forum data in small background steps.
 * Improve  - Saved topics in the mobile app can show the author and the Resolved mark.

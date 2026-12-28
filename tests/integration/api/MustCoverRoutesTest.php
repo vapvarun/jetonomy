@@ -417,10 +417,7 @@ class MustCoverRoutesTest extends WP_UnitTestCase {
 				0,
 				'DELETE',
 				'/users/me',
-				array(
-					'confirm'  => 'DELETE',
-					'password' => 'password',
-				)
+				array( 'password' => 'password' )
 			),
 			'a guest has no account to delete'
 		);
@@ -428,35 +425,16 @@ class MustCoverRoutesTest extends WP_UnitTestCase {
 			$this->admin,
 			'DELETE',
 			'/users/me',
-			array(
-				'confirm'  => 'DELETE',
-				'password' => 'password',
-			)
+			array( 'password' => 'password' )
 		);
 		$this->assertSame( 'jetonomy_admin_must_use_wp_admin', $admin->get_data()['code'] ?? '', 'admins use wp-admin' );
-		$this->assertSame( 400, $this->call( $this->outsider, 'DELETE', '/users/me', array( 'confirm' => 'yes' ) )->get_status(), 'typing DELETE is required' );
-		$wrong = $this->call(
-			$this->outsider,
-			'DELETE',
-			'/users/me',
-			array(
-				'confirm'  => 'DELETE',
-				'password' => 'not-it',
-			)
-		);
-		$this->assertContains( $wrong->get_status(), array( 400, 401, 403 ), 'and the right password' );
+		$wrong = $this->call( $this->outsider, 'DELETE', '/users/me', array( 'password' => 'not-it' ) );
+		$this->assertSame( 403, $wrong->get_status(), 'the right password is required' );
 		$this->assertNotFalse( get_userdata( $this->outsider ) );
 
 		add_filter( 'pre_wp_mail', '__return_true' ); // This container has no mailer; the route's own contract is under test.
-		$gone = $this->call(
-			$this->outsider,
-			'DELETE',
-			'/users/me',
-			array(
-				'confirm'  => 'DELETE',
-				'password' => 'password',
-			)
-		);
+		// "I don't know my password": the erasure request is filed and the link emailed.
+		$gone = $this->call( $this->outsider, 'DELETE', '/users/me', array( 'method' => 'email' ) );
 		$this->assertSame( 200, $gone->get_status(), (string) ( $gone->get_data()['code'] ?? '' ) );
 		$this->assertSame( 'pending', $gone->get_data()['status'] ?? '', 'files the erasure request and emails the link' );
 		$this->assertNotFalse( get_userdata( $this->outsider ), 'nothing is deleted before the member confirms' );
