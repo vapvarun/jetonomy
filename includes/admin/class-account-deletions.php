@@ -29,6 +29,18 @@ final class Account_Deletions {
 		add_filter( 'user_row_actions', array( $this, 'row_action' ), 10, 2 );
 		add_action( 'admin_post_' . self::ACTION, array( $this, 'cancel' ) );
 		add_action( 'admin_notices', array( $this, 'notice' ) );
+		add_filter( 'removable_query_args', array( $this, 'removable_args' ) );
+	}
+
+	/**
+	 * Core drops the notice's query arg from the address bar, so a reload or a shared link does not repeat it.
+	 *
+	 * @param string[] $args Core's list.
+	 * @return string[]
+	 */
+	public function removable_args( $args ) {
+		$args[] = 'jetonomy_cancelled';
+		return $args;
 	}
 
 	private static function in_view(): bool {
