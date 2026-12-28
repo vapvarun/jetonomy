@@ -915,18 +915,55 @@ class Privacy {
 		if ( $done ) {
 			$this->finish_erase( $uid, false );
 		}
+		$deleted = $done && self::deletes_content( $uid );
 
 		return array(
 			'items_removed'  => $removed,
 			'items_retained' => 0,
-			'messages'       => $done ? array( sprintf( /* translators: 1: the plural Topic label, 2: the plural Reply label, lowercase. */ __( 'Jetonomy: %1$s and %2$s anonymized. Personal data deleted.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', true ), \Jetonomy\jetonomy_label( 'reply', true, true ) ) ) : array(),
+			'messages'       => $done ? array( sprintf( $deleted ? /* translators: 1: the plural Topic label, 2: the plural Reply label, lowercase. */ __( 'Jetonomy: %1$s and %2$s deleted. Personal data deleted.', 'jetonomy' ) : /* translators: 1: the plural Topic label, 2: the plural Reply label, lowercase. */ __( 'Jetonomy: %1$s and %2$s anonymized. Personal data deleted.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', true ), \Jetonomy\jetonomy_label( 'reply', true, true ) ) ) : array(),
 			'done'           => $done,
 		);
 	}
 
-	/** The owner's choice (Settings > General): erase a deleted member's topics and replies instead of anonymising them. */
-	private static function deletes_content(): bool {
-		return ! empty( get_option( 'jetonomy_settings', array() )['erase_content_on_delete'] );
+	/**
+	 * Erase the member's topics and replies instead of anonymising them: the owner's choice (Settings > General), and
+	 * always for a member who asked to delete their own account (owner, 2026-12-28: Apple 5.1.1(v) expects a member's
+	 * content to go with the account they delete). With no member, only the owner's choice.
+	 *
+	 * @param int $uid The member being erased, or 0.
+	 */
+	private static function deletes_content( int $uid = 0 ): bool {
+		return ! empty( get_option( 'jetonomy_settings', array() )['erase_content_on_delete'] ) || ( $uid > 0 && self::asked_to_delete_account( $uid ) );
+	}
+
+	/**
+	 * True while the member has an open "Delete my account" request (filed by request_account_deletion()).
+	 *
+	 * @param int $uid The member.
+	 */
+	private static function asked_to_delete_account( int $uid ): bool {
+		$user = get_userdata( $uid );
+		if ( ! $user || '' === (string) $user->user_email ) {
+			return false;
+		}
+		$open = get_posts(
+			array(
+				'post_type'      => 'user_request',
+				'post_name__in'  => array( 'remove_personal_data' ),
+				'title'          => (string) $user->user_email,
+				'post_status'    => array( 'request-pending', 'request-confirmed' ),
+				'fields'         => 'ids',
+				'posts_per_page' => 5,
+				'no_found_rows'  => true,
+			)
+		);
+		foreach ( $open as $request_id ) {
+			$request = wp_get_user_request( (int) $request_id );
+			if ( $request && ! empty( $request->request_data[ self::APP_DELETE_FLAG ] ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** Anonymize up to $limit authored rows in one table; returns rows affected. */
@@ -1097,7 +1134,7 @@ class Privacy {
 		// The owner's opt-in (Settings > General): delete the topics and replies instead of keeping them anonymised.
 		// Through the models, so counters, dependents and jetonomy_after_delete_* run; bounded like every other table.
 		// A topic goes with the replies under it (the existing topic-delete rule), then the member's remaining replies.
-		$deleting = self::deletes_content();
+		$deleting = self::deletes_content( $uid );
 		if ( $deleting ) {
 			foreach ( Models\Post::ids_by_author( $uid, $batch, true ) as $id ) {
 				$gone     = true === Models\Post::delete( $id ) ? 1 : 0;

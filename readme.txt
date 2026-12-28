@@ -269,6 +269,7 @@ Each site in a Multisite network gets its own independent community. Network act
 Topic counts match what each visitor can see, clearer notification settings, and level names in the mobile app.
 
 * New      - AI assistants can read your community totals: spaces, topics, replies, topics today, open reports and members, for administrators only.
+* Improve  - A member who deletes their own account has their topics and replies deleted with it, as app stores expect.
 * Improve  - Saved topics in the mobile app can show the author and the Resolved mark.
 * Improve  - Notification settings use plain wording that speaks to the member, such as "Replies to your topics".
 * Improve  - The mobile app shows the level name beside each member on the leaderboard.
