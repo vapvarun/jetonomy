@@ -74,8 +74,8 @@ class AccountDeletionWaitTest extends WP_UnitTestCase {
 		$rows  = array(
 			'replies'       => array( 600, static fn( int $i ): string => $wpdb->prepare( '(%d,%d,%s,%s,%s)', $topic, $uid, "r{$i}", "r{$i}", $now ) ),
 			'votes'         => array( 1500, static fn( int $i ): string => $wpdb->prepare( "(%d,'post',%d,1,%s)", $uid, 100000 + $i, $now ) ),
-			'notifications' => array( 2000, static fn( int $i ): string => $wpdb->prepare( "(%d,'reply',%d,%s)", $uid, $i, $now ) ),
-			'activity_log'  => array( 1000, static fn( int $i ): string => $wpdb->prepare( "(%d,'reply','reply',%d,%s)", $uid, $i, $now ) ),
+			'notifications' => array( 2000, static fn( int $i ): string => $wpdb->prepare( "(%d,'reply',%d,%s)", $uid, 300000 + $i, $now ) ),
+			'activity_log'  => array( 1000, static fn( int $i ): string => $wpdb->prepare( "(%d,'reply','reply',%d,%s)", $uid, 200000 + $i, $now ) ),
 		);
 		$cols = array(
 			'replies'       => '(post_id,author_id,content,content_plain,created_at)',
