@@ -20,6 +20,9 @@ class Privacy {
 	/** Per-site user option: UTC time the paused account starts being deleted. Set while the account is paused. */
 	public const PAUSE_OPTION = 'jetonomy_delete_after';
 
+	/** Request data key holding the member's user id, so the request is matched by id, not by an email that can change. */
+	public const REQUEST_USER_KEY = 'jetonomy_user_id';
+
 	/** 2.2.2's finish job. A copy still queued on an updated site starts the wait instead. */
 	private const LEGACY_FINISH_HOOK = 'jetonomy_finish_account_deletion';
 
@@ -68,7 +71,7 @@ class Privacy {
 		add_filter( 'user_request_action_confirmed_message', array( __CLASS__, 'confirmed_message' ), 10, 2 );
 
 		// A paused member changes nothing in the community until they cancel.
-		add_filter( 'rest_pre_dispatch', array( __CLASS__, 'refuse_paused_writes' ), 10, 3 );
+		add_filter( 'rest_request_before_callbacks', array( __CLASS__, 'refuse_paused_writes' ), 10, 3 );
 	}
 
 	/**
@@ -84,7 +87,14 @@ class Privacy {
 		$request_id = self::open_request_id( (string) $user->user_email );
 
 		if ( ! $request_id ) {
-			$request_id = wp_create_user_request( (string) $user->user_email, 'remove_personal_data', array( self::APP_DELETE_FLAG => true ) );
+			$request_id = wp_create_user_request(
+				(string) $user->user_email,
+				'remove_personal_data',
+				array(
+					self::APP_DELETE_FLAG  => true,
+					self::REQUEST_USER_KEY => (int) $user->ID,
+				)
+			);
 			if ( is_wp_error( $request_id ) ) {
 				return $request_id;
 			}
@@ -92,8 +102,9 @@ class Privacy {
 			// A request the site owner filed for this member becomes the member's own.
 			$request = wp_get_user_request( $request_id );
 			$data    = $request ? (array) $request->request_data : array();
-			if ( empty( $data[ self::APP_DELETE_FLAG ] ) ) {
-				$data[ self::APP_DELETE_FLAG ] = true;
+			if ( empty( $data[ self::APP_DELETE_FLAG ] ) || (int) ( $data[ self::REQUEST_USER_KEY ] ?? 0 ) !== (int) $user->ID ) {
+				$data[ self::APP_DELETE_FLAG ]  = true;
+				$data[ self::REQUEST_USER_KEY ] = (int) $user->ID;
 				wp_update_post(
 					array(
 						'ID'           => $request_id,
@@ -123,7 +134,8 @@ class Privacy {
 	 */
 	public static function deletion_status( int $user_id ): array {
 		$user       = get_userdata( $user_id );
-		$request_id = $user ? self::open_request_id( (string) $user->user_email, true ) : 0;
+		$stored     = (int) ( ( (array) get_option( self::erase_key( $user_id ), array() ) )['request'] ?? 0 );
+		$request_id = $stored && self::member_to_delete( $stored, $user_id ) ? $stored : ( $user ? self::open_request_id( (string) $user->user_email, true ) : 0 );
 		$after      = self::delete_after( $user_id );
 		$status     = 'none';
 		if ( $after ) {
@@ -161,8 +173,7 @@ class Privacy {
 		if ( is_array( $erase ) && ! empty( $erase['request'] ) ) {
 			delete_option( self::erase_key( $user_id ) );
 		}
-		delete_user_option( $user_id, self::PAUSE_OPTION );
-		self::$paused_memo = null;
+		self::unpause( $user_id );
 		if ( $state['request_id'] ) {
 			wp_delete_post( $state['request_id'], true );
 		}
@@ -204,7 +215,7 @@ class Privacy {
 		 */
 		$after = time() + max( 0, (int) apply_filters( 'jetonomy_account_delete_wait', WEEK_IN_SECONDS, $user_id ) );
 		update_user_option( $user_id, self::PAUSE_OPTION, $after );
-		self::$paused_memo = null;
+		Cache::reset_memos();
 		Cache::delete( "user:{$user_id}" );
 
 		update_option(
@@ -258,7 +269,7 @@ class Privacy {
 	 * @param int $user_id The member.
 	 */
 	public static function is_paused( int $user_id ): bool {
-		return in_array( $user_id, self::paused_ids(), true );
+		return self::delete_after( $user_id ) > 0; // The member's own meta (cached with their user row), not the site-wide list.
 	}
 
 	/**
@@ -269,8 +280,11 @@ class Privacy {
 	 * @return int[]
 	 */
 	public static function hidden_author_ids( int $viewer_id ): array {
+		if ( $viewer_id > 0 && user_can( $viewer_id, 'manage_options' ) ) {
+			return array(); // Checked first: a site admin's screens cost no paused-ids read.
+		}
 		$ids = self::paused_ids();
-		if ( ! $ids || ( $viewer_id > 0 && user_can( $viewer_id, 'manage_options' ) ) ) {
+		if ( ! $ids ) {
 			return array();
 		}
 		return array_values( array_diff( $ids, array( $viewer_id ) ) );
@@ -307,30 +321,46 @@ class Privacy {
 	private static ?bool $memo_registered = null;
 
 	/**
-	 * Refuse every Jetonomy (and Jetonomy Pro) REST write from a paused member, except their own deletion routes.
-	 *
-	 * @param mixed            $result  Response so far.
-	 * @param \WP_REST_Server  $server  Server.
-	 * @param \WP_REST_Request $request Request.
-	 * @return mixed
+	 * The refusal a paused member gets for any change: one wording for REST, forms and every other write path.
 	 */
-	public static function refuse_paused_writes( $result, $server, $request ) {
-		unset( $server );
-		if ( null !== $result || ! $request instanceof \WP_REST_Request || in_array( $request->get_method(), array( 'GET', 'HEAD', 'OPTIONS' ), true ) ) {
-			return $result;
-		}
-		$route = $request->get_route();
-		if ( 0 !== strpos( $route, '/jetonomy' ) || 0 === strpos( $route, '/jetonomy/v1/account/delete' ) || '/jetonomy/v1/users/me' === $route ) {
-			return $result;
-		}
-		if ( ! self::delete_after( get_current_user_id() ) ) {
-			return $result;
-		}
+	public static function paused_error(): \WP_Error {
 		return new \WP_Error(
 			'jetonomy_account_paused',
 			__( 'Your account is waiting to be deleted, so it can\'t post or change anything. Cancel the deletion in Settings to use it again.', 'jetonomy' ),
 			array( 'status' => 403 )
 		);
+	}
+
+	/**
+	 * Clear a member's pause and every per-request memo that read it.
+	 *
+	 * @param int $user_id The member.
+	 */
+	private static function unpause( int $user_id ): void {
+		delete_user_option( $user_id, self::PAUSE_OPTION );
+		Cache::reset_memos();
+		Cache::delete( "user:{$user_id}" );
+	}
+
+	/**
+	 * Second layer behind REST_Auth::auth_mutation(): refuse every Jetonomy (and Jetonomy Pro) REST write from a
+	 * paused member, whatever permission callback the route uses. A route a paused member must still reach (their own
+	 * deletion and its Cancel) says so with `allow_paused` in its endpoint args; no path is matched.
+	 *
+	 * @param mixed            $response Response so far.
+	 * @param array            $handler  Matched endpoint.
+	 * @param \WP_REST_Request $request  Request.
+	 * @return mixed
+	 */
+	public static function refuse_paused_writes( $response, $handler, $request ) {
+		if ( null !== $response || ! $request instanceof \WP_REST_Request || ! empty( $handler['allow_paused'] ) || in_array( $request->get_method(), array( 'GET', 'HEAD', 'OPTIONS' ), true ) ) {
+			return $response;
+		}
+		// WordPress matches routes case-insensitively, so the namespace test does too.
+		if ( 0 !== strpos( strtolower( '/' . ltrim( $request->get_route(), '/' ) ), '/jetonomy' ) ) {
+			return $response;
+		}
+		return self::delete_after( get_current_user_id() ) ? self::paused_error() : $response;
 	}
 
 	/**
@@ -420,15 +450,21 @@ class Privacy {
 	 * The member a confirmed "Delete my account" request is about, or null when it must not finish on its own (not
 	 * confirmed, filed by the site owner, no such member, or an administrator).
 	 *
-	 * @param int $request_id The user_request post.
+	 * @param int $request_id  The user_request post.
+	 * @param int $expect_user When set, null unless the request is this member's.
 	 */
-	private static function member_to_delete( int $request_id ): ?\WP_User {
+	private static function member_to_delete( int $request_id, int $expect_user = 0 ): ?\WP_User {
 		$request = wp_get_user_request( $request_id );
 		if ( ! $request || 'remove_personal_data' !== $request->action_name || 'request-confirmed' !== $request->status || empty( $request->request_data[ self::APP_DELETE_FLAG ] ) ) {
 			return null;
 		}
-		$user = get_user_by( 'email', $request->email );
-		return $user && ! user_can( $user, 'manage_options' ) ? $user : null;
+		// Matched by the stored user id; an email can change or be reused. Requests filed by 2.2.2 carry no id.
+		$stored = (int) ( $request->request_data[ self::REQUEST_USER_KEY ] ?? 0 );
+		$user   = $stored ? get_userdata( $stored ) : get_user_by( 'email', $request->email );
+		if ( ! $user || ( $expect_user && (int) $user->ID !== $expect_user ) ) {
+			return null;
+		}
+		return user_can( $user, 'manage_options' ) ? null : $user;
 	}
 
 	/**
@@ -455,8 +491,7 @@ class Privacy {
 				self::log_unfinished( $user_id, 'an administrator is never deleted this way' );
 				return;
 			}
-			delete_user_option( $user_id, self::PAUSE_OPTION );
-			self::$paused_memo = null;
+			self::unpause( $user_id );
 			if ( ! function_exists( 'wp_delete_user' ) ) {
 				require_once ABSPATH . 'wp-admin/includes/user.php';
 			}
@@ -1083,13 +1118,13 @@ class Privacy {
 
 		$deleted = self::deletes_content( $uid );
 		/** This filter is documented in erase_pass(). */
-		$pass    = $this->erase_pass( $uid, $page, false, $deleted, max( 1, (int) apply_filters( 'jetonomy_erase_batch_size', 1000 ) ) );
+		$pass    = $this->erase_pass( $uid, $page, false, $deleted, max( 1, (int) apply_filters( 'jetonomy_erase_batch_size', 1000 ) ), self::GDPR_PREFIX );
 		$removed = $pass['removed'];
 
 		// Drained once a full pass touched nothing.
 		$done = ( 0 === $pass['work'] );
 		if ( $done ) {
-			$this->finish_erase( $uid, false );
+			$this->finish_erase( $uid, false, self::GDPR_PREFIX );
 		}
 
 		return array(
@@ -1119,6 +1154,10 @@ class Privacy {
 	 * @param int $uid The member.
 	 */
 	private static function asked_to_delete_account( int $uid ): bool {
+		$stored = (int) ( ( (array) get_option( self::erase_key( $uid ), array() ) )['request'] ?? 0 );
+		if ( $stored && self::member_to_delete( $stored, $uid ) ) {
+			return true;
+		}
 		$user = get_userdata( $uid );
 		if ( ! $user || '' === (string) $user->user_email ) {
 			return false;
@@ -1136,7 +1175,7 @@ class Privacy {
 		);
 		foreach ( $confirmed as $request_id ) {
 			$request = wp_get_user_request( (int) $request_id );
-			if ( $request && 'remove_personal_data' === $request->action_name && 'request-confirmed' === $request->status && ! empty( $request->request_data[ self::APP_DELETE_FLAG ] ) ) {
+			if ( self::member_to_delete( (int) $request_id, $uid ) ) {
 				return true;
 			}
 		}
@@ -1287,17 +1326,18 @@ class Privacy {
 	 *                              default 1000); the delete job reads `jetonomy_account_delete_batch` (default 100).
 	 * @return array{work:int,removed:int} Rows touched, and rows deleted; work 0 means drained.
 	 */
-	private function erase_pass( int $uid, int $page, bool $account_deleted, bool $deleting, int $batch ): array {
+	private function erase_pass( int $uid, int $page, bool $account_deleted, bool $deleting, int $batch, string $prefix = self::JOB_PREFIX ): array {
 		$work    = 0;
 		$removed = 0;
 
 		// Captured once per erase, so a page that runs again after a failure does not capture what is already gone.
-		$state = get_option( self::erase_key( $uid ) );
-		$state = is_array( $state ) ? $state : array();
+		$state_key = self::erase_key( $uid, $prefix );
+		$state     = get_option( $state_key );
+		$state     = is_array( $state ) ? $state : array();
 		if ( 1 === $page && ! isset( $state['votes'] ) ) {
 			$state['votes']  = $this->collect_vote_objects( $uid );
 			$state['spaces'] = $this->collect_member_spaces( $uid );
-			update_option( self::erase_key( $uid ), $state, false );
+			update_option( $state_key, $state, false );
 		}
 
 		// The owner's opt-in (Settings > General): delete the topics and replies instead of keeping them anonymised.
@@ -1381,8 +1421,8 @@ class Privacy {
 	 * @param int  $uid             The member.
 	 * @param bool $account_deleted Whether the account is going away (also clears the cached user row and tells extensions).
 	 */
-	private function finish_erase( int $uid, bool $account_deleted ): void {
-		$state_key = self::erase_key( $uid );
+	private function finish_erase( int $uid, bool $account_deleted, string $prefix = self::JOB_PREFIX ): void {
+		$state_key = self::erase_key( $uid, $prefix );
 		$state     = get_option( $state_key );
 		if ( is_array( $state ) ) {
 			$this->recompute_counters_after_purge( (array) ( $state['votes'] ?? array() ), (array) ( $state['spaces'] ?? array() ) );
@@ -1408,11 +1448,18 @@ class Privacy {
 	 * Option holding one member's erase: the delete job's place (page, tries, own-deletion request, delete or anonymise)
 	 * and the page-1 capture the closing recompute needs. Per site, keyed by the stored user id.
 	 *
-	 * @param int $uid The member.
+	 * @param int    $uid    The member.
+	 * @param string $prefix JOB_PREFIX (the delete job) or GDPR_PREFIX (the core eraser).
 	 */
-	private static function erase_key( int $uid ): string {
-		return 'jetonomy_erase_' . $uid;
+	private static function erase_key( int $uid, string $prefix = self::JOB_PREFIX ): string {
+		return $prefix . $uid;
 	}
+
+	/** Option prefix of the delete job's state. */
+	private const JOB_PREFIX = 'jetonomy_erase_';
+
+	/** Option prefix of Tools > Erase Personal Data's own progress, so the two never overwrite each other. */
+	private const GDPR_PREFIX = 'jetonomy_gdpr_erase_';
 
 	/**
 	 * Whether Jetonomy holds anything for this user id, so a member with nothing to clear queues no job. Authored and
@@ -1465,14 +1512,18 @@ class Privacy {
 		$key   = self::erase_key( $user_id );
 		$state = get_option( $key );
 		$state = is_array( $state ) ? $state : array();
+		// A new deletion keeps the request, the delete choice and the page-1 capture of one already waiting, but starts
+		// counting pages and failures afresh: an exhausted job must not make this one stop at once.
 		$state = array_merge(
 			array(
 				'request' => 0,
 				'delete'  => self::deletes_content( $user_id ),
-				'page'    => 1,
-				'tries'   => 0,
 			),
-			$state
+			$state,
+			array(
+				'page'  => 1,
+				'tries' => 0,
+			)
 		);
 
 		if ( ! $state['delete'] ) {
@@ -1545,8 +1596,17 @@ class Privacy {
 
 		if ( $request_id && get_userdata( $user_id ) ) {
 			$after = self::delete_after( $user_id );
-			if ( ! $after || ! self::member_to_delete( $request_id ) ) {
-				delete_option( $key ); // Cancelled, withdrawn, or no longer this member's own request.
+			if ( ! $after ) {
+				delete_option( $key ); // Cancelled.
+				return;
+			}
+			if ( ! self::member_to_delete( $request_id, $user_id ) ) {
+				// Withdrawn, completed elsewhere, or no longer this member's own request: nothing is deleted, and the
+				// account must not stay paused with no job to end it.
+				delete_option( $key );
+				self::unpause( $user_id );
+				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+				error_log( "[Jetonomy] The account deletion of user {$user_id} was dropped: request {$request_id} is no longer their confirmed Delete my account request. The account is unpaused and nothing was deleted." );
 				return;
 			}
 			if ( time() < $after ) {

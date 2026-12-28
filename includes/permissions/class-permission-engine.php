@@ -193,6 +193,9 @@ class Permission_Engine {
 		if ( Restriction::is_banned( $user_id ) ) {
 			return new \WP_Error( 'jetonomy_user_banned', __( 'Your account has been banned from this community.', 'jetonomy' ), array( 'status' => 403 ) );
 		}
+		if ( 'read' !== $action && \Jetonomy\Privacy::is_paused( $user_id ) ) {
+			return \Jetonomy\Privacy::paused_error();
+		}
 		if ( in_array( $action, self::SILENCED_WRITE_ACTIONS, true ) && Restriction::is_silenced( $user_id ) ) {
 			return new \WP_Error( 'jetonomy_user_silenced', __( 'Your account is currently silenced and cannot post.', 'jetonomy' ), array( 'status' => 403 ) );
 		}
@@ -232,6 +235,11 @@ class Permission_Engine {
 
 		// Layer 0: Global ban.
 		if ( $user_id && Restriction::is_banned( $user_id ) ) {
+			return false;
+		}
+
+		// Layer 0: an account paused for deletion reads but changes nothing (2.2.3).
+		if ( $user_id && 'read' !== $action && \Jetonomy\Privacy::is_paused( $user_id ) ) {
 			return false;
 		}
 
@@ -670,6 +678,10 @@ class Permission_Engine {
 	 */
 	// phpcs:ignore Squiz.Commenting.FunctionComment.IncorrectTypeHint -- see can_read_post(): \stdClass docblock, `object` hint, on purpose.
 	public static function can_read_reply( int $user_id, object $reply, object $post ): bool {
+		// The author's account is paused for deletion (2.2.3): hidden from all but them and site admins, private or not.
+		if ( in_array( (int) ( $reply->author_id ?? 0 ), \Jetonomy\Privacy::hidden_author_ids( $user_id ), true ) ) {
+			return false;
+		}
 		if ( empty( $reply->is_private ) ) {
 			return true;
 		}

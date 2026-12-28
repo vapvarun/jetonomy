@@ -519,7 +519,11 @@ class UserProfile extends Model {
 		 */
 		// A member banned site-wide holds no rank either: member_sql() leaves
 		// them out (one anti-join on the restrictions (user_id, type) index).
-		return " WHERE {$is_member} AND reputation > 0";
+		// A member paused for deletion holds no rank while hidden (2.2.3). The same set for every viewer, so ranks
+		// never differ per viewer; ints only.
+		$paused = array_map( 'intval', \Jetonomy\Privacy::hidden_author_ids( 0 ) );
+		$hidden = $paused ? ' AND user_id NOT IN (' . implode( ',', $paused ) . ')' : '';
+		return " WHERE {$is_member} AND reputation > 0{$hidden}";
 	}
 
 	/**
