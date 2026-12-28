@@ -714,6 +714,7 @@ final class Jetonomy {
 
 		if ( is_admin() ) {
 			new Admin\Admin();
+			new Admin\Account_Deletions();
 		}
 	}
 

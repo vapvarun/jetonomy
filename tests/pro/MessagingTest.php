@@ -136,6 +136,29 @@ class MessagingTest extends WP_UnitTestCase {
 	 * Creating a conversation with a valid recipient must return 201 and
 	 * include a conversation_id in the response body.
 	 */
+	/**
+	 * A member paused for deletion is hidden, so naming them by id does not start a conversation with them.
+	 */
+	public function test_paused_member_is_not_a_valid_recipient(): void {
+		add_filter( 'pre_wp_mail', '__return_true' );
+		$filed = \Jetonomy\Privacy::request_account_deletion( get_userdata( $this->recipient_id ) );
+		do_action( 'user_request_action_confirmed', $filed['request_id'] );
+		$this->assertTrue( \Jetonomy\Privacy::is_paused( $this->recipient_id ) );
+		get_userdata( $this->sender_id )->add_cap( 'jetonomy_moderate' ); // Past the trust gate; not a site admin, who sees paused members.
+
+		$response = $this->do_request(
+			'POST',
+			'/jetonomy/v1/conversations',
+			array(
+				'recipient_ids' => array( $this->recipient_id ),
+				'message'       => 'Hello',
+			),
+			$this->sender_id
+		);
+		$this->assertSame( 400, $response->get_status() );
+		$this->assertSame( 'jetonomy_validation', $response->get_data()['code'] ?? '' );
+	}
+
 	public function test_create_conversation_returns_201_with_conversation_id(): void {
 		$response = $this->do_request(
 			'POST',

@@ -2126,6 +2126,19 @@ const { state, actions } = store( 'jetonomy', {
             btn.disabled = false;
             if ( window.bnToast ) window.bnToast( ( res.data && res.data.message ) || state.i18n?.networkError || 'Network error. Please try again.' );
         },
+        // Cancel deletion on the website (account deletion's second entry point; the app has the first).
+        *cancelAccountDeletion( event ) {
+            const btn = triggerOf( event );
+            if ( ! btn ) return;
+            btn.disabled = true;
+            const res = yield window.jetonomyRest.restFetch( '/account/delete/cancel', { method: 'POST' } );
+            if ( res.ok ) {
+                window.location.reload();
+                return;
+            }
+            btn.disabled = false;
+            if ( window.bnToast ) window.bnToast( ( res.data && res.data.message ) || state.i18n?.networkError || 'Network error. Please try again.' );
+        },
         toggleNotifSelectAll( event ) {
             const selectAll = triggerOf( event );
             if ( ! selectAll ) return;

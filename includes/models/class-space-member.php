@@ -767,12 +767,8 @@ class SpaceMember extends Model {
 	private static function space_where( int $space_id, string $search, bool $names_only = false ): array {
 		[ $where, $args ] = self::space_search_where( $space_id, $search, $names_only );
 		// Members whose account is paused for deletion are left out of the roster, as from every other list.
-		$hidden = \Jetonomy\Privacy::hidden_author_ids( get_current_user_id() );
-		if ( $hidden ) {
-			$where .= ' AND user_id NOT IN (' . implode( ',', array_fill( 0, count( $hidden ), '%d' ) ) . ')';
-			$args   = array_merge( $args, $hidden );
-		}
-		return array( $where, $args );
+		$hidden = \Jetonomy\Privacy::hidden_sql( 'user_id', get_current_user_id() );
+		return array( $hidden ? "{$where} AND {$hidden}" : $where, $args );
 	}
 
 	/**
@@ -1323,8 +1319,8 @@ class SpaceMember extends Model {
 	public static function list_top_by_reputation( int $space_id, int $limit ): array {
 		$profiles_tbl = \Jetonomy\table( 'user_profiles' );
 		// Members paused for deletion are left out before the LIMIT, so the list stays full (ints only).
-		$hidden = array_map( 'intval', \Jetonomy\Privacy::hidden_author_ids( get_current_user_id() ) );
-		$skip   = $hidden ? ' AND sm.user_id NOT IN (' . implode( ',', $hidden ) . ')' : '';
+		$hidden = \Jetonomy\Privacy::hidden_sql( 'sm.user_id', get_current_user_id() );
+		$skip   = $hidden ? " AND {$hidden}" : '';
 		return static::db()->get_results(
 			static::db()->prepare(
 				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared

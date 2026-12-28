@@ -48,6 +48,27 @@ if ( ! $cancel_url ) {
 <div class="jt-narrower">
 	<h1 class="jt-post-create-title"><?php esc_html_e( 'Edit Profile', 'jetonomy' ); ?></h1>
 
+	<?php
+	// A member deleting their account can cancel here too, not only in the app.
+	$jt_deletion = \Jetonomy\Privacy::deletion_status( (int) $current_user->ID );
+	if ( $jt_deletion['can_cancel'] ) :
+		?>
+		<div class="jt-notice jt-notice-warning" id="account-deletion" role="status">
+			<p>
+				<?php
+				echo esc_html(
+					'scheduled' === $jt_deletion['status']
+						? \Jetonomy\Privacy::wait_notice( (int) $jt_deletion['delete_after'] )
+						: __( 'You asked to delete your account. Confirm it with the link we emailed you, or cancel it here.', 'jetonomy' )
+				);
+				?>
+			</p>
+			<div class="jt-notice-actions">
+				<button type="button" class="jt-btn jt-btn-fill jt-btn-sm" data-wp-interactive="jetonomy" data-wp-on--click="actions.cancelAccountDeletion"><?php esc_html_e( 'Cancel deletion', 'jetonomy' ); ?></button>
+			</div>
+		</div>
+	<?php endif; ?>
+
 	<?php // One long form; these jump to its sections (same look as the space tabs). ?>
 	<nav class="jt-space-tabs jt-space-tabs--wrap" aria-label="<?php esc_attr_e( 'Profile sections', 'jetonomy' ); ?>">
 		<a class="jt-space-tab" href="#profile-details"><?php esc_html_e( 'Profile', 'jetonomy' ); ?></a>

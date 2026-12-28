@@ -1029,15 +1029,16 @@ class Post extends Model {
 		// Cached 120s per viewer bucket: the COUNT doubles the
 		// query cost of the hottest list on the site for a pager number that
 		// barely moves. Bucket honors EVERY viewer-dependent clause below
-		// (U2): privileged viewers share 'priv' (they see everything),
-		// guests share 'guest' (no blocks by definition), and any logged-in
-		// non-privileged viewer gets a per-user key — the own-private clause
-		// binds their literal id. TTL-ONLY by design: the sort+bucket key
+		// (U2): privileged viewers who hide nobody (no blocks, and site admins
+		// see paused authors) share 'priv', guests share 'guest', and any
+		// other viewer gets a per-user key — the own-private clause binds
+		// their literal id, and a moderator's hidden set is their own. TTL-ONLY by design: the sort+bucket key
 		// set is unbounded per space, so no write can enumerate it, and a
 		// ≤120s-stale pager count is invisible. The denormalized
 		// jt_spaces.post_count is a DIFFERENT population and is never
 		// substituted here (it would give wrong pager counts).
-		$bucket = $is_privileged ? 'priv' : ( $user_id > 0 ? "u{$user_id}" : 'guest' );
+		$reader = self::space_reader_sql( $user_id, $is_privileged );
+		$bucket = $user_id > 0 ? ( '' === $reader ? 'priv' : "u{$user_id}" ) : 'guest';
 		$key    = "postcount:{$space_id}:{$sort}:{$bucket}";
 		$cached = Cache::get( $key );
 		if ( false !== $cached ) {
@@ -1055,7 +1056,7 @@ class Post extends Model {
 		}
 
 		// The same filter as list_by_space_visible(), or the pager disagrees with the list.
-		$extra_where .= self::space_reader_sql( $user_id, $is_privileged );
+		$extra_where .= $reader;
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$count = (int) static::db()->get_var(
@@ -1578,13 +1579,15 @@ class Post extends Model {
 			$is_privileged = \Jetonomy\Permissions\Permission_Engine::is_space_privileged( $user_id, $space_id );
 		}
 
-		// Every viewer-dependent clause is in the key: privileged viewers see
-		// the same list, guests have no blocks, anyone else binds their own id.
-		$bucket = $is_privileged ? 'priv' : ( $user_id ? "u{$user_id}" : 'guest' );
+		// Every viewer-dependent clause is in the key: privileged viewers who
+		// hide nobody share one list, guests have no blocks, anyone else
+		// (a moderator hiding paused authors included) binds their own id.
+		$reader = self::space_reader_sql( $user_id, $is_privileged, 'p' );
+		$bucket = $user_id ? ( '' === $reader ? 'priv' : "u{$user_id}" ) : 'guest';
 
 		return Cache::remember(
 			"sidebar:trending:{$space_id}:{$bucket}",
-			static function () use ( $space_id, $user_id, $is_privileged ) {
+			static function () use ( $space_id, $user_id, $reader ) {
 				$table      = static::table();
 				$spaces_tbl = \Jetonomy\table( 'spaces' );
 				// prepare() only with a value to bind: with no placeholder it raises a
@@ -1592,7 +1595,7 @@ class Post extends Model {
 				$where  = $space_id > 0
 					? static::db()->prepare( "p.status = 'publish' AND p.space_id = %d", $space_id )
 					: "p.status = 'publish'";
-				$where .= self::space_reader_sql( $user_id, $is_privileged, 'p' );
+				$where .= $reader;
 
 				// One space is already gated by the page that shows it; every
 				// other page needs the viewer's space access as well.
@@ -2943,8 +2946,10 @@ class Post extends Model {
 		// s.visibility = 'public' stays explicit: the guest listing predicate also
 		// admits private spaces when the owner turns on guest teasers, and their
 		// topics must never reach a sitemap.
+		// Authors paused for deletion are hidden from guests, so their topics leave the sitemap too.
 		[ $vis_s ] = Space::listing_visibility_sql( 0, 's' );
-		return 'FROM ' . static::table() . ' p INNER JOIN ' . \Jetonomy\table( 'spaces' ) . " s ON p.space_id = s.id WHERE p.status = 'publish' AND p.is_private = 0 AND {$vis_s} AND s.visibility = 'public' AND s.status = 'active'";
+		$paused    = \Jetonomy\Privacy::hidden_sql( 'p.author_id', 0 );
+		return 'FROM ' . static::table() . ' p INNER JOIN ' . \Jetonomy\table( 'spaces' ) . " s ON p.space_id = s.id WHERE p.status = 'publish' AND p.is_private = 0 AND {$vis_s} AND s.visibility = 'public' AND s.status = 'active'" . ( $paused ? " AND {$paused}" : '' );
 	}
 
 	/**

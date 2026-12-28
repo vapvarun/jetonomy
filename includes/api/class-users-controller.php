@@ -61,7 +61,6 @@ class Users_Controller extends Base_Controller {
 						array(
 							'allow_banned'     => true,
 							'allow_unverified' => true,
-							'allow_paused'     => true,
 						)
 					),
 					'args'                => $this->get_delete_account_args(),
@@ -88,7 +87,6 @@ class Users_Controller extends Base_Controller {
 						array(
 							'allow_banned'     => true,
 							'allow_unverified' => true,
-							'allow_paused'     => true,
 						)
 					),
 					'args'                => $this->get_delete_account_args(),
@@ -108,7 +106,6 @@ class Users_Controller extends Base_Controller {
 					array(
 						'allow_banned'     => true,
 						'allow_unverified' => true,
-						'allow_paused'     => true,
 					)
 				),
 			)

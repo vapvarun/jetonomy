@@ -353,9 +353,7 @@ class BlockedUser extends Model {
 
 		// Members whose account is paused for deletion are hidden from everyone but themselves and site admins (2.2.3),
 		// guests included, through this same fragment so every list that hides blocked authors hides them too.
-		$paused = \Jetonomy\Privacy::hidden_author_ids( max( 0, $viewer_id ) );
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- absint()'d user ids, inlined for the reason below.
-		$paused_sql = $paused ? "{$col} NOT IN (" . implode( ',', array_map( 'absint', $paused ) ) . ')' : '';
+		$paused_sql = \Jetonomy\Privacy::hidden_sql( $col, max( 0, $viewer_id ) );
 
 		$ids = $viewer_id > 0 ? self::blocked_ids( $viewer_id ) : array();
 		if ( empty( $ids ) ) {

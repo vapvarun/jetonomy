@@ -431,6 +431,82 @@ class Attachment {
 		return count( $ids );
 	}
 
+	/** Meta naming the member whose deletion owns an upload taken off their account before core deleted it. */
+	public const ERASE_OF = '_jetonomy_erase_of';
+
+	/**
+	 * A member's own community uploads (uploaded through Jetonomy, META_ORIGIN = upload), still on their account or
+	 * set aside for their deletion. Merely flagged or imported media is not theirs to delete: it goes with the
+	 * account's other site content.
+	 *
+	 * @param int $user_id Member.
+	 * @param int $limit   Max ids.
+	 * @return int[]
+	 */
+	private static function own_upload_ids( int $user_id, int $limit ): array {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$ids = $wpdb->get_col( $wpdb->prepare( "SELECT p.ID FROM {$wpdb->posts} p INNER JOIN {$wpdb->postmeta} o ON o.post_id = p.ID AND o.meta_key = %s AND o.meta_value = 'upload' WHERE p.post_type = 'attachment' AND ( p.post_author = %d OR EXISTS ( SELECT 1 FROM {$wpdb->postmeta} e WHERE e.post_id = p.ID AND e.meta_key = %s AND e.meta_value = %s ) ) LIMIT %d", \Jetonomy\Media_Library::META_ORIGIN, $user_id, self::ERASE_OF, (string) $user_id, $limit ) );
+		return array_map( 'intval', (array) $ids );
+	}
+
+	/**
+	 * Take a member's own uploads off their account before core deletes it (core would delete them, or hand them to
+	 * the reassign user): uploader cleared, the member's id kept in ERASE_OF for their delete job. Bounded.
+	 *
+	 * @param int $user_id Member being deleted.
+	 * @param int $limit   Max media items this call.
+	 * @return int Media items set aside.
+	 */
+	public static function set_aside_uploads( int $user_id, int $limit ): int {
+		global $wpdb;
+		$ids = array();
+		foreach ( self::own_upload_ids( $user_id, $limit ) as $id ) {
+			if ( (int) get_post_field( 'post_author', $id ) === $user_id ) {
+				$ids[] = $id;
+			}
+		}
+		if ( ! $ids ) {
+			return 0;
+		}
+		foreach ( $ids as $id ) {
+			update_post_meta( $id, self::ERASE_OF, (string) $user_id );
+		}
+		$in = implode( ',', $ids ); // intval'd ids.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$wpdb->query( "UPDATE {$wpdb->posts} SET post_author = 0 WHERE ID IN ({$in})" );
+		foreach ( $ids as $id ) {
+			clean_post_cache( $id );
+		}
+		return count( $ids );
+	}
+
+	/**
+	 * Delete a member's own community uploads, file and all, once their content is gone. A file still used by
+	 * surviving content (Media_Library::is_referenced(), including its filter) is kept with no uploader. Bounded so
+	 * the paged job drains it; every item handled counts, deleted or kept.
+	 *
+	 * @param int $user_id Member being deleted.
+	 * @param int $limit   Max media items this call.
+	 * @return int Media items handled.
+	 */
+	public static function delete_uploads_by( int $user_id, int $limit ): int {
+		global $wpdb;
+		$done = 0;
+		foreach ( self::own_upload_ids( $user_id, $limit ) as $id ) {
+			if ( \Jetonomy\Media_Library::is_ours( $id ) && ! \Jetonomy\Media_Library::is_referenced( $id ) && wp_delete_attachment( $id, true ) ) {
+				++$done;
+				continue;
+			}
+			delete_post_meta( $id, self::ERASE_OF );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$wpdb->update( $wpdb->posts, array( 'post_author' => 0 ), array( 'ID' => $id ) );
+			clean_post_cache( $id );
+			++$done;
+		}
+		return $done;
+	}
+
 	/**
 	 * Delete link rows whose WP attachment no longer exists (a media-library
 	 * delete that bypassed the cascade). Deletes no files.

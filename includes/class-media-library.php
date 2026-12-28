@@ -300,7 +300,7 @@ class Media_Library {
 	 * @param int $attachment_id Candidate attachment.
 	 * @return bool True when referenced (or when we cannot be sure).
 	 */
-	private static function is_referenced( int $attachment_id ): bool {
+	public static function is_referenced( int $attachment_id ): bool {
 		$url  = (string) wp_get_attachment_url( $attachment_id );
 		$file = (string) get_post_meta( $attachment_id, '_wp_attached_file', true );
 
