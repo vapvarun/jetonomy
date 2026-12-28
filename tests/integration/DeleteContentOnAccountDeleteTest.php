@@ -13,6 +13,7 @@ use Jetonomy\Models\Post;
 use Jetonomy\Models\Reply;
 use Jetonomy\Models\Space;
 use Jetonomy\Privacy;
+use Jetonomy\Queue;
 
 class DeleteContentOnAccountDeleteTest extends WP_UnitTestCase {
 
@@ -30,13 +31,15 @@ class DeleteContentOnAccountDeleteTest extends WP_UnitTestCase {
 		);
 	}
 
+	/** Remove the account the way wp-admin does and run the delete job it queues, a page at a time. */
 	private function drain( int $uid ): void {
-		$privacy = new Privacy();
-		$page    = 1;
-		$run     = new \ReflectionMethod( $privacy, 'erase_pass' );
-		do {
-			$work = $run->invoke( $privacy, $uid, $page++, true )['work'];
-		} while ( $work > 0 && $page < 20 );
+		require_once ABSPATH . 'wp-admin/includes/user.php';
+		wp_delete_user( $uid );
+		$args = array( $uid, get_current_blog_id() );
+		for ( $i = 0; $i < 50 && Queue::is_pending( Privacy::ERASE_HOOK, $args ); $i++ ) {
+			Queue::cancel( Privacy::ERASE_HOOK, $args );
+			do_action( Privacy::ERASE_HOOK, $uid, get_current_blog_id() );
+		}
 	}
 
 	/** @return array{0:int,1:int,2:int} leaver, their topic, their reply under another member's topic. */
@@ -106,7 +109,7 @@ class DeleteContentOnAccountDeleteTest extends WP_UnitTestCase {
 
 	public function test_on_is_bounded_per_slice(): void {
 		update_option( 'jetonomy_settings', array( 'erase_content_on_delete' => 1 ) );
-		add_filter( 'jetonomy_erase_batch_size', static fn() => 2 );
+
 		$leaver = self::factory()->user->create();
 		foreach ( range( 1, 5 ) as $i ) {
 			Post::create(
@@ -122,7 +125,7 @@ class DeleteContentOnAccountDeleteTest extends WP_UnitTestCase {
 
 		$privacy = new Privacy();
 		$run     = new \ReflectionMethod( $privacy, 'erase_pass' );
-		$run->invoke( $privacy, $leaver, 1, true );
+		$run->invoke( $privacy, $leaver, 1, true, true, 2 );
 
 		$this->assertCount( 3, Post::ids_by_author( $leaver, 0, true ), 'one slice removes at most the batch size' );
 	}

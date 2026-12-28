@@ -108,13 +108,13 @@ Keeping the two separate means a community can show real names in bylines while 
 
 ## Deleting Your Account (1.8.0+)
 
-Members can delete their own account from the mobile app or the REST API (`DELETE /users/me`). There is no web front-end button for this yet - it is available through the app and the API only.
+Members can delete their own account from the mobile app or the REST API (`POST /account/delete`, or `DELETE /users/me` for older app builds). There is no web front-end button for this yet - it is available through the app and the API only.
 
-**The member confirms by email.** Since 2.2.2, asking to delete the account sends the member an email with a confirmation link, the standard WordPress personal-data request. Nothing is deleted until they open it. Then their personal data is erased and the account is deleted straight away, without waiting for the site owner.
+**The member confirms by email.** Asking to delete the account sends the member an email with a confirmation link, the standard WordPress personal-data request. Nothing is deleted until they open it.
 
-**Deleting your account deletes your topics and replies too** (since 2.2.3). Replies other members wrote under one of your topics go with it, and the topics you replied to stay. Before 2.2.3 they stayed, shown as "Deleted account", unless the site owner had chosen to delete them.
+**Then a 7-day wait, with Cancel** (since 2.2.3). Opening the link pauses the account: the member can't post, and other members can't see their profile, topics or replies. The confirmation page, a short email and the app's Settings show the date the deleting starts, and **Cancel deletion** in the app's Settings restores everything until that date. The site owner can change the wait with the `jetonomy_account_delete_wait` filter.
 
-Either way the deletion is permanent and cannot be undone from the community front end. Two further guards apply: the route refuses to delete a user who holds `manage_options` (an administrator has to be removed through WordPress itself), and it is rate limited to 5 attempts per hour per IP.
+**After the wait, everything they posted is deleted** - topics (with the replies other members wrote under them), replies, votes, bookmarks, notifications, activity and their files - in small background steps, and then the account. It cannot be undone after that. Two further guards apply: the route refuses to delete a user who holds `manage_options` (an administrator has to be removed through WordPress itself), and it is rate limited to 5 attempts per hour per IP.
 
 ## Embedding Profiles on a Page
 

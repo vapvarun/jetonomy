@@ -33,6 +33,7 @@ class HeldMemberCommunityReadsTest extends WP_UnitTestCase {
 	/** The account's own routes, open to a held member. Any other GET route that answers them is a leak. */
 	private const ACCOUNT = array(
 		'/jetonomy/v1/users/me',
+		'/jetonomy/v1/account/delete',
 		'/jetonomy/v1/users/me/blocks',
 		'/jetonomy/v1/users/me/digest-preferences',
 		'/jetonomy/v1/auth/nonce',

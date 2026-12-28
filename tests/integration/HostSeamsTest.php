@@ -305,7 +305,7 @@ class HostSeamsTest extends WP_UnitTestCase {
 		}
 
 		// One row per table per slice, so the member needs several slices; an extension adds its own rows.
-		add_filter( 'jetonomy_erase_batch_size', static fn() => 1 );
+		add_filter( 'jetonomy_account_delete_batch', static fn() => 1 );
 		$extension_rows = 2;
 		add_filter(
 			'jetonomy_erase_user_pass',
@@ -322,7 +322,7 @@ class HostSeamsTest extends WP_UnitTestCase {
 		wp_delete_user( $leaver );
 
 		// The request queued the job and left the member's rows for it.
-		$args = array( $leaver, get_current_blog_id(), 1 );
+		$args = array( $leaver, get_current_blog_id() );
 		$this->assertTrue( Queue::is_queued( \Jetonomy\Privacy::ERASE_HOOK, $args ), 'the delete queued an erase job keyed on the user' );
 		$this->assertSame( 3, (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$subs} WHERE user_id = %d", $leaver ) ) );
 		$this->assertCount( 0, $erased );
@@ -343,12 +343,14 @@ class HostSeamsTest extends WP_UnitTestCase {
 	}
 
 	public function test_a_site_removal_queues_the_erase_for_that_site_only(): void {
+		global $wpdb;
 		$leaver = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		$wpdb->insert( \Jetonomy\table( 'bookmarks' ), array( 'user_id' => $leaver, 'post_id' => 1, 'created_at' => \Jetonomy\now() ) ); // Something to clear.
 		do_action( 'remove_user_from_blog', $leaver, get_current_blog_id(), 0 );
 		do_action( 'wpmu_delete_user', $leaver );
 
 		// Core fires remove_user_from_blog per site AND wpmu_delete_user once: one job for this site, not two.
-		$this->assertTrue( Queue::is_queued( \Jetonomy\Privacy::ERASE_HOOK, array( $leaver, get_current_blog_id(), 1 ) ) );
+		$this->assertTrue( Queue::is_queued( \Jetonomy\Privacy::ERASE_HOOK, array( $leaver, get_current_blog_id() ) ) );
 		$this->assertSame( 1, $this->count_pending_erase_jobs( $leaver ) );
 	}
 
@@ -368,7 +370,7 @@ class HostSeamsTest extends WP_UnitTestCase {
 						'hook'     => \Jetonomy\Privacy::ERASE_HOOK,
 						'status'   => \ActionScheduler_Store::STATUS_PENDING,
 						'per_page' => 200,
-						'args'     => array( $user_id, get_current_blog_id(), 1 ),
+						'args'     => array( $user_id, get_current_blog_id() ),
 					),
 					'ids'
 				)
