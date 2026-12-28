@@ -824,7 +824,7 @@ class SpaceMember extends Model {
 		$cache_key = 'priv_members_' . $space_id;
 		$cached    = \Jetonomy\Cache::get( $cache_key );
 		if ( false !== $cached ) {
-			return $cached;
+			return self::without_hidden( (array) $cached );
 		}
 
 		global $wpdb;
@@ -855,7 +855,19 @@ class SpaceMember extends Model {
 		}
 
 		\Jetonomy\Cache::set( $cache_key, $rows, MINUTE_IN_SECONDS );
-		return $rows;
+		return self::without_hidden( $rows );
+	}
+
+	/**
+	 * Drop rows of members whose account is paused for deletion, for this viewer. Runs after a shared cache read, so
+	 * the cached set stays the same for every viewer.
+	 *
+	 * @param object[] $rows Rows with user_id.
+	 * @return object[]
+	 */
+	private static function without_hidden( array $rows ): array {
+		$hidden = \Jetonomy\Privacy::hidden_author_ids( get_current_user_id() );
+		return $hidden ? array_values( array_filter( $rows, static fn( $r ) => ! in_array( (int) $r->user_id, $hidden, true ) ) ) : $rows;
 	}
 
 	/**
@@ -1310,13 +1322,16 @@ class SpaceMember extends Model {
 	 */
 	public static function list_top_by_reputation( int $space_id, int $limit ): array {
 		$profiles_tbl = \Jetonomy\table( 'user_profiles' );
+		// Members paused for deletion are left out before the LIMIT, so the list stays full (ints only).
+		$hidden = array_map( 'intval', \Jetonomy\Privacy::hidden_author_ids( get_current_user_id() ) );
+		$skip   = $hidden ? ' AND sm.user_id NOT IN (' . implode( ',', $hidden ) . ')' : '';
 		return static::db()->get_results(
 			static::db()->prepare(
 				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 				'SELECT sm.user_id, sm.role, up.reputation, up.trust_level
 				 FROM ' . static::table() . " sm
 				 LEFT JOIN {$profiles_tbl} up ON up.user_id = sm.user_id
-				 WHERE sm.space_id = %d
+				 WHERE sm.space_id = %d{$skip}
 				 ORDER BY up.reputation DESC, sm.user_id ASC
 				 LIMIT %d",
 				$space_id,

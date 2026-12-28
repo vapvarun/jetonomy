@@ -240,4 +240,88 @@ class AccountPauseHardeningTest extends WP_UnitTestCase {
 		$this->assertSame( 1, SpaceMember::count_by_space( $this->space ), 'roster count agrees' );
 		$this->assertNotContains( $this->member, array_map( static fn( $r ) => (int) $r->user_id, \Jetonomy\Models\UserProfile::list_for_leaderboard( 'all', 50 ) ) );
 	}
+
+	// 7. The space's managers card (shared cache) and the top-members list leave a paused member out, cached or not.
+	public function test_privileged_and_top_lists_leave_a_paused_member_out(): void {
+		global $wpdb;
+		SpaceMember::set_role( $this->space, $this->member, 'moderator' );
+		$wpdb->replace( \Jetonomy\table( 'user_profiles' ), array( 'user_id' => $this->member, 'reputation' => 99 ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		SpaceMember::bust_privileged_cache( $this->space );
+		$ids = static fn( array $rows ): array => array_map( static fn( $r ) => (int) $r->user_id, $rows );
+		$this->assertContains( $this->member, $ids( SpaceMember::list_privileged( $this->space ) ), 'cached before the pause' );
+		$this->pause();
+		wp_set_current_user( $this->viewer );
+		$this->assertNotContains( $this->member, $ids( SpaceMember::list_privileged( $this->space ) ), 'cache hit' );
+		SpaceMember::bust_privileged_cache( $this->space );
+		$this->assertNotContains( $this->member, $ids( SpaceMember::list_privileged( $this->space ) ), 'cache miss' );
+		$top = SpaceMember::list_top_by_reputation( $this->space, 1 );
+		$this->assertCount( 1, $top, 'the list stays full' );
+		$this->assertNotContains( $this->member, $ids( $top ) );
+	}
+
+	// 8. Confirming needs the request's email to still be the member's; an email change drops the unconfirmed
+	// request, and a new request after it goes to the new address.
+	public function test_confirmation_needs_the_members_current_email(): void {
+		$filed = Privacy::request_account_deletion( get_userdata( $this->member ) );
+		$rid   = (int) $filed['request_id'];
+		$new   = 'moved-' . wp_rand( 1000, 9999 ) . '@example.test';
+		wp_update_user(
+			array(
+				'ID'         => $this->member,
+				'user_email' => $new,
+			)
+		);
+		$this->assertNull( get_post( $rid ), 'the unconfirmed request for the old address is dropped' );
+
+		$again = Privacy::request_account_deletion( get_userdata( $this->member ) );
+		$this->assertSame( 'pending', $again['status'] );
+		$this->assertSame( $new, wp_get_user_request( $again['request_id'] )->email );
+
+		// A request still naming another address does not pause the member when its link is opened.
+		wp_update_post(
+			array(
+				'ID'         => $again['request_id'],
+				'post_title' => 'stale@example.test',
+			)
+		);
+		update_post_meta( $again['request_id'], '_wp_user_request_confirmed_timestamp', time() );
+		wp_update_post(
+			array(
+				'ID'          => $again['request_id'],
+				'post_status' => 'request-confirmed',
+			)
+		);
+		do_action( 'user_request_action_confirmed', $again['request_id'] );
+		$this->assertFalse( Privacy::is_paused( $this->member ), 'the email is no longer the member\'s' );
+	}
+
+	// 8b. Cancel finds the member's pending request by user id, even when only the stored id still points to it.
+	public function test_status_finds_the_pending_request_by_user_id(): void {
+		$filed = Privacy::request_account_deletion( get_userdata( $this->member ) );
+		wp_update_post(
+			array(
+				'ID'         => $filed['request_id'],
+				'post_title' => 'elsewhere@example.test',
+			)
+		);
+		$this->assertSame( $filed['request_id'], Privacy::deletion_status( $this->member )['request_id'] );
+		$this->assertTrue( Privacy::cancel_account_deletion( $this->member ) );
+		$this->assertNull( get_post( $filed['request_id'] ) );
+	}
+
+	// 9. A request that names another member is never adopted or rewritten.
+	public function test_a_request_naming_another_member_is_not_taken_over(): void {
+		$victim = (int) wp_create_user_request(
+			get_userdata( $this->member )->user_email,
+			'remove_personal_data',
+			array(
+				Privacy::APP_DELETE_FLAG  => true,
+				Privacy::REQUEST_USER_KEY => $this->viewer,
+			)
+		);
+		$this->assertGreaterThan( 0, $victim );
+		$mine = Privacy::request_account_deletion( get_userdata( $this->member ) );
+		$this->assertNotSame( $victim, is_array( $mine ) ? $mine['request_id'] : 0, 'not adopted' );
+		$this->assertSame( $this->viewer, (int) wp_get_user_request( $victim )->request_data[ Privacy::REQUEST_USER_KEY ], 'not rewritten' );
+	}
 }
