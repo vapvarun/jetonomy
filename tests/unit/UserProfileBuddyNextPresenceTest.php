@@ -93,4 +93,37 @@ class UserProfileBuddyNextPresenceTest extends WP_UnitTestCase {
 		wp_set_current_user( $viewer );
 		$this->assertFalse( UserProfile::is_online( $member ) );
 	}
+
+	/**
+	 * A BuddyNext before can_see() does not know Jetonomy's "hide my online status": Jetonomy applies it, for the member
+	 * and for a viewer who hides their own, even to a viewer BuddyNext shows presence to.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_without_can_see_jetonomy_opt_out_still_hides_the_dot(): void {
+		$member  = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		$allowed = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		$other   = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+
+		eval( // phpcs:ignore Squiz.PHP.Eval.Discouraged -- a stand-in for an older BuddyNext class, this process only.
+			'namespace BuddyNext\Realtime;
+			class PresenceService {
+				public static function visible_to_viewer( int $viewer_id ): bool { return $viewer_id > 0; }
+				public static function is_online( int $user_id, int $within = 0 ): bool { return $user_id > 0; }
+			}'
+		);
+		do_action( 'buddynext_loaded' );
+
+		update_user_meta( $member, 'jetonomy_hide_online', 1 );
+		wp_set_current_user( $allowed );
+		$this->assertFalse( UserProfile::is_online( $member ), 'a member who hid their status shows no dot' );
+
+		delete_user_meta( $member, 'jetonomy_hide_online' );
+		update_user_meta( $allowed, 'jetonomy_hide_online', 1 );
+		$this->assertFalse( UserProfile::is_online( $member ), 'a viewer who hides their own sees no one else' );
+
+		wp_set_current_user( $other );
+		$this->assertTrue( UserProfile::is_online( $member ), 'otherwise the dot shows' );
+	}
 }

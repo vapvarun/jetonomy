@@ -371,6 +371,17 @@ class UserProfile extends Model {
 	}
 
 	/**
+	 * Jetonomy's own "hide my online status": never a dot for a member who opted out, and a member who hides their own
+	 * status stops seeing other members' (they cannot see what they do not share).
+	 *
+	 * @param int $user_id Member whose dot would show.
+	 */
+	private static function opted_out( int $user_id ): bool {
+		$viewer = get_current_user_id();
+		return self::hides_online( $user_id ) || ( $viewer !== $user_id && self::hides_online( $viewer ) );
+	}
+
+	/**
 	 * Check if a user is currently online (active within last 5 minutes).
 	 *
 	 * Result is cached in the object cache for 60 seconds to avoid
@@ -382,9 +393,9 @@ class UserProfile extends Model {
 	public static function is_online( int $user_id ): bool {
 		// BuddyNext owns presence when active. Its is_online() is the plain fact; can_see() is who may see it (the
 		// site's audience, followers only, a member who hid their status: still shown to themselves and to staff), the
-		// same pair BuddyNext's own pages ask. It reads jetonomy_hide_online too, so it is asked before the opt-out
-		// check below. It fails closed: a BuddyNext before can_see() (1.3.0) gets its viewer-level gate, and with no
-		// presence service at all nobody shows as online.
+		// same pair BuddyNext's own pages ask. can_see() arrived with BuddyNext reading jetonomy_hide_online, so that
+		// branch needs no check of ours. It fails closed: a BuddyNext before can_see() (1.3.0) knows nothing of
+		// Jetonomy's opt-out, so it gets ours and its viewer-level gate; with no presence service nobody is online.
 		if ( ! self::online_choice_available() ) {
 			$presence = '\\BuddyNext\\Realtime\\PresenceService';
 			if ( ! class_exists( $presence ) ) {
@@ -392,20 +403,12 @@ class UserProfile extends Model {
 			}
 			$viewer = get_current_user_id();
 			if ( method_exists( $presence, 'can_see' ) ) {
-				$may_see = $presence::can_see( $viewer, $user_id );
-			} else {
-				$may_see = method_exists( $presence, 'visible_to_viewer' ) && $presence::visible_to_viewer( $viewer );
+				return $presence::can_see( $viewer, $user_id ) && $presence::is_online( $user_id );
 			}
-			return $may_see && $presence::is_online( $user_id );
+			return ! self::opted_out( $user_id ) && method_exists( $presence, 'visible_to_viewer' ) && $presence::visible_to_viewer( $viewer ) && $presence::is_online( $user_id );
 		}
 
-		// Without BuddyNext: never a dot for a member who opted out.
-		if ( self::hides_online( $user_id ) ) {
-			return false;
-		}
-
-		// A member who hides their own status also stops seeing other members' (they cannot see what they do not share).
-		if ( get_current_user_id() !== $user_id && self::hides_online( get_current_user_id() ) ) {
+		if ( self::opted_out( $user_id ) ) {
 			return false;
 		}
 
