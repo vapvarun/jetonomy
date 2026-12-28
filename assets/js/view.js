@@ -2141,6 +2141,8 @@ const { state, actions } = store( 'jetonomy', {
             btn.disabled = true;
             const res = yield window.jetonomyRest.restFetch( '/account/delete', { method: 'POST', body } );
             if ( res.ok ) {
+                // The reload must land on the notice (date + Cancel), not the old scroll position far below it.
+                if ( 'scrollRestoration' in window.history ) window.history.scrollRestoration = 'manual';
                 window.location.hash = 'account-deletion';
                 window.location.reload();
                 return;
@@ -5462,6 +5464,24 @@ if ( window.wp?.i18n?.setLocaleData && state.localeData ) {
  * reply" is literally true. Re-checked after client-side
  * navigation per the re-init contract.
  */
+( function () {
+    // After "Delete my account" the page reloads on #account-deletion: show the date notice and its Cancel, and move
+    // focus there so a screen reader announces it.
+    function focusDeletionNotice() {
+        if ( window.location.hash !== '#account-deletion' ) return;
+        var notice = document.getElementById( 'account-deletion' );
+        if ( ! notice ) return;
+        notice.setAttribute( 'tabindex', '-1' );
+        notice.scrollIntoView( { block: 'start' } );
+        notice.focus( { preventScroll: true } );
+    }
+    if ( document.readyState === 'loading' ) {
+        document.addEventListener( 'DOMContentLoaded', focusDeletionNotice );
+    } else {
+        focusDeletionNotice();
+    }
+} )();
+
 ( function () {
     function focusComposer() {
         if ( window.location.hash !== '#reply' ) return;
