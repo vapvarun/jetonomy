@@ -1483,7 +1483,8 @@ class Reply extends Model {
 	 * the row stays in the payload (children keep their parent, counts and
 	 * reply_permalink() page math stay viewer-independent) but its text is
 	 * withheld. Sets ->is_private_hidden which the REST serializer and
-	 * reply-card template branch on.
+	 * reply-card template branch on, and ->is_unavailable when the reason is a
+	 * paused author, who is not named either (2.2.3).
 	 *
 	 * @param \stdClass $reply     Reply row (mutated in place).
 	 * @param \stdClass $post      Parent post row.
@@ -1497,6 +1498,7 @@ class Reply extends Model {
 			return;
 		}
 		$reply->is_private_hidden = true;
+		$reply->is_unavailable    = in_array( (int) $reply->author_id, \Jetonomy\Privacy::hidden_author_ids( $viewer_id ), true );
 		$reply->content           = '';
 		$reply->content_plain     = '';
 	}

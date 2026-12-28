@@ -579,4 +579,58 @@ class MessagingTest extends WP_UnitTestCase {
 			);
 		}
 	}
+
+	// A member's own deletion takes the messages they wrote; one that only they wrote in goes whole. Deleted by an
+	// admin, the messages stay without a name. In both, no notice or "left the conversation" line names them.
+	public function test_account_deletion_and_the_members_messages(): void {
+		global $wpdb;
+		$p = $wpdb->prefix . 'jt_pro_';
+		foreach ( array( true, false ) as $own ) {
+			$mia  = self::factory()->user->create( array( 'role' => 'subscriber', 'display_name' => 'Mia Zebrafinch' ) );
+			$anna = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+			$bob  = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+			$room = (int) \Jetonomy\Models\Space::create( array( 'title' => 'Room ' . wp_generate_password( 8, false ), 'visibility' => 'public' ) );
+			foreach ( array( $mia, $anna, $bob ) as $member ) {
+				\Jetonomy\Models\SpaceMember::add( $room, $member );
+				UserProfile::find_or_create( $member );
+				$wpdb->update( $wpdb->prefix . 'jt_user_profiles', array( 'trust_level' => 1 ), array( 'user_id' => $member ) ); // phpcs:ignore WordPress.DB
+			}
+			wp_cache_flush();
+			$new  = fn( int $from, array $to, string $text ): int => (int) ( $this->do_request( 'POST', '/jetonomy/v1/conversations', array( 'recipient_ids' => $to, 'title' => 'G', 'message' => $text ), $from )->get_data()['conversation_id'] ?? 0 );
+			$both  = $new( $anna, array( $mia ), 'Anna words' );
+			$this->assertSame( 201, $this->do_request( 'POST', "/jetonomy/v1/conversations/{$both}/messages", array( 'content' => 'Mia secret' ), $mia )->get_status() );
+			$alone = $new( $mia, array( $bob ), 'Mia alone' );
+			$group = $new( $anna, array( $mia, $bob ), 'Anna group' );
+			$this->do_request( 'POST', "/jetonomy/v1/conversations/{$group}/leave", array(), $mia );
+			$this->assertNotContains( 0, array( $both, $alone, $group ) );
+
+			if ( $own ) {
+				$request = \Jetonomy\Privacy::request_account_deletion( get_userdata( $mia ) )['request_id'];
+				do_action( 'user_request_action_confirmed', $request );
+				update_user_option( $mia, \Jetonomy\Privacy::PAUSE_OPTION, time() - 1 );
+			} else {
+				wp_delete_user( $mia );
+			}
+			for ( $i = 0; $i < 20; $i++ ) {
+				do_action( \Jetonomy\Privacy::ERASE_HOOK, $mia, get_current_blog_id() );
+			}
+			$this->assertFalse( get_userdata( $mia ), 'The account should be gone.' );
+
+			// phpcs:disable WordPress.DB
+			$words = (string) $wpdb->get_var( "SELECT GROUP_CONCAT(content) FROM {$p}messages WHERE conversation_id IN ({$both},{$alone},{$group})" )
+				. $wpdb->get_var( "SELECT GROUP_CONCAT(last_message_preview) FROM {$p}conversations WHERE id IN ({$both},{$alone},{$group})" );
+			$this->assertStringNotContainsString( 'Zebrafinch', $words . $wpdb->get_var( 'SELECT GROUP_CONCAT(message) FROM ' . \Jetonomy\table( 'notifications' ) ) );
+			$this->assertStringContainsString( 'Anna words', $words );
+			$row = $wpdb->get_row( "SELECT message_count, last_message_preview FROM {$p}conversations WHERE id = {$both}", ARRAY_N );
+			if ( $own ) {
+				$this->assertStringNotContainsString( 'Mia', $words );
+				$this->assertEquals( array( 1, 'Anna words' ), $row );
+				$this->assertNull( $wpdb->get_row( "SELECT id FROM {$p}conversations WHERE id = {$alone}" ) );
+			} else {
+				$this->assertStringContainsString( 'Mia secret', $words );
+				$this->assertSame( '0', $wpdb->get_var( "SELECT sender_id FROM {$p}messages WHERE content = 'Mia secret' ORDER BY id DESC LIMIT 1" ) );
+			}
+			// phpcs:enable WordPress.DB
+		}
+	}
 }

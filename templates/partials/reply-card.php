@@ -43,7 +43,11 @@ if ( ! empty( $reply->is_private_hidden ) ) {
 	<div id="reply-<?php echo (int) $reply->id; ?>" class="jt-reply jt-reply-private-hidden" data-wp-interactive="jetonomy">
 		<div class="jt-reply-body jt-reply-tombstone">
 			<?php jetonomy_echo_icon( 'lock', 16 ); ?>
+			<?php if ( ! empty( $reply->is_unavailable ) ) : ?>
+				<span><?php esc_html_e( 'This content is not available.', 'jetonomy' ); ?></span>
+			<?php else : ?>
 			<span><?php printf( /* translators: 1: singular reply label; 2: singular topic label. */ esc_html__( 'Private %1$s, visible to the %2$s author and moderators.', 'jetonomy' ), esc_html( \Jetonomy\jetonomy_label( 'reply', false, true ) ), esc_html( \Jetonomy\jetonomy_label( 'topic', false, true ) ) ); ?></span>
+			<?php endif; ?>
 		</div>
 	</div>
 	<?php

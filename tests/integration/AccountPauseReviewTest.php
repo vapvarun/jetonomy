@@ -261,4 +261,57 @@ class AccountPauseReviewTest extends WP_UnitTestCase {
 		$this->assertNull( get_post( $upload ), 'not handed to the reassign user' );
 		$this->assertFileDoesNotExist( $file );
 	}
+
+	// A paused member's reply says nothing about a private reply, and names nobody (page, REST, search-engine data).
+	public function test_a_paused_members_reply_is_unavailable_and_unnamed(): void {
+		$ben   = self::factory()->user->create( array( 'role' => 'subscriber', 'user_login' => 'pausedben', 'display_name' => 'Ben Zebrafinch' ) );
+		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		SpaceMember::add( $this->space, $ben );
+		$reply = (int) \Jetonomy\Models\Reply::create( array( 'post_id' => $this->topic, 'author_id' => $ben, 'content' => 'Ben text' ) );
+		Post::update( $this->topic, array( 'type' => 'question', 'accepted_reply_id' => $reply ) );
+		$this->pause( $ben );
+
+		$read = function ( int $viewer ): array {
+			wp_set_current_user( $viewer );
+			$rows = rest_do_request( new \WP_REST_Request( 'GET', "/jetonomy/v1/posts/{$this->topic}/replies" ) )->get_data()['data'];
+			ob_start();
+			\Jetonomy\Template_Loader::partial(
+				'reply-card',
+				array(
+					'reply' => \Jetonomy\Models\Reply::get_threaded( $this->topic )[0],
+					'post'  => Post::find( $this->topic ),
+					'space' => Space::find( $this->space ),
+				)
+			);
+			$html = ob_get_clean();
+			set_query_var( 'jetonomy_slug', Post::find( $this->topic )->slug );
+			set_query_var( 'jetonomy_space_slug', Space::find( $this->space )->slug );
+			$schema = new \ReflectionMethod( \Jetonomy\SEO\Schema_Markup::class, 'get_post_schema' );
+			return array( $rows[0], $html, wp_json_encode( $schema->invoke( ( new \ReflectionClass( \Jetonomy\SEO\Schema_Markup::class ) )->newInstanceWithoutConstructor() ) ) );
+		};
+		foreach ( array( 0, $this->member ) as $viewer ) {
+			[ $row, $html, $schema ] = $read( $viewer );
+			$this->assertTrue( $row['is_unavailable'] ?? false );
+			$this->assertSame( array( 0, '', '', 0, false ), array( $row['author_id'], $row['author_login'], $row['profile_url'], $row['reputation'], $row['can_block_author'] ) );
+			$this->assertDoesNotMatchRegularExpression( '/zebrafinch|pausedben|Ben text/i', wp_json_encode( $row ) . $html . $schema );
+			$this->assertStringContainsString( 'This content is not available.', $html );
+			$this->assertStringNotContainsString( 'Private reply', $html );
+		}
+		[ $row, $html ] = $read( $admin );
+		$this->assertFalse( $row['is_unavailable'] );
+		$this->assertStringContainsString( 'Ben text', $html );
+	}
+
+	// A notice about a reply carries the name in its text; a moderator's notice names nobody and stays.
+	public function test_deleting_a_member_deletes_the_notices_that_name_them(): void {
+		$anna = self::factory()->user->create();
+		foreach ( array( 'reply_to_post', 'moderation' ) as $type ) {
+			\Jetonomy\Models\Notification::create( array( 'user_id' => $anna, 'actor_id' => $this->member, 'type' => $type, 'object_type' => 'space', 'object_id' => $this->space, 'message' => "Text of {$type}" ) );
+		}
+		wp_delete_user( $this->member );
+		$this->drain( $this->member );
+		global $wpdb;
+		$left = $wpdb->get_results( $wpdb->prepare( 'SELECT type, actor_id FROM ' . \Jetonomy\table( 'notifications' ) . ' WHERE user_id = %d', $anna ), ARRAY_N );
+		$this->assertEquals( array( array( 'moderation', 0 ) ), $left );
+	}
 }

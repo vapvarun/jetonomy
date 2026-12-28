@@ -437,11 +437,11 @@ class Privacy {
 		$replies = \Jetonomy\jetonomy_label( 'reply', true, true );
 		if ( $after ) {
 			/* translators: 1: date, 2: plural Topic label, lowercase, 3: plural Reply label, lowercase. */
-			return sprintf( __( 'Your account will be deleted on %1$s, with everything you posted: your %2$s, %3$s, votes and files. Until then it is paused: you can\'t post, and others can\'t see your profile or posts. Changed your mind? Choose Cancel deletion in the app\'s Settings or on your Edit Profile page before that date.', 'jetonomy' ), self::date( $after ), $topics, $replies );
+			return sprintf( __( 'Your account will be deleted on %1$s, with everything you posted: your %2$s, %3$s, votes, files and any private messages you sent. Until then it is paused: you can\'t post, and others can\'t see your profile or posts. Changed your mind? Choose Cancel deletion in the app\'s Settings or on your Edit Profile page before that date.', 'jetonomy' ), self::date( $after ), $topics, $replies );
 		}
 		$days = max( 1, (int) round( (int) apply_filters( 'jetonomy_account_delete_wait', WEEK_IN_SECONDS, 0 ) / DAY_IN_SECONDS ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- documented in start_wait().
 		/* translators: 1: number of days, 2: plural Topic label, lowercase, 3: plural Reply label, lowercase. */
-		return sprintf( _n( 'After you confirm, your account is paused and deleted %1$d day later, with everything you posted: your %2$s, %3$s, votes and files. You can cancel any time before then in the app\'s Settings or on your Edit Profile page.', 'After you confirm, your account is paused and deleted %1$d days later, with everything you posted: your %2$s, %3$s, votes and files. You can cancel any time before then in the app\'s Settings or on your Edit Profile page.', $days, 'jetonomy' ), $days, $topics, $replies );
+		return sprintf( _n( 'After you confirm, your account is paused and deleted %1$d day later, with everything you posted: your %2$s, %3$s, votes, files and any private messages you sent. You can cancel any time before then in the app\'s Settings or on your Edit Profile page.', 'After you confirm, your account is paused and deleted %1$d days later, with everything you posted: your %2$s, %3$s, votes, files and any private messages you sent. You can cancel any time before then in the app\'s Settings or on your Edit Profile page.', $days, 'jetonomy' ), $days, $topics, $replies );
 	}
 
 	/**
@@ -1174,6 +1174,9 @@ class Privacy {
 	 * jt_notifications.actor_id — kept the leaver as the visible actor on
 	 * other members' notifications indefinitely.
 	 */
+	/** Notices whose text names nobody: they stay when their actor leaves. Any other text may carry the actor's name. */
+	private const NAMELESS_NOTICES = array( 'moderation', 'join_request_result', 'idea_status_changed', 'accepted_answer', 'flag_resolved', 'badge_earned', 'vote_on_post', 'reaction' );
+
 	private const NULLIFY_TABLES = array(
 		array( 'posts', 'last_reply_by' ),
 		array( 'posts', 'edited_by' ),
@@ -1240,7 +1243,7 @@ class Privacy {
 	 *
 	 * @param int $uid The member.
 	 */
-	private static function asked_to_delete_account( int $uid ): bool {
+	public static function asked_to_delete_account( int $uid ): bool {
 		$stored = (int) ( ( (array) get_option( self::erase_key( $uid ), array() ) )['request'] ?? 0 );
 		if ( $stored && self::member_to_delete( $stored, $uid ) ) {
 			return true;
@@ -1297,6 +1300,14 @@ class Privacy {
 				$limit
 			)
 		);
+	}
+
+	/** Delete up to $limit notices this member caused, except NAMELESS_NOTICES; returns rows affected. */
+	private function delete_named_notices( int $uid, int $limit ): int {
+		global $wpdb;
+		$types = implode( ',', array_fill( 0, count( self::NAMELESS_NOTICES ), '%s' ) );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		return (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM ' . table( 'notifications' ) . " WHERE actor_id = %d AND type NOT IN ({$types}) LIMIT %d", array( $uid, ...self::NAMELESS_NOTICES, $limit ) ) );
 	}
 
 	/** Nullify (set to 0) up to $limit rows in one table/column; returns rows affected. */
@@ -1472,8 +1483,17 @@ class Privacy {
 			$removed += $n;
 		}
 
+		// Notices the member caused in other people's lists carry their name in the text ("Mia replied to ..."), which
+		// clearing the actor alone would leave.
+		$notices  = $this->delete_named_notices( $uid, $batch );
+		$work    += $notices;
+		$removed += $notices;
+
 		// Nullify stale creator/actor pointers (shared list - see NULLIFY_TABLES). Updates, not deletions.
 		foreach ( self::NULLIFY_TABLES as [ $table_key, $col ] ) {
+			if ( 'notifications' === $table_key && $notices >= $batch ) {
+				continue; // More named notices may be left: they need the actor id to be found by the next slice.
+			}
 			$work += $this->batch_nullify( $table_key, $col, $uid, $batch );
 		}
 

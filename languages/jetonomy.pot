@@ -3,21 +3,29 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Jetonomy 2.2.3\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/jetonomy\n"
+"Report-Msgid-Bugs-To: https://wbcomdesigns.com/support/#submit-ticket-section\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-28T06:31:31+00:00\n"
+"POT-Creation-Date: 2026-12-28T18:53:58+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Poedit-Country: United States\n"
+"X-Poedit-SourceCharset: UTF-8\n"
+"X-Poedit-KeywordsList: __;_e;_x:1,2c;_ex:1,2c;_n:1,2;_nx:1,2,4c;_n_noop:1,2;_nx_noop:1,2,3c;esc_attr__;esc_html__;esc_attr_e;esc_html_e;esc_attr_x:1,2c;esc_html_x:1,2c;\n"
+"X-Poedit-Basepath: ../\n"
+"X-Poedit-SearchPath-0: .\n"
+"X-Poedit-Bookmarks: \n"
+"X-Textdomain-Support: yes\n"
 "X-Domain: jetonomy\n"
 
 #. Plugin Name of the plugin
 #: jetonomy.php
 #: includes/admin/class-admin.php:116
-#: includes/functions.php:2664
+#: includes/functions.php:2668
 msgid "Jetonomy"
 msgstr ""
 
@@ -101,7 +109,7 @@ msgstr ""
 
 #: includes/adapters/class-adapter-registry.php:120
 #: includes/adapters/class-member-press-adapter.php:96
-#: includes/functions.php:2101
+#: includes/functions.php:2105
 msgid "Membership"
 msgstr ""
 
@@ -130,7 +138,7 @@ msgid "Ollama returned invalid JSON."
 msgstr ""
 
 #: includes/adapters/class-pmpro-adapter.php:140
-#: includes/admin/views/settings.php:536
+#: includes/admin/views/settings.php:537
 #: includes/integrations/class-buddypress.php:1276
 msgid "Level"
 msgstr ""
@@ -347,7 +355,7 @@ msgid "Content approved."
 msgstr ""
 
 #: includes/admin/ajax/class-moderation-handler.php:28
-#: templates/views/single-post.php:369
+#: templates/views/single-post.php:370
 msgid "Marked as spam."
 msgstr ""
 
@@ -571,12 +579,12 @@ msgstr ""
 #: includes/api/class-base-controller.php:98
 #: includes/api/class-spaces-controller.php:366
 #: includes/api/class-spaces-controller.php:385
-#: includes/class-abilities.php:2995
+#: includes/class-abilities.php:2996
 #: includes/models/class-reply.php:659
 #: includes/models/class-reply.php:663
 #: includes/models/class-reply.php:738
 #: includes/models/class-reply.php:742
-#: includes/models/class-space-member.php:383
+#: includes/models/class-space-member.php:386
 #: includes/models/class-space.php:460
 #: includes/models/class-space.php:552
 #: includes/moderation/class-moderation-service.php:541
@@ -622,7 +630,7 @@ msgstr ""
 
 #: includes/admin/ajax/class-spaces-handler.php:483
 #: includes/api/class-spaces-controller.php:1139
-#: includes/class-abilities.php:2644
+#: includes/class-abilities.php:2645
 #: includes/models/class-blocked-user.php:77
 #: templates/views/user-profile.php:20
 msgid "User not found."
@@ -863,6 +871,31 @@ msgstr ""
 msgid "Trust level updated."
 msgstr ""
 
+#: includes/admin/class-account-deletions.php:64
+msgid "Deletion pending"
+msgstr ""
+
+#: includes/admin/class-account-deletions.php:94
+msgid "Deleted on"
+msgstr ""
+
+#: includes/admin/class-account-deletions.php:134
+#: templates/views/edit-profile.php:67
+msgid "Cancel deletion"
+msgstr ""
+
+#: includes/admin/class-account-deletions.php:142
+msgid "You are not allowed to change this account."
+msgstr ""
+
+#: includes/admin/class-account-deletions.php:160
+msgid "Deletion cancelled. The account is active again."
+msgstr ""
+
+#: includes/admin/class-account-deletions.php:160
+msgid "This deletion can no longer be cancelled."
+msgstr ""
+
 #: includes/admin/class-activity-list-table.php:96
 msgid "Actor"
 msgstr ""
@@ -878,8 +911,8 @@ msgstr ""
 #: includes/admin/views/replies.php:321
 #: includes/admin/views/replies.php:343
 #: includes/admin/views/revisions.php:120
-#: includes/class-privacy.php:789
-#: includes/class-privacy.php:836
+#: includes/class-privacy.php:1085
+#: includes/class-privacy.php:1132
 #: templates/partials/schedule-fields.php:33
 msgid "Date"
 msgstr ""
@@ -893,7 +926,7 @@ msgstr ""
 #: includes/admin/views/spaces.php:57
 #: includes/admin/views/spaces.php:246
 #: includes/admin/views/users.php:286
-#: includes/class-privacy.php:641
+#: includes/class-privacy.php:937
 #: templates/views/new-space.php:79
 #: templates/views/space-edit.php:156
 msgid "Type"
@@ -925,8 +958,8 @@ msgstr ""
 #: includes/admin/class-revisions-list-table.php:362
 #: includes/admin/views/dashboard.php:176
 #: includes/admin/views/revisions.php:162
-#: includes/api/class-base-controller.php:885
-#: includes/api/class-base-controller.php:1108
+#: includes/api/class-base-controller.php:889
+#: includes/api/class-base-controller.php:1112
 #: includes/api/class-notifications-controller.php:365
 #: includes/api/class-oembed-controller.php:141
 #: includes/api/class-replies-controller.php:834
@@ -937,12 +970,12 @@ msgstr ""
 #: includes/notifications/class-notifier.php:1366
 #: templates/partials/feed-card.php:37
 #: templates/partials/post-card.php:126
-#: templates/partials/reply-card.php:127
-#: templates/partials/reply-card.php:269
-#: templates/partials/reply-card.php:276
+#: templates/partials/reply-card.php:131
+#: templates/partials/reply-card.php:273
+#: templates/partials/reply-card.php:280
 #: templates/views/notifications.php:236
-#: templates/views/single-post.php:325
-#: templates/views/single-post.php:556
+#: templates/views/single-post.php:326
+#: templates/views/single-post.php:557
 msgid "Anonymous"
 msgstr ""
 
@@ -1127,15 +1160,15 @@ msgstr ""
 #: templates/partials/compose-fields.php:111
 #: templates/views/search.php:366
 #: templates/views/search.php:559
-#: templates/views/single-post.php:618
+#: templates/views/single-post.php:619
 msgid "Tags"
 msgstr ""
 
 #: includes/admin/class-admin.php:189
 #: includes/admin/class-admin.php:190
 #: includes/admin/views/moderation.php:225
-#: includes/class-privacy.php:785
-#: includes/class-privacy.php:832
+#: includes/class-privacy.php:1081
+#: includes/class-privacy.php:1128
 #: templates/partials/compose-fields.php:137
 msgid "Content"
 msgstr ""
@@ -1146,7 +1179,7 @@ msgstr ""
 #: includes/class-template-loader.php:1215
 #: includes/class-template-loader.php:1376
 #: includes/notifications/class-notifier.php:1942
-#: includes/seo/class-schema-markup.php:525
+#: includes/seo/class-schema-markup.php:526
 #: templates/partials/header.php:96
 #: templates/partials/header.php:98
 #: templates/partials/icon-picker.php:98
@@ -1383,7 +1416,7 @@ msgid "Attach images and files to %1$s and %2$s; files in a private %3$s are ser
 msgstr ""
 
 #: includes/admin/class-admin.php:468
-#: includes/admin/views/settings.php:1539
+#: includes/admin/views/settings.php:1540
 msgid "SEO Pro"
 msgstr ""
 
@@ -1394,7 +1427,7 @@ msgid "Per-%s meta titles, Open Graph, Twitter Cards, Schema.org, sitemap contro
 msgstr ""
 
 #: includes/admin/class-admin.php:473
-#: includes/admin/views/settings.php:1344
+#: includes/admin/views/settings.php:1345
 msgid "White Label"
 msgstr ""
 
@@ -1454,8 +1487,8 @@ msgstr ""
 #. translators: 1: reply label (e.g. "Reply"). 2: the item replied to, lowercase (e.g. "topic" or "reply").
 #: includes/admin/class-admin.php:598
 #: includes/admin/class-admin.php:602
-#: includes/functions.php:2383
-#: includes/functions.php:2385
+#: includes/functions.php:2387
+#: includes/functions.php:2389
 #: includes/notifications/class-community-notification-contract.php:198
 #: includes/notifications/class-community-notification-contract.php:203
 #, php-format
@@ -1475,28 +1508,28 @@ msgid "Sent to followers who did not start the %1$s. On or off follows the %2$s 
 msgstr ""
 
 #: includes/admin/class-admin.php:603
-#: includes/functions.php:2386
+#: includes/functions.php:2390
 msgid "Mention (@username)"
 msgstr ""
 
 #: includes/admin/class-admin.php:604
-#: includes/functions.php:2389
+#: includes/functions.php:2393
 msgid "Your answer accepted"
 msgstr ""
 
 #: includes/admin/class-admin.php:605
-#: includes/functions.php:2390
+#: includes/functions.php:2394
 msgid "Status changes on your ideas"
 msgstr ""
 
 #: includes/admin/class-admin.php:606
-#: includes/functions.php:2391
+#: includes/functions.php:2395
 #: includes/notifications/class-community-notification-contract.php:193
 msgid "New activity where you follow"
 msgstr ""
 
 #: includes/admin/class-admin.php:607
-#: includes/functions.php:2392
+#: includes/functions.php:2396
 msgid "Badge earned"
 msgstr ""
 
@@ -1507,7 +1540,7 @@ msgstr ""
 
 #. translators: %s: plural topic label.
 #: includes/admin/class-admin.php:611
-#: includes/functions.php:2388
+#: includes/functions.php:2392
 #: includes/notifications/class-community-notification-contract.php:209
 #, php-format
 msgid "Votes on your %s"
@@ -1542,7 +1575,7 @@ msgid "%s join request"
 msgstr ""
 
 #: includes/admin/class-admin.php:619
-#: includes/functions.php:2393
+#: includes/functions.php:2397
 #: includes/notifications/class-notifier.php:1945
 msgid "Your join request was answered"
 msgstr ""
@@ -1566,7 +1599,7 @@ msgid "Emailed %s not posted"
 msgstr ""
 
 #: includes/admin/class-admin.php:627
-#: includes/functions.php:2396
+#: includes/functions.php:2400
 msgid "Private message"
 msgstr ""
 
@@ -1618,7 +1651,7 @@ msgid "%1$s on \"%2$s\""
 msgstr ""
 
 #: includes/admin/class-admin.php:971
-#: includes/admin/views/settings.php:668
+#: includes/admin/views/settings.php:669
 msgid "Only administrators can change the role capability mapping."
 msgstr ""
 
@@ -1705,7 +1738,7 @@ msgstr ""
 #: includes/admin/views/space-edit.php:89
 #: includes/admin/views/spaces.php:34
 #: includes/admin/views/spaces.php:241
-#: includes/class-privacy.php:781
+#: includes/class-privacy.php:1077
 #: templates/partials/compose-fields.php:80
 msgid "Title"
 msgstr ""
@@ -1887,8 +1920,8 @@ msgstr ""
 #: jetonomy.php:764
 #: templates/partials/icon-picker.php:164
 #: templates/partials/post-badges.php:20
-#: templates/partials/reply-card.php:176
-#: templates/views/single-post.php:569
+#: templates/partials/reply-card.php:180
+#: templates/views/single-post.php:570
 msgid "Private"
 msgstr ""
 
@@ -1961,7 +1994,7 @@ msgstr ""
 #: includes/admin/views/tags.php:103
 #: includes/class-nav-menus.php:117
 #: includes/class-template-loader.php:1238
-#: includes/seo/class-schema-markup.php:519
+#: includes/seo/class-schema-markup.php:520
 #: templates/partials/empty-state.php:120
 #: templates/partials/header.php:81
 #: templates/partials/header.php:83
@@ -2008,9 +2041,9 @@ msgstr ""
 #: includes/admin/views/replies.php:247
 #: includes/admin/views/spaces.php:303
 #: includes/admin/views/tags.php:154
-#: templates/partials/reply-card.php:300
+#: templates/partials/reply-card.php:304
 #: templates/views/my-spaces.php:140
-#: templates/views/single-post.php:816
+#: templates/views/single-post.php:817
 #: templates/views/space-edit.php:62
 msgid "Edit"
 msgstr ""
@@ -2028,10 +2061,10 @@ msgstr ""
 #: includes/admin/views/space-edit.php:652
 #: includes/admin/views/tags.php:81
 #: includes/admin/views/tags.php:155
-#: templates/partials/reply-card.php:322
+#: templates/partials/reply-card.php:326
 #: templates/views/notifications.php:216
 #: templates/views/notifications.php:361
-#: templates/views/single-post.php:866
+#: templates/views/single-post.php:867
 msgid "Delete"
 msgstr ""
 
@@ -2078,8 +2111,8 @@ msgstr ""
 #: templates/partials/compose-fields.php:216
 #: templates/partials/composer.php:104
 #: templates/views/connect-app.php:139
-#: templates/views/edit-profile.php:163
-#: templates/views/edit-profile.php:340
+#: templates/views/edit-profile.php:184
+#: templates/views/edit-profile.php:361
 #: templates/views/new-space.php:175
 #: templates/views/space-edit.php:277
 #: assets/js/jetonomy-modals.js:41
@@ -2164,7 +2197,7 @@ msgstr ""
 #: includes/class-abilities.php:2576
 #: includes/class-author.php:77
 #: templates/partials/moderation/flag-card.php:69
-#: templates/views/edit-profile.php:288
+#: templates/views/edit-profile.php:309
 #: templates/views/moderation.php:364
 #: templates/views/moderation.php:573
 msgid "Deleted account"
@@ -2230,7 +2263,7 @@ msgstr ""
 #: includes/admin/views/replies.php:137
 #: includes/admin/views/replies.php:297
 #: templates/partials/moderation/approval-card.php:146
-#: templates/views/single-post.php:432
+#: templates/views/single-post.php:433
 msgid "Restore"
 msgstr ""
 
@@ -2369,7 +2402,7 @@ msgstr ""
 #: includes/admin/views/moderation.php:160
 #: includes/admin/views/moderation.php:274
 #: includes/admin/views/replies.php:273
-#: includes/functions.php:2121
+#: includes/functions.php:2125
 #: templates/views/moderation.php:326
 #: templates/views/space-moderation.php:221
 msgid "Trash"
@@ -2379,7 +2412,7 @@ msgstr ""
 #: includes/admin/views/moderation.php:159
 #: includes/admin/views/moderation.php:273
 #: includes/admin/views/replies.php:286
-#: includes/functions.php:2120
+#: includes/functions.php:2124
 #: includes/models/class-flag.php:27
 #: templates/partials/moderation/approval-card.php:175
 #: templates/partials/moderation/flag-card.php:33
@@ -2422,7 +2455,7 @@ msgstr ""
 
 #. translators: %s: human-readable time difference.
 #: includes/admin/views/content.php:404
-#: includes/functions.php:1532
+#: includes/functions.php:1536
 #: includes/integrations/class-buddypress.php:1063
 #: includes/integrations/class-buddypress.php:1188
 #: includes/integrations/class-buddypress.php:1221
@@ -2535,8 +2568,8 @@ msgstr ""
 
 #: includes/admin/views/dashboard.php:135
 #: includes/admin/views/dashboard.php:179
-#: includes/admin/views/settings.php:812
-#: includes/class-privacy.php:657
+#: includes/admin/views/settings.php:813
+#: includes/class-privacy.php:953
 msgid "Action"
 msgstr ""
 
@@ -2938,8 +2971,8 @@ msgstr ""
 #: includes/admin/views/moderation.php:241
 #: includes/admin/views/moderation.php:355
 #: includes/admin/views/moderation.php:484
-#: includes/admin/views/settings.php:1013
-#: includes/admin/views/settings.php:1047
+#: includes/admin/views/settings.php:1014
+#: includes/admin/views/settings.php:1048
 #: includes/admin/views/space-edit.php:297
 #: includes/admin/views/space-edit.php:425
 #: includes/admin/views/space-edit.php:578
@@ -3126,7 +3159,7 @@ msgstr ""
 
 #: includes/admin/views/revisions.php:222
 #: templates/partials/pagination-nav.php:41
-#: templates/views/edit-profile.php:318
+#: templates/views/edit-profile.php:339
 #: templates/views/space-members.php:361
 #: templates/views/space-members.php:578
 #: templates/views/subscriptions.php:144
@@ -3157,11 +3190,11 @@ msgid "Permissions"
 msgstr ""
 
 #: includes/admin/views/settings.php:76
-#: includes/admin/views/settings.php:936
-#: includes/admin/views/settings.php:958
+#: includes/admin/views/settings.php:937
+#: includes/admin/views/settings.php:959
 #: includes/class-abilities.php:413
 #: includes/class-blocks.php:956
-#: templates/views/edit-profile.php:200
+#: templates/views/edit-profile.php:221
 #: templates/views/subscriptions.php:44
 msgid "Email"
 msgstr ""
@@ -3282,7 +3315,7 @@ msgstr ""
 #: includes/admin/views/space-edit.php:243
 #: includes/admin/views/space-edit.php:329
 #: includes/functions.php:375
-#: includes/functions.php:2067
+#: includes/functions.php:2071
 #: includes/trust/class-trust-levels.php:204
 #: jetonomy.php:797
 #: assets/js/admin-common.js:121
@@ -3424,7 +3457,7 @@ msgid "E-commerce"
 msgstr ""
 
 #: includes/admin/views/settings.php:301
-#: includes/admin/views/settings.php:1490
+#: includes/admin/views/settings.php:1491
 #: includes/models/class-flag.php:31
 #: templates/partials/moderation/flag-card.php:40
 #: templates/views/moderation.php:238
@@ -3612,718 +3645,724 @@ msgstr ""
 msgid "Off by default: their %1$s and %2$s stay and show as \"Deleted account\", so conversations stay readable. When on, they are removed with the account, including the %2$s others wrote under a deleted %3$s, and the WordPress personal-data eraser does the same. Use it when you must honour erasure requests. This cannot be undone."
 msgstr ""
 
-#: includes/admin/views/settings.php:492
+#. translators: 1: topic label, plural, lowercase. 2: reply label, plural, lowercase. 3: member label, singular, lowercase.
+#: includes/admin/views/settings.php:489
+#, php-format
+msgid "A %3$s who deletes their own account always has their %1$s and %2$s deleted too, whatever this setting says."
+msgstr ""
+
+#: includes/admin/views/settings.php:493
 msgid "On delete"
 msgstr ""
 
 #. translators: %s: product name shown in wp-admin (default "Jetonomy").
-#: includes/admin/views/settings.php:496
+#: includes/admin/views/settings.php:497
 #, php-format
 msgid "Remove all community data when %s is deleted"
 msgstr ""
 
 #. translators: 1: space label, plural, lowercase. 2: topic label, plural, lowercase. 3: reply label, plural, lowercase. 4: product name shown in wp-admin (default "Jetonomy").
-#: includes/admin/views/settings.php:498
+#: includes/admin/views/settings.php:499
 #, php-format
 msgid "Off by default, so deleting and reinstalling the plugin keeps everything. When on, deleting %4$s from the Plugins screen permanently removes the community data: %1$s, %2$s, %3$s, profiles and settings. This cannot be undone. Jetonomy Pro's own data is removed when you delete Pro, using this same setting. Files in your media library (uploads and avatars) are never deleted. Deactivating never removes anything."
 msgstr ""
 
 #. translators: 1: trust level number, 2: trust level name.
-#: includes/admin/views/settings.php:518
+#: includes/admin/views/settings.php:519
 #, php-format
 msgid "Level %1$d: %2$s"
 msgstr ""
 
-#: includes/admin/views/settings.php:528
+#: includes/admin/views/settings.php:529
 msgid "Trust Level Thresholds"
 msgstr ""
 
-#: includes/admin/views/settings.php:529
+#: includes/admin/views/settings.php:530
 msgid "Define what users must achieve to advance through trust levels. Higher levels unlock posting privileges and reduce moderation scrutiny."
 msgstr ""
 
 #. translators: %s: member label, singular, lowercase (e.g. "member").
-#: includes/admin/views/settings.php:530
+#: includes/admin/views/settings.php:531
 #, php-format
 msgid "A %s needs every figure in a row. A figure left at 0 is not checked. Levels go up automatically and never down; you can lower one by hand on the Users screen."
 msgstr ""
 
 #. translators: %s: member label, singular, lowercase (e.g. "member").
-#: includes/admin/views/settings.php:531
+#: includes/admin/views/settings.php:532
 msgid "Level 3's moderation powers only apply to roles you gave those capabilities without Moderate (queue, flags, bans). Moderators (Editor by default) are not held to trust levels."
 msgstr ""
 
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
-#: includes/admin/views/settings.php:537
-#: includes/admin/views/settings.php:553
+#: includes/admin/views/settings.php:538
+#: includes/admin/views/settings.php:554
 #, php-format
 msgid "%1$s and %2$s Written"
 msgstr ""
 
-#: includes/admin/views/settings.php:539
-#: includes/admin/views/settings.php:555
+#: includes/admin/views/settings.php:540
+#: includes/admin/views/settings.php:556
 msgid "Days Active"
 msgstr ""
 
 #. translators: %s: trust level name.
-#: includes/admin/views/settings.php:540
-#: includes/admin/views/settings.php:556
+#: includes/admin/views/settings.php:541
+#: includes/admin/views/settings.php:557
 #: includes/admin/views/users.php:145
 #: includes/class-abilities.php:412
-#: includes/class-privacy.php:730
+#: includes/class-privacy.php:1026
 #: includes/integrations/class-buddypress.php:1275
 #: templates/views/user-profile.php:280
 msgid "Reputation"
 msgstr ""
 
 #. translators: %s: reply label, plural (e.g. "Replies").
-#: includes/admin/views/settings.php:541
-#: includes/admin/views/settings.php:558
+#: includes/admin/views/settings.php:542
+#: includes/admin/views/settings.php:559
 #, php-format
 msgid "%s Received"
 msgstr ""
 
-#: includes/admin/views/settings.php:543
-#: includes/admin/views/settings.php:560
+#: includes/admin/views/settings.php:544
+#: includes/admin/views/settings.php:561
 msgid "What this unlocks"
 msgstr ""
 
 #. translators: 1: topic label, plural (e.g. "Topics"). 2: reply label, plural (e.g. "Replies"). 3: trust level name.
-#: includes/admin/views/settings.php:553
+#: includes/admin/views/settings.php:554
 #, php-format
 msgid "%1$s and %2$s written, required for %3$s"
 msgstr ""
 
 #. translators: %s: trust level name.
-#: includes/admin/views/settings.php:555
+#: includes/admin/views/settings.php:556
 #, php-format
 msgid "Days Active for %s"
 msgstr ""
 
 #. translators: %s: trust level name.
-#: includes/admin/views/settings.php:556
+#: includes/admin/views/settings.php:557
 #, php-format
 msgid "Reputation for %s"
 msgstr ""
 
 #. translators: 1: reply label, plural (e.g. "Replies"). 2: trust level name.
-#: includes/admin/views/settings.php:558
+#: includes/admin/views/settings.php:559
 #, php-format
 msgid "%1$s Received for %2$s"
 msgstr ""
 
-#: includes/admin/views/settings.php:565
+#: includes/admin/views/settings.php:566
 msgid "No daily posting limits"
 msgstr ""
 
-#: includes/admin/views/settings.php:566
+#: includes/admin/views/settings.php:567
 msgid "Skips the CAPTCHA (when CAPTCHA is on)"
 msgstr ""
 
-#: includes/admin/views/settings.php:567
+#: includes/admin/views/settings.php:568
 msgid "Edit other people's content"
 msgstr ""
 
-#: includes/admin/views/settings.php:568
+#: includes/admin/views/settings.php:569
 msgid "Delete other people's content"
 msgstr ""
 
 #. translators: %s: topic label, plural, lowercase (e.g. "topics").
-#: includes/admin/views/settings.php:570
+#: includes/admin/views/settings.php:571
 #, php-format
 msgid "Move %s"
 msgstr ""
 
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
-#: includes/admin/views/settings.php:572
+#: includes/admin/views/settings.php:573
 #: includes/permissions/class-capabilities.php:369
-#: templates/views/single-post.php:849
+#: templates/views/single-post.php:850
 #, php-format
 msgid "Close %s"
 msgstr ""
 
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
-#: includes/admin/views/settings.php:574
+#: includes/admin/views/settings.php:575
 #: includes/permissions/class-capabilities.php:370
 #, php-format
 msgid "Pin %s"
 msgstr ""
 
-#: includes/admin/views/settings.php:586
+#: includes/admin/views/settings.php:587
 #: templates/partials/compose-fields.php:125
 msgid "None"
 msgstr ""
 
-#: includes/admin/views/settings.php:590
+#: includes/admin/views/settings.php:591
 msgid "Only for roles that already have these permissions."
 msgstr ""
 
-#: includes/admin/views/settings.php:598
+#: includes/admin/views/settings.php:599
 msgid "Leave a field empty for that level's default (shown when you clear it). 0 means no requirement for that measure."
 msgstr ""
 
-#: includes/admin/views/settings.php:601
+#: includes/admin/views/settings.php:602
 #: includes/class-abilities.php:288
 msgid "Trust level names"
 msgstr ""
 
 #. translators: %s: plural member label, lowercase (e.g. members).
-#: includes/admin/views/settings.php:602
+#: includes/admin/views/settings.php:603
 #, php-format
 msgid "What %s see on profiles, hover cards and badges. Leave a field blank to keep the built-in name."
 msgstr ""
 
 #. translators: %d: trust level number.
-#: includes/admin/views/settings.php:606
+#: includes/admin/views/settings.php:607
 #, php-format
 msgid "Level %d"
 msgstr ""
 
-#: includes/admin/views/settings.php:617
+#: includes/admin/views/settings.php:618
 #: includes/class-settings.php:1029
 msgid "Rate Limits for New Users (Level 0)"
 msgstr ""
 
-#: includes/admin/views/settings.php:618
+#: includes/admin/views/settings.php:619
 msgid "Limit how much brand-new users can post in a single day to reduce spam."
 msgstr ""
 
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
-#: includes/admin/views/settings.php:622
-#: includes/admin/views/settings.php:626
+#: includes/admin/views/settings.php:623
+#: includes/admin/views/settings.php:627
 #, php-format
 msgid "%s per Day"
 msgstr ""
 
 #. translators: %d: default daily limit.
-#: includes/admin/views/settings.php:623
-#: includes/admin/views/settings.php:627
-#: includes/admin/views/settings.php:631
+#: includes/admin/views/settings.php:624
+#: includes/admin/views/settings.php:628
+#: includes/admin/views/settings.php:632
 #, php-format
 msgid "Leave empty for the default of %d. 0 turns this limit off."
 msgstr ""
 
-#: includes/admin/views/settings.php:630
+#: includes/admin/views/settings.php:631
 msgid "Votes per Day"
 msgstr ""
 
 #. translators: %s: space label, singular (e.g. "Space").
-#: includes/admin/views/settings.php:639
+#: includes/admin/views/settings.php:640
 #, php-format
 msgid "%s Moderators"
 msgstr ""
 
-#: includes/admin/views/settings.php:643
+#: includes/admin/views/settings.php:644
 msgid "Banning"
 msgstr ""
 
 #. translators: 1: space label (e.g. "Space"). 2: member label, plural, lowercase (e.g. "members").
-#: includes/admin/views/settings.php:647
+#: includes/admin/views/settings.php:648
 #, php-format
 msgid "%1$s moderators can ban %2$s"
 msgstr ""
 
 #. translators: 1: space label, lowercase (e.g. "space"). 2: member label, singular, lowercase (e.g. "member").
-#: includes/admin/views/settings.php:652
+#: includes/admin/views/settings.php:653
 #, php-format
 msgid "When on, a %1$s moderator can ban a %2$s of their own %1$s from that %1$s, and lift those bans. Moderators can never ban a %1$s admin, the %1$s owner, another moderator or a site administrator. Off by default. Only administrators can change this."
 msgstr ""
 
-#: includes/admin/views/settings.php:663
-#: includes/admin/views/settings.php:739
+#: includes/admin/views/settings.php:664
+#: includes/admin/views/settings.php:740
 msgid "Role Capability Mapping"
 msgstr ""
 
 #. translators: %s: product name shown in wp-admin (default "Jetonomy").
-#: includes/admin/views/settings.php:664
+#: includes/admin/views/settings.php:665
 #, php-format
 msgid "Which %s capabilities each WordPress role holds. Administrators always hold every capability. Unticking a box revokes the capability on save."
 msgstr ""
 
 #. translators: 1: comma-separated role names. 2: member label, plural, lowercase (e.g. "members").
-#: includes/admin/views/settings.php:700
+#: includes/admin/views/settings.php:701
 #, php-format
 msgid "No WordPress read capability: %1$s. Their %2$s can read but cannot post, vote or join, so only Read can be ticked for them."
 msgstr ""
 
 #. translators: 1: member label, plural (e.g. "Members"). 2: role name, e.g. Customer. 3: space label, lowercase (e.g. "space").
-#: includes/admin/views/settings.php:723
+#: includes/admin/views/settings.php:724
 #, php-format
 msgid "%1$s with the %2$s role cannot read or post in any %3$s, because nothing is ticked for this role."
 msgstr ""
 
 #. translators: 1: role name. 2: member label, plural, lowercase (e.g. "members"). 3: the Subscriber role name.
-#: includes/admin/views/settings.php:728
+#: includes/admin/views/settings.php:729
 #, php-format
 msgid "Give %1$s %2$s the same access as the %3$s role"
 msgstr ""
 
-#: includes/admin/views/settings.php:735
+#: includes/admin/views/settings.php:736
 msgid "Scroll sideways to see every role. The capability column stays in place."
 msgstr ""
 
-#: includes/admin/views/settings.php:744
+#: includes/admin/views/settings.php:745
 #: includes/admin/views/space-edit.php:504
-#: includes/functions.php:2099
+#: includes/functions.php:2103
 msgid "Capability"
 msgstr ""
 
 #. translators: 1: capability label, 2: role name
-#: includes/admin/views/settings.php:760
+#: includes/admin/views/settings.php:761
 #, php-format
 msgid "%1$s for %2$s"
 msgstr ""
 
 #. translators: %s: product name shown in wp-admin (default "Jetonomy").
-#: includes/admin/views/settings.php:772
+#: includes/admin/views/settings.php:773
 #, php-format
 msgid "Put every role back to the %s defaults? Unsaved ticks on this tab are discarded."
 msgstr ""
 
 #. translators: %s: product name shown in wp-admin (default "Jetonomy").
-#: includes/admin/views/settings.php:773
+#: includes/admin/views/settings.php:774
 msgid "Reset to defaults"
 msgstr ""
 
-#: includes/admin/views/settings.php:775
+#: includes/admin/views/settings.php:776
 msgid "Restores the original capabilities of every role."
 msgstr ""
 
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
-#: includes/admin/views/settings.php:788
-#: includes/admin/views/settings.php:790
+#: includes/admin/views/settings.php:789
+#: includes/admin/views/settings.php:791
 #, php-format
 msgid "%s upvoted"
 msgstr ""
 
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
-#: includes/admin/views/settings.php:792
-#: includes/admin/views/settings.php:794
+#: includes/admin/views/settings.php:793
+#: includes/admin/views/settings.php:795
 #, php-format
 msgid "%s downvoted"
 msgstr ""
 
 #. translators: %s: reply label (e.g. "Reply").
-#: includes/admin/views/settings.php:796
+#: includes/admin/views/settings.php:797
 #, php-format
 msgid "%s accepted as answer"
 msgstr ""
 
-#: includes/admin/views/settings.php:797
+#: includes/admin/views/settings.php:798
 msgid "Idea moved to Planned/Shipped"
 msgstr ""
 
-#: includes/admin/views/settings.php:798
+#: includes/admin/views/settings.php:799
 msgid "Flag confirmed (reporter)"
 msgstr ""
 
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
-#: includes/admin/views/settings.php:800
+#: includes/admin/views/settings.php:801
 msgid "Content reported"
 msgstr ""
 
-#: includes/admin/views/settings.php:801
+#: includes/admin/views/settings.php:802
 msgid "Content removed by moderator"
 msgstr ""
 
-#: includes/admin/views/settings.php:806
+#: includes/admin/views/settings.php:807
 msgid "Reputation Points"
 msgstr ""
 
-#: includes/admin/views/settings.php:807
+#: includes/admin/views/settings.php:808
 msgid "How many points each action awards (or deducts). Positive numbers reward, negative numbers penalize. Leave a row at its default if you have no reason to change it."
 msgstr ""
 
-#: includes/admin/views/settings.php:813
-#: includes/admin/views/settings.php:827
+#: includes/admin/views/settings.php:814
+#: includes/admin/views/settings.php:828
 msgid "Points"
 msgstr ""
 
-#: includes/admin/views/settings.php:814
-#: includes/admin/views/settings.php:837
+#: includes/admin/views/settings.php:815
+#: includes/admin/views/settings.php:838
 #: includes/admin/views/space-edit.php:786
 #: templates/views/space-edit.php:226
 msgid "Default"
 msgstr ""
 
 #. translators: %s: reputation action label
-#: includes/admin/views/settings.php:830
+#: includes/admin/views/settings.php:831
 #, php-format
 msgid "Points for %s"
 msgstr ""
 
 #. translators: %s: member label, plural (e.g. "Members").
-#: includes/admin/views/settings.php:848
+#: includes/admin/views/settings.php:849
 #, php-format
 msgid "Let %s attach files and write anonymously"
 msgstr ""
 
 #. translators: 1: topic label, singular, lowercase. 2: reply label, singular, lowercase. 3: plural space label, lowercase. 4: member label, plural, lowercase.
-#: includes/admin/views/settings.php:850
+#: includes/admin/views/settings.php:851
 #, php-format
 msgid "Pro adds images and files on any %1$s or %2$s (in private %3$s served only to their %4$s), and anonymous writing that only site owners can reveal, with every reveal logged."
 msgstr ""
 
-#: includes/admin/views/settings.php:860
+#: includes/admin/views/settings.php:861
 msgid "Email Sender"
 msgstr ""
 
-#: includes/admin/views/settings.php:861
+#: includes/admin/views/settings.php:862
 msgid "Configure the name and address that appear in outgoing community emails."
 msgstr ""
 
-#: includes/admin/views/settings.php:865
+#: includes/admin/views/settings.php:866
 msgid "From Name"
 msgstr ""
 
-#: includes/admin/views/settings.php:871
+#: includes/admin/views/settings.php:872
 #: includes/class-settings.php:1078
 msgid "From Email"
 msgstr ""
 
-#: includes/admin/views/settings.php:877
+#: includes/admin/views/settings.php:878
 #: includes/class-settings.php:1079
 msgid "Email Logo"
 msgstr ""
 
-#: includes/admin/views/settings.php:880
+#: includes/admin/views/settings.php:881
 msgid "URL to your logo image for notification emails. Recommended: 200x40px, PNG or SVG. Leave empty to use site name as text."
 msgstr ""
 
-#: includes/admin/views/settings.php:884
+#: includes/admin/views/settings.php:885
 #: includes/class-settings.php:1085
 msgid "Email Verification Reminder"
 msgstr ""
 
-#: includes/admin/views/settings.php:887
+#: includes/admin/views/settings.php:888
 msgid "hours"
 msgstr ""
 
-#: includes/admin/views/settings.php:888
+#: includes/admin/views/settings.php:889
 msgid "Send a one-time &quot;confirm your email&quot; reminder this many hours after signup if the email is still unverified. Leave empty for the default of 24. Set to 0 to disable."
 msgstr ""
 
-#: includes/admin/views/settings.php:892
+#: includes/admin/views/settings.php:893
 msgid "Email Adapter"
 msgstr ""
 
-#: includes/admin/views/settings.php:895
+#: includes/admin/views/settings.php:896
 msgid "WordPress Default (wp_mail)"
 msgstr ""
 
-#: includes/admin/views/settings.php:897
+#: includes/admin/views/settings.php:898
 msgid "Uses your WordPress email configuration. SMTP plugins are supported."
 msgstr ""
 
-#: includes/admin/views/settings.php:901
+#: includes/admin/views/settings.php:902
 msgid "Test Email"
 msgstr ""
 
-#: includes/admin/views/settings.php:905
+#: includes/admin/views/settings.php:906
 #: includes/class-route-abilities.php:1113
 msgid "Send Test Email"
 msgstr ""
 
 #. translators: %s: admin email
-#: includes/admin/views/settings.php:911
+#: includes/admin/views/settings.php:912
 #, php-format
 msgid "Sends a test email to %s"
 msgstr ""
 
-#: includes/admin/views/settings.php:922
+#: includes/admin/views/settings.php:923
 msgid "Notification Defaults"
 msgstr ""
 
 #. translators: %s: member label, plural (e.g. "Members").
-#: includes/admin/views/settings.php:923
+#: includes/admin/views/settings.php:924
 #, php-format
 msgid "Default on/off state for each notification type. %s can override these in their profile settings."
 msgstr ""
 
-#: includes/admin/views/settings.php:934
+#: includes/admin/views/settings.php:935
 msgid "Notification Type"
 msgstr ""
 
-#: includes/admin/views/settings.php:935
-#: includes/admin/views/settings.php:951
-#: templates/views/edit-profile.php:199
+#: includes/admin/views/settings.php:936
+#: includes/admin/views/settings.php:952
+#: templates/views/edit-profile.php:220
 #: templates/views/subscriptions.php:43
 msgid "Web"
 msgstr ""
 
 #. translators: %s: notification type
-#: includes/admin/views/settings.php:953
+#: includes/admin/views/settings.php:954
 #, php-format
 msgid "Web notification for %s"
 msgstr ""
 
 #. translators: %s: notification type
-#: includes/admin/views/settings.php:960
+#: includes/admin/views/settings.php:961
 #, php-format
 msgid "Email notification for %s"
 msgstr ""
 
-#: includes/admin/views/settings.php:974
+#: includes/admin/views/settings.php:975
 msgid "Email Templates"
 msgstr ""
 
-#: includes/admin/views/settings.php:976
+#: includes/admin/views/settings.php:977
 msgid "Customize subject and intro copy per notification type. Leave blank to use defaults."
 msgstr ""
 
-#: includes/admin/views/settings.php:978
+#: includes/admin/views/settings.php:979
 msgid "Placeholders:"
 msgstr ""
 
-#: includes/admin/views/settings.php:986
+#: includes/admin/views/settings.php:987
 msgid "Footer Text"
 msgstr ""
 
-#: includes/admin/views/settings.php:988
+#: includes/admin/views/settings.php:989
 msgid "You received this because you are part of the community."
 msgstr ""
 
-#: includes/admin/views/settings.php:989
+#: includes/admin/views/settings.php:990
 msgid "Appears at the bottom of every branded notification email."
 msgstr ""
 
-#: includes/admin/views/settings.php:1010
+#: includes/admin/views/settings.php:1011
 #: includes/api/class-base-controller.php:87
 msgid "Notification"
 msgstr ""
 
-#: includes/admin/views/settings.php:1011
-#: includes/admin/views/settings.php:1031
+#: includes/admin/views/settings.php:1012
+#: includes/admin/views/settings.php:1032
 msgid "Subject"
 msgstr ""
 
-#: includes/admin/views/settings.php:1012
-#: includes/admin/views/settings.php:1039
+#: includes/admin/views/settings.php:1013
+#: includes/admin/views/settings.php:1040
 msgid "Body / Intro"
 msgstr ""
 
 #. translators: %s: notification type
-#: includes/admin/views/settings.php:1033
+#: includes/admin/views/settings.php:1034
 #, php-format
 msgid "Email subject for %s"
 msgstr ""
 
 #. translators: %s: notification type
-#: includes/admin/views/settings.php:1041
+#: includes/admin/views/settings.php:1042
 #, php-format
 msgid "Email body for %s"
 msgstr ""
 
-#: includes/admin/views/settings.php:1049
+#: includes/admin/views/settings.php:1050
 msgid "Preview"
 msgstr ""
 
-#: includes/admin/views/settings.php:1051
 #: includes/admin/views/settings.php:1052
+#: includes/admin/views/settings.php:1053
 msgid "Send test"
 msgstr ""
 
-#: includes/admin/views/settings.php:1066
+#: includes/admin/views/settings.php:1067
 msgid "Reset to default"
 msgstr ""
 
-#: includes/admin/views/settings.php:1079
+#: includes/admin/views/settings.php:1080
 #: assets/js/admin-settings.js:14
 msgid "Email Preview"
 msgstr ""
 
-#: includes/admin/views/settings.php:1081
+#: includes/admin/views/settings.php:1082
 msgid "Preview rendered with sample data. Save the page to persist overrides."
 msgstr ""
 
-#: includes/admin/views/settings.php:1083
+#: includes/admin/views/settings.php:1084
 msgid "Email preview"
 msgstr ""
 
-#: includes/admin/views/settings.php:1085
+#: includes/admin/views/settings.php:1086
 #: includes/admin/views/tags.php:227
 #: assets/js/header.js:717
 msgid "Close"
 msgstr ""
 
-#: includes/admin/views/settings.php:1093
+#: includes/admin/views/settings.php:1094
 msgid "Email Digest"
 msgstr ""
 
 #. translators: %s: member label, plural, lowercase (e.g. "members").
-#: includes/admin/views/settings.php:1095
+#: includes/admin/views/settings.php:1096
 #, php-format
 msgid "Send daily or weekly email digests to re-engage %s who haven't visited recently."
 msgstr ""
 
-#: includes/admin/views/settings.php:1104
+#: includes/admin/views/settings.php:1105
 msgid "Theme Integration"
 msgstr ""
 
 #. translators: %s: product name shown in wp-admin (default "Jetonomy").
-#: includes/admin/views/settings.php:1105
+#: includes/admin/views/settings.php:1106
 #, php-format
 msgid "Control how %s adopts your active theme's design tokens."
 msgstr ""
 
-#: includes/admin/views/settings.php:1109
+#: includes/admin/views/settings.php:1110
 msgid "Theme appearance"
 msgstr ""
 
-#: includes/admin/views/settings.php:1112
+#: includes/admin/views/settings.php:1113
 msgid "Fonts and colours follow your active theme automatically. To use a different accent, set one below, or leave it at the default to keep matching your theme."
 msgstr ""
 
-#: includes/admin/views/settings.php:1122
+#: includes/admin/views/settings.php:1123
 msgid "Logo"
 msgstr ""
 
-#: includes/admin/views/settings.php:1123
+#: includes/admin/views/settings.php:1124
 msgid "Your community logo. Shown in the mobile app (login + header) and anywhere a brand mark is needed. Square or wide PNG/SVG; leave empty to show the Community Title as text."
 msgstr ""
 
-#: includes/admin/views/settings.php:1127
+#: includes/admin/views/settings.php:1128
 #: includes/class-abilities.php:300
 #: includes/class-settings.php:1106
 msgid "Logo URL"
 msgstr ""
 
-#: includes/admin/views/settings.php:1130
+#: includes/admin/views/settings.php:1131
 msgid "Paste an image URL (e.g. from Media Library). Recommended: at least 512px on the longest side, transparent PNG."
 msgstr ""
 
-#: includes/admin/views/settings.php:1139
+#: includes/admin/views/settings.php:1140
 msgid "Color Palette"
 msgstr ""
 
 #. translators: %s: product name shown in wp-admin (default "Jetonomy").
-#: includes/admin/views/settings.php:1140
+#: includes/admin/views/settings.php:1141
 #, php-format
 msgid "Set the community colors directly. This is useful when your theme has no color tokens for %s to inherit. A colour you set here is applied in both light and dark mode and outranks the theme. Leave a field empty to keep the default; secondary shades (hover, muted text) derive automatically."
 msgstr ""
 
-#: includes/admin/views/settings.php:1144
+#: includes/admin/views/settings.php:1145
 msgid "Accent"
 msgstr ""
 
-#: includes/admin/views/settings.php:1147
+#: includes/admin/views/settings.php:1148
 msgid "Buttons, links, active states, and notification emails."
 msgstr ""
 
-#: includes/admin/views/settings.php:1151
+#: includes/admin/views/settings.php:1152
 msgid "Text"
 msgstr ""
 
-#: includes/admin/views/settings.php:1154
+#: includes/admin/views/settings.php:1155
 msgid "Body copy and headings. Secondary and muted text derive from it."
 msgstr ""
 
-#: includes/admin/views/settings.php:1158
+#: includes/admin/views/settings.php:1159
 msgid "Background"
 msgstr ""
 
-#: includes/admin/views/settings.php:1161
+#: includes/admin/views/settings.php:1162
 msgid "Cards and content surfaces."
 msgstr ""
 
-#: includes/admin/views/settings.php:1165
+#: includes/admin/views/settings.php:1166
 msgid "Subtle Background"
 msgstr ""
 
-#: includes/admin/views/settings.php:1168
+#: includes/admin/views/settings.php:1169
 msgid "Secondary surfaces: table headers, code, quiet panels."
 msgstr ""
 
-#: includes/admin/views/settings.php:1172
+#: includes/admin/views/settings.php:1173
 msgid "Border"
 msgstr ""
 
-#: includes/admin/views/settings.php:1175
+#: includes/admin/views/settings.php:1176
 msgid "Card outlines, dividers, and input borders."
 msgstr ""
 
-#: includes/admin/views/settings.php:1189
+#: includes/admin/views/settings.php:1190
 msgid "Layout"
 msgstr ""
 
-#: includes/admin/views/settings.php:1190
+#: includes/admin/views/settings.php:1191
 msgid "Control how community pages fit inside your active theme. \"Theme Default\" leaves your theme in charge."
 msgstr ""
 
-#: includes/admin/views/settings.php:1194
+#: includes/admin/views/settings.php:1195
 msgid "Container Width"
 msgstr ""
 
-#: includes/admin/views/settings.php:1199
-#: includes/admin/views/settings.php:1224
+#: includes/admin/views/settings.php:1200
+#: includes/admin/views/settings.php:1225
 msgid "Theme Default"
 msgstr ""
 
-#: includes/admin/views/settings.php:1204
+#: includes/admin/views/settings.php:1205
 msgid "Full Width"
 msgstr ""
 
-#: includes/admin/views/settings.php:1209
+#: includes/admin/views/settings.php:1210
 #: includes/class-settings.php:1116
 msgid "Custom width"
 msgstr ""
 
-#: includes/admin/views/settings.php:1212
+#: includes/admin/views/settings.php:1213
 msgid "px"
 msgstr ""
 
 #. translators: %s: plural space label.
-#: includes/admin/views/settings.php:1215
+#: includes/admin/views/settings.php:1216
 #, php-format
 msgid "Applies to community pages only (%s, Discussions, Profile, etc.)."
 msgstr ""
 
-#: includes/admin/views/settings.php:1219
+#: includes/admin/views/settings.php:1220
 msgid "Page Padding"
 msgstr ""
 
-#: includes/admin/views/settings.php:1229
+#: includes/admin/views/settings.php:1230
 msgid "None (edge to edge)"
 msgstr ""
 
-#: includes/admin/views/settings.php:1234
-#: includes/admin/views/settings.php:1244
+#: includes/admin/views/settings.php:1235
+#: includes/admin/views/settings.php:1245
 msgid "Comfortable"
 msgstr ""
 
-#: includes/admin/views/settings.php:1240
+#: includes/admin/views/settings.php:1241
 msgid "Layout Density"
 msgstr ""
 
-#: includes/admin/views/settings.php:1243
+#: includes/admin/views/settings.php:1244
 msgid "Compact"
 msgstr ""
 
-#: includes/admin/views/settings.php:1245
+#: includes/admin/views/settings.php:1246
 msgid "Spacious"
 msgstr ""
 
 #. translators: %s: singular category label (e.g. Category).
-#: includes/admin/views/settings.php:1252
+#: includes/admin/views/settings.php:1253
 #, php-format
 msgid "Sub%s Layout"
 msgstr ""
 
-#: includes/admin/views/settings.php:1257
+#: includes/admin/views/settings.php:1258
 msgid "Compact (a row of chips)"
 msgstr ""
 
-#: includes/admin/views/settings.php:1262
+#: includes/admin/views/settings.php:1263
 msgid "Cards (cover image, opens its list in place)"
 msgstr ""
 
 #. translators: 1: singular category label, lowercase (e.g. category). 2: plural space label, lowercase (e.g. spaces).
-#: includes/admin/views/settings.php:1265
+#: includes/admin/views/settings.php:1266
 #, php-format
 msgid "Cards show a card for each sub%1$s, with its cover, after the %1$s's own %2$s, and give every %1$s page a cover banner."
 msgstr ""
 
-#: includes/admin/views/settings.php:1276
+#: includes/admin/views/settings.php:1277
 #: templates/partials/sidebar/trending.php:23
 #: templates/partials/sidebar/trending.php:25
 #: assets/js/blocks-editor.js:124
@@ -4331,13 +4370,13 @@ msgid "Trending"
 msgstr ""
 
 #. translators: 1: topic label, plural, lowercase (e.g. "topics"). 2: space label, singular, lowercase (e.g. "space").
-#: includes/admin/views/settings.php:1278
+#: includes/admin/views/settings.php:1279
 #, php-format
 msgid "The top-voted %1$s, in the current %2$s or across the community."
 msgstr ""
 
 #. translators: %s: plural member label.
-#: includes/admin/views/settings.php:1282
+#: includes/admin/views/settings.php:1283
 #: includes/class-template-loader.php:1235
 #: includes/class-template-loader.php:1481
 #: includes/widgets/class-leaderboard-widget.php:39
@@ -4348,417 +4387,417 @@ msgid "Top %s"
 msgstr ""
 
 #. translators: %s: member label, plural, lowercase (e.g. "members").
-#: includes/admin/views/settings.php:1284
+#: includes/admin/views/settings.php:1285
 #, php-format
 msgid "The five %s with the highest reputation."
 msgstr ""
 
-#: includes/admin/views/settings.php:1287
+#: includes/admin/views/settings.php:1288
 #: templates/partials/sidebar/popular-tags.php:42
 #: templates/partials/sidebar/popular-tags.php:44
 msgid "Popular Tags"
 msgstr ""
 
-#: includes/admin/views/settings.php:1288
+#: includes/admin/views/settings.php:1289
 msgid "The most used tags across the community."
 msgstr ""
 
-#: includes/admin/views/settings.php:1295
+#: includes/admin/views/settings.php:1296
 msgid "Community Sidebar Widgets"
 msgstr ""
 
 #. translators: %s: space label, lowercase (e.g. "space").
-#: includes/admin/views/settings.php:1296
+#: includes/admin/views/settings.php:1297
 #, php-format
 msgid "Choose which widgets show in the community sidebar and drag them into the order you want. About and Managed by always show first on a %s page."
 msgstr ""
 
 #. translators: %s: what to show: a sidebar widget name (e.g. Trending), or a count with the reply label (e.g. "3 answers").
-#: includes/admin/views/settings.php:1308
+#: includes/admin/views/settings.php:1309
 #: includes/class-template-loader.php:2024
 #, php-format
 msgid "Show %s"
 msgstr ""
 
 #. translators: %s: widget name.
-#: includes/admin/views/settings.php:1314
+#: includes/admin/views/settings.php:1315
 #, php-format
 msgid "Move %s up"
 msgstr ""
 
 #. translators: %s: widget name.
-#: includes/admin/views/settings.php:1315
+#: includes/admin/views/settings.php:1316
 #, php-format
 msgid "Move %s down"
 msgstr ""
 
 #. translators: %s: space label, lowercase (e.g. "space").
-#: includes/admin/views/settings.php:1321
+#: includes/admin/views/settings.php:1322
 #, php-format
 msgid "No widgets selected: the sidebar will show only About, Managed by (on a %s page) and any WordPress widgets you add."
 msgstr ""
 
-#: includes/admin/views/settings.php:1329
+#: includes/admin/views/settings.php:1330
 #: includes/class-abilities.php:307
 msgid "Custom CSS"
 msgstr ""
 
-#: includes/admin/views/settings.php:1330
+#: includes/admin/views/settings.php:1331
 msgid "Extra CSS injected into the community frontend. Use browser DevTools to find selectors."
 msgstr ""
 
-#: includes/admin/views/settings.php:1345
+#: includes/admin/views/settings.php:1346
 msgid "Replace Jetonomy branding with your own community name, footer text, and wp-admin menu label and icon."
 msgstr ""
 
-#: includes/admin/views/settings.php:1354
+#: includes/admin/views/settings.php:1355
 msgid "Title Templates"
 msgstr ""
 
-#: includes/admin/views/settings.php:1355
+#: includes/admin/views/settings.php:1356
 msgid "Control how page titles are formatted for community pages."
 msgstr ""
 
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
-#: includes/admin/views/settings.php:1359
+#: includes/admin/views/settings.php:1360
 #, php-format
 msgid "%s page title"
 msgstr ""
 
-#: includes/admin/views/settings.php:1362
+#: includes/admin/views/settings.php:1363
 msgid "Tokens: {post_title}, {space_name}, {site_name}"
 msgstr ""
 
 #. translators: %s: the singular space label the site owner configured (e.g. space, group).
-#: includes/admin/views/settings.php:1367
+#: includes/admin/views/settings.php:1368
 #, php-format
 msgid "%s Title"
 msgstr ""
 
-#: includes/admin/views/settings.php:1370
+#: includes/admin/views/settings.php:1371
 msgid "Tokens: {space_name}, {site_name}"
 msgstr ""
 
-#: includes/admin/views/settings.php:1379
+#: includes/admin/views/settings.php:1380
 msgid "Structured Data & Indexing"
 msgstr ""
 
-#: includes/admin/views/settings.php:1380
+#: includes/admin/views/settings.php:1381
 msgid "Schema markup, sitemap inclusion, and noindex rules."
 msgstr ""
 
-#: includes/admin/views/settings.php:1384
+#: includes/admin/views/settings.php:1385
 msgid "Schema Markup"
 msgstr ""
 
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
-#: includes/admin/views/settings.php:1388
+#: includes/admin/views/settings.php:1389
 #, php-format
 msgid "Enable DiscussionForumPosting schema on %s pages"
 msgstr ""
 
-#: includes/admin/views/settings.php:1393
+#: includes/admin/views/settings.php:1394
 msgid "XML Sitemap"
 msgstr ""
 
-#: includes/admin/views/settings.php:1397
+#: includes/admin/views/settings.php:1398
 msgid "Include community pages in the WordPress XML sitemap"
 msgstr ""
 
-#: includes/admin/views/settings.php:1402
+#: includes/admin/views/settings.php:1403
 msgid "Noindex"
 msgstr ""
 
-#: includes/admin/views/settings.php:1407
+#: includes/admin/views/settings.php:1408
 msgid "Noindex user profile pages"
 msgstr ""
 
-#: includes/admin/views/settings.php:1412
+#: includes/admin/views/settings.php:1413
 #: includes/class-abilities.php:321
 msgid "Noindex search result pages"
 msgstr ""
 
-#: includes/admin/views/settings.php:1415
+#: includes/admin/views/settings.php:1416
 msgid "Moderation queues, composer pages, notifications, edit profile, and invite landings always emit noindex (administrative or personal views, not for search results)."
 msgstr ""
 
-#: includes/admin/views/settings.php:1419
+#: includes/admin/views/settings.php:1420
 #: includes/class-abilities.php:322
 msgid "Twitter / X handle"
 msgstr ""
 
-#: includes/admin/views/settings.php:1422
+#: includes/admin/views/settings.php:1423
 msgid "Site handle emitted as twitter:site on every public route. Leave blank to omit."
 msgstr ""
 
-#: includes/admin/views/settings.php:1426
+#: includes/admin/views/settings.php:1427
 #: includes/class-abilities.php:323
 #: includes/class-settings.php:1164
 msgid "Default share image"
 msgstr ""
 
-#: includes/admin/views/settings.php:1429
+#: includes/admin/views/settings.php:1430
 msgid "og:image URL when a route has no image of its own. Falls back to the WordPress site logo / icon when this is empty."
 msgstr ""
 
-#: includes/admin/views/settings.php:1433
+#: includes/admin/views/settings.php:1434
 msgid "Verify SEO"
 msgstr ""
 
-#: includes/admin/views/settings.php:1436
+#: includes/admin/views/settings.php:1437
 msgid "Open XML sitemap"
 msgstr ""
 
 #. translators: 1: plural space label, 2: plural topic label.
-#: includes/admin/views/settings.php:1439
+#: includes/admin/views/settings.php:1440
 #, php-format
 msgid "Confirms /wp-sitemap.xml is reachable and that community URLs (%1$s + %2$s) are listed. Newly created ones can take a few minutes to appear after the next ping."
 msgstr ""
 
-#: includes/admin/views/settings.php:1448
+#: includes/admin/views/settings.php:1449
 msgid "Social Embeds (Instagram & Facebook)"
 msgstr ""
 
-#: includes/admin/views/settings.php:1450
+#: includes/admin/views/settings.php:1451
 msgid "YouTube, Vimeo, TikTok, Twitter/X, Spotify, SoundCloud, and TED Talks embed automatically with no setup required. Instagram and Facebook require a free Meta Developer App because Meta deprecated anonymous oEmbed access in October 2020."
 msgstr ""
 
-#: includes/admin/views/settings.php:1455
+#: includes/admin/views/settings.php:1456
 msgid "Facebook App ID"
 msgstr ""
 
-#: includes/admin/views/settings.php:1458
+#: includes/admin/views/settings.php:1459
 msgid "Numeric App ID from your Meta Developer dashboard."
 msgstr ""
 
-#: includes/admin/views/settings.php:1462
+#: includes/admin/views/settings.php:1463
 msgid "Facebook App Secret"
 msgstr ""
 
-#: includes/admin/views/settings.php:1465
+#: includes/admin/views/settings.php:1466
 msgid "Secret is stored in wp_options and never exposed to the frontend."
 msgstr ""
 
-#: includes/admin/views/settings.php:1472
+#: includes/admin/views/settings.php:1473
 msgid "How to create a Facebook App (5 minutes, free)"
 msgstr ""
 
 #. translators: 1: developers.facebook.com URL, 2: Create App button label
-#: includes/admin/views/settings.php:1479
+#: includes/admin/views/settings.php:1480
 #, php-format
 msgid "Go to %1$s and log in with a Facebook account. Click %2$s in the top-right corner."
 msgstr ""
 
-#: includes/admin/views/settings.php:1481
+#: includes/admin/views/settings.php:1482
 msgid "Create App"
 msgstr ""
 
 #. translators: 1: "Other" use-case label, 2: "Business" app type label
-#: includes/admin/views/settings.php:1489
+#: includes/admin/views/settings.php:1490
 #, php-format
 msgid "When asked \"What do you want your app to do?\", pick %1$s. When asked for the app type, pick %2$s. Name it anything, e.g. \"My Forum Embeds\"."
 msgstr ""
 
-#: includes/admin/views/settings.php:1491
+#: includes/admin/views/settings.php:1492
 msgid "Business"
 msgstr ""
 
 #. translators: %s: "oEmbed Read" product label
-#: includes/admin/views/settings.php:1499
+#: includes/admin/views/settings.php:1500
 #, php-format
 msgid "On the new app's dashboard, find the %s product in the Products list and click Set Up. It's free."
 msgstr ""
 
-#: includes/admin/views/settings.php:1500
+#: includes/admin/views/settings.php:1501
 msgid "oEmbed Read"
 msgstr ""
 
 #. translators: 1: "Settings > Basic" breadcrumb, 2: App ID label, 3: App Secret label
-#: includes/admin/views/settings.php:1508
+#: includes/admin/views/settings.php:1509
 #, php-format
 msgid "Open %1$s. Copy the %2$s and %3$s and paste them into the two fields above."
 msgstr ""
 
-#: includes/admin/views/settings.php:1509
+#: includes/admin/views/settings.php:1510
 msgid "Settings → Basic"
 msgstr ""
 
-#: includes/admin/views/settings.php:1510
+#: includes/admin/views/settings.php:1511
 msgid "App ID"
 msgstr ""
 
-#: includes/admin/views/settings.php:1511
+#: includes/admin/views/settings.php:1512
 msgid "App Secret"
 msgstr ""
 
 #. translators: 1: "App Review > Requests" breadcrumb, 2: "oembed_read" permission name
-#: includes/admin/views/settings.php:1519
+#: includes/admin/views/settings.php:1520
 #, php-format
 msgid "Go to %1$s and request the %2$s permission. Meta typically approves in 1-3 business days. Your app stays in Development Mode until approved; embeds will work for the admin who created the app even before approval."
 msgstr ""
 
-#: includes/admin/views/settings.php:1520
+#: includes/admin/views/settings.php:1521
 msgid "App Review → Requests"
 msgstr ""
 
 #. translators: 1: topic label, plural, lowercase (e.g. "topics"). 2: reply label, plural, lowercase (e.g. "replies").
-#: includes/admin/views/settings.php:1526
+#: includes/admin/views/settings.php:1527
 #, php-format
 msgid "Save the settings here. Instagram and Facebook URLs pasted into %1$s and %2$s will now unfurl as rich embeds."
 msgstr ""
 
-#: includes/admin/views/settings.php:1530
+#: includes/admin/views/settings.php:1531
 msgid "Privacy note:"
 msgstr ""
 
-#: includes/admin/views/settings.php:1531
+#: includes/admin/views/settings.php:1532
 msgid "Jetonomy only sends oEmbed requests to Meta when a user pastes an Instagram/Facebook URL. No tracking, no user data: just the public post URL and your app token. Leave these fields blank to skip Instagram/Facebook embeds entirely; the URL will render as a plain clickable link."
 msgstr ""
 
 #. translators: %s: the singular space label the site owner configured (e.g. space, group).
-#: includes/admin/views/settings.php:1541
+#: includes/admin/views/settings.php:1542
 #, php-format
 msgid "Open Graph tags, per-%s canonical URLs, breadcrumb schema, and advanced robots control."
 msgstr ""
 
 #. translators: 1: the plural topic label, lowercase. 2: the plural reply label, lowercase. 3: a link to add the key.
-#: includes/admin/views/settings.php:1553
+#: includes/admin/views/settings.php:1554
 #, php-format
 msgid "Akismet is active but has no API key, so posted %1$s and %2$s are not checked for spam. %3$s"
 msgstr ""
 
-#: includes/admin/views/settings.php:1556
+#: includes/admin/views/settings.php:1557
 msgid "Add an Akismet API key"
 msgstr ""
 
-#: includes/admin/views/settings.php:1566
+#: includes/admin/views/settings.php:1567
 msgid "CAPTCHA Provider"
 msgstr ""
 
 #. translators: 1: topic label, lowercase (e.g. "topic"). 2: reply label, lowercase (e.g. "reply"). 3: member label, plural, lowercase (e.g. "members").
-#: includes/admin/views/settings.php:1567
+#: includes/admin/views/settings.php:1568
 #, php-format
 msgid "Protect %1$s and %2$s forms from bots. Trusted %3$s (trust level 2+) are always exempt."
 msgstr ""
 
-#: includes/admin/views/settings.php:1576
+#: includes/admin/views/settings.php:1577
 msgid "A CAPTCHA provider is selected but the Site Key and/or Secret Key is empty. The CAPTCHA will not render until both keys are filled in."
 msgstr ""
 
-#: includes/admin/views/settings.php:1578
+#: includes/admin/views/settings.php:1579
 msgid "CAPTCHA keys are saved but the Provider is set to Disabled, so no CAPTCHA renders. Select Cloudflare Turnstile or reCAPTCHA above to activate it."
 msgstr ""
 
-#: includes/admin/views/settings.php:1583
+#: includes/admin/views/settings.php:1584
 msgid "Heads up:"
 msgstr ""
 
-#: includes/admin/views/settings.php:1591
+#: includes/admin/views/settings.php:1592
 msgid "Provider"
 msgstr ""
 
-#: includes/admin/views/settings.php:1594
+#: includes/admin/views/settings.php:1595
 msgid "Disabled"
 msgstr ""
 
-#: includes/admin/views/settings.php:1595
+#: includes/admin/views/settings.php:1596
 msgid "Google reCAPTCHA v3 (invisible)"
 msgstr ""
 
-#: includes/admin/views/settings.php:1596
+#: includes/admin/views/settings.php:1597
 msgid "Cloudflare Turnstile (privacy-friendly)"
 msgstr ""
 
-#: includes/admin/views/settings.php:1601
+#: includes/admin/views/settings.php:1602
 msgid "Site Key"
 msgstr ""
 
 #. translators: %s: link to the Google reCAPTCHA admin console.
-#: includes/admin/views/settings.php:1608
+#: includes/admin/views/settings.php:1609
 #, php-format
 msgid "reCAPTCHA: get keys at %s."
 msgstr ""
 
 #. translators: %s: link to the Cloudflare Turnstile dashboard.
-#: includes/admin/views/settings.php:1614
+#: includes/admin/views/settings.php:1615
 #, php-format
 msgid "Turnstile: get keys at %s."
 msgstr ""
 
-#: includes/admin/views/settings.php:1622
+#: includes/admin/views/settings.php:1623
 msgid "Secret Key"
 msgstr ""
 
-#: includes/admin/views/settings.php:1625
+#: includes/admin/views/settings.php:1626
 msgid "Stored securely. Never shared with visitors."
 msgstr ""
 
-#: includes/admin/views/settings.php:1629
+#: includes/admin/views/settings.php:1630
 msgid "Score Threshold"
 msgstr ""
 
-#: includes/admin/views/settings.php:1632
+#: includes/admin/views/settings.php:1633
 msgid "reCAPTCHA v3 only. Scores below this value are treated as bots (0.1 = permissive, 0.9 = strict). Default: 0.5."
 msgstr ""
 
-#: includes/admin/views/settings.php:1646
+#: includes/admin/views/settings.php:1647
 msgid "Jetonomy Pro License"
 msgstr ""
 
-#: includes/admin/views/settings.php:1647
+#: includes/admin/views/settings.php:1648
 msgid "Activate or manage your license key to receive Pro updates. Every Pro feature works with or without it."
 msgstr ""
 
-#: includes/admin/views/settings.php:1668
+#: includes/admin/views/settings.php:1669
 #: includes/integrations/class-buddypress.php:1735
 msgid "BuddyPress"
 msgstr ""
 
 #. translators: %s: product name shown in wp-admin (default "Jetonomy").
-#: includes/admin/views/settings.php:1669
+#: includes/admin/views/settings.php:1670
 #, php-format
 msgid "Control how %s and BuddyPress group activity stay in sync."
 msgstr ""
 
 #. translators: %s: topic label, plural, lowercase (e.g. "topics").
-#: includes/admin/views/settings.php:1677
+#: includes/admin/views/settings.php:1678
 #, php-format
 msgid "Broadcast %s to group activity"
 msgstr ""
 
 #. translators: 1: product name shown in wp-admin (default "Jetonomy"). 2: the plural topic label, lowercase.
-#: includes/admin/views/settings.php:1682
+#: includes/admin/views/settings.php:1683
 #, php-format
 msgid "Post %1$s %2$s to the paired BuddyPress group activity stream as they are created."
 msgstr ""
 
-#: includes/admin/views/settings.php:1687
+#: includes/admin/views/settings.php:1688
 msgid "Round-trip activity comments"
 msgstr ""
 
 #. translators: 1: product name shown in wp-admin (default "Jetonomy"). 2: reply label, plural, lowercase (e.g. "replies").
-#: includes/admin/views/settings.php:1692
+#: includes/admin/views/settings.php:1693
 #, php-format
 msgid "Mirror BuddyPress activity comments on broadcast items back as %1$s %2$s."
 msgstr ""
 
 #. translators: %s: topic label, plural, lowercase (e.g. "topics").
-#: includes/admin/views/settings.php:1694
+#: includes/admin/views/settings.php:1695
 #, php-format
 msgid "Requires \"Broadcast %s to group activity\" to be enabled."
 msgstr ""
 
-#: includes/admin/views/settings.php:1698
-#: includes/admin/views/settings.php:1732
+#: includes/admin/views/settings.php:1699
+#: includes/admin/views/settings.php:1733
 #: includes/admin/views/space-edit.php:849
 msgid "Save Settings"
 msgstr ""
 
-#: includes/admin/views/settings.php:1721
+#: includes/admin/views/settings.php:1722
 msgid "This settings tab is not available. It may belong to an extension that is turned off."
 msgstr ""
 
-#: includes/admin/views/settings.php:1722
+#: includes/admin/views/settings.php:1723
 msgid "Go to General settings"
 msgstr ""
 
@@ -4974,7 +5013,7 @@ msgstr ""
 
 #: includes/admin/views/space-edit.php:134
 #: includes/admin/views/spaces.php:87
-#: includes/functions.php:2173
+#: includes/functions.php:2177
 #: includes/integrations/class-product-pages.php:273
 #: jetonomy.php:650
 msgid "Open"
@@ -4982,13 +5021,13 @@ msgstr ""
 
 #: includes/admin/views/space-edit.php:135
 #: includes/admin/views/spaces.php:88
-#: includes/functions.php:2175
+#: includes/functions.php:2179
 msgid "Requires Approval"
 msgstr ""
 
 #: includes/admin/views/space-edit.php:136
 #: includes/admin/views/spaces.php:89
-#: includes/functions.php:2177
+#: includes/functions.php:2181
 #: templates/partials/space-header.php:59
 msgid "Invite Only"
 msgstr ""
@@ -5002,7 +5041,7 @@ msgstr ""
 #: includes/admin/views/space-edit.php:161
 #: includes/admin/views/spaces.php:97
 #: includes/admin/views/spaces.php:186
-#: includes/functions.php:2150
+#: includes/functions.php:2154
 #: includes/integrations/class-product-pages.php:179
 #: includes/integrations/class-product-pages.php:239
 msgid "Active"
@@ -5011,7 +5050,7 @@ msgstr ""
 #: includes/admin/views/space-edit.php:162
 #: includes/admin/views/spaces.php:98
 #: includes/admin/views/spaces.php:187
-#: includes/functions.php:2152
+#: includes/functions.php:2156
 #: jetonomy.php:758
 #: templates/views/space-edit.php:359
 msgid "Archived"
@@ -5020,7 +5059,7 @@ msgstr ""
 #: includes/admin/views/space-edit.php:163
 #: includes/admin/views/spaces.php:99
 #: includes/admin/views/spaces.php:188
-#: includes/functions.php:2154
+#: includes/functions.php:2158
 #: jetonomy.php:758
 msgid "Locked"
 msgstr ""
@@ -5047,7 +5086,7 @@ msgstr ""
 
 #: includes/admin/views/space-edit.php:244
 #: includes/admin/views/space-edit.php:330
-#: includes/functions.php:2068
+#: includes/functions.php:2072
 #: jetonomy.php:793
 #: assets/js/admin-common.js:122
 msgid "Moderator"
@@ -5055,21 +5094,21 @@ msgstr ""
 
 #: includes/admin/views/space-edit.php:245
 #: includes/admin/views/space-edit.php:331
-#: includes/functions.php:2069
+#: includes/functions.php:2073
 #: jetonomy.php:792
 #: templates/partials/feed-card.php:56
 #: templates/partials/managed-by-card.php:23
 #: templates/partials/post-card.php:137
-#: templates/partials/reply-card.php:139
+#: templates/partials/reply-card.php:143
 #: templates/views/my-spaces.php:105
-#: templates/views/single-post.php:870
+#: templates/views/single-post.php:871
 #: assets/js/admin-common.js:123
 msgid "Admin"
 msgstr ""
 
 #: includes/admin/views/space-edit.php:246
 #: includes/admin/views/space-edit.php:328
-#: includes/functions.php:2066
+#: includes/functions.php:2070
 #: assets/js/admin-common.js:120
 msgid "Viewer"
 msgstr ""
@@ -5089,7 +5128,7 @@ msgid "Name, username or email"
 msgstr ""
 
 #: includes/admin/views/space-edit.php:289
-#: includes/functions.php:2098
+#: includes/functions.php:2102
 msgid "Role"
 msgstr ""
 
@@ -5195,7 +5234,7 @@ msgstr ""
 
 #: includes/admin/views/space-edit.php:505
 #: includes/admin/views/users.php:141
-#: includes/class-privacy.php:726
+#: includes/class-privacy.php:1022
 msgid "Trust Level"
 msgstr ""
 
@@ -5476,7 +5515,7 @@ msgid "Pending Join Requests (%d)"
 msgstr ""
 
 #: includes/admin/views/space-edit.php:903
-#: includes/class-privacy.php:642
+#: includes/class-privacy.php:938
 #: templates/views/user-profile.php:173
 #: templates/views/user-profile.php:181
 msgid "Message"
@@ -5542,7 +5581,7 @@ msgstr ""
 #: includes/admin/views/spaces.php:321
 #: includes/class-template-loader.php:416
 #: templates/partials/moderation/approval-card.php:157
-#: templates/views/single-post.php:441
+#: templates/views/single-post.php:442
 #: templates/views/space-edit.php:383
 #: templates/views/space-edit.php:400
 #: assets/js/admin-common.js:33
@@ -5861,151 +5900,151 @@ msgstr ""
 msgid "At least one user_id is required."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:372
+#: includes/api/class-auth-controller.php:376
 msgid "This account cannot sign in right now."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:397
-#: includes/api/class-auth-controller.php:662
+#: includes/api/class-auth-controller.php:401
+#: includes/api/class-auth-controller.php:666
 msgid "Too many attempts. Please wait a minute and try again."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:410
+#: includes/api/class-auth-controller.php:414
 msgid "Enter your username and password."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:423
-#: includes/api/class-auth-controller.php:750
-#: includes/api/class-auth-controller.php:1199
+#: includes/api/class-auth-controller.php:427
+#: includes/api/class-auth-controller.php:754
+#: includes/api/class-auth-controller.php:1203
 msgid "CAPTCHA verification failed. Please try again."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:461
+#: includes/api/class-auth-controller.php:465
 msgid "Incorrect username or password."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:468
+#: includes/api/class-auth-controller.php:472
 msgid "Signed in. Reloading…"
 msgstr ""
 
-#: includes/api/class-auth-controller.php:521
+#: includes/api/class-auth-controller.php:525
 msgid "This connection request came from an app this site does not recognise."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:529
+#: includes/api/class-auth-controller.php:533
 msgid "This connection screen has expired. Go back to the app and try connecting again."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:542
+#: includes/api/class-auth-controller.php:546
 msgid "Too many connection attempts. Please wait a while and try again."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:601
+#: includes/api/class-auth-controller.php:605
 msgid "Application passwords are not available on this site."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:607
+#: includes/api/class-auth-controller.php:611
 msgid "Jetonomy app"
 msgstr ""
 
-#: includes/api/class-auth-controller.php:654
+#: includes/api/class-auth-controller.php:658
 msgid "Registration is disabled on this site."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:681
-#: includes/api/class-auth-controller.php:695
+#: includes/api/class-auth-controller.php:685
+#: includes/api/class-auth-controller.php:699
 msgid "Could not create the account. Please try again."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:708
+#: includes/api/class-auth-controller.php:712
 msgid "Please use a permanent email address. Disposable mailboxes are not accepted."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:716
+#: includes/api/class-auth-controller.php:720
 msgid "All fields are required."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:723
+#: includes/api/class-auth-controller.php:727
 msgid "That username is unavailable."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:730
+#: includes/api/class-auth-controller.php:734
 msgid "That email is unavailable."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:737
+#: includes/api/class-auth-controller.php:741
 msgid "Password must be at least 8 characters."
 msgstr ""
 
 #. translators: %s: masked email address (e.g. j***@example.com)
-#: includes/api/class-auth-controller.php:818
+#: includes/api/class-auth-controller.php:822
 #, php-format
 msgid "Account created. Check %s for a confirmation link to finish signing up."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:852
+#: includes/api/class-auth-controller.php:856
 msgid "Account created. Reloading…"
 msgstr ""
 
-#: includes/api/class-auth-controller.php:869
+#: includes/api/class-auth-controller.php:873
 msgid "Your account was created. You can log in once it is ready."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:900
+#: includes/api/class-auth-controller.php:904
 msgid "This confirmation link is missing details. Try the link from your email again."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:905
+#: includes/api/class-auth-controller.php:909
 msgid "This account is already confirmed. You can log in directly."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:912
+#: includes/api/class-auth-controller.php:916
 msgid "This confirmation link is invalid. Request a new one from the sign-in page."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:915
+#: includes/api/class-auth-controller.php:919
 msgid "This confirmation link has expired. Request a new one from the sign-in page."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:942
+#: includes/api/class-auth-controller.php:946
 msgid "Your email is confirmed."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:944
+#: includes/api/class-auth-controller.php:948
 msgid "Email confirmed"
 msgstr ""
 
-#: includes/api/class-auth-controller.php:967
-#: includes/api/class-auth-controller.php:1174
+#: includes/api/class-auth-controller.php:971
+#: includes/api/class-auth-controller.php:1178
 msgid "Too many attempts. Please wait a few minutes and try again."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:975
+#: includes/api/class-auth-controller.php:979
 msgid "If an account is waiting on confirmation for that email, a new link is on its way."
 msgstr ""
 
 #. translators: %d: seconds to wait.
-#: includes/api/class-auth-controller.php:994
+#: includes/api/class-auth-controller.php:998
 #, php-format
 msgid "A link was just sent. Please wait %d second before asking for another."
 msgid_plural "A link was just sent. Please wait %d seconds before asking for another."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/api/class-auth-controller.php:1049
+#: includes/api/class-auth-controller.php:1053
 msgid "Confirmation link"
 msgstr ""
 
-#: includes/api/class-auth-controller.php:1054
+#: includes/api/class-auth-controller.php:1058
 #: includes/class-blocks.php:841
 msgid "Go to the community"
 msgstr ""
 
-#: includes/api/class-auth-controller.php:1187
+#: includes/api/class-auth-controller.php:1191
 msgid "Enter your username or email."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:1218
+#: includes/api/class-auth-controller.php:1222
 msgid "If an account matches, a reset link is on its way to that account's email."
 msgstr ""
 
@@ -6013,10 +6052,10 @@ msgstr ""
 #: includes/api/class-base-controller.php:84
 #: includes/class-template-loader.php:1983
 #: includes/moderation/class-moderation-service.php:541
-#: templates/partials/reply-card.php:285
-#: templates/partials/reply-card.php:286
-#: templates/views/single-post.php:759
+#: templates/partials/reply-card.php:289
+#: templates/partials/reply-card.php:290
 #: templates/views/single-post.php:760
+#: templates/views/single-post.php:761
 #: templates/views/user-profile.php:200
 msgid "Report"
 msgstr ""
@@ -6054,7 +6093,7 @@ msgstr ""
 msgid "You must be logged in."
 msgstr ""
 
-#: includes/api/class-base-controller.php:529
+#: includes/api/class-base-controller.php:533
 msgid "Use an ISO-8601 UTC time such as 2026-12-21T04:30:36Z."
 msgstr ""
 
@@ -6320,6 +6359,10 @@ msgstr ""
 msgid "Failed to move the %s to a new discussion."
 msgstr ""
 
+#: includes/api/class-replies-controller.php:858
+msgid "Unavailable"
+msgstr ""
+
 #: includes/api/class-rest-auth.php:54
 #: includes/moderation/class-moderation-service.php:720
 msgid "You do not have permission to perform this action."
@@ -6398,7 +6441,7 @@ msgstr ""
 
 #: includes/api/class-spaces-controller.php:1226
 #: includes/api/class-spaces-controller.php:1423
-#: includes/models/class-space-member.php:495
+#: includes/models/class-space-member.php:498
 msgid "That user does not belong here."
 msgstr ""
 
@@ -6415,7 +6458,7 @@ msgstr ""
 
 #. translators: %s: comma-separated list of valid space roles.
 #: includes/api/class-spaces-controller.php:1416
-#: includes/models/class-space-member.php:486
+#: includes/models/class-space-member.php:489
 #, php-format
 msgid "Invalid role. Allowed: %s."
 msgstr ""
@@ -6450,48 +6493,48 @@ msgstr ""
 msgid "The `id` parameter is required for space or post scope."
 msgstr ""
 
-#: includes/api/class-users-controller.php:569
+#: includes/api/class-users-controller.php:613
 msgid "Choose a display name from your own name fields."
 msgstr ""
 
-#: includes/api/class-users-controller.php:593
+#: includes/api/class-users-controller.php:637
 msgid "You do not have permission to upload a profile picture."
 msgstr ""
 
-#: includes/api/class-users-controller.php:714
+#: includes/api/class-users-controller.php:757
 msgid "Site administrators can't delete their account from the app. Use the WordPress admin Users screen instead."
 msgstr ""
 
-#: includes/api/class-users-controller.php:722
+#: includes/api/class-users-controller.php:765
 msgid "Too many attempts. Please wait a while and try again."
 msgstr ""
 
-#: includes/api/class-users-controller.php:738
+#: includes/api/class-users-controller.php:781
 msgid "Type DELETE to confirm you want to permanently delete your account."
 msgstr ""
 
-#: includes/api/class-users-controller.php:753
+#: includes/api/class-users-controller.php:796
 msgid "That password is incorrect."
 msgstr ""
 
-#: includes/api/class-users-controller.php:768
+#: includes/api/class-users-controller.php:811
 msgid "We couldn't send the confirmation email. Please try again in a moment, or contact the site owner."
 msgstr ""
 
-#: includes/api/class-users-controller.php:769
+#: includes/api/class-users-controller.php:812
 msgid "We couldn't start deleting your account. Please try again or contact the site owner."
 msgstr ""
 
-#: includes/api/class-users-controller.php:783
-msgid "Your account has been deleted."
+#: includes/api/class-users-controller.php:846
+msgid "Deletion cancelled. Your account is back to normal."
 msgstr ""
 
-#: includes/api/class-users-controller.php:785
-msgid "You already confirmed. Your account and your data are being deleted. This can take a few minutes."
+#: includes/api/class-users-controller.php:859
+msgid "We sent a confirmation link to your email address. Open it to confirm. Nothing is deleted until then."
 msgstr ""
 
-#: includes/api/class-users-controller.php:786
-msgid "We sent a confirmation link to your email address. When you open it, your account and your data are deleted. This can take a few minutes."
+#: includes/api/class-users-controller.php:863
+msgid "Your account and everything you posted are being deleted. This can take a few minutes."
 msgstr ""
 
 #: includes/class-abilities.php:108
@@ -7026,7 +7069,7 @@ msgstr ""
 #: includes/class-abilities.php:1331
 #: includes/class-abilities.php:2338
 #: includes/class-abilities.php:2396
-#: includes/class-abilities.php:3018
+#: includes/class-abilities.php:3019
 #: includes/moderation/class-moderation-service.php:1104
 msgid "Post not found."
 msgstr ""
@@ -7167,11 +7210,11 @@ msgstr ""
 msgid "Failed to create space."
 msgstr ""
 
-#: includes/class-abilities.php:2904
+#: includes/class-abilities.php:2905
 msgid "Rows to return. Default 10, at most 100."
 msgstr ""
 
-#: includes/class-abilities.php:2917
+#: includes/class-abilities.php:2918
 msgid "Rows to skip. For the next page send next_cursor from the last answer."
 msgstr ""
 
@@ -7260,7 +7303,7 @@ msgstr ""
 #: includes/class-blocks.php:280
 #: includes/class-blocks.php:514
 #: includes/class-nav-menus.php:122
-#: includes/seo/class-schema-markup.php:513
+#: includes/seo/class-schema-markup.php:514
 #: templates/partials/header.php:85
 #: templates/partials/header.php:87
 #: templates/partials/header.php:309
@@ -7358,7 +7401,7 @@ msgstr ""
 #: includes/class-template-loader.php:1524
 #: templates/partials/header.php:119
 #: templates/partials/header.php:127
-#: templates/views/edit-profile.php:54
+#: templates/views/edit-profile.php:75
 #: templates/views/notifications.php:39
 #: templates/views/notifications.php:144
 msgid "Notifications"
@@ -7479,15 +7522,15 @@ msgstr ""
 msgid "Confirm your email to finish signing up. Check your inbox for the link, or use \"Resend confirmation\" on the sign-in form."
 msgstr ""
 
-#: includes/class-jetonomy.php:788
+#: includes/class-jetonomy.php:789
 msgid "This unsubscribe link is invalid or has expired."
 msgstr ""
 
-#: includes/class-jetonomy.php:804
+#: includes/class-jetonomy.php:805
 msgid "You have been unsubscribed from these email notifications. You can re-enable them in your notification preferences."
 msgstr ""
 
-#: includes/class-jetonomy.php:805
+#: includes/class-jetonomy.php:806
 msgid "Unsubscribed"
 msgstr ""
 
@@ -7551,172 +7594,210 @@ msgstr ""
 msgid "Add to Menu"
 msgstr ""
 
+#: includes/class-privacy.php:174
+msgid "Your account is already being deleted, so it can no longer be cancelled."
+msgstr ""
+
+#: includes/class-privacy.php:174
+msgid "There is no account deletion to cancel."
+msgstr ""
+
+#. translators: 1: site name, 2: date.
+#: includes/class-privacy.php:249
+#, php-format
+msgid "[%1$s] Your account will be deleted on %2$s"
+msgstr ""
+
+#: includes/class-privacy.php:366
+msgid "Your account is waiting to be deleted, so it can't post or change anything. Cancel the deletion in Settings to use it again."
+msgstr ""
+
+#. translators: 1: date, 2: plural Topic label, lowercase, 3: plural Reply label, lowercase.
+#: includes/class-privacy.php:440
+#, php-format
+msgid "Your account will be deleted on %1$s, with everything you posted: your %2$s, %3$s, votes, files and any private messages you sent. Until then it is paused: you can't post, and others can't see your profile or posts. Changed your mind? Choose Cancel deletion in the app's Settings or on your Edit Profile page before that date."
+msgstr ""
+
+#. translators: 1: number of days, 2: plural Topic label, lowercase, 3: plural Reply label, lowercase.
+#: includes/class-privacy.php:444
+#, php-format
+msgid "After you confirm, your account is paused and deleted %1$d day later, with everything you posted: your %2$s, %3$s, votes, files and any private messages you sent. You can cancel any time before then in the app's Settings or on your Edit Profile page."
+msgid_plural "After you confirm, your account is paused and deleted %1$d days later, with everything you posted: your %2$s, %3$s, votes, files and any private messages you sent. You can cancel any time before then in the app's Settings or on your Edit Profile page."
+msgstr[0] ""
+msgstr[1] ""
+
 #. translators: %s: the singular Topic label, lowercase.
-#: includes/class-privacy.php:311
+#: includes/class-privacy.php:607
 #, php-format
 msgid "Jetonomy sets no cookies on community pages. It counts %s views with the storage described below."
 msgstr ""
 
 #. translators: %s: the singular Topic label, lowercase.
-#: includes/class-privacy.php:312
+#: includes/class-privacy.php:608
 msgid "Suggested text:"
 msgstr ""
 
 #. translators: 1: the singular Topic label, lowercase.
-#: includes/class-privacy.php:313
+#: includes/class-privacy.php:609
 #, php-format
 msgid "When you open a discussion %1$s in our community, your browser notes the %1$s ID in session storage, which is cleared when you close the tab, so reloading the %1$s does not count as a new view. To stop a view from being counted twice, our server also keeps a one-way hash of your IP address and the %1$s ID for 30 minutes. Neither is used for tracking or advertising."
 msgstr ""
 
 #. translators: 1: the plural Topic label, lowercase, 2: the plural Reply label, lowercase.
-#: includes/class-privacy.php:315
+#: includes/class-privacy.php:611
 #, php-format
 msgid "If you have an account, the %1$s, %2$s, votes, reactions, follows and profile details you add to the community are stored with your account. You can request an export or erasure of this data."
 msgstr ""
 
-#: includes/class-privacy.php:481
-#: includes/class-privacy.php:710
+#: includes/class-privacy.php:777
+#: includes/class-privacy.php:1006
 msgid "Jetonomy Profile"
 msgstr ""
 
-#: includes/class-privacy.php:485
-#: includes/class-privacy.php:777
+#: includes/class-privacy.php:781
+#: includes/class-privacy.php:1073
 msgid "Jetonomy Posts"
 msgstr ""
 
 #. translators: %s: the plural Reply label.
-#: includes/class-privacy.php:489
-#: includes/class-privacy.php:828
+#: includes/class-privacy.php:785
+#: includes/class-privacy.php:1124
 #, php-format
 msgid "Jetonomy %s"
 msgstr ""
 
-#: includes/class-privacy.php:495
-#: includes/class-privacy.php:590
+#: includes/class-privacy.php:791
+#: includes/class-privacy.php:886
 msgid "Jetonomy Bookmarks"
 msgstr ""
 
-#: includes/class-privacy.php:499
-#: includes/class-privacy.php:606
+#: includes/class-privacy.php:795
+#: includes/class-privacy.php:902
 msgid "Jetonomy Votes"
 msgstr ""
 
-#: includes/class-privacy.php:503
-#: includes/class-privacy.php:622
+#: includes/class-privacy.php:799
+#: includes/class-privacy.php:918
 msgid "Jetonomy Subscriptions"
 msgstr ""
 
-#: includes/class-privacy.php:507
-#: includes/class-privacy.php:637
+#: includes/class-privacy.php:803
+#: includes/class-privacy.php:933
 msgid "Jetonomy Notifications"
 msgstr ""
 
-#: includes/class-privacy.php:511
-#: includes/class-privacy.php:653
+#: includes/class-privacy.php:807
+#: includes/class-privacy.php:949
 msgid "Jetonomy Activity Log"
 msgstr ""
 
-#: includes/class-privacy.php:515
-#: includes/class-privacy.php:670
+#: includes/class-privacy.php:811
+#: includes/class-privacy.php:966
 msgid "Jetonomy Blocked Users"
 msgstr ""
 
-#: includes/class-privacy.php:594
+#: includes/class-privacy.php:890
 msgid "Post ID"
 msgstr ""
 
-#: includes/class-privacy.php:595
+#: includes/class-privacy.php:891
 msgid "Bookmarked At"
 msgstr ""
 
-#: includes/class-privacy.php:610
+#: includes/class-privacy.php:906
 msgid "On (object ID)"
 msgstr ""
 
 #. translators: %s: topic and reply labels, e.g. "topics and replies".
-#: includes/class-privacy.php:611
+#: includes/class-privacy.php:907
 #: includes/notifications/class-notifier.php:1936
 #: includes/permissions/class-capabilities.php:360
 msgid "Vote"
 msgstr ""
 
-#: includes/class-privacy.php:612
+#: includes/class-privacy.php:908
 msgid "Voted At"
 msgstr ""
 
-#: includes/class-privacy.php:626
+#: includes/class-privacy.php:922
 msgid "Subscribed To (object ID)"
 msgstr ""
 
-#: includes/class-privacy.php:627
+#: includes/class-privacy.php:923
 msgid "Since"
 msgstr ""
 
-#: includes/class-privacy.php:643
+#: includes/class-privacy.php:939
 msgid "Received"
 msgstr ""
 
-#: includes/class-privacy.php:658
+#: includes/class-privacy.php:954
 msgid "Object Type"
 msgstr ""
 
-#: includes/class-privacy.php:659
+#: includes/class-privacy.php:955
 msgid "Object ID"
 msgstr ""
 
-#: includes/class-privacy.php:660
+#: includes/class-privacy.php:956
 msgid "At"
 msgstr ""
 
-#: includes/class-privacy.php:674
+#: includes/class-privacy.php:970
 msgid "Blocked User ID"
 msgstr ""
 
-#: includes/class-privacy.php:675
+#: includes/class-privacy.php:971
 msgid "Blocked At"
 msgstr ""
 
-#: includes/class-privacy.php:683
+#: includes/class-privacy.php:979
 msgid "Jetonomy Data"
 msgstr ""
 
-#: includes/class-privacy.php:714
+#: includes/class-privacy.php:1010
 msgid "Display Name"
 msgstr ""
 
-#: includes/class-privacy.php:721
-#: templates/views/edit-profile.php:104
+#: includes/class-privacy.php:1017
+#: templates/views/edit-profile.php:125
 msgid "Bio"
 msgstr ""
 
-#: includes/class-privacy.php:734
+#: includes/class-privacy.php:1030
 msgid "Post Count"
 msgstr ""
 
 #. translators: %s: the singular Reply label.
-#: includes/class-privacy.php:738
+#: includes/class-privacy.php:1034
 #, php-format
 msgid "%s Count"
 msgstr ""
 
 #. translators: 1: the plural Topic label, 2: the plural Reply label, lowercase.
-#: includes/class-privacy.php:922
+#: includes/class-privacy.php:1223
+#, php-format
+msgid "Jetonomy: %1$s and %2$s deleted. Personal data deleted."
+msgstr ""
+
+#. translators: 1: the plural Topic label, 2: the plural Reply label, lowercase.
+#: includes/class-privacy.php:1223
 #, php-format
 msgid "Jetonomy: %1$s and %2$s anonymized. Personal data deleted."
 msgstr ""
 
-#: includes/class-privacy.php:1294
+#: includes/class-privacy.php:1826
 msgid "Jetonomy community data"
 msgstr ""
 
 #. translators: 1: plural Topic label, lowercase. 2: plural Reply label, lowercase. 3: plural Space label, lowercase. 4: singular Topic label, lowercase.
-#: includes/class-privacy.php:1301
+#: includes/class-privacy.php:1833
 #, php-format
 msgid "Their %1$s and %2$s stay and show as \"Deleted account\". Votes, follows, bookmarks, notifications, memberships and profile are erased in the background, so a large account may take a few minutes. A %3$s they own passes to another admin and is archived if nobody is left to run it."
 msgstr ""
 
 #. translators: 1: plural Topic label, lowercase. 2: plural Reply label, lowercase. 3: plural Space label, lowercase. 4: singular Topic label, lowercase.
-#: includes/class-privacy.php:1301
+#: includes/class-privacy.php:1833
 #, php-format
 msgid "Their %1$s and %2$s are deleted, with the %2$s under a deleted %4$s, and so are their votes, follows, bookmarks, notifications, memberships and profile, in the background, so a large account may take a few minutes. A %3$s they own passes to another admin and is archived if nobody is left to run it."
 msgstr ""
@@ -8654,7 +8735,7 @@ msgstr ""
 #: includes/class-shortcodes.php:418
 #: includes/class-shortcodes.php:604
 #: includes/functions.php:216
-#: templates/views/single-post.php:1035
+#: templates/views/single-post.php:1036
 #: templates/views/space-members.php:406
 #: templates/views/space.php:550
 #: templates/views/user-profile.php:391
@@ -8826,12 +8907,12 @@ msgid "Submit"
 msgstr ""
 
 #: includes/class-template-loader.php:430
-#: templates/views/single-post.php:855
+#: templates/views/single-post.php:856
 msgid "Move"
 msgstr ""
 
 #: includes/class-template-loader.php:431
-#: templates/views/single-post.php:860
+#: templates/views/single-post.php:861
 msgid "Merge"
 msgstr ""
 
@@ -9052,7 +9133,7 @@ msgstr ""
 
 #. translators: 1: tag name, 2: site title.
 #: includes/class-template-loader.php:1475
-#: includes/seo/class-schema-markup.php:417
+#: includes/seo/class-schema-markup.php:418
 #, php-format
 msgid "Discussions tagged %1$s on %2$s."
 msgstr ""
@@ -9143,7 +9224,7 @@ msgid "Roadmap status updated"
 msgstr ""
 
 #: includes/class-template-loader.php:1939
-#: templates/partials/reply-card.php:173
+#: templates/partials/reply-card.php:177
 msgid "Accepted"
 msgstr ""
 
@@ -9159,8 +9240,8 @@ msgstr ""
 #: includes/helpers.php:753
 #: templates/partials/category-follow-button.php:39
 #: templates/partials/space-header.php:133
-#: templates/views/single-post.php:492
-#: templates/views/single-post.php:600
+#: templates/views/single-post.php:493
+#: templates/views/single-post.php:601
 msgid "Follow"
 msgstr ""
 
@@ -9169,8 +9250,8 @@ msgstr ""
 #: includes/helpers.php:753
 #: templates/partials/category-follow-button.php:39
 #: templates/partials/space-header.php:133
-#: templates/views/single-post.php:492
-#: templates/views/single-post.php:600
+#: templates/views/single-post.php:493
+#: templates/views/single-post.php:601
 msgid "Following"
 msgstr ""
 
@@ -9240,8 +9321,8 @@ msgid "Copy link"
 msgstr ""
 
 #: includes/class-template-loader.php:1973
-#: templates/views/single-post.php:740
 #: templates/views/single-post.php:741
+#: templates/views/single-post.php:742
 msgid "Bookmark"
 msgstr ""
 
@@ -9572,7 +9653,7 @@ msgstr ""
 
 #. translators: %s: the plural label of the item (the configured noun).
 #: includes/class-template-loader.php:2108
-#: templates/views/single-post.php:334
+#: templates/views/single-post.php:335
 #, php-format
 msgid "Hide %s"
 msgstr ""
@@ -9695,47 +9776,47 @@ msgid "New Status"
 msgstr ""
 
 #. translators: 1: visibility level, e.g. "Private". 2: what it means.
-#: includes/functions.php:2030
+#: includes/functions.php:2034
 #, php-format
 msgctxt "space visibility option"
 msgid "%1$s: %2$s"
 msgstr ""
 
-#: includes/functions.php:2082
+#: includes/functions.php:2086
 #: jetonomy.php:629
 msgid "Planned"
 msgstr ""
 
-#: includes/functions.php:2083
+#: includes/functions.php:2087
 #: jetonomy.php:630
 msgid "In Progress"
 msgstr ""
 
-#: includes/functions.php:2084
+#: includes/functions.php:2088
 #: jetonomy.php:631
 msgid "Shipped"
 msgstr ""
 
-#: includes/functions.php:2085
+#: includes/functions.php:2089
 #: jetonomy.php:632
 msgid "Declined"
 msgstr ""
 
-#: includes/functions.php:2100
+#: includes/functions.php:2104
 msgid "Trust level"
 msgstr ""
 
-#: includes/functions.php:2118
+#: includes/functions.php:2122
 msgid "Published"
 msgstr ""
 
-#: includes/functions.php:2119
+#: includes/functions.php:2123
 #: templates/views/moderation.php:449
 #: templates/views/space-moderation.php:256
 msgid "Pending"
 msgstr ""
 
-#: includes/functions.php:2124
+#: includes/functions.php:2128
 #: templates/views/notifications.php:113
 #: templates/views/search.php:361
 #: assets/js/admin-settings.js:256
@@ -9743,12 +9824,12 @@ msgid "All"
 msgstr ""
 
 #. translators: %s: field label, e.g. "Cover image".
-#: includes/functions.php:2329
+#: includes/functions.php:2333
 #, php-format
 msgid "%s must be a full address starting with http:// or https://."
 msgstr ""
 
-#: includes/functions.php:2589
+#: includes/functions.php:2593
 msgid "The app is not available for this community. Ask the site owner, or use the website."
 msgstr ""
 
@@ -10874,12 +10955,12 @@ msgstr ""
 msgid "The title cannot be empty."
 msgstr ""
 
-#: includes/models/class-post.php:2494
+#: includes/models/class-post.php:2497
 msgid "Private. Make it public before merging it."
 msgstr ""
 
 #. translators: %s: title of the topic that was merged in.
-#: includes/models/class-post.php:2567
+#: includes/models/class-post.php:2570
 #, php-format
 msgid "Merged from \"%s\":"
 msgstr ""
@@ -10905,17 +10986,17 @@ msgid "Not the accepted answer."
 msgstr ""
 
 #. translators: %s: the plural reply label, lowercase (e.g. replies).
-#: includes/models/class-reply.php:2031
+#: includes/models/class-reply.php:2070
 #, php-format
 msgid "It has private %s. Make them public before splitting it."
 msgstr ""
 
-#: includes/models/class-reply.php:2120
+#: includes/models/class-reply.php:2159
 msgid "another discussion"
 msgstr ""
 
 #. translators: %s: link to the new topic, or "another discussion".
-#: includes/models/class-reply.php:2129
+#: includes/models/class-reply.php:2168
 #, php-format
 msgid "Split into a new discussion: %s"
 msgstr ""
@@ -10967,42 +11048,42 @@ msgid "The membership could not be saved. Please try again."
 msgstr ""
 
 #. translators: %s: the plural member label, lowercase (e.g. members).
-#: includes/models/class-space-member.php:302
+#: includes/models/class-space-member.php:305
 #, php-format
 msgid "Archived or locked: not taking more %s."
 msgstr ""
 
-#: includes/models/class-space-member.php:305
+#: includes/models/class-space-member.php:308
 msgid "You cannot join."
 msgstr ""
 
-#: includes/models/class-space-member.php:367
+#: includes/models/class-space-member.php:370
 msgid "You must be logged in to join."
 msgstr ""
 
 #. translators: %s: the singular Space label, lowercase.
-#: includes/models/class-space-member.php:394
+#: includes/models/class-space-member.php:397
 #, php-format
 msgid "You are not allowed to join a %s."
 msgstr ""
 
-#: includes/models/class-space-member.php:400
+#: includes/models/class-space-member.php:403
 msgid "You are already in."
 msgstr ""
 
-#: includes/models/class-space-member.php:416
+#: includes/models/class-space-member.php:419
 msgid "Invite-only."
 msgstr ""
 
-#: includes/models/class-space-member.php:438
+#: includes/models/class-space-member.php:441
 msgid "The request could not be sent. Please try again."
 msgstr ""
 
-#: includes/models/class-space-member.php:1073
+#: includes/models/class-space-member.php:1100
 msgid "At least one admin must stay. Promote someone else first."
 msgstr ""
 
-#: includes/models/class-space-member.php:1103
+#: includes/models/class-space-member.php:1130
 msgid "Only the owner or a site administrator can change the owner's role."
 msgstr ""
 
@@ -11997,11 +12078,11 @@ msgstr ""
 msgid "The conversation is closed and cannot receive more %s."
 msgstr ""
 
-#: includes/permissions/class-permission-engine.php:197
+#: includes/permissions/class-permission-engine.php:200
 msgid "Your account is currently silenced and cannot post."
 msgstr ""
 
-#: includes/permissions/class-permission-engine.php:202
+#: includes/permissions/class-permission-engine.php:205
 msgid "You have been banned here and cannot take part."
 msgstr ""
 
@@ -12075,7 +12156,7 @@ msgstr ""
 msgid "Included with %s."
 msgstr ""
 
-#: includes/seo/class-schema-markup.php:306
+#: includes/seo/class-schema-markup.php:307
 msgid "Community discussion forum"
 msgstr ""
 
@@ -12551,7 +12632,7 @@ msgstr ""
 #: templates/partials/feed-card.php:57
 #: templates/partials/managed-by-card.php:24
 #: templates/partials/post-card.php:138
-#: templates/partials/reply-card.php:140
+#: templates/partials/reply-card.php:144
 #: templates/views/my-spaces.php:105
 msgid "Mod"
 msgstr ""
@@ -12677,7 +12758,7 @@ msgstr ""
 
 #: templates/partials/icon-picker.php:103
 #: templates/partials/post-badges.php:17
-#: templates/views/single-post.php:574
+#: templates/views/single-post.php:575
 msgid "Pinned"
 msgstr ""
 
@@ -12686,7 +12767,7 @@ msgid "Resources"
 msgstr ""
 
 #: templates/partials/icon-picker.php:128
-#: templates/views/edit-profile.php:53
+#: templates/views/edit-profile.php:74
 msgid "Profile"
 msgstr ""
 
@@ -12775,7 +12856,7 @@ msgstr ""
 
 #. translators: %s: the plural reply label, lowercase (e.g. replies).
 #: templates/partials/moderation/approval-card.php:155
-#: templates/views/single-post.php:439
+#: templates/views/single-post.php:440
 #, php-format
 msgid "Delete it and all its %s permanently? This cannot be undone."
 msgstr ""
@@ -12859,7 +12940,7 @@ msgstr ""
 
 #. translators: 1: current page, 2: total pages
 #: templates/partials/pagination-nav.php:47
-#: templates/views/edit-profile.php:320
+#: templates/views/edit-profile.php:341
 #: templates/views/space-members.php:367
 #: templates/views/space-members.php:584
 #: templates/views/tag.php:166
@@ -12868,7 +12949,7 @@ msgid "Page %1$d of %2$d"
 msgstr ""
 
 #: templates/partials/pagination-nav.php:52
-#: templates/views/edit-profile.php:322
+#: templates/views/edit-profile.php:343
 #: templates/views/space-members.php:372
 #: templates/views/space-members.php:589
 #: templates/views/subscriptions.php:147
@@ -12882,7 +12963,7 @@ msgid "Load More"
 msgstr ""
 
 #: templates/partials/post-badges.php:23
-#: templates/views/single-post.php:584
+#: templates/views/single-post.php:585
 msgid "Closed"
 msgstr ""
 
@@ -12915,87 +12996,91 @@ msgstr ""
 
 #. translators: %s: member display name.
 #: templates/partials/reply-card.php:27
-#: templates/views/edit-profile.php:308
+#: templates/views/edit-profile.php:329
 msgid "Unblock"
 msgstr ""
 
+#: templates/partials/reply-card.php:47
+msgid "This content is not available."
+msgstr ""
+
 #. translators: 1: singular reply label; 2: singular topic label.
-#: templates/partials/reply-card.php:46
+#: templates/partials/reply-card.php:49
 #, php-format
 msgid "Private %1$s, visible to the %2$s author and moderators."
 msgstr ""
 
-#: templates/partials/reply-card.php:152
+#: templates/partials/reply-card.php:156
 msgid "OP"
 msgstr ""
 
-#: templates/partials/reply-card.php:164
+#: templates/partials/reply-card.php:168
 msgid "Permalink"
 msgstr ""
 
 #. translators: %s: the singular topic label, lowercase (e.g. topic).
-#: templates/partials/reply-card.php:176
+#: templates/partials/reply-card.php:180
 #, php-format
 msgid "Only you, the %s author, and moderators can read this."
 msgstr ""
 
 #. translators: %s: display name of the member whose reply this answers.
-#: templates/partials/reply-card.php:184
+#: templates/partials/reply-card.php:188
 #, php-format
 msgid "in reply to %s"
 msgstr ""
 
-#: templates/partials/reply-card.php:256
-#: templates/partials/reply-card.php:257
-#: templates/views/single-post.php:700
+#: templates/partials/reply-card.php:260
+#: templates/partials/reply-card.php:261
 #: templates/views/single-post.php:701
+#: templates/views/single-post.php:702
 msgid "Log in to vote"
 msgstr ""
 
-#: templates/partials/reply-card.php:277
-#: templates/partials/reply-card.php:278
+#: templates/partials/reply-card.php:281
+#: templates/partials/reply-card.php:282
 #: assets/js/composer.js:605
 msgid "Quote"
 msgstr ""
 
-#: templates/partials/reply-card.php:292
-#: templates/partials/reply-card.php:293
-#: templates/views/single-post.php:808
+#: templates/partials/reply-card.php:296
+#: templates/partials/reply-card.php:297
 #: templates/views/single-post.php:809
+#: templates/views/single-post.php:810
 msgid "More options"
 msgstr ""
 
-#: templates/partials/reply-card.php:306
-#: templates/views/single-post.php:820
+#: templates/partials/reply-card.php:310
+#: templates/views/single-post.php:821
 msgid "Make Private"
 msgstr ""
 
-#: templates/partials/reply-card.php:306
-#: templates/views/single-post.php:820
+#: templates/partials/reply-card.php:310
+#: templates/views/single-post.php:821
 msgid "Make Public"
 msgstr ""
 
 #. translators: %s: singular topic label.
-#: templates/partials/reply-card.php:315
+#: templates/partials/reply-card.php:319
 #, php-format
 msgid "Split to %s"
 msgstr ""
 
-#: templates/partials/reply-card.php:342
-#: templates/partials/reply-card.php:343
+#: templates/partials/reply-card.php:346
+#: templates/partials/reply-card.php:347
 msgid "Accept as best answer"
 msgstr ""
 
-#: templates/partials/reply-card.php:344
+#: templates/partials/reply-card.php:348
 msgid "Accept"
 msgstr ""
 
-#: templates/partials/reply-card.php:362
-#: templates/partials/reply-card.php:363
+#: templates/partials/reply-card.php:366
+#: templates/partials/reply-card.php:367
 msgid "Remove accepted answer"
 msgstr ""
 
-#: templates/partials/reply-card.php:364
+#: templates/partials/reply-card.php:368
 msgid "Unaccept"
 msgstr ""
 
@@ -13189,131 +13274,135 @@ msgstr ""
 msgid "Start writing and choose \"Save draft\". It will wait for you here until you publish."
 msgstr ""
 
-#: templates/views/edit-profile.php:52
+#: templates/views/edit-profile.php:62
+msgid "You asked to delete your account. Confirm it with the link we emailed you, or cancel it here."
+msgstr ""
+
+#: templates/views/edit-profile.php:73
 msgid "Profile sections"
 msgstr ""
 
-#: templates/views/edit-profile.php:56
-#: templates/views/edit-profile.php:252
+#: templates/views/edit-profile.php:77
+#: templates/views/edit-profile.php:273
 msgid "Privacy"
 msgstr ""
 
-#: templates/views/edit-profile.php:58
-#: templates/views/edit-profile.php:279
+#: templates/views/edit-profile.php:79
+#: templates/views/edit-profile.php:300
 msgid "People you have blocked"
 msgstr ""
 
-#: templates/views/edit-profile.php:66
+#: templates/views/edit-profile.php:87
 msgid "First Name"
 msgstr ""
 
-#: templates/views/edit-profile.php:71
+#: templates/views/edit-profile.php:92
 msgid "Last Name"
 msgstr ""
 
-#: templates/views/edit-profile.php:76
+#: templates/views/edit-profile.php:97
 msgid "Nickname"
 msgstr ""
 
-#: templates/views/edit-profile.php:78
+#: templates/views/edit-profile.php:99
 msgid "Required. Only shown if you pick it below."
 msgstr ""
 
-#: templates/views/edit-profile.php:91
+#: templates/views/edit-profile.php:112
 msgid "Display name publicly as"
 msgstr ""
 
-#: templates/views/edit-profile.php:105
+#: templates/views/edit-profile.php:126
 msgid "Tell us about yourself..."
 msgstr ""
 
-#: templates/views/edit-profile.php:109
+#: templates/views/edit-profile.php:130
 msgid "Avatar"
 msgstr ""
 
-#: templates/views/edit-profile.php:134
+#: templates/views/edit-profile.php:155
 msgid "Upload photo"
 msgstr ""
 
-#: templates/views/edit-profile.php:138
+#: templates/views/edit-profile.php:159
 msgid "Remove photo"
 msgstr ""
 
-#: templates/views/edit-profile.php:141
+#: templates/views/edit-profile.php:162
 msgid "JPG, PNG, GIF or WebP. Square images look best - you can crop after choosing a photo. Without a photo, your Gravatar is used."
 msgstr ""
 
-#: templates/views/edit-profile.php:143
+#: templates/views/edit-profile.php:164
 msgid "Your Gravatar is used as your photo."
 msgstr ""
 
-#: templates/views/edit-profile.php:149
+#: templates/views/edit-profile.php:170
 msgid "Crop your photo"
 msgstr ""
 
-#: templates/views/edit-profile.php:150
+#: templates/views/edit-profile.php:171
 msgid "Drag to reposition. Use the slider to zoom."
 msgstr ""
 
-#: templates/views/edit-profile.php:156
-#: templates/views/edit-profile.php:158
+#: templates/views/edit-profile.php:177
+#: templates/views/edit-profile.php:179
 msgid "Zoom"
 msgstr ""
 
-#: templates/views/edit-profile.php:165
+#: templates/views/edit-profile.php:186
 msgid "Crop and upload"
 msgstr ""
 
-#: templates/views/edit-profile.php:180
+#: templates/views/edit-profile.php:201
 msgid "Notification Preferences"
 msgstr ""
 
-#: templates/views/edit-profile.php:184
+#: templates/views/edit-profile.php:205
 msgid "your community settings"
 msgstr ""
 
 #. translators: %s: the name of the plugin that manages notifications (BuddyNext).
-#: templates/views/edit-profile.php:186
+#: templates/views/edit-profile.php:207
 #, php-format
 msgid "Web and email notifications are managed in %s."
 msgstr ""
 
 #. translators: %s: the name of the plugin that manages notifications (BuddyNext).
-#: templates/views/edit-profile.php:191
+#: templates/views/edit-profile.php:212
 #, php-format
 msgid "Managed in %s"
 msgstr ""
 
-#: templates/views/edit-profile.php:231
+#: templates/views/edit-profile.php:252
 msgid "Pause all email notifications. You will still see web notifications in the community."
 msgstr ""
 
-#: templates/views/edit-profile.php:256
+#: templates/views/edit-profile.php:277
 msgid "Show when I'm online"
 msgstr ""
 
 #. translators: 1: member label, plural, lowercase (e.g. "members").
-#: templates/views/edit-profile.php:259
+#: templates/views/edit-profile.php:280
 #, php-format
 msgid "Off: other %1$s never see you online or when you were last active, and you do not see their status either. Moderators and admins can still see when %1$s were last active. Your posts stay visible."
 msgstr ""
 
-#: templates/views/edit-profile.php:282
+#: templates/views/edit-profile.php:303
 msgid "You haven't blocked anyone."
 msgstr ""
 
 #. translators: %s: member display name.
-#: templates/views/edit-profile.php:308
+#: templates/views/edit-profile.php:329
 #: templates/views/user-profile.php:205
 #, php-format
 msgid "Unblock %s"
 msgstr ""
 
-#: templates/views/edit-profile.php:316
+#: templates/views/edit-profile.php:337
 msgid "Blocked list pages"
 msgstr ""
 
-#: templates/views/edit-profile.php:341
+#: templates/views/edit-profile.php:362
 msgid "Save Profile"
 msgstr ""
 
@@ -13935,7 +14024,7 @@ msgid "Relevance"
 msgstr ""
 
 #: templates/views/search.php:344
-#: templates/views/single-post.php:936
+#: templates/views/single-post.php:937
 msgid "Newest"
 msgstr ""
 
@@ -13979,91 +14068,91 @@ msgstr ""
 msgid "Browse other %s"
 msgstr ""
 
-#: templates/views/single-post.php:360
+#: templates/views/single-post.php:361
 msgid "Pending review and not yet publicly visible."
 msgstr ""
 
 #. translators: %s: why the automatic review held it.
-#: templates/views/single-post.php:366
+#: templates/views/single-post.php:367
 #, php-format
 msgid "Reason: %s"
 msgstr ""
 
-#: templates/views/single-post.php:371
+#: templates/views/single-post.php:372
 msgid "In the trash and hidden from the community."
 msgstr ""
 
 #. translators: %s: scheduled publish date and time.
-#: templates/views/single-post.php:377
+#: templates/views/single-post.php:378
 #, php-format
 msgid "Scheduled to publish on %s. It is hidden from the community until then."
 msgstr ""
 
-#: templates/views/single-post.php:382
+#: templates/views/single-post.php:383
 msgid "This is a draft and is hidden from the community until it is published."
 msgstr ""
 
 #. translators: %s: the raw status slug.
-#: templates/views/single-post.php:385
+#: templates/views/single-post.php:386
 #, php-format
 msgid "Status: %s"
 msgstr ""
 
-#: templates/views/single-post.php:398
+#: templates/views/single-post.php:399
 msgid "Change the publish time"
 msgstr ""
 
-#: templates/views/single-post.php:410
+#: templates/views/single-post.php:411
 msgid "Save time"
 msgstr ""
 
 #. translators: %s: singular topic label.
-#: templates/views/single-post.php:412
+#: templates/views/single-post.php:413
 #, php-format
 msgid "Cancel the schedule? The %s stays a draft until you publish it."
 msgstr ""
 
 #. translators: %s: singular topic label.
-#: templates/views/single-post.php:413
+#: templates/views/single-post.php:414
 msgid "Cancel schedule"
 msgstr ""
 
-#: templates/views/single-post.php:511
+#: templates/views/single-post.php:512
 msgid "Set roadmap status"
 msgstr ""
 
-#: templates/views/single-post.php:512
+#: templates/views/single-post.php:513
 msgid "Roadmap status"
 msgstr ""
 
-#: templates/views/single-post.php:516
+#: templates/views/single-post.php:517
 msgid "Not set"
 msgstr ""
 
-#: templates/views/single-post.php:579
+#: templates/views/single-post.php:580
 msgid "Resolved"
 msgstr ""
 
 #. translators: %d: number of views
-#: templates/views/single-post.php:712
+#: templates/views/single-post.php:713
 #, php-format
 msgid "%d view"
 msgid_plural "%d views"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/views/single-post.php:729
 #: templates/views/single-post.php:730
+#: templates/views/single-post.php:731
 msgid "Share"
 msgstr ""
 
-#: templates/views/single-post.php:759
 #: templates/views/single-post.php:760
+#: templates/views/single-post.php:761
 msgid "You have reported this"
 msgstr ""
 
 #. translators: %d: number of open reports on this topic.
-#: templates/views/single-post.php:775
+#: templates/views/single-post.php:776
 #, php-format
 msgid "%d open report - review in the moderation queue"
 msgid_plural "%d open reports - review in the moderation queue"
@@ -14071,48 +14160,48 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: singular space label.
-#: templates/views/single-post.php:836
+#: templates/views/single-post.php:837
 #, php-format
 msgid "Unpin from %s"
 msgstr ""
 
 #. translators: %s: singular space label.
-#: templates/views/single-post.php:838
+#: templates/views/single-post.php:839
 #, php-format
 msgid "Pin to %s"
 msgstr ""
 
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
-#: templates/views/single-post.php:849
+#: templates/views/single-post.php:850
 #, php-format
 msgid "Reopen %s"
 msgstr ""
 
-#: templates/views/single-post.php:935
+#: templates/views/single-post.php:936
 msgid "Oldest"
 msgstr ""
 
-#: templates/views/single-post.php:937
+#: templates/views/single-post.php:938
 msgid "Best"
 msgstr ""
 
-#: templates/views/single-post.php:991
-#: templates/views/single-post.php:994
+#: templates/views/single-post.php:992
+#: templates/views/single-post.php:995
 msgid "Accepted answer"
 msgstr ""
 
 #. translators: %s: plural reply label.
-#: templates/views/single-post.php:1034
+#: templates/views/single-post.php:1035
 #, php-format
 msgid "No %s yet. Be the first to reply!"
 msgstr ""
 
-#: templates/views/single-post.php:1096
+#: templates/views/single-post.php:1097
 msgid "The conversation is closed. As a moderator, you can still take part."
 msgstr ""
 
 #. translators: %s: singular reply label.
-#: templates/views/single-post.php:1103
+#: templates/views/single-post.php:1104
 #, php-format
 msgid "Your %s"
 msgstr ""
@@ -15585,7 +15674,7 @@ msgid "Please enter a community URL slug."
 msgstr ""
 
 #. translators: %s: number of replies.
-#: assets/js/view.js:1369
+#: assets/js/view.js:1397
 #, js-format
 msgid "Show %s reply"
 msgid_plural "Show %s replies"
@@ -15593,7 +15682,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of new replies.
-#: assets/js/view.js:5013
+#: assets/js/view.js:5038
 #, js-format
 msgid "%s new reply. Click to refresh."
 msgid_plural "%s new replies. Click to refresh."

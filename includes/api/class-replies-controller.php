@@ -852,6 +852,17 @@ class Replies_Controller extends Base_Controller {
 			$profile_url   = $display['url'];
 		}
 
+		// The author's account is paused for deletion: this viewer learns nothing about them.
+		if ( ! empty( $reply->is_unavailable ) ) {
+			$author_id     = 0;
+			$author_name   = __( 'Unavailable', 'jetonomy' );
+			$author_avatar = '';
+			$author_login  = '';
+			$trust_level   = 0;
+			$reputation    = 0;
+			$profile_url   = '';
+		}
+
 		$author_last_seen = UserProfile::last_seen_for_viewer( $author_id, $reply->author_last_seen_at ?? null );
 
 		$data = array(
@@ -897,6 +908,9 @@ class Replies_Controller extends Base_Controller {
 			// tombstone already stripped it) and clients draw a tombstone.
 			'is_private'              => ! empty( $reply->is_private ),
 			'is_private_hidden'       => ! empty( $reply->is_private_hidden ),
+			// Hidden because its author's account is paused for deletion (2.2.3), not because it is private: clients say
+			// "not available". is_private_hidden stays true with it, so older clients keep their tombstone.
+			'is_unavailable'          => ! empty( $reply->is_unavailable ),
 		);
 
 		// Viewer-relative state (additive, 1.9.3). prepare_post() has shipped
@@ -928,6 +942,7 @@ class Replies_Controller extends Base_Controller {
 		 */
 		$data['can_block_author']  = $uid > 0
 			&& $real_author_id > 0
+			&& empty( $reply->is_unavailable )
 			&& $real_author_id !== $uid
 			&& ! user_can( $real_author_id, 'manage_options' )
 			&& ! user_can( $real_author_id, 'jetonomy_moderate' );

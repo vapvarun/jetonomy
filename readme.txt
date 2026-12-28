@@ -289,6 +289,8 @@ Topic counts match what each visitor can see, clearer notification settings, and
 * Fix      - Dark mode: main buttons are deep with white text; on Reign they were pale with dark text.
 * Fix      - With BuddyNext active, forums use the community's color when it differs from the theme's.
 * Fix      - When a login ends while a forum page is open, the next click on Notifications or another members-only page opens the login page instead of a broken one.
+* Fix      - While an account waits for deletion, its replies say "This content is not available" and name nobody, on the page, in the API and in search engine data.
+* Fix      - Deleting a member also deletes the notifications that carry their name.
 * Security - The license library no longer stores the license holder's name and email, and removes them where an older version stored them.
 * Dev      - `GET /bookmarks` sends each saved topic in the same shape as the other topic lists, with `bookmarked_at`.
 * Dev      - `post_count` on a space, and `post_count` and `reply_count` on a member, are in the REST API the numbers the current user can read.

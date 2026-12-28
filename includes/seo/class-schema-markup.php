@@ -131,8 +131,9 @@ class Schema_Markup {
 
 		if ( 'question' === $post->type && $post->accepted_reply_id ) {
 			$accepted = \Jetonomy\Models\Reply::find( (int) $post->accepted_reply_id );
-			// A private accepted answer is for the asker and staff only, never public structured data.
-			if ( $accepted && ! empty( $accepted->is_private ) ) {
+			// A private accepted answer is for the asker and staff only, never public structured data; nor is one whose
+			// author's account is paused for deletion.
+			if ( $accepted && ( ! empty( $accepted->is_private ) || ! \Jetonomy\Permissions\Permission_Engine::can_read_reply( get_current_user_id(), $accepted, $post ) ) ) {
 				$accepted = null;
 			}
 			$answer_name = $accepted ? \Jetonomy\Author::for_display( (int) $accepted->author_id, $accepted )['name'] : '';
