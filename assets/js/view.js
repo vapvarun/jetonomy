@@ -2128,11 +2128,14 @@ const { state, actions } = store( 'jetonomy', {
         },
         // Delete my account on the website: the account password, or "I don't know my password" (data-method="email")
         // to have the confirmation link emailed. The page then shows the date and Cancel deletion.
+        // Submit (the password, Enter works) or "I don't know my password" (data-method="email").
         *deleteAccount( event ) {
-            const btn = triggerOf( event );
-            const box = btn && btn.closest( '.jt-account-delete' );
+            if ( 'submit' === event.type ) event.preventDefault();
+            const el = triggerOf( event );
+            const box = el && el.closest( 'form' );
             if ( ! box ) return;
-            const byEmail = 'email' === btn.getAttribute( 'data-method' );
+            const btn = 'submit' === event.type ? box.querySelector( 'button[type="submit"]' ) : el;
+            const byEmail = 'email' === el.getAttribute( 'data-method' );
             const input = box.querySelector( '[data-jt-delete-password]' );
             const body = byEmail ? { method: 'email' } : { password: input ? input.value : '' };
             btn.disabled = true;

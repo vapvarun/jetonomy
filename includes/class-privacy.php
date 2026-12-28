@@ -23,6 +23,9 @@ class Privacy {
 	/** Request data key holding the member's user id, so the request is matched by id, not by an email that can change. */
 	public const REQUEST_USER_KEY = 'jetonomy_user_id';
 
+	/** On a request the site owner filed and the member adopted: its status before, restored on Cancel. */
+	private const ADOPTED_KEY = 'jetonomy_adopted_from';
+
 	/** 2.2.2's finish job. A copy still queued on an updated site starts the wait instead. */
 	private const LEGACY_FINISH_HOOK = 'jetonomy_finish_account_deletion';
 
@@ -117,18 +120,19 @@ class Privacy {
 			$ours    = ! empty( $data[ self::APP_DELETE_FLAG ] ) && ! empty( $data[ self::REQUEST_USER_KEY ] );
 			$done    = 'request-confirmed' === get_post_status( $request_id );
 			if ( $done && ! $ours && ! $confirmed ) {
-				// Confirmed some other way (the site owner's own request): that proves nothing about this member. Without
-				// the password it goes back to waiting for the member's own link. (Core files one request per address.)
-				delete_post_meta( $request_id, '_wp_user_request_confirmed_timestamp' );
-				wp_update_post(
-					array(
-						'ID'          => $request_id,
-						'post_status' => 'request-pending',
-					)
+				// Confirmed some other way (the site owner's own request): that proves nothing about this member, and the
+				// owner's request is left as it is. (Core keeps one request per address, so no second one can be filed.)
+				return new \WP_Error(
+					'jetonomy_delete_use_password',
+					__( 'Use your password, or ask the site admin to delete your account.', 'jetonomy' ),
+					array( 'status' => 409 )
 				);
-				$done = false;
 			}
 			if ( ! $ours ) {
+				// Remember how the owner filed it, so the member's Cancel gives it back as it was (cancel_account_deletion()).
+				if ( empty( $data[ self::APP_DELETE_FLAG ] ) ) {
+					$data[ self::ADOPTED_KEY ] = (string) get_post_status( $request_id );
+				}
 				$data[ self::APP_DELETE_FLAG ]  = true;
 				$data[ self::REQUEST_USER_KEY ] = (int) $user->ID;
 				wp_update_post(
@@ -208,8 +212,37 @@ class Privacy {
 			delete_option( self::erase_key( $user_id ) );
 		}
 		self::unpause( $user_id );
-		if ( $state['request_id'] ) {
-			wp_delete_post( $state['request_id'], true );
+		$request = $state['request_id'] ? wp_get_user_request( $state['request_id'] ) : null;
+		if ( $request && isset( $request->request_data[ self::ADOPTED_KEY ] ) ) {
+			// The site owner filed it: give it back as it was, without the member's own deletion on it.
+			$data  = (array) $request->request_data;
+			$prior = (string) $data[ self::ADOPTED_KEY ];
+			if ( 'request-confirmed' !== $prior ) {
+				delete_post_meta( (int) $request->ID, '_wp_user_request_confirmed_timestamp' );
+			}
+			wp_update_post(
+				array(
+					'ID'           => (int) $request->ID,
+					'post_content' => wp_json_encode( array_diff_key( $data, array_flip( array( self::APP_DELETE_FLAG, self::REQUEST_USER_KEY, self::ADOPTED_KEY ) ) ) ),
+					'post_status'  => $prior,
+				)
+			);
+		} elseif ( $request ) {
+			wp_delete_post( (int) $request->ID, true );
+		}
+
+		// One email, whichever door the Cancel came through (app, Edit Profile, the emailed link, wp-admin).
+		$user = get_userdata( $user_id );
+		if ( $user && '' !== (string) $user->user_email ) {
+			wp_mail(
+				(string) $user->user_email,
+				sprintf(
+					/* translators: %s: site name. */
+					__( '[%s] Your account deletion was cancelled', 'jetonomy' ),
+					wp_specialchars_decode( (string) get_option( 'blogname' ), ENT_QUOTES )
+				),
+				__( 'Your account deletion was cancelled and your account is back to normal.', 'jetonomy' ) . "\n\n" . __( "If this wasn't you, change your password.", 'jetonomy' )
+			);
 		}
 
 		/**

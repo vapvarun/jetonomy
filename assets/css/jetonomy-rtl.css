@@ -1643,6 +1643,9 @@
   .jt-account-delete > summary { list-style: none; cursor: pointer; display: inline-flex; min-height: var(--jt-tap); align-items: center; }
   .jt-account-delete > summary::-webkit-details-marker { display: none; }
   .jt-account-delete[open] > summary { margin-block-end: var(--jt-space-3); }
+  .jt-account-delete-step { display: grid; gap: var(--jt-space-3); padding: var(--jt-space-4); border: 1px solid var(--jt-danger); border-radius: var(--jt-radius); background: var(--jt-bg); }
+  .jt-account-delete-step > p { margin: 0; color: var(--jt-text); }
+  .jt-notice .jt-account-delete { margin-block-start: var(--jt-space-3); }
   @media (max-width: 640px) { .jt-account-delete .jt-notice-actions > .jt-btn { flex: 1 1 100%; justify-content: center; } }
   /* Connect-app screen: Connect and Cancel side by side (stacked on phones),
      and the account switch is a full tap target, not a 20px text line. */
