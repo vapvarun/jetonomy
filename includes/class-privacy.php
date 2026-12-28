@@ -313,6 +313,21 @@ class Privacy {
 	}
 
 	/**
+	 * The usermeta key of PAUSE_OPTION on this site (a user option carries the site's table prefix).
+	 */
+	public static function pause_meta_key(): string {
+		global $wpdb;
+		return $wpdb->get_blog_prefix() . self::PAUSE_OPTION;
+	}
+
+	/**
+	 * How many members on this site are paused for deletion (the wp-admin Users view count).
+	 */
+	public static function paused_count(): int {
+		return count( self::paused_ids() );
+	}
+
+	/**
 	 * Paused member ids on this site: one indexed meta_key read per request.
 	 *
 	 * @return int[]
@@ -329,7 +344,7 @@ class Privacy {
 				);
 			}
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-			$ids               = $wpdb->get_col( $wpdb->prepare( "SELECT user_id FROM {$wpdb->usermeta} WHERE meta_key = %s", $wpdb->get_blog_prefix() . self::PAUSE_OPTION ) );
+			$ids               = $wpdb->get_col( $wpdb->prepare( "SELECT user_id FROM {$wpdb->usermeta} WHERE meta_key = %s", self::pause_meta_key() ) );
 			self::$paused_memo = array_map( 'intval', (array) $ids );
 		}
 		return self::$paused_memo;
@@ -422,11 +437,11 @@ class Privacy {
 		$replies = \Jetonomy\jetonomy_label( 'reply', true, true );
 		if ( $after ) {
 			/* translators: 1: date, 2: plural Topic label, lowercase, 3: plural Reply label, lowercase. */
-			return sprintf( __( 'Your account will be deleted on %1$s, with everything you posted: your %2$s, %3$s, votes and files. Until then it is paused: you can\'t post, and others can\'t see your profile or posts. Changed your mind? Open the app and choose Cancel deletion in Settings before that date.', 'jetonomy' ), self::date( $after ), $topics, $replies );
+			return sprintf( __( 'Your account will be deleted on %1$s, with everything you posted: your %2$s, %3$s, votes and files. Until then it is paused: you can\'t post, and others can\'t see your profile or posts. Changed your mind? Choose Cancel deletion in the app\'s Settings or on your Edit Profile page before that date.', 'jetonomy' ), self::date( $after ), $topics, $replies );
 		}
 		$days = max( 1, (int) round( (int) apply_filters( 'jetonomy_account_delete_wait', WEEK_IN_SECONDS, 0 ) / DAY_IN_SECONDS ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- documented in start_wait().
 		/* translators: 1: number of days, 2: plural Topic label, lowercase, 3: plural Reply label, lowercase. */
-		return sprintf( _n( 'After you confirm, your account is paused and deleted %1$d day later, with everything you posted: your %2$s, %3$s, votes and files. You can cancel any time before then in the app\'s Settings.', 'After you confirm, your account is paused and deleted %1$d days later, with everything you posted: your %2$s, %3$s, votes and files. You can cancel any time before then in the app\'s Settings.', $days, 'jetonomy' ), $days, $topics, $replies );
+		return sprintf( _n( 'After you confirm, your account is paused and deleted %1$d day later, with everything you posted: your %2$s, %3$s, votes and files. You can cancel any time before then in the app\'s Settings or on your Edit Profile page.', 'After you confirm, your account is paused and deleted %1$d days later, with everything you posted: your %2$s, %3$s, votes and files. You can cancel any time before then in the app\'s Settings or on your Edit Profile page.', $days, 'jetonomy' ), $days, $topics, $replies );
 	}
 
 	/**
@@ -1433,13 +1448,8 @@ class Privacy {
 			}
 			$work += $this->batch_anonymize_author( $authored, $uid, $batch );
 		}
-		// The files on kept content follow it: kept, uploader cleared. Deleted content's files are deleted here, before
-		// the account goes: wp_delete_user() hands what is left to the site administrator.
-		if ( $deleting ) {
-			$n        = Models\Attachment::delete_uploads_by( $uid, $batch );
-			$work    += $n;
-			$removed += $n;
-		} else {
+		// The files on kept content follow it: kept, uploader cleared. Deleted content's files: below, once it is gone.
+		if ( ! $deleting ) {
 			$work += Models\Attachment::anonymize_uploader( $uid, $batch );
 		}
 
@@ -1479,6 +1489,14 @@ class Privacy {
 			 * @param int $page  1-based slice number.
 			 */
 			$work = (int) apply_filters( 'jetonomy_erase_user_pass', $work, $uid, $batch, $page );
+		}
+
+		// The member's own uploads, once everything that could show them is gone: deleted with their file, or kept with
+		// no uploader where surviving content still uses them. Before wp_delete_user() hands their site content over.
+		if ( $deleting && 0 === $work ) {
+			$n        = Models\Attachment::delete_uploads_by( $uid, $batch );
+			$work    += $n;
+			$removed += $n;
 		}
 
 		return array(
@@ -1598,15 +1616,20 @@ class Privacy {
 			)
 		);
 
-		if ( ! $state['delete'] ) {
-			$guard = 200;
-			while ( $guard-- > 0 && Models\Attachment::anonymize_uploader( $user_id, 500 ) > 0 ) {
-				continue;
+		// Core deletes (or reassigns) the member's posts right after this hook, attachments included. Kept content keeps
+		// its files with no uploader; when content is deleted, the member's own uploads are set aside for their job.
+		$guard = 200;
+		$aside = 0;
+		while ( $guard-- > 0 ) {
+			$n = $state['delete'] ? Models\Attachment::set_aside_uploads( $user_id, 500 ) : Models\Attachment::anonymize_uploader( $user_id, 500 );
+			if ( ! $n ) {
+				break;
 			}
+			$aside += $state['delete'] ? $n : 0;
 		}
 
 		$args = array( $user_id, get_current_blog_id() );
-		if ( empty( $state['request'] ) && ! isset( $state['votes'] ) && ! self::has_data( $user_id ) ) {
+		if ( ! $aside && empty( $state['request'] ) && ! isset( $state['votes'] ) && ! self::has_data( $user_id ) ) {
 			return;
 		}
 		update_option( $key, $state, false );

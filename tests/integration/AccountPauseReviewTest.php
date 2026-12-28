@@ -174,4 +174,91 @@ class AccountPauseReviewTest extends WP_UnitTestCase {
 		$this->assertNull( get_post( $upload ), 'their forum upload is deleted, not handed over' );
 		$this->assertFileDoesNotExist( $file );
 	}
+
+	// Cancel is not app-only: the member's Edit Profile page shows the date and a Cancel button, and wp-admin's Users
+	// screen has a Deletion pending view whose rows offer Cancel deletion.
+	public function test_cancel_is_offered_on_the_website_and_in_wp_admin(): void {
+		$this->pause( $this->member );
+		wp_set_current_user( $this->member );
+		ob_start();
+		include JETONOMY_DIR . 'templates/views/edit-profile.php';
+		$html = (string) ob_get_clean();
+		$this->assertStringContainsString( 'actions.cancelAccountDeletion', $html );
+		$this->assertStringContainsString( esc_html( Privacy::wait_notice( Privacy::delete_after( $this->member ) ) ), $html );
+
+		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		wp_set_current_user( $admin );
+		$screen  = new \Jetonomy\Admin\Account_Deletions();
+		$views   = $screen->add_view( array() );
+		$actions = $screen->row_action( array(), get_userdata( $this->member ) );
+		$this->assertStringContainsString( '(1)', $views['jetonomy_deleting'] ?? '' );
+		$this->assertStringContainsString( 'jetonomy_cancel_deletion', $actions['jetonomy_cancel_deletion'] ?? '' );
+		$this->assertSame( array(), $screen->row_action( array(), get_userdata( $admin ) ), 'no Cancel on an account that is not paused' );
+	}
+
+	/** An image file attachment by $author, with the given meta. */
+	private function upload( int $author, array $meta ): int {
+		$id = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
+		wp_update_post( array( 'ID' => $id, 'post_author' => $author ) );
+		foreach ( $meta as $k => $v ) {
+			update_post_meta( $id, $k, $v );
+		}
+		return $id;
+	}
+
+	private function drain( int $uid ): void {
+		$args = array( $uid, get_current_blog_id() );
+		for ( $i = 0; $i < 50 && Queue::is_pending( Privacy::ERASE_HOOK, $args ); $i++ ) {
+			Queue::cancel( Privacy::ERASE_HOOK, $args );
+			do_action( Privacy::ERASE_HOOK, $uid, get_current_blog_id() );
+		}
+	}
+
+	// Only the member's own Jetonomy uploads are deleted: merely flagged media goes with the site content, and an
+	// upload still used by surviving content is kept with no uploader.
+	public function test_self_delete_deletes_only_own_unused_uploads(): void {
+		$author  = self::factory()->user->create( array( 'role' => 'author' ) );
+		$flagged = $this->upload( $author, array( \Jetonomy\Media_Library::META_FLAG => 1 ) );
+		$shared  = $this->upload( $author, array( \Jetonomy\Media_Library::META_ORIGIN => 'upload' ) );
+		$other   = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		Post::create(
+			array(
+				'space_id'  => $this->space,
+				'author_id' => $other,
+				'title'     => 'Uses the image',
+				'content'   => '<img src="' . esc_url( wp_get_attachment_url( $shared ) ) . '">',
+				'status'    => 'publish',
+			)
+		);
+		$heir = Space::fallback_owner( $author );
+
+		$this->pause( $author );
+		update_user_option( $author, Privacy::PAUSE_OPTION, time() - 1 );
+		$this->drain( $author );
+
+		clean_user_cache( $author );
+		$this->assertFalse( get_userdata( $author ) );
+		clean_post_cache( $flagged );
+		clean_post_cache( $shared );
+		$this->assertSame( $heir, (int) get_post( $flagged )->post_author, 'flagged media is site content, handed over' );
+		$this->assertNotNull( get_post( $shared ), 'an upload another member still shows is kept' );
+		$this->assertSame( 0, (int) get_post( $shared )->post_author );
+	}
+
+	// Deleted from wp-admin with content deletion on and a reassign user: core must not hand the member's own uploads
+	// to the reassign user; their job deletes them.
+	public function test_wp_admin_delete_with_reassign_still_deletes_own_uploads(): void {
+		update_option( 'jetonomy_settings', array( 'erase_content_on_delete' => 1 ) );
+		$admin  = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$upload = $this->upload( $this->member, array( \Jetonomy\Media_Library::META_ORIGIN => 'upload' ) );
+		$file   = get_attached_file( $upload );
+		if ( ! function_exists( 'wp_delete_user' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/user.php';
+		}
+		wp_delete_user( $this->member, $admin );
+		$this->drain( $this->member );
+		clean_post_cache( $upload );
+		$this->assertNull( get_post( $upload ), 'not handed to the reassign user' );
+		$this->assertFileDoesNotExist( $file );
+	}
 }
