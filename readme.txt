@@ -275,13 +275,15 @@ Topic counts match what each visitor can see, clearer notification settings, and
 * Improve  - Forum Feed block: author photos and a mark on answered topics can be switched on.
 * Improve  - Space List block: choose 1 to 4 columns. Leaderboard block: a header with your own title.
 * Fix      - A space's topic count leaves out private topics the visitor cannot read, on every page, block and in the API.
+* Fix      - Clicks from the forum home, search, leaderboard, category and profile pages open the next page in place; they reloaded the whole page.
+* Fix      - The topic and reply numbers on profiles and the leaderboard count only what the visitor can read. Private and anonymous topics no longer show in them.
 * Fix      - Forum Feed block: the same space above it as other blocks, and straight lines between topics. Leaderboard rows sit centered between their lines.
 * Fix      - Dark mode: main buttons are deep with white text; on Reign they were pale with dark text.
 * Fix      - With BuddyNext active, forums use the community's color when it differs from the theme's.
 * Fix      - When a login ends while a forum page is open, the next click on Notifications or another members-only page opens the login page instead of a broken one.
 * Security - The license library no longer stores the license holder's name and email, and removes them where an older version stored them.
 * Dev      - `GET /bookmarks` sends each saved topic in the same shape as the other topic lists, with `bookmarked_at`.
-* Dev      - `post_count` on a space in the REST API is the number the current user can read.
+* Dev      - `post_count` on a space, and `post_count` and `reply_count` on a member, are in the REST API the numbers the current user can read.
 * Dev      - `GET /leaderboards` sends `trust_level_name` and `trust_level_label` (the name on your site) for each member.
 * Compat   - Released together with Jetonomy Pro 2.2.3. Install both updates together.
 

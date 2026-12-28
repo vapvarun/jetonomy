@@ -38,9 +38,11 @@ Below the header, four stats appear at a glance:
 | Stat | What it shows |
 |------|---------------|
 | Reputation | Total reputation score earned |
-| Posts | Number of published topics |
-| Replies | Number of published replies |
+| Posts | Number of published topics you can read |
+| Replies | Number of published replies you can see |
 | Trust Level | Current trust level badge and name |
+
+The two numbers match the lists under them, so a visitor may see lower numbers than the member does. Private topics and topics in spaces you cannot open are left out, and anonymous ones are never counted. Reputation counts all of a member's work, private and anonymous included.
 
 The trust level badge uses the same color coding as it does on reply cards - grey for TL0, scaling up to gold for TL5.
 

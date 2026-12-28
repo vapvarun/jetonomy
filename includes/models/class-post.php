@@ -2842,21 +2842,33 @@ class Post extends Model {
 	 * @return int
 	 */
 	public static function count_by_author( int $user_id ): int {
+		return self::count_by_authors( array( $user_id ) )[ $user_id ] ?? 0;
+	}
+
+	/**
+	 * The same count for several authors in one query (KEY author_created).
+	 *
+	 * @since 2.2.3
+	 * @param int[] $user_ids Author user IDs.
+	 * @return array<int,int> Author id => topics the viewer can read; authors with none are left out.
+	 */
+	public static function count_by_authors( array $user_ids ): array {
+		$in = implode( ',', array_map( 'intval', $user_ids ) );
+		if ( '' === $in ) {
+			return array();
+		}
 		$spaces_tbl = \Jetonomy\table( 'spaces' );
 
 		[ $gate_sql, $gate_params ] = self::viewer_gate_sql( 's' );
 
-		return (int) static::db()->get_var(
-			static::db()->prepare(
-				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-				'SELECT COUNT(*) FROM ' . static::table() . " p
-				 LEFT JOIN {$spaces_tbl} s ON s.id = p.space_id
-				 WHERE p.author_id = %d AND p.status = 'publish' AND p.is_anonymous = 0{$gate_sql}",
-				$user_id,
-				...$gate_params
-			)
-		);
+		$sql = 'SELECT p.author_id, COUNT(*) AS n FROM ' . static::table() . " p
+			LEFT JOIN {$spaces_tbl} s ON s.id = p.space_id
+			WHERE p.author_id IN ({$in}) AND p.status = 'publish' AND p.is_anonymous = 0{$gate_sql} GROUP BY p.author_id";
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- integers cast above, literal SQL and bound values.
+		$rows = static::db()->get_results( $gate_params ? static::db()->prepare( $sql, ...$gate_params ) : $sql );
+		return array_map( 'intval', array_column( $rows ?: array(), 'n', 'author_id' ) );
 	}
+
 
 	/**
 	 * Ids of every topic an author wrote that is not in the trash.

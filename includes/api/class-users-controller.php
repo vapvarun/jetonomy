@@ -849,6 +849,8 @@ class Users_Controller extends Base_Controller {
 	 * Format a UserProfile row for API output.
 	 */
 	private function prepare_profile( ?object $profile ): array {
+		$profile = $profile ? UserProfile::with_public_counts( array( $profile ) )[0] : null;
+
 		$data = array(
 			'id'             => (int) ( $profile->user_id ?? 0 ),
 			'user_id'        => (int) ( $profile->user_id ?? 0 ),

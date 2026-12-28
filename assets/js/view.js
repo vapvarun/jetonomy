@@ -1287,11 +1287,13 @@ const _n = ( single, plural, n, domain ) => {
 // has happened, the next navigation is a full page load. Removals the router
 // makes itself are discarded right after each navigation (takeRecords).
 let regionDirty = false;
+// The runtime itself drops HTML comments (icons carry a licence one) when a page starts, and never tracks them.
+const removedByHand = ( records ) => records.some( ( r ) => [ ...r.removedNodes ].some( ( n ) => Node.COMMENT_NODE !== n.nodeType ) );
 // window.jetonomyRest.writes at the last soft navigation.
 let seenWrites = 0;
 const regionObserver = 'undefined' !== typeof MutationObserver
     ? new MutationObserver( ( records ) => {
-        if ( records.some( ( r ) => r.removedNodes.length ) ) regionDirty = true;
+        if ( removedByHand( records ) ) regionDirty = true;
     } )
     : null;
 const watchRegion = () => {
@@ -1445,7 +1447,7 @@ const { state, actions } = store( 'jetonomy', {
             // full-load; default is client-side navigation — no allow-list to keep.
             const editorRoute = 's' === seg[ 0 ] && [ 't', 'new' ].includes( seg[ 2 ] );
             if ( editorRoute ) return; // full-page load
-            if ( regionDirty || ( regionObserver && regionObserver.takeRecords().some( ( r ) => r.removedNodes.length ) ) ) return; // full-page load
+            if ( regionDirty || ( regionObserver && removedByHand( regionObserver.takeRecords() ) ) ) return; // full-page load
             event.preventDefault();
             try {
                 const router = yield import( '@wordpress/interactivity-router' );

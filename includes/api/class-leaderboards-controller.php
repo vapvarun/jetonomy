@@ -230,14 +230,18 @@ class Leaderboards_Controller extends Base_Controller {
 	}
 
 	/**
-	 * Presence as this viewer may see it, and the level's name in this viewer's language. Runs after
+	 * Presence and topic counts as this viewer may see them, and the level's name in this viewer's language. Runs after
 	 * the cache: the cached rows are shared by every viewer, and a renamed level shows at once.
 	 *
 	 * @param array<int, array<string, mixed>> $items Leaderboard rows.
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function for_this_request( array $items ): array {
-		foreach ( $items as &$row ) {
+		$counts = \Jetonomy\Models\UserProfile::with_public_counts( array_map( static fn( $row ) => (object) $row, $items ) );
+		foreach ( $items as $key => &$row ) {
+			$row['post_count']  = $counts[ $key ]->post_count;
+			$row['reply_count'] = $counts[ $key ]->reply_count;
+
 			$seen                    = \Jetonomy\Models\UserProfile::last_seen_for_viewer( (int) ( $row['user_id'] ?? 0 ), $row['last_seen_at'] ?? null );
 			$row['last_seen_at']     = $seen;
 			$row['last_seen_at_gmt'] = \Jetonomy\to_iso8601_z( $seen );

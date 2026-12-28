@@ -10,8 +10,10 @@ namespace Jetonomy\Tests\Integration;
 
 use Jetonomy\Models\Bookmark;
 use Jetonomy\Models\Post;
+use Jetonomy\Models\Reply;
 use Jetonomy\Models\Space;
 use Jetonomy\Models\SpaceMember;
+use Jetonomy\Models\UserProfile;
 use WP_UnitTestCase;
 
 class VisibleTopicCountTest extends WP_UnitTestCase {
@@ -69,6 +71,30 @@ class VisibleTopicCountTest extends WP_UnitTestCase {
 			wp_set_current_user( $viewer );
 			$this->assertSame( $want, Space::visible_post_count( Space::find( $this->space ) ), "viewer {$viewer}" );
 			$this->assertSame( $want, $this->rest( '/spaces/' . $this->space )['post_count'], "REST, viewer {$viewer}" );
+		}
+	}
+
+	public function test_a_members_numbers_match_the_list_on_their_profile(): void {
+		$public = $this->topic( 'Public two' );
+		$this->topic( 'Nobody knows', array( 'is_anonymous' => 1 ) );
+		$private = $this->topic( 'Private three', array( 'is_private' => 1 ) );
+		$secret  = (int) Space::create( array( 'title' => 'Staff', 'slug' => 'staff-' . wp_generate_password( 6, false, false ), 'visibility' => 'hidden', 'author_id' => $this->moderator ) );
+		$this->topic( 'In a hidden space', array( 'space_id' => $secret ) );
+		foreach ( array( $public, $private ) as $post_id ) {
+			Reply::create( array( 'post_id' => $post_id, 'author_id' => $this->asker, 'content' => 'Mine' ) );
+		}
+		UserProfile::find_or_create( $this->asker );
+		UserProfile::_apply_reputation_delta( $this->asker, 50 );
+
+		// Guest, another member, the author (posting made them a member of the hidden space), then the guest again: the board is cached for all of them.
+		foreach ( array( array( 0, 2, 1 ), array( $this->member, 2, 1 ), array( $this->asker, 6, 2 ), array( 0, 2, 1 ) ) as [ $viewer, $topics, $replies ] ) {
+			wp_set_current_user( $viewer );
+			$board = array_column( $this->rest( '/leaderboards' )['data'], null, 'user_id' )[ $this->asker ];
+			foreach ( array( (array) UserProfile::find_public( $this->asker ), $this->rest( '/users/' . $this->asker ), $board ) as $where => $row ) {
+				$this->assertSame( array( $topics, $replies ), array( (int) $row['post_count'], (int) $row['reply_count'] ), "viewer {$viewer}, place {$where}" );
+			}
+			$this->assertCount( $topics, Post::list_by_author( $this->asker, 50 ) );
+			$this->assertCount( $replies, Reply::list_by_user( $this->asker, 50 ) );
 		}
 	}
 
