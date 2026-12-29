@@ -98,6 +98,23 @@ class AppConfigTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The owner's own Jetonomy logo is the app's light logo, and no dark logo is sent, so dark mode shows
+	 * the same tile instead of the theme's logos.
+	 */
+	public function test_owners_own_logo_is_the_light_logo_with_no_dark_logo(): void {
+		set_theme_mod( 'custom_logo', self::factory()->attachment->create_object( 'logo.png', 0, array( 'post_mime_type' => 'image/png' ) ) );
+		set_theme_mod( 'reign_dark_mode_logo', 'https://example.test/reign-dark.png' );
+		update_option( 'jetonomy_settings', array( 'logo_url' => 'https://example.test/own-logo.png' ) );
+
+		$branding = $this->server->dispatch( new WP_REST_Request( 'GET', $this->route ) )->get_data()['branding'];
+		delete_option( 'jetonomy_settings' );
+		remove_theme_mods();
+		$this->assertSame( 'https://example.test/own-logo.png', $branding['logo_url'] );
+		$this->assertSame( 'https://example.test/own-logo.png', $branding['logo_light_url'] );
+		$this->assertSame( '', $branding['logo_dark_url'] );
+	}
+
+	/**
 	 * 1.7.1: terms_url/privacy_url always come back as strings ('' when
 	 * unconfigured) so the app's EULA screen can do a simple truthiness
 	 * check without null-guarding.
