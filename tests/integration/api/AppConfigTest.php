@@ -104,6 +104,22 @@ class AppConfigTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The abuse contact is the owner's own setting, written through the settings door: empty by
+	 * default (the app hides "Report abuse"), never the admin's address, and a typo keeps the stored one.
+	 */
+	public function test_abuse_contact_is_the_owners_setting_and_never_the_admin_email(): void {
+		update_option( 'admin_email', 'owner@example.com' );
+		update_option( 'jetonomy_settings', array() );
+		$this->assertSame( '', $this->server->dispatch( new WP_REST_Request( 'GET', $this->route ) )->get_data()['legal']['abuse_contact'] );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		\Jetonomy\Settings::write( array( 'abuse_contact_email' => ' abuse@example.com ' ), 'rest' );
+		\Jetonomy\Settings::write( array( 'abuse_contact_email' => 'not an address' ), 'rest' );
+		$this->assertSame( 'abuse@example.com', get_option( 'jetonomy_settings' )['abuse_contact_email'], 'A typo keeps the stored address.' );
+		$this->assertSame( 'abuse@example.com', $this->server->dispatch( new WP_REST_Request( 'GET', $this->route ) )->get_data()['legal']['abuse_contact'] );
+	}
+
+	/**
 	 * An explicit privacy_url setting always wins over the core fallback.
 	 */
 	public function test_privacy_url_setting_overrides_core_fallback(): void {

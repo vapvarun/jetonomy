@@ -272,6 +272,7 @@ Topic counts match what each visitor can see, clearer notification settings, and
 * New      - Delete my account asks for the account password, or emails a confirmation link to members who don't know it, then waits 7 days. Meanwhile the account is paused and hidden, and Cancel deletion, in the app, on Edit Profile or from the emailed link, restores it.
 * New      - Members can delete their account from their Edit Profile page on the website, not only in the app; after confirming, the page opens on the date and Cancel.
 * New      - Cancelling an account deletion, from any place, emails the member to say so, with a link to change the password if it wasn't them.
+* New      - Abuse contact email setting on the General tab: the mobile app shows it as Report abuse, and hides the row while it is empty.
 * Fix      - Erase Personal Data pressed while a member's own deletion waits no longer deletes their data early, and the deletion still completes on its date.
 * Fix      - A member who deletes their own account through another plugin, such as BuddyNext, now loses their topics and replies too, instead of keeping them as "Deleted account".
 * Compat   - Members who have no password need the latest app to use "I don't know my password"; until they update, they can delete their account from Edit Profile on the website.

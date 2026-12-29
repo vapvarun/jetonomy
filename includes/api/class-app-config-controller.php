@@ -189,9 +189,10 @@ class App_Config_Controller extends Base_Controller {
 				'terms_url'      => $this->terms_url( $settings ),
 				// The terms members agree to in the app (the kit login's "I agree"): the site's Terms of Service setting.
 				'eula_url'       => $this->terms_url( $settings ),
-				// No setting produces these yet: '' is an honest "not set", never an invented URL.
+				// No setting produces this yet: '' is an honest "not set", never an invented URL.
 				'guidelines_url' => '',
-				'abuse_contact'  => '',
+				// The app's "Report abuse" row; '' hides it. Never the admin's address: this payload is public.
+				'abuse_contact'  => sanitize_email( (string) ( $settings['abuse_contact_email'] ?? '' ) ),
 			),
 			'links'            => $this->links(),
 			// "Delete my account" (Account Deletion Standard): the site's words for the delete screen. The member's own
