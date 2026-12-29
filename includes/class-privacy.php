@@ -1355,10 +1355,11 @@ class Privacy {
 	 * always for a member who asked to delete their own account (owner, 2026-12-28: Apple 5.1.1(v) expects a member's
 	 * content to go with the account they delete). With no member, only the owner's choice.
 	 *
-	 * @param int $uid The member being erased, or 0.
+	 * @param int  $uid      The member being erased, or 0.
+	 * @param bool $deleting True when the account itself is being deleted now (see asked_to_delete_account()).
 	 */
-	private static function deletes_content( int $uid = 0 ): bool {
-		return ! empty( get_option( 'jetonomy_settings', array() )['erase_content_on_delete'] ) || ( $uid > 0 && self::asked_to_delete_account( $uid ) );
+	private static function deletes_content( int $uid = 0, bool $deleting = false ): bool {
+		return ! empty( get_option( 'jetonomy_settings', array() )['erase_content_on_delete'] ) || ( $uid > 0 && self::asked_to_delete_account( $uid, $deleting ) );
 	}
 
 	/**
@@ -1366,9 +1367,14 @@ class Privacy {
 	 * confirmed one: the email link is the member's consent, and a pending request must not change what another delete
 	 * path does to their content.
 	 *
-	 * @param int $uid The member.
+	 * While the account is being deleted, any confirmed erasure request for the member's address counts, whichever
+	 * plugin filed it: another plugin's "Delete my account" ends in a plain wp_delete_user() with a reassign, and that
+	 * is still the member's own deletion (owner, 2026-12-29). An admin delete with no such request follows the setting.
+	 *
+	 * @param int  $uid        The member.
+	 * @param bool $any_plugin Count a confirmed request without Jetonomy's own flag (account deletion only).
 	 */
-	public static function asked_to_delete_account( int $uid ): bool {
+	public static function asked_to_delete_account( int $uid, bool $any_plugin = false ): bool {
 		$stored = (int) ( ( (array) get_option( self::erase_key( $uid ), array() ) )['request'] ?? 0 );
 		if ( $stored && self::member_to_delete( $stored, $uid ) ) {
 			return true;
@@ -1388,8 +1394,10 @@ class Privacy {
 				'no_found_rows'  => true,
 			)
 		);
+		if ( $any_plugin && $confirmed ) {
+			return ! user_can( $user, 'manage_options' );
+		}
 		foreach ( $confirmed as $request_id ) {
-			$request = wp_get_user_request( (int) $request_id );
 			if ( self::member_to_delete( (int) $request_id, $uid ) ) {
 				return true;
 			}
@@ -1758,7 +1766,7 @@ class Privacy {
 		$state = array_merge(
 			array(
 				'request' => 0,
-				'delete'  => self::deletes_content( $user_id ),
+				'delete'  => self::deletes_content( $user_id, true ),
 			),
 			$state,
 			array(
