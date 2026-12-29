@@ -208,4 +208,77 @@ class AuthLoginAppPasswordTest extends WP_UnitTestCase {
 		$this->assertCount( 1, $rows );
 		$this->assertSame( '', (string) $rows[0]['app_id'] );
 	}
+
+	/**
+	 * Administrators and editors always sign in on the website: the password form never mints for them, no web
+	 * session is left behind, and the web login (no issue_app_password) is unchanged for them.
+	 */
+	public function test_staff_are_sent_to_the_website_and_leave_no_session(): void {
+		$editor = (int) self::factory()->user->create(
+			[
+				'user_login' => 'jt_app_editor',
+				'user_pass'  => 'correct-password',
+				'role'       => 'editor',
+			]
+		);
+
+		$response = $this->login(
+			[
+				'user_login'         => 'jt_app_editor',
+				'user_password'      => 'correct-password',
+				'issue_app_password' => true,
+			]
+		);
+
+		$this->assertSame( 409, $response->get_status() );
+		$this->assertSame( 'jetonomy_second_factor', $response->as_error()->get_error_code() );
+		$this->assertCount( 0, \WP_Application_Passwords::get_user_application_passwords( $editor ), 'nothing is minted' );
+		$this->assertCount( 0, \WP_Session_Tokens::get_instance( $editor )->get_all(), 'no web session token is left behind' );
+
+		$web = $this->login(
+			[
+				'user_login'    => 'jt_app_editor',
+				'user_password' => 'correct-password',
+			]
+		);
+		$this->assertSame( 200, $web->get_status(), 'the web login is unchanged' );
+	}
+
+	/** A member with a second factor from another plugin, and the filter that declares one. */
+	public function test_a_second_factor_refuses_the_mint(): void {
+		$user_id = $this->member( 'jt_app_2fa' );
+		add_filter( 'jetonomy_app_password_requires_interactive', '__return_true' );
+
+		$response = $this->login(
+			[
+				'user_login'         => 'jt_app_2fa',
+				'user_password'      => 'correct-password',
+				'issue_app_password' => true,
+			]
+		);
+		remove_filter( 'jetonomy_app_password_requires_interactive', '__return_true' );
+
+		$this->assertSame( 409, $response->get_status() );
+		$this->assertCount( 0, \WP_Application_Passwords::get_user_application_passwords( $user_id ) );
+		$this->assertCount( 0, \WP_Session_Tokens::get_instance( $user_id )->get_all() );
+	}
+
+	/** Another plugin owns sign-in and cannot be asked: fail closed. The own bridge still mints. */
+	public function test_another_owner_of_sign_in_sends_members_to_the_website(): void {
+		$user_id = $this->member( 'jt_app_owner' );
+		$owner   = static fn( $info ) => array_merge( (array) $info, [ 'owner' => 'some-other-plugin' ] );
+		add_filter( 'jetonomy_app_connect_bridge', $owner );
+
+		$response = $this->login(
+			[
+				'user_login'         => 'jt_app_owner',
+				'user_password'      => 'correct-password',
+				'issue_app_password' => true,
+			]
+		);
+		remove_filter( 'jetonomy_app_connect_bridge', $owner );
+
+		$this->assertSame( 409, $response->get_status() );
+		$this->assertCount( 0, \WP_Application_Passwords::get_user_application_passwords( $user_id ) );
+	}
 }

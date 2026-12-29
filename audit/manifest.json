@@ -987,7 +987,7 @@
         "auth": "public_rate_limited",
         "capability": null,
         "ownership_check": null,
-        "audit_notes": "Login endpoint (rate-limited). 1.5.0: accepts optional captcha_token, verified via Captcha_Manager::verify_or_skip(0, ...) - parity with register/lost-password (#9977126420)."
+        "audit_notes": "Login endpoint (rate-limited). 2.2.3: with issue_app_password, staff, second-factor members and sites where another plugin owns sign-in answer 409 jetonomy_second_factor (filter jetonomy_app_password_requires_interactive); no auth cookie is sent and the session token is destroyed. 1.5.0: accepts optional captcha_token, verified via Captcha_Manager::verify_or_skip(0, ...) - parity with register/lost-password (#9977126420)."
       },
       {
         "route": "/auth/app-connect",
@@ -2149,6 +2149,13 @@
   ],
   "services": [],
   "hooks_fired": [
+    {
+      "name": "jetonomy_app_password_requires_interactive",
+      "type": "filter",
+      "args": "$needs (bool), $user (WP_User)",
+      "where": "includes/api/class-auth-controller.php (Auth_Controller::requires_interactive) - whether a member must sign in on the website instead of POST /auth/login with issue_app_password (true first for staff, second-factor members and sites where another plugin owns sign-in; answers 409 jetonomy_second_factor).",
+      "consumed_by": "none"
+    },
     {
       "name": "jetonomy_login_held_account_codes",
       "type": "filter",
