@@ -216,4 +216,42 @@ class DeleteContentOnAccountDeleteTest extends WP_UnitTestCase {
 		Post::bust_cache( $mine );
 		$this->assertSame( 0, (int) Post::find( $mine )->author_id, 'kept, anonymised' );
 	}
+	/** File another plugin's confirmed request for $email, naming $named when given. */
+	private function confirmed_request( string $email, int $named = 0 ): void {
+		$data    = array( 'other_plugin_self_delete' => true ) + ( $named ? array( Privacy::REQUEST_USER_KEY => $named ) : array() );
+		$request = wp_create_user_request( $email, 'remove_personal_data', $data );
+		wp_update_post( array( 'ID' => $request, 'post_status' => 'request-confirmed' ) );
+	}
+
+	public function test_a_confirmed_request_of_another_member_does_not_count(): void {
+		delete_option( 'jetonomy_settings' );
+		[ $leaver, $mine, $reply ] = $this->fixture();
+		$other                     = self::factory()->user->create();
+		// Filed for the leaver's address but naming someone else, and one filed for another member's address.
+		$this->confirmed_request( get_userdata( $leaver )->user_email, $other );
+		$this->confirmed_request( get_userdata( $other )->user_email );
+
+		$this->drain( $leaver );
+
+		Post::bust_cache( $mine );
+		$this->assertSame( 0, (int) Post::find( $mine )->author_id, 'kept, anonymised' );
+		$this->assertSame( 0, (int) Reply::find( $reply )->author_id );
+	}
+
+	public function test_removing_from_the_site_alone_keeps_the_settings_behaviour(): void {
+		delete_option( 'jetonomy_settings' );
+		[ $leaver, $mine ] = $this->fixture();
+		$this->confirmed_request( get_userdata( $leaver )->user_email );
+
+		// What remove_user_from_blog() fires on multisite; the account itself stays.
+		do_action( 'remove_user_from_blog', $leaver, get_current_blog_id(), 0 );
+		$args = array( $leaver, get_current_blog_id() );
+		for ( $i = 0; $i < 50 && Queue::is_pending( Privacy::ERASE_HOOK, $args ); $i++ ) {
+			Queue::cancel( Privacy::ERASE_HOOK, $args );
+			do_action( Privacy::ERASE_HOOK, $leaver, get_current_blog_id() );
+		}
+
+		Post::bust_cache( $mine );
+		$this->assertNotNull( Post::find( $mine ), 'not deleted' );
+	}
 }

@@ -42,6 +42,13 @@ class Privacy {
 	 */
 	private static ?array $paused_memo = null;
 
+	/**
+	 * Users wpmu_delete_user() is deleting in this request: it removes them from each site after its own hook.
+	 *
+	 * @var array<int,true>
+	 */
+	private static array $network_deletes = array();
+
 	public function __construct() {
 		add_filter( 'wp_privacy_personal_data_exporters', array( $this, 'register_exporters' ) );
 		add_filter( 'wp_privacy_personal_data_erasers', array( $this, 'register_erasers' ) );
@@ -1394,15 +1401,34 @@ class Privacy {
 				'no_found_rows'  => true,
 			)
 		);
-		if ( $any_plugin && $confirmed ) {
-			return ! user_can( $user, 'manage_options' );
-		}
 		foreach ( $confirmed as $request_id ) {
+			if ( $any_plugin && self::request_of_member( (int) $request_id, $user ) ) {
+				return true;
+			}
 			if ( self::member_to_delete( (int) $request_id, $uid ) ) {
 				return true;
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * True when a confirmed erasure request, whichever plugin filed it, is this member's own: filed for their current
+	 * address and, when it names a user id, naming them. Never for an administrator. Matched like open_request_id().
+	 *
+	 * @param int      $request_id The request.
+	 * @param \WP_User $user       The member.
+	 */
+	private static function request_of_member( int $request_id, \WP_User $user ): bool {
+		$request = wp_get_user_request( $request_id );
+		if ( ! $request || 'remove_personal_data' !== $request->action_name || 'request-confirmed' !== $request->status ) {
+			return false;
+		}
+		$named = (int) ( $request->request_data[ self::REQUEST_USER_KEY ] ?? 0 );
+		if ( ( $named && $named !== (int) $user->ID ) || strtolower( (string) $request->email ) !== strtolower( (string) $user->user_email ) ) {
+			return false;
+		}
+		return ! user_can( $user, 'manage_options' );
 	}
 
 	/** Anonymize up to $limit authored rows in one table; returns rows affected. */
@@ -1758,6 +1784,13 @@ class Privacy {
 		}
 		$this->transfer_spaces_to_site_admin( $user_id );
 
+		// Only a real account delete counts another plugin's confirmed request: not a plain removal from one site.
+		// wpmu_delete_user() fires its hook before removing the user from each site, so the id is recorded there.
+		if ( doing_action( 'wpmu_delete_user' ) ) {
+			self::$network_deletes[ $user_id ] = true;
+		}
+		$deleting = doing_action( 'delete_user' ) || isset( self::$network_deletes[ $user_id ] );
+
 		$key   = self::erase_key( $user_id );
 		$state = get_option( $key );
 		$state = is_array( $state ) ? $state : array();
@@ -1766,7 +1799,7 @@ class Privacy {
 		$state = array_merge(
 			array(
 				'request' => 0,
-				'delete'  => self::deletes_content( $user_id, true ),
+				'delete'  => self::deletes_content( $user_id, $deleting ),
 			),
 			$state,
 			array(
