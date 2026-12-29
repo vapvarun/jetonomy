@@ -183,8 +183,8 @@ class App_Config_Controller extends Base_Controller {
 				'login_bg_url'         => $branding['login_bg_url'],
 				// The site's own marks for the app header and sign-in, the same three fields every Wbcom app reads.
 				'site_icon_url'        => (string) get_site_icon_url( 512 ),
-				'logo_light_url'       => (string) wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'full' ),
-				'logo_dark_url'        => $this->dark_logo_url(),
+				'logo_light_url'       => $branding['logo_light_url'],
+				'logo_dark_url'        => $branding['logo_dark_url'],
 				// The app follows the device theme; the site has no default scheme setting.
 				'color_scheme_default' => 'auto',
 			),
@@ -305,12 +305,16 @@ class App_Config_Controller extends Base_Controller {
 	 * wp-admin menu label/icon; it has no logo, accent or login background keys.
 	 * `login_bg_url` stays in the payload, empty, so the app contract holds.
 	 *
+	 * The app's light logo is the owner's own Jetonomy logo when set, with no dark logo so dark mode shows
+	 * the same tile; otherwise the theme's Custom Logo and the theme's dark logo.
+	 *
 	 * @param array $settings The `jetonomy_settings` option.
-	 * @return array{accent_color:string,logo_url:string,login_bg_url:string}
+	 * @return array{accent_color:string,logo_url:string,login_bg_url:string,logo_light_url:string,logo_dark_url:string}
 	 */
 	private function branding( array $settings ): array {
 		$accent   = \Jetonomy\Settings::accent_color( $settings );
-		$logo     = \Jetonomy\absolute_url( (string) ( $settings['logo_url'] ?? '' ) ) ?? '';
+		$own_logo = \Jetonomy\absolute_url( (string) ( $settings['logo_url'] ?? '' ) ) ?? '';
+		$logo     = $own_logo;
 		$login_bg = '';
 
 		if ( '' === $logo ) {
@@ -320,9 +324,11 @@ class App_Config_Controller extends Base_Controller {
 		}
 
 		return array(
-			'accent_color' => $accent,
-			'logo_url'     => $logo,
-			'login_bg_url' => $login_bg,
+			'accent_color'   => $accent,
+			'logo_url'       => $logo,
+			'login_bg_url'   => $login_bg,
+			'logo_light_url' => '' !== $own_logo ? $own_logo : (string) wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'full' ),
+			'logo_dark_url'  => '' !== $own_logo ? '' : $this->dark_logo_url(),
 		);
 	}
 

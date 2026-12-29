@@ -631,8 +631,8 @@ Dark mode is not part of this payload - the app follows the device/OS theme.
 The `branding` block also carries the site's own marks for the app header and sign-in, the same three fields every Wbcom app reads. Each is an absolute URL or `""` when the site has none:
 
 - `site_icon_url` - the WordPress Site Icon at 512 px (**Appearance -> Customize -> Site Identity**).
-- `logo_light_url` - the theme's Custom Logo at full size.
-- `logo_dark_url` - the active theme's dark-mode logo (Reign, BuddyX and BuddyX Pro). Another theme supplies its own through the `jetonomy_app_dark_logo_url` filter.
+- `logo_light_url` - the community's own logo (**Settings -> Appearance -> Logo URL**) when set, otherwise the theme's Custom Logo at full size.
+- `logo_dark_url` - empty when the community's own logo is set, so dark mode shows the same logo. Otherwise the active theme's dark-mode logo (Reign, BuddyX and BuddyX Pro); another theme supplies its own through the `jetonomy_app_dark_logo_url` filter.
 
 ```json
 "branding": {
