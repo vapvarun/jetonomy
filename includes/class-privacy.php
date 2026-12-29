@@ -68,6 +68,8 @@ class Privacy {
 
 		// "Delete my account": the member confirms from the core email, after core's own handler (priority 10) marked
 		// the request confirmed. The account is paused for the wait, then the erase job deletes it (owner, 2026-12-28).
+		// Proof of the request: the email link counts only when opened signed in as that member (priority 5, before core's 10).
+		add_action( 'user_request_action_confirmed', array( __CLASS__, 'confirm_needs_member' ), 5 );
 		add_action( 'user_request_action_confirmed', array( __CLASS__, 'start_wait' ), 20 );
 		add_action( 'profile_update', array( __CLASS__, 'drop_pending_on_email_change' ), 10, 2 );
 		add_action( self::LEGACY_FINISH_HOOK, array( __CLASS__, 'start_wait' ) );
@@ -258,6 +260,44 @@ class Privacy {
 		 */
 		do_action( 'jetonomy_account_delete_cancelled', $user_id );
 		return true;
+	}
+
+	/**
+	 * The email link starts the wait only when opened signed in as the member who asked. Signed out, or signed in as
+	 * someone else, it shows "Sign in to confirm" and stops before core marks the request confirmed, so the same link
+	 * still works after sign-in. The password path fires this action while signed in as the member, so it passes.
+	 *
+	 * @param int $request_id The user_request post.
+	 */
+	public static function confirm_needs_member( $request_id ): void {
+		$request = wp_get_user_request( (int) $request_id );
+		if ( ! $request || 'request-pending' !== $request->status || 'remove_personal_data' !== $request->action_name || empty( $request->request_data[ self::APP_DELETE_FLAG ] ) ) {
+			return;
+		}
+		$user_id = (int) ( $request->request_data[ self::REQUEST_USER_KEY ] ?? 0 );
+		if ( ! $user_id ) {
+			$owner   = get_user_by( 'email', $request->email );
+			$user_id = $owner ? (int) $owner->ID : 0;
+		}
+		if ( ! $user_id || get_current_user_id() === $user_id ) {
+			return;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- core checked the key before this action fired.
+		$key  = isset( $_GET['confirm_key'] ) ? sanitize_text_field( wp_unslash( $_GET['confirm_key'] ) ) : '';
+		$back = add_query_arg(
+			array(
+				'action'      => 'confirmaction',
+				'request_id'  => (int) $request_id,
+				'confirm_key' => $key,
+			),
+			wp_login_url()
+		);
+		wp_die(
+			'<p>' . esc_html__( 'Sign in to the account that asked to be deleted, and this link opens again. Nothing changes until then.', 'jetonomy' ) . '</p>'
+			. '<p><a class="button button-primary button-large" href="' . esc_url( wp_login_url( $back ) ) . '">' . esc_html__( 'Sign in', 'jetonomy' ) . '</a></p>',
+			esc_html__( 'Sign in to confirm', 'jetonomy' ),
+			array( 'response' => 403 )
+		);
 	}
 
 	/**

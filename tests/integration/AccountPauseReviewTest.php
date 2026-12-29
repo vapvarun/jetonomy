@@ -54,6 +54,7 @@ class AccountPauseReviewTest extends WP_UnitTestCase {
 
 	private function pause( int $uid ): int {
 		$filed = Privacy::request_account_deletion( get_userdata( $uid ) );
+		wp_set_current_user( $uid ); // The emailed link counts only when opened signed in as the member.
 		do_action( 'user_request_action_confirmed', $filed['request_id'] );
 		$this->assertTrue( Privacy::is_paused( $uid ) );
 		return (int) $filed['request_id'];

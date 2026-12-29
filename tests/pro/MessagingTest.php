@@ -142,6 +142,7 @@ class MessagingTest extends WP_UnitTestCase {
 	public function test_paused_member_is_not_a_valid_recipient(): void {
 		add_filter( 'pre_wp_mail', '__return_true' );
 		$filed = \Jetonomy\Privacy::request_account_deletion( get_userdata( $this->recipient_id ) );
+		wp_set_current_user( $this->recipient_id ); // The emailed link counts only when opened signed in as the member.
 		do_action( 'user_request_action_confirmed', $filed['request_id'] );
 		$this->assertTrue( \Jetonomy\Privacy::is_paused( $this->recipient_id ) );
 		get_userdata( $this->sender_id )->add_cap( 'jetonomy_moderate' ); // Past the trust gate; not a site admin, who sees paused members.
@@ -191,6 +192,7 @@ class MessagingTest extends WP_UnitTestCase {
 		\Jetonomy\Cache::delete( "profile:{$this->sender_id}" ); // set_up raised the trust level past the cached row.
 
 		$filed = \Jetonomy\Privacy::request_account_deletion( get_userdata( $this->recipient_id ) );
+		wp_set_current_user( $this->recipient_id ); // The emailed link counts only when opened signed in as the member.
 		do_action( 'user_request_action_confirmed', $filed['request_id'] );
 
 		$send = $this->do_request( 'POST', "/jetonomy/v1/conversations/{$conv_id}/messages", array( 'content' => 'After.' ), $this->sender_id );
@@ -607,6 +609,7 @@ class MessagingTest extends WP_UnitTestCase {
 
 			if ( $own ) {
 				$request = \Jetonomy\Privacy::request_account_deletion( get_userdata( $mia ) )['request_id'];
+				wp_set_current_user( $mia ); // The emailed link counts only when opened signed in as the member.
 				do_action( 'user_request_action_confirmed', $request );
 				update_user_option( $mia, \Jetonomy\Privacy::PAUSE_OPTION, time() - 1 );
 			} else {

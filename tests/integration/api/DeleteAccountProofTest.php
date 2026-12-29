@@ -98,6 +98,7 @@ class DeleteAccountProofTest extends WP_UnitTestCase {
 		$this->assertFalse( Privacy::is_paused( $uid ), 'nothing starts before the link is opened' );
 		$this->assertNotEmpty( $this->mails, 'the confirmation link is emailed' );
 
+		wp_set_current_user( $uid ); // The emailed link counts only when opened signed in as the member.
 		do_action( 'user_request_action_confirmed', (int) $data['request_id'] );
 		$this->assertTrue( Privacy::is_paused( $uid ) );
 	}

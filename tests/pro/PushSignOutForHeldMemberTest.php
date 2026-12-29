@@ -67,6 +67,7 @@ class PushSignOutForHeldMemberTest extends WP_UnitTestCase {
 		remove_all_filters( 'jetonomy_content_can_access' );
 		add_filter( 'pre_wp_mail', '__return_true' );
 		$filed = \Jetonomy\Privacy::request_account_deletion( get_userdata( $this->member ) );
+		wp_set_current_user( $this->member ); // The emailed link counts only when opened signed in as the member.
 		do_action( 'user_request_action_confirmed', $filed['request_id'] );
 		$this->assertTrue( \Jetonomy\Privacy::is_paused( $this->member ) );
 		wp_set_current_user( $this->member );

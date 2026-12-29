@@ -68,6 +68,7 @@ class AccountPauseHardeningTest extends WP_UnitTestCase {
 	/** The member asks, confirms, and is paused. */
 	private function pause(): int {
 		$filed = Privacy::request_account_deletion( get_userdata( $this->member ) );
+		wp_set_current_user( $this->member ); // The emailed link counts only when opened signed in as the member.
 		do_action( 'user_request_action_confirmed', $filed['request_id'] );
 		$this->assertTrue( Privacy::is_paused( $this->member ) );
 		return (int) $filed['request_id'];
@@ -291,6 +292,7 @@ class AccountPauseHardeningTest extends WP_UnitTestCase {
 				'post_status' => 'request-confirmed',
 			)
 		);
+		wp_set_current_user( $this->member ); // The emailed link counts only when opened signed in as the member.
 		do_action( 'user_request_action_confirmed', $again['request_id'] );
 		$this->assertFalse( Privacy::is_paused( $this->member ), 'the email is no longer the member\'s' );
 	}

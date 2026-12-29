@@ -130,6 +130,7 @@ class AccountDeletionWaitTest extends WP_UnitTestCase {
 		$filed = Privacy::request_account_deletion( get_userdata( $uid ) );
 		$this->assertSame( 'pending', $filed['status'] );
 		$this->assertSame( 0, $this->pending( $uid ), 'nothing is queued before the member confirms' );
+		wp_set_current_user( $uid ); // The emailed link counts only when opened signed in as the member.
 		do_action( 'user_request_action_confirmed', $filed['request_id'] );
 		return (int) $filed['request_id'];
 	}
@@ -277,6 +278,7 @@ class AccountDeletionWaitTest extends WP_UnitTestCase {
 	public function test_administrators_and_owner_filed_requests_are_never_paused(): void {
 		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
 		$req   = wp_create_user_request( get_userdata( $admin )->user_email, 'remove_personal_data', array( Privacy::APP_DELETE_FLAG => true ) );
+		wp_set_current_user( $admin ); // The emailed link counts only when opened signed in as the member.
 		do_action( 'user_request_action_confirmed', $req );
 		$this->assertFalse( Privacy::is_paused( $admin ) );
 		$this->assertSame( 0, $this->pending( $admin ) );
