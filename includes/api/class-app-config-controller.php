@@ -181,6 +181,10 @@ class App_Config_Controller extends Base_Controller {
 				'accent_color'         => $branding['accent_color'],
 				'logo_url'             => $branding['logo_url'],
 				'login_bg_url'         => $branding['login_bg_url'],
+				// The site's own marks for the app header and sign-in, the same three fields every Wbcom app reads.
+				'site_icon_url'        => (string) get_site_icon_url( 512 ),
+				'logo_light_url'       => (string) wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'full' ),
+				'logo_dark_url'        => $this->dark_logo_url(),
 				// The app follows the device theme; the site has no default scheme setting.
 				'color_scheme_default' => 'auto',
 			),
@@ -320,6 +324,27 @@ class App_Config_Controller extends Base_Controller {
 			'logo_url'     => $logo,
 			'login_bg_url' => $login_bg,
 		);
+	}
+
+	/**
+	 * The active theme's dark-mode logo, for the app's dark scheme.
+	 *
+	 * Reign keeps `reign_dark_mode_logo` (an attachment id or a URL); BuddyX and BuddyX Pro keep
+	 * `dark_mode_logo` (a URL). Theme mods belong to the active theme, so only its key holds a value.
+	 *
+	 * @return string Absolute URL, or '' when the theme has none.
+	 */
+	private function dark_logo_url(): string {
+		$logo = get_theme_mod( 'reign_dark_mode_logo' ) ?: get_theme_mod( 'dark_mode_logo' );
+		$url  = is_numeric( $logo ) ? (string) wp_get_attachment_image_url( (int) $logo, 'full' ) : (string) $logo;
+
+		/**
+		 * Filter the dark-mode logo the app shows, so a theme Jetonomy does not know can supply its own.
+		 *
+		 * @since 2.2.3
+		 * @param string $url Dark logo URL, or ''.
+		 */
+		return esc_url_raw( (string) apply_filters( 'jetonomy_app_dark_logo_url', $url ) );
 	}
 
 	/**

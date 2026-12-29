@@ -628,6 +628,25 @@ Public - the app reads it on connect to theme itself per site before a user sign
 
 Dark mode is not part of this payload - the app follows the device/OS theme.
 
+The `branding` block also carries the site's own marks for the app header and sign-in, the same three fields every Wbcom app reads. Each is an absolute URL or `""` when the site has none:
+
+- `site_icon_url` - the WordPress Site Icon at 512 px (**Appearance -> Customize -> Site Identity**).
+- `logo_light_url` - the theme's Custom Logo at full size.
+- `logo_dark_url` - the active theme's dark-mode logo (Reign, BuddyX and BuddyX Pro). Another theme supplies its own through the `jetonomy_app_dark_logo_url` filter.
+
+```json
+"branding": {
+  "app_name":             "Course Academy",
+  "accent_color":         "#7C3AED",
+  "logo_url":             "https://example.com/logo.png",
+  "login_bg_url":         "",
+  "site_icon_url":        "https://example.com/wp-content/uploads/icon-512x512.png",
+  "logo_light_url":       "https://example.com/wp-content/uploads/logo.png",
+  "logo_dark_url":        "https://example.com/wp-content/uploads/logo-dark.png",
+  "color_scheme_default": "auto"
+}
+```
+
 When the Pro Reactions extension is active, `reactions` lists the reactions the site has switched on, in the site's order, each with `slug`, `label` and `emoji`. The app's reaction picker offers exactly these. The key is absent when the extension is off.
 
 ```json

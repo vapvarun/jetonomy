@@ -127,7 +127,7 @@ The trust level system is your best spam defense. New accounts can post, but the
 **Developer Tools**
 - 89 REST routes (122 method-endpoints) at `/wp-json/jetonomy/v1/`
 - 75 abilities registered with the WordPress Abilities API (WP 6.9+), 76 with FluentCommunity
-- 317 action hooks and filters for customization (134 actions, 183 filters)
+- 318 action hooks and filters for customization (134 actions, 184 filters)
 - WP-CLI commands for trust level management and imports
 - Template overrides: drop files in `your-theme/jetonomy/` to override any view
 - RTL stylesheet included
@@ -256,7 +256,7 @@ Jetonomy sends email using WordPress's built-in `wp_mail()` function, so any SMT
 
 = Can developers extend Jetonomy? =
 
-Absolutely. Jetonomy has 89 REST routes / 122 method-endpoints (148 routes across the pair with Pro), 61 WordPress Abilities (WP 6.9+), 317 action hooks and filters, WP-CLI commands, and full template override support. The adapter pattern makes it straightforward to integrate external services. See the [Hooks Reference](https://jetonomy.org/docs/) for the full list.
+Absolutely. Jetonomy has 89 REST routes / 122 method-endpoints (148 routes across the pair with Pro), 61 WordPress Abilities (WP 6.9+), 318 action hooks and filters, WP-CLI commands, and full template override support. The adapter pattern makes it straightforward to integrate external services. See the [Hooks Reference](https://jetonomy.org/docs/) for the full list.
 
 = Does it support WordPress Multisite? =
 
