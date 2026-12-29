@@ -183,4 +183,75 @@ class DeleteContentOnAccountDeleteTest extends WP_UnitTestCase {
 		$this->assertSame( 0, (int) Post::find( $mine )->author_id, 'kept until the email link is opened' );
 		$this->assertSame( 0, (int) Reply::find( $reply )->author_id );
 	}
+	public function test_a_member_deleting_their_own_account_through_another_plugin_loses_their_content(): void {
+		delete_option( 'jetonomy_settings' );
+		[ $leaver, $mine, $reply ] = $this->fixture();
+		// Another plugin's own "Delete my account" (BuddyNext, say): a confirmed core request with its own flag, then a
+		// plain wp_delete_user() with a reassign, the request still confirmed while the user is deleted.
+		$request = wp_create_user_request( get_userdata( $leaver )->user_email, 'remove_personal_data', array( 'other_plugin_self_delete' => true ) );
+		wp_update_post( array( 'ID' => $request, 'post_status' => 'request-confirmed' ) );
+		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
+
+		require_once ABSPATH . 'wp-admin/includes/user.php';
+		wp_delete_user( $leaver, $admin );
+		$args = array( $leaver, get_current_blog_id() );
+		for ( $i = 0; $i < 50 && Queue::is_pending( Privacy::ERASE_HOOK, $args ); $i++ ) {
+			Queue::cancel( Privacy::ERASE_HOOK, $args );
+			do_action( Privacy::ERASE_HOOK, $leaver, get_current_blog_id() );
+		}
+
+		$this->assertNull( Post::find( $mine ), 'their topic is gone' );
+		$this->assertNull( Reply::find( $reply ), 'their reply is gone' );
+	}
+
+	public function test_a_confirmed_request_of_another_plugin_does_not_change_an_erase_personal_data_run(): void {
+		delete_option( 'jetonomy_settings' );
+		[ $leaver, $mine ] = $this->fixture();
+		$request = wp_create_user_request( get_userdata( $leaver )->user_email, 'remove_personal_data' );
+		wp_update_post( array( 'ID' => $request, 'post_status' => 'request-confirmed' ) );
+
+		// Tools > Erase Personal Data on an owner-filed request: no account is being deleted, the owner's setting decides.
+		( new Privacy() )->erase_data( get_userdata( $leaver )->user_email, 1 );
+
+		Post::bust_cache( $mine );
+		$this->assertSame( 0, (int) Post::find( $mine )->author_id, 'kept, anonymised' );
+	}
+	/** File another plugin's confirmed request for $email, naming $named when given. */
+	private function confirmed_request( string $email, int $named = 0 ): void {
+		$data    = array( 'other_plugin_self_delete' => true ) + ( $named ? array( Privacy::REQUEST_USER_KEY => $named ) : array() );
+		$request = wp_create_user_request( $email, 'remove_personal_data', $data );
+		wp_update_post( array( 'ID' => $request, 'post_status' => 'request-confirmed' ) );
+	}
+
+	public function test_a_confirmed_request_of_another_member_does_not_count(): void {
+		delete_option( 'jetonomy_settings' );
+		[ $leaver, $mine, $reply ] = $this->fixture();
+		$other                     = self::factory()->user->create();
+		// Filed for the leaver's address but naming someone else, and one filed for another member's address.
+		$this->confirmed_request( get_userdata( $leaver )->user_email, $other );
+		$this->confirmed_request( get_userdata( $other )->user_email );
+
+		$this->drain( $leaver );
+
+		Post::bust_cache( $mine );
+		$this->assertSame( 0, (int) Post::find( $mine )->author_id, 'kept, anonymised' );
+		$this->assertSame( 0, (int) Reply::find( $reply )->author_id );
+	}
+
+	public function test_removing_from_the_site_alone_keeps_the_settings_behaviour(): void {
+		delete_option( 'jetonomy_settings' );
+		[ $leaver, $mine ] = $this->fixture();
+		$this->confirmed_request( get_userdata( $leaver )->user_email );
+
+		// What remove_user_from_blog() fires on multisite; the account itself stays.
+		do_action( 'remove_user_from_blog', $leaver, get_current_blog_id(), 0 );
+		$args = array( $leaver, get_current_blog_id() );
+		for ( $i = 0; $i < 50 && Queue::is_pending( Privacy::ERASE_HOOK, $args ); $i++ ) {
+			Queue::cancel( Privacy::ERASE_HOOK, $args );
+			do_action( Privacy::ERASE_HOOK, $leaver, get_current_blog_id() );
+		}
+
+		Post::bust_cache( $mine );
+		$this->assertNotNull( Post::find( $mine ), 'not deleted' );
+	}
 }
