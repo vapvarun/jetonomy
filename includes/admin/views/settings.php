@@ -188,6 +188,13 @@ $jetonomy_schema = \Jetonomy\Settings::schema();
 						</td>
 					</tr>
 					<tr>
+						<th scope="row"><label for="abuse_contact_email"><?php esc_html_e( 'Abuse contact email', 'jetonomy' ); ?></label></th>
+						<td>
+							<input type="email" id="abuse_contact_email" name="jetonomy_settings[abuse_contact_email]" value="<?php echo esc_attr( $settings['abuse_contact_email'] ?? '' ); ?>" class="regular-text" placeholder="abuse@example.com">
+							<p class="description"><?php esc_html_e( 'Shown in the mobile app as "Report abuse", so people can email you about abuse. App stores ask for one. Anyone can read it, so use an address made for this. Leave empty to hide the row.', 'jetonomy' ); ?></p>
+						</td>
+					</tr>
+					<tr>
 						<th scope="row"><?php esc_html_e( 'Terminology', 'jetonomy' ); ?></th>
 						<td>
 							<?php

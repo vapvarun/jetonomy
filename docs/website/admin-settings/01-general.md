@@ -98,6 +98,16 @@ Leave them empty if you have none - the app simply omits them. If you publish an
 
 These do not change anything on the web community, which follows whatever your WordPress theme and privacy settings already do.
 
+## Abuse Contact Email
+
+**Setting:** `abuse_contact_email`
+**Default:** empty
+**Location:** General tab → Community Setup card, below the Support URL
+
+An email address where people can write to you about abuse. The mobile app shows it under Settings > Safety as **Report abuse**, which opens the member's mail app. App stores ask community apps for one.
+
+Anyone using the app can read it, so use an address made for this rather than your own. Leave it empty and the row is hidden; Jetonomy never fills in the site admin's address for you.
+
 ## Guest Access (Public / Private)
 
 **Setting:** `guest_read`

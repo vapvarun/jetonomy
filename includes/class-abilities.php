@@ -272,6 +272,7 @@ class Abilities {
 			'terms_url'                     => __( 'Terms of service URL', 'jetonomy' ),
 			'privacy_url'                   => __( 'Privacy policy URL', 'jetonomy' ),
 			'support_url'                   => __( 'Support URL', 'jetonomy' ),
+			'abuse_contact_email'           => __( 'Abuse contact email', 'jetonomy' ),
 			'posts_per_page'                => __( 'Topics per page', 'jetonomy' ),
 			'activity_log_retention_days'   => __( 'Keep activity log entries for (days)', 'jetonomy' ),
 			'replies_per_page'              => __( 'Replies per page', 'jetonomy' ),
