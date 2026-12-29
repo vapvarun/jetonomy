@@ -234,9 +234,11 @@
 
   /* ── Toolbar ── */
   .jt-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--jt-space-4); }
-  .jt-pills { display: flex; gap: 2px; background: var(--jt-bg-muted); border-radius: var(--jt-radius-full); padding: 3px; }
-  .jt-pill { padding: 5px 14px; font-size: 0.875rem; font-weight: 500; color: var(--jt-text-secondary); border-radius: var(--jt-radius-full); transition: all var(--jt-dur) var(--jt-ease); border: none; background: none; cursor: pointer; font-family: var(--jt-font); }
+  /* Wider than its column (six search filters on a phone, long translations): the row scrolls; a focused pill scrolls into view. */
+  .jt-pills { display: flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; gap: 2px; background: var(--jt-bg-muted); border-radius: var(--jt-radius-full); padding: 3px; }
+  .jt-pill { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; white-space: nowrap; padding: 5px 14px; font-size: 0.875rem; font-weight: 500; color: var(--jt-text-secondary); border-radius: var(--jt-radius-full); transition: all var(--jt-dur) var(--jt-ease); border: none; background: none; cursor: pointer; font-family: var(--jt-font); }
   .jt-pill:hover { color: var(--jt-text); }
+  .jt-app .jt-pills .jt-pill:focus-visible { outline-offset: -2px !important; } /* inside: a scrolling row clips an outer ring, and themes set their own */
   .jt-pill.on, .jt-pill.active { background: var(--jt-bg); color: var(--jt-text); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,0.08), inset 0 -2px 0 var(--jt-accent-ink); }
 
   /* ── Buttons ── */
@@ -2520,6 +2522,8 @@
      field that never opens on click. Double-class selector (specificity
      0,0,2,0) beats theme/reset stylesheets that target
      `input[type="time"]` directly (specificity 0,0,1,1). */
+  /* A select needs its arrow for the same reason, or it reads as a filled-in text box. */
+  select.jt-input,
   .jt-input.jt-input--datetime,
   .jt-input.jt-input--date,
   .jt-input.jt-input--time {

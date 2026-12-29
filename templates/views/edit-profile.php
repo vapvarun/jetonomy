@@ -137,8 +137,8 @@ if ( ! $cancel_url ) {
 		</div>
 
 		<div class="jt-form-group">
-			<label class="jt-label"><?php esc_html_e( 'Bio', 'jetonomy' ); ?></label>
-			<textarea name="bio" class="jt-input" rows="4" placeholder="<?php esc_attr_e( 'Tell us about yourself...', 'jetonomy' ); ?>"><?php echo esc_textarea( $profile->bio ?? '' ); ?></textarea>
+			<label class="jt-label" for="jt-bio"><?php esc_html_e( 'Bio', 'jetonomy' ); ?></label>
+			<textarea id="jt-bio" name="bio" class="jt-input" rows="4" placeholder="<?php esc_attr_e( 'Tell us about yourself...', 'jetonomy' ); ?>"><?php echo esc_textarea( $profile->bio ?? '' ); ?></textarea>
 		</div>
 
 		<div class="jt-form-group">

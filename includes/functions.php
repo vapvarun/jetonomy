@@ -2021,25 +2021,77 @@ function seo_settings(): array {
  * makes selected() mark it. A form that offers no option matching the stored
  * value does not fail loudly — it quietly shows the first one and saves that.
  *
- * @param string $current      The space's stored visibility, '' when creating.
- * @param bool   $with_details Append the level description to each label. On by
- *                             default for member-facing forms, where the whole
- *                             question is "which one hides it"; wp-admin passes
- *                             false because its table row carries its own copy.
+ * @param string $current The space's stored visibility, '' when creating.
  */
-function space_visibility_options( string $current = '', bool $with_details = true ): void {
+function space_visibility_options( string $current = '' ): void {
+	$options = array();
 	foreach ( \Jetonomy\Models\Space::visibility_levels() as $value => $level ) {
-		$label = $with_details
-			/* translators: 1: visibility level, e.g. "Private". 2: what it means. */
-			? sprintf( _x( '%1$s: %2$s', 'space visibility option', 'jetonomy' ), $level['label'], $level['description'] )
-			: $level['label'];
+		/* translators: 1: visibility level, e.g. "Private". 2: what it means. */
+		$options[ $value ] = sprintf( _x( '%1$s: %2$s', 'space visibility option', 'jetonomy' ), $level['label'], $level['description'] );
+	}
+	echo_space_options( $options, $current );
+}
 
-		printf(
-			'<option value="%1$s" %2$s>%3$s</option>',
-			esc_attr( $value ),
-			selected( $current, $value, false ),
-			esc_html( $label )
-		);
+/**
+ * Echo the <option> list for a space's type, with what each one is for.
+ *
+ * @param string $current The space's stored type.
+ */
+function space_type_options( string $current = 'forum' ): void {
+	echo_space_options(
+		array(
+			/* translators: %s: plural reply label. */
+			'forum' => sprintf( __( 'Forum: discussions and %s', 'jetonomy' ), jetonomy_label( 'reply', true, true ) ),
+			'qa'    => __( 'Q&A: questions with accepted answers', 'jetonomy' ),
+			/* translators: %s: plural member label. */
+			'ideas' => sprintf( __( 'Ideas: feedback voted by %s', 'jetonomy' ), jetonomy_label( 'member', true, true ) ),
+			'feed'  => __( 'Feed: short-form posts', 'jetonomy' ),
+		),
+		$current
+	);
+}
+
+/**
+ * Echo the <option> list for a space's join policy, with how people get in.
+ *
+ * @param string $current The space's stored join policy.
+ */
+function space_join_policy_options( string $current = 'open' ): void {
+	echo_space_options(
+		array(
+			'open'     => __( 'Open: anyone can join', 'jetonomy' ),
+			'approval' => __( 'Requires Approval: a moderator accepts each request', 'jetonomy' ),
+			'invite'   => __( 'Invite Only: only people you invite can join', 'jetonomy' ),
+		),
+		$current
+	);
+}
+
+/**
+ * Echo the <option> list for a space's status, with what still works in it.
+ *
+ * @param string $current The space's stored status.
+ */
+function space_status_options( string $current = 'active' ): void {
+	echo_space_options(
+		array(
+			'active'   => __( 'Active: open for reading and posting', 'jetonomy' ),
+			'archived' => __( 'Archived: finished, kept for reading only', 'jetonomy' ),
+			'locked'   => __( 'Locked: paused, reading only until you make it active again', 'jetonomy' ),
+		),
+		$current
+	);
+}
+
+/**
+ * Echo <option> tags and mark the stored value.
+ *
+ * @param array<string,string> $options Labels keyed by stored value.
+ * @param string               $current The stored value.
+ */
+function echo_space_options( array $options, string $current ): void {
+	foreach ( $options as $value => $label ) {
+		printf( '<option value="%1$s" %2$s>%3$s</option>', esc_attr( $value ), selected( $current, $value, false ), esc_html( $label ) );
 	}
 }
 

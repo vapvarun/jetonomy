@@ -3152,8 +3152,16 @@
       "type": "filter",
       "args": "url, member",
       "where": "includes/functions.php",
-      "consumed_by": null,
+      "consumed_by": "jetonomy-pro: Private_Messaging\\Extension::boot ('' below the trust gate unless the two already share a direct conversation)",
       "notes": "Link behind a profile's Message button ('' hides it). A non-Jetonomy messenger (WPMediaVerse while Pro messaging stands down) supplies its conversation link."
+    },
+    {
+      "name": "jetonomy_trust_level_unlocks",
+      "type": "filter",
+      "args": "unlocks, level",
+      "where": "includes/admin/views/settings.php",
+      "consumed_by": "jetonomy-pro: Private_Messaging\\Extension::boot (names the Level 1 messaging gate)",
+      "notes": "Translated lines under Unlocks in Settings, Permissions. Since 2.2.3."
     },
     {
       "name": "jetonomy_membership_activated",

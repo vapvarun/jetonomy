@@ -318,6 +318,7 @@ Plugin version: 2.2.2 - 132 actions, 179 filters.
 | `jetonomy_theme_dark_tokens` | tokens | includes/integrations/class-theme-integration.php |
 | `jetonomy_theme_light_tokens` | tokens | includes/integrations/class-theme-integration.php |
 | `jetonomy_trust_level_label` | label, level | includes/trust/class-trust-levels.php |
+| `jetonomy_trust_level_unlocks` | $unlocks (string[]), $level (int, 1-3) | includes/admin/views/settings.php - lines under "Unlocks" in Settings, Permissions (since 2.2.3). |
 | `jetonomy_trust_level_pre_change` |  | includes/class-cli.php |
 | `jetonomy_trusted_proxies` | proxies | includes/functions.php Jetonomy\client_ip() — site owner declares trusted reverse-proxy / CDN IPs so X-Forwarded-For is honoured for IP-bans + rate limiting. Empty by default (XFF ignored; REMOTE_ADDR used). |
 | `jetonomy_upload_allowed_types` | $ext_to_mime | includes/api/class-media-controller.php (Media_Controller::validate_upload + upload_image) |

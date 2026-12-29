@@ -580,6 +580,15 @@ $jetonomy_schema = \Jetonomy\Settings::schema();
 												$jt_unlocks[] = $jt_ability_labels[ $jt_ab ];
 											}
 										}
+										/**
+										 * Filter what one trust level unlocks, as shown in Settings, Permissions.
+										 *
+										 * @since 2.2.3
+										 *
+										 * @param string[] $jt_unlocks Translated lines.
+										 * @param int      $level      Trust level (1-3).
+										 */
+										$jt_unlocks = (array) apply_filters( 'jetonomy_trust_level_unlocks', $jt_unlocks, $level );
 										// One unlock per line: Level 3's seven abilities ran together as one comma-joined sentence.
 										if ( $jt_unlocks ) {
 											echo '<ul class="jt-unlock-list"><li>' . implode( '</li><li>', array_map( 'esc_html', $jt_unlocks ) ) . '</li></ul>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- each item escaped.

@@ -127,7 +127,7 @@ The trust level system is your best spam defense. New accounts can post, but the
 **Developer Tools**
 - 89 REST routes (122 method-endpoints) at `/wp-json/jetonomy/v1/`
 - 75 abilities registered with the WordPress Abilities API (WP 6.9+), 76 with FluentCommunity
-- 316 action hooks and filters for customization (134 actions, 182 filters)
+- 317 action hooks and filters for customization (134 actions, 183 filters)
 - WP-CLI commands for trust level management and imports
 - Template overrides: drop files in `your-theme/jetonomy/` to override any view
 - RTL stylesheet included
@@ -256,7 +256,7 @@ Jetonomy sends email using WordPress's built-in `wp_mail()` function, so any SMT
 
 = Can developers extend Jetonomy? =
 
-Absolutely. Jetonomy has 89 REST routes / 122 method-endpoints (148 routes across the pair with Pro), 61 WordPress Abilities (WP 6.9+), 316 action hooks and filters, WP-CLI commands, and full template override support. The adapter pattern makes it straightforward to integrate external services. See the [Hooks Reference](https://jetonomy.org/docs/) for the full list.
+Absolutely. Jetonomy has 89 REST routes / 122 method-endpoints (148 routes across the pair with Pro), 61 WordPress Abilities (WP 6.9+), 317 action hooks and filters, WP-CLI commands, and full template override support. The adapter pattern makes it straightforward to integrate external services. See the [Hooks Reference](https://jetonomy.org/docs/) for the full list.
 
 = Does it support WordPress Multisite? =
 
@@ -282,6 +282,10 @@ Topic counts match what each visitor can see, clearer notification settings, and
 * Improve  - The mobile app shows the level name beside each member on the leaderboard.
 * Improve  - Forum Feed block: author photos and a mark on answered topics can be switched on.
 * Improve  - Space List block: choose 1 to 4 columns. Leaderboard block: a header with your own title.
+* Improve  - Adding or editing a space says what each type, visibility, join policy and status means, with the same words in wp-admin and on the site.
+* Fix      - Search on a phone: all six result filters can be reached; the row scrolls sideways.
+* Fix      - Dropdowns on community pages show their arrow again, so they no longer look like text boxes.
+* Fix      - Screen readers name the Bio field on Edit Profile and the search field on the Search page.
 * Fix      - With BuddyNext active, a forum member's online dot follows BuddyNext's choice of who can see online status, so on a followers-only community only their followers see it.
 * Fix      - The limit on delete account requests counts each member, so members on one office or mobile network no longer block each other.
 * Fix      - The mobile app in a web browser can post, reply and re-read lists on a site without BuddyNext; the site now allows its request headers across origins.
@@ -303,6 +307,7 @@ Topic counts match what each visitor can see, clearer notification settings, and
 * Dev      - `GET /leaderboards` sends `trust_level_name` and `trust_level_label` (the name on your site) for each member.
 * Dev      - `GET /account/delete`, `POST /account/delete` and `POST /account/delete/cancel`; `/app/config` sends `account_deletion`. Filters `jetonomy_account_delete_wait`, `jetonomy_account_delete_batch` and `jetonomy_account_delete_gap`.
 * Dev      - The `jetonomy_delete_account_network_wide` filter is removed: on multisite a member who deletes their own account leaves this site only.
+* Dev      - New filter `jetonomy_trust_level_unlocks` adds lines to what a level unlocks in Settings > Permissions.
 * Compat   - Released together with Jetonomy Pro 2.2.3. Install both updates together.
 
 = 2.2.2 - December 2026 =

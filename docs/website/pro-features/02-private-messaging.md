@@ -32,6 +32,8 @@ No additional configuration is required to go live.
 
 ## Starting a Conversation
 
+**Who can start one:** members at Trust Level 1 or higher, plus administrators and moderators. A newer member sees no **New** or **Message** button. Messages tells them what is still needed in your site's own numbers, for example "You can start conversations after 5 posts and 3 active days." You set those numbers in **Jetonomy → Settings → Permissions**, under Level 1.
+
 Members start a new conversation in two ways:
 
 - Click **New Message** from the Messages inbox at `/community/messages/`.

@@ -301,6 +301,7 @@ $crumbs = array(
 					<input type="text" name="q" dir="auto"
 						value="<?php echo esc_attr( $q ); ?>"
 						placeholder="<?php esc_attr_e( 'Search the community', 'jetonomy' ); ?>"
+						aria-label="<?php esc_attr_e( 'Search the community', 'jetonomy' ); ?>"
 						autofocus>
 				</div>
 				<input type="hidden" name="filter" value="<?php echo esc_attr( $filter ); ?>">
