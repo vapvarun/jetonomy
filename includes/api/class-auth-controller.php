@@ -379,6 +379,50 @@ class Auth_Controller extends Base_Controller {
 	}
 
 	/**
+	 * Must this member sign in on the website instead of with the app's password form?
+	 *
+	 * Two Factor, Wordfence Login Security, WP 2FA and BuddyNext run their second step AFTER the password check, so
+	 * wp_signon() succeeds for those members. Fails closed: administrators and editors always sign in on the
+	 * website, and so does every member of a site where another plugin owns sign-in and cannot be asked.
+	 *
+	 * @param \WP_User $user The member who passed the password check.
+	 * @return bool
+	 */
+	private static function requires_interactive( \WP_User $user ): bool {
+		$id    = (int) $user->ID;
+		$owner = \Jetonomy\Integrations\App_Connect::bridge_info()['owner'];
+		// Other plugins are called through callables: they are optional, so their classes are never linked.
+		$bn_none = static function ( $cb ) use ( $id, $user ): bool {
+			return is_callable( $cb[0] ) && ! call_user_func( $cb[0], $id ) && ! call_user_func( $cb[1], $user );
+		};
+		$bn      = array(
+			array( '\\BuddyNext\\Auth\\TwoFactorService', 'is_enabled' ),
+			array( '\\BuddyNext\\Auth\\TwoFactorService', 'is_required_for' ),
+		);
+		// Our own bridge, or BuddyNext confirming this member has no second factor.
+		$owner_ok = 'jetonomy' === $owner || ( 'buddynext' === $owner && $bn_none( $bn ) );
+		$uses     = static function ( array $cb, ...$args ): bool {
+			return is_callable( $cb ) && (bool) call_user_func( $cb, ...$args );
+		};
+
+		$needs = user_can( $user, 'manage_options' ) || user_can( $user, 'edit_others_posts' ) || ! $owner_ok
+			|| $uses( array( 'Two_Factor_Core', 'is_user_using_two_factor' ), $id )
+			|| $uses( array( '\\WP2FA\\Admin\\Helpers\\User_Helper', 'is_user_using_two_factor' ), $id )
+			|| ( class_exists( '\\WordfenceLS\\Controller_Users' ) && is_callable( array( '\\WordfenceLS\\Controller_Users', 'shared' ) )
+				&& (bool) call_user_func( array( call_user_func( array( '\\WordfenceLS\\Controller_Users', 'shared' ) ), 'has_2fa_active' ), $user ) );
+
+		/**
+		 * Filter whether a member must sign in on the website instead of the app's password form.
+		 *
+		 * @since 2.2.3
+		 *
+		 * @param bool     $needs Whether the member has a second factor or must use the website.
+		 * @param \WP_User $user  The member.
+		 */
+		return (bool) apply_filters( 'jetonomy_app_password_requires_interactive', $needs, $user );
+	}
+
+	/**
 	 * POST /jetonomy/v1/auth/login — authenticate via wp_signon().
 	 *
 	 * Public endpoint. Rate-limited per IP. Returns a generic 401 on bad
@@ -433,6 +477,22 @@ class Auth_Controller extends Base_Controller {
 		// accept an application password here, so a revocable app credential could open a web session and mint a
 		// fresh credential that outlives its own revoke.
 		add_filter( 'application_password_is_api_request', '__return_false', PHP_INT_MAX );
+		// An app sign-in is stateless: its credential is the Application Password, so no web session is kept for
+		// it. wp_signon() still creates one; the cookie is not sent and the token is destroyed below.
+		$app_session = null;
+		if ( (bool) $request->get_param( 'issue_app_password' ) ) {
+			add_filter( 'send_auth_cookies', '__return_false', PHP_INT_MAX );
+			$app_session = new \stdClass();
+			add_action(
+				'set_logged_in_cookie',
+				static function ( $cookie, $expire, $expiration, $user_id, $scheme, $token ) use ( $app_session ) {
+					$app_session->user_id = (int) $user_id;
+					$app_session->token   = (string) $token;
+				},
+				10,
+				6
+			);
+		}
 		$user = wp_signon(
 			array(
 				'user_login'    => $user_login,
@@ -442,6 +502,12 @@ class Auth_Controller extends Base_Controller {
 			is_ssl()
 		);
 		remove_filter( 'application_password_is_api_request', '__return_false', PHP_INT_MAX );
+		if ( $app_session ) {
+			remove_filter( 'send_auth_cookies', '__return_false', PHP_INT_MAX );
+			if ( ! empty( $app_session->token ) ) {
+				\WP_Session_Tokens::get_instance( $app_session->user_id )->destroy( $app_session->token );
+			}
+		}
 
 		if ( is_wp_error( $user ) ) {
 			// Preserve Jetonomy-specific authenticate-filter errors so the
@@ -479,6 +545,15 @@ class Auth_Controller extends Base_Controller {
 		// full wp_signon() above, so the rate limit, CAPTCHA, ban and
 		// pending-verification gates all fail closed by construction.
 		if ( (bool) $request->get_param( 'issue_app_password' ) ) {
+			// A password is one factor. A member with a second one signs in on the website, where it runs; minting
+			// here would walk them past it. The password was right, so this is not a failed attempt.
+			if ( self::requires_interactive( $user ) ) {
+				return new WP_Error(
+					'jetonomy_second_factor',
+					__( 'This site needs another step to sign you in. Use the website to sign in instead.', 'jetonomy' ),
+					array( 'status' => 409 )
+				);
+			}
 			$minted = $this->mint_app_password(
 				(int) $user->ID,
 				(string) $request->get_param( 'device_name' ),
