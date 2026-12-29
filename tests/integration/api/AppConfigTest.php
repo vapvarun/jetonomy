@@ -71,6 +71,33 @@ class AppConfigTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The branding block carries the site icon, the light logo (core Custom Logo) and the
+	 * theme's dark logo: Reign's setting, then the filter for any other theme.
+	 */
+	public function test_branding_sends_site_icon_and_light_and_dark_logos(): void {
+		$logo_id = self::factory()->attachment->create_object( 'logo.png', 0, array( 'post_mime_type' => 'image/png' ) );
+		$dark_id = self::factory()->attachment->create_object( 'logo-dark.png', 0, array( 'post_mime_type' => 'image/png' ) );
+		add_filter( 'get_site_icon_url', static fn() => 'https://example.test/icon-512.png' );
+		set_theme_mod( 'custom_logo', $logo_id );
+
+		$branding = $this->server->dispatch( new WP_REST_Request( 'GET', $this->route ) )->get_data()['branding'];
+		$this->assertSame( 'https://example.test/icon-512.png', $branding['site_icon_url'] );
+		$this->assertSame( wp_get_attachment_url( $logo_id ), $branding['logo_light_url'] );
+		$this->assertSame( '', $branding['logo_dark_url'] );
+
+		set_theme_mod( 'reign_dark_mode_logo', $dark_id );
+		$branding = $this->server->dispatch( new WP_REST_Request( 'GET', $this->route ) )->get_data()['branding'];
+		$this->assertSame( wp_get_attachment_url( $dark_id ), $branding['logo_dark_url'] );
+
+		add_filter( 'jetonomy_app_dark_logo_url', static fn() => 'https://example.test/other-theme-dark.png' );
+		$branding = $this->server->dispatch( new WP_REST_Request( 'GET', $this->route ) )->get_data()['branding'];
+		remove_all_filters( 'jetonomy_app_dark_logo_url' );
+		remove_all_filters( 'get_site_icon_url' );
+		remove_theme_mods();
+		$this->assertSame( 'https://example.test/other-theme-dark.png', $branding['logo_dark_url'] );
+	}
+
+	/**
 	 * 1.7.1: terms_url/privacy_url always come back as strings ('' when
 	 * unconfigured) so the app's EULA screen can do a simple truthiness
 	 * check without null-guarding.
