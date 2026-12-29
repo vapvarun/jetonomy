@@ -440,6 +440,7 @@ class MustCoverRoutesTest extends WP_UnitTestCase {
 		$this->assertNotFalse( get_userdata( $this->outsider ), 'nothing is deleted before the member confirms' );
 
 		// The member opens the emailed link: paused for the wait, then the delete job runs.
+		wp_set_current_user( $this->outsider ); // The emailed link counts only when opened signed in as the member.
 		do_action( 'user_request_action_confirmed', (int) $gone->get_data()['request_id'] ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's own action.
 		$status = $this->call( $this->outsider, 'GET', '/account/delete' )->get_data();
 		$this->assertSame( 'scheduled', $status['status'] ?? '', 'confirming pauses the account for the wait' );

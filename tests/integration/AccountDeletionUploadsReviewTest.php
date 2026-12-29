@@ -102,6 +102,7 @@ class AccountDeletionUploadsReviewTest extends WP_UnitTestCase {
 	// then deletes the account.
 	public function test_step_killed_in_wp_delete_user_stays_paused_and_retries(): void {
 		$filed = Privacy::request_account_deletion( get_userdata( $this->member ) );
+		wp_set_current_user( $this->member ); // The emailed link counts only when opened signed in as the member.
 		do_action( 'user_request_action_confirmed', $filed['request_id'] );
 		update_user_option( $this->member, Privacy::PAUSE_OPTION, time() - 1 );
 		$args = array( $this->member, get_current_blog_id() );
