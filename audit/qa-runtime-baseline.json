@@ -59,14 +59,12 @@
         "hook:jetonomy_community_notification_read",
         "hook:jetonomy_companions",
         "hook:jetonomy_content_plain_backfill_batch_seconds",
-        "hook:jetonomy_delete_account_network_wide",
         "hook:jetonomy_deliver_notification",
         "hook:jetonomy_demo_reset_tables",
         "hook:jetonomy_dynamic_css",
         "hook:jetonomy_import_wpforo_guest_group",
         "hook:jetonomy_media_cleanup_ran",
         "hook:jetonomy_media_cleanup_reported",
-        "hook:jetonomy_media_is_referenced",
         "hook:jetonomy_membership_activated",
         "hook:jetonomy_membership_deactivated",
         "hook:jetonomy_new_post_submit_action",
@@ -92,6 +90,7 @@
         "hook:jetonomy_space_posts_retyped",
         "hook:jetonomy_theme_content_hooks",
         "hook:jetonomy_trust_evaluation",
+        "hook:jetonomy_trust_level_unlocks",
         "hook:jetonomy_user_pending_verification",
         "hook:jetonomy_verification_reminder_sent"
     ]
