@@ -28,6 +28,14 @@ final class Jetonomy {
 		register_deactivation_hook( JETONOMY_FILE, array( $this, 'deactivate' ) );
 		add_action( 'wp_initialize_site', 'Jetonomy\install_on_new_site', 10, 2 );
 		add_action( 'init', array( $this, 'load_textdomain' ), 1 );
+		// A request authenticated by an Application Password never sends auth cookies, whichever code path (core's
+		// wp_update_user() on a password change included) would otherwise issue one. Registered last in line.
+		add_action(
+			'application_password_did_authenticate',
+			static function (): void {
+				add_filter( 'send_auth_cookies', '__return_false', PHP_INT_MAX );
+			}
+		);
 		add_action( 'plugins_loaded', array( $this, 'init' ) );
 		add_filter( 'pre_wp_mail', array( Admin\Ajax\Demo_Seeder::class, 'skip_demo_mail' ), 10, 2 );
 
