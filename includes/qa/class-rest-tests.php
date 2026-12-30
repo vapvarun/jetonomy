@@ -2770,8 +2770,9 @@ class REST_Tests {
 		$again = $send();
 		$this->check( 'K4d: asking again reuses the same request instead of filing a second one', 200 === $again->get_status() && (int) ( $again->get_data()['request_id'] ?? 0 ) === $request_id, 'request_id=' . (int) ( $again->get_data()['request_id'] ?? 0 ) );
 
-		// The member opens the confirmation link: core marks it confirmed, Jetonomy pauses the account for the wait.
-		wp_set_current_user( 0 );
+		// The member opens the confirmation link signed in as themselves (a signed-out visitor gets the sign-in
+		// page instead, Privacy::confirm_needs_member): core marks it confirmed, Jetonomy pauses the account.
+		wp_set_current_user( $uid );
 		do_action( 'user_request_action_confirmed', $request_id ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's own action, fired as its confirm link does.
 		$this->check( 'K4e: confirming pauses the account until the wait ends, nothing deleted', \Jetonomy\Privacy::delete_after( $uid ) > time() && (bool) get_userdata( $uid ), 'delete_after=' . \Jetonomy\Privacy::delete_after( $uid ) );
 		$paused = $this->rest( 'POST', "/posts/{$this->post_id}/vote", array( 'value' => 1 ), $uid );
