@@ -274,6 +274,7 @@ Topic counts match what each visitor can see, clearer notification settings, and
 * New      - Cancelling an account deletion, from any place, emails the member to say so, with a link to change the password if it wasn't them.
 * New      - Abuse contact email setting on the General tab: the mobile app shows it as Report abuse, and hides the row while it is empty.
 * Fix      - The mobile app's password sign-in no longer skips two-factor authentication: administrators, editors and members with a second factor are sent to the website, no website session is left behind, blank or rewritten logins are refused, and repeated wrong passwords lock the login.
+* Fix      - The mobile app shows its password form only when the app is on and the site is on https, and the site's own sign-in no longer gives a member with two-factor authentication a session on the password alone.
 * Fix      - Erase Personal Data pressed while a member's own deletion waits no longer deletes their data early, and the deletion still completes on its date.
 * Fix      - A member who deletes their own account through another plugin, such as BuddyNext, now loses their topics and replies too, instead of keeping them as "Deleted account".
 * Compat   - Members who have no password need the latest app to use "I don't know my password"; until they update, they can delete their account from Edit Profile on the website.

@@ -37,7 +37,7 @@ class AppConfigAuthBlockTest extends WP_UnitTestCase {
 
 		$this->assertIsArray( $auth, 'the auth block must be present' );
 		$this->assertSame(
-			array( 'social_providers', 'twofactor', 'register', 'app_passwords_available', 'connect_url', 'connect_schemes' ),
+			array( 'social_providers', 'twofactor', 'register', 'app_passwords_available', 'password', 'connect_url', 'connect_schemes' ),
 			array_keys( $auth ),
 			'key order and set are the cross-product contract'
 		);

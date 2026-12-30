@@ -35,8 +35,11 @@ class AuthLoginSecondFactorTest extends WP_UnitTestCase {
 		// phpcs:enable Squiz.PHP.Eval.Discouraged
 	}
 
+	private int $cookies_before = 0;
+
 	public function set_up(): void {
 		parent::set_up();
+		$this->cookies_before = did_action( 'set_auth_cookie' );
 		add_filter( 'jetonomy_app_enabled', '__return_true' );
 		add_filter( 'wp_is_application_passwords_available', '__return_true' );
 
@@ -177,5 +180,81 @@ class AuthLoginSecondFactorTest extends WP_UnitTestCase {
 
 		$this->assertSame( 401, $statuses[29] );
 		$this->assertSame( 429, $statuses[30] );
+	}
+
+	/** A two-factor member on the site's own (cookie) branch gets no session: the password alone is not enough. */
+	public function test_the_cookie_branch_gives_a_two_factor_member_no_session(): void {
+		$user                                      = $this->member();
+		\BuddyNext\Auth\TwoFactorService::$enabled = [ $user->ID ];
+
+		$response = $this->login( $user->user_login, 'correct-password', false, '198.51.100.30' );
+
+		$this->assertSame( 409, $response->get_status() );
+		$this->assertCount( 0, \WP_Session_Tokens::get_instance( $user->ID )->get_all(), 'no session token' );
+		$this->assertSame( 0, did_action( 'set_auth_cookie' ) - $this->cookies_before, 'no auth cookie queued' );
+	}
+
+	/** Without a second factor the cookie branch still signs in, and a padded login is trimmed first. */
+	public function test_the_cookie_branch_still_signs_in_and_trims_the_login(): void {
+		$user = $this->member();
+
+		$response = $this->login( '  ' . $user->user_login . '  ', 'correct-password', false, '198.51.100.31' );
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertCount( 1, \WP_Session_Tokens::get_instance( $user->ID )->get_all() );
+	}
+
+	/** app-config's auth.password is true only while the route would accept the password. */
+	public function test_app_config_offers_the_password_form_only_when_the_route_accepts_it(): void {
+		$on = \Jetonomy\Integrations\App_Connect::auth_block()['password'];
+		remove_filter( 'jetonomy_app_enabled', '__return_true' );
+		$off = \Jetonomy\Integrations\App_Connect::auth_block()['password'];
+		add_filter( 'jetonomy_app_enabled', '__return_true' );
+		add_filter( 'wp_is_application_passwords_available', '__return_false', 99 );
+		$no_https = \Jetonomy\Integrations\App_Connect::auth_block()['password'];
+		remove_filter( 'wp_is_application_passwords_available', '__return_false', 99 );
+
+		$this->assertTrue( $on );
+		$this->assertFalse( $off, 'app off' );
+		$this->assertFalse( $no_https, 'no https' );
+	}
+
+	/** A success mid-run does not reset the IP (29 wrong, 1 right, 1 wrong: the next try is 429), and it clears the typed login. */
+	public function test_a_success_mid_run_does_not_reset_the_ip_and_clears_the_typed_login(): void {
+		$user = $this->member();
+		foreach ( range( 1, 29 ) as $n ) {
+			$this->login( 'ghost' . $n, 'wrong', 0 === $n % 2, '198.51.100.220' );
+		}
+		$this->assertSame( 200, $this->login( $user->user_login, 'correct-password', true, '198.51.100.220' )->get_status() );
+		$this->assertSame( 401, $this->login( 'ghost30', 'wrong', true, '198.51.100.220' )->get_status() );
+		$this->assertSame( 429, $this->login( 'ghost31', 'wrong', true, '198.51.100.220' )->get_status() );
+
+		$other = $this->member();
+		foreach ( range( 1, 4 ) as $n ) {
+			$this->login( $other->user_login, 'wrong' . $n, false, '198.51.100.' . ( 230 + $n ) );
+		}
+		$this->assertSame( 200, $this->login( $other->user_login, 'correct-password', false, '198.51.100.240' )->get_status() );
+		foreach ( range( 1, 4 ) as $n ) {
+			$this->assertSame( 401, $this->login( $other->user_login, 'wrong' . $n, false, '198.51.100.' . ( 240 + $n ) )->get_status(), 'cleared: ' . $n );
+		}
+	}
+
+	/**
+	 * A forwarded header is read only from a declared proxy, rightmost entry first, and must be a valid IP.
+	 *
+	 * @covers-existing
+	 */
+	public function test_client_ip_ignores_a_spoofed_forwarded_header(): void {
+		$_SERVER['REMOTE_ADDR']          = '203.0.113.7';
+		$_SERVER['HTTP_X_FORWARDED_FOR'] = '1.1.1.1, 198.51.100.9';
+		$this->assertSame( '203.0.113.7', \Jetonomy\client_ip(), 'no declared proxy: the header is ignored' );
+
+		add_filter( 'jetonomy_trusted_proxies', static fn() => [ '203.0.113.7' ] );
+		$this->assertSame( '198.51.100.9', \Jetonomy\client_ip(), 'declared proxy: the rightmost entry, never the first' );
+
+		$_SERVER['HTTP_X_FORWARDED_FOR'] = '1.1.1.1, not-an-ip';
+		$this->assertSame( '203.0.113.7', \Jetonomy\client_ip(), 'an invalid entry is never used' );
+		unset( $_SERVER['HTTP_X_FORWARDED_FOR'] );
+		remove_all_filters( 'jetonomy_trusted_proxies' );
 	}
 }
