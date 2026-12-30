@@ -119,6 +119,31 @@ class AppConfigTest extends WP_UnitTestCase {
 	 * unconfigured) so the app's EULA screen can do a simple truthiness
 	 * check without null-guarding.
 	 */
+	/**
+	 * app_name is the name the owner set, '' when none: the untouched "Community" that the settings page used to
+	 * pre-fill counts as none. The Site Title travels as branding.site_name; a General save without a title stores ''.
+	 */
+	public function test_app_name_is_empty_until_the_owner_names_the_community(): void {
+		update_option( 'blogname', 'Harbour Site' );
+		$name = function (): array {
+			$data = $this->server->dispatch( new WP_REST_Request( 'GET', $this->route ) )->get_data();
+			return array( $data['app_name'], $data['branding']['app_name'], $data['branding']['site_name'] ?? null );
+		};
+
+		delete_option( 'jetonomy_settings' );
+		$this->assertSame( array( '', '', 'Harbour Site' ), $name(), 'Nothing saved: no app name.' );
+
+		update_option( 'jetonomy_settings', array( 'community_title' => 'Community' ) );
+		$this->assertSame( array( '', '', 'Harbour Site' ), $name(), 'The old pre-filled default is not a name.' );
+		$this->assertSame( 'Community', \Jetonomy\community_title(), 'The website still shows Community.' );
+
+		update_option( 'jetonomy_settings', array( 'community_title' => 'Harbour Club' ) );
+		$this->assertSame( array( 'Harbour Club', 'Harbour Club', 'Harbour Site' ), $name() );
+
+		$this->assertSame( '', \Jetonomy\Settings::sanitize( array( 'base_slug' => 'community' ) )['community_title'], 'A save without the field stores no word.' );
+		delete_option( 'jetonomy_settings' );
+	}
+
 	public function test_terms_and_privacy_url_default_to_empty_string(): void {
 		update_option( 'jetonomy_settings', array() );
 

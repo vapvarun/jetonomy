@@ -162,8 +162,8 @@ $jetonomy_schema = \Jetonomy\Settings::schema();
 					<tr>
 						<th scope="row"><label for="community_title"><?php esc_html_e( 'Community Title', 'jetonomy' ); ?></label></th>
 						<td>
-							<input type="text" id="community_title" name="jetonomy_settings[community_title]" value="<?php echo esc_attr( $settings['community_title'] ?? __( 'Community', 'jetonomy' ) ); ?>" class="regular-text">
-							<p class="description"><?php esc_html_e( 'Displayed as the main heading on the community home page.', 'jetonomy' ); ?></p>
+							<input type="text" id="community_title" name="jetonomy_settings[community_title]" value="<?php echo esc_attr( \Jetonomy\community_title_setting() ); ?>" placeholder="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>" class="regular-text">
+							<p class="description"><?php esc_html_e( 'The community name in the mobile app and the main heading on the community home page. Leave empty to use your Site Title in the app and "Community" on the website.', 'jetonomy' ); ?></p>
 						</td>
 					</tr>
 					<tr>

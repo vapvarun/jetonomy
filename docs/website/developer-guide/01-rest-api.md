@@ -622,7 +622,7 @@ Endpoints that power the [Jetonomy mobile app](../mobile-app/00-mobile-app-overv
 
 **GET /app/config**
 
-Public - the app reads it on connect to theme itself per site before a user signs in. `app_name` comes from **Settings -> General -> Community Title** (falling back to the site name). `space_label` carries the singular and plural of the configurable "Space" noun so the app labels match the web. `accent_color`, `logo_url`, and `login_bg_url` come from branding: the Pro white-label row when Pro is active, otherwise the free **Settings -> Appearance** values. The `features` map reflects which Pro extensions are active, so the app gates its UI on them.
+Public - the app reads it on connect to theme itself per site before a user signs in. `app_name` is **Settings -> General -> Community Title** when the owner set one, else an empty string; the app then shows `branding.site_name` (the WordPress Site Title). `space_label` carries the singular and plural of the configurable "Space" noun so the app labels match the web. `accent_color`, `logo_url`, and `login_bg_url` come from branding: the Pro white-label row when Pro is active, otherwise the free **Settings -> Appearance** values. The `features` map reflects which Pro extensions are active, so the app gates its UI on them.
 
 `app_enabled` is the fail-closed gate that decides whether the mobile app signs in at all. It defaults to `false` in the free plugin. Jetonomy Pro flips it to `true` through the `jetonomy_app_config` filter, whenever Pro is active. The Pro license controls updates only, so an expired or missing license does not turn the app off. When it is `false` (a free-only install), the app shows a "requires Jetonomy Pro" screen and refuses to sign in.
 

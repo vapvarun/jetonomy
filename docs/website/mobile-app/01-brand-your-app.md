@@ -24,7 +24,7 @@ The mobile app reads your branding **straight from your WordPress settings**, so
 2. In **Community Title**, enter your community's name (for example, *Course Academy*)
 3. Click **Save Changes**
 
-This becomes the community name shown in the app, including on the sign-in screen.
+This becomes the community name shown in the app, including on the sign-in screen. Leave it empty and the app shows your WordPress Site Title.
 
 ## Set your accent color
 

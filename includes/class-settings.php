@@ -903,7 +903,7 @@ class Settings {
 				delete_option( 'jetonomy_old_base_slug' );
 			}
 			$clean['base_slug']       = $new_slug;
-			$clean['community_title'] = sanitize_text_field( $input['community_title'] ?? __( 'Community', 'jetonomy' ) );
+			$clean['community_title'] = sanitize_text_field( $input['community_title'] ?? '' );
 			// Mobile app EULA screen (Apple Guideline 1.2) reads these via /app/config.
 			$clean['terms_url']   = self::url_setting( $input, $clean, 'terms_url', __( 'Terms of Service URL', 'jetonomy' ) );
 			$clean['privacy_url'] = self::url_setting( $input, $clean, 'privacy_url', __( 'Privacy Policy URL', 'jetonomy' ) );
