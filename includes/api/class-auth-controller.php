@@ -402,14 +402,15 @@ class Auth_Controller extends Base_Controller {
 	}
 
 	/**
-	 * Has this bucket used up its failed sign-ins (5 in 15 minutes, window fixed from the first)?
+	 * Has this bucket used up its failed sign-ins in 15 minutes (30 for an `ip:` bucket, 5 for `typed:`; window fixed from the first)?
 	 *
 	 * @param string $bucket Bucket name.
 	 * @return bool
 	 */
 	private static function is_locked_out( string $bucket ): bool {
 		$data = get_transient( self::failure_key( $bucket ) );
-		return is_array( $data ) && (int) ( $data['count'] ?? 0 ) >= 5 && ( time() - (int) ( $data['start'] ?? 0 ) ) < 15 * MINUTE_IN_SECONDS;
+		$max  = str_starts_with( $bucket, 'ip:' ) ? 30 : 5;
+		return is_array( $data ) && (int) ( $data['count'] ?? 0 ) >= $max && ( time() - (int) ( $data['start'] ?? 0 ) ) < 15 * MINUTE_IN_SECONDS;
 	}
 
 	/**
@@ -555,14 +556,6 @@ class Auth_Controller extends Base_Controller {
 			return \Jetonomy\app_disabled_error();
 		}
 
-		if ( ! self::check_rate_limit( 'login' ) ) {
-			return new WP_Error(
-				'jetonomy_rate_limited',
-				__( 'Too many attempts. Please wait a minute and try again.', 'jetonomy' ),
-				array( 'status' => 429 )
-			);
-		}
-
 		// The site's own names first, then the shared app login's (kit LoginScreen sends user, username, password).
 		$user_login    = (string) ( $request->get_param( 'user_login' ) ?: $request->get_param( 'user' ) ?: $request->get_param( 'username' ) );
 		$user_password = (string) ( $request->get_param( 'user_password' ) ?: $request->get_param( 'password' ) );
@@ -588,7 +581,9 @@ class Auth_Controller extends Base_Controller {
 			return self::invalid_credentials();
 		}
 
-		// Both branches: failures lock the IP and the login as typed, and only those answer 429.
+		// Both branches: failures lock the IP (30 in 15 minutes) and the login as typed (5), and only those answer
+		// 429. A success never adds to either and clears the typed bucket only, so one member signing in cannot wipe
+		// the counter of an attacker on the same address, and a shared network is never locked out by its members.
 		$buckets = array( 'ip:' . ( \Jetonomy\client_ip() ?: 'unknown' ), 'typed:' . strtolower( $user_login ) );
 		foreach ( $buckets as $bucket ) {
 			if ( self::is_locked_out( $bucket ) ) {
