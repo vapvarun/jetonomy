@@ -157,4 +157,25 @@ class AuthLoginSecondFactorTest extends WP_UnitTestCase {
 		$other = $this->member();
 		$this->assertSame( 200, $this->login( $other->user_login, 'correct-password', false, '203.0.113.60' )->get_status() );
 	}
+
+	/** A success never counts: 25 correct sign-ins from one address all succeed, on both branches. */
+	public function test_correct_sign_ins_never_count_against_the_ip(): void {
+		$user = $this->member();
+		foreach ( [ true, false ] as $app ) {
+			foreach ( range( 1, 25 ) as $n ) {
+				$this->assertSame( 200, $this->login( $user->user_login, 'correct-password', $app, '198.51.100.200' )->get_status(), ( $app ? 'app ' : 'web ' ) . $n );
+			}
+		}
+	}
+
+	/** The IP counts failures only: 30 failures (different logins) lock the 31st. */
+	public function test_thirty_failures_from_one_ip_lock_the_thirty_first(): void {
+		$statuses = [];
+		foreach ( range( 1, 31 ) as $n ) {
+			$statuses[] = $this->login( 'ghost' . $n, 'wrong', 0 === $n % 2, '198.51.100.201' )->get_status();
+		}
+
+		$this->assertSame( 401, $statuses[29] );
+		$this->assertSame( 429, $statuses[30] );
+	}
 }
