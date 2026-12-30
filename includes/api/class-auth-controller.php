@@ -447,18 +447,45 @@ class Auth_Controller extends Base_Controller {
 	private static function has_second_factor( \WP_User $user ): bool {
 		$id   = (int) $user->ID;
 		$asks = array(
-			static fn(): bool => is_callable( array( '\\BuddyNext\\Auth\\TwoFactorService', 'is_enabled' ) ) && ( (bool) call_user_func( array( '\\BuddyNext\\Auth\\TwoFactorService', 'is_enabled' ), $id ) || (bool) call_user_func( array( '\\BuddyNext\\Auth\\TwoFactorService', 'is_required_for' ), $user ) ),
-			static fn(): bool => is_callable( array( 'Two_Factor_Core', 'is_user_using_two_factor' ) ) && (bool) call_user_func( array( 'Two_Factor_Core', 'is_user_using_two_factor' ), $id ),
-			static function () use ( $user ): bool {
-				if ( ! class_exists( '\\WordfenceLS\\Controller_Users' ) || ! is_callable( array( '\\WordfenceLS\\Controller_Users', 'shared' ) ) ) {
+			static function () use ( $id, $user ): bool {
+				if ( ! class_exists( '\\BuddyNext\\Auth\\TwoFactorService' ) ) {
 					return false;
 				}
-				$wf = call_user_func( array( '\\WordfenceLS\\Controller_Users', 'shared' ) );
-				return ( is_callable( array( $wf, 'has_2fa_active' ) ) && (bool) $wf->has_2fa_active( $user ) )
-					|| ( is_callable( array( $wf, 'requires_2fa' ) ) && (bool) $wf->requires_2fa( $user ) );
+				if ( ! is_callable( array( '\\BuddyNext\\Auth\\TwoFactorService', 'is_enabled' ) ) || ! is_callable( array( '\\BuddyNext\\Auth\\TwoFactorService', 'is_required_for' ) ) ) {
+					return true;
+				}
+				return (bool) call_user_func( array( '\\BuddyNext\\Auth\\TwoFactorService', 'is_enabled' ), $id ) || (bool) call_user_func( array( '\\BuddyNext\\Auth\\TwoFactorService', 'is_required_for' ), $user );
 			},
-			static fn(): bool => ( is_callable( array( '\\WP2FA\\Admin\\Helpers\\User_Helper', 'is_user_using_two_factor' ) ) && (bool) call_user_func( array( '\\WP2FA\\Admin\\Helpers\\User_Helper', 'is_user_using_two_factor' ), $id ) )
-				|| ( is_callable( array( '\\WP2FA\\Admin\\Helpers\\User_Helper', 'is_enforced' ) ) && (bool) call_user_func( array( '\\WP2FA\\Admin\\Helpers\\User_Helper', 'is_enforced' ), $id, true ) ),
+			// A plugin whose class is here but whose expected method is not callable is a version we cannot ask: count it as yes.
+			static function () use ( $id ): bool {
+				if ( ! class_exists( 'Two_Factor_Core' ) ) {
+					return false;
+				}
+				return ! is_callable( array( 'Two_Factor_Core', 'is_user_using_two_factor' ) ) || (bool) call_user_func( array( 'Two_Factor_Core', 'is_user_using_two_factor' ), $id );
+			},
+			static function () use ( $user ): bool {
+				if ( ! class_exists( '\\WordfenceLS\\Controller_Users' ) ) {
+					return false;
+				}
+				if ( ! is_callable( array( '\\WordfenceLS\\Controller_Users', 'shared' ) ) ) {
+					return true;
+				}
+				$wf = call_user_func( array( '\\WordfenceLS\\Controller_Users', 'shared' ) );
+				if ( ! is_callable( array( $wf, 'has_2fa_active' ) ) || ! is_callable( array( $wf, 'requires_2fa' ) ) ) {
+					return true;
+				}
+				return (bool) $wf->has_2fa_active( $user ) || (bool) $wf->requires_2fa( $user );
+			},
+			static function () use ( $id ): bool {
+				if ( ! class_exists( '\\WP2FA\\Admin\\Helpers\\User_Helper' ) ) {
+					return false;
+				}
+				if ( ! is_callable( array( '\\WP2FA\\Admin\\Helpers\\User_Helper', 'is_user_using_two_factor' ) ) || ! is_callable( array( '\\WP2FA\\Admin\\Helpers\\User_Helper', 'is_enforced' ) ) ) {
+					return true;
+				}
+				return (bool) call_user_func( array( '\\WP2FA\\Admin\\Helpers\\User_Helper', 'is_user_using_two_factor' ), $id )
+					|| (bool) call_user_func( array( '\\WP2FA\\Admin\\Helpers\\User_Helper', 'is_enforced' ), $id, true );
+			},
 			static function () use ( $id ): bool {
 				if ( ! class_exists( 'ITSEC_Two_Factor' ) || ! is_callable( array( 'ITSEC_Two_Factor', 'get_instance' ) ) ) {
 					return false;
@@ -557,7 +584,7 @@ class Auth_Controller extends Base_Controller {
 		}
 
 		// The site's own names first, then the shared app login's (kit LoginScreen sends user, username, password).
-		$user_login    = (string) ( $request->get_param( 'user_login' ) ?: $request->get_param( 'user' ) ?: $request->get_param( 'username' ) );
+		$user_login    = trim( (string) ( $request->get_param( 'user_login' ) ?: $request->get_param( 'user' ) ?: $request->get_param( 'username' ) ) );
 		$user_password = (string) ( $request->get_param( 'user_password' ) ?: $request->get_param( 'password' ) );
 		$remember      = (bool) $request->get_param( 'remember' );
 		$is_app        = (bool) $request->get_param( 'issue_app_password' );
@@ -619,20 +646,11 @@ class Auth_Controller extends Base_Controller {
 			remove_filter( 'authenticate', 'wp_authenticate_cookie', $cookie_prio );
 		}
 		try {
-			// An app sign-in is stateless: its credential is the Application Password, so it authenticates without
-			// signing in. No web session or cookie is created and a second-factor plugin's wp_login step never runs.
-			if ( $is_app ) {
-				$user = wp_authenticate( $user_login, $user_password );
-			} else {
-				$user = wp_signon(
-					array(
-						'user_login'    => $user_login,
-						'user_password' => $user_password,
-						'remember'      => $remember,
-					),
-					is_ssl()
-				);
-			}
+			// Neither branch signs in here: the app is stateless (its credential is the Application Password), and the
+			// site's own form only gets its session once a second factor has been ruled out below. wp_signon() would
+			// queue valid auth cookies first, so a member whose second factor runs after the password check would
+			// hold a full session on the password alone.
+			$user = wp_authenticate( $user_login, $user_password );
 		} finally {
 			remove_filter( 'application_password_is_api_request', '__return_false', PHP_INT_MAX );
 			if ( false !== $cookie_prio ) {
@@ -663,6 +681,23 @@ class Auth_Controller extends Base_Controller {
 			return self::invalid_credentials();
 		}
 
+		// A password is one factor. A member with a second one signs in on the website's own login, where it runs; a
+		// session or credential here would walk them past it. The password was right, so this is not a failed
+		// attempt. The app also sends staff and unknown sign-in owners to the website; the site's form lets staff in.
+		if ( $is_app ? self::requires_interactive( $user ) : self::has_second_factor( $user ) ) {
+			return new WP_Error(
+				'jetonomy_second_factor',
+				__( 'This site needs another step to sign you in. Use the website to sign in instead.', 'jetonomy' ),
+				array( 'status' => 409 )
+			);
+		}
+
+		if ( ! $is_app ) {
+			// What wp_signon() does after a successful wp_authenticate().
+			wp_set_auth_cookie( $user->ID, $remember, is_ssl() );
+			do_action( 'wp_login', $user->user_login, $user ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's hook.
+		}
+
 		$payload = array(
 			'success' => true,
 			'message' => __( 'Signed in. Reloading…', 'jetonomy' ),
@@ -675,15 +710,6 @@ class Auth_Controller extends Base_Controller {
 		// full wp_signon() above, so the rate limit, CAPTCHA, ban and
 		// pending-verification gates all fail closed by construction.
 		if ( $is_app ) {
-			// A password is one factor. A member with a second one signs in on the website, where it runs; minting
-			// here would walk them past it. The password was right, so this is not a failed attempt.
-			if ( self::requires_interactive( $user ) ) {
-				return new WP_Error(
-					'jetonomy_second_factor',
-					__( 'This site needs another step to sign you in. Use the website to sign in instead.', 'jetonomy' ),
-					array( 'status' => 409 )
-				);
-			}
 			$minted = $this->mint_app_password(
 				(int) $user->ID,
 				(string) $request->get_param( 'device_name' ),
