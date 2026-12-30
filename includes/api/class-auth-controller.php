@@ -76,6 +76,13 @@ class Auth_Controller extends Base_Controller {
 							'type'    => 'boolean',
 							'default' => false,
 						),
+						// Where the site's own form sends a two-factor member back to after the login page.
+						'redirect_to'        => array(
+							'required'          => false,
+							'type'              => 'string',
+							'default'           => '',
+							'sanitize_callback' => 'esc_url_raw',
+						),
 						'captcha_token'      => array(
 							'required' => false,
 							'type'     => 'string',
@@ -442,19 +449,21 @@ class Auth_Controller extends Base_Controller {
 	 * or turn the app's password sign-in off.
 	 *
 	 * @param \WP_User $user The member who passed the password check.
+	 * @param bool     $site True on the site's own form, which asks BuddyNext only whether the member has enrolled:
+	 *                       BuddyNext's own login lets a member whose role requires two-step in to enrol.
 	 * @return bool
 	 */
-	private static function has_second_factor( \WP_User $user ): bool {
+	private static function has_second_factor( \WP_User $user, bool $site = false ): bool {
 		$id   = (int) $user->ID;
 		$asks = array(
-			static function () use ( $id, $user ): bool {
+			static function () use ( $id, $user, $site ): bool {
 				if ( ! class_exists( '\\BuddyNext\\Auth\\TwoFactorService' ) ) {
 					return false;
 				}
 				if ( ! is_callable( array( '\\BuddyNext\\Auth\\TwoFactorService', 'is_enabled' ) ) || ! is_callable( array( '\\BuddyNext\\Auth\\TwoFactorService', 'is_required_for' ) ) ) {
 					return true;
 				}
-				return (bool) call_user_func( array( '\\BuddyNext\\Auth\\TwoFactorService', 'is_enabled' ), $id ) || (bool) call_user_func( array( '\\BuddyNext\\Auth\\TwoFactorService', 'is_required_for' ), $user );
+				return (bool) call_user_func( array( '\\BuddyNext\\Auth\\TwoFactorService', 'is_enabled' ), $id ) || ( ! $site && (bool) call_user_func( array( '\\BuddyNext\\Auth\\TwoFactorService', 'is_required_for' ), $user ) );
 			},
 			// A plugin whose class is here but whose expected method is not callable is a version we cannot ask: count it as yes.
 			static function () use ( $id ): bool {
@@ -688,17 +697,35 @@ class Auth_Controller extends Base_Controller {
 		// A password is one factor. A member with a second one signs in on the website's own login, where it runs; a
 		// session or credential here would walk them past it. The password was right, so this is not a failed
 		// attempt. The app also sends staff and unknown sign-in owners to the website; the site's form lets staff in.
-		if ( $is_app ? self::requires_interactive( $user ) : self::has_second_factor( $user ) ) {
+		if ( $is_app && self::requires_interactive( $user ) ) {
 			return new WP_Error(
 				'jetonomy_second_factor',
 				__( 'This site needs another step to sign you in. Use the website to sign in instead.', 'jetonomy' ),
 				array( 'status' => 409 )
 			);
 		}
+		// The site's own form is already on the website: it sends the member to the standard login page, where the
+		// second-factor plugin runs, and back to the page they were on.
+		if ( ! $is_app && self::has_second_factor( $user, true ) ) {
+			return new WP_Error(
+				'jetonomy_second_factor',
+				__( 'Your account needs one more sign-in step. Continue on the login page to finish.', 'jetonomy' ),
+				array(
+					'status'    => 409,
+					'login_url' => wp_login_url( wp_validate_redirect( (string) $request->get_param( 'redirect_to' ), '' ) ),
+				)
+			);
+		}
 
 		if ( ! $is_app ) {
-			// What wp_signon() does after a successful wp_authenticate().
-			wp_set_auth_cookie( $user->ID, $remember, is_ssl() );
+			// What wp_signon() does after a successful wp_authenticate(), the secure-cookie filter included.
+			$credentials = array(
+				'user_login'    => $user_login,
+				'user_password' => $user_password,
+				'remember'      => $remember,
+			);
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's hook.
+			wp_set_auth_cookie( $user->ID, $remember, (bool) apply_filters( 'secure_signon_cookie', is_ssl(), $credentials ) );
 			// Clear `user_activation_key` after a successful login, as wp_signon() does.
 			if ( ! empty( $user->user_activation_key ) ) {
 				$GLOBALS['wpdb']->update( $GLOBALS['wpdb']->users, array( 'user_activation_key' => '' ), array( 'ID' => $user->ID ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery

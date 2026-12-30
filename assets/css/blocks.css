@@ -499,6 +499,16 @@ details.jt-nav-category[open] > summary.jt-nav-category-title::after {
 .jt-login-message.is-success {
 	color: color-mix(in srgb, #16a34a 80%, var(--jt-text));
 }
+.jt-login-continue {
+	color: inherit;
+	font-weight: 600;
+	text-decoration: underline;
+}
+.jt-login-continue:hover,
+.jt-login-continue:focus-visible {
+	color: inherit;
+	text-decoration-thickness: 2px;
+}
 
 /* ─── User Panel block (logged-in companion) ────────────────────────── */
 
