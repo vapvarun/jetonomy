@@ -281,4 +281,117 @@ class AuthLoginAppPasswordTest extends WP_UnitTestCase {
 		$this->assertSame( 409, $response->get_status() );
 		$this->assertCount( 0, \WP_Application_Passwords::get_user_application_passwords( $user_id ) );
 	}
+
+	private function app_login( string $login, string $password, string $ip ): \WP_REST_Response {
+		$_SERVER['REMOTE_ADDR'] = $ip;
+		return $this->login(
+			[
+				'user_login'         => $login,
+				'user_password'      => $password,
+				'issue_app_password' => true,
+			]
+		);
+	}
+
+	/** A blank login or password never reaches wp_authenticate(); core would fall through to cookie auth. */
+	public function test_blank_input_gets_the_uniform_401_before_wp_authenticate(): void {
+		$this->member( 'jt_app_blank' );
+		$reached = 0;
+		$spy     = static function ( $user ) use ( &$reached ) {
+			++$reached;
+			return $user;
+		};
+		add_filter( 'authenticate', $spy, 1 );
+
+		foreach ( [ [ '', 'correct-password' ], [ 'jt_app_blank', '' ], [ 'jt_app_blank', '   ' ], [ 'jt_app_blank', '0' ] ] as $n => $pair ) {
+			delete_transient( 'jt_auth_login_' . md5( '198.51.100.' . $n ) );
+			$response = $this->app_login( $pair[0], $pair[1], '198.51.100.' . $n );
+			$this->assertSame( 401, $response->get_status(), (string) $n );
+			$this->assertSame( 'jetonomy_invalid_credentials', $response->as_error()->get_error_code() );
+		}
+		remove_filter( 'authenticate', $spy, 1 );
+
+		$this->assertSame( 0, $reached, 'wp_authenticate() never ran for blank input' );
+	}
+
+	/** The app path authenticates without signing in: no session, and Two Factor style wp_login steps do not run. */
+	public function test_the_app_path_does_not_fire_wp_login(): void {
+		$this->member( 'jt_app_nologin' );
+		$fired = 0;
+		$spy   = static function () use ( &$fired ) {
+			++$fired;
+		};
+		add_action( 'wp_login', $spy );
+		$this->app_login( 'jt_app_nologin', 'correct-password', '198.51.100.40' );
+		remove_action( 'wp_login', $spy );
+
+		$this->assertSame( 0, $fired );
+	}
+
+	/** Five failures lock the login as typed and the IP; only those answer 429. */
+	public function test_the_typed_login_locks_after_five_failures(): void {
+		$user_id = $this->member( 'jt_app_lock' );
+		foreach ( range( 1, 5 ) as $n ) {
+			$this->assertSame( 401, $this->app_login( 'jt_app_lock', 'wrong-' . $n, '203.0.113.' . $n )->get_status() );
+		}
+
+		$locked = $this->app_login( 'jt_app_lock', 'correct-password', '203.0.113.99' );
+		$this->assertSame( 429, $locked->get_status() );
+		$this->assertCount( 0, \WP_Application_Passwords::get_user_application_passwords( $user_id ) );
+	}
+
+	/** A login core would rewrite, or over 100 characters, never reaches the account, even with the right password. */
+	public function test_a_login_core_would_rewrite_never_reaches_the_account(): void {
+		$user_id = (int) self::factory()->user->create(
+			[
+				'user_login' => 'jtrewrite',
+				'user_email' => 'jtrewrite@example.org',
+				'user_pass'  => 'correct-password',
+			]
+		);
+
+		foreach ( [ 'jtrewrite@example.org&amp;', 'jtrewrite@example.org&nbsp;', 'jtrewrite%4&a;11', str_repeat( 'a', 101 ) ] as $n => $login ) {
+			$response = $this->app_login( $login, 'correct-password', '192.0.2.' . $n );
+			$this->assertSame( 401, $response->get_status(), $login );
+		}
+		$this->assertCount( 0, \WP_Application_Passwords::get_user_application_passwords( $user_id ) );
+	}
+
+	/** A mint that fails is an error, not a 200 without a credential. */
+	public function test_a_failed_mint_is_an_error(): void {
+		$this->member( 'jt_app_nomint' );
+		add_filter( 'wp_is_application_passwords_available_for_user', '__return_false' );
+		$response = $this->app_login( 'jt_app_nomint', 'correct-password', '198.51.100.50' );
+		remove_filter( 'wp_is_application_passwords_available_for_user', '__return_false' );
+
+		$this->assertGreaterThanOrEqual( 400, $response->get_status() );
+		$this->assertArrayNotHasKey( 'success', (array) $response->get_data() );
+	}
+
+	public function test_a_minted_credential_is_never_cacheable(): void {
+		$this->member( 'jt_app_cache' );
+		$response = $this->app_login( 'jt_app_cache', 'correct-password', '198.51.100.51' );
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( 'no-store', $response->get_headers()['Cache-Control'] );
+	}
+
+	/** BuddyNext's second factor is asked even when Jetonomy owns the bridge. */
+	public function test_a_buddynext_second_factor_sends_the_member_to_the_website(): void {
+		if ( ! class_exists( '\\BuddyNext\\Auth\\TwoFactorService', false ) ) {
+			eval( 'namespace BuddyNext\\Auth; final class TwoFactorService { public static array $enabled = array(); public static function is_enabled( int $id ): bool { return in_array( $id, self::$enabled, true ); } public static function is_required_for( $user ): bool { return false; } }' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- test stub of an optional plugin.
+		}
+		$with    = $this->member( 'jt_app_bn2fa' );
+		$without = $this->member( 'jt_app_bnplain' );
+		\BuddyNext\Auth\TwoFactorService::$enabled = array( $with );
+
+		$blocked = $this->app_login( 'jt_app_bn2fa', 'correct-password', '198.51.100.60' );
+		$plain   = $this->app_login( 'jt_app_bnplain', 'correct-password', '198.51.100.61' );
+		\BuddyNext\Auth\TwoFactorService::$enabled = array();
+
+		$this->assertSame( 409, $blocked->get_status() );
+		$this->assertCount( 0, \WP_Application_Passwords::get_user_application_passwords( $with ) );
+		$this->assertSame( 200, $plain->get_status(), 'a member without the factor still signs in' );
+		$this->assertCount( 1, \WP_Application_Passwords::get_user_application_passwords( $without ) );
+	}
 }
