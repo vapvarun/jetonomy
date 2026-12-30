@@ -650,6 +650,10 @@ class Auth_Controller extends Base_Controller {
 			// site's own form only gets its session once a second factor has been ruled out below. wp_signon() would
 			// queue valid auth cookies first, so a member whose second factor runs after the password check would
 			// hold a full session on the password alone.
+			if ( ! $is_app ) {
+				// What wp_signon() fires first, by reference: login limiters and CAPTCHA plugins hook it.
+				do_action_ref_array( 'wp_authenticate', array( &$user_login, &$user_password ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's hook.
+			}
 			$user = wp_authenticate( $user_login, $user_password );
 		} finally {
 			remove_filter( 'application_password_is_api_request', '__return_false', PHP_INT_MAX );
@@ -695,6 +699,11 @@ class Auth_Controller extends Base_Controller {
 		if ( ! $is_app ) {
 			// What wp_signon() does after a successful wp_authenticate().
 			wp_set_auth_cookie( $user->ID, $remember, is_ssl() );
+			// Clear `user_activation_key` after a successful login, as wp_signon() does.
+			if ( ! empty( $user->user_activation_key ) ) {
+				$GLOBALS['wpdb']->update( $GLOBALS['wpdb']->users, array( 'user_activation_key' => '' ), array( 'ID' => $user->ID ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				$user->user_activation_key = '';
+			}
 			do_action( 'wp_login', $user->user_login, $user ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's hook.
 		}
 

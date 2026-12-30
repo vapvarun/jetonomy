@@ -257,4 +257,24 @@ class AuthLoginSecondFactorTest extends WP_UnitTestCase {
 		unset( $_SERVER['HTTP_X_FORWARDED_FOR'] );
 		remove_all_filters( 'jetonomy_trusted_proxies' );
 	}
+
+	/** The site's own branch fires core's wp_authenticate action (limiters and CAPTCHA plugins hook it) and clears the reset key. */
+	public function test_the_cookie_branch_fires_wp_authenticate_and_clears_the_activation_key(): void {
+		$user = $this->member();
+		global $wpdb;
+		$wpdb->update( $wpdb->users, [ 'user_activation_key' => 'time:hash' ], [ 'ID' => $user->ID ] );
+		clean_user_cache( $user->ID );
+
+		$fired = 0;
+		$spy   = static function () use ( &$fired ) {
+			++$fired;
+		};
+		add_action( 'wp_authenticate', $spy );
+		$status = $this->login( $user->user_login, 'correct-password', false, '198.51.100.90' )->get_status();
+		remove_action( 'wp_authenticate', $spy );
+
+		$this->assertSame( 200, $status );
+		$this->assertSame( 1, $fired );
+		$this->assertSame( '', (string) $wpdb->get_var( $wpdb->prepare( "SELECT user_activation_key FROM {$wpdb->users} WHERE ID = %d", $user->ID ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
 }
