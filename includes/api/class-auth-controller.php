@@ -445,20 +445,16 @@ class Auth_Controller extends Base_Controller {
 		$id    = (int) $user->ID;
 		$owner = \Jetonomy\Integrations\App_Connect::bridge_info()['owner'];
 		// Other plugins are called through callables: they are optional, so their classes are never linked.
-		$bn_none = static function ( $cb ) use ( $id, $user ): bool {
-			return is_callable( $cb[0] ) && ! call_user_func( $cb[0], $id ) && ! call_user_func( $cb[1], $user );
-		};
-		$bn      = array(
-			array( '\\BuddyNext\\Auth\\TwoFactorService', 'is_enabled' ),
-			array( '\\BuddyNext\\Auth\\TwoFactorService', 'is_required_for' ),
-		);
-		// Our own bridge, or BuddyNext confirming this member has no second factor.
-		$owner_ok = 'jetonomy' === $owner || ( 'buddynext' === $owner && $bn_none( $bn ) );
+		$bn_known = is_callable( array( '\\BuddyNext\\Auth\\TwoFactorService', 'is_enabled' ) ) && is_callable( array( '\\BuddyNext\\Auth\\TwoFactorService', 'is_required_for' ) );
+		// BuddyNext's second factor is asked whoever owns the bridge: it runs after the password check.
+		$bn_on = $bn_known && ( (bool) call_user_func( array( '\\BuddyNext\\Auth\\TwoFactorService', 'is_enabled' ), $id ) || (bool) call_user_func( array( '\\BuddyNext\\Auth\\TwoFactorService', 'is_required_for' ), $user ) );
+		// Fails closed where another plugin owns sign-in and cannot be asked.
+		$owner_ok = 'jetonomy' === $owner || ( 'buddynext' === $owner && $bn_known );
 		$uses     = static function ( array $cb, ...$args ): bool {
 			return is_callable( $cb ) && (bool) call_user_func( $cb, ...$args );
 		};
 
-		$needs = user_can( $user, 'manage_options' ) || user_can( $user, 'edit_others_posts' ) || ! $owner_ok
+		$needs = user_can( $user, 'manage_options' ) || user_can( $user, 'edit_others_posts' ) || ! $owner_ok || $bn_on
 			|| $uses( array( 'Two_Factor_Core', 'is_user_using_two_factor' ), $id )
 			|| $uses( array( '\\WP2FA\\Admin\\Helpers\\User_Helper', 'is_user_using_two_factor' ), $id )
 			|| ( class_exists( '\\WordfenceLS\\Controller_Users' ) && is_callable( array( '\\WordfenceLS\\Controller_Users', 'shared' ) )

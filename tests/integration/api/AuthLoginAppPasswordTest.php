@@ -375,4 +375,23 @@ class AuthLoginAppPasswordTest extends WP_UnitTestCase {
 		$this->assertSame( 200, $response->get_status() );
 		$this->assertSame( 'no-store', $response->get_headers()['Cache-Control'] );
 	}
+
+	/** BuddyNext's second factor is asked even when Jetonomy owns the bridge. */
+	public function test_a_buddynext_second_factor_sends_the_member_to_the_website(): void {
+		if ( ! class_exists( '\\BuddyNext\\Auth\\TwoFactorService', false ) ) {
+			eval( 'namespace BuddyNext\\Auth; final class TwoFactorService { public static array $enabled = array(); public static function is_enabled( int $id ): bool { return in_array( $id, self::$enabled, true ); } public static function is_required_for( $user ): bool { return false; } }' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- test stub of an optional plugin.
+		}
+		$with    = $this->member( 'jt_app_bn2fa' );
+		$without = $this->member( 'jt_app_bnplain' );
+		\BuddyNext\Auth\TwoFactorService::$enabled = array( $with );
+
+		$blocked = $this->app_login( 'jt_app_bn2fa', 'correct-password', '198.51.100.60' );
+		$plain   = $this->app_login( 'jt_app_bnplain', 'correct-password', '198.51.100.61' );
+		\BuddyNext\Auth\TwoFactorService::$enabled = array();
+
+		$this->assertSame( 409, $blocked->get_status() );
+		$this->assertCount( 0, \WP_Application_Passwords::get_user_application_passwords( $with ) );
+		$this->assertSame( 200, $plain->get_status(), 'a member without the factor still signs in' );
+		$this->assertCount( 1, \WP_Application_Passwords::get_user_application_passwords( $without ) );
+	}
 }
