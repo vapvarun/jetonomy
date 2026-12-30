@@ -277,4 +277,16 @@ class AuthLoginSecondFactorTest extends WP_UnitTestCase {
 		$this->assertSame( 1, $fired );
 		$this->assertSame( '', (string) $wpdb->get_var( $wpdb->prepare( "SELECT user_activation_key FROM {$wpdb->users} WHERE ID = %d", $user->ID ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	}
+
+	/** A request authenticated by an Application Password never sends auth cookies, even past a later filter. */
+	public function test_an_application_password_request_never_sends_auth_cookies(): void {
+		$user = $this->member();
+		remove_all_filters( 'send_auth_cookies' );
+		add_filter( 'send_auth_cookies', '__return_true', 99999 );
+		$this->assertTrue( apply_filters( 'send_auth_cookies', true, 0, 0, $user->ID, 'auth', '' ) );
+
+		do_action( 'application_password_did_authenticate', $user, [] );
+
+		$this->assertFalse( apply_filters( 'send_auth_cookies', true, 0, 0, $user->ID, 'auth', '' ) );
+	}
 }
