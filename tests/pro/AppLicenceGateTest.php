@@ -1,6 +1,6 @@
 <?php
 /**
- * The mobile app needs Jetonomy Pro with a valid licence, no grace period.
+ * The mobile app needs Jetonomy Pro with a valid licence.
  *
  * @package Jetonomy\Tests\Pro
  */
@@ -12,6 +12,8 @@ use WP_UnitTestCase;
 /**
  * Owner, 2026-12-20: the app is on only while Pro is active and its licence is valid. Pro's features keep working
  * without a licence; the app is the separate layer. Every app-credential door reads \Jetonomy\app_enabled().
+ *
+ * Owner, 2026-12-30: a 'valid' record stays on for 7 days past its saved date while the store is asked again.
  */
 class AppLicenceGateTest extends WP_UnitTestCase {
 
@@ -44,8 +46,8 @@ class AppLicenceGateTest extends WP_UnitTestCase {
 		$this->assertFalse( $this->config_says() );
 	}
 
-	public function test_an_expired_licence_turns_the_app_off_with_no_grace(): void {
-		$this->licence( 'valid', gmdate( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS ) );
+	public function test_a_licence_past_the_grace_days_turns_the_app_off(): void {
+		$this->licence( 'valid', gmdate( 'Y-m-d H:i:s', time() - 8 * DAY_IN_SECONDS ) );
 		$this->assertFalse( \Jetonomy\app_enabled() );
 		$this->assertFalse( $this->config_says() );
 	}
