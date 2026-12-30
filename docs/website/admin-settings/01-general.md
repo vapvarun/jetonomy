@@ -33,10 +33,10 @@ You can change this to any URL-safe string, for example `forum`, `hub`, or `disc
 ## Community Title
 
 **Setting:** `community_title`
-**Default:** `Community`
+**Default:** empty (the field shows your Site Title as a hint)
 **Location:** General tab → Community URL section
 
-The display name of your community. It is shown as the main heading at the top of the community home page. Change it to your brand or community name (for example "Acme Support Forum" or "The Builders Hub"). This is a display label only - it does not change the base URL or any links.
+The display name of your community. It is the community name in the mobile app and the main heading at the top of the community home page. Set it to your brand or community name (for example "Acme Support Forum" or "The Builders Hub"). Left empty, the app shows your WordPress Site Title and the website shows "Community". This is a display label only - it does not change the base URL or any links.
 
 ## Default Space Type
 

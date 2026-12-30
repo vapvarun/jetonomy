@@ -61,6 +61,19 @@ function community_title(): string {
 }
 
 /**
+ * The Community Title the owner set, or '' when none is set. Before 2.2.3 the field came pre-filled with
+ * "Community", so any General save stored it untouched: that exact word is the default, not a chosen name
+ * (community_home_name() reads it the same way). Nothing is rewritten in the database.
+ *
+ * @since 2.2.3
+ */
+function community_title_setting(): string {
+	$settings = get_option( 'jetonomy_settings', array() );
+	$title    = trim( (string) ( is_array( $settings ) ? ( $settings['community_title'] ?? '' ) : '' ) );
+	return in_array( $title, array( 'Community', __( 'Community', 'jetonomy' ) ), true ) ? '' : $title;
+}
+
+/**
  * How a category shows its sub-categories: 'compact' (chips, the default, as before 2.2.2) or 'cards' (cover cards
  * that open their spaces in place, and a banner on category pages). Settings > Appearance > Subcategory layout.
  *

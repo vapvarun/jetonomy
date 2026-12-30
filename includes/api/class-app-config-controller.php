@@ -107,12 +107,9 @@ class App_Config_Controller extends Base_Controller {
 		$pro_active = defined( 'JETONOMY_PRO_VERSION' );
 		$branding   = $this->branding( $settings );
 
-		// App display name: the Community Title (Settings → General), falling
-		// back to the WordPress site name. Shown as the community name in-app.
-		$app_name = trim( (string) ( $settings['community_title'] ?? '' ) );
-		if ( '' === $app_name ) {
-			$app_name = (string) get_bloginfo( 'name' );
-		}
+		// The name the owner set (Settings > General > Community Title), '' when none: the app then shows the Site
+		// Title (site_name), the same rule in every Wbcom app.
+		$app_name = \Jetonomy\community_title_setting();
 
 		$features = $this->feature_flags( $settings );
 
@@ -178,6 +175,7 @@ class App_Config_Controller extends Base_Controller {
 			'time'             => $this->time(),
 			'branding'         => array(
 				'app_name'             => $app_name,
+				'site_name'            => (string) get_bloginfo( 'name' ),
 				'accent_color'         => $branding['accent_color'],
 				'logo_url'             => $branding['logo_url'],
 				'login_bg_url'         => $branding['login_bg_url'],

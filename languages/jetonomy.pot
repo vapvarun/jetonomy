@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-30T05:57:25+00:00\n"
+"POT-Creation-Date: 2026-12-30T06:22:30+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: jetonomy\n"
@@ -17,7 +17,7 @@ msgstr ""
 #. Plugin Name of the plugin
 #: jetonomy.php
 #: includes/admin/class-admin.php:116
-#: includes/functions.php:2720
+#: includes/functions.php:2733
 msgid "Jetonomy"
 msgstr ""
 
@@ -101,7 +101,7 @@ msgstr ""
 
 #: includes/adapters/class-adapter-registry.php:120
 #: includes/adapters/class-member-press-adapter.php:96
-#: includes/functions.php:2157
+#: includes/functions.php:2170
 msgid "Membership"
 msgstr ""
 
@@ -1480,8 +1480,8 @@ msgstr ""
 #. translators: 1: reply label (e.g. "Reply"). 2: the item replied to, lowercase (e.g. "topic" or "reply").
 #: includes/admin/class-admin.php:598
 #: includes/admin/class-admin.php:602
-#: includes/functions.php:2439
-#: includes/functions.php:2441
+#: includes/functions.php:2452
+#: includes/functions.php:2454
 #: includes/notifications/class-community-notification-contract.php:198
 #: includes/notifications/class-community-notification-contract.php:203
 #, php-format
@@ -1501,28 +1501,28 @@ msgid "Sent to followers who did not start the %1$s. On or off follows the %2$s 
 msgstr ""
 
 #: includes/admin/class-admin.php:603
-#: includes/functions.php:2442
+#: includes/functions.php:2455
 msgid "Mention (@username)"
 msgstr ""
 
 #: includes/admin/class-admin.php:604
-#: includes/functions.php:2445
+#: includes/functions.php:2458
 msgid "Your answer accepted"
 msgstr ""
 
 #: includes/admin/class-admin.php:605
-#: includes/functions.php:2446
+#: includes/functions.php:2459
 msgid "Status changes on your ideas"
 msgstr ""
 
 #: includes/admin/class-admin.php:606
-#: includes/functions.php:2447
+#: includes/functions.php:2460
 #: includes/notifications/class-community-notification-contract.php:193
 msgid "New activity where you follow"
 msgstr ""
 
 #: includes/admin/class-admin.php:607
-#: includes/functions.php:2448
+#: includes/functions.php:2461
 msgid "Badge earned"
 msgstr ""
 
@@ -1533,7 +1533,7 @@ msgstr ""
 
 #. translators: %s: plural topic label.
 #: includes/admin/class-admin.php:611
-#: includes/functions.php:2444
+#: includes/functions.php:2457
 #: includes/notifications/class-community-notification-contract.php:209
 #, php-format
 msgid "Votes on your %s"
@@ -1568,7 +1568,7 @@ msgid "%s join request"
 msgstr ""
 
 #: includes/admin/class-admin.php:619
-#: includes/functions.php:2449
+#: includes/functions.php:2462
 #: includes/notifications/class-notifier.php:1945
 msgid "Your join request was answered"
 msgstr ""
@@ -1592,7 +1592,7 @@ msgid "Emailed %s not posted"
 msgstr ""
 
 #: includes/admin/class-admin.php:627
-#: includes/functions.php:2452
+#: includes/functions.php:2465
 msgid "Private message"
 msgstr ""
 
@@ -2396,7 +2396,7 @@ msgstr ""
 #: includes/admin/views/moderation.php:160
 #: includes/admin/views/moderation.php:274
 #: includes/admin/views/replies.php:273
-#: includes/functions.php:2177
+#: includes/functions.php:2190
 #: templates/views/moderation.php:326
 #: templates/views/space-moderation.php:221
 msgid "Trash"
@@ -2406,7 +2406,7 @@ msgstr ""
 #: includes/admin/views/moderation.php:159
 #: includes/admin/views/moderation.php:273
 #: includes/admin/views/replies.php:286
-#: includes/functions.php:2176
+#: includes/functions.php:2189
 #: includes/models/class-flag.php:27
 #: templates/partials/moderation/approval-card.php:175
 #: templates/partials/moderation/flag-card.php:33
@@ -2449,7 +2449,7 @@ msgstr ""
 
 #. translators: %s: human-readable time difference.
 #: includes/admin/views/content.php:404
-#: includes/functions.php:1536
+#: includes/functions.php:1549
 #: includes/integrations/class-buddypress.php:1063
 #: includes/integrations/class-buddypress.php:1188
 #: includes/integrations/class-buddypress.php:1221
@@ -2587,7 +2587,7 @@ msgstr ""
 #: includes/class-blocks.php:785
 #: includes/class-template-loader.php:1267
 #: includes/class-template-loader.php:1563
-#: includes/functions.php:723
+#: includes/functions.php:736
 #: includes/permissions/class-capabilities.php:356
 #: includes/permissions/class-capabilities.php:357
 #: templates/views/drafts.php:69
@@ -2812,7 +2812,7 @@ msgid "Forums"
 msgstr ""
 
 #: includes/admin/views/import.php:168
-#: includes/functions.php:373
+#: includes/functions.php:386
 msgid "Topics"
 msgstr ""
 
@@ -2822,7 +2822,7 @@ msgid "Posts"
 msgstr ""
 
 #: includes/admin/views/import.php:170
-#: includes/functions.php:374
+#: includes/functions.php:387
 msgid "Replies"
 msgstr ""
 
@@ -3237,19 +3237,8 @@ msgstr ""
 msgid "Community Title"
 msgstr ""
 
-#: includes/admin/views/settings.php:165
-#: includes/class-blocks.php:670
-#: includes/class-nav-menus.php:96
-#: includes/class-settings.php:906
-#: includes/class-template-loader.php:47
-#: includes/functions.php:60
-#: includes/functions.php:81
-#: includes/integrations/class-fluent-community.php:1037
-msgid "Community"
-msgstr ""
-
 #: includes/admin/views/settings.php:166
-msgid "Displayed as the main heading on the community home page."
+msgid "The community name in the mobile app and the main heading on the community home page. Leave empty to use your Site Title in the app and \"Community\" on the website."
 msgstr ""
 
 #: includes/admin/views/settings.php:170
@@ -3301,25 +3290,25 @@ msgid "Terminology"
 msgstr ""
 
 #: includes/admin/views/settings.php:208
-#: includes/functions.php:372
+#: includes/functions.php:385
 msgid "Space"
 msgstr ""
 
 #: includes/admin/views/settings.php:209
-#: includes/functions.php:373
+#: includes/functions.php:386
 msgid "Topic"
 msgstr ""
 
 #: includes/admin/views/settings.php:210
-#: includes/functions.php:374
+#: includes/functions.php:387
 msgid "Reply"
 msgstr ""
 
 #: includes/admin/views/settings.php:211
 #: includes/admin/views/space-edit.php:236
 #: includes/admin/views/space-edit.php:322
-#: includes/functions.php:375
-#: includes/functions.php:2123
+#: includes/functions.php:388
+#: includes/functions.php:2136
 #: includes/trust/class-trust-levels.php:204
 #: jetonomy.php:797
 #: assets/js/admin-common.js:121
@@ -3327,7 +3316,7 @@ msgid "Member"
 msgstr ""
 
 #: includes/admin/views/settings.php:212
-#: includes/functions.php:376
+#: includes/functions.php:389
 msgid "Category"
 msgstr ""
 
@@ -3899,7 +3888,7 @@ msgstr ""
 
 #: includes/admin/views/settings.php:761
 #: includes/admin/views/space-edit.php:497
-#: includes/functions.php:2155
+#: includes/functions.php:2168
 msgid "Capability"
 msgstr ""
 
@@ -5035,7 +5024,7 @@ msgstr ""
 
 #: includes/admin/views/space-edit.php:237
 #: includes/admin/views/space-edit.php:323
-#: includes/functions.php:2124
+#: includes/functions.php:2137
 #: jetonomy.php:793
 #: assets/js/admin-common.js:122
 msgid "Moderator"
@@ -5043,7 +5032,7 @@ msgstr ""
 
 #: includes/admin/views/space-edit.php:238
 #: includes/admin/views/space-edit.php:324
-#: includes/functions.php:2125
+#: includes/functions.php:2138
 #: jetonomy.php:792
 #: templates/partials/feed-card.php:56
 #: templates/partials/managed-by-card.php:23
@@ -5057,7 +5046,7 @@ msgstr ""
 
 #: includes/admin/views/space-edit.php:239
 #: includes/admin/views/space-edit.php:321
-#: includes/functions.php:2122
+#: includes/functions.php:2135
 #: assets/js/admin-common.js:120
 msgid "Viewer"
 msgstr ""
@@ -5077,7 +5066,7 @@ msgid "Name, username or email"
 msgstr ""
 
 #: includes/admin/views/space-edit.php:282
-#: includes/functions.php:2154
+#: includes/functions.php:2167
 msgid "Role"
 msgstr ""
 
@@ -5512,21 +5501,21 @@ msgid "All Statuses"
 msgstr ""
 
 #: includes/admin/views/spaces.php:179
-#: includes/functions.php:2206
+#: includes/functions.php:2219
 #: includes/integrations/class-product-pages.php:179
 #: includes/integrations/class-product-pages.php:239
 msgid "Active"
 msgstr ""
 
 #: includes/admin/views/spaces.php:180
-#: includes/functions.php:2208
+#: includes/functions.php:2221
 #: jetonomy.php:758
 #: templates/views/space-edit.php:354
 msgid "Archived"
 msgstr ""
 
 #: includes/admin/views/spaces.php:181
-#: includes/functions.php:2210
+#: includes/functions.php:2223
 #: jetonomy.php:758
 msgid "Locked"
 msgstr ""
@@ -5877,147 +5866,147 @@ msgstr ""
 msgid "Incorrect username or password."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:573
+#: includes/api/class-auth-controller.php:600
 msgid "Enter your username and password."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:592
-#: includes/api/class-auth-controller.php:1179
-#: includes/api/class-auth-controller.php:1386
+#: includes/api/class-auth-controller.php:619
+#: includes/api/class-auth-controller.php:1205
+#: includes/api/class-auth-controller.php:1412
 msgid "Too many attempts. Please wait a few minutes and try again."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:606
-#: includes/api/class-auth-controller.php:962
-#: includes/api/class-auth-controller.php:1411
+#: includes/api/class-auth-controller.php:633
+#: includes/api/class-auth-controller.php:988
+#: includes/api/class-auth-controller.php:1437
 msgid "CAPTCHA verification failed. Please try again."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:668
-msgid "Signed in. Reloading…"
-msgstr ""
-
-#: includes/api/class-auth-controller.php:683
+#: includes/api/class-auth-controller.php:690
 msgid "This site needs another step to sign you in. Use the website to sign in instead."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:733
+#: includes/api/class-auth-controller.php:703
+msgid "Signed in. Reloading…"
+msgstr ""
+
+#: includes/api/class-auth-controller.php:759
 msgid "This connection request came from an app this site does not recognise."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:741
+#: includes/api/class-auth-controller.php:767
 msgid "This connection screen has expired. Go back to the app and try connecting again."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:754
+#: includes/api/class-auth-controller.php:780
 msgid "Too many connection attempts. Please wait a while and try again."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:813
+#: includes/api/class-auth-controller.php:839
 msgid "Application passwords are not available on this site."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:819
+#: includes/api/class-auth-controller.php:845
 msgid "Jetonomy app"
 msgstr ""
 
-#: includes/api/class-auth-controller.php:866
+#: includes/api/class-auth-controller.php:892
 msgid "Registration is disabled on this site."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:874
+#: includes/api/class-auth-controller.php:900
 msgid "Too many attempts. Please wait a minute and try again."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:893
-#: includes/api/class-auth-controller.php:907
+#: includes/api/class-auth-controller.php:919
+#: includes/api/class-auth-controller.php:933
 msgid "Could not create the account. Please try again."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:920
+#: includes/api/class-auth-controller.php:946
 msgid "Please use a permanent email address. Disposable mailboxes are not accepted."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:928
+#: includes/api/class-auth-controller.php:954
 msgid "All fields are required."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:935
+#: includes/api/class-auth-controller.php:961
 msgid "That username is unavailable."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:942
+#: includes/api/class-auth-controller.php:968
 msgid "That email is unavailable."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:949
+#: includes/api/class-auth-controller.php:975
 msgid "Password must be at least 8 characters."
 msgstr ""
 
 #. translators: %s: masked email address (e.g. j***@example.com)
-#: includes/api/class-auth-controller.php:1030
+#: includes/api/class-auth-controller.php:1056
 #, php-format
 msgid "Account created. Check %s for a confirmation link to finish signing up."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:1064
+#: includes/api/class-auth-controller.php:1090
 msgid "Account created. Reloading…"
 msgstr ""
 
-#: includes/api/class-auth-controller.php:1081
+#: includes/api/class-auth-controller.php:1107
 msgid "Your account was created. You can log in once it is ready."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:1112
+#: includes/api/class-auth-controller.php:1138
 msgid "This confirmation link is missing details. Try the link from your email again."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:1117
+#: includes/api/class-auth-controller.php:1143
 msgid "This account is already confirmed. You can log in directly."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:1124
+#: includes/api/class-auth-controller.php:1150
 msgid "This confirmation link is invalid. Request a new one from the sign-in page."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:1127
+#: includes/api/class-auth-controller.php:1153
 msgid "This confirmation link has expired. Request a new one from the sign-in page."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:1154
+#: includes/api/class-auth-controller.php:1180
 msgid "Your email is confirmed."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:1156
+#: includes/api/class-auth-controller.php:1182
 msgid "Email confirmed"
 msgstr ""
 
-#: includes/api/class-auth-controller.php:1187
+#: includes/api/class-auth-controller.php:1213
 msgid "If an account is waiting on confirmation for that email, a new link is on its way."
 msgstr ""
 
 #. translators: %d: seconds to wait.
-#: includes/api/class-auth-controller.php:1206
+#: includes/api/class-auth-controller.php:1232
 #, php-format
 msgid "A link was just sent. Please wait %d second before asking for another."
 msgid_plural "A link was just sent. Please wait %d seconds before asking for another."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/api/class-auth-controller.php:1261
+#: includes/api/class-auth-controller.php:1287
 msgid "Confirmation link"
 msgstr ""
 
-#: includes/api/class-auth-controller.php:1266
+#: includes/api/class-auth-controller.php:1292
 #: includes/class-blocks.php:841
 msgid "Go to the community"
 msgstr ""
 
-#: includes/api/class-auth-controller.php:1399
+#: includes/api/class-auth-controller.php:1425
 msgid "Enter your username or email."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:1430
+#: includes/api/class-auth-controller.php:1456
 msgid "If an account matches, a reset link is on its way to that account's email."
 msgstr ""
 
@@ -7343,6 +7332,16 @@ msgstr ""
 
 #: includes/class-blocks.php:486
 msgid "View all"
+msgstr ""
+
+#: includes/class-blocks.php:670
+#: includes/class-nav-menus.php:96
+#: includes/class-template-loader.php:47
+#: includes/functions.php:60
+#: includes/functions.php:73
+#: includes/functions.php:94
+#: includes/integrations/class-fluent-community.php:1037
+msgid "Community"
 msgstr ""
 
 #. translators: %s: user display name
@@ -8752,7 +8751,7 @@ msgstr ""
 #: includes/class-shortcodes.php:269
 #: includes/class-shortcodes.php:418
 #: includes/class-shortcodes.php:604
-#: includes/functions.php:216
+#: includes/functions.php:229
 #: templates/views/single-post.php:1036
 #: templates/views/space-members.php:406
 #: templates/views/space.php:550
@@ -9695,47 +9694,47 @@ msgstr ""
 msgid "Unrecognised fields: %1$s. This journey accepts: %2$s."
 msgstr ""
 
-#: includes/functions.php:208
+#: includes/functions.php:221
 msgid "No points earned this week."
 msgstr ""
 
-#: includes/functions.php:208
+#: includes/functions.php:221
 msgid "No points earned this month."
 msgstr ""
 
-#: includes/functions.php:209
+#: includes/functions.php:222
 msgid "Join in and get votes to be the first on this board."
 msgstr ""
 
-#: includes/functions.php:210
+#: includes/functions.php:223
 msgid "See all time"
 msgstr ""
 
 #. translators: %s: plural reply label.
-#: includes/functions.php:218
+#: includes/functions.php:231
 #, php-format
 msgid "Reputation is earned by posting, getting %s, having answers accepted, and receiving votes. Be the first to start."
 msgstr ""
 
-#: includes/functions.php:219
+#: includes/functions.php:232
 #: templates/views/bookmarks.php:71
 msgid "Browse the community"
 msgstr ""
 
-#: includes/functions.php:372
+#: includes/functions.php:385
 msgid "Spaces"
 msgstr ""
 
-#: includes/functions.php:375
+#: includes/functions.php:388
 msgid "Members"
 msgstr ""
 
-#: includes/functions.php:376
+#: includes/functions.php:389
 msgid "Categories"
 msgstr ""
 
 #. translators: %s: number of topics.
-#: includes/functions.php:576
+#: includes/functions.php:589
 #, php-format
 msgid "%s topic"
 msgid_plural "%s topics"
@@ -9743,7 +9742,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of replies.
-#: includes/functions.php:579
+#: includes/functions.php:592
 #, php-format
 msgid "%s reply"
 msgid_plural "%s replies"
@@ -9751,7 +9750,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of members.
-#: includes/functions.php:582
+#: includes/functions.php:595
 #, php-format
 msgid "%s member"
 msgid_plural "%s members"
@@ -9759,7 +9758,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of categories.
-#: includes/functions.php:585
+#: includes/functions.php:598
 #, php-format
 msgid "%s category"
 msgid_plural "%s categories"
@@ -9767,7 +9766,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of spaces.
-#: includes/functions.php:588
+#: includes/functions.php:601
 #, php-format
 msgid "%s space"
 msgid_plural "%s spaces"
@@ -9775,139 +9774,139 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of views.
-#: includes/functions.php:675
+#: includes/functions.php:688
 #, php-format
 msgid "%s view"
 msgid_plural "%s views"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/functions.php:713
+#: includes/functions.php:726
 msgid "Ask a Question"
 msgstr ""
 
-#: includes/functions.php:716
+#: includes/functions.php:729
 msgid "Share an Idea"
 msgstr ""
 
-#: includes/functions.php:719
+#: includes/functions.php:732
 msgid "New Status"
 msgstr ""
 
 #. translators: 1: visibility level, e.g. "Private". 2: what it means.
-#: includes/functions.php:2030
+#: includes/functions.php:2043
 #, php-format
 msgctxt "space visibility option"
 msgid "%1$s: %2$s"
 msgstr ""
 
 #. translators: %s: plural reply label.
-#: includes/functions.php:2044
+#: includes/functions.php:2057
 #, php-format
 msgid "Forum: discussions and %s"
 msgstr ""
 
-#: includes/functions.php:2045
+#: includes/functions.php:2058
 msgid "Q&A: questions with accepted answers"
 msgstr ""
 
 #. translators: %s: plural member label.
-#: includes/functions.php:2047
+#: includes/functions.php:2060
 #, php-format
 msgid "Ideas: feedback voted by %s"
 msgstr ""
 
-#: includes/functions.php:2048
+#: includes/functions.php:2061
 msgid "Feed: short-form posts"
 msgstr ""
 
-#: includes/functions.php:2062
+#: includes/functions.php:2075
 msgid "Open: anyone can join"
 msgstr ""
 
-#: includes/functions.php:2063
+#: includes/functions.php:2076
 msgid "Requires Approval: a moderator accepts each request"
 msgstr ""
 
-#: includes/functions.php:2064
+#: includes/functions.php:2077
 msgid "Invite Only: only people you invite can join"
 msgstr ""
 
-#: includes/functions.php:2078
+#: includes/functions.php:2091
 msgid "Active: open for reading and posting"
 msgstr ""
 
-#: includes/functions.php:2079
+#: includes/functions.php:2092
 msgid "Archived: finished, kept for reading only"
 msgstr ""
 
-#: includes/functions.php:2080
+#: includes/functions.php:2093
 msgid "Locked: paused, reading only until you make it active again"
 msgstr ""
 
-#: includes/functions.php:2138
+#: includes/functions.php:2151
 #: jetonomy.php:629
 msgid "Planned"
 msgstr ""
 
-#: includes/functions.php:2139
+#: includes/functions.php:2152
 #: jetonomy.php:630
 msgid "In Progress"
 msgstr ""
 
-#: includes/functions.php:2140
+#: includes/functions.php:2153
 #: jetonomy.php:631
 msgid "Shipped"
 msgstr ""
 
-#: includes/functions.php:2141
+#: includes/functions.php:2154
 #: jetonomy.php:632
 msgid "Declined"
 msgstr ""
 
-#: includes/functions.php:2156
+#: includes/functions.php:2169
 msgid "Trust level"
 msgstr ""
 
-#: includes/functions.php:2174
+#: includes/functions.php:2187
 msgid "Published"
 msgstr ""
 
-#: includes/functions.php:2175
+#: includes/functions.php:2188
 #: templates/views/moderation.php:449
 #: templates/views/space-moderation.php:256
 msgid "Pending"
 msgstr ""
 
-#: includes/functions.php:2180
+#: includes/functions.php:2193
 #: templates/views/notifications.php:113
 #: templates/views/search.php:362
 #: assets/js/admin-settings.js:256
 msgid "All"
 msgstr ""
 
-#: includes/functions.php:2229
+#: includes/functions.php:2242
 #: includes/integrations/class-product-pages.php:273
 #: jetonomy.php:650
 msgid "Open"
 msgstr ""
 
-#: includes/functions.php:2231
+#: includes/functions.php:2244
 msgid "Requires Approval"
 msgstr ""
 
-#: includes/functions.php:2233
+#: includes/functions.php:2246
 #: templates/partials/space-header.php:59
 msgid "Invite Only"
 msgstr ""
 
 #. translators: %s: field label, e.g. "Cover image".
-#: includes/functions.php:2385
+#: includes/functions.php:2398
 #, php-format
 msgid "%s must be a full address starting with http:// or https://."
 msgstr ""
 
-#: includes/functions.php:2645
+#: includes/functions.php:2658
 msgid "The app is not available for this community. Ask the site owner, or use the website."
 msgstr ""
 
