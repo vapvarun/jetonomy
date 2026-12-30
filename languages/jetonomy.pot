@@ -3,15 +3,23 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Jetonomy 2.2.3\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/jetonomy\n"
+"Report-Msgid-Bugs-To: https://wbcomdesigns.com/support/#submit-ticket-section\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-30T06:22:30+00:00\n"
+"POT-Creation-Date: 2026-12-30T12:43:03+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Poedit-Country: United States\n"
+"X-Poedit-SourceCharset: UTF-8\n"
+"X-Poedit-KeywordsList: __;_e;_x:1,2c;_ex:1,2c;_n:1,2;_nx:1,2,4c;_n_noop:1,2;_nx_noop:1,2,3c;esc_attr__;esc_html__;esc_attr_e;esc_html_e;esc_attr_x:1,2c;esc_html_x:1,2c;\n"
+"X-Poedit-Basepath: ../\n"
+"X-Poedit-SearchPath-0: .\n"
+"X-Poedit-Bookmarks: \n"
+"X-Textdomain-Support: yes\n"
 "X-Domain: jetonomy\n"
 
 #. Plugin Name of the plugin
@@ -5858,155 +5866,159 @@ msgstr ""
 msgid "At least one user_id is required."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:376
+#: includes/api/class-auth-controller.php:383
 msgid "This account cannot sign in right now."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:389
+#: includes/api/class-auth-controller.php:396
 msgid "Incorrect username or password."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:600
+#: includes/api/class-auth-controller.php:609
 msgid "Enter your username and password."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:619
-#: includes/api/class-auth-controller.php:1205
-#: includes/api/class-auth-controller.php:1412
+#: includes/api/class-auth-controller.php:628
+#: includes/api/class-auth-controller.php:1241
+#: includes/api/class-auth-controller.php:1448
 msgid "Too many attempts. Please wait a few minutes and try again."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:633
-#: includes/api/class-auth-controller.php:988
-#: includes/api/class-auth-controller.php:1437
+#: includes/api/class-auth-controller.php:642
+#: includes/api/class-auth-controller.php:1024
+#: includes/api/class-auth-controller.php:1473
 msgid "CAPTCHA verification failed. Please try again."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:690
+#: includes/api/class-auth-controller.php:703
 msgid "This site needs another step to sign you in. Use the website to sign in instead."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:703
+#: includes/api/class-auth-controller.php:712
+msgid "Your account needs one more sign-in step. Continue on the login page to finish."
+msgstr ""
+
+#: includes/api/class-auth-controller.php:739
 msgid "Signed in. Reloading…"
 msgstr ""
 
-#: includes/api/class-auth-controller.php:759
+#: includes/api/class-auth-controller.php:795
 msgid "This connection request came from an app this site does not recognise."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:767
+#: includes/api/class-auth-controller.php:803
 msgid "This connection screen has expired. Go back to the app and try connecting again."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:780
+#: includes/api/class-auth-controller.php:816
 msgid "Too many connection attempts. Please wait a while and try again."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:839
+#: includes/api/class-auth-controller.php:875
 msgid "Application passwords are not available on this site."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:845
+#: includes/api/class-auth-controller.php:881
 msgid "Jetonomy app"
 msgstr ""
 
-#: includes/api/class-auth-controller.php:892
+#: includes/api/class-auth-controller.php:928
 msgid "Registration is disabled on this site."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:900
+#: includes/api/class-auth-controller.php:936
 msgid "Too many attempts. Please wait a minute and try again."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:919
-#: includes/api/class-auth-controller.php:933
+#: includes/api/class-auth-controller.php:955
+#: includes/api/class-auth-controller.php:969
 msgid "Could not create the account. Please try again."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:946
+#: includes/api/class-auth-controller.php:982
 msgid "Please use a permanent email address. Disposable mailboxes are not accepted."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:954
+#: includes/api/class-auth-controller.php:990
 msgid "All fields are required."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:961
+#: includes/api/class-auth-controller.php:997
 msgid "That username is unavailable."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:968
+#: includes/api/class-auth-controller.php:1004
 msgid "That email is unavailable."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:975
+#: includes/api/class-auth-controller.php:1011
 msgid "Password must be at least 8 characters."
 msgstr ""
 
 #. translators: %s: masked email address (e.g. j***@example.com)
-#: includes/api/class-auth-controller.php:1056
+#: includes/api/class-auth-controller.php:1092
 #, php-format
 msgid "Account created. Check %s for a confirmation link to finish signing up."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:1090
+#: includes/api/class-auth-controller.php:1126
 msgid "Account created. Reloading…"
 msgstr ""
 
-#: includes/api/class-auth-controller.php:1107
+#: includes/api/class-auth-controller.php:1143
 msgid "Your account was created. You can log in once it is ready."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:1138
+#: includes/api/class-auth-controller.php:1174
 msgid "This confirmation link is missing details. Try the link from your email again."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:1143
+#: includes/api/class-auth-controller.php:1179
 msgid "This account is already confirmed. You can log in directly."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:1150
+#: includes/api/class-auth-controller.php:1186
 msgid "This confirmation link is invalid. Request a new one from the sign-in page."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:1153
+#: includes/api/class-auth-controller.php:1189
 msgid "This confirmation link has expired. Request a new one from the sign-in page."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:1180
+#: includes/api/class-auth-controller.php:1216
 msgid "Your email is confirmed."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:1182
+#: includes/api/class-auth-controller.php:1218
 msgid "Email confirmed"
 msgstr ""
 
-#: includes/api/class-auth-controller.php:1213
+#: includes/api/class-auth-controller.php:1249
 msgid "If an account is waiting on confirmation for that email, a new link is on its way."
 msgstr ""
 
 #. translators: %d: seconds to wait.
-#: includes/api/class-auth-controller.php:1232
+#: includes/api/class-auth-controller.php:1268
 #, php-format
 msgid "A link was just sent. Please wait %d second before asking for another."
 msgid_plural "A link was just sent. Please wait %d seconds before asking for another."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/api/class-auth-controller.php:1287
+#: includes/api/class-auth-controller.php:1323
 msgid "Confirmation link"
 msgstr ""
 
-#: includes/api/class-auth-controller.php:1292
+#: includes/api/class-auth-controller.php:1328
 #: includes/class-blocks.php:841
 msgid "Go to the community"
 msgstr ""
 
-#: includes/api/class-auth-controller.php:1425
+#: includes/api/class-auth-controller.php:1461
 msgid "Enter your username or email."
 msgstr ""
 
-#: includes/api/class-auth-controller.php:1456
+#: includes/api/class-auth-controller.php:1492
 msgid "If an account matches, a reset link is on its way to that account's email."
 msgstr ""
 
@@ -7486,23 +7498,23 @@ msgstr ""
 msgid "Back to login"
 msgstr ""
 
-#: includes/class-jetonomy.php:94
+#: includes/class-jetonomy.php:115
 msgid "Your account has been banned from this community. Contact a moderator if you believe this is a mistake."
 msgstr ""
 
-#: includes/class-jetonomy.php:121
+#: includes/class-jetonomy.php:142
 msgid "Confirm your email to finish signing up. Check your inbox for the link, or use \"Resend confirmation\" on the sign-in form."
 msgstr ""
 
-#: includes/class-jetonomy.php:789
+#: includes/class-jetonomy.php:810
 msgid "This unsubscribe link is invalid or has expired."
 msgstr ""
 
-#: includes/class-jetonomy.php:805
+#: includes/class-jetonomy.php:826
 msgid "You have been unsubscribed from these email notifications. You can re-enable them in your notification preferences."
 msgstr ""
 
-#: includes/class-jetonomy.php:806
+#: includes/class-jetonomy.php:827
 msgid "Unsubscribed"
 msgstr ""
 
@@ -8878,9 +8890,9 @@ msgstr ""
 #: includes/class-template-loader.php:409
 #: includes/class-template-loader.php:1945
 #: assets/js/admin-dashboard.js:37
-#: assets/js/login-block.js:189
-#: assets/js/login-block.js:324
-#: assets/js/login-block.js:377
+#: assets/js/login-block.js:195
+#: assets/js/login-block.js:349
+#: assets/js/login-block.js:402
 #: assets/js/setup-wizard.js:140
 msgid "Network error. Please try again."
 msgstr ""
@@ -13279,10 +13291,10 @@ msgstr ""
 
 #: templates/views/connect-app.php:99
 #: assets/js/composer.js:877
-#: assets/js/login-block.js:173
-#: assets/js/login-block.js:240
-#: assets/js/login-block.js:302
-#: assets/js/login-block.js:364
+#: assets/js/login-block.js:175
+#: assets/js/login-block.js:265
+#: assets/js/login-block.js:327
+#: assets/js/login-block.js:389
 #: assets/js/setup-wizard.js:130
 msgid "Something went wrong. Please try again."
 msgstr ""
@@ -15277,7 +15289,7 @@ msgid "Preview failed."
 msgstr ""
 
 #: assets/js/admin-settings.js:15
-#: assets/js/login-block.js:206
+#: assets/js/login-block.js:231
 msgid "Sending…"
 msgstr ""
 
@@ -15692,27 +15704,31 @@ msgstr ""
 msgid "Something went wrong"
 msgstr ""
 
-#: assets/js/login-block.js:185
+#: assets/js/login-block.js:191
 msgid "Signed in."
 msgstr ""
 
-#: assets/js/login-block.js:205
+#: assets/js/login-block.js:214
+msgid "Continue to the login page"
+msgstr ""
+
+#: assets/js/login-block.js:230
 msgid "Resend confirmation email"
 msgstr ""
 
-#: assets/js/login-block.js:239
+#: assets/js/login-block.js:264
 msgid "If an account is waiting on confirmation, a new link is on its way."
 msgstr ""
 
-#: assets/js/login-block.js:311
+#: assets/js/login-block.js:336
 msgid "Account created. Check your email to confirm."
 msgstr ""
 
-#: assets/js/login-block.js:316
+#: assets/js/login-block.js:341
 msgid "Account created."
 msgstr ""
 
-#: assets/js/login-block.js:372
+#: assets/js/login-block.js:397
 msgid "Reset link sent."
 msgstr ""
 

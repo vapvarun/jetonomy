@@ -379,7 +379,7 @@ class AuthLoginAppPasswordTest extends WP_UnitTestCase {
 	/** BuddyNext's second factor is asked even when Jetonomy owns the bridge. */
 	public function test_a_buddynext_second_factor_sends_the_member_to_the_website(): void {
 		if ( ! class_exists( '\\BuddyNext\\Auth\\TwoFactorService', false ) ) {
-			eval( 'namespace BuddyNext\\Auth; final class TwoFactorService { public static array $enabled = array(); public static function is_enabled( int $id ): bool { return in_array( $id, self::$enabled, true ); } public static function is_required_for( $user ): bool { return false; } }' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- test stub of an optional plugin.
+			eval( 'namespace BuddyNext\\Auth; final class TwoFactorService { public static array $enabled = array(); public static bool $required = false; public static function is_enabled( int $id ): bool { return in_array( $id, self::$enabled, true ); } public static function is_required_for( $user ): bool { return self::$required; } }' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- test stub of an optional plugin.
 		}
 		$with    = $this->member( 'jt_app_bn2fa' );
 		$without = $this->member( 'jt_app_bnplain' );

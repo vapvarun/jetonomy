@@ -173,6 +173,12 @@
       "title": "The sidebar sign-in card's Register ignored the site's own registration page",
       "guard": "runbook:c-anon-quick-login-and-captcha.22",
       "added": "2026-11-12"
+    },
+    {
+      "card": "10645698612",
+      "title": "Site login block refused two-factor members with no way forward, skipped secure_signon_cookie, and refused BuddyNext role-required members who had not enrolled",
+      "guard": "phpunit:AuthLoginSecondFactorTest::test_the_cookie_branch_links_a_two_factor_member_to_the_login_page,test_buddynext_role_rule_without_enrolment_blocks_the_app_only,test_the_cookie_branch_applies_secure_signon_cookie",
+      "added": "2026-12-30"
     }
   ]
 }

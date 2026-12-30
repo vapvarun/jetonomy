@@ -30,7 +30,7 @@ class AuthLoginSecondFactorTest extends WP_UnitTestCase {
 			eval( 'final class Two_Factor_Core { public static bool $throw = false; public static function is_user_using_two_factor( $id ): bool { if ( self::$throw ) { throw new \RuntimeException( "boom" ); } return false; } }' );
 		}
 		if ( ! class_exists( '\BuddyNext\Auth\TwoFactorService', false ) ) {
-			eval( 'namespace BuddyNext\Auth; final class TwoFactorService { public static array $enabled = array(); public static function is_enabled( int $id ): bool { return in_array( $id, self::$enabled, true ); } public static function is_required_for( $user ): bool { return false; } }' );
+			eval( 'namespace BuddyNext\Auth; final class TwoFactorService { public static array $enabled = array(); public static bool $required = false; public static function is_enabled( int $id ): bool { return in_array( $id, self::$enabled, true ); } public static function is_required_for( $user ): bool { return self::$required; } }' );
 		}
 		// phpcs:enable Squiz.PHP.Eval.Discouraged
 	}
@@ -57,6 +57,7 @@ class AuthLoginSecondFactorTest extends WP_UnitTestCase {
 		\ITSEC_Two_Factor::$requires                     = false;
 		\Two_Factor_Core::$throw                         = false;
 		\BuddyNext\Auth\TwoFactorService::$enabled       = array();
+		\BuddyNext\Auth\TwoFactorService::$required      = false;
 		unset( $GLOBALS['simba_two_factor_authentication'], $_COOKIE[ AUTH_COOKIE ] );
 		remove_filter( 'jetonomy_app_enabled', '__return_true' );
 		remove_filter( 'wp_is_application_passwords_available', '__return_true' );
@@ -65,7 +66,7 @@ class AuthLoginSecondFactorTest extends WP_UnitTestCase {
 		parent::tear_down();
 	}
 
-	private function login( string $login, string $password, bool $app, string $ip ): \WP_REST_Response {
+	private function login( string $login, string $password, bool $app, string $ip, array $extra = [] ): \WP_REST_Response {
 		$_SERVER['REMOTE_ADDR'] = $ip;
 		$request                = new WP_REST_Request( 'POST', '/jetonomy/v1/auth/login' );
 		$request->set_body_params(
@@ -73,7 +74,7 @@ class AuthLoginSecondFactorTest extends WP_UnitTestCase {
 				'user_login'         => $login,
 				'user_password'      => $password,
 				'issue_app_password' => $app,
-			]
+			] + $extra
 		);
 		return $this->server->dispatch( $request );
 	}
@@ -314,5 +315,54 @@ class AuthLoginSecondFactorTest extends WP_UnitTestCase {
 
 		$this->assertNotEmpty( $seen, 'core re-issued the cookie on the password change' );
 		$this->assertSame( array_fill( 0, count( $seen ), false ), $seen, 'and the guard still stopped it' );
+	}
+
+	/** The site's own form sends a two-factor member to the standard login page and back to their page; never off-site. */
+	public function test_the_cookie_branch_links_a_two_factor_member_to_the_login_page(): void {
+		$user                                      = $this->member();
+		\BuddyNext\Auth\TwoFactorService::$enabled = [ $user->ID ];
+		$page                                      = home_url( '/forums/' );
+
+		$response = $this->login( $user->user_login, 'correct-password', false, '198.51.100.32', [ 'redirect_to' => $page ] );
+		$data     = $response->get_data();
+
+		$this->assertSame( 409, $response->get_status() );
+		$this->assertSame( 'jetonomy_second_factor', $data['code'] );
+		$this->assertSame( wp_login_url( $page ), $data['data']['login_url'] );
+		$this->assertStringNotContainsString( 'Use the website', $data['message'], 'the site form has its own message' );
+
+		$offsite = $this->login( $user->user_login, 'correct-password', false, '198.51.100.33', [ 'redirect_to' => 'https://evil.example/x' ] )->get_data();
+		$this->assertSame( wp_login_url(), $offsite['data']['login_url'], 'an off-site redirect_to is dropped' );
+
+		// The app branch has no login page to link: it keeps its own answer, without the URL.
+		$app = $this->login( $user->user_login, 'correct-password', true, '198.51.100.34' )->get_data();
+		$this->assertArrayNotHasKey( 'login_url', (array) $app['data'] );
+	}
+
+	/** BuddyNext lets a member whose role requires two-step but who has not enrolled in to enrol: so does the site form; the app does not. */
+	public function test_buddynext_role_rule_without_enrolment_blocks_the_app_only(): void {
+		$user                                       = $this->member();
+		\BuddyNext\Auth\TwoFactorService::$required = true;
+
+		$this->assertSame( 200, $this->login( $user->user_login, 'correct-password', false, '198.51.100.35' )->get_status(), 'site form' );
+		$this->assertSame( 409, $this->login( $user->user_login, 'correct-password', true, '198.51.100.36' )->get_status(), 'app' );
+	}
+
+	/** The site form applies core's secure_signon_cookie filter, as wp_signon() does. */
+	public function test_the_cookie_branch_applies_secure_signon_cookie(): void {
+		$user    = $this->member();
+		$schemes = [];
+		$spy     = static function ( $cookie, $expire, $expiration, $user_id, $scheme ) use ( &$schemes ) {
+			$schemes[] = $scheme;
+		};
+		add_action( 'set_auth_cookie', $spy, 10, 5 );
+
+		$this->login( $user->user_login, 'correct-password', false, '198.51.100.37' );
+		add_filter( 'secure_signon_cookie', '__return_true' );
+		$this->login( $user->user_login, 'correct-password', false, '198.51.100.38' );
+		remove_filter( 'secure_signon_cookie', '__return_true' );
+		remove_action( 'set_auth_cookie', $spy, 10 );
+
+		$this->assertSame( [ 'auth', 'secure_auth' ], $schemes );
 	}
 }
