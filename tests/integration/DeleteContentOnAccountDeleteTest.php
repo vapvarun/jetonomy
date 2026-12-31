@@ -204,6 +204,7 @@ class DeleteContentOnAccountDeleteTest extends WP_UnitTestCase {
 		$this->assertNull( Reply::find( $reply ), 'their reply is gone' );
 	}
 
+	/** @covers-existing */
 	public function test_a_confirmed_request_of_another_plugin_does_not_change_an_erase_personal_data_run(): void {
 		delete_option( 'jetonomy_settings' );
 		[ $leaver, $mine ] = $this->fixture();
@@ -238,6 +239,7 @@ class DeleteContentOnAccountDeleteTest extends WP_UnitTestCase {
 		$this->assertSame( 0, (int) Reply::find( $reply )->author_id );
 	}
 
+	/** @covers-existing */
 	public function test_removing_from_the_site_alone_keeps_the_settings_behaviour(): void {
 		delete_option( 'jetonomy_settings' );
 		[ $leaver, $mine ] = $this->fixture();

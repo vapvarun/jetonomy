@@ -134,7 +134,11 @@ class AuthLoginSecondFactorTest extends WP_UnitTestCase {
 		$this->assertCount( 0, \WP_Application_Passwords::get_user_application_passwords( $user->ID ) );
 	}
 
-	/** A valid auth cookie on the request never stands in for the typed login, on either branch. */
+	/**
+	 * A valid auth cookie on the request never stands in for the typed login, on either branch.
+	 *
+	 * @covers-existing
+	 */
 	public function test_an_auth_cookie_never_stands_in_for_the_login(): void {
 		$user                   = $this->member();
 		$_COOKIE[ AUTH_COOKIE ] = wp_generate_auth_cookie( $user->ID, time() + HOUR_IN_SECONDS, 'auth' );
@@ -195,7 +199,11 @@ class AuthLoginSecondFactorTest extends WP_UnitTestCase {
 		$this->assertSame( 0, did_action( 'set_auth_cookie' ) - $this->cookies_before, 'no auth cookie queued' );
 	}
 
-	/** Without a second factor the cookie branch still signs in, and a padded login is trimmed first. */
+	/**
+	 * Without a second factor the cookie branch still signs in, and a padded login is trimmed first.
+	 *
+	 * @covers-existing
+	 */
 	public function test_the_cookie_branch_still_signs_in_and_trims_the_login(): void {
 		$user = $this->member();
 
@@ -259,7 +267,11 @@ class AuthLoginSecondFactorTest extends WP_UnitTestCase {
 		remove_all_filters( 'jetonomy_trusted_proxies' );
 	}
 
-	/** The site's own branch fires core's wp_authenticate action (limiters and CAPTCHA plugins hook it) and clears the reset key. */
+	/**
+	 * The site's own branch fires core's wp_authenticate action (limiters and CAPTCHA plugins hook it) and clears the reset key.
+	 *
+	 * @covers-existing
+	 */
 	public function test_the_cookie_branch_fires_wp_authenticate_and_clears_the_activation_key(): void {
 		$user = $this->member();
 		global $wpdb;
@@ -348,7 +360,11 @@ class AuthLoginSecondFactorTest extends WP_UnitTestCase {
 		$this->assertSame( 409, $this->login( $user->user_login, 'correct-password', true, '198.51.100.36' )->get_status(), 'app' );
 	}
 
-	/** The site form applies core's secure_signon_cookie filter, as wp_signon() does. */
+	/**
+	 * The site form applies core's secure_signon_cookie filter, as wp_signon() does.
+	 *
+	 * @covers-existing
+	 */
 	public function test_the_cookie_branch_applies_secure_signon_cookie(): void {
 		$user    = $this->member();
 		$schemes = [];

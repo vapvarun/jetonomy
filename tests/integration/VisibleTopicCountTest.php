@@ -162,6 +162,7 @@ class VisibleTopicCountTest extends WP_UnitTestCase {
 		}
 	}
 
+	/** @covers-existing */
 	public function test_saved_list_queries_do_not_grow_with_rows(): void {
 		global $wpdb;
 		wp_set_current_user( $this->member );

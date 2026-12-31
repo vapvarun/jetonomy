@@ -14,6 +14,11 @@ use WP_UnitTestCase;
 
 class RejoinedMemberKeepsDataTest extends WP_UnitTestCase {
 
+	/**
+	 * Network only, so the single-site "fails on the old code" check cannot run it. By hand on a network it fails on 2.2.2.
+	 *
+	 * @covers-existing
+	 */
 	public function test_the_job_stops_when_the_member_is_back(): void {
 		if ( ! is_multisite() ) {
 			$this->markTestSkipped( 'Multisite only.' );

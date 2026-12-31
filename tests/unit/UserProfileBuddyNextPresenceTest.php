@@ -53,6 +53,7 @@ class UserProfileBuddyNextPresenceTest extends WP_UnitTestCase {
 	 *
 	 * @runInSeparateProcess
 	 * @preserveGlobalState disabled
+	 * @covers-existing
 	 */
 	public function test_without_can_see_the_viewer_gate_decides(): void {
 		$member  = self::factory()->user->create( array( 'role' => 'subscriber' ) );
