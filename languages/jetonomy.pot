@@ -7631,20 +7631,6 @@ msgstr ""
 msgid "Your account is waiting to be deleted, so it can't post or change anything. Cancel the deletion in Settings to use it again."
 msgstr ""
 
-#. translators: 1: date, 2: plural Topic label, lowercase, 3: plural Reply label, lowercase.
-#: includes/class-privacy.php:554
-#, php-format
-msgid "Your account will be deleted on %1$s, with everything you posted: your %2$s, %3$s, votes and files. Private messages you sent stay in the other person's conversation, from a deleted account, without the photos and files you sent in them. Until then it is paused: you can't post, and others can't see your profile or posts. Changed your mind? Choose Cancel deletion in the app's Settings or on your Edit Profile page before that date."
-msgstr ""
-
-#. translators: 1: number of days, 2: plural Topic label, lowercase, 3: plural Reply label, lowercase.
-#: includes/class-privacy.php:558
-#, php-format
-msgid "After you confirm, your account is paused and deleted %1$d day later, with everything you posted: your %2$s, %3$s, votes and files. Private messages you sent stay in the other person's conversation, from a deleted account, without the photos and files you sent in them. You can cancel any time before then in the app's Settings or on your Edit Profile page."
-msgid_plural "After you confirm, your account is paused and deleted %1$d days later, with everything you posted: your %2$s, %3$s, votes and files. Private messages you sent stay in the other person's conversation, from a deleted account, without the photos and files you sent in them. You can cancel any time before then in the app's Settings or on your Edit Profile page."
-msgstr[0] ""
-msgstr[1] ""
-
 #. translators: %s: the singular Topic label, lowercase.
 #: includes/class-privacy.php:723
 #, php-format
@@ -15835,3 +15821,17 @@ msgstr ""
 #, php-format
 msgid "Asked to delete their own account, so their %2$s and %3$s are deleted too: %1$s."
 msgstr ""
+
+#. translators: 1: date, 2: plural Topic label, lowercase, 3: plural Reply label, lowercase.
+#: includes/class-privacy.php:598
+#, php-format
+msgid "Your account will be deleted on %1$s, with everything you posted: your %2$s, %3$s, votes and files. Private messages you sent stay in the other person's conversation, from a deleted account, without the photos and files you sent in them. Until then it is paused: you can't post, and others can't see your profile or posts. You can cancel any time before that date."
+msgstr ""
+
+#. translators: 1: number of days, 2: plural Topic label, lowercase, 3: plural Reply label, lowercase.
+#: includes/class-privacy.php:602
+#, php-format
+msgid "After you confirm, your account is paused and deleted %1$d day later, with everything you posted: your %2$s, %3$s, votes and files. Private messages you sent stay in the other person's conversation, from a deleted account, without the photos and files you sent in them. You can cancel any time before then."
+msgid_plural "After you confirm, your account is paused and deleted %1$d days later, with everything you posted: your %2$s, %3$s, votes and files. Private messages you sent stay in the other person's conversation, from a deleted account, without the photos and files you sent in them. You can cancel any time before then."
+msgstr[0] ""
+msgstr[1] ""
