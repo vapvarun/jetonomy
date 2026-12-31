@@ -1494,7 +1494,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 - `c-member-block-user.17` @member #ui +long +390: the Blocked members list on the edit-profile page wraps a long name instead of cutting it with an ellipsis.
 
 ### C.member.connect-app
-**Covers:** templates/views/connect-app.php, assets/js/connect-app.js, includes/integrations/class-app-connect.php, includes/api/class-app-config-controller.php, includes/api/class-rest-auth.php
+**Covers:** templates/views/connect-app.php, assets/js/connect-app.js, includes/integrations/class-app-connect.php, includes/api/class-app-config-controller.php, includes/api/class-rest-auth.php, includes/api/class-cors.php
 **Verified:** 11e21b47 pro:05e4a11
 **What to verify:** A signed-in member opens /community/connect-app, generates an app credential, and the mobile app config endpoint returns the right base URL and features for that member; revoking the credential makes the app lose access. A guest is redirected to login and cannot read member-only config. Check 1440 and 390 widths.
 
@@ -1564,6 +1564,27 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 - `c-member-privacy-export-erase.14` @admin #cli: run `wp jetonomy privacy scan` after erasing alice -> it reports "No orphaned user data" and the DB holds no Jetonomy row for her; `wp jetonomy privacy purge-orphans` removes rows of a user deleted outside WordPress's eraser (the scan reports deleted accounts only).
 - `c-member-privacy-export-erase.15` @member #admin !refuse: as bob, open wp-admin Tools > Export Personal Data -> refused by WordPress (no access), so a member cannot export or erase anyone else's data.
 - `c-member-privacy-export-erase.16` @member_b #rest !refuse: as alice, call DELETE on bob's account or GET his export through the jetonomy REST API -> refused (403 or 404); only /users/me acts, and only on the caller.
+
+### C.member.delete-account
+**Covers:** includes/class-privacy.php, includes/admin/class-account-deletions.php
+**What to verify:** A member deletes their own account and the site owner can follow it: password or emailed link, a 7-day wait during which the account is paused and hidden, Cancel from every door (Edit Profile, email, app route, wp-admin), then a complete deletion in small background steps. Standard: Pro `docs/standards/account-deletion.md`. Check the pages at 1440 and 390.
+
+**Checks:**
+- `c-member-delete-account.1` @member #ui: Edit Profile > Delete account with the right password -> the page says the date (7 days on), what is deleted and offers Cancel deletion; one email with the date and a Cancel link arrives.
+- `c-member-delete-account.2` @member #ui !refuse: the same with a wrong password -> refused with the reason, nothing is paused; after too many tries the next one is refused for a while.
+- `c-member-delete-account.3` @member #ui #email: choose "I don't know my password" -> a confirmation email arrives; opened signed out, or as someone else, it asks to sign in and changes nothing; opened as the member it starts the wait.
+- `c-member-delete-account.4` @admin #ui #rest !refuse: an administrator asks to delete their own account -> refused, and an administrator is never paused.
+- `c-member-delete-account.5` @member #ui #rest !refuse +paused: while paused, post, reply, vote, follow and edit the profile -> each is refused; reading, signing out and Cancel still work.
+- `c-member-delete-account.6` @guest @member_b #ui #rest +paused card:10649231164: while paused, look for the member's topics and replies in lists, search (topics and replies), profile, leaderboard, other members' Replies and Votes tabs and the sitemap -> their content and topic titles are not there, and counts match the rows.
+- `c-member-delete-account.7` @member #ui #email +paused card:10649230648: while paused, someone mentions and replies to the member, sends a private message, awards a badge, and the digest runs -> no bell, email or push; after Cancel a new mention arrives.
+- `c-member-delete-account.8` @member #email #ui +390 card:10649231304: open the Cancel link in the email, with and without BuddyNext active -> a page with the date and one button; opening it changes nothing; the button cancels, content is back and one "cancelled" email arrives. Signed out, it goes to login and comes back.
+- `c-member-delete-account.9` @member #ui #rest: Cancel from Edit Profile and from `POST /account/delete/cancel` -> the account is back to normal; a second Cancel says there is nothing to cancel.
+- `c-member-delete-account.10` @admin #admin card:10649231439: Users > Deletion pending -> only paused members with their date and Cancel deletion; the counts of other plugins on that screen do not change.
+- `c-member-delete-account.11` @admin #admin card:10649231439: Users > Delete for a member who asked, for one who did not, and for both together -> the note says what happens to the topics and replies of each, naming those who asked; the deletion then runs at once.
+- `c-member-delete-account.12` @admin #cli +many: the wait ends for a member with 2,000 topics and 6,000 replies -> Action Scheduler deletes in small steps, one pending job at a time; replies under their topics go, private messages stay from a deleted account, the user is gone and `wp jetonomy privacy scan` is clean.
+- `c-member-delete-account.13` @admin #cli card:10649230811: switch Jetonomy off, let the date pass, let another plugin's runner fail the job, and switch on again after 8 and after 60 days -> the deletion is queued again and ends; old notices are not sent late.
+- `c-member-delete-account.14` @admin #admin #cli card:10649231039: make a step fail three times -> the member stays under Deletion pending and the log says to delete the user in Users, which finishes it; Tools > Erase Personal Data during the wait deletes nothing and names the date.
+- `c-member-delete-account.15` @member #ui: a member who owns a space deletes their account -> the space passes to another admin, or is archived when nobody is left.
 
 ### C.anon.sitemap
 **Covers:** includes/seo/class-sitemap.php, includes/seo/class-sitemap-emitter.php
