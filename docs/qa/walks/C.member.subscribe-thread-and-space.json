@@ -83,6 +83,14 @@
     "c-member-subscribe-thread-and-space.19": {
       "result": "pass",
       "evidence": "Roster removal: after bob left Partner Program his follow of space 41 vanished from GET /subscriptions. Rule admission: with a 'role: subscriber' access rule on Partner Program (no roster row), bob followed space 41 and bookmarked topic 19774 and both showed in GET /subscriptions and /bookmarks; deleting the rule hid both again. A trashed followed topic reads 'No longer available' (see .17)."
+    },
+    "c-member-subscribe-thread-and-space.20": {
+      "result": "pass",
+      "evidence": "2.2.3 walk at 431093d0 / 303f349f: Bell turns to Following, survives reload, card still opens the space."
+    },
+    "c-member-subscribe-thread-and-space.21": {
+      "result": "pass",
+      "evidence": "2.2.3 walk at 431093d0 / 303f349f: Double and triple click: one POST, Following."
     }
   },
   "proposed_checks": [],

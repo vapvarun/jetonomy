@@ -1,0 +1,87 @@
+{
+  "journey": "C.member.delete-account",
+  "free": "431093d0",
+  "pro": "303f349f",
+  "walked_at": "2026-12-31T17:00:00Z",
+  "walker": "Plugin QA (Claude), 2.2.3",
+  "env": {
+    "mode": "combo",
+    "site": "own Docker site, WordPress 7.2, PHP 8.5",
+    "themes": [
+      "buddyx"
+    ],
+    "viewports": [
+      1440,
+      390
+    ],
+    "schemes": [
+      "light",
+      "dark"
+    ],
+    "browser": "Chrome DevTools MCP, REST and wp-cli",
+    "locale": "en_US"
+  },
+  "proposed_checks": [],
+  "checks": {
+    "c-member-delete-account.1": {
+      "result": "pass",
+      "evidence": "Walked at 95c0f664 / 35c1f93, carried over. Edit Profile form with the right password: page gives the date, what is deleted and Cancel; one mail with the date and link."
+    },
+    "c-member-delete-account.2": {
+      "result": "pass",
+      "evidence": "Walked at 95c0f664 / 35c1f93, carried over. Wrong password refused with the reason, nothing paused; repeated tries refused for a while."
+    },
+    "c-member-delete-account.3": {
+      "result": "pass",
+      "evidence": "Walked at 95c0f664 / 35c1f93, carried over. Mail link opened signed out and as another member changes nothing; as the member it starts the wait."
+    },
+    "c-member-delete-account.4": {
+      "result": "pass",
+      "evidence": "Walked at 95c0f664 / 35c1f93, carried over. Administrator refused in the page and by REST."
+    },
+    "c-member-delete-account.5": {
+      "result": "pass",
+      "evidence": "Walked at 95c0f664 / 35c1f93, carried over. Writes refused while paused; reading and Cancel work."
+    },
+    "c-member-delete-account.6": {
+      "result": "fail",
+      "evidence": "Topics, replies, titles in search, profile tabs and leaderboard are hidden. The topic count of a space still includes the waiting member (says 5, lists 1): card 10649274104. Walk again after that fix."
+    },
+    "c-member-delete-account.7": {
+      "result": "pass",
+      "evidence": "No bell, mail or push while paused; after Cancel a new mention arrives."
+    },
+    "c-member-delete-account.8": {
+      "result": "pass",
+      "evidence": "Cancel link with and without BuddyNext, signed out and in, 390: page with date and one button; opening changes nothing; button cancels, one mail."
+    },
+    "c-member-delete-account.9": {
+      "result": "pass",
+      "evidence": "Walked at 95c0f664 / 35c1f93, carried over. Cancel from Edit Profile and REST; a second Cancel says there is nothing to cancel."
+    },
+    "c-member-delete-account.10": {
+      "result": "pass",
+      "evidence": "Users > Deletion pending lists only paused members with date and Cancel."
+    },
+    "c-member-delete-account.11": {
+      "result": "pass",
+      "evidence": "Users > Delete for one who asked, one who did not, and both: note names who asked; runs at once."
+    },
+    "c-member-delete-account.12": {
+      "result": "pass",
+      "evidence": "Walked at 95c0f664 / 35c1f93, carried over. Bulk member deleted in small steps, one pending job at a time; user gone."
+    },
+    "c-member-delete-account.13": {
+      "result": "pass",
+      "evidence": "Plugin off past the date, other runner failing the job, on again: queued again and ends, no late notices."
+    },
+    "c-member-delete-account.14": {
+      "result": "pass",
+      "evidence": "Step failing three times keeps the member in Deletion pending with the log text; Erase Personal Data during the wait deletes nothing and names the date."
+    },
+    "c-member-delete-account.15": {
+      "result": "pass",
+      "evidence": "Walked at 95c0f664 / 35c1f93, carried over. Space owner deletes their account: the space passes on as described."
+    }
+  }
+}

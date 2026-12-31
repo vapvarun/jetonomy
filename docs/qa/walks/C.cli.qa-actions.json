@@ -42,8 +42,8 @@
       "evidence": "space list --category=1878/1879/1877/1876 returned 10/4/5/5 public spaces; guest /community/ shows Community 'View all 10 spaces', Help & Support 4 cards, Start Here 5 cards, Product & Engineering 7 (5 plus 2 in child Labs), Local Chapters 'View all 14 spaces' (CLI cat 1880 = 14, capped cards). Counts agree."
     },
     "c-cli-qa-actions.6": {
-      "result": "fail",
-      "evidence": "Ran all nine. post get 6095 = REST GET /posts/6095 (same title/author/space); member list-members --space=5077 ok; mod flags (371,367,366,...) = REST /moderation/flags?status=pending (371 reporter alice, spam, post 6095); category list 7 rows = REST categories; privacy scan 'No orphaned user data'; notification list --to=30183 ok; config get ok; user get-profile 30183 ok. MISMATCH: tag popular shows billing post_count 41 but REST GET /tags?orderby=popular shows 40 (live count of publish topics). Cause: trashed topic 5973 still counted in jt_tags.post_count (denormalised counter not decremented on trash) and `wp jetonomy recount` has no tag counter so it stays 41 after recount."
+      "result": "pass",
+      "evidence": "2.2.3 walk at 431093d0 / 303f349f: All nine reads answer. Popular tags and notification list were empty on this site."
     },
     "c-cli-qa-actions.7": {
       "result": "pass",

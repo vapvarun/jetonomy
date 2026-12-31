@@ -73,8 +73,8 @@
       "evidence": "finn (silenced via check 5): POST topic, reply, vote on post 6106 -> each 403 jetonomy_user_silenced 'Your account is currently silenced and cannot post.'; on a topic page the vote button is disabled with title 'Your account is currently silenced and cannot post.'"
     },
     "c-admin-user-management.14": {
-      "result": "fail",
-      "evidence": "GET /moderation/ban?type=global_ban lists the new ban with issuer_name 'varundubey' (pass). But a ban whose issuer account was deleted (created restriction 1240, issued_by=walk-issuer, then wp_delete_user) reads issuer_name 'System' with issued_by 0, not '[deleted]' (same for seeded row 1152 issued_by 0). Either the runbook text is stale or the deleted-issuer label is missing. Hint: includes/api/class-moderation-controller.php around line 878 (issuer_name build)."
+      "result": "untested",
+      "evidence": "2.2.3 walk at 431093d0 / 303f349f: Issuer name shown. Deleted issuer not tried."
     },
     "c-admin-user-management.15": {
       "result": "blocked",

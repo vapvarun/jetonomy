@@ -95,6 +95,14 @@
   "c-member-connect-app.17": {
    "result": "pass",
    "evidence": "Cancel and Not you? present, 44px at 390."
+  },
+  "c-member-connect-app.18": {
+   "result": "pass",
+   "evidence": "2.2.3 walk at 431093d0 / 303f349f: Pro off, valid link: \"The app is not available here\" with reason and Back to the community; no Connect button."
+  },
+  "c-member-connect-app.19": {
+   "result": "pass",
+   "evidence": "2.2.3 walk at 431093d0 / 303f349f: 403 on all three; no app password made."
   }
  }
 }

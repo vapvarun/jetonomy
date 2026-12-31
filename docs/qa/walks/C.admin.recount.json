@@ -69,8 +69,8 @@
       "evidence": "Site has about 349 topics, not 2000. Observed only that the button became disabled and showed 'Recounting...' during the run."
     },
     "c-admin-recount.13": {
-      "result": "fail",
-      "evidence": "Double-clicking Recount quickly opens two Confirm modals (confirmButtons=2). I confirmed one: the button went disabled with 'Recounting...' and the run finished correctly (counters right, no double effect observed). The second confirm was lost on reload, so whether the second would have run again was not tested. The modal stage does not ignore the second click."
+      "result": "pass",
+      "evidence": "2.2.3 walk at 431093d0 / 303f349f: Double click sends one request."
     },
     "c-admin-recount.14": {
       "result": "pass",
