@@ -38,6 +38,8 @@ $member_spaces     = array_filter(
 	)
 );
 
+\Jetonomy\Models\Post::warm_hidden_counts( array_merge( $privileged_ids, $member_ids ), $user_id );
+
 // Warm role-label cache for the privileged list so each card row gets
 // its admin / mod pill in O(1).
 if ( ! empty( $privileged_spaces ) ) {
@@ -123,7 +125,7 @@ $crumbs = array(
 								<?php endif; ?>
 								<p class="jt-space-card-meta">
 									<?php
-									echo esc_html( \Jetonomy\count_label( (int) $sp->post_count, 'topic' ) );
+									echo esc_html( \Jetonomy\count_label( \Jetonomy\Models\Space::visible_post_count( $sp ), 'topic' ) );
 									?>
 									·
 									<?php
@@ -175,7 +177,7 @@ $crumbs = array(
 								<?php endif; ?>
 								<p class="jt-space-card-meta">
 									<?php
-									echo esc_html( \Jetonomy\count_label( (int) $sp->post_count, 'topic' ) );
+									echo esc_html( \Jetonomy\count_label( \Jetonomy\Models\Space::visible_post_count( $sp ), 'topic' ) );
 									?>
 									·
 									<?php

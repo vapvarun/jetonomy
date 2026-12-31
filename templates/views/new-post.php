@@ -216,7 +216,7 @@ if ( function_exists( 'wp_interactivity_state' ) ) {
 				// Prefill the tags field when arriving from a tag page's
 				// "Start a discussion tagged #x" CTA (?tag=slug). Tag pages are
 				// otherwise a browse dead-end with no contribution path.
-				'tags_value'        => isset( $_GET['tag'] ) ? sanitize_text_field( wp_unslash( $_GET['tag'] ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only prefill, no state change.
+				'tags_value'        => isset( $_GET['tag'] ) ? (string) ( \Jetonomy\Models\Tag::find_by_slug( sanitize_title( wp_unslash( $_GET['tag'] ) ) )->name ?? sanitize_text_field( wp_unslash( $_GET['tag'] ) ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only prefill, no state change.
 				'show_prefix'       => true,
 				'show_private'      => true,
 				'show_scheduler'    => true,

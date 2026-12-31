@@ -32,6 +32,8 @@ No additional configuration is required to go live.
 
 ## Starting a Conversation
 
+**Who can start one:** members at Trust Level 1 or higher, plus administrators and moderators. A newer member sees no **New** or **Message** button. Messages tells them what is still needed in your site's own numbers, for example "You can start conversations after 5 posts and 3 active days." You set those numbers in **Jetonomy → Settings → Permissions**, under Level 1.
+
 Members start a new conversation in two ways:
 
 - Click **New Message** from the Messages inbox at `/community/messages/`.
@@ -45,7 +47,7 @@ For group conversations, members add multiple recipients before sending. The gro
 
 A conversation is either **direct** (1:1) or a **group** with multiple participants. Add several recipients in the composer to start a group thread, and every participant sees the same shared history.
 
-Group threads keep a complete record. When a member leaves a group, their past messages stay in place attributed to them with a "left the conversation" note - Jetonomy does not delete the messages, so the thread always reads coherently. Creating a direct message to someone you already have a 1:1 thread with reuses that existing thread instead of starting a duplicate.
+Group threads keep a complete record. When a member leaves a group, their past messages stay in place attributed to them with a "left the conversation" note - Jetonomy does not delete the messages, so the thread always reads coherently. When a member's account is deleted, by them or by the site owner, the messages they sent stay in the other person's conversation, shown as from a deleted account, without any photos or files of theirs they linked in them (their uploads go with the account). Creating a direct message to someone you already have a 1:1 thread with reuses that existing thread instead of starting a duplicate.
 
 ## Archive, Leave, and Mute
 

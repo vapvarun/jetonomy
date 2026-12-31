@@ -59,6 +59,7 @@ Displays a list of the most recent published posts across your community or with
 | `count` | int | `5` | Number of posts to display |
 | `space_id` | int or slug | `0` | Restrict to a space, by numeric ID or slug. `0` = all spaces. An ID or slug that matches no space shows a notice to editors |
 | `sort` | string | `latest` | `latest` for newest first. Any other value, such as `votes`, sorts by vote score |
+| `faces` | string | `no` | `yes` shows each author's photo and marks answered topics |
 
 ```
 [jetonomy_recent_posts count="5" space_id="3" sort="votes"]
@@ -97,6 +98,7 @@ Displays a list of public, active spaces, ordered by post count.
 |-----------|------|---------|-------------|
 | `count` | int | `6` | Number of spaces to display |
 | `category_id` | int | `0` | Filter by category. `0` = all categories |
+| `columns` | int | `0` | The most columns, 1 to 4. `0` = as many as fit |
 
 ```
 [jetonomy_spaces count="6" category_id="2"]
@@ -277,6 +279,7 @@ Renders a live post feed from a selected space or all spaces.
 | `count` | number | `5` | Posts to show |
 | `spaceId` | number | `0` | Space ID (0 = all spaces) |
 | `sort` | string | `latest` | Set in the editor's **Sort** control: **Latest** (`latest`) or **Top voted** (`top`) |
+| `showFaces` | boolean | `false` | Show each author's photo and mark answered topics |
 | `showHeader` | boolean | `false` | Render a space header above the feed |
 | `title` | string | `''` | Custom title when `showHeader` is on |
 
@@ -304,6 +307,7 @@ Renders a list of community spaces. Supports category filtering.
 |-----------|------|---------|-------------|
 | `count` | number | `6` | Spaces to show |
 | `categoryId` | number | `0` | Filter by category (0 = all) |
+| `columns` | number | `0` | The most columns, 1 to 4 (0 = as many as fit) |
 
 ### `jetonomy/leaderboard`
 
@@ -314,6 +318,9 @@ Renders a leaderboard of top community members by reputation.
 | Attribute | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `count` | number | `10` | Members to show |
+| `period` | string | `all` | `all`, `month` or `week` |
+| `showHeader` | boolean | `false` | Show a title with a link to the full leaderboard |
+| `title` | string | `''` | Your own title when `showHeader` is on |
 
 ---
 

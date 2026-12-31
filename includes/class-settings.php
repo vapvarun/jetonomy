@@ -161,6 +161,7 @@ class Settings {
 			'terms_url'                     => $s( 'general', 'string', $url ),
 			'privacy_url'                   => $s( 'general', 'string', $url ),
 			'support_url'                   => $s( 'general', 'string', $url ),
+			'abuse_contact_email'           => $s( 'general', 'string' ),
 			'posts_per_page'                => $s( 'general', 'integer', $int( 1, 100 ) ),
 			'activity_log_retention_days'   => $s( 'general', 'integer', $int( 1, 3650 ) + array( 'confirm' => true ) ), // Lower prunes older activity.
 			'replies_per_page'              => $s( 'general', 'integer', $int( 1, 100 ) ),
@@ -902,11 +903,13 @@ class Settings {
 				delete_option( 'jetonomy_old_base_slug' );
 			}
 			$clean['base_slug']       = $new_slug;
-			$clean['community_title'] = sanitize_text_field( $input['community_title'] ?? __( 'Community', 'jetonomy' ) );
+			$clean['community_title'] = sanitize_text_field( $input['community_title'] ?? '' );
 			// Mobile app EULA screen (Apple Guideline 1.2) reads these via /app/config.
 			$clean['terms_url']   = self::url_setting( $input, $clean, 'terms_url', __( 'Terms of Service URL', 'jetonomy' ) );
 			$clean['privacy_url'] = self::url_setting( $input, $clean, 'privacy_url', __( 'Privacy Policy URL', 'jetonomy' ) );
 			$clean['support_url'] = self::url_setting( $input, $clean, 'support_url', __( 'Support URL', 'jetonomy' ) );
+			// Public in the app's "Report abuse" row (Apple 1.2). Empty hides the row; never the admin's address.
+			$clean['abuse_contact_email'] = self::email_setting( $input, $clean, 'abuse_contact_email', __( 'Abuse contact email', 'jetonomy' ) );
 			// Product-noun label overrides (singular / plural). Empty = keep the
 			// default. One loop over every renamable noun so the save side cannot
 			// drift from the Terminology settings block that renders them.

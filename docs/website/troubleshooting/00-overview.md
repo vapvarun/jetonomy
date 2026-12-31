@@ -126,7 +126,7 @@ Common to all of them: access rules are evaluated when the member loads the spac
 
 ## Pro features are not available
 
-The licence never turns a Pro feature off: it controls updates only. Check that the feature's extension is switched on.
+The license never turns a Pro feature on your site off; only updates and the mobile app need it. Check that the feature's extension is switched on.
 
 Extensions are switched on one by one at **Jetonomy -> Extensions**. If an enabled feature is still missing, check that Jetonomy Pro is active and that its version matches Jetonomy.
 

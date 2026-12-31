@@ -144,8 +144,20 @@
       "evidence": "390px: Post Topic and Post Reply (36-reply topic) are above the bottom tab bar (tabs top 784) after scrollIntoView and after focus, elementFromPoint returns the button; at 1440 no extra bottom gap"
     },
     "c-member-post-create.32": {
-      "result": "fail",
-      "evidence": "390px New Topic page: the active bottom-tab '+' is blue on the blue bubble, nearly invisible (svg rgb ~28,114,211 on rgb 25,100,185). assets/css/jetonomy.css:3162 '.jt-mobile-tab.active svg' overrides 3160 '.jt-mobile-tab--primary.active svg { color: inherit }'"
+      "result": "pass",
+      "evidence": "2.2.3 walk at 431093d0 / 303f349f: 390: white + on the dark red bubble in the active New tab. Hover not checked."
+    },
+    "c-member-post-create.30": {
+      "result": "pass",
+      "evidence": "2.2.3 walk at 431093d0 / 303f349f: type=discussion in a Q&A space is stored and returned as question."
+    },
+    "c-member-post-create.31": {
+      "result": "pass",
+      "evidence": "2.2.3 walk at 431093d0 / 303f349f: Same id twice, in the body and as header: 201 then 200, same topic."
+    },
+    "c-member-post-create.33": {
+      "result": "pass",
+      "evidence": "2.2.3 walk at 431093d0 / 303f349f: Same title at the same moment: same-moment and same-moment-1, each opens."
     }
   }
 }

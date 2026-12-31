@@ -69,11 +69,16 @@ class Media_Library {
 		// on /wp/v2/media requests.
 		add_filter( 'rest_attachment_query', array( $this, 'hide_community_media_from_rest_list' ) );
 		add_filter( 'rest_prepare_attachment', array( $this, 'hide_community_media_from_rest_item' ), 10, 2 );
+		// Before core's redirect_canonical() (10).
+		add_action( 'template_redirect', array( $this, 'hide_community_media_page' ), 1 );
+		add_filter( 'oembed_request_post_id', array( $this, 'hide_community_media_from_oembed' ) );
+		add_filter( 'xmlrpc_prepare_media_item', array( $this, 'hide_community_media_from_xmlrpc' ), 10, 2 );
 
 		if ( ! is_admin() ) {
 			return;
 		}
 		add_filter( 'ajax_query_attachments_args', array( $this, 'filter_grid_query' ) );
+		add_filter( 'wp_prepare_attachment_for_js', array( $this, 'hide_community_media_from_js' ), 10, 2 );
 		add_action( 'pre_get_posts', array( $this, 'filter_list_query' ) );
 		add_action( 'restrict_manage_posts', array( $this, 'render_list_filter' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_grid_filter' ) );
@@ -84,14 +89,14 @@ class Media_Library {
 	}
 
 	/**
-	 * Leave community uploads out of GET /wp/v2/media for anyone who cannot
-	 * manage media. Members reach a file only through the topic that embeds it.
+	 * Leave community uploads out of GET /wp/v2/media for anyone who cannot edit
+	 * other people's media. Members reach a file only through the topic that embeds it.
 	 *
 	 * @param array $args WP_Query arguments for the attachment collection.
 	 * @return array
 	 */
 	public function hide_community_media_from_rest_list( array $args ): array {
-		if ( current_user_can( 'upload_files' ) ) {
+		if ( current_user_can( 'edit_others_posts' ) ) {
 			return $args;
 		}
 		$meta_query         = isset( $args['meta_query'] ) && is_array( $args['meta_query'] ) ? $args['meta_query'] : array(); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
@@ -105,14 +110,14 @@ class Media_Library {
 
 	/**
 	 * Answer GET /wp/v2/media/{id} for a community upload as "not found" to
-	 * anyone who cannot manage media, matching the list above.
+	 * anyone who cannot edit that file.
 	 *
 	 * @param \WP_REST_Response $response Prepared attachment.
 	 * @param \WP_Post          $post     Attachment.
 	 * @return \WP_REST_Response
 	 */
 	public function hide_community_media_from_rest_item( $response, $post ) {
-		if ( current_user_can( 'upload_files' ) || ! get_post_meta( (int) $post->ID, self::META_FLAG, true ) ) {
+		if ( ! self::is_hidden( (int) $post->ID ) ) {
 			return $response;
 		}
 		return new \WP_REST_Response(
@@ -123,6 +128,71 @@ class Media_Library {
 			),
 			404
 		);
+	}
+
+	/**
+	 * Whether this is a community upload the viewer may not edit: they get "not found" for it.
+	 *
+	 * @param int $attachment_id Post id, any type.
+	 */
+	private static function is_hidden( int $attachment_id ): bool {
+		return 'attachment' === get_post_type( $attachment_id )
+			&& get_post_meta( $attachment_id, self::META_FLAG, true )
+			&& ! current_user_can( 'edit_post', $attachment_id );
+	}
+
+	/**
+	 * Answer a community upload's attachment page as "not found", like the REST item above.
+	 *
+	 * @since 2.2.3
+	 */
+	public function hide_community_media_page(): void {
+		$object = get_queried_object();
+		if ( ! $object instanceof \WP_Post || ! self::is_hidden( (int) $object->ID ) ) {
+			return;
+		}
+		global $wp_query;
+		$wp_query->set_404();
+		$wp_query->post  = null; // set_404() keeps the loaded file for the theme's loop.
+		$wp_query->posts = array();
+		status_header( 404 );
+		nocache_headers();
+		remove_action( 'template_redirect', 'redirect_canonical' ); // On a 404 it looks the id up again and redirects.
+	}
+
+	/**
+	 * Leave community uploads out of core's oEmbed answers.
+	 *
+	 * @since 2.2.3
+	 * @param int $post_id Post id core found for the URL.
+	 * @return int 0 when the viewer may not see it.
+	 */
+	public function hide_community_media_from_oembed( $post_id ): int {
+		return self::is_hidden( (int) $post_id ) ? 0 : (int) $post_id;
+	}
+
+	/**
+	 * Same rule for the media window (admin-ajax list and single file).
+	 *
+	 * @since 2.2.3
+	 * @param array    $response Prepared attachment.
+	 * @param \WP_Post $post     Attachment.
+	 * @return array Empty when hidden: core then leaves the file out.
+	 */
+	public function hide_community_media_from_js( $response, $post ): array {
+		return self::is_hidden( (int) $post->ID ) ? array() : (array) $response;
+	}
+
+	/**
+	 * Same rule for XML-RPC (wp.getMediaLibrary, wp.getMediaItem).
+	 *
+	 * @since 2.2.3
+	 * @param array    $item Prepared media item.
+	 * @param \WP_Post $post Attachment.
+	 * @return array Empty when hidden.
+	 */
+	public function hide_community_media_from_xmlrpc( $item, $post ): array {
+		return self::is_hidden( (int) $post->ID ) ? array() : (array) $item;
 	}
 
 	/**
@@ -300,7 +370,7 @@ class Media_Library {
 	 * @param int $attachment_id Candidate attachment.
 	 * @return bool True when referenced (or when we cannot be sure).
 	 */
-	private static function is_referenced( int $attachment_id ): bool {
+	public static function is_referenced( int $attachment_id ): bool {
 		$url  = (string) wp_get_attachment_url( $attachment_id );
 		$file = (string) get_post_meta( $attachment_id, '_wp_attached_file', true );
 
@@ -489,6 +559,9 @@ class Media_Library {
 	 * Whether the owner has opted to see community uploads on this request.
 	 */
 	private function show_community(): bool {
+		if ( ! current_user_can( 'edit_others_posts' ) ) {
+			return false;
+		}
 		// Read-only view toggle; nonce not required. The list-view dropdown
 		// submits via GET (takes precedence); the grid-view dropdown persists a
 		// cookie (admin-ajax query-attachments requests carry no GET params).
@@ -566,7 +639,7 @@ class Media_Library {
 	 * @param string $post_type Current screen post type.
 	 */
 	public function render_list_filter( $post_type ): void {
-		if ( 'attachment' !== $post_type ) {
+		if ( 'attachment' !== $post_type || ! current_user_can( 'edit_others_posts' ) ) {
 			return;
 		}
 		$show = $this->show_community();
@@ -589,7 +662,7 @@ class Media_Library {
 	 * @param string $hook Current admin page hook.
 	 */
 	public function enqueue_grid_filter( $hook ): void {
-		if ( 'upload.php' !== $hook ) {
+		if ( 'upload.php' !== $hook || ! current_user_can( 'edit_others_posts' ) ) {
 			return;
 		}
 		// Grid is the default; only the list view already has the dropdown.

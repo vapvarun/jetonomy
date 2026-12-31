@@ -10,7 +10,7 @@ Jetonomy communities have a native **iOS and Android app**. Your members get a r
 
 A native iOS and Android app for Jetonomy is in testing. It is not in the App Store or Google Play yet.
 
-> **The app is part of Jetonomy Pro.** It works on a site running Jetonomy Pro with a valid licence. On a site running only Jetonomy Free, or when the Pro licence is missing or expired, the app tells members it is not available for this community, and they keep using the website. There is no grace period: renew the licence and the app works again straight away.
+> **The app is part of Jetonomy Pro.** It works on a site running Jetonomy Pro with a valid licence. On a site running only Jetonomy Free, or when the Pro licence is missing or expired, the app tells members it is not available for this community, and they keep using the website. The app stays on for 7 days after the licence's expiry date, so a renewal has time to reach your site. After you renew, it comes back within about an hour.
 
 > **Requires Jetonomy 1.6.0 or newer** for the per-site branding endpoint (`/app/config`). Older sites still work with default styling.
 

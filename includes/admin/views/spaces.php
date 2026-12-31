@@ -64,10 +64,7 @@ $action_param = sanitize_text_field( $_GET['action'] ?? 'list' );
 						}
 						?>
 						<select id="space-type">
-							<option value="forum" <?php selected( $default_new_space, 'forum' ); ?>><?php esc_html_e( 'Forum', 'jetonomy' ); ?></option>
-							<option value="qa" <?php selected( $default_new_space, 'qa' ); ?>><?php esc_html_e( 'Q&A', 'jetonomy' ); ?></option>
-							<option value="ideas" <?php selected( $default_new_space, 'ideas' ); ?>><?php esc_html_e( 'Ideas', 'jetonomy' ); ?></option>
-							<option value="feed" <?php selected( $default_new_space, 'feed' ); ?>><?php esc_html_e( 'Feed', 'jetonomy' ); ?></option>
+							<?php \Jetonomy\space_type_options( $default_new_space ); ?>
 						</select>
 						<p class="description"><?php /* translators: %s: space label (e.g. "Space"). */ echo esc_html( sprintf( __( 'Default comes from Settings → General → Default %s Type.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'space' ) ) ); ?></p>
 					</td>
@@ -76,7 +73,7 @@ $action_param = sanitize_text_field( $_GET['action'] ?? 'list' );
 					<th scope="row"><label for="space-visibility"><?php esc_html_e( 'Visibility', 'jetonomy' ); ?></label></th>
 					<td>
 						<select id="space-visibility">
-							<?php \Jetonomy\space_visibility_options( '', false ); ?>
+							<?php \Jetonomy\space_visibility_options(); ?>
 						</select>
 					</td>
 				</tr>
@@ -84,9 +81,7 @@ $action_param = sanitize_text_field( $_GET['action'] ?? 'list' );
 					<th scope="row"><label for="space-join-policy"><?php esc_html_e( 'Join Policy', 'jetonomy' ); ?></label></th>
 					<td>
 						<select id="space-join-policy">
-							<option value="open"><?php esc_html_e( 'Open', 'jetonomy' ); ?></option>
-							<option value="approval"><?php esc_html_e( 'Requires Approval', 'jetonomy' ); ?></option>
-							<option value="invite"><?php esc_html_e( 'Invite Only', 'jetonomy' ); ?></option>
+							<?php \Jetonomy\space_join_policy_options(); ?>
 						</select>
 					</td>
 				</tr>
@@ -94,9 +89,7 @@ $action_param = sanitize_text_field( $_GET['action'] ?? 'list' );
 					<th scope="row"><label for="space-status"><?php esc_html_e( 'Status', 'jetonomy' ); ?></label></th>
 					<td>
 						<select id="space-status">
-							<option value="active"><?php esc_html_e( 'Active', 'jetonomy' ); ?></option>
-							<option value="archived"><?php esc_html_e( 'Archived', 'jetonomy' ); ?></option>
-							<option value="locked"><?php esc_html_e( 'Locked', 'jetonomy' ); ?></option>
+							<?php \Jetonomy\space_status_options(); ?>
 						</select>
 					</td>
 				</tr>

@@ -38,9 +38,11 @@ Below the header, four stats appear at a glance:
 | Stat | What it shows |
 |------|---------------|
 | Reputation | Total reputation score earned |
-| Posts | Number of published topics |
-| Replies | Number of published replies |
+| Posts | Number of published topics you can read |
+| Replies | Number of published replies you can see |
 | Trust Level | Current trust level badge and name |
+
+The two numbers match the lists under them, so a visitor may see lower numbers than the member does. Private topics and topics in spaces you cannot open are left out, and anonymous ones are never counted. Reputation counts all of a member's work, private and anonymous included.
 
 The trust level badge uses the same color coding as it does on reply cards - grey for TL0, scaling up to gold for TL5.
 
@@ -106,13 +108,13 @@ Keeping the two separate means a community can show real names in bylines while 
 
 ## Deleting Your Account (1.8.0+)
 
-Members can delete their own account from the mobile app or the REST API (`DELETE /users/me`). There is no web front-end button for this yet - it is available through the app and the API only.
+Members can delete their own account from the mobile app, from **Delete account** at the bottom of their Edit Profile page on the website, or the REST API (`POST /account/delete`, or `DELETE /users/me` for older app builds).
 
-**The member confirms by email.** Since 2.2.2, asking to delete the account sends the member an email with a confirmation link, the standard WordPress personal-data request. Nothing is deleted until they open it. Then their personal data is erased and the account is deleted straight away, without waiting for the site owner.
+**The member confirms with their password.** Delete account first shows what is deleted and when, then asks for the account password. A correct password starts the wait at once. Members who don't know a password (they signed up with Google or Apple, or forgot it) choose **I don't know my password**: Jetonomy emails a confirmation link, the standard WordPress personal-data request, and opening it starts the wait. While that link waits, the member can still enter the password instead, or cancel. If the site owner already confirmed an erasure request for the member, the link is not offered: the member uses the password or asks the site owner, and a member's Cancel gives the owner's request back as it was. Password tries and link requests are each limited per member.
 
-**Deleting the account does not delete the member's posts by default.** Their topics and replies stay in place, reassigned to an anonymous "Deleted account" author, so discussions other members took part in stay readable. If the site owner set erasure to delete content (Settings > General), the topics and replies are deleted instead.
+**Then a 7-day wait, with Cancel** (since 2.2.3). Confirming pauses the account: the member can't post, and other members can't see their profile, topics or replies. An email with a Cancel link, the app's Settings and the Edit Profile page show the date the deleting starts, and **Cancel deletion** restores everything until that date. Cancel is in the app's Settings, at the top of the member's Edit Profile page on the website, and in wp-admin under **Users > Deletion pending** (the site owner's list of paused accounts, with the date each one is deleted). When the account is deleted, the member's community uploads go with it, and any site posts, pages or products they wrote pass to the first site administrator. The site owner can change the wait with the `jetonomy_account_delete_wait` filter.
 
-Either way the deletion is permanent and cannot be undone from the community front end. Two further guards apply: the route refuses to delete a user who holds `manage_options` (an administrator has to be removed through WordPress itself), and it is rate limited to 5 attempts per hour per IP.
+**After the wait, everything they posted is deleted** - topics (with the replies other members wrote under them), replies, votes, bookmarks, notifications, activity, the private messages they sent (Jetonomy Pro) and their files - in small background steps, and then the account. It cannot be undone after that. Two further guards apply: the route refuses to delete a user who holds `manage_options` (an administrator has to be removed through WordPress itself), and it is rate limited per member: 5 password tries and 3 emailed links an hour.
 
 ## Embedding Profiles on a Page
 

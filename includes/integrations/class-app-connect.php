@@ -334,6 +334,9 @@ class App_Connect {
 			'twofactor'               => false,
 			'register'                => (bool) get_option( 'users_can_register' ),
 			'app_passwords_available' => wp_is_application_passwords_available(),
+			// Whether the app's password form can work: the route's own conditions (the app is on, and the site is on
+			// https so core issues Application Passwords). Otherwise the app would show a form that only answers 403.
+			'password'                => \Jetonomy\app_enabled() && wp_is_application_passwords_available(),
 			'connect_url'             => (string) $bridge['connect_url'],
 			'connect_schemes'         => (array) $bridge['connect_schemes'],
 		);

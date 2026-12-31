@@ -1,6 +1,6 @@
 <?php
 /**
- * The mobile app needs Jetonomy Pro with a valid licence, no grace period.
+ * The mobile app needs Jetonomy Pro with a valid licence.
  *
  * @package Jetonomy\Tests\Pro
  */
@@ -12,6 +12,8 @@ use WP_UnitTestCase;
 /**
  * Owner, 2026-12-20: the app is on only while Pro is active and its licence is valid. Pro's features keep working
  * without a licence; the app is the separate layer. Every app-credential door reads \Jetonomy\app_enabled().
+ *
+ * Owner, 2026-12-30: a 'valid' record stays on for 7 days past its saved date while the store is asked again.
  */
 class AppLicenceGateTest extends WP_UnitTestCase {
 
@@ -20,7 +22,7 @@ class AppLicenceGateTest extends WP_UnitTestCase {
 		if ( ! class_exists( \Jetonomy_Pro::class ) ) {
 			$this->markTestSkipped( 'Jetonomy Pro is not loaded.' );
 		}
-		if ( defined( 'JETONOMY_PRO_LICENSE_BYPASS' ) ) {
+		if ( defined( 'JETONOMY_PRO_LICENSE_BYPASS' ) && JETONOMY_PRO_LICENSE_BYPASS ) {
 			$this->markTestSkipped( 'Licence bypass is on.' );
 		}
 	}
@@ -44,8 +46,8 @@ class AppLicenceGateTest extends WP_UnitTestCase {
 		$this->assertFalse( $this->config_says() );
 	}
 
-	public function test_an_expired_licence_turns_the_app_off_with_no_grace(): void {
-		$this->licence( 'valid', gmdate( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS ) );
+	public function test_a_licence_past_the_grace_days_turns_the_app_off(): void {
+		$this->licence( 'valid', gmdate( 'Y-m-d H:i:s', time() - 8 * DAY_IN_SECONDS ) );
 		$this->assertFalse( \Jetonomy\app_enabled() );
 		$this->assertFalse( $this->config_says() );
 	}
@@ -74,5 +76,33 @@ class AppLicenceGateTest extends WP_UnitTestCase {
 		$this->assertSame( 403, $res->get_status() );
 		$this->assertSame( 'jetonomy_app_disabled', $res->get_data()['code'] ?? '' );
 		$this->assertSame( array(), \WP_Application_Passwords::get_user_application_passwords( $id ) );
+	}
+
+	public function test_the_licence_holders_name_and_email_are_never_stored(): void {
+		update_option( 'jetonomy-pro_license_key', 'test-key' );
+		$store = static fn() => array(
+			'headers'  => array(),
+			'cookies'  => array(),
+			'filename' => null,
+			'response' => array(
+				'code'    => 200,
+				'message' => 'OK',
+			),
+			'body'     => '{"success":true,"license":"valid","expires":"lifetime","customer_name":"Ann","customer_email":"ann@example.org"}',
+		);
+		add_filter( 'pre_http_request', $store );
+		\Jetonomy_Pro\License\License::revalidate();
+		remove_filter( 'pre_http_request', $store );
+		delete_option( 'jetonomy-pro_license_key' );
+
+		$saved = (array) get_option( 'jetonomy-pro_license' );
+		$this->assertSame( 'valid', $saved['license'] );
+		$this->assertArrayNotHasKey( 'customer_name', $saved );
+		$this->assertArrayNotHasKey( 'customer_email', $saved );
+	}
+
+	public function test_the_owner_is_told_the_app_stops_without_a_licence(): void {
+		$this->licence( 'expired', gmdate( 'Y-m-d H:i:s', time() - 20 * DAY_IN_SECONDS ) );
+		$this->assertStringContainsString( 'mobile app needs a valid license', \Jetonomy_Pro\License\License::features_line() );
 	}
 }

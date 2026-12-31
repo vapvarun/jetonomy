@@ -43,7 +43,11 @@ if ( ! empty( $reply->is_private_hidden ) ) {
 	<div id="reply-<?php echo (int) $reply->id; ?>" class="jt-reply jt-reply-private-hidden" data-wp-interactive="jetonomy">
 		<div class="jt-reply-body jt-reply-tombstone">
 			<?php jetonomy_echo_icon( 'lock', 16 ); ?>
+			<?php if ( ! empty( $reply->is_unavailable ) ) : ?>
+				<span><?php esc_html_e( 'This content is not available.', 'jetonomy' ); ?></span>
+			<?php else : ?>
 			<span><?php printf( /* translators: 1: singular reply label; 2: singular topic label. */ esc_html__( 'Private %1$s, visible to the %2$s author and moderators.', 'jetonomy' ), esc_html( \Jetonomy\jetonomy_label( 'reply', false, true ) ), esc_html( \Jetonomy\jetonomy_label( 'topic', false, true ) ) ); ?></span>
+			<?php endif; ?>
 		</div>
 	</div>
 	<?php
@@ -58,7 +62,7 @@ $jt_is_masked = (int) $display['id'] !== (int) $reply->author_id;
 $profile      = \Jetonomy\Models\UserProfile::find_by_user( (int) $reply->author_id );
 $trust        = $profile ? (int) $profile->trust_level : 0;
 $time_ago     = \Jetonomy\time_ago( (string) $reply->created_at );
-$is_op        = (int) $reply->author_id > 0 && (int) $reply->author_id === (int) $post->author_id; // Two deleted accounts (author 0) are not one person.
+$is_op        = (int) $reply->author_id > 0 && (int) $reply->author_id === (int) $post->author_id && ! empty( $reply->is_anonymous ) === ! empty( $post->is_anonymous ); // Two deleted accounts (author 0) are not one person, and the badge stays off when only one of the two is anonymous.
 $is_accepted  = (int) $reply->is_accepted;
 
 $jt_reply_viewer = get_current_user_id();
@@ -149,7 +153,7 @@ $jt_reply_permalink = \Jetonomy\reply_permalink(
 		// stays accessible on the user profile + hover-card surfaces.
 		?>
 		<?php if ( $is_op ) : ?>
-			<span class="jt-reply-op"><?php esc_html_e( 'OP', 'jetonomy' ); ?></span>
+			<span class="jt-reply-op"><?php esc_html_e( 'Author', 'jetonomy' ); ?></span>
 		<?php endif; ?>
 		<span class="jt-reply-time">
 			<?php

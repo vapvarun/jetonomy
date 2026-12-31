@@ -697,6 +697,7 @@ if ( ! function_exists( 'jetonomy_render_space_grid' ) ) {
 		$viewer = get_current_user_id();
 		$ids    = array_map( static fn( $s ) => (int) $s->id, $spaces );
 		\Jetonomy\Models\SpaceMember::warm_viewer_roles( $viewer, $ids );
+		\Jetonomy\Models\Post::warm_hidden_counts( $ids, $viewer );
 		if ( $viewer ) {
 			// The Follow button's read check: rows, bans and access rules in bulk.
 			// ponytail: a private space with membership rules still asks its
@@ -761,7 +762,7 @@ if ( ! function_exists( 'jetonomy_render_space_grid' ) ) {
 				<?php endif; ?>
 				<div class="jt-space-card-stats">
 					<span class="jt-space-card-stat">
-						<?php echo wp_kses( sprintf( esc_html( \Jetonomy\count_label_format( (int) $space->post_count, 'topic' ) ), '<strong>' . esc_html( number_format_i18n( (int) $space->post_count ) ) . '</strong>' ), array( 'strong' => array() ) ); ?>
+						<?php echo wp_kses( sprintf( esc_html( \Jetonomy\count_label_format( \Jetonomy\Models\Space::visible_post_count( $space ), 'topic' ) ), '<strong>' . esc_html( number_format_i18n( \Jetonomy\Models\Space::visible_post_count( $space ) ) ) . '</strong>' ), array( 'strong' => array() ) ); ?>
 					</span>
 					<span class="jt-space-card-stat">
 						<?php echo wp_kses( sprintf( esc_html( \Jetonomy\count_label_format( (int) $space->member_count, 'member' ) ), '<strong>' . esc_html( number_format_i18n( (int) $space->member_count ) ) . '</strong>' ), array( 'strong' => array() ) ); ?>

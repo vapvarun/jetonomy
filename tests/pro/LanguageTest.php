@@ -75,7 +75,7 @@ class LanguageTest extends WP_UnitTestCase {
 		$this->assertSame( 'Élite', \Jetonomy\upper_first( 'élite' ) );
 		$this->assertSame( 'Über uns', \Jetonomy\upper_first( 'über uns' ) );
 		// The notification-type label a translator started with a lowercase word.
-		add_filter( 'gettext', static fn( $t, $orig ) => 'Posted where you follow' === $orig ? 'ärger, wo du folgst' : $t, 10, 2 );
+		add_filter( 'gettext', static fn( $t, $orig ) => 'New activity where you follow' === $orig ? 'ärger, wo du folgst' : $t, 10, 2 );
 		$types = \Jetonomy\Notifications\Community_Notification_Contract::filter_types( array() );
 		$this->assertStringStartsWith( 'Ä', $types['new_post_in_sub']['label'] );
 	}

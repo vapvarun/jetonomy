@@ -296,6 +296,7 @@ $category = $space->category_id ? \Jetonomy\Models\Category::find_visible( (int)
 // appeared as an unrelated space beside its parent, so a migrated
 // "Support > Billing" lost the relationship entirely.
 $jt_sub_spaces = \Jetonomy\Models\Space::list_children( (int) $space->id, $_jt_user_id );
+\Jetonomy\Models\Post::warm_hidden_counts( array_merge( array( (int) $space->id ), array_column( $jt_sub_spaces, 'id' ) ), $_jt_user_id );
 
 // The PARENT belongs in a child's breadcrumb. Home > Category > Child skipped
 // the middle of the hierarchy the owner migrated.
@@ -375,7 +376,7 @@ $crumbs[] = array(
 									<span class="jt-subspaces__name"><?php echo esc_html( $jt_sub->title ); ?></span>
 									<span class="jt-subspaces__count">
 										<?php
-										echo esc_html( \Jetonomy\count_label( (int) $jt_sub->post_count, 'topic' ) );
+										echo esc_html( \Jetonomy\count_label( \Jetonomy\Models\Space::visible_post_count( $jt_sub ), 'topic' ) );
 										?>
 									</span>
 								</a>

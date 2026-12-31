@@ -45,6 +45,30 @@ class LeaderboardItemsFilterTest extends WP_UnitTestCase {
 		$this->assertNotEmpty( $data['data'] );
 		foreach ( (array) $data['data'] as $row ) {
 			$this->assertSame( 'gold', $row['wb_gam_level'] ?? null, 'Filter-injected key must survive to the response' );
+			$this->assertSame( \Jetonomy\Trust\Trust_Levels::name( (int) $row['trust_level'] ), $row['trust_level_name'] );
+		}
+	}
+
+	public function test_a_renamed_level_shows_at_once_on_a_cached_board(): void {
+		$user_id = $this->factory()->user->create();
+		UserProfile::find_or_create( $user_id );
+		UserProfile::_apply_reputation_delta( $user_id, 10 );
+		$label = static fn() => rest_do_request( new WP_REST_Request( 'GET', '/jetonomy/v1/leaderboards' ) )->get_data()['data'][0];
+
+		$before = $label();
+		$level  = (int) $before['trust_level'];
+		$this->assertSame( \Jetonomy\Trust\Trust_Levels::label( $level ), $before['trust_level_label'] );
+
+		update_option( 'jetonomy_settings', array( 'trust_level_names' => array( $level => 'Trail Scout' ) ) + (array) get_option( 'jetonomy_settings', array() ) );
+		$after = $label();
+		$this->assertSame( 'Trail Scout', $after['trust_level_label'] );
+		$this->assertSame( $before['trust_level_name'], $after['trust_level_name'], 'The built-in name stays the same for API clients.' );
+	}
+
+	public function test_member_and_admin_lists_use_the_same_words(): void {
+		$admin = \Jetonomy\Admin\Admin::email_types();
+		foreach ( \Jetonomy\member_notification_prefs( $this->factory()->user->create() ) as $row ) {
+			$this->assertSame( $admin[ $row['type'] ]['label'], $row['label'], $row['type'] );
 		}
 	}
 }

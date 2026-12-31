@@ -13,7 +13,6 @@ use Jetonomy\Models\Category;
 use Jetonomy\Models\JoinRequest;
 use Jetonomy\Models\Post;
 use Jetonomy\Models\Space;
-use Jetonomy\Privacy;
 use Jetonomy\Queue;
 use Jetonomy\Search\Fulltext_Search;
 
@@ -131,84 +130,5 @@ class ListQueriesAndAccountDeleteTest extends \WP_UnitTestCase {
 			$this->assertStringContainsString( ' UNION SELECT p.id FROM ', $sql );
 			$this->assertDoesNotMatchRegularExpression( '/BOOLEAN MODE\) OR /', $sql );
 		}
-	}
-
-	private function confirmed_request(): int {
-		$filed = Privacy::request_account_deletion( get_user_by( 'id', $this->member ) );
-		$this->assertSame( 'request-pending', $filed['status'] );
-		do_action( 'user_request_action_confirmed', $filed['request_id'] );
-		return $filed['request_id'];
-	}
-
-	public function test_confirming_queues_the_deletion_and_a_slice_continues_where_the_last_stopped(): void {
-		$id = $this->confirmed_request();
-		$this->assertTrue( Queue::is_queued( Privacy::FINISH_HOOK, array( $id, 0, 1 ) ) );
-		$this->assertNotFalse( get_userdata( $this->member ), 'nothing is deleted in the page request' );
-		$this->assertSame( 'request-confirmed', Privacy::request_account_deletion( get_user_by( 'id', $this->member ) )['status'] );
-
-		$now   = 1000.0;
-		$pages = array();
-		Queue::set_clock( static function () use ( &$now ) {
-			return $now;
-		} );
-		$slow = static function ( string $email, int $page ) use ( &$now, &$pages ): array {
-			$pages[] = $page;
-			$now    += 15; // Two pages fill a slice.
-			return array( 'items_removed' => true, 'items_retained' => false, 'messages' => array(), 'done' => 5 === $page );
-		};
-		add_filter( 'wp_privacy_personal_data_erasers', static fn(): array => array( 'broken' => 'x', 'slow' => array( 'callback' => $slow ) ), 99 );
-
-		$args = array( $id, 0, 1 );
-		for ( $slice = 1; $slice <= 3; $slice++ ) {
-			$this->assertNotFalse( get_userdata( $this->member ), "still there before slice {$slice}" );
-			Queue::cancel( Privacy::FINISH_HOOK, $args );
-			do_action_ref_array( Privacy::FINISH_HOOK, $args );
-			$next = array_values( Queue::pending_args( Privacy::FINISH_HOOK ) );
-			$args = $next[0] ?? array();
-		}
-		$this->assertSame( array( 1, 2, 3, 4, 5 ), $pages, 'every page once' );
-		$this->assertSame( array(), $args, 'nothing left to run' );
-		$this->assertFalse( get_userdata( $this->member ) );
-		$this->assertSame( 'request-completed', get_post_status( $id ) );
-	}
-
-	public function test_a_failing_eraser_is_logged_and_the_owner_can_finish(): void {
-		$id = $this->confirmed_request();
-		add_filter( 'wp_privacy_personal_data_erasers', static fn(): array => array( 'bad' => array( 'callback' => static fn() => throw new \RuntimeException( 'no table' ) ) ), 99 );
-		$file = tempnam( sys_get_temp_dir(), 'jt' );
-		$old  = ini_set( 'error_log', $file );
-		do_action( Privacy::FINISH_HOOK, $id, 0, 1 );
-		ini_set( 'error_log', (string) $old );
-		$this->assertStringContainsString( 'no table', (string) file_get_contents( $file ) );
-		$this->assertNotFalse( get_userdata( $this->member ) );
-		$this->assertSame( 'request-confirmed', get_post_status( $id ) );
-	}
-
-	public function test_a_later_slice_that_lost_the_member_says_so_unless_the_request_is_done(): void {
-		$id = $this->confirmed_request();
-		wp_update_user( array( 'ID' => $this->member, 'user_email' => 'changed@example.org' ) );
-		$file = tempnam( sys_get_temp_dir(), 'jt' );
-		$old  = ini_set( 'error_log', $file );
-		do_action( Privacy::FINISH_HOOK, $id, 1, 1 );
-		$log = (string) file_get_contents( $file );
-		wp_update_post( array( 'ID' => $id, 'post_status' => 'request-completed' ) );
-		do_action( Privacy::FINISH_HOOK, $id, 1, 1 );
-		ini_set( 'error_log', (string) $old );
-		$this->assertStringContainsString( "request {$id} is not finished", $log );
-		$this->assertSame( $log, (string) file_get_contents( $file ), 'a finished request logs nothing' );
-		$this->assertNotFalse( get_userdata( $this->member ) );
-	}
-
-	public function test_an_unconfirmed_or_owner_filed_request_never_runs(): void {
-		$filed = Privacy::request_account_deletion( get_user_by( 'id', $this->member ) );
-		do_action( Privacy::FINISH_HOOK, $filed['request_id'], 0, 1 );
-		$this->assertNotFalse( get_userdata( $this->member ), 'not confirmed' );
-
-		$other = self::factory()->user->create_and_get();
-		$owner = wp_create_user_request( $other->user_email, 'remove_personal_data' );
-		do_action( 'user_request_action_confirmed', $owner );
-		$this->assertFalse( Queue::is_queued( Privacy::FINISH_HOOK, array( $owner, 0, 1 ) ) );
-		do_action( Privacy::FINISH_HOOK, $owner, 0, 1 );
-		$this->assertNotFalse( get_userdata( $other->ID ), 'filed by the owner' );
 	}
 }

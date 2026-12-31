@@ -3,7 +3,7 @@ Contributors: wbcomdesigns, vapvarun
 Tags: forum, community, discussion, Q&A, bbpress alternative
 Requires at least: 6.7
 Tested up to: 7.1
-Stable tag: 2.2.2
+Stable tag: 2.2.3
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -125,9 +125,9 @@ The trust level system is your best spam defense. New accounts can post, but the
 - FULLTEXT indexes for instant search
 
 **Developer Tools**
-- 87 REST routes (119 method-endpoints) at `/wp-json/jetonomy/v1/`
+- 89 REST routes (122 method-endpoints) at `/wp-json/jetonomy/v1/`
 - 75 abilities registered with the WordPress Abilities API (WP 6.9+), 76 with FluentCommunity
-- 311 action hooks and filters for customization (132 actions, 179 filters)
+- 319 action hooks and filters for customization (134 actions, 185 filters)
 - WP-CLI commands for trust level management and imports
 - Template overrides: drop files in `your-theme/jetonomy/` to override any view
 - RTL stylesheet included
@@ -256,13 +256,79 @@ Jetonomy sends email using WordPress's built-in `wp_mail()` function, so any SMT
 
 = Can developers extend Jetonomy? =
 
-Absolutely. Jetonomy has 87 REST routes / 119 method-endpoints (146 routes across the pair with Pro), 60 WordPress Abilities (WP 6.9+), 311 action hooks and filters, WP-CLI commands, and full template override support. The adapter pattern makes it straightforward to integrate external services. See the [Hooks Reference](https://jetonomy.org/docs/) for the full list.
+Absolutely. Jetonomy has 89 REST routes / 122 method-endpoints (148 routes across the pair with Pro), 61 WordPress Abilities (WP 6.9+), 319 action hooks and filters, WP-CLI commands, and full template override support. The adapter pattern makes it straightforward to integrate external services. See the [Hooks Reference](https://jetonomy.org/docs/) for the full list.
 
 = Does it support WordPress Multisite? =
 
 Each site in a Multisite network gets its own independent community. Network activation works. Tables are created per-site with the standard table prefix. There is no cross-site feed functionality in the free version.
 
 == Changelog ==
+
+= 2.2.3 - January 2027 =
+
+Topic counts match what each visitor can see, clearer notification settings, and level names in the mobile app.
+
+* New      - AI assistants can read your community totals: spaces, topics, replies, topics today, open reports and members, for administrators only.
+* New      - Delete my account asks for the account password, or emails a confirmation link to members who don't know it, then waits 7 days. Meanwhile the account is paused and hidden, and Cancel deletion, in the app, on Edit Profile or from the emailed link, restores it.
+* New      - Members can delete their account from their Edit Profile page on the website, not only in the app; after confirming, the page opens on the date and Cancel.
+* New      - Cancelling an account deletion, from any place, emails the member to say so, with a link to change the password if it wasn't them.
+* New      - Abuse contact email setting on the General tab: the mobile app shows it as Report abuse, and hides the row while it is empty.
+* Fix      - The mobile app shows your Site Title until you set a Community Title, instead of the word "Community" the settings page used to fill in.
+* Fix      - The mobile app's password sign-in no longer skips two-factor authentication: administrators, editors and members with a second factor are sent to the website, no website session is left behind, blank or rewritten logins are refused, and repeated wrong passwords lock the login.
+* Fix      - The mobile app shows its password form only when the app is on and the site is on https, and the site's own sign-in no longer gives a member with two-factor authentication a session on the password alone.
+* Security - A request authenticated by an app password never sends website login cookies.
+* Fix      - Erase Personal Data pressed while a member's own deletion waits no longer deletes their data early, and the deletion still completes on its date.
+* Fix      - A member who deletes their own account through another plugin, such as BuddyNext, now loses their topics and replies too, instead of keeping them as "Deleted account".
+* Compat   - Members who have no password need the latest app to use "I don't know my password"; until they update, they can delete their account from Edit Profile on the website.
+* Improve  - Account deletion runs in small background steps and removes everything the member posted, so even a very active member is deleted without timing out.
+* Improve  - When anyone deletes a user (the Users screen, WP-CLI or another plugin), Jetonomy clears that member's forum data in small background steps.
+* Improve  - Saved topics in the mobile app can show the author and the Resolved mark.
+* Improve  - Replies by the author of a topic carry the word "Author" instead of "OP".
+* Improve  - Notification settings use plain wording that speaks to the member, such as "Replies to your topics".
+* Improve  - The mobile app shows the level name beside each member on the leaderboard.
+* Improve  - Forum Feed block: author photos and a mark on answered topics can be switched on.
+* Improve  - Space List block: choose 1 to 4 columns. Leaderboard block: a header with your own title.
+* Improve  - Adding or editing a space says what each type, visibility, join policy and status means, with the same words in wp-admin and on the site.
+* Fix      - Search on a phone: all six result filters can be reached; the row scrolls sideways.
+* Fix      - Dropdowns on community pages show their arrow again, so they no longer look like text boxes.
+* Fix      - Screen readers name the Bio field on Edit Profile and the search field on the Search page.
+* Fix      - With BuddyNext active, a forum member's online dot follows BuddyNext's choice of who can see online status, so on a followers-only community only their followers see it.
+* Fix      - The limit on delete account requests counts each member, so members on one office or mobile network no longer block each other.
+* Fix      - The mobile app in a web browser can post, reply and re-read lists on a site without BuddyNext; the site now allows its request headers across origins.
+* Fix      - A space's topic count leaves out private topics the visitor cannot read, on every page, block and in the API.
+* Fix      - Clicks from the forum home, search, leaderboard, category and profile pages open the next page in place; they reloaded the whole page.
+* Fix      - After the browser's Back or Forward button the menu marks the page you see, and the next click opens in place.
+* Fix      - My Profile is marked in the menu on your own profile only, not on every member's.
+* Fix      - The topic and reply numbers on profiles and the leaderboard count only what the visitor can read. Private and anonymous topics no longer show in them.
+* Fix      - Forum Feed block: the same space above it as other blocks, and straight lines between topics. Leaderboard rows sit centered between their lines.
+* Fix      - Dark mode: main buttons are deep with white text; on Reign they were pale with dark text.
+* Fix      - With BuddyNext active, forums use the community's color when it differs from the theme's.
+* Fix      - When a login ends while a forum page is open, the next click on Notifications or another members-only page opens the login page instead of a broken one.
+* Fix      - While an account waits for deletion, its replies say "This content is not available" and name nobody, on the page, in the API and in search engine data.
+* Fix      - Deleting a member also deletes the notifications that carry their name.
+* Fix      - While an account waits for deletion the member gets no notifications or emails, and their topics are left out of reply search, other members' Replies tabs and a space's topic count.
+* Fix      - An account deletion continues after Jetonomy was switched off for any length of time.
+* Fix      - Cancel deletion in the email opens its own page with one button, so it works with BuddyNext too.
+* Fix      - The Delete Users screen says when a member's topics and replies are deleted too, and Deletion pending filters only the users table.
+* Fix      - On communities in Arabic, Hindi, Russian and other non-Latin languages, tag links, RSS links, header search results, API links and the address given to search engines open the right page instead of Page not found.
+* Fix      - Search can be filtered by a tag with a non-Latin name, and a tag page's browser title shows the tag's name.
+* Fix      - Right-to-left: code in topics and replies starts at the left on BuddyX.
+* Fix      - Space List block: the same space below it as the other blocks.
+* Fix      - The Show more icons button in wp-admin has the same look as the buttons beside it.
+* Fix      - The mobile app shows the site's name as typed when it has "&" or an apostrophe.
+* Security - Anonymous topics and replies keep their author private in one more place.
+* Security - Community uploads are left out of WordPress's own attachment pages, embeds and media lists for everyone who may not edit the file. Editors and administrators still see them.
+* Security - Blocking a member no longer changes how anonymous topics, replies and their notifications look.
+* Security - The route that renews a page's REST key answers the site's own pages only.
+* Security - The license library no longer stores the license holder's name and email, and removes them where an older version stored them.
+* Dev      - `GET /bookmarks` sends each saved topic in the same shape as the other topic lists, with `bookmarked_at`.
+* Dev      - `post_count` on a space, and `post_count` and `reply_count` on a member, are in the REST API the numbers the current user can read.
+* Dev      - `GET /leaderboards` sends `trust_level_name` and `trust_level_label` (the name on your site) for each member.
+* Dev      - `GET /account/delete`, `POST /account/delete` and `POST /account/delete/cancel`; `/app/config` sends `account_deletion`. Filters `jetonomy_account_delete_wait`, `jetonomy_account_delete_batch` and `jetonomy_account_delete_gap`.
+* Dev      - The `jetonomy_delete_account_network_wide` filter is removed: on multisite a member who deletes their own account leaves this site only.
+* Fix      - Multisite: a member removed from a site and added back keeps their topics when the clean-up had not run yet.
+* Dev      - New filter `jetonomy_trust_level_unlocks` adds lines to what a level unlocks in Settings > Permissions.
+* Compat   - Released together with Jetonomy Pro 2.2.3. Install both updates together.
 
 = 2.2.2 - December 2026 =
 

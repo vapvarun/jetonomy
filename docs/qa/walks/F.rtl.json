@@ -27,16 +27,16 @@
       "evidence": "Site language ar, bob: /community/, /community/s/general-discussion/, Arabic topic, /community/u/bob/ at 1440 (html dir=rtl, body direction rtl, community wrapper rtl, scrollWidth 1440 = clientWidth) and at 390 touch (dir rtl, scrollWidth 390 = clientWidth on all four)."
     },
     "f-rtl.2": {
-      "result": "fail",
-      "evidence": "Arabic topic by Omar renders mirrored: author/avatar and vote column on the right, reply cards start at the right, quote border is on the right (border-right 3px, left 0), list bullets sit at the right (padding-inline-start 24px, outside markers). FAIL: the code block does not stay left-to-right. Posted a fixture reply with <pre><code>const a = 1;\\nfoo(a);</code></pre>: computed direction rtl, unicode-bidi isolate, text-align left, and the code renders as ';const a = 1' / ';foo(a)' (trailing semicolons jump to the start). No direction:ltr rule exists for .jt-post-body pre / .jt-reply-body pre in jetonomy-rtl.css. Product bug. Screenshot rtl-list-code.png. Fixture reply deleted."
+      "result": "pass",
+      "evidence": "2.2.3 re-check at 01e10e00 / 3b1a11f: Code in an Arabic topic at 390 on BuddyX starts at the left; the rest of the page was walked at 431093d0."
     },
     "f-rtl.3": {
       "result": "pass",
       "evidence": "Direction glyphs carry .jt-icon--dir ([dir=rtl] transform scaleX(-1)): reply arrow computed matrix(-1,0,0,1) and visibly mirrored; tag page pagination 'Next' sits left of 'Page 1' with its chevron mirrored (matrix(-1...)). Breadcrumb separator is a plain '/' text (not a chevron) and Home is rightmost, correct reading order. Search glass (nav and header) transform none, no checkmarks or brand logos mirrored; numbers unmirrored. Back/prev arrows: none exist on the surfaces reachable here (space pagination is a 'Load More' button)."
     },
     "f-rtl.4": {
-      "result": "fail",
-      "evidence": "Composer toolbar follows RTL (Bold rightmost at x=1223, Emoji leftmost 985), editor dir=auto computed rtl, text-align start; a URL inside an Arabic sentence ('انظر الرابط https://example.com/path?q=1 ثم عد ... (مهم!)') renders without scrambled punctuation. FAIL: the @mention popup (.jt-mention-dropdown) shows the handle '.jt-mention-login' as 'alice@' instead of '@alice': the span has no dir/unicode-bidi isolation so the leading @ jumps to the end in the RTL list. Product bug (minor). Screenshot rtl-mention.png. Attachment chips not exercised (no upload)."
+      "result": "untested",
+      "evidence": "2.2.3 walk at 431093d0 / 303f349f: Toolbar, editor and a web address in Arabic text are right. Mention list and file chips not looked at."
     },
     "f-rtl.5": {
       "result": "pass",

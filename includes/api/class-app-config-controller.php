@@ -107,12 +107,9 @@ class App_Config_Controller extends Base_Controller {
 		$pro_active = defined( 'JETONOMY_PRO_VERSION' );
 		$branding   = $this->branding( $settings );
 
-		// App display name: the Community Title (Settings → General), falling
-		// back to the WordPress site name. Shown as the community name in-app.
-		$app_name = trim( (string) ( $settings['community_title'] ?? '' ) );
-		if ( '' === $app_name ) {
-			$app_name = (string) get_bloginfo( 'name' );
-		}
+		// The name the owner set (Settings > General > Community Title), '' when none: the app then shows the Site
+		// Title (site_name), the same rule in every Wbcom app.
+		$app_name = \Jetonomy\community_title_setting();
 
 		$features = $this->feature_flags( $settings );
 
@@ -178,9 +175,14 @@ class App_Config_Controller extends Base_Controller {
 			'time'             => $this->time(),
 			'branding'         => array(
 				'app_name'             => $app_name,
+				'site_name'            => \Jetonomy\plain_text( (string) get_bloginfo( 'name' ) ),
 				'accent_color'         => $branding['accent_color'],
 				'logo_url'             => $branding['logo_url'],
 				'login_bg_url'         => $branding['login_bg_url'],
+				// The site's own marks for the app header and sign-in, the same three fields every Wbcom app reads.
+				'site_icon_url'        => (string) get_site_icon_url( 512 ),
+				'logo_light_url'       => $branding['logo_light_url'],
+				'logo_dark_url'        => $branding['logo_dark_url'],
 				// The app follows the device theme; the site has no default scheme setting.
 				'color_scheme_default' => 'auto',
 			),
@@ -189,11 +191,17 @@ class App_Config_Controller extends Base_Controller {
 				'terms_url'      => $this->terms_url( $settings ),
 				// The terms members agree to in the app (the kit login's "I agree"): the site's Terms of Service setting.
 				'eula_url'       => $this->terms_url( $settings ),
-				// No setting produces these yet: '' is an honest "not set", never an invented URL.
+				// No setting produces this yet: '' is an honest "not set", never an invented URL.
 				'guidelines_url' => '',
-				'abuse_contact'  => '',
+				// The app's "Report abuse" row; '' hides it. Never the admin's address: this payload is public.
+				'abuse_contact'  => sanitize_email( (string) ( $settings['abuse_contact_email'] ?? '' ) ),
 			),
 			'links'            => $this->links(),
+			// "Delete my account" (Account Deletion Standard): the site's words for the delete screen. The member's own
+			// pending date and Cancel come from GET /account/delete, never from this shared, cached payload.
+			'account_deletion' => array(
+				'notice' => \Jetonomy\Privacy::wait_notice( 0 ),
+			),
 		);
 
 		/**
@@ -295,12 +303,16 @@ class App_Config_Controller extends Base_Controller {
 	 * wp-admin menu label/icon; it has no logo, accent or login background keys.
 	 * `login_bg_url` stays in the payload, empty, so the app contract holds.
 	 *
+	 * The app's light logo is the owner's own Jetonomy logo when set, with no dark logo so dark mode shows
+	 * the same tile; otherwise the theme's Custom Logo and the theme's dark logo.
+	 *
 	 * @param array $settings The `jetonomy_settings` option.
-	 * @return array{accent_color:string,logo_url:string,login_bg_url:string}
+	 * @return array{accent_color:string,logo_url:string,login_bg_url:string,logo_light_url:string,logo_dark_url:string}
 	 */
 	private function branding( array $settings ): array {
 		$accent   = \Jetonomy\Settings::accent_color( $settings );
-		$logo     = \Jetonomy\absolute_url( (string) ( $settings['logo_url'] ?? '' ) ) ?? '';
+		$own_logo = \Jetonomy\absolute_url( (string) ( $settings['logo_url'] ?? '' ) ) ?? '';
+		$logo     = $own_logo;
 		$login_bg = '';
 
 		if ( '' === $logo ) {
@@ -310,10 +322,33 @@ class App_Config_Controller extends Base_Controller {
 		}
 
 		return array(
-			'accent_color' => $accent,
-			'logo_url'     => $logo,
-			'login_bg_url' => $login_bg,
+			'accent_color'   => $accent,
+			'logo_url'       => $logo,
+			'login_bg_url'   => $login_bg,
+			'logo_light_url' => '' !== $own_logo ? $own_logo : (string) wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'full' ),
+			'logo_dark_url'  => '' !== $own_logo ? '' : $this->dark_logo_url(),
 		);
+	}
+
+	/**
+	 * The active theme's dark-mode logo, for the app's dark scheme.
+	 *
+	 * Reign keeps `reign_dark_mode_logo` (an attachment id or a URL); BuddyX and BuddyX Pro keep
+	 * `dark_mode_logo` (a URL). Theme mods belong to the active theme, so only its key holds a value.
+	 *
+	 * @return string Absolute URL, or '' when the theme has none.
+	 */
+	private function dark_logo_url(): string {
+		$logo = get_theme_mod( 'reign_dark_mode_logo' ) ?: get_theme_mod( 'dark_mode_logo' );
+		$url  = is_numeric( $logo ) ? (string) wp_get_attachment_image_url( (int) $logo, 'full' ) : (string) $logo;
+
+		/**
+		 * Filter the dark-mode logo the app shows, so a theme Jetonomy does not know can supply its own.
+		 *
+		 * @since 2.2.3
+		 * @param string $url Dark logo URL, or ''.
+		 */
+		return esc_url_raw( (string) apply_filters( 'jetonomy_app_dark_logo_url', $url ) );
 	}
 
 	/**

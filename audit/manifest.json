@@ -3,7 +3,7 @@
   "plugin": {
     "slug": "jetonomy",
     "name": "Jetonomy",
-    "version": "2.2.2",
+    "version": "2.2.3",
     "namespace": "Jetonomy",
     "main_file": "jetonomy.php",
     "text_domain": "jetonomy",
@@ -13,8 +13,8 @@
   },
   "rest": {
     "namespace": "jetonomy/v1",
-    "route_count": 87,
-    "method_endpoints": 119,
+    "route_count": 89,
+    "method_endpoints": 122,
     "counted_by": "Live REST index at /wp-json/jetonomy/v1 with Pro deactivated, 2026-10-31 for 2.0.7, 115 pairs after PATCH /access-rules/{rule_id}; 2.1.0 adds GET+POST /admin/settings (85 routes, 117 pairs); 2.2.0 adds POST /subscriptions/follow-all-spaces (86 routes, 118 pairs) (first derived 2026-10-06 from rest_get_server() filtered to free controller classes). route_count INCLUDES the /jetonomy/v1 index route itself (82 without it); method_endpoints counts route+method pairs. Do NOT cite the length of the endpoints array as a route count: it holds 88 entries covering 82 unique paths, because 5 paths (/users/me, /tags, /tags/{id}, /notifications/{id}, /spaces/{id}/access-rules) are listed once per method. Quoting 86 as 'routes' is the error this field exists to prevent. Pro is counted from code rather than live, because several Pro routes only register when an integration is installed.; 2.2.2 adds GET /app/counts (87 routes, 119 pairs)",
     "endpoints": [
       {
@@ -28,7 +28,7 @@
         "auth": "public",
         "capability": null,
         "ownership_check": null,
-        "audit_notes": "1.6.0 mobile API, extended 1.7.1 for anonymous-posting + attachments app parity + terms/privacy EULA screen (app-config-controller delta 2026-07-13). Public read (matches /push/vapid-key). Returns app_name (Community Title, falls back to site name), accent_color, logo_url, login_bg_url, terms_url/privacy_url/support_url (Settings -> General -> Community Setup; 2.0.4 added support_url; privacy_url falls back to get_privacy_policy_url() when unset; always strings, '' if not configured), pro_active, app_enabled (bool, default false in free -- b46c84f Pro-only mobile-app gate; 2.2.2: read from \\Jetonomy\\app_enabled() (filter jetonomy_app_enabled, Pro turns it on) and ANDed after the jetonomy_app_config filter, so the config never says on when the credential doors would refuse; app refuses sign-in otherwise, fail closed), features{messaging,reactions,polls,badges,custom_fields,web_push,native_push,anonymous,attachments,blocking} (anonymous/attachments are ordinary Pro extension IDs; blocking is a FREE capability hardcoded true, no admin toggle -- BlockedUser model + /users/me/blocks), attachments{enabled,max_files,max_size_bytes,allowed_types,allowed_mimes} object (always emitted, enabled:false + zeroed limits when off, sourced from the SAME Extensions\\Attachments\\Settings::get() the web composer reads -- Pro listener in class-jetonomy-pro.php::gate_app_on_license()/attachments_config()). When the Pro license is invalid, gate_app_on_license() forces every Pro-derived features.* flag to false (blocking excluded) as belt-and-braces consistency. Wrapped in the jetonomy_app_config filter. 2.2.2 (shared app contract, additive, flat keys kept): contract_version (int 1; bumps only when a key moves or goes), min_app_version (filter jetonomy_min_app_version, default '' = no floor, fails open), time{site_timezone,gmt_offset,server_utc}, branding{app_name,accent_color,logo_url,login_bg_url,color_scheme_default:'auto'}, legal{privacy_url,terms_url,eula_url,guidelines_url,abuse_contact} (no producer for the last three: ''), links{moderation (route_url moderation), account (get_edit_profile_url), lost_password (wp_lostpassword_url), register (wp_registration_url when users_can_register, else '')}, config_version = md5 of the payload after the jetonomy_app_config filter minus time.server_utc (App_Config_Controller::config_version(), reused as the ETag by JET-PL-05). 2.2.2 JET-PL-05: ETag = the config_version; a matching If-None-Match (strong, weak W/ or *) answers an empty 304 with the same headers (Base_Controller::etag_response(), the one helper for all four). expected_app (Pro only, JET-PL-08): the app the site expects, 'jetonomy' unless the jetonomy_pro_expected_app filter white-labels it; a Free-only site sends no key."
+        "audit_notes": "1.6.0 mobile API, extended 1.7.1 for anonymous-posting + attachments app parity + terms/privacy EULA screen (app-config-controller delta 2026-07-13). Public read (matches /push/vapid-key). Returns app_name (Community Title, falls back to site name), accent_color, logo_url, login_bg_url, terms_url/privacy_url/support_url (Settings -> General -> Community Setup; 2.0.4 added support_url; privacy_url falls back to get_privacy_policy_url() when unset; always strings, '' if not configured), pro_active, app_enabled (bool, default false in free -- b46c84f Pro-only mobile-app gate; 2.2.2: read from \\Jetonomy\\app_enabled() (filter jetonomy_app_enabled, Pro turns it on) and ANDed after the jetonomy_app_config filter, so the config never says on when the credential doors would refuse; app refuses sign-in otherwise, fail closed), features{messaging,reactions,polls,badges,custom_fields,web_push,native_push,anonymous,attachments,blocking} (anonymous/attachments are ordinary Pro extension IDs; blocking is a FREE capability hardcoded true, no admin toggle -- BlockedUser model + /users/me/blocks), attachments{enabled,max_files,max_size_bytes,allowed_types,allowed_mimes} object (always emitted, enabled:false + zeroed limits when off, sourced from the SAME Extensions\\Attachments\\Settings::get() the web composer reads -- Pro listener in class-jetonomy-pro.php::gate_app_on_license()/attachments_config()). When the Pro license is invalid, gate_app_on_license() forces every Pro-derived features.* flag to false (blocking excluded) as belt-and-braces consistency. Wrapped in the jetonomy_app_config filter. 2.2.2 (shared app contract, additive, flat keys kept): contract_version (int 1; bumps only when a key moves or goes), min_app_version (filter jetonomy_min_app_version, default '' = no floor, fails open), time{site_timezone,gmt_offset,server_utc}, branding{app_name,accent_color,logo_url,login_bg_url,color_scheme_default:'auto'}, legal{privacy_url,terms_url,eula_url,guidelines_url,abuse_contact} (no producer for the last three: ''), links{moderation (route_url moderation), account (get_edit_profile_url), lost_password (wp_lostpassword_url), register (wp_registration_url when users_can_register, else '')}, config_version = md5 of the payload after the jetonomy_app_config filter minus time.server_utc (App_Config_Controller::config_version(), reused as the ETag by JET-PL-05). 2.2.2 JET-PL-05: ETag = the config_version; a matching If-None-Match (strong, weak W/ or *) answers an empty 304 with the same headers (Base_Controller::etag_response(), the one helper for all four). expected_app (Pro only, JET-PL-08): the app the site expects, 'jetonomy' unless the jetonomy_pro_expected_app filter white-labels it; a Free-only site sends no key. 2.2.3: branding block adds site_icon_url (Site Icon 512), logo_light_url (the owner's Appearance logo_url when set, else custom_logo full) and logo_dark_url ('' when the owner's logo is used, else the theme dark logo, filter jetonomy_app_dark_logo_url); each '' when unset. logo_url unchanged."
       },
       {
         "route": "/app/counts",
@@ -707,7 +707,7 @@
         ],
         "handler": "Bookmarks_Controller::list_items,toggle_item",
         "permission": "is_user_logged_in",
-        "purpose": "List or toggle user bookmarks",
+        "purpose": "List or toggle user bookmarks. 2.2.3: GET rows are the shared post shape (prepare_post) plus bookmarked_at.",
         "auth": "login_required",
         "capability": null,
         "ownership_check": null,
@@ -987,7 +987,7 @@
         "auth": "public_rate_limited",
         "capability": null,
         "ownership_check": null,
-        "audit_notes": "Login endpoint (rate-limited). 1.5.0: accepts optional captcha_token, verified via Captcha_Manager::verify_or_skip(0, ...) - parity with register/lost-password (#9977126420)."
+        "audit_notes": "Login endpoint (rate-limited). 2.2.3: with issue_app_password, staff, second-factor members and sites where another plugin owns sign-in answer 409 jetonomy_second_factor (filter jetonomy_app_password_requires_interactive); no auth cookie is sent and the session token is destroyed. 1.5.0: accepts optional captcha_token, verified via Captcha_Manager::verify_or_skip(0, ...) - parity with register/lost-password (#9977126420)."
       },
       {
         "route": "/auth/app-connect",
@@ -1227,6 +1227,33 @@
         "capability": null,
         "ownership_check": "only the caller's own pending request",
         "audit_notes": "2.0.2 owner pass: removes the staff join_request notices too. 404 when nothing is pending."
+      },
+      {
+        "route": "/account/delete",
+        "methods": [
+          "GET",
+          "POST"
+        ],
+        "handler": "Users_Controller::get_account_deletion / Users_Controller::delete_account",
+        "permission": "GET __return_true (401 from the handler signed out); POST REST_Auth::auth_mutation(read, allow_banned, allow_unverified)",
+        "purpose": "The signed-in member's own account deletion: GET where it stands (status none|pending|scheduled|deleting, delete_after UTC, delete_after_label, can_cancel, message); POST starts it (confirm=DELETE + password; same handler as DELETE /users/me).",
+        "auth": "member",
+        "capability": "read",
+        "ownership_check": "own account only",
+        "audit_notes": "2.2.3 Account Deletion Standard: core remove_personal_data request flagged jetonomy_delete_account; on confirm the account is paused (user option jetonomy_delete_after) for jetonomy_account_delete_wait (default 7 days), then the jetonomy_erase_user job deletes everything they posted page by page and the account."
+      },
+      {
+        "route": "/account/delete/cancel",
+        "methods": [
+          "POST"
+        ],
+        "handler": "Users_Controller::cancel_account_deletion",
+        "permission": "REST_Auth::auth_mutation(read, allow_banned, allow_unverified)",
+        "purpose": "Cancel deletion during the wait: unpauses, cancels the job, withdraws the request. 409 once deleting started or when nothing is pending.",
+        "auth": "member",
+        "capability": "read",
+        "ownership_check": "own account only",
+        "audit_notes": "2.2.3. Allowed for a paused member (Privacy::refuse_paused_writes skips /account/delete*)."
       }
     ]
   },
@@ -1670,7 +1697,7 @@
       "group": "jetonomy_settings",
       "type": "array",
       "default": {},
-      "controls": "base_slug, front_page, accent_color, subcategory_layout (2.2.2: compact|cards, read by \\\\Jetonomy\\\\subcategory_layout()), text_color, bg_color, bg_subtle_color, border_color, default_space_type, notification_defaults, trust_thresholds, trust_level_names, rate_limits, activity_log_retention_days, require_email_verification, frontend_space_creation_roles, reputation_points, terms_url, privacy_url, moderators_can_ban",
+      "controls": "base_slug, front_page, accent_color, subcategory_layout (2.2.2: compact|cards, read by \\\\Jetonomy\\\\subcategory_layout()), text_color, bg_color, bg_subtle_color, border_color, default_space_type, notification_defaults, trust_thresholds, trust_level_names, rate_limits, activity_log_retention_days, require_email_verification, frontend_space_creation_roles, reputation_points, terms_url, privacy_url, abuse_contact_email (2.2.3: public as /app/config legal.abuse_contact, empty when unset, never admin_email), moderators_can_ban",
       "notes": " 1.4.3: gained reputation_points array (action_slug → int) for the new configurable-reputation settings card; sanitize_settings filters to known action slugs from Reputation::action_points_defaults(). 1.5.0: gained front_page (bool, default false) - \"Community as Homepage\"; 1.8.0: that request-filter injection (Router::maybe_serve_front_page) is GONE. It made the front page's query vars non-empty, which broke WP's own is_front_page() resolution and left the real page unqueryable — so the owner's per-page SEO on it (e.g. their Yoast title) was unreachable. Router::handle_request() now derives the home route at template_redirect via is_mapped_front_page(), leaving WP's resolution intact, and Template_Loader::set_seo_meta() defers entirely on that mapped page because a real page owns its own SEO. 1.5.0: gained the Color Palette set (text_color, bg_color, bg_subtle_color, border_color; empty = no override) - Template_Loader::palette_tokens()/palette_css() emit root token overrides whenever a palette field is set (accent_color treats its #0073aa default as a \"not set\" sentinel, which is what makes theme adoption the default); Theme_Integration light bridge subtracts palette-set tokens so explicit admin picks beat auto theme bridging. 1.7.1: gained terms_url + privacy_url (Settings -> General -> Community Setup) - consumed by GET /app/config for the mobile app's pre-login EULA screen; privacy_url falls back to get_privacy_policy_url() when unset. 1.8.0: inherit_fonts + inherit_colors REMOVED — both option keys and both checkboxes. inherit_fonts did nothing: measured byte-identical across 11 themes, because the --jt-font chain already ends in `inherit`, so the token resolves empty and .jt-app inherits the theme font either way — a checkbox governing a font setting that does not exist. inherit_colors was worse than dead: checked by default, it made palette_tokens() return empty, so an owner who picked an accent had it silently discarded, and the first Save destroyed a colour that had been applying (the key was absent, so the runtime had read it as unchecked). Theme adoption is now unconditional via the chains in jetonomy.css; the accent field is the single override. 2.1.0: one writer for every entry point. Jetonomy\\Settings::sanitize() holds the form sanitizer (Admin::sanitize_settings keeps only the role-caps branch and delegates); Settings::schema() is the allowlist (filter jetonomy_settings_schema) read by GET/POST /admin/settings and wp jetonomy config set, which before 2.1.0 stored values unsanitized. Settings::write() fills a touched section from the stored values so a one-key write never resets its neighbours. jetonomy_settings_updated fires on every write (update/add_option hook) with source form|rest|cli. 2.1.0: gained moderators_can_ban (bool, default false, Permissions tab, manage_options only): Permission_Engine::moderators_can_ban() / can_space_ban() let a space moderator issue and lift space bans in their space; Restriction::actor_may_restrict( target, actor, ?space_id ) keeps their targets to roster members/viewers who are not the space author. DELETE /moderation/ban/{id} gate moved to auth_mutation(read) so space admins can lift their own space bans (Moderation_Permissions::lift_error decides). Also gained sidebar_widgets (Appearance)."
     },
     {
@@ -2123,6 +2150,13 @@
   "services": [],
   "hooks_fired": [
     {
+      "name": "jetonomy_app_password_requires_interactive",
+      "type": "filter",
+      "args": "$needs (bool), $user (WP_User)",
+      "where": "includes/api/class-auth-controller.php (Auth_Controller::requires_interactive) - whether a member must sign in on the website instead of POST /auth/login with issue_app_password (true first for staff, second-factor members and sites where another plugin owns sign-in; answers 409 jetonomy_second_factor).",
+      "consumed_by": "none"
+    },
+    {
       "name": "jetonomy_login_held_account_codes",
       "type": "filter",
       "args": "$codes (string[], default none)",
@@ -2383,6 +2417,14 @@
       "where": "includes/api/class-app-config-controller.php",
       "consumed_by": "jetonomy-pro",
       "notes": "1.6.0. Filters the GET /app/config payload (branding + feature flags) so Pro / site owners can override white-label branding or force-flag a feature."
+    },
+    {
+      "name": "jetonomy_app_dark_logo_url",
+      "type": "filter",
+      "args": "string $url",
+      "where": "includes/api/class-app-config-controller.php dark_logo_url()",
+      "consumed_by": null,
+      "notes": "2.2.3. Dark-mode logo sent as /app/config branding.logo_dark_url. Default: the active theme's reign_dark_mode_logo (attachment id or URL) or dark_mode_logo (BuddyX, BuddyX Pro); '' when none."
     },
     {
       "name": "jetonomy_app_counts",
@@ -2672,14 +2714,6 @@
       "type": "filter",
       "where": "includes/class-cron.php:121",
       "consumed_by": []
-    },
-    {
-      "name": "jetonomy_delete_account_network_wide",
-      "type": "filter",
-      "args": "$network_wide (bool, default false), $user_id",
-      "where": "includes/api/class-users-controller.php (Users_Controller::delete_wp_account)",
-      "consumed_by": null,
-      "notes": "1.7.1. DELETE /users/me multisite branch. Default false = remove_user_from_blog() for the current site only (a shared network account is not this site's to fully delete). Return true to route through wpmu_delete_user() instead (network-wide) for a network that owns exactly one community."
     },
     {
       "name": "jetonomy_deliver_notification",
@@ -3133,8 +3167,16 @@
       "type": "filter",
       "args": "url, member",
       "where": "includes/functions.php",
-      "consumed_by": null,
+      "consumed_by": "jetonomy-pro: Private_Messaging\\Extension::boot ('' below the trust gate unless the two already share a direct conversation)",
       "notes": "Link behind a profile's Message button ('' hides it). A non-Jetonomy messenger (WPMediaVerse while Pro messaging stands down) supplies its conversation link."
+    },
+    {
+      "name": "jetonomy_trust_level_unlocks",
+      "type": "filter",
+      "args": "unlocks, level",
+      "where": "includes/admin/views/settings.php",
+      "consumed_by": "jetonomy-pro: Private_Messaging\\Extension::boot (names the Level 1 messaging gate)",
+      "notes": "Translated lines under Unlocks in Settings, Permissions. Since 2.2.3."
     },
     {
       "name": "jetonomy_membership_activated",
@@ -3828,20 +3870,32 @@
       "where": "includes/class-abilities.php exposure() (meta.public of every jetonomy and jetonomy-pro ability, since 2.2.2)",
       "consumed_by": []
     },
-    {"name": "jetonomy_abilities_rest_table", "type": "filter", "args": "rows", "where": "includes/class-route-abilities.php rows() (route abilities: one row per ability runs the REST route its admin screen uses; lists answer 10 rows by default, at most 100, with total, has_more and more_url; edits with read_route answer previous values; since 2.2.2)", "consumed_by": ["jetonomy-pro includes/class-abilities.php rest_rows() (badges, moderation rules, custom fields, webhooks, site announcements, attachment files, AI, digest, space SEO; each while its extension is on)"]},
+    {
+      "name": "jetonomy_abilities_rest_table",
+      "type": "filter",
+      "args": "rows",
+      "where": "includes/class-route-abilities.php rows() (route abilities: one row per ability runs the REST route its admin screen uses; lists answer 10 rows by default, at most 100, with total, has_more and more_url; edits with read_route answer previous values; since 2.2.2)",
+      "consumed_by": [
+        "jetonomy-pro includes/class-abilities.php rest_rows() (badges, moderation rules, custom fields, webhooks, site announcements, attachment files, AI, digest, space SEO; each while its extension is on)"
+      ]
+    },
     {
       "name": "jetonomy_ability_create_refusal",
       "type": "filter",
       "args": "refusal, kind, space_id, input",
       "where": "includes/class-abilities.php refused_create() (create-space and create-post abilities, since 2.2.2)",
-      "consumed_by": ["jetonomy-pro custom-fields require_fields_for_ability"]
+      "consumed_by": [
+        "jetonomy-pro custom-fields require_fields_for_ability"
+      ]
     },
     {
       "name": "jetonomy_search_extra_post_ids",
       "type": "filter",
       "args": "ids, q",
       "where": "includes/search/class-fulltext-search.php post_match() (topic search and count, since 2.2.2)",
-      "consumed_by": ["jetonomy-pro custom-fields search_field_values"]
+      "consumed_by": [
+        "jetonomy-pro custom-fields search_field_values"
+      ]
     },
     {
       "name": "jetonomy_post_card_time",
@@ -4337,7 +4391,14 @@
       "name": "jetonomy_restriction_issued",
       "type": "action",
       "args_count": 6,
-      "args_signature": ["int $id", "int $user_id", "string $type", "int|null $space_id", "int $issued_by", "string|null $expires_at"],
+      "args_signature": [
+        "int $id",
+        "int $user_id",
+        "string $type",
+        "int|null $space_id",
+        "int $issued_by",
+        "string|null $expires_at"
+      ],
       "args": "$id, $user_id, $type, $space_id, $issued_by, $expires_at",
       "where": "includes/models/class-restriction.php",
       "consumed_by": []
@@ -4346,7 +4407,13 @@
       "name": "jetonomy_restriction_lifted",
       "type": "action",
       "args_count": 5,
-      "args_signature": ["int $id", "int $user_id", "string $type", "int|null $space_id", "int $actor"],
+      "args_signature": [
+        "int $id",
+        "int $user_id",
+        "string $type",
+        "int|null $space_id",
+        "int $actor"
+      ],
       "args": "$id, $user_id, $type, $space_id, $actor",
       "where": "includes/models/class-restriction.php",
       "consumed_by": []
@@ -4460,6 +4527,48 @@
       "args": "",
       "where": "includes/models/class-vote.php",
       "consumed_by": []
+    },
+    {
+      "name": "jetonomy_account_delete_wait",
+      "type": "filter",
+      "args": "$wait (int seconds, default WEEK_IN_SECONDS), $user_id (0 when no member yet)",
+      "where": "includes/class-privacy.php (Privacy::start_wait, wait_notice; App_Config_Controller::get_config) - seconds between confirming Delete my account and the start of deleting; the account is paused meanwhile (since 2.2.3).",
+      "consumed_by": null
+    },
+    {
+      "name": "jetonomy_account_delete_batch",
+      "type": "filter",
+      "args": "$batch (int rows per table, default 100)",
+      "where": "includes/class-privacy.php (Privacy::run_erase_step, purge_now) - rows per table one page of the jetonomy_erase_user job clears (since 2.2.3).",
+      "consumed_by": null
+    },
+    {
+      "name": "jetonomy_account_delete_gap",
+      "type": "filter",
+      "args": "$gap (int seconds, default 5)",
+      "where": "includes/class-privacy.php (Privacy::run_erase_step) - pause between two pages of the delete job (since 2.2.3).",
+      "consumed_by": null
+    },
+    {
+      "name": "jetonomy_member_has_data",
+      "type": "filter",
+      "args": "$has (bool, default false), $uid",
+      "where": "includes/class-privacy.php (Privacy::has_data) - an extension says it holds rows for this user id, so the delete job is queued for a member with only extension data (since 2.2.3).",
+      "consumed_by": "jetonomy-pro (Privacy::member_has_data)"
+    },
+    {
+      "name": "jetonomy_account_delete_paused",
+      "type": "action",
+      "args": "$user_id, $after (UTC timestamp)",
+      "where": "includes/class-privacy.php (Privacy::start_wait) - a member's account is paused for deletion (since 2.2.3).",
+      "consumed_by": null
+    },
+    {
+      "name": "jetonomy_account_delete_cancelled",
+      "type": "action",
+      "args": "$user_id",
+      "where": "includes/class-privacy.php (Privacy::cancel_account_deletion) - a member cancelled their own deletion; no longer paused (since 2.2.3).",
+      "consumed_by": null
     }
   ],
   "buddypress_integration": {

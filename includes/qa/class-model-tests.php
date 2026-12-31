@@ -2629,10 +2629,10 @@ class Model_Tests {
 		// same member saw in a browser.
 		$page     = UserProfile::list_for_leaderboard( 'all', 20, 0 );
 		$expected = UserProfile::competition_ranks( $page, 'all', 0 );
-		// The REST leaderboard is TTL-cached (lb:v2, 300s) and not busted on
+		// The REST leaderboard is TTL-cached (lb:v3, 300s) and not busted on
 		// reputation changes by design; clear it so this compares the rank
 		// derivation, not freshness after an earlier run moved reputations.
-		\Jetonomy\Cache::delete( 'lb:v2:all:20:0' );
+		\Jetonomy\Cache::delete( 'lb:v3:all:20:0' );
 		$request  = new \WP_REST_Request( 'GET', '/jetonomy/v1/leaderboards' );
 		$request->set_param( 'limit', 20 );
 		$request->set_param( 'offset', 0 );

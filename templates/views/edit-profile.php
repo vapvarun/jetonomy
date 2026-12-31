@@ -48,6 +48,42 @@ if ( ! $cancel_url ) {
 <div class="jt-narrower">
 	<h1 class="jt-post-create-title"><?php esc_html_e( 'Edit Profile', 'jetonomy' ); ?></h1>
 
+	<?php
+	// A member deleting their account can cancel here too, not only in the app.
+	$jt_deletion = \Jetonomy\Privacy::deletion_status( (int) $current_user->ID );
+	if ( $jt_deletion['can_cancel'] ) :
+		?>
+		<div class="jt-notice jt-notice-warning" id="account-deletion" role="status">
+			<p>
+				<?php
+				echo esc_html(
+					'scheduled' === $jt_deletion['status']
+						? \Jetonomy\Privacy::wait_notice( (int) $jt_deletion['delete_after'] )
+						: __( 'You asked to delete your account. Confirm it with the link we emailed you, or cancel it here.', 'jetonomy' )
+				);
+				?>
+			</p>
+			<?php if ( 'pending' === $jt_deletion['status'] ) : ?>
+				<?php // No email, or no link yet: the password starts the wait too. ?>
+				<form class="jt-account-delete" data-wp-interactive="jetonomy" data-wp-on--submit="actions.deleteAccount">
+					<div class="jt-form-group">
+						<label class="jt-label" for="jt-delete-password-pending"><?php esc_html_e( 'Or enter your password', 'jetonomy' ); ?></label>
+						<input type="password" id="jt-delete-password-pending" class="jt-input" autocomplete="current-password" required aria-describedby="jt-delete-password-pending-error" data-jt-delete-password>
+						<p class="jt-form-error" id="jt-delete-password-pending-error" role="alert" aria-live="assertive" data-jt-delete-error hidden></p>
+					</div>
+					<div class="jt-notice-actions">
+						<button type="submit" class="jt-btn jt-btn-fill jt-btn-danger jt-btn-sm"><?php esc_html_e( 'Delete my account', 'jetonomy' ); ?></button>
+						<button type="button" class="jt-btn jt-btn-ghost jt-btn-sm" data-wp-on--click="actions.cancelAccountDeletion"><?php esc_html_e( 'Cancel deletion', 'jetonomy' ); ?></button>
+					</div>
+				</form>
+			<?php else : ?>
+				<div class="jt-notice-actions">
+					<button type="button" class="jt-btn jt-btn-fill jt-btn-sm" data-wp-interactive="jetonomy" data-wp-on--click="actions.cancelAccountDeletion"><?php esc_html_e( 'Cancel deletion', 'jetonomy' ); ?></button>
+				</div>
+			<?php endif; ?>
+		</div>
+	<?php endif; ?>
+
 	<?php // One long form; these jump to its sections (same look as the space tabs). ?>
 	<nav class="jt-space-tabs jt-space-tabs--wrap" aria-label="<?php esc_attr_e( 'Profile sections', 'jetonomy' ); ?>">
 		<a class="jt-space-tab" href="#profile-details"><?php esc_html_e( 'Profile', 'jetonomy' ); ?></a>
@@ -101,8 +137,8 @@ if ( ! $cancel_url ) {
 		</div>
 
 		<div class="jt-form-group">
-			<label class="jt-label"><?php esc_html_e( 'Bio', 'jetonomy' ); ?></label>
-			<textarea name="bio" class="jt-input" rows="4" placeholder="<?php esc_attr_e( 'Tell us about yourself...', 'jetonomy' ); ?>"><?php echo esc_textarea( $profile->bio ?? '' ); ?></textarea>
+			<label class="jt-label" for="jt-bio"><?php esc_html_e( 'Bio', 'jetonomy' ); ?></label>
+			<textarea id="jt-bio" name="bio" class="jt-input" rows="4" placeholder="<?php esc_attr_e( 'Tell us about yourself...', 'jetonomy' ); ?>"><?php echo esc_textarea( $profile->bio ?? '' ); ?></textarea>
 		</div>
 
 		<div class="jt-form-group">
@@ -341,6 +377,28 @@ if ( ! $cancel_url ) {
 			<button type="submit" class="jt-btn jt-btn-fill" data-wp-bind--disabled="state.isSubmitting"><?php esc_html_e( 'Save Profile', 'jetonomy' ); ?></button>
 		</div>
 	</form>
+
+	<?php
+	// "Delete my account" on the website (the app has the same two steps): the warning, then the account password or,
+	// for a member who doesn't know it, an emailed link. Administrators use wp-admin.
+	if ( 'none' === $jt_deletion['status'] && ! current_user_can( 'manage_options' ) ) :
+		?>
+		<details class="jt-account-delete" id="delete-account">
+			<summary class="jt-btn jt-btn-ghost jt-btn-danger jt-btn-sm"><?php esc_html_e( 'Delete account', 'jetonomy' ); ?></summary>
+			<form class="jt-account-delete-step" data-wp-interactive="jetonomy" data-wp-on--submit="actions.deleteAccount">
+				<p><?php echo esc_html( \Jetonomy\Privacy::wait_notice( 0 ) ); ?></p>
+				<div class="jt-form-group">
+					<label class="jt-label" for="jt-delete-password"><?php esc_html_e( 'Your password', 'jetonomy' ); ?></label>
+					<input type="password" id="jt-delete-password" class="jt-input" autocomplete="current-password" required aria-describedby="jt-delete-password-error" data-jt-delete-password>
+						<p class="jt-form-error" id="jt-delete-password-error" role="alert" aria-live="assertive" data-jt-delete-error hidden></p>
+				</div>
+				<div class="jt-notice-actions">
+					<button type="submit" class="jt-btn jt-btn-fill jt-btn-danger jt-btn-sm"><?php esc_html_e( 'Delete my account', 'jetonomy' ); ?></button>
+					<button type="button" class="jt-btn jt-btn-ghost jt-btn-sm" data-method="email" data-wp-on--click="actions.deleteAccount"><?php esc_html_e( 'I don\'t know my password', 'jetonomy' ); ?></button>
+				</div>
+			</form>
+		</details>
+	<?php endif; ?>
 </div>
 </main>
 <?php \Jetonomy\Template_Loader::partial( 'sidebar' ); ?>

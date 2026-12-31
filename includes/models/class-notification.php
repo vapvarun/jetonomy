@@ -489,7 +489,8 @@ class Notification extends Model {
 	 * surfaces can never disagree on what a recipient is shown.
 	 *
 	 * A row is hidden when:
-	 * - its actor is someone the viewer blocked (BlockedUser::exclusion_sql);
+	 * - its actor is someone the viewer blocked, unless the actor is anonymous
+	 *   (BlockedUser::exclusion_sql);
 	 * - its actor is under an active site-wide ban (global_ban, unexpired) -
 	 *   served by jt_restrictions.user_type_space (user_id, type, ...);
 	 * - it points at a post or reply that is no longer publish (trash, spam,
@@ -554,8 +555,8 @@ class Notification extends Model {
 	 * the rule is written twice; NotificationVisibilityParityTest runs both over
 	 * one fixture set and fails if they ever disagree.
 	 *
-	 * @param int                                                                                               $viewer_id Recipient viewing their list.
-	 * @param array<int|string,array{type?:string,object_type?:string,object_id?:int,actor_id?:int,item?:bool}> $targets   Rows on this page, any keys. `item` marks ONE event inside a grouped host row rather than a whole notification.
+	 * @param int                                                                                                                     $viewer_id Recipient viewing their list.
+	 * @param array<int|string,array{type?:string,object_type?:string,object_id?:int,actor_id?:int,actor_anonymous?:bool,item?:bool}> $targets   Rows on this page, any keys. `item` marks ONE event inside a grouped host row rather than a whole notification.
 	 * @return array<int|string,bool> Same keys, true = visible.
 	 */
 	public static function targets_visible( int $viewer_id, array $targets ): array {
@@ -580,7 +581,7 @@ class Notification extends Model {
 		$reply_keys = array();
 		foreach ( $targets as $key => $t ) {
 			$actor = (int) ( $t['actor_id'] ?? 0 );
-			if ( $actor > 0 && ( in_array( $actor, $banned, true ) || in_array( $actor, $blocked, true ) ) ) {
+			if ( $actor > 0 && ( in_array( $actor, $banned, true ) || ( empty( $t['actor_anonymous'] ) && in_array( $actor, $blocked, true ) ) ) ) {
 				$visible[ $key ] = false;
 				continue;
 			}
@@ -747,7 +748,7 @@ class Notification extends Model {
 		$t = static::table();
 		$b = \Jetonomy\table( 'blocked_users' );
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names only.
-		$sql = "SELECT n.id, n.user_id, n.actor_id, n.actor_anonymous, n.type, n.object_type, n.object_id, n.message FROM {$t} a INNER JOIN {$t} n ON n.type = a.type AND n.object_type = a.object_type AND n.object_id = a.object_id AND n.message = a.message LEFT JOIN {$b} bl ON n.actor_id > 0 AND bl.blocker_id = n.user_id AND bl.blocked_id = n.actor_id WHERE a.id = ( SELECT MIN(x.id) FROM {$t} x WHERE x.id IN ( %d, %d ) ) AND n.id BETWEEN %d AND %d AND n.id > %d AND bl.blocker_id IS NULL AND NOT EXISTS ( SELECT 1 FROM {$t} d WHERE d.user_id = n.user_id AND d.id >= %d AND d.id < n.id AND d.type = n.type AND d.object_type = n.object_type AND d.object_id = n.object_id AND d.message = n.message ) ORDER BY n.id ASC LIMIT %d";
+		$sql = "SELECT n.id, n.user_id, n.actor_id, n.actor_anonymous, n.type, n.object_type, n.object_id, n.message FROM {$t} a INNER JOIN {$t} n ON n.type = a.type AND n.object_type = a.object_type AND n.object_id = a.object_id AND n.message = a.message LEFT JOIN {$b} bl ON n.actor_id > 0 AND n.actor_anonymous = 0 AND bl.blocker_id = n.user_id AND bl.blocked_id = n.actor_id WHERE a.id = ( SELECT MIN(x.id) FROM {$t} x WHERE x.id IN ( %d, %d ) ) AND n.id BETWEEN %d AND %d AND n.id > %d AND bl.blocker_id IS NULL AND NOT EXISTS ( SELECT 1 FROM {$t} d WHERE d.user_id = n.user_id AND d.id >= %d AND d.id < n.id AND d.type = n.type AND d.object_type = n.object_type AND d.object_id = n.object_id AND d.message = n.message ) ORDER BY n.id ASC LIMIT %d";
 		// Rows are grouped by the STORED message above (one push per distinct sentence); each is then rebuilt in its own recipient's language.
 		return \Jetonomy\Notifications\Message_Composer::apply( (array) static::db()->get_results( static::db()->prepare( $sql, $anchor_id, $max_id, $anchor_id, $max_id, $after, $anchor_id, $limit ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 	}

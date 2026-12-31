@@ -33,6 +33,12 @@ Each person creates their own:
 
 > Application Passwords require your site to be served over HTTPS in production. Some security plugins disable them - if sign-in fails, confirm Application Passwords are enabled.
 
+## Minimum age: 16
+
+The app is for people aged 16 or older. The first time it opens, it asks the phone for an age range, or asks for a month and year of birth. Anyone younger cannot use the app. The rule is the same for every site, and there is no setting for it. The app does not send the date of birth to your site.
+
+Your website has no such limit, so younger members can keep using it in a browser.
+
 ## If members can sign in but cannot post
 
 Some hosts run PHP as CGI or FastCGI and drop the `Authorization` header before WordPress sees it. The app then signs in but every post, reply or vote fails with "Sorry, you are not allowed to do that" or a 401. Ask your host to pass the header through, or add one line yourself:

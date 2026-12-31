@@ -104,6 +104,10 @@
   "c-search.20": {
    "result": "pass",
    "evidence": "header '54 results' = REST type=all totals posts 41 + spaces 9 + categories 4 + tags 0, same on pages 2 and 3"
+  },
+  "c-search.21": {
+   "result": "pass",
+   "evidence": "2.2.3 walk at 431093d0 / 303f349f: Found by its exact title; terms are follow, just, spaces, care."
   }
  }
 }

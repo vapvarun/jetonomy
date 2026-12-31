@@ -314,9 +314,10 @@ final class Queue {
 	 * them again:
 	 *
 	 * - jetonomy_space_purge_batch: deletes the rows of a space the owner deleted (the space row is already gone).
-	 * - jetonomy_erase_user: erases a deleted member's community data slice by slice; cancelled midway, the member's
-	 *   votes, notifications and profile rows stay behind.
-	 * - jetonomy_finish_account_deletion: deletes the account of a member who confirmed "Delete my account".
+	 * - jetonomy_erase_user: deletes or erases a member's community data page by page (and, for "Delete my account",
+	 *   the account itself once the wait is over); cancelled midway, the member's rows stay behind.
+	 * - jetonomy_finish_account_deletion: a 2.2.2 job for a member who confirmed "Delete my account"; it now starts the
+	 *   wait.
 	 * - jetonomy_publish_scheduled: publishes topics their authors scheduled.
 	 * - jetonomy_fanout_post_subscribers / jetonomy_fanout_reply_subscribers: writes the in-app notifications for a
 	 *   topic or reply already published; push and email are delivery and may be dropped, the in-app record may not.
@@ -356,7 +357,7 @@ final class Queue {
 	/** Failed rows recovered per scheduling request; the flag stays until a pass finds fewer. */
 	public const RECOVER_BATCH = 200;
 
-	/** Only kept rows that failed within this many days are re-queued. */
+	/** Only kept rows that failed within this many days are re-queued; an account deletion always is. */
 	public const RECOVER_WINDOW_DAYS = 7;
 
 	/**
@@ -375,7 +376,8 @@ final class Queue {
 	 * several parallel requests only one queues its copy (async_once, same args); the row is then deleted with its
 	 * logs, or put back to failed when no scheduler takes the copy (the flag then stays set). Runs on scheduling requests while the activation flag is set, RECOVER_BATCH rows at a
 	 * time, and only for hooks that have a listener now (Pro's are skipped while Pro is off). Only rows that failed
-	 * within RECOVER_WINDOW_DAYS are replayed, so an old fan-out never reaches members long after the fact. The log
+	 * within RECOVER_WINDOW_DAYS are replayed, so an old fan-out never reaches members long after the fact; a member's
+	 * account deletion is the exception and is always replayed. The log
 	 * message is matched in English, the site's language and the request's language; a row logged in a fourth
 	 * language is missed. A row whose args no longer decode is left failed. The cheap checks come first: on a
 	 * normal page view this returns before any query.
@@ -450,10 +452,12 @@ final class Queue {
 			$wpdb->get_col(
 				$wpdb->prepare(
 					"SELECT a.action_id FROM {$actions} a INNER JOIN {$groups} g ON g.group_id = a.group_id
-					WHERE g.slug = %s AND a.status = 'failed' AND a.hook IN ({$in}) AND a.last_attempt_gmt > %s
+					WHERE g.slug = %s AND a.status = 'failed' AND a.hook IN ({$in}) AND ( a.last_attempt_gmt > %s OR a.hook = %s )
 					AND EXISTS ( SELECT 1 FROM {$logs} l WHERE l.action_id = a.action_id AND ( l.message LIKE %s OR l.message LIKE %s OR l.message LIKE %s OR l.message LIKE %s ) )
 					ORDER BY a.action_id LIMIT %d",
-					array_merge( array( self::GROUP ), $hooks, array( $since, $english, $local, $site, $unclaimed, self::RECOVER_BATCH ) )
+					// A member's deletion never expires. shortcut: Action Scheduler 4 drops failed rows after three months;
+					// off for longer than that, the owner deletes the member in Users.
+					array_merge( array( self::GROUP ), $hooks, array( $since, Privacy::ERASE_HOOK, $english, $local, $site, $unclaimed, self::RECOVER_BATCH ) )
 				)
 			)
 		);

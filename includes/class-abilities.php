@@ -272,6 +272,7 @@ class Abilities {
 			'terms_url'                     => __( 'Terms of service URL', 'jetonomy' ),
 			'privacy_url'                   => __( 'Privacy policy URL', 'jetonomy' ),
 			'support_url'                   => __( 'Support URL', 'jetonomy' ),
+			'abuse_contact_email'           => __( 'Abuse contact email', 'jetonomy' ),
 			'posts_per_page'                => __( 'Topics per page', 'jetonomy' ),
 			'activity_log_retention_days'   => __( 'Keep activity log entries for (days)', 'jetonomy' ),
 			'replies_per_page'              => __( 'Replies per page', 'jetonomy' ),
@@ -625,6 +626,39 @@ class Abilities {
 				'input_schema'        => array( 'type' => 'object' ),
 				'output_schema'       => $state_schema,
 				'execute_callback'    => static fn() => Setup::state(),
+				'permission_callback' => static fn() => current_user_can( 'manage_options' ),
+				'meta'                => array(
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
+					'show_in_rest' => true,
+				),
+			)
+		);
+
+		$total = array( 'type' => 'integer', 'minimum' => 0 ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
+		wp_register_ability(
+			'jetonomy/get-site-overview',
+			array(
+				'label'               => __( 'Get Community Totals', 'jetonomy' ),
+				'description'         => __( 'How big the community is, the same numbers as the Jetonomy dashboard: active spaces, published discussions and replies, discussions started today, reports waiting for review, and members.', 'jetonomy' ),
+				'category'            => 'jetonomy-admin',
+				'input_schema'        => array( 'type' => 'object' ),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'required'   => array( 'spaces', 'discussions', 'replies', 'discussions_today', 'open_flags', 'members' ),
+					'properties' => array(
+						'spaces'            => $total,
+						'discussions'       => $total,
+						'replies'           => $total,
+						'discussions_today' => $total,
+						'open_flags'        => $total,
+						'members'           => $total,
+					),
+				),
+				'execute_callback'    => array( $this, 'execute_get_site_overview' ),
 				'permission_callback' => static fn() => current_user_can( 'manage_options' ),
 				'meta'                => array(
 					'annotations'  => array(
@@ -2464,6 +2498,18 @@ class Abilities {
 		return self::short_list( $items, $total, $after, 'jetonomy-spaces' );
 	}
 
+	/** The dashboard's totals (Admin::render_dashboard()), through the same count methods. */
+	public function execute_get_site_overview(): array {
+		return array(
+			'spaces'            => Space::count( array( 'status' => 'active' ) ),
+			'discussions'       => Post::count( array( 'status' => 'publish' ) ),
+			'replies'           => Reply::count( array( 'status' => 'publish' ) ),
+			'discussions_today' => Post::count_published_since( \Jetonomy\day_bounds_utc()[0] ),
+			'open_flags'        => Flag::count_pending( \Jetonomy\Moderation\Moderation_Permissions::unreadable_space_ids( get_current_user_id() ) ),
+			'members'           => UserProfile::count_members(),
+		);
+	}
+
 	public function execute_get_space( $input ) {
 		$space = $this->existing_space( $input['space_id'] ?? null );
 		if ( ! $space ) {
@@ -2595,7 +2641,8 @@ class Abilities {
 	public function execute_get_user_profile( $input ) {
 		$user_id = (int) $input['user_id'];
 		$user    = get_userdata( $user_id );
-		if ( ! $user ) {
+		// A member paused for deletion answers like a missing one, as GET /users/{id} does.
+		if ( ! $user || in_array( $user_id, \Jetonomy\Privacy::hidden_author_ids( get_current_user_id() ), true ) ) {
 			return new WP_Error( 'jetonomy_not_found', __( 'User not found.', 'jetonomy' ), array( 'status' => 404 ) );
 		}
 		$profile = UserProfile::find_public( $user_id );

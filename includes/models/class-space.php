@@ -2431,6 +2431,19 @@ class Space extends Model {
 	}
 
 	/**
+	 * The topic count to show the current visitor: the stored counter without the private topics they cannot read, so
+	 * it matches the list under it. Admin screens show the stored counter.
+	 *
+	 * @since 2.2.3
+	 * @param object $space Space row.
+	 * @return int
+	 */
+	public static function visible_post_count( object $space ): int {
+		$stored = (int) ( $space->post_count ?? 0 );
+		return $stored > 0 ? max( 0, $stored - Post::hidden_count( (int) $space->id ) ) : 0;
+	}
+
+	/**
 	 * Sum of the denormalised topic counters (cheaper than counting topics).
 	 *
 	 * @param int|null $viewer Null = every space; a user id (0 = guest) counts
@@ -2441,9 +2454,16 @@ class Space extends Model {
 		if ( null === $viewer ) {
 			return (int) static::db()->get_var( 'SELECT COALESCE(SUM(post_count),0) FROM ' . static::table() );
 		}
-		[ $where, $values ] = self::content_visibility_sql( $viewer );
-		$sql                = 'SELECT COALESCE(SUM(post_count),0) FROM ' . static::table() . " WHERE {$where}";
+		[ $where, $values ] = self::content_visibility_sql( $viewer, 's' );
+		$sql                = 'SELECT COALESCE(SUM(s.post_count),0) FROM ' . static::table() . " s WHERE {$where}";
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $where is literal SQL plus %d placeholders from content_visibility_sql().
-		return (int) static::db()->get_var( $values ? static::db()->prepare( $sql, ...$values ) : $sql );
+		$total = (int) static::db()->get_var( $values ? static::db()->prepare( $sql, ...$values ) : $sql );
+
+		// The counters include private topics; take off the ones this viewer cannot read.
+		[ $read, $read_values ] = Post::private_reader_sql( $viewer );
+		$values                 = array_merge( $values, $read_values );
+		$sql                    = 'SELECT COUNT(*) FROM ' . \Jetonomy\table( 'posts' ) . ' p INNER JOIN ' . static::table() . " s ON s.id = p.space_id WHERE p.is_private = 1 AND p.status = 'publish' AND {$where} AND NOT ({$read})";
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- literal SQL plus bound %d values, as above.
+		return max( 0, $total - (int) static::db()->get_var( $values ? static::db()->prepare( $sql, ...$values ) : $sql ) );
 	}
 }

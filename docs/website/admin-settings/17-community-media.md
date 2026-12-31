@@ -46,14 +46,14 @@ There is no setting or button for this - it runs on its own schedule. Developers
 
 By default, Jetonomy hides community uploads from **Media → Library** and from the media modal that appears when editing posts or pages. This keeps the site owner's own images, logos, and assets uncluttered.
 
-A **Community uploads** dropdown on the media list toolbar lets you reveal member uploads on demand:
+A **Community uploads** dropdown on the media list toolbar lets administrators and editors reveal member uploads on demand. Authors see only the files they uploaded themselves (since 2.2.3):
 
 - **Hide community uploads** (default) - community uploads are excluded from the list and the modal
 - **Show community uploads** - all uploads are visible
 
 The choice in the list view is applied per-request via a URL parameter. The choice in the grid view (the media modal) is persisted in a browser cookie until changed.
 
-> **Note:** Hiding community uploads in wp-admin does not affect front-end delivery. Images uploaded by members are always served at their original URLs regardless of this setting.
+> **Note:** Hiding community uploads in wp-admin does not affect front-end delivery. This setting does not change the address of any file. With Pro, files on private content are served through a checked link: see [File Attachments](../pro-features/17-file-attachments.md#files-in-private-spaces).
 
 ## What's Next?
 

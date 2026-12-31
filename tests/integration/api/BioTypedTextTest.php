@@ -83,6 +83,7 @@ class BioTypedTextTest extends WP_UnitTestCase {
 		$this->save_bio( '5<6 and 7>6 <img src=x onerror=alert(1)>' );
 		$html = Shortcodes::user_profile( array( 'user_id' => $this->user_id ) );
 		$this->assertStringContainsString( '5&lt;6 and 7&gt;6', $html, 'shortened bio keeps the text' );
-		$this->assertStringNotContainsString( '<img', $html );
+		// The member's avatar is an <img> by design (and another test's profile row can give this id one): the bio's must not be.
+		$this->assertStringNotContainsString( '<img src=x', $html );
 	}
 }

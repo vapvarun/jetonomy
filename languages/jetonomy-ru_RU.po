@@ -3,9 +3,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Jetonomy 1.6.0\n"
-"Report-Msgid-Bugs-To: https://wbcomdesigns.com/support/#submit-ticket-"
-"section\n"
-"POT-Creation-Date: 2026-12-26T09:13:49+00:00\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/jetonomy\n"
+"POT-Creation-Date: 2026-12-28T06:31:31+00:00\n"
 "PO-Revision-Date: 2026-06-28 11:51:58+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -26,14 +25,14 @@ msgstr ""
 "X-Generator: grunt-wp-i18n 1.0.4\n"
 
 #. Plugin Name of the plugin
-#: jetonomy.php includes/admin/class-admin.php:116 includes/functions.php:2663
+#: jetonomy.php includes/admin/class-admin.php:116 includes/functions.php:2664
 msgid "Jetonomy"
 msgstr "Jetonomy"
 
 #. Plugin URI of the plugin
 #: jetonomy.php
 msgid "https://wbcomdesigns.com/downloads/jetonomy/"
-msgstr ""
+msgstr "https://wbcomdesigns.com/downloads/jetonomy/"
 
 #. Description of the plugin
 #: jetonomy.php
@@ -210,7 +209,7 @@ msgstr "Обложка"
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
 #: includes/admin/ajax/class-categories-handler.php:75
 #: includes/admin/ajax/class-spaces-handler.php:161
-#: includes/api/class-categories-controller.php:191
+#: includes/api/class-categories-controller.php:210
 #: includes/api/class-replies-controller.php:360
 #: includes/api/class-spaces-controller.php:734
 #: includes/api/class-spaces-controller.php:744
@@ -263,7 +262,7 @@ msgstr "Обновлено: %s."
 
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
 #: includes/admin/ajax/class-categories-handler.php:189
-#: includes/api/class-categories-controller.php:279
+#: includes/api/class-categories-controller.php:298
 #, php-format
 msgid "Failed to delete %s."
 msgstr "Не удалось удалить: %s."
@@ -584,12 +583,12 @@ msgstr "Ссылки сообщества исправлены."
 #: includes/admin/views/settings.php:74
 #: includes/admin/views/setup-wizard.php:200
 #: includes/admin/views/space-edit.php:42 includes/class-abilities.php:408
-#: includes/class-abilities.php:710 assets/js/setup-wizard.js:152
+#: includes/class-abilities.php:743 assets/js/setup-wizard.js:152
 msgid "General"
 msgstr "Общее"
 
 #: includes/admin/ajax/class-setup-handler.php:66
-#: includes/admin/views/setup-wizard.php:208 includes/class-abilities.php:711
+#: includes/admin/views/setup-wizard.php:208 includes/class-abilities.php:744
 #: assets/js/setup-wizard.js:153
 msgid "Community Discussion"
 msgstr "Обсуждение в сообществе"
@@ -601,7 +600,7 @@ msgstr ""
 "пользователей."
 
 #: includes/admin/ajax/class-spaces-handler.php:115
-#: includes/class-shortcodes.php:693
+#: includes/class-shortcodes.php:703
 msgid "Title is required."
 msgstr "Укажите название."
 
@@ -613,11 +612,11 @@ msgstr "Создано: %1$s. Адрес: %2$s"
 
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
 #: includes/admin/ajax/class-spaces-handler.php:393
-#: includes/admin/class-admin.php:1547 includes/admin/class-admin.php:1989
+#: includes/admin/class-admin.php:1549 includes/admin/class-admin.php:1991
 #: includes/api/class-base-controller.php:98
 #: includes/api/class-spaces-controller.php:366
 #: includes/api/class-spaces-controller.php:385
-#: includes/class-abilities.php:2950 includes/models/class-reply.php:659
+#: includes/class-abilities.php:2995 includes/models/class-reply.php:659
 #: includes/models/class-reply.php:663 includes/models/class-reply.php:738
 #: includes/models/class-reply.php:742
 #: includes/models/class-space-member.php:383
@@ -661,7 +660,7 @@ msgstr "Не заполнены обязательные поля."
 
 #: includes/admin/ajax/class-spaces-handler.php:483
 #: includes/api/class-spaces-controller.php:1139
-#: includes/class-abilities.php:2599 includes/models/class-blocked-user.php:77
+#: includes/class-abilities.php:2644 includes/models/class-blocked-user.php:77
 #: templates/views/user-profile.php:20
 msgid "User not found."
 msgstr "Пользователь не найден."
@@ -954,12 +953,12 @@ msgid "System"
 msgstr "Система"
 
 #: includes/admin/class-activity-list-table.php:276
-#: includes/admin/class-admin.php:1750
+#: includes/admin/class-admin.php:1752
 #: includes/admin/class-revisions-list-table.php:362
 #: includes/admin/views/dashboard.php:176
 #: includes/admin/views/revisions.php:162
-#: includes/api/class-base-controller.php:884
-#: includes/api/class-base-controller.php:1107
+#: includes/api/class-base-controller.php:885
+#: includes/api/class-base-controller.php:1108
 #: includes/api/class-notifications-controller.php:365
 #: includes/api/class-oembed-controller.php:141
 #: includes/api/class-replies-controller.php:834 includes/class-author.php:60
@@ -967,11 +966,10 @@ msgstr "Система"
 #: includes/integrations/class-buddypress.php:1061
 #: includes/notifications/class-message-composer.php:303
 #: includes/notifications/class-notifier.php:1366
-#: templates/partials/avatar.php:17 templates/partials/feed-card.php:37
-#: templates/partials/post-card.php:126 templates/partials/reply-card.php:127
-#: templates/partials/reply-card.php:269 templates/partials/reply-card.php:276
-#: templates/views/notifications.php:236 templates/views/single-post.php:325
-#: templates/views/single-post.php:556
+#: templates/partials/feed-card.php:37 templates/partials/post-card.php:126
+#: templates/partials/reply-card.php:127 templates/partials/reply-card.php:269
+#: templates/partials/reply-card.php:276 templates/views/notifications.php:236
+#: templates/views/single-post.php:325 templates/views/single-post.php:556
 msgid "Anonymous"
 msgstr "Аноним"
 
@@ -1485,26 +1483,27 @@ msgstr "Присоединение: %s"
 msgid "Updated idea roadmap status"
 msgstr "Обновлён статус идеи в дорожной карте"
 
-#: includes/admin/class-admin.php:594
+#: includes/admin/class-admin.php:596
 msgid "Welcome: someone joined"
 msgstr "Добро пожаловать: кто-то присоединился"
 
 #. translators: 1: reply label (e.g. "Reply"). 2: the item replied to, lowercase (e.g. "topic" or "reply").
-#: includes/admin/class-admin.php:596 includes/admin/class-admin.php:600
+#: includes/admin/class-admin.php:598 includes/admin/class-admin.php:602
+#: includes/functions.php:2383 includes/functions.php:2385
 #: includes/notifications/class-community-notification-contract.php:198
 #: includes/notifications/class-community-notification-contract.php:203
 #, php-format
 msgid "%1$s to your %2$s"
 msgstr "%1$s: %2$s"
 
-#. translators: 1: reply label (e.g. "Reply"). 2: singular topic label, lowercase.
-#: includes/admin/class-admin.php:598
+#. translators: 1: plural reply label (e.g. "replies"). 2: singular topic label, lowercase.
+#: includes/admin/class-admin.php:600
 #, php-format
 msgid "%1$s in a %2$s you follow"
 msgstr "%1$s в отслеживаемом: %2$s"
 
 #. translators: 1: singular topic label, lowercase. 2: singular reply label, lowercase.
-#: includes/admin/class-admin.php:598
+#: includes/admin/class-admin.php:600
 #, php-format
 msgid ""
 "Sent to followers who did not start the %1$s. On or off follows the %2$s "
@@ -1513,53 +1512,54 @@ msgstr ""
 "Отправляется подписчикам, которые не начинали: %1$s. Состояние зависит от "
 "настройки уведомления «%2$s» выше."
 
-#: includes/admin/class-admin.php:601
+#: includes/admin/class-admin.php:603 includes/functions.php:2386
 msgid "Mention (@username)"
 msgstr "Упоминание (@имя_пользователя)"
 
-#: includes/admin/class-admin.php:602
+#: includes/admin/class-admin.php:604 includes/functions.php:2389
 msgid "Your answer accepted"
 msgstr "Ваш ответ принят"
 
-#: includes/admin/class-admin.php:603
-msgid "Your idea roadmap status changed"
-msgstr "Статус вашей идеи на дорожной карте изменился"
-
-#: includes/admin/class-admin.php:604 includes/functions.php:2389
-#: includes/notifications/class-community-notification-contract.php:193
-msgid "Posted where you follow"
-msgstr "Опубликовано в разделах, на которые вы подписаны"
-
 #: includes/admin/class-admin.php:605 includes/functions.php:2390
+msgid "Status changes on your ideas"
+msgstr "Изменения статуса ваших идей"
+
+#: includes/admin/class-admin.php:606 includes/functions.php:2391
+#: includes/notifications/class-community-notification-contract.php:193
+msgid "New activity where you follow"
+msgstr "Новая активность там, где вы подписаны"
+
+#: includes/admin/class-admin.php:607 includes/functions.php:2392
 msgid "Badge earned"
 msgstr "Награда получена"
 
-#: includes/admin/class-admin.php:607
+#: includes/admin/class-admin.php:609
 #: includes/notifications/class-community-notification-contract.php:247
 msgid "Site announcements"
 msgstr "Объявления сайта"
 
-#. translators: %s: singular topic label, lowercase.
-#: includes/admin/class-admin.php:609
+#. translators: %s: plural topic label.
+#: includes/admin/class-admin.php:611 includes/functions.php:2388
+#: includes/notifications/class-community-notification-contract.php:209
 #, php-format
-msgid "Vote on your %s"
-msgstr "%s: новый голос"
+msgid "Votes on your %s"
+msgstr "Голоса за ваш контент: %s"
 
-#. translators: %s: singular topic label, lowercase.
-#: includes/admin/class-admin.php:611
+#. translators: %s: plural topic label.
+#: includes/admin/class-admin.php:613
 #, php-format
-msgid "Reaction on your %s"
-msgstr "%s: реакция"
+msgid "Reactions on your %s"
+msgstr "Реакции на ваши публикации (%s)"
 
-#: includes/admin/class-admin.php:612
+#: includes/admin/class-admin.php:614
 msgid "Moderator action on your content"
 msgstr "Действие модератора с вашим контентом"
 
-#: includes/admin/class-admin.php:613
+#: includes/admin/class-admin.php:615
 msgid "New report for moderators"
 msgstr "Новая жалоба для модераторов"
 
-#: includes/admin/class-admin.php:613
+#: includes/admin/class-admin.php:615
 msgid ""
 "Sent to moderators when content is reported. On or off follows Moderator "
 "action on your content."
@@ -1567,26 +1567,26 @@ msgstr ""
 "Отправляется модераторам, когда на контент поступает жалоба. Включение и "
 "выключение определяется настройкой «Действие модератора с вашим контентом»."
 
-#: includes/admin/class-admin.php:614
+#: includes/admin/class-admin.php:616
 msgid "Your report was reviewed"
 msgstr "Ваша жалоба рассмотрена"
 
 #. translators: %s: the singular space label the site owner configured (e.g. space, group).
-#: includes/admin/class-admin.php:616
+#: includes/admin/class-admin.php:618
 #, php-format
 msgid "%s join request"
 msgstr "Заявка на вступление: %s"
 
-#: includes/admin/class-admin.php:617
+#: includes/admin/class-admin.php:619 includes/functions.php:2393
 #: includes/notifications/class-notifier.php:1945
 msgid "Your join request was answered"
 msgstr "На вашу заявку на вступление ответили"
 
-#: includes/admin/class-admin.php:618
+#: includes/admin/class-admin.php:620
 msgid "Confirm your email (new accounts)"
 msgstr "Подтверждение адреса электронной почты (новые аккаунты)"
 
-#: includes/admin/class-admin.php:618
+#: includes/admin/class-admin.php:620
 msgid ""
 "The confirmation link is always added below your text. Placeholders here: "
 "{site} and {user}."
@@ -1594,28 +1594,28 @@ msgstr ""
 "Ссылка для подтверждения всегда добавляется под вашим текстом. Доступные "
 "подстановки: {site} и {user}."
 
-#: includes/admin/class-admin.php:619
+#: includes/admin/class-admin.php:621
 msgid "Verification reminder"
 msgstr "Напоминание о подтверждении"
 
 #. translators: %s: reply label, lowercase (e.g. "reply").
-#: includes/admin/class-admin.php:621
+#: includes/admin/class-admin.php:623
 #, php-format
 msgid "Emailed %s not posted"
 msgstr "Не опубликовано, отправлено по почте: %s"
 
-#: includes/admin/class-admin.php:625 includes/functions.php:2395
+#: includes/admin/class-admin.php:627 includes/functions.php:2396
 msgid "Private message"
 msgstr "Личное сообщение"
 
 #. translators: %s: product name shown in wp-admin (default "Jetonomy").
-#: includes/admin/class-admin.php:656 includes/admin/class-admin.php:687
+#: includes/admin/class-admin.php:658 includes/admin/class-admin.php:689
 #, php-format
 msgid "%s:"
 msgstr "%s:"
 
 #. translators: %s: product name shown in wp-admin (default "Jetonomy").
-#: includes/admin/class-admin.php:657
+#: includes/admin/class-admin.php:659
 msgid ""
 "your community cannot be reached while permalinks are set to Plain. Visitors "
 "see the homepage instead."
@@ -1623,32 +1623,32 @@ msgstr ""
 "ваше сообщество недоступно, пока для постоянных ссылок выбран формат "
 "«Простые». Вместо него посетители видят главную страницу."
 
-#: includes/admin/class-admin.php:659
+#: includes/admin/class-admin.php:661
 msgid "Choose a permalink structure"
 msgstr "Выберите структуру постоянных ссылок"
 
-#: includes/admin/class-admin.php:677
+#: includes/admin/class-admin.php:679
 msgid "search highlighting and non-English text matching are limited"
 msgstr ""
 "подсветка результатов поиска и сопоставление текста на неанглийских языках "
 "ограничены"
 
-#: includes/admin/class-admin.php:678
+#: includes/admin/class-admin.php:680
 msgid "link previews show only a plain link"
 msgstr "предпросмотр ссылок показывает только обычную ссылку"
 
-#: includes/admin/class-admin.php:679
+#: includes/admin/class-admin.php:681
 msgid "a few number checks use a slower fallback"
 msgstr "некоторые проверки чисел используют более медленный резервный вариант"
 
 #. translators: 1: a name (a PHP extension or a membership level). 2: what it limits, or what kind of level it is (e.g. Course, Group).
-#: includes/admin/class-admin.php:683 includes/models/class-access-rule.php:875
+#: includes/admin/class-admin.php:685 includes/models/class-access-rule.php:875
 #, php-format
 msgid "%1$s (%2$s)"
 msgstr "%1$s (%2$s)"
 
 #. translators: %s: list of missing PHP extensions with what each limits.
-#: includes/admin/class-admin.php:688
+#: includes/admin/class-admin.php:690
 #, php-format
 msgid ""
 "your server is missing: %s. Jetonomy keeps working; ask your host to enable "
@@ -1658,21 +1658,21 @@ msgstr ""
 "хостинг-провайдера включить их."
 
 #. translators: 1: reply label (e.g. "Reply"). 2: title of the topic the flagged reply belongs to.
-#: includes/admin/class-admin.php:836
+#: includes/admin/class-admin.php:838
 #, php-format
 msgid "%1$s on \"%2$s\""
 msgstr "%1$s к теме «%2$s»"
 
-#: includes/admin/class-admin.php:969 includes/admin/views/settings.php:668
+#: includes/admin/class-admin.php:971 includes/admin/views/settings.php:668
 msgid "Only administrators can change the role capability mapping."
 msgstr "Сопоставление ролей и прав могут изменять только администраторы."
 
-#: includes/admin/class-admin.php:979
+#: includes/admin/class-admin.php:981
 msgid "Role capabilities are back to the Jetonomy defaults."
 msgstr "Права ролей возвращены к значениям Jetonomy по умолчанию."
 
 #. translators: 1: member label, plural (e.g. "Members"). 2: role name. 3: the Subscriber role name.
-#: includes/admin/class-admin.php:1025
+#: includes/admin/class-admin.php:1027
 #, php-format
 msgid ""
 "%1$s with the %2$s role now have the same access as the %3$s role. Their "
@@ -1682,23 +1682,23 @@ msgstr ""
 "их столбце ниже; ставьте или снимайте отметки, чтобы изменить его."
 
 #. translators: %s: plugin name.
-#: includes/admin/class-admin.php:1062
+#: includes/admin/class-admin.php:1064
 #, php-format
 msgid "Thank you for building your community with %s."
 msgstr "Спасибо, что развиваете своё сообщество с помощью %s."
 
-#: includes/admin/class-admin.php:1169
+#: includes/admin/class-admin.php:1171
 msgid "Community emails"
 msgstr "Письма сообщества"
 
 #. translators: %s: product name shown in wp-admin (default "Jetonomy").
-#: includes/admin/class-admin.php:1173
+#: includes/admin/class-admin.php:1175
 #, php-format
 msgid "Pause all %s email notifications for this user."
 msgstr "Приостановить все почтовые уведомления %s для этого пользователя."
 
 #. translators: %s: product name shown in wp-admin (default "Jetonomy").
-#: includes/admin/class-admin.php:1175
+#: includes/admin/class-admin.php:1177
 #, php-format
 msgid ""
 "When enabled, the email verification reminder and other %s emails are "
@@ -1707,41 +1707,41 @@ msgstr ""
 "Если включено, напоминание о подтверждении почты и другие письма %s не "
 "отправляются. Уведомления на сайте это не затрагивает."
 
-#: includes/admin/class-admin.php:1525
+#: includes/admin/class-admin.php:1527
 #: includes/api/class-spaces-controller.php:297
 msgid "Only site administrators can manage access rules here."
 msgstr "Управлять правилами доступа здесь могут только администраторы сайта."
 
-#: includes/admin/class-admin.php:1526 includes/admin/views/space-edit.php:44
+#: includes/admin/class-admin.php:1528 includes/admin/views/space-edit.php:44
 msgid "Access Rules"
 msgstr "Правила доступа"
 
 #. translators: %s: where the link returns to - the configured space label, or a specific space title.
-#: includes/admin/class-admin.php:1531 includes/admin/views/space-edit.php:37
+#: includes/admin/class-admin.php:1533 includes/admin/views/space-edit.php:37
 #: includes/integrations/class-fluent-community.php:837
 #: templates/views/new-post.php:59 templates/views/new-post.php:105
 #, php-format
 msgid "Back to %s"
 msgstr "Назад: %s"
 
-#: includes/admin/class-admin.php:1538
+#: includes/admin/class-admin.php:1540
 msgid "Sorry, you are not allowed to access this page."
 msgstr "Извините, у вас нет доступа к этой странице."
 
-#: includes/admin/class-admin.php:1666
+#: includes/admin/class-admin.php:1668
 msgid "Entries per page"
 msgstr "Записей на странице"
 
-#: includes/admin/class-admin.php:1698 includes/admin/class-admin.php:1789
+#: includes/admin/class-admin.php:1700 includes/admin/class-admin.php:1791
 msgid "You do not have sufficient permissions to access this page."
 msgstr "У вас недостаточно прав для доступа к этой странице."
 
-#: includes/admin/class-admin.php:1723
+#: includes/admin/class-admin.php:1725
 msgid "You do not have sufficient permissions to export activity."
 msgstr "У вас недостаточно прав для экспорта активности."
 
 #. translators: 1: reply label (e.g. "Reply"). 2: parent post title.
-#: includes/admin/class-admin.php:1847
+#: includes/admin/class-admin.php:1849
 #: includes/admin/class-revisions-list-table.php:310
 #, php-format
 msgid "%1$s to: %2$s"
@@ -2038,7 +2038,7 @@ msgstr "Перетащите, чтобы изменить порядок"
 #: includes/admin/views/categories.php:218 includes/admin/views/content.php:245
 #: includes/admin/views/replies.php:247 includes/admin/views/spaces.php:303
 #: includes/admin/views/tags.php:154 templates/partials/reply-card.php:300
-#: templates/views/my-spaces.php:138 templates/views/single-post.php:816
+#: templates/views/my-spaces.php:140 templates/views/single-post.php:816
 #: templates/views/space-edit.php:62
 msgid "Edit"
 msgstr "Изменить"
@@ -2182,7 +2182,7 @@ msgstr "(без названия)"
 #: includes/admin/views/moderation.php:501
 #: includes/api/class-moderation-controller.php:907
 #: includes/api/class-moderation-controller.php:919
-#: includes/class-abilities.php:2531 includes/class-author.php:77
+#: includes/class-abilities.php:2576 includes/class-author.php:77
 #: templates/partials/moderation/flag-card.php:69
 #: templates/views/edit-profile.php:288 templates/views/moderation.php:364
 #: templates/views/moderation.php:573
@@ -2527,7 +2527,7 @@ msgstr "Быстрые действия"
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
 #: includes/admin/views/dashboard.php:200
 #: includes/admin/views/setup-wizard.php:231
-#: includes/admin/views/spaces.php:147 includes/class-blocks.php:741
+#: includes/admin/views/spaces.php:147 includes/class-blocks.php:785
 #: includes/class-template-loader.php:1267
 #: includes/class-template-loader.php:1563 includes/functions.php:723
 #: includes/permissions/class-capabilities.php:356
@@ -3170,7 +3170,7 @@ msgstr "Разрешения"
 
 #: includes/admin/views/settings.php:76 includes/admin/views/settings.php:936
 #: includes/admin/views/settings.php:958 includes/class-abilities.php:413
-#: includes/class-blocks.php:912 templates/views/edit-profile.php:200
+#: includes/class-blocks.php:956 templates/views/edit-profile.php:200
 #: templates/views/subscriptions.php:44
 msgid "Email"
 msgstr "Электронная почта"
@@ -3215,7 +3215,7 @@ msgstr "Базовый URL сообщества"
 msgid "Community Title"
 msgstr "Название сообщества"
 
-#: includes/admin/views/settings.php:165 includes/class-blocks.php:626
+#: includes/admin/views/settings.php:165 includes/class-blocks.php:670
 #: includes/class-nav-menus.php:96 includes/class-settings.php:905
 #: includes/class-template-loader.php:47 includes/functions.php:60
 #: includes/functions.php:81
@@ -4538,7 +4538,7 @@ msgstr ""
 
 #: includes/admin/views/settings.php:1276
 #: templates/partials/sidebar/trending.php:23
-#: templates/partials/sidebar/trending.php:25 assets/js/blocks-editor.js:123
+#: templates/partials/sidebar/trending.php:25 assets/js/blocks-editor.js:124
 msgid "Trending"
 msgstr "Популярное"
 
@@ -5400,7 +5400,7 @@ msgstr "Модератор"
 #: jetonomy.php:792 templates/partials/feed-card.php:56
 #: templates/partials/managed-by-card.php:23
 #: templates/partials/post-card.php:137 templates/partials/reply-card.php:139
-#: templates/views/my-spaces.php:103 templates/views/single-post.php:870
+#: templates/views/my-spaces.php:105 templates/views/single-post.php:870
 #: assets/js/admin-common.js:123
 msgid "Admin"
 msgstr "Администратор"
@@ -6507,7 +6507,7 @@ msgstr[2] ""
 msgid "Confirmation link"
 msgstr "Ссылка для подтверждения"
 
-#: includes/api/class-auth-controller.php:1054 includes/class-blocks.php:797
+#: includes/api/class-auth-controller.php:1054 includes/class-blocks.php:841
 msgid "Go to the community"
 msgstr "Перейти в сообщество"
 
@@ -6575,24 +6575,24 @@ msgstr ""
 msgid "A valid user_id is required."
 msgstr "Требуется действительный user_id."
 
-#: includes/api/class-bookmarks-controller.php:107
+#: includes/api/class-bookmarks-controller.php:97
 msgid "A valid post_id is required."
 msgstr "Требуется действительный post_id."
 
 #. translators: %s: the singular Category label.
-#: includes/api/class-categories-controller.php:158
+#: includes/api/class-categories-controller.php:177
 #, php-format
 msgid "%s name is required."
 msgstr "Укажите название: %s."
 
-#: includes/api/class-categories-controller.php:247
+#: includes/api/class-categories-controller.php:266
 #: includes/api/class-posts-controller.php:902
 #: includes/api/class-replies-controller.php:539
 #: includes/api/class-spaces-controller.php:899
 msgid "No fields provided for update."
 msgstr "Не указаны поля для обновления."
 
-#: includes/api/class-categories-controller.php:310
+#: includes/api/class-categories-controller.php:329
 #: includes/api/class-spaces-controller.php:695
 #: includes/api/class-spaces-controller.php:875 assets/js/composer.js:391
 msgid "You do not have permission to upload images."
@@ -6759,7 +6759,7 @@ msgstr ""
 "разделе «Черновики»."
 
 #: includes/api/class-posts-controller.php:694
-#: includes/class-abilities.php:2261
+#: includes/class-abilities.php:2294
 msgid "Failed to create post."
 msgstr "Не удалось создать публикацию."
 
@@ -7472,11 +7472,25 @@ msgstr ""
 "красивые постоянные ссылки, первое пространство, завершение настройки) с "
 "указанием, чего не хватает и где это исправить."
 
-#: includes/class-abilities.php:643
+#: includes/class-abilities.php:644
+msgid "Get Community Totals"
+msgstr "Получить итоги сообщества"
+
+#: includes/class-abilities.php:645
+msgid ""
+"How big the community is, the same numbers as the Jetonomy dashboard: active "
+"spaces, published discussions and replies, discussions started today, "
+"reports waiting for review, and members."
+msgstr ""
+"Размер сообщества, те же числа, что и в консоли Jetonomy: активные "
+"пространства, опубликованные обсуждения и ответы, обсуждения, начатые "
+"сегодня, жалобы, ожидающие проверки, и участники."
+
+#: includes/class-abilities.php:676
 msgid "Run Community Setup"
 msgstr "Запустить настройку сообщества"
 
-#: includes/class-abilities.php:644
+#: includes/class-abilities.php:677
 msgid ""
 "Do what the setup wizard does for whatever is still missing: save the "
 "address and default space type, create a first category and space with you "
@@ -7493,26 +7507,26 @@ msgstr ""
 "(такие значения вернутся в kept), и никогда не меняет настройку постоянных "
 "ссылок. dry_run отвечает без сохранения."
 
-#: includes/class-abilities.php:651
+#: includes/class-abilities.php:684
 msgid "Community address, used only when none is saved. Default community."
 msgstr ""
 "Адрес сообщества, используется только если ничего не сохранено. По умолчанию "
 "community."
 
-#: includes/class-abilities.php:658
+#: includes/class-abilities.php:691
 msgid "Default space type, used only when none is saved. Default forum."
 msgstr ""
 "Тип пространства по умолчанию, используется только если ничего не сохранено. "
 "По умолчанию forum."
 
-#: includes/class-abilities.php:664
+#: includes/class-abilities.php:697
 msgid ""
 "First category, used only when the community has no space. Default General."
 msgstr ""
 "Первая категория, используется только если в сообществе нет пространств. По "
 "умолчанию General."
 
-#: includes/class-abilities.php:670
+#: includes/class-abilities.php:703
 msgid ""
 "First space, used only when the community has no space. Default Community "
 "Discussion."
@@ -7520,22 +7534,22 @@ msgstr ""
 "Первое пространство, используется только если в сообществе нет пространств. "
 "По умолчанию Community Discussion."
 
-#: includes/class-abilities.php:673
+#: includes/class-abilities.php:706
 msgid ""
 "Description of the first space, used only when the community has no space."
 msgstr ""
 "Описание первого пространства, используется только если в сообществе нет "
 "пространств."
 
-#: includes/class-abilities.php:678
+#: includes/class-abilities.php:711
 msgid "Answer what would change, without saving."
 msgstr "Ответить, что изменится, без сохранения."
 
-#: includes/class-abilities.php:760
+#: includes/class-abilities.php:793
 msgid "Get Sample Content State"
 msgstr "Получить состояние примера контента"
 
-#: includes/class-abilities.php:761
+#: includes/class-abilities.php:794
 msgid ""
 "Whether the sample community is on this site, with how many members, "
 "categories, spaces, topics and replies it added."
@@ -7543,11 +7557,11 @@ msgstr ""
 "Есть ли пример сообщества на этом сайте и сколько участников, категорий, "
 "пространств, тем и ответов он добавил."
 
-#: includes/class-abilities.php:781
+#: includes/class-abilities.php:814
 msgid "Add Sample Content"
 msgstr "Добавить пример контента"
 
-#: includes/class-abilities.php:782
+#: includes/class-abilities.php:815
 msgid ""
 "Add the sample community: members with profiles, categories, spaces, topics "
 "and replies, dated over the last 90 days, with no email sent. It is one "
@@ -7562,17 +7576,17 @@ msgstr ""
 "собственные пространства или темы, операция отказывается, пока force не "
 "равно true. dry_run отвечает, что произойдёт."
 
-#: includes/class-abilities.php:790
+#: includes/class-abilities.php:823
 msgid "Add it beside the community's own content. Ask the site owner first."
 msgstr ""
 "Добавить рядом с собственным контентом сообщества. Сначала спросите "
 "владельца сайта."
 
-#: includes/class-abilities.php:793
+#: includes/class-abilities.php:826
 msgid "Answer what would be added, without adding it."
 msgstr "Ответить, что будет добавлено, без добавления."
 
-#: includes/class-abilities.php:800
+#: includes/class-abilities.php:833
 msgid ""
 "Shared Central Command input. Jetonomy adds one fixed set, so this is not "
 "used; the answer's notes say so."
@@ -7581,7 +7595,7 @@ msgstr ""
 "фиксированный набор, поэтому он не используется; в примечаниях ответа об "
 "этом сказано."
 
-#: includes/class-abilities.php:804
+#: includes/class-abilities.php:837
 msgid ""
 "Shared Central Command input. Not used by Jetonomy; the answer's notes say "
 "so."
@@ -7589,7 +7603,7 @@ msgstr ""
 "Общий входной параметр Central Command. Jetonomy его не использует; в "
 "примечаниях ответа об этом сказано."
 
-#: includes/class-abilities.php:808
+#: includes/class-abilities.php:841
 msgid ""
 "Shared Central Command input: member ids to use. Not used by Jetonomy, which "
 "adds its own sample members; the answer's notes say so."
@@ -7598,7 +7612,7 @@ msgstr ""
 "Jetonomy его не использует, так как добавляет собственных примерных "
 "участников; в примечаниях ответа об этом сказано."
 
-#: includes/class-abilities.php:813
+#: includes/class-abilities.php:846
 msgid ""
 "Shared Central Command input. Not used: the sample content is dated over the "
 "last 90 days."
@@ -7606,7 +7620,7 @@ msgstr ""
 "Общий входной параметр Central Command. Не используется: пример контента "
 "датирован за последние 90 дней."
 
-#: includes/class-abilities.php:817
+#: includes/class-abilities.php:850
 msgid ""
 "Shared Central Command input for multi-step seeding. Jetonomy finishes in "
 "one step, so leave it empty."
@@ -7615,14 +7629,14 @@ msgstr ""
 "Jetonomy завершает всё за один шаг, поэтому оставьте пустым."
 
 #. translators: %s: input names.
-#: includes/class-abilities.php:844
+#: includes/class-abilities.php:877
 #, php-format
 msgid "Jetonomy adds one fixed sample community, so it did not use: %s."
 msgstr ""
 "Jetonomy добавляет один фиксированный пример сообщества, поэтому не "
 "использовал: %s."
 
-#: includes/class-abilities.php:848
+#: includes/class-abilities.php:881
 msgid ""
 "Already seeded: the sample community is on this site. Remove it first to add "
 "it again."
@@ -7630,7 +7644,7 @@ msgstr ""
 "Уже добавлено: пример сообщества есть на этом сайте. Сначала удалите его, "
 "чтобы добавить снова."
 
-#: includes/class-abilities.php:852
+#: includes/class-abilities.php:885
 msgid ""
 "This community already has spaces or topics of its own. Send force: true to "
 "add the sample content beside them, after asking the site owner."
@@ -7639,15 +7653,15 @@ msgstr ""
 "force: true, чтобы добавить пример контента рядом с ними, после согласования "
 "с владельцем сайта."
 
-#: includes/class-abilities.php:856
+#: includes/class-abilities.php:889
 msgid "Would add the sample community."
 msgstr "Добавило бы пример сообщества."
 
-#: includes/class-abilities.php:889
+#: includes/class-abilities.php:922
 msgid "Remove Sample Content"
 msgstr "Удалить пример контента"
 
-#: includes/class-abilities.php:890
+#: includes/class-abilities.php:923
 msgid ""
 "Remove only what seed-demo added. It refuses while the site's own members "
 "have posted inside a sample space, so their posts are never removed; the "
@@ -7659,7 +7673,7 @@ msgstr ""
 "с согласия владельца."
 
 #. translators: 1: number of posts. 2: plural space label, lowercase (e.g. spaces).
-#: includes/class-abilities.php:907
+#: includes/class-abilities.php:940
 #, php-format
 msgid ""
 "%1$s post by the site's own members is inside the sample %2$s, so nothing "
@@ -7682,11 +7696,11 @@ msgstr[2] ""
 "удалено. Экран «Инструменты» в админке может удалить пример вместе с ними, "
 "когда владелец сайта согласится."
 
-#: includes/class-abilities.php:937
+#: includes/class-abilities.php:970
 msgid "Update Community Settings"
 msgstr "Обновить настройки сообщества"
 
-#: includes/class-abilities.php:938
+#: includes/class-abilities.php:971
 msgid ""
 "Change some settings through the settings screen's own checks. Answers the "
 "old and new value of each key sent. All or nothing: one refused value "
@@ -7703,16 +7717,16 @@ msgstr ""
 "или последующее удаление контента). Верните замаскированный секрет без "
 "изменений, чтобы сохранить его; пустой секрет удаляет его."
 
-#: includes/class-abilities.php:945
+#: includes/class-abilities.php:978
 msgid "Setting key => new value. Only keys get-settings lists; at most 50."
 msgstr ""
 "Ключ настройки => новое значение. Только ключи из get-settings, не более 50."
 
-#: includes/class-abilities.php:954
+#: includes/class-abilities.php:987
 msgid "Check and answer what would be saved, without saving."
 msgstr "Проверить и показать, что было бы сохранено, без сохранения."
 
-#: includes/class-abilities.php:959
+#: includes/class-abilities.php:992
 msgid ""
 "Needed when a key in needs_confirm is changed. Ask the site owner first."
 msgstr ""
@@ -7720,18 +7734,18 @@ msgstr ""
 "сайта."
 
 #. translators: %s: comma-separated setting keys.
-#: includes/class-abilities.php:994
+#: includes/class-abilities.php:1027
 #, php-format
 msgid "These changes need confirm: true, so ask the site owner first: %s."
 msgstr ""
 "Для этих изменений нужен параметр confirm: true, поэтому сначала спросите "
 "владельца сайта: %s."
 
-#: includes/class-abilities.php:1068
+#: includes/class-abilities.php:1101
 msgid "Create Post"
 msgstr "Создать тему"
 
-#: includes/class-abilities.php:1069
+#: includes/class-abilities.php:1102
 msgid ""
 "Create a new topic, question, or discussion post in a community space. "
 "Supports tags and auto-subscribes the author."
@@ -7739,11 +7753,11 @@ msgstr ""
 "Создайте новую тему, вопрос или обсуждение в разделе сообщества. "
 "Поддерживает теги и автоматически подписывает автора."
 
-#: includes/class-abilities.php:1157
+#: includes/class-abilities.php:1190
 msgid "Get Post"
 msgstr "Получить тему"
 
-#: includes/class-abilities.php:1158
+#: includes/class-abilities.php:1191
 msgid ""
 "Retrieve a single forum post by ID, including its author, vote score, reply "
 "count, and metadata."
@@ -7751,11 +7765,11 @@ msgstr ""
 "Получите одну тему форума по ID, включая автора, рейтинг голосов, количество "
 "ответов и метаданные."
 
-#: includes/class-abilities.php:1207
+#: includes/class-abilities.php:1240
 msgid "List Posts"
 msgstr "Список тем"
 
-#: includes/class-abilities.php:1208
+#: includes/class-abilities.php:1241
 msgid ""
 "List posts in a community space with pagination. Returns titles, authors, "
 "scores, and reply counts."
@@ -7763,11 +7777,11 @@ msgstr ""
 "Получите список тем в разделе сообщества с постраничной навигацией. "
 "Возвращает названия, авторов, рейтинг и количество ответов."
 
-#: includes/class-abilities.php:1259
+#: includes/class-abilities.php:1292
 msgid "Create Reply"
 msgstr "Создать ответ"
 
-#: includes/class-abilities.php:1260
+#: includes/class-abilities.php:1293
 msgid ""
 "Reply to an existing forum post. Supports threaded replies up to 3 levels "
 "via parent_id."
@@ -7775,17 +7789,17 @@ msgstr ""
 "Ответьте на существующую тему форума. Поддерживает вложенные ответы до 3 "
 "уровней через parent_id."
 
-#: includes/class-abilities.php:1298 includes/class-abilities.php:2305
-#: includes/class-abilities.php:2363 includes/class-abilities.php:2973
+#: includes/class-abilities.php:1331 includes/class-abilities.php:2338
+#: includes/class-abilities.php:2396 includes/class-abilities.php:3018
 #: includes/moderation/class-moderation-service.php:1104
 msgid "Post not found."
 msgstr "Тема не найдена."
 
-#: includes/class-abilities.php:1329
+#: includes/class-abilities.php:1362
 msgid "List Replies"
 msgstr "Список ответов"
 
-#: includes/class-abilities.php:1330
+#: includes/class-abilities.php:1363
 msgid ""
 "List replies for a forum post with pagination. Includes author info, vote "
 "scores, and thread structure."
@@ -7793,11 +7807,11 @@ msgstr ""
 "Получите список ответов на тему форума с постраничной навигацией. Включает "
 "данные об авторе, рейтинг голосов и структуру ветки."
 
-#: includes/class-abilities.php:1383
+#: includes/class-abilities.php:1416
 msgid "Vote on Content"
 msgstr "Голосование по материалу"
 
-#: includes/class-abilities.php:1384
+#: includes/class-abilities.php:1417
 msgid ""
 "Upvote or downvote a post or reply. Toggles if voting the same direction "
 "again."
@@ -7805,15 +7819,15 @@ msgstr ""
 "Проголосуйте за или против темы или ответа. Повторное голосование в том же "
 "направлении отменяет голос."
 
-#: includes/class-abilities.php:1427
+#: includes/class-abilities.php:1460
 msgid "Authentication required."
 msgstr "Требуется авторизация."
 
-#: includes/class-abilities.php:1451
+#: includes/class-abilities.php:1484
 msgid "List Spaces"
 msgstr "Список разделов"
 
-#: includes/class-abilities.php:1452
+#: includes/class-abilities.php:1485
 msgid ""
 "List all community spaces (forums, Q&A boards, idea boards) the current user "
 "can access, grouped by category."
@@ -7821,11 +7835,11 @@ msgstr ""
 "Получите список всех разделов сообщества (форумы, доски вопросов и ответов, "
 "доски идей), доступных текущему пользователю, с группировкой по категориям."
 
-#: includes/class-abilities.php:1492
+#: includes/class-abilities.php:1525
 msgid "Get Space Details"
 msgstr "Получить сведения о разделе"
 
-#: includes/class-abilities.php:1493
+#: includes/class-abilities.php:1526
 msgid ""
 "Retrieve detailed information about a community space including description, "
 "rules, member count, and settings."
@@ -7833,11 +7847,11 @@ msgstr ""
 "Получите подробные сведения о разделе сообщества, включая описание, правила, "
 "количество участников и настройки."
 
-#: includes/class-abilities.php:1539
+#: includes/class-abilities.php:1572
 msgid "Join Space"
 msgstr "Вступить в раздел"
 
-#: includes/class-abilities.php:1540
+#: includes/class-abilities.php:1573
 msgid ""
 "Join a space as yourself. It follows the space's join policy: an open space "
 "joins at once, a space that approves members files a request and answers "
@@ -7848,11 +7862,11 @@ msgstr ""
 "одобрением участников создаёт заявку и возвращает pending_approval, а "
 "пространство только по приглашению или скрытое отказывает."
 
-#: includes/class-abilities.php:1584
+#: includes/class-abilities.php:1617
 msgid "List Space Members"
 msgstr "Список участников раздела"
 
-#: includes/class-abilities.php:1585
+#: includes/class-abilities.php:1618
 msgid ""
 "List members of a community space with their roles, trust levels, and "
 "reputation."
@@ -7860,21 +7874,21 @@ msgstr ""
 "Получите список участников раздела сообщества с их ролями, уровнями доверия "
 "и репутацией."
 
-#: includes/class-abilities.php:1629
+#: includes/class-abilities.php:1662
 msgid "Create Space"
 msgstr "Создать раздел"
 
-#: includes/class-abilities.php:1630
+#: includes/class-abilities.php:1663
 msgid "Create a new community space (forum, Q&A, ideas, or social)."
 msgstr ""
 "Создать новое пространство сообщества (форум, вопросы и ответы, идеи или "
 "соцсеть)."
 
-#: includes/class-abilities.php:1700
+#: includes/class-abilities.php:1733
 msgid "Get User Profile"
 msgstr "Получить профиль участника"
 
-#: includes/class-abilities.php:1701
+#: includes/class-abilities.php:1734
 msgid ""
 "Retrieve a community member's profile including bio, trust level, "
 "reputation, post/reply counts, and badges."
@@ -7882,11 +7896,11 @@ msgstr ""
 "Получите профиль участника сообщества, включая биографию, уровень доверия, "
 "репутацию, количество тем и ответов и награды."
 
-#: includes/class-abilities.php:1745
+#: includes/class-abilities.php:1778
 msgid "List Notifications"
 msgstr "Список уведомлений"
 
-#: includes/class-abilities.php:1746
+#: includes/class-abilities.php:1779
 msgid ""
 "List the current user's community notifications (replies, mentions, votes, "
 "badges) with read/unread status."
@@ -7894,20 +7908,20 @@ msgstr ""
 "Получите список уведомлений сообщества текущего пользователя (ответы, "
 "упоминания, голоса, награды) со статусом «прочитано» или «не прочитано»."
 
-#: includes/class-abilities.php:1788
+#: includes/class-abilities.php:1821
 msgid "Mark Notifications Read"
 msgstr "Отметить уведомления прочитанными"
 
-#: includes/class-abilities.php:1789
+#: includes/class-abilities.php:1822
 msgid "Mark one or all of the current user's notifications as read."
 msgstr ""
 "Отметьте одно или все уведомления текущего пользователя как прочитанные."
 
-#: includes/class-abilities.php:1829
+#: includes/class-abilities.php:1862
 msgid "Get Activity Feed"
 msgstr "Получить ленту активности"
 
-#: includes/class-abilities.php:1830
+#: includes/class-abilities.php:1863
 msgid ""
 "Retrieve the community activity feed showing recent posts, replies, votes, "
 "and other events."
@@ -7915,11 +7929,11 @@ msgstr ""
 "Получите ленту активности сообщества с последними темами, ответами, голосами "
 "и другими событиями."
 
-#: includes/class-abilities.php:1888
+#: includes/class-abilities.php:1921
 msgid "Flag Content"
 msgstr "Пожаловаться на материал"
 
-#: includes/class-abilities.php:1889
+#: includes/class-abilities.php:1922
 msgid ""
 "Report a post, reply or member for moderator review. Provide a reason (spam, "
 "offensive, off_topic, harassment, other)."
@@ -7927,39 +7941,39 @@ msgstr ""
 "Пожалуйтесь на тему, ответ или участника для проверки модератором. Укажите "
 "причину (spam, offensive, off_topic, harassment, other)."
 
-#: includes/class-abilities.php:1950
+#: includes/class-abilities.php:1983
 msgid "Approve Content"
 msgstr "Одобрить контент"
 
-#: includes/class-abilities.php:1951
+#: includes/class-abilities.php:1984
 msgid "Approve a held or flagged topic or reply, so members can see it again."
 msgstr ""
 "Одобрить задержанную или отмеченную тему или ответ, чтобы участники снова "
 "могли их видеть."
 
-#: includes/class-abilities.php:1996
+#: includes/class-abilities.php:2029
 msgid "Remove Content"
 msgstr "Удалить контент"
 
-#: includes/class-abilities.php:1997
+#: includes/class-abilities.php:2030
 msgid "Move a topic or reply to the trash or mark it as spam. Needs confirm."
 msgstr ""
 "Переместить тему или ответ в корзину или отметить как спам. Требует "
 "подтверждения."
 
-#: includes/class-abilities.php:2049
+#: includes/class-abilities.php:2082
 msgid "List Pending Flags"
 msgstr "Список ожидающих жалоб"
 
-#: includes/class-abilities.php:2050
+#: includes/class-abilities.php:2083
 msgid "List all pending content flags awaiting moderator review."
 msgstr "Показать все жалобы на контент, ожидающие проверки модератором."
 
-#: includes/class-abilities.php:2098
+#: includes/class-abilities.php:2131
 msgid "Search Community"
 msgstr "Поиск по сообществу"
 
-#: includes/class-abilities.php:2099
+#: includes/class-abilities.php:2132
 msgid ""
 "Full-text search across posts, spaces, and tags. Supports filtering by type "
 "(posts, spaces, tags, all) and returns ranked results."
@@ -7968,15 +7982,15 @@ msgstr ""
 "типу (темы, разделы, теги, все) и возвращает результаты, ранжированные по "
 "релевантности."
 
-#: includes/class-abilities.php:2582
+#: includes/class-abilities.php:2627
 msgid "Failed to create space."
 msgstr "Не удалось создать раздел."
 
-#: includes/class-abilities.php:2859
+#: includes/class-abilities.php:2904
 msgid "Rows to return. Default 10, at most 100."
 msgstr "Количество строк в ответе. По умолчанию 10, не больше 100."
 
-#: includes/class-abilities.php:2872
+#: includes/class-abilities.php:2917
 msgid "Rows to skip. For the next page send next_cursor from the last answer."
 msgstr ""
 "Сколько строк пропустить. Для следующей страницы передайте next_cursor из "
@@ -7988,7 +8002,7 @@ msgstr "Открыть главную страницу сообщества"
 
 #. translators: %s: the plural space label the site owner configured (e.g. spaces, groups).
 #: includes/class-admin-bar.php:71 templates/partials/empty-state.php:60
-#: templates/partials/header.php:342 templates/views/my-spaces.php:80
+#: templates/partials/header.php:342 templates/views/my-spaces.php:82
 #: templates/views/search.php:416
 #, php-format
 msgid "Browse %s"
@@ -7998,7 +8012,7 @@ msgstr "Просмотр: %s"
 msgid "My notifications"
 msgstr "Мои уведомления"
 
-#: includes/class-admin-bar.php:90 includes/class-blocks.php:798
+#: includes/class-admin-bar.php:90 includes/class-blocks.php:842
 #: templates/partials/header.php:306
 msgid "My profile"
 msgstr "Мой профиль"
@@ -8033,11 +8047,11 @@ msgstr "Аватар сообщества"
 msgid "Remove this custom avatar (falls back to Gravatar)"
 msgstr "Удалить этот пользовательский аватар (будет использоваться Gravatar)"
 
-#: includes/class-blocks.php:176 assets/js/blocks-editor.js:93
+#: includes/class-blocks.php:180 assets/js/blocks-editor.js:93
 msgid "Forum Feed"
 msgstr "Лента форума"
 
-#: includes/class-blocks.php:177
+#: includes/class-blocks.php:181
 msgid ""
 "Display recent forum discussions. Optionally scope to a single space with a "
 "header."
@@ -8045,11 +8059,11 @@ msgstr ""
 "Отображает последние обсуждения форума. При желании можно ограничить вывод "
 "одним разделом и добавить заголовок."
 
-#: includes/class-blocks.php:213
+#: includes/class-blocks.php:217
 msgid "Trending Topics"
 msgstr "Популярные темы"
 
-#: includes/class-blocks.php:214
+#: includes/class-blocks.php:218
 msgid ""
 "Display trending forum topics ranked by recent engagement (votes + replies "
 "over the last 7 days)."
@@ -8057,40 +8071,40 @@ msgstr ""
 "Отображает популярные темы форума, отсортированные по недавней активности "
 "(голоса и ответы за последние 7 дней)."
 
-#: includes/class-blocks.php:238 assets/js/blocks-editor.js:144
+#: includes/class-blocks.php:246 assets/js/blocks-editor.js:145
 msgid "Space List"
 msgstr "Список разделов"
 
-#: includes/class-blocks.php:239
+#: includes/class-blocks.php:247
 msgid "Display forum spaces as a grid."
 msgstr "Отображает разделы форума в виде сетки."
 
-#: includes/class-blocks.php:264 includes/class-nav-menus.php:122
-#: includes/seo/class-schema-markup.php:513 templates/partials/header.php:85
-#: templates/partials/header.php:87 templates/partials/header.php:309
-#: templates/views/leaderboard.php:64 templates/views/leaderboard.php:76
-#: assets/js/blocks-editor.js:167
+#: includes/class-blocks.php:280 includes/class-blocks.php:514
+#: includes/class-nav-menus.php:122 includes/seo/class-schema-markup.php:513
+#: templates/partials/header.php:85 templates/partials/header.php:87
+#: templates/partials/header.php:309 templates/views/leaderboard.php:64
+#: templates/views/leaderboard.php:76 assets/js/blocks-editor.js:169
 msgid "Leaderboard"
 msgstr "Рейтинг"
 
-#: includes/class-blocks.php:265
+#: includes/class-blocks.php:281
 msgid "Display top community members by reputation."
 msgstr "Отображает лучших участников сообщества по репутации."
 
-#: includes/class-blocks.php:301
+#: includes/class-blocks.php:317
 msgid "Jetonomy Navigation"
 msgstr "Навигация Jetonomy"
 
-#: includes/class-blocks.php:302
+#: includes/class-blocks.php:318
 msgid "Sidebar navigation for categories and spaces, permission-aware."
 msgstr ""
 "Навигация в боковой панели по категориям и разделам с учётом прав доступа."
 
-#: includes/class-blocks.php:322
+#: includes/class-blocks.php:338
 msgid "Jetonomy User Panel"
 msgstr "Панель пользователя Jetonomy"
 
-#: includes/class-blocks.php:323
+#: includes/class-blocks.php:339
 msgid ""
 "Logged-in profile card for the sidebar: avatar, notifications, profile, and "
 "logout. Empty for logged-out viewers."
@@ -8098,11 +8112,11 @@ msgstr ""
 "Карточка профиля для боковой панели: аватар, уведомления, профиль и выход. "
 "Для неавторизованных посетителей не отображается."
 
-#: includes/class-blocks.php:347
+#: includes/class-blocks.php:363
 msgid "Jetonomy Login"
 msgstr "Вход в Jetonomy"
 
-#: includes/class-blocks.php:348
+#: includes/class-blocks.php:364
 msgid ""
 "Login and register form. Signed-in viewers see a greeting with links to the "
 "community, their profile and log out; in the sidebar it renders empty."
@@ -8111,11 +8125,11 @@ msgstr ""
 "ссылками на сообщество, профиль и выход; в боковой панели блок не "
 "отображается."
 
-#: includes/class-blocks.php:373
+#: includes/class-blocks.php:389
 msgid "Jetonomy Compose Topic"
 msgstr "Создание темы в Jetonomy"
 
-#: includes/class-blocks.php:374
+#: includes/class-blocks.php:390
 msgid ""
 "Let signed-in members start a new topic from any page. Fixed-space mode or "
 "member-only picker."
@@ -8124,50 +8138,50 @@ msgstr ""
 "Режим с фиксированным разделом или выбор раздела участником."
 
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
-#: includes/class-blocks.php:396
+#: includes/class-blocks.php:415
 #: includes/integrations/class-fluent-community.php:903
 #, php-format
 msgid "Recent %s"
 msgstr "Недавние: %s"
 
 #. translators: %s: plural topic label the site owner configured.
-#: includes/class-blocks.php:426
+#: includes/class-blocks.php:445
 #, php-format
 msgid "Trending %s"
 msgstr "Популярные: %s"
 
 #. translators: 1: space title, 2: plural topic label.
-#: includes/class-blocks.php:448
+#: includes/class-blocks.php:467
 #, php-format
 msgid "%1$s · %2$s"
 msgstr "%1$s · %2$s"
 
-#: includes/class-blocks.php:457
+#: includes/class-blocks.php:486
 msgid "View all"
 msgstr "Показать все"
 
 #. translators: %s: user display name
-#: includes/class-blocks.php:695
+#: includes/class-blocks.php:739
 #, php-format
 msgid "Hi, %s"
 msgstr "Привет, %s"
 
 #. translators: %d: trust level number (0-5).
-#: includes/class-blocks.php:707
+#: includes/class-blocks.php:751
 #, php-format
 msgid "Trust Level %d"
 msgstr "Уровень доверия %d"
 
-#: includes/class-blocks.php:717
+#: includes/class-blocks.php:761
 msgid "Account"
 msgstr "Аккаунт"
 
-#: includes/class-blocks.php:719 includes/class-nav-menus.php:135
+#: includes/class-blocks.php:763 includes/class-nav-menus.php:135
 #: templates/partials/header.php:90 templates/partials/header.php:92
 msgid "My Profile"
 msgstr "Мой профиль"
 
-#: includes/class-blocks.php:722 includes/class-nav-menus.php:127
+#: includes/class-blocks.php:766 includes/class-nav-menus.php:127
 #: includes/class-template-loader.php:1251
 #: includes/class-template-loader.php:1524 templates/partials/header.php:119
 #: templates/partials/header.php:127 templates/views/edit-profile.php:54
@@ -8175,87 +8189,87 @@ msgstr "Мой профиль"
 msgid "Notifications"
 msgstr "Уведомления"
 
-#: includes/class-blocks.php:729
+#: includes/class-blocks.php:773
 msgid "Messages"
 msgstr "Сообщения"
 
-#: includes/class-blocks.php:733 includes/class-template-loader.php:1260
+#: includes/class-blocks.php:777 includes/class-template-loader.php:1260
 #: includes/class-template-loader.php:1546 templates/partials/header.php:335
-#: templates/partials/header.php:337 templates/views/my-spaces.php:51
-#: templates/views/my-spaces.php:63
+#: templates/partials/header.php:337 templates/views/my-spaces.php:53
+#: templates/views/my-spaces.php:65
 msgid "Memberships"
 msgstr "Членство"
 
-#: includes/class-blocks.php:736 includes/class-template-loader.php:1263
+#: includes/class-blocks.php:780 includes/class-template-loader.php:1263
 #: includes/class-template-loader.php:1554 templates/views/subscriptions.php:92
 #: templates/views/subscriptions.php:103
 msgid "My Subscriptions"
 msgstr "Мои подписки"
 
-#: includes/class-blocks.php:745 templates/views/edit-profile.php:38
+#: includes/class-blocks.php:789 templates/views/edit-profile.php:38
 #: templates/views/edit-profile.php:49 templates/views/user-profile.php:168
 msgid "Edit Profile"
 msgstr "Редактировать профиль"
 
-#: includes/class-blocks.php:748 includes/class-blocks.php:799
+#: includes/class-blocks.php:792 includes/class-blocks.php:843
 msgid "Log out"
 msgstr "Выйти"
 
 #. translators: %s: the signed-in member's display name.
-#: includes/class-blocks.php:795
+#: includes/class-blocks.php:839
 #, php-format
 msgid "You are signed in as %s."
 msgstr "Вы вошли как %s."
 
-#: includes/class-blocks.php:807 includes/class-blocks.php:822
+#: includes/class-blocks.php:851 includes/class-blocks.php:866
 #: templates/partials/compose-topic-embed.php:52
 msgid "Join the conversation"
 msgstr "Присоединиться к обсуждению"
 
-#: includes/class-blocks.php:810 includes/class-blocks.php:868
-#: includes/class-blocks.php:874 includes/class-blocks.php:898
+#: includes/class-blocks.php:854 includes/class-blocks.php:912
+#: includes/class-blocks.php:918 includes/class-blocks.php:942
 #: templates/views/home.php:76
 msgid "Log in"
 msgstr "Войти"
 
-#: includes/class-blocks.php:811 includes/class-blocks.php:869
-#: includes/class-blocks.php:877 templates/views/space.php:107
+#: includes/class-blocks.php:855 includes/class-blocks.php:913
+#: includes/class-blocks.php:921 templates/views/space.php:107
 msgid "Register"
 msgstr "Зарегистрироваться"
 
-#: includes/class-blocks.php:884 includes/class-blocks.php:955
+#: includes/class-blocks.php:928 includes/class-blocks.php:999
 msgid "Username or Email"
 msgstr "Имя пользователя или адрес email"
 
-#: includes/class-blocks.php:888 includes/class-blocks.php:916
+#: includes/class-blocks.php:932 includes/class-blocks.php:960
 msgid "Password"
 msgstr "Пароль"
 
-#: includes/class-blocks.php:893
+#: includes/class-blocks.php:937
 msgid "Remember me"
 msgstr "Запомнить меня"
 
-#: includes/class-blocks.php:901
+#: includes/class-blocks.php:945
 msgid "Forgot password?"
 msgstr "Забыли пароль?"
 
-#: includes/class-blocks.php:908
+#: includes/class-blocks.php:952
 msgid "Username"
 msgstr "Имя пользователя"
 
-#: includes/class-blocks.php:933
+#: includes/class-blocks.php:977
 msgid "Website"
 msgstr "Сайт"
 
-#: includes/class-blocks.php:940
+#: includes/class-blocks.php:984
 msgid "Create account"
 msgstr "Создать аккаунт"
 
-#: includes/class-blocks.php:947
+#: includes/class-blocks.php:991
 msgid "No account yet? Ask an administrator for one."
 msgstr "Ещё нет аккаунта? Попросите администратора его создать."
 
-#: includes/class-blocks.php:952
+#: includes/class-blocks.php:996
 msgid ""
 "Enter your username or email and we will send a reset link if an account "
 "matches."
@@ -8263,11 +8277,11 @@ msgstr ""
 "Введите имя пользователя или e-mail, и мы отправим ссылку для сброса пароля, "
 "если найдём подходящий аккаунт."
 
-#: includes/class-blocks.php:961
+#: includes/class-blocks.php:1005
 msgid "Send reset link"
 msgstr "Отправить ссылку для сброса"
 
-#: includes/class-blocks.php:964
+#: includes/class-blocks.php:1008
 msgid "Back to login"
 msgstr "Вернуться ко входу"
 
@@ -9735,17 +9749,17 @@ msgid "jetonomy_widget: unknown id \"%1$s\". Valid ids are %2$s."
 msgstr "jetonomy_widget: неизвестный id «%1$s». Допустимые id: %2$s."
 
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
-#: includes/class-shortcodes.php:268 includes/class-shortcodes.php:410
-#: includes/class-shortcodes.php:594 includes/functions.php:216
+#: includes/class-shortcodes.php:269 includes/class-shortcodes.php:418
+#: includes/class-shortcodes.php:604 includes/functions.php:216
 #: templates/views/single-post.php:1035 templates/views/space-members.php:406
-#: templates/views/space.php:549 templates/views/user-profile.php:391
+#: templates/views/space.php:550 templates/views/user-profile.php:391
 #: templates/views/user-profile.php:655
 #, php-format
 msgid "No %s yet."
 msgstr "Пока пусто: %s."
 
 #. translators: %s: number of votes.
-#: includes/class-shortcodes.php:289 includes/class-shortcodes.php:361
+#: includes/class-shortcodes.php:293 includes/class-shortcodes.php:368
 #, php-format
 msgid "%s vote"
 msgid_plural "%s votes"
@@ -9753,14 +9767,18 @@ msgstr[0] "%s голос"
 msgstr[1] "%s голоса"
 msgstr[2] "%s голосов"
 
+#: includes/class-shortcodes.php:296 templates/partials/post-card.php:113
+msgid "Answered"
+msgstr "Есть ответ"
+
 #. translators: %s: plural topic label, lowercase.
-#: includes/class-shortcodes.php:335
+#: includes/class-shortcodes.php:342
 #, php-format
 msgid "No trending %s yet. Check back soon."
 msgstr "Популярных пока нет: %s. Загляните позже."
 
 #. translators: %s: reputation points.
-#: includes/class-shortcodes.php:474 includes/class-shortcodes.php:606
+#: includes/class-shortcodes.php:484 includes/class-shortcodes.php:616
 #, php-format
 msgid "%s rep"
 msgid_plural "%s rep"
@@ -9768,7 +9786,7 @@ msgstr[0] "%s очко репутации"
 msgstr[1] "%s очка репутации"
 msgstr[2] "%s очков репутации"
 
-#: includes/class-shortcodes.php:490
+#: includes/class-shortcodes.php:500
 msgid ""
 "jetonomy_user_profile needs a user_id attribute when nobody is logged in, "
 "e.g. [jetonomy_user_profile user_id=\"1\"]."
@@ -9777,25 +9795,25 @@ msgstr ""
 "авторизован, например [jetonomy_user_profile user_id=\"1\"]."
 
 #. translators: %d: the user ID that was passed.
-#: includes/class-shortcodes.php:502
+#: includes/class-shortcodes.php:512
 #, php-format
 msgid "jetonomy_user_profile: no user with ID %d."
 msgstr "jetonomy_user_profile: пользователь с ID %d не найден."
 
 #. translators: %d: trust level number (0-5).
-#: includes/class-shortcodes.php:516 templates/views/user-profile.php:159
+#: includes/class-shortcodes.php:526 templates/views/user-profile.php:159
 #: templates/views/user-profile.php:293
 #, php-format
 msgid "Trust level %d"
 msgstr "Уровень доверия %d"
 
 #. translators: %s: the space slug or id that was passed.
-#: includes/class-shortcodes.php:569
+#: includes/class-shortcodes.php:579
 #, php-format
 msgid "jetonomy_space_members: no space matching \"%s\"."
 msgstr "jetonomy_space_members: не найден раздел «%s»."
 
-#: includes/class-shortcodes.php:579
+#: includes/class-shortcodes.php:589
 msgid ""
 "jetonomy_space_members needs a space_id attribute - the space slug or its "
 "numeric id, e.g. [jetonomy_space_members space_id=\"announcements\"]."
@@ -9804,13 +9822,13 @@ msgstr ""
 "числовой id, например [jetonomy_space_members space_id=\"announcements\"]."
 
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
-#: includes/class-shortcodes.php:692 includes/class-template-loader.php:2075
+#: includes/class-shortcodes.php:702 includes/class-template-loader.php:2075
 #, php-format
 msgid "Choose the %s first."
 msgstr "Сначала выберите значение: %s."
 
 #. translators: %s: the label of the item (the configured noun); "Post" is the verb.
-#: includes/class-shortcodes.php:698 includes/class-template-loader.php:301
+#: includes/class-shortcodes.php:708 includes/class-template-loader.php:301
 #: includes/class-template-loader.php:304
 #: templates/partials/compose-topic-embed.php:219
 #: templates/partials/composer.php:111 templates/views/new-post.php:125
@@ -10236,7 +10254,7 @@ msgstr "Сохранение…"
 msgid "Failed to save."
 msgstr "Не удалось сохранить."
 
-#: includes/class-template-loader.php:1946 includes/helpers.php:752
+#: includes/class-template-loader.php:1946 includes/helpers.php:753
 #: templates/partials/category-follow-button.php:39
 #: templates/partials/space-header.php:133 templates/views/single-post.php:492
 #: templates/views/single-post.php:600
@@ -10244,7 +10262,7 @@ msgid "Follow"
 msgstr "Подписаться"
 
 #: includes/class-template-loader.php:1947
-#: includes/class-template-loader.php:1952 includes/helpers.php:752
+#: includes/class-template-loader.php:1952 includes/helpers.php:753
 #: templates/partials/category-follow-button.php:39
 #: templates/partials/space-header.php:133 templates/views/single-post.php:492
 #: templates/views/single-post.php:600
@@ -10252,7 +10270,7 @@ msgid "Following"
 msgstr "Подписка оформлена"
 
 #. translators: %s: the name of what is followed: a space or category name, or the space label.
-#: includes/class-template-loader.php:1949 includes/helpers.php:721
+#: includes/class-template-loader.php:1949 includes/helpers.php:722
 #: templates/partials/category-follow-button.php:27
 #, php-format
 msgid "Following %s"
@@ -10845,42 +10863,7 @@ msgid "%s must be a full address starting with http:// or https://."
 msgstr ""
 "В поле «%s» нужно указать полный адрес, начинающийся с http:// или https://."
 
-#. translators: %s: the plural reply label (e.g. Replies).
-#: includes/functions.php:2382
-#, php-format
-msgid "%s to what I started"
-msgstr "%s к тому, что начато мной"
-
-#. translators: %s: the plural reply label (e.g. Replies).
-#: includes/functions.php:2384
-#, php-format
-msgid "%s to what I wrote"
-msgstr "%s к тому, что написано мной"
-
-#: includes/functions.php:2385
-msgid "@Mention"
-msgstr "Упоминание"
-
-#: includes/functions.php:2386
-msgid "Votes on what I started"
-msgstr "Голоса за то, что начато мной"
-
-#: includes/functions.php:2387 templates/views/single-post.php:991
-#: templates/views/single-post.php:994
-msgid "Accepted answer"
-msgstr "Принятый ответ"
-
-#: includes/functions.php:2388
-msgid "My idea roadmap status changed"
-msgstr "Изменился статус моей идеи в дорожной карте"
-
-#. translators: %s: singular space label, lowercase.
-#: includes/functions.php:2392
-#, php-format
-msgid "Answer to my request to join a %s"
-msgstr "Ответ на мою заявку на вступление: %s."
-
-#: includes/functions.php:2588
+#: includes/functions.php:2589
 msgid ""
 "The app is not available for this community. Ask the site owner, or use the "
 "website."
@@ -10906,19 +10889,19 @@ msgid "No %s here yet."
 msgstr "Здесь пока нет %s."
 
 #. translators: %s: the name of the space or category being followed.
-#: includes/helpers.php:719 templates/partials/category-follow-button.php:25
+#: includes/helpers.php:720 templates/partials/category-follow-button.php:25
 #, php-format
 msgid "Follow %s"
 msgstr "Подписаться на %s"
 
 #. translators: %s: space title.
-#: includes/helpers.php:750
+#: includes/helpers.php:751
 #, php-format
 msgid "Get notified about new activity in %s"
 msgstr "Получать уведомления о новой активности в %s"
 
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
-#: includes/helpers.php:801 includes/integrations/class-buddypress.php:1069
+#: includes/helpers.php:802 includes/integrations/class-buddypress.php:1069
 #: includes/notifications/class-notifier.php:1954
 #: includes/notifications/class-notifier.php:1958
 #: templates/partials/feed-card.php:121 templates/partials/feed-card.php:131
@@ -11199,7 +11182,7 @@ msgstr "Этот форум приватный."
 
 #. translators: %s: the compose action for this space type, e.g. "Ask a Question".
 #: includes/integrations/class-buddypress.php:1033
-#: templates/views/space.php:440
+#: templates/views/space.php:441
 #, php-format
 msgid "+ %s"
 msgstr "+ %s"
@@ -11476,7 +11459,7 @@ msgstr "Listora"
 msgid "Member-submitted directory listings."
 msgstr "Записи каталога, добавленные участниками."
 
-#: includes/integrations/class-companion-registry.php:134
+#: includes/integrations/class-companion-registry.php:133
 msgid ""
 "Sets up your site and fills it with sample people and content, then removes "
 "the samples in one click."
@@ -12244,12 +12227,12 @@ msgstr "Заголовок слишком длинный. Используйте
 msgid "The title cannot be empty."
 msgstr "Заголовок не может быть пустым."
 
-#: includes/models/class-post.php:2433
+#: includes/models/class-post.php:2494
 msgid "Private. Make it public before merging it."
 msgstr "Приватное. Сделайте его публичным перед объединением."
 
 #. translators: %s: title of the topic that was merged in.
-#: includes/models/class-post.php:2506
+#: includes/models/class-post.php:2567
 #, php-format
 msgid "Merged from \"%s\":"
 msgstr "Объединено из «%s»:"
@@ -12664,12 +12647,6 @@ msgstr "Кто-то ответил на то, что начали вы."
 #, php-format
 msgid "Someone responded to your %s."
 msgstr "Кто-то откликнулся: %s."
-
-#. translators: %s: plural topic label.
-#: includes/notifications/class-community-notification-contract.php:209
-#, php-format
-msgid "Votes on your %s"
-msgstr "Голоса за ваш контент: %s"
 
 #. translators: %s: singular topic label.
 #: includes/notifications/class-community-notification-contract.php:211
@@ -13704,17 +13681,17 @@ msgid "Time period:"
 msgstr "Период:"
 
 #: includes/widgets/class-leaderboard-widget.php:54
-#: templates/views/leaderboard.php:85 assets/js/blocks-editor.js:170
+#: templates/views/leaderboard.php:85 assets/js/blocks-editor.js:172
 msgid "All time"
 msgstr "За всё время"
 
 #: includes/widgets/class-leaderboard-widget.php:55
-#: templates/views/leaderboard.php:86 assets/js/blocks-editor.js:171
+#: templates/views/leaderboard.php:86 assets/js/blocks-editor.js:173
 msgid "This month"
 msgstr "За этот месяц"
 
 #: includes/widgets/class-leaderboard-widget.php:56
-#: templates/views/leaderboard.php:87 assets/js/blocks-editor.js:172
+#: templates/views/leaderboard.php:87 assets/js/blocks-editor.js:174
 msgid "This week"
 msgstr "За эту неделю"
 
@@ -13871,8 +13848,8 @@ msgid "Show %1$s in %2$s"
 msgstr "Показать: %1$s в разделе «%2$s»"
 
 #. translators: %s: a plural label the site owner configured (e.g. spaces, categories).
-#: templates/partials/category-chips.php:38 templates/views/space.php:363
-#: templates/views/space.php:367
+#: templates/partials/category-chips.php:38 templates/views/space.php:364
+#: templates/views/space.php:368
 #, php-format
 msgid "Sub-%s"
 msgstr "Вложенные: %s"
@@ -14094,7 +14071,7 @@ msgstr "Не найдено"
 #: templates/partials/feed-card.php:57
 #: templates/partials/managed-by-card.php:24
 #: templates/partials/post-card.php:138 templates/partials/reply-card.php:140
-#: templates/views/my-spaces.php:103
+#: templates/views/my-spaces.php:105
 msgid "Mod"
 msgstr "Модер."
 
@@ -14429,10 +14406,6 @@ msgstr "Закрыто"
 #, php-format
 msgid "Scheduled: %s"
 msgstr "Запланировано: %s"
-
-#: templates/partials/post-card.php:113
-msgid "Answered"
-msgstr "Есть ответ"
 
 #: templates/partials/post-card.php:115
 msgid "Needs answer"
@@ -15117,29 +15090,29 @@ msgid "Moderation queue pagination"
 msgstr "Постраничная навигация очереди модерации"
 
 #. translators: %s: the plural space label the site owner configured (e.g. spaces, groups).
-#: templates/views/my-spaces.php:67
+#: templates/views/my-spaces.php:69
 #, php-format
 msgid "%s you run, plus the ones you are part of."
 msgstr "Которыми вы управляете, и те, в которых вы участвуете: %s."
 
 #. translators: %s: the plural space label the site owner configured (e.g. spaces, groups).
-#: templates/views/my-spaces.php:78
+#: templates/views/my-spaces.php:80
 #, php-format
 msgid "You are not in any %s yet."
 msgstr "Вы пока не состоите ни в одном из: %s."
 
 #. translators: %s: the plural space label the site owner configured (e.g. spaces, groups).
-#: templates/views/my-spaces.php:98
+#: templates/views/my-spaces.php:100
 #, php-format
 msgid "%s you run"
 msgstr "%s, которыми вы управляете"
 
-#: templates/views/my-spaces.php:143
+#: templates/views/my-spaces.php:145
 msgid "Mod queue"
 msgstr "Очередь модерации"
 
 #. translators: %s: the plural space label the site owner configured (e.g. spaces, groups).
-#: templates/views/my-spaces.php:159
+#: templates/views/my-spaces.php:161
 #, php-format
 msgid "%s you are part of"
 msgstr "%s, в которых вы состоите"
@@ -15644,6 +15617,10 @@ msgstr "Старые"
 msgid "Best"
 msgstr "Лучшие"
 
+#: templates/views/single-post.php:991 templates/views/single-post.php:994
+msgid "Accepted answer"
+msgstr "Принятый ответ"
+
 #. translators: %s: plural reply label.
 #: templates/views/single-post.php:1034
 #, php-format
@@ -16082,82 +16059,82 @@ msgstr "Сообщение администраторам (необязател�
 msgid "Optional: why do you want to join?"
 msgstr "Необязательно: почему вы хотите присоединиться?"
 
-#: templates/views/space.php:403 templates/views/tag.php:97
+#: templates/views/space.php:404 templates/views/tag.php:97
 #: assets/js/blocks-editor.js:100
 msgid "Latest"
 msgstr "Новые"
 
-#: templates/views/space.php:404 templates/views/tag.php:98
+#: templates/views/space.php:405 templates/views/tag.php:98
 msgid "Popular"
 msgstr "Популярные"
 
-#: templates/views/space.php:405
+#: templates/views/space.php:406
 msgid "Unanswered"
 msgstr "Без ответа"
 
-#: templates/views/space.php:451
+#: templates/views/space.php:452
 msgid "Log in to post"
 msgstr "Войдите, чтобы опубликовать"
 
-#: templates/views/space.php:496
+#: templates/views/space.php:497
 msgid "Community announcements"
 msgstr "Объявления сообщества"
 
 #. translators: %s: plural topic label.
-#: templates/views/space.php:536
+#: templates/views/space.php:537
 #, php-format
 msgid "No %s were posted here."
 msgstr "Здесь пока нет: %s."
 
-#: templates/views/space.php:539
+#: templates/views/space.php:540
 msgid "Every question has an accepted answer."
 msgstr "На каждый вопрос есть принятый ответ."
 
 #. translators: 1: plural topic label; 2: plural reply label.
-#: templates/views/space.php:540
+#: templates/views/space.php:541
 #, php-format
 msgid "No %1$s without %2$s yet."
 msgstr "Пока пусто: %1$s, у которых нет: %2$s."
 
-#: templates/views/space.php:544
+#: templates/views/space.php:545
 msgid "No questions yet."
 msgstr "Вопросов пока нет."
 
-#: templates/views/space.php:545
+#: templates/views/space.php:546
 msgid "Nothing posted yet."
 msgstr "Пока ничего не опубликовано."
 
-#: templates/views/space.php:546
+#: templates/views/space.php:547
 msgid "No ideas yet."
 msgstr "Идей пока нет."
 
-#: templates/views/space.php:553
+#: templates/views/space.php:554
 msgid "No questions yet. Ask the first one and get answers from the community."
 msgstr "Пока нет вопросов. Задайте первый и получите ответы от сообщества."
 
-#: templates/views/space.php:556
+#: templates/views/space.php:557
 msgid "Nothing posted yet. Share the first update."
 msgstr "Пока ничего не опубликовано. Поделитесь первым обновлением."
 
-#: templates/views/space.php:559
+#: templates/views/space.php:560
 msgid "No ideas yet. Suggest the first one and let the community vote."
 msgstr "Пока нет идей. Предложите первую и дайте сообществу проголосовать."
 
 #. translators: %s: plural topic label.
-#: templates/views/space.php:563
+#: templates/views/space.php:564
 #, php-format
 msgid "No %s yet. Be the first to start a discussion!"
 msgstr "Пока нет: %s. Начните первое обсуждение!"
 
-#: templates/views/space.php:567
+#: templates/views/space.php:568
 msgid "Ask a question"
 msgstr "Задать вопрос"
 
-#: templates/views/space.php:568
+#: templates/views/space.php:569
 msgid "Share an update"
 msgstr "Поделиться обновлением"
 
-#: templates/views/space.php:569
+#: templates/views/space.php:570
 msgid "Suggest an idea"
 msgstr "Предложить идею"
 
@@ -16849,12 +16826,12 @@ msgstr "Отфильтровано по разделу №"
 msgid "Latest topics from all spaces"
 msgstr "Последние темы из всех разделов"
 
-#: assets/js/blocks-editor.js:94 assets/js/blocks-editor.js:124
-#: assets/js/blocks-editor.js:145 assets/js/blocks-editor.js:168
+#: assets/js/blocks-editor.js:94 assets/js/blocks-editor.js:125
+#: assets/js/blocks-editor.js:146 assets/js/blocks-editor.js:170
 msgid "Count"
 msgstr "Количество"
 
-#: assets/js/blocks-editor.js:95 assets/js/blocks-editor.js:125
+#: assets/js/blocks-editor.js:95 assets/js/blocks-editor.js:126
 msgid "Space ID (0 = all)"
 msgstr "ID раздела (0 = все)"
 
@@ -16862,124 +16839,138 @@ msgstr "ID раздела (0 = все)"
 msgid "Top voted"
 msgstr "С наибольшим числом голосов"
 
-#: assets/js/blocks-editor.js:105 assets/js/blocks-editor.js:127
+#: assets/js/blocks-editor.js:105
+msgid "Show author photos and answered topics"
+msgstr "Показывать фото авторов и темы с ответом"
+
+#: assets/js/blocks-editor.js:106 assets/js/blocks-editor.js:128
+#: assets/js/blocks-editor.js:176
 msgid "Show header"
 msgstr "Показывать заголовок"
 
-#: assets/js/blocks-editor.js:106 assets/js/blocks-editor.js:128
+#: assets/js/blocks-editor.js:107 assets/js/blocks-editor.js:129
+#: assets/js/blocks-editor.js:177
 msgid "Header title (optional)"
 msgstr "Текст заголовка (необязательно)"
 
-#: assets/js/blocks-editor.js:109
+#: assets/js/blocks-editor.js:110
 msgid "Jetonomy · Forum Feed"
 msgstr "Jetonomy · Лента форума"
 
-#: assets/js/blocks-editor.js:120
+#: assets/js/blocks-editor.js:121
 msgid "day window"
 msgstr "дн. период"
 
-#: assets/js/blocks-editor.js:126
+#: assets/js/blocks-editor.js:127
 msgid "Window (days)"
 msgstr "Период (дней)"
 
-#: assets/js/blocks-editor.js:131
+#: assets/js/blocks-editor.js:132
 msgid "Jetonomy · Trending Topics"
 msgstr "Jetonomy · Популярные темы"
 
-#: assets/js/blocks-editor.js:146
+#: assets/js/blocks-editor.js:147
 msgid "Category ID (0 = all)"
 msgstr "ID категории (0 = все)"
 
-#: assets/js/blocks-editor.js:150
+#: assets/js/blocks-editor.js:148
+msgid "Most columns (1 to 4)"
+msgstr "Максимум столбцов (от 1 до 4)"
+
+#: assets/js/blocks-editor.js:148
+msgid "Leave empty for as many as fit."
+msgstr "Оставьте пустым, чтобы показать столько, сколько поместится."
+
+#: assets/js/blocks-editor.js:152
 msgid "Jetonomy · Space List"
 msgstr "Jetonomy · Список разделов"
 
-#: assets/js/blocks-editor.js:152
+#: assets/js/blocks-editor.js:154
 msgid "Filtered to category #"
 msgstr "Отфильтровано по категории №"
 
-#: assets/js/blocks-editor.js:153
+#: assets/js/blocks-editor.js:155
 msgid "All public spaces"
 msgstr "Все открытые разделы"
 
-#: assets/js/blocks-editor.js:169
+#: assets/js/blocks-editor.js:171
 msgid "Period"
 msgstr "Период"
 
-#: assets/js/blocks-editor.js:176
+#: assets/js/blocks-editor.js:180
 msgid "Jetonomy · Leaderboard"
 msgstr "Jetonomy · Рейтинг"
 
-#: assets/js/blocks-editor.js:176
+#: assets/js/blocks-editor.js:180
 msgid "Top members by reputation"
 msgstr "Лучшие участники по репутации"
 
-#: assets/js/blocks-editor.js:189
+#: assets/js/blocks-editor.js:193
 msgid "Navigation"
 msgstr "Навигация"
 
-#: assets/js/blocks-editor.js:190
+#: assets/js/blocks-editor.js:194
 msgid "Show category headings"
 msgstr "Показывать заголовки категорий"
 
-#: assets/js/blocks-editor.js:191
+#: assets/js/blocks-editor.js:195
 msgid "Collapsible sections"
 msgstr "Сворачиваемые группы"
 
-#: assets/js/blocks-editor.js:192
+#: assets/js/blocks-editor.js:196
 msgid "Show post counts"
 msgstr "Показывать число тем"
 
-#: assets/js/blocks-editor.js:193
+#: assets/js/blocks-editor.js:197
 msgid "Hide empty categories"
 msgstr "Скрывать пустые категории"
 
-#: assets/js/blocks-editor.js:194 assets/js/blocks-editor.js:212
-#: assets/js/blocks-editor.js:233
+#: assets/js/blocks-editor.js:198 assets/js/blocks-editor.js:216
+#: assets/js/blocks-editor.js:237
 msgid "Title (optional)"
 msgstr "Заголовок (необязательно)"
 
-#: assets/js/blocks-editor.js:197
+#: assets/js/blocks-editor.js:201
 msgid "Jetonomy · Navigation"
 msgstr "Jetonomy · Навигация"
 
-#: assets/js/blocks-editor.js:197
+#: assets/js/blocks-editor.js:201
 msgid "Categories → spaces tree, permission-aware"
 msgstr "Дерево категорий → разделов с учётом прав доступа"
 
-#: assets/js/blocks-editor.js:210
+#: assets/js/blocks-editor.js:214
 msgid "User Panel"
 msgstr "Панель пользователя"
 
-#: assets/js/blocks-editor.js:215
+#: assets/js/blocks-editor.js:219
 msgid "Defaults to \"Hi, {display name}\"."
 msgstr "По умолчанию: «Привет, {display name}»."
 
-#: assets/js/blocks-editor.js:219
+#: assets/js/blocks-editor.js:223
 msgid "Jetonomy · User Panel"
 msgstr "Jetonomy · Панель пользователя"
 
-#: assets/js/blocks-editor.js:219
+#: assets/js/blocks-editor.js:223
 msgid "Logged-in profile card. Empty for guests."
 msgstr "Карточка профиля вошедшего участника. Для гостей пуста."
 
-#: assets/js/blocks-editor.js:232
+#: assets/js/blocks-editor.js:236
 msgid "Login"
 msgstr "Вход"
 
-#: assets/js/blocks-editor.js:235
+#: assets/js/blocks-editor.js:239
 msgid "Show register tab"
 msgstr "Показывать вкладку регистрации"
 
-#: assets/js/blocks-editor.js:238
+#: assets/js/blocks-editor.js:242
 msgid "Tab only appears if site allows new registrations."
 msgstr "Вкладка появляется, только если на сайте разрешена регистрация."
 
-#: assets/js/blocks-editor.js:242
+#: assets/js/blocks-editor.js:246
 msgid "Jetonomy · Login"
 msgstr "Jetonomy · Вход"
 
-#: assets/js/blocks-editor.js:242
+#: assets/js/blocks-editor.js:246
 msgid "Quick login + register. Signed-in viewers see a greeting with links."
 msgstr ""
 "Быстрый вход и регистрация. Вошедшие пользователи видят приветствие со "
@@ -17283,6 +17274,41 @@ msgstr "6"
 msgctxt "Space size name"
 msgid "7"
 msgstr "7"
+
+#~ msgid "Your idea roadmap status changed"
+#~ msgstr "Статус вашей идеи на дорожной карте изменился"
+
+#~ msgid "Posted where you follow"
+#~ msgstr "Опубликовано в разделах, на которые вы подписаны"
+
+#, php-format
+#~ msgid "Vote on your %s"
+#~ msgstr "%s: новый голос"
+
+#, php-format
+#~ msgid "Reaction on your %s"
+#~ msgstr "%s: реакция"
+
+#, php-format
+#~ msgid "%s to what I started"
+#~ msgstr "%s к тому, что начато мной"
+
+#, php-format
+#~ msgid "%s to what I wrote"
+#~ msgstr "%s к тому, что написано мной"
+
+#~ msgid "@Mention"
+#~ msgstr "Упоминание"
+
+#~ msgid "Votes on what I started"
+#~ msgstr "Голоса за то, что начато мной"
+
+#~ msgid "My idea roadmap status changed"
+#~ msgstr "Изменился статус моей идеи в дорожной карте"
+
+#, php-format
+#~ msgid "Answer to my request to join a %s"
+#~ msgstr "Ответ на мою заявку на вступление: %s."
 
 #~ msgid "https://store.wbcomdesigns.com/jetonomy/"
 #~ msgstr "https://store.wbcomdesigns.com/jetonomy/"

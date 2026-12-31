@@ -82,8 +82,8 @@
    "evidence": "Network emulated Offline, submitted login: message 'Network error. Please try again.' in the role=alert region, region focused, typed username and 14-char password kept, submit button enabled."
   },
   "c-anon-quick-login-and-captcha.16": {
-   "result": "fail",
-   "evidence": "Registered a 60-character username (walk-xxxx...): accepted (200). Opening that member's profile at 390px: /community/u/<name>/ redirects to BuddyNext /members/<name>/, where document scrollWidth is 706 against a 390 viewport (name element 332px wide but its content wider): horizontal overflow, name not wrapped. Likely BuddyNext's member header, not Jetonomy markup."
+   "result": "pass",
+   "evidence": "2.2.3 walk at 431093d0 / 303f349f: 60 letters accepted; profile name wraps at 390, no overflow."
   },
   "c-anon-quick-login-and-captcha.17": {
    "result": "blocked",

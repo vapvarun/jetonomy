@@ -94,13 +94,13 @@ class Leaderboards_Controller extends Base_Controller {
 		// jetonomy_leaderboard_items enrichment filter below runs on every
 		// response, cached or not, so host-plugin rows never freeze.
 		$lb_cacheable = ! has_filter( 'jetonomy_users_query_args' );
-		// "v2" key: the board excludes reputation <= 0, and TTL-only keys have no bust path,
-		// so bumping the key is how an upgraded site stops serving a stale page and total.
-		$lb_cache_key = "lb:v2:{$period}:{$limit}:{$offset}";
+		// Versioned key: TTL-only keys have no bust path, so bump it when a row's shape or the
+		// population changes (v3 added trust_level_name) and an upgraded site drops stale pages.
+		$lb_cache_key = "lb:v3:{$period}:{$limit}:{$offset}";
 		if ( $lb_cacheable ) {
 			$cached = \Jetonomy\Cache::get( $lb_cache_key );
 			if ( is_array( $cached ) && isset( $cached['items'], $cached['total'] ) ) {
-				$items = (array) apply_filters( 'jetonomy_leaderboard_items', $this->viewer_presence( $cached['items'] ), $request );
+				$items = (array) apply_filters( 'jetonomy_leaderboard_items', $this->for_this_request( $cached['items'] ), $request );
 
 				return $this->paginated_response(
 					$items,
@@ -187,6 +187,7 @@ class Leaderboards_Controller extends Base_Controller {
 				'post_count'       => (int) $leader->post_count,
 				'reply_count'      => (int) $leader->reply_count,
 				'trust_level'      => (int) $leader->trust_level,
+				'trust_level_name' => \Jetonomy\Trust\Trust_Levels::name( (int) $leader->trust_level ),
 				'last_seen_at'     => $lb_profile ? $lb_profile->last_seen_at : null,
 				'last_seen_at_gmt' => \Jetonomy\to_iso8601_z( $lb_profile ? $lb_profile->last_seen_at : null ),
 			);
@@ -216,7 +217,7 @@ class Leaderboards_Controller extends Base_Controller {
 		 * @param array            $items   Leaderboard rows.
 		 * @param WP_REST_Request  $request Original REST request.
 		 */
-		$items = (array) apply_filters( 'jetonomy_leaderboard_items', $this->viewer_presence( $items ), $request );
+		$items = (array) apply_filters( 'jetonomy_leaderboard_items', $this->for_this_request( $items ), $request );
 
 		return $this->paginated_response(
 			$items,
@@ -229,17 +230,23 @@ class Leaderboards_Controller extends Base_Controller {
 	}
 
 	/**
-	 * Presence as this viewer may see it. Runs after the cache: the cached
-	 * rows are shared by every viewer, the shaping is per viewer.
+	 * Presence and topic counts as this viewer may see them, and the level's name in this viewer's language. Runs after
+	 * the cache: the cached rows are shared by every viewer, and a renamed level shows at once.
 	 *
 	 * @param array<int, array<string, mixed>> $items Leaderboard rows.
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function viewer_presence( array $items ): array {
-		foreach ( $items as &$row ) {
+	private function for_this_request( array $items ): array {
+		$counts = \Jetonomy\Models\UserProfile::with_public_counts( array_map( static fn( $row ) => (object) $row, $items ) );
+		foreach ( $items as $key => &$row ) {
+			$row['post_count']  = $counts[ $key ]->post_count;
+			$row['reply_count'] = $counts[ $key ]->reply_count;
+
 			$seen                    = \Jetonomy\Models\UserProfile::last_seen_for_viewer( (int) ( $row['user_id'] ?? 0 ), $row['last_seen_at'] ?? null );
 			$row['last_seen_at']     = $seen;
 			$row['last_seen_at_gmt'] = \Jetonomy\to_iso8601_z( $seen );
+
+			$row['trust_level_label'] = \Jetonomy\Trust\Trust_Levels::label( (int) ( $row['trust_level'] ?? 0 ) );
 		}
 		unset( $row );
 		return $items;

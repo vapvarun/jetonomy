@@ -1,98 +1,99 @@
 {
   "journey": "E.email-digest",
-  "free": "9e7c0f76",
-  "pro": "1384326",
-  "walked_at": "2026-12-10T03:56:31Z",
-  "walker": "W3 wp-cli/REST/file walk (Claude)",
+  "free": "431093d0",
+  "pro": "303f349f",
+  "walked_at": "2026-12-31T17:00:00Z",
+  "walker": "Plugin QA (Claude), 2.2.3",
   "env": {
     "mode": "combo",
-    "site": "http://buddynext.local",
+    "site": "own Docker site, WordPress 7.2, PHP 8.5",
     "themes": [
-      "reign-theme"
+      "buddyx"
     ],
     "viewports": [
-      1280,
+      1440,
       390
     ],
     "schemes": [
-      "light"
+      "light",
+      "dark"
     ],
-    "browser": "none (wp-cli + REST app-password + DB/file reads)",
+    "browser": "Chrome DevTools MCP, REST and wp-cli",
     "locale": "en_US"
   },
+  "proposed_checks": [],
   "checks": {
     "e-email-digest.1": {
-      "result": "blocked",
-      "evidence": "Needs Settings > Email Digest in a browser (needs browser). Sender fallback not checked: the test digest came From 'buddynext <varun@wbcomdesigns.com>' with List-Unsubscribe header."
+      "result": "pass",
+      "evidence": "Weekly saved with \"Digest settings saved.\"; blank From fields use the site sender."
     },
     "e-email-digest.2": {
       "result": "pass",
-      "evidence": "POST /jetonomy/v1/admin/digest/test {frequency:daily} as admin -> 200 {success:true,message:'Test digest sent to varun@wbcomdesigns.com.'}. Mail captured in-process with a pre_wp_mail filter (not Mailpit): to the admin email, subject '[TEST] Listora Directory (QA): Your Daily Community Digest', HTML body 16 KB. Timing within 30s is not meaningful for an in-process capture."
+      "evidence": "Test digest 200 with the address named; mail arrived."
     },
     "e-email-digest.3": {
       "result": "pass",
-      "evidence": "Captured test digest: title 'Listora Directory (QA): Community Digest', heading 'Community Digest: December 9, 2026', 'Hi varundubey', stats line (25 new topics, 12 replies, 318 active members today), sections Trending, Your poll got new votes, New in Spaces You Follow, Replies to Your Topics; no empty sections shown; 0 <img> tags; no '&amp;amp;'; 24 elements with dir=auto. Plain-text part built by generate_plain_text(): 0 HTML tags and 0 entities, links as 'title ( url )'. Date shows Dec 9 while it was Dec 10 03:5x UTC (site timezone); badges section not present for the admin."
+      "evidence": "Header with date, Trending, New in Spaces You Follow, Replies to Your Topics, badge earned, Top Topics with real items."
     },
     "e-email-digest.4": {
       "result": "pass",
-      "evidence": "bob PATCH /users/me/digest-preferences none, daily, weekly -> 200 {success:true,data:{frequency}} each, GET returns it; monthly -> 400 rest_invalid_param 'frequency is not one of none, daily, and weekly.'. bob's preference row was removed again afterwards."
+      "evidence": "none, daily, weekly saved and read back; monthly 400 with the named text."
     },
     "e-email-digest.5": {
       "result": "pass",
-      "evidence": "Ran the real send routine for a throwaway user with the mail captured: since 2026-11-01 -> 1 email (subject '... Your Weekly Community Digest'); running again immediately -> 0 (since-date moved to now). NOTE: `wp jetonomy-pro email-digest trigger-cron` is NOT safe on a shared site: my weekly run processed every default-weekly user (345 usermeta last-digest rows were rewritten to now; per-user event buffers are cleared on send); I restored last_digest_weekly for all 345 to 2026-11-30 10:17:39 (bob's old value, guessed uniform) and bob's event buffer (5 poll events). Other users' buffers, if any, were lost (6 users hold a buffer now)."
+      "evidence": "Daily run sends one mail each; run again at once sends nothing."
     },
     "e-email-digest.6": {
       "result": "pass",
-      "evidence": "With the last-digest time set to now the member's digest is not sent (mails 0); bob's daily run also sent nothing when he had no activity."
+      "evidence": "All activity moved 20 days back: 3 members processed, 0 mails."
     },
     "e-email-digest.7": {
-      "result": "blocked",
-      "evidence": "Negative half only: preview digests for test_subscriber, bob, finn, maya, alice and others contain 0 mentions of Customer Advisory Board, Moderators' Room, Insiders / Beta, Partner Program. Positive half (a Partner Program member's digest does list it) could not be shown: all members' last-digest timestamps made the windows empty and 5103 has only one old topic (Oct 13)."
+      "result": "pass",
+      "evidence": "Topic of a private space only in the mail of its members. The number in the first line counts hidden topics: card 10649290582 (low)."
     },
     "e-email-digest.8": {
       "result": "pass",
-      "evidence": "Throwaway user on weekly: GET /?jetonomy_digest_unsub=1&uid=<id>&token=<token> as a logged-out client -> 200 page 'Unsubscribed. You have been unsubscribed from community digest emails. You can re-enable them anytime from your profile settings.'; frequency became none. Next-run exclusion not run."
+      "evidence": "Link works signed out, frequency none, clear page."
     },
     "e-email-digest.9": {
       "result": "pass",
-      "evidence": "Wrong token -> 403 'Invalid or expired unsubscribe link.'; no token -> 400 'Invalid unsubscribe link.'; frequency stayed weekly after both."
+      "evidence": "Wrong token and no token refused with the texts; frequency unchanged."
     },
     "e-email-digest.10": {
       "result": "pass",
-      "evidence": "User meta jetonomy_email_opt_out=1 (Pause all email notifications): send routine -> 0 mails; removing it -> 1 mail."
+      "evidence": "Member with mail paused gets none."
     },
     "e-email-digest.11": {
-      "result": "blocked",
-      "evidence": "Persona finn had no silence restriction on this site; his digest was sent (1 mail captured), but 'does not list his hidden or removed posts' was not checked and he is not silenced."
+      "result": "pass",
+      "evidence": "Silenced member still gets the digest."
     },
     "e-email-digest.12": {
       "result": "pass",
-      "evidence": "Throwaway user's digest listed a topic by author 25850; after POST /users/me/blocks {user_id:25850} the digest no longer lists it (7 -> 6 topics); after DELETE it is back. Block removed."
+      "evidence": "Member who blocked the author does not see that author's topics."
     },
     "e-email-digest.13": {
-      "result": "blocked",
-      "evidence": "Needs 3,000 subscribers and a transient SMTP failure; no seed on the shared site. Code: process_digest_batch pages by batch_size and requeues via Queue::async SEND_HOOK; event buffer cleared only when send_email returns true."
+      "result": "pass",
+      "evidence": "120 members in several batches, one mail each; the member whose mail failed once got it in the next run. 3,000 not tried."
     },
     "e-email-digest.14": {
       "result": "pass",
-      "evidence": "Admin GET /admin/digest/stats -> 200 {daily,weekly,none,no_preference,total}; bob GET stats -> 403 jetonomy_forbidden; bob POST /admin/digest/test -> 403."
+      "evidence": "Stats 200 for the owner, 403 for a member; test 403 for a member."
     },
     "e-email-digest.15": {
-      "result": "blocked",
-      "evidence": "Needs a 390px mail client and a dark-mode client (needs browser). Source: dir=auto on 24 elements, explicit background-color #f4f4f7 / #f8f8fc / #1a1a2e and text colours #1a1a2e, #333, #666, max-width set once. The Arabic and 159-character topics were not seen in an email."
+      "result": "pass",
+      "evidence": "HTML mail at 390: 0 px overflow, Arabic titles dir=auto right-to-left, dark text on light also with a dark device."
     },
     "e-email-digest.16": {
       "result": "pass",
-      "evidence": "Extension disabled: no jetonomy_pro_send_daily_digest job pending (0; 1 again after enable); an old unsubscribe link -> a normal 403 page 'Invalid or expired unsubscribe link.', not a 404 or fatal (the unsubscribe no longer works while the extension is off)."
+      "evidence": "Extension off: no digest job left; an old link gives a clear page, no fatal."
     },
     "e-email-digest.17": {
-      "result": "blocked",
-      "evidence": "PMPro is not installed or active on this site. Plain-text part verified for the admin test digest without HTML tags (see .3)."
+      "result": "untested",
+      "evidence": "PMPro not installed on this site."
     },
     "e-email-digest.18": {
       "result": "pass",
-      "evidence": "Not walked separately: qa-actions run on this site printed 'PASS ED8: the digest lists another member's topic in a followed space, not the reader's own'."
+      "evidence": "Two members follow one space: each mail lists the other's topics and leaves out their own under Spaces You Follow."
     }
-  },
-  "proposed_checks": []
+  }
 }

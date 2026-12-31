@@ -54,7 +54,7 @@ Independent of the above, `Settings → General → Community Access` toggles th
 
 ### Rate limiting
 
-`POST /auth/login`, `/auth/register`, `/auth/lost-password`, `/auth/resend-verification`, and `DELETE /users/me` are all IP-bucketed via a shared `Base_Controller::check_rate_limit()` transient (login: 5/min; register: 5/min; lost-password & resend-verification: 3/5min; delete-account: 5/hour). Exceeded limits return `429 jetonomy_rate_limited`.
+`POST /auth/login` counts failures only: 5 wrong passwords per login as typed and 30 per IP address in 15 minutes (a success never counts and clears the typed login only). `/auth/register`, `/auth/lost-password`, `/auth/resend-verification`, and `DELETE /users/me` are IP-bucketed via a shared `Base_Controller::check_rate_limit()` transient (register: 5/min; lost-password & resend-verification: 3/5min; delete-account: 5/hour). Exceeded limits return `429 jetonomy_rate_limited`.
 
 ## Pagination
 
@@ -223,27 +223,38 @@ DELETE /replies/{id}/vote           Remove my vote
 ```
 GET    /users/me                   My full profile
 PATCH  /users/me                    Update my profile
-DELETE /users/me                    Delete my account (Apple 5.1.1(v) / GDPR Art. 17)
+DELETE /users/me                    Delete my account (same as POST /account/delete; kept for older apps)
+GET    /account/delete              Where my account deletion stands
+POST   /account/delete              Delete my account (Apple 5.1.1(v) / GDPR Art. 17)
+POST   /account/delete/cancel       Cancel my account deletion during the wait
 GET    /users/{id}                 Public profile by ID
 GET    /users/by-login/{login}     Public profile by username
 GET    /users/{id}/posts           A user's public posts
 GET    /users/suggest              @mention typeahead (login required)
 ```
 
-`DELETE /users/me` example:
+`POST /account/delete` example:
 
 ```bash
-curl -X DELETE https://your-site.com/wp-json/jetonomy/v1/users/me \
+curl -X POST https://your-site.com/wp-json/jetonomy/v1/account/delete \
   -H "Content-Type: application/json" -H "X-WP-Nonce: $NONCE" --cookie "$COOKIES" \
-  -d '{"password":"correct horse battery staple","confirm":"DELETE"}'
+  -d '{"password":"correct horse battery staple"}'
 ```
 
 ```json
-{ "deleted": false, "requested": true, "status": "request-pending", "request_id": 412,
-  "message": "We sent a confirmation link to your email address. ..." }
+{ "status": "scheduled", "requested": true, "deleted": false, "request_id": 412,
+  "delete_after": "2027-01-05T10:00:00Z", "delete_after_label": "January 5, 2027", "can_cancel": true,
+  "message": "Your account will be deleted on January 5, 2027, ..." }
 ```
 
-Since 2.2.2 this call deletes nothing itself. It files WordPress's own erasure request (`remove_personal_data`, the one in Tools > Erase Personal Data) and emails the member the confirmation link. When the member opens it, Jetonomy runs every registered eraser and deletes the account, without waiting for the site owner. Since 2.2.2 this happens in the background, so the account can exist for a few minutes after the click. Asking again reuses the open request and resends the link; for a request the member already confirmed it sends no email and returns `"deleted": false, "status": "request-confirmed"` until the account is gone. If the background job cannot finish, the reason is in the error log and the request stays in Tools > Erase Personal Data. Content follows the site's eraser policy: anonymized by default (author reassigned to the `[deleted]` tombstone), or deleted when the owner turned that on in Settings. An erasure request the site owner files for a member is not finished automatically. A failed email returns `500 jetonomy_delete_account_email_failed`; the request is kept, so trying again resends it.
+This call deletes nothing itself. It files WordPress's own erasure request (`remove_personal_data`, the one in Tools > Erase Personal Data). With the account `password` the request is confirmed at once and the wait starts; the member gets one email with the date and a Cancel link. A member who doesn't know their password sends `{"method":"email"}` instead: the answer is `pending` and WordPress emails the confirmation link, which starts the wait when opened. A wrong or missing password is `403 jetonomy_bad_password`. Password tries (5 an hour) and link requests (3 an hour) are limited per member, each on its own, and a password try counts before it is checked (`429 jetonomy_rate_limited`). A `confirm` field sent by older apps is ignored. `GET /account/delete` and `POST /account/delete/cancel` answer in the same shape. `status` is one of:
+
+- `none` - nothing requested.
+- `pending` - the email was sent and not opened yet. Cancel withdraws the request.
+- `scheduled` - the member confirmed with their password or opened the link (since 2.2.3). The account is paused until `delete_after` (UTC, ISO 8601; `delete_after_label` is the same time in the site's format): every Jetonomy write from the member gets `403 jetonomy_account_paused` (REST, including `PATCH /users/me`, and the website's forms alike; only this route and its Cancel stay open), and their profile, topics and replies are hidden from everyone but them and site administrators (`GET /users/{id}` and `GET /replies/{id}` answer 404, and they leave the member lists, mention suggestions and the leaderboard). `can_cancel` is true.
+- `deleting` - the wait is over and a background job is deleting everything they posted, a page at a time, then the account. It can no longer be cancelled (`409 jetonomy_delete_not_cancellable`).
+
+Asking again reuses the open request: a password confirms it, `method: email` resends the link while it is pending. The route refuses administrators (`403 jetonomy_admin_must_use_wp_admin`) and is rate limited. A failed email returns `500 jetonomy_delete_account_email_failed`; the request is kept, so trying again resends it. An erasure request the site owner files is never finished automatically. `/app/config` sends `account_deletion.notice` for the delete screen's wording.
 
 ### Blocks (member-to-member blocking)
 
@@ -300,7 +311,7 @@ GET/PATCH/DELETE /categories/{id}        Get / update / delete (jetonomy_manage_
 GET          /tags                       List post tags
 POST         /tags                       Create a tag (jetonomy_manage_settings)
 PATCH/DELETE /tags/{id}                  Rename/re-slug, or delete and detach from every post
-GET          /leaderboards               Reputation ranking (period=all|month|week; month and week rank by points earned in that time)
+GET          /leaderboards               Reputation ranking (period=all|month|week; month and week rank by points earned in that time). Each row has `trust_level`, `trust_level_name` (the built-in English name) and `trust_level_label` (the name on this site), the last two since 2.2.3
 GET/POST     /bookmarks                  List mine / toggle a bookmark
 DELETE       /bookmarks/{post_id}         Remove
 ```
@@ -355,6 +366,10 @@ The mobile app is a Jetonomy Pro feature. While it is off (a site running only J
 When another plugin refuses the account through `wp_authenticate_user` with an account hold it declares on the `jetonomy_login_held_account_codes` filter (an approval queue, for example), `POST /auth/login` answers `403` with that plugin's own error code and message, but only when the password is right. A wrong password, and any refusal not declared there (a lockout, a throttle, an IP block), keep the usual `401 jetonomy_invalid_credentials`, so the answer never tells a stranger which accounts exist or wait, and never tells a locked-out guesser which password is right (since 2.2.2).
 
 The password field of `POST /auth/login` takes the account password only. An application password sent there is refused like a wrong password (`401 jetonomy_invalid_credentials`), as `wp-login.php` refuses it, so a revocable app credential can never open a web session or mint a new credential (since 2.2.2).
+
+With `issue_app_password`, a member who must sign in on the website answers `409 jetonomy_second_factor` and nothing is minted or kept: administrators and editors, members with a second factor from BuddyNext, Two Factor, Wordfence Login Security, WP 2FA, Solid Security, Simba (AIOS) two-factor or Shield, every member of a site running miniOrange or Loginizer two-factor (use the filter or turn password sign-in off for any other plugin), and every member of a site where another plugin owns sign-in and cannot be asked. An app sign-in authenticates without signing in, so no web session or cookie exists. A blank login or password, a login over 100 characters and a login core would rewrite (entities, percent octets) answer `401 jetonomy_invalid_credentials` before any lookup; five failures lock the login as typed and thirty lock the IP (`429`), on the site's own cookie sign-in as well; successes never count. A mint that fails answers its error, and a minted credential is sent `no-store`. Filter: `jetonomy_app_password_requires_interactive`.
+
+Without `issue_app_password` (the site's own login block), a member whose second factor applies answers `409 jetonomy_second_factor` with no session, and `data.login_url` holds the site's login page (`wp_login_url()`, with `redirect_to` back to the page the form sent in its own `redirect_to`, kept only when it is on this site). The block shows a link there, so the second-factor plugin runs on the standard login page. On this form BuddyNext is asked only whether the member has turned two-step on: a member whose role requires it but who has not enrolled signs in, as on BuddyNext's own login. The session cookie follows core's `secure_signon_cookie` filter, as `wp_signon()` does (since 2.2.3).
 
 `GET /app/config` also carries the shared app contract keys (since 2.2.2): `contract_version`, `min_app_version`, `time` (`site_timezone`, `gmt_offset`, `server_utc`), `branding`, `legal`, `links` (`moderation`, `account`, `lost_password`, `register`) and `config_version`, a hash of the final payload that changes whenever an owner setting reaches the app. The response is cached for 5 minutes (`Cache-Control: public, max-age=300`), so a change can take that long to show. `server_utc` is left out of the `config_version` hash, so a `304 Not Modified` answer carries no body: read the server clock from that response's HTTP `Date` header, not from a cached copy of `server_utc`.
 

@@ -1263,7 +1263,7 @@ class Notifier {
 		// keeps this a no-op for system notifications) — the read-surface
 		// filters already hide it from the recipient, and unblocking restores
 		// the history without needing to re-send anything.
-		if ( self::recipient_blocked_actor( $user_id, $actor_id ) || ! self::should_email( $user_id, $type, $user_prefs, $global_defaults ) ) {
+		if ( self::recipient_blocked_actor( $user_id, $actor_id, $actor_anonymous ) || ! self::should_email( $user_id, $type, $user_prefs, $global_defaults ) ) {
 			return;
 		}
 
@@ -1495,12 +1495,13 @@ class Notifier {
 	 * System notifications (actor_id 0) are never suppressed.
 	 *
 	 * @since 1.8.0
-	 * @param int $user_id  Recipient.
-	 * @param int $actor_id Actor who triggered the notification (0 = system).
+	 * @param int  $user_id  Recipient.
+	 * @param int  $actor_id Actor who triggered the notification (0 = system).
+	 * @param bool $actor_anonymous The actor's content is anonymous: never suppressed, silence would tell who wrote it.
 	 * @return bool
 	 */
-	public static function recipient_blocked_actor( int $user_id, int $actor_id ): bool {
-		return $actor_id > 0 && \Jetonomy\Models\BlockedUser::is_blocked( $user_id, $actor_id );
+	public static function recipient_blocked_actor( int $user_id, int $actor_id, bool $actor_anonymous = false ): bool {
+		return $actor_id > 0 && ! $actor_anonymous && \Jetonomy\Models\BlockedUser::is_blocked( $user_id, $actor_id );
 	}
 
 	/**
@@ -1533,7 +1534,7 @@ class Notifier {
 	 * @param bool   $actor_anonymous The actor's content is anonymous (the contract payload then carries no actor).
 	 */
 	public static function emit_notification_created( int $notification_id, int $user_id, int $actor_id, string $type, string $object_type, int $object_id, string $message, string $url = '', bool $actor_anonymous = false ): void {
-		if ( self::recipient_blocked_actor( $user_id, $actor_id ) ) {
+		if ( self::recipient_blocked_actor( $user_id, $actor_id, $actor_anonymous ) ) {
 			return;
 		}
 
@@ -1593,6 +1594,10 @@ class Notifier {
 			return false;
 		}
 
+		if ( \Jetonomy\Privacy::is_paused( $user_id ) ) {
+			return false; // Waiting for their account to be deleted: nothing is sent until they cancel.
+		}
+
 		// Master kill-switch — suppresses ALL email (web notifications unaffected).
 		if ( get_user_meta( $user_id, 'jetonomy_email_opt_out', true ) ) {
 			return false;
@@ -1629,6 +1634,9 @@ class Notifier {
 	 * @return bool
 	 */
 	public static function should_web( int $user_id, string $type, ?array $user_prefs = null, ?array $global_defaults = null ): bool {
+		if ( \Jetonomy\Privacy::is_paused( $user_id ) ) {
+			return false; // As in should_email(). Push follows the row.
+		}
 		if ( null === $user_prefs ) {
 			$user_prefs = self::user_prefs( $user_id );
 		}

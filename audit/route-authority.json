@@ -121,7 +121,23 @@
     "DELETE /jetonomy/v1/users/me": {
       "audience": "member",
       "permission_callback": "REST_Auth::auth_mutation(caps=read; opts=allow_banned=true,allow_unverified=true)",
-      "reason": "auth_mutation(read, allow_banned, allow_unverified): deletes the caller's own account; banned and unverified members keep this right (GDPR Art. 17 / Apple 5.1.1(v)). Rate limited; requires confirm."
+      "reason": "auth_mutation(read, allow_banned, allow_unverified, allow_paused): deletes the caller's own account; banned and unverified members keep this right (GDPR Art. 17 / Apple 5.1.1(v)). Rate limited; requires confirm."
+    },
+    "GET /jetonomy/v1/account/delete": {
+      "audience": "public",
+      "permission_callback": "__return_true",
+      "reason": "__return_true gate; observed signed out: 401 from the handler. A member reads only where their own deletion stands.",
+      "observed_anon": 401
+    },
+    "POST /jetonomy/v1/account/delete": {
+      "audience": "member",
+      "permission_callback": "REST_Auth::auth_mutation(caps=read; opts=allow_banned=true,allow_unverified=true)",
+      "reason": "auth_mutation(read, allow_banned, allow_unverified, allow_paused): starts the caller's own account deletion (same handler as DELETE /users/me); banned and unverified members keep this right. Rate limited; requires confirm and password."
+    },
+    "POST /jetonomy/v1/account/delete/cancel": {
+      "audience": "member",
+      "permission_callback": "REST_Auth::auth_mutation(caps=read; opts=allow_banned=true,allow_unverified=true)",
+      "reason": "auth_mutation(read, allow_banned, allow_unverified, allow_paused): cancels the caller's own pending account deletion."
     },
     "DELETE /jetonomy/v1/users/me/blocks/(?P<user_id>\\d+)": {
       "audience": "member",

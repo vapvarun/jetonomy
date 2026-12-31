@@ -1483,20 +1483,22 @@ class Reply extends Model {
 	 * the row stays in the payload (children keep their parent, counts and
 	 * reply_permalink() page math stay viewer-independent) but its text is
 	 * withheld. Sets ->is_private_hidden which the REST serializer and
-	 * reply-card template branch on.
+	 * reply-card template branch on, and ->is_unavailable when the reason is a
+	 * paused author, who is not named either (2.2.3).
 	 *
 	 * @param \stdClass $reply     Reply row (mutated in place).
 	 * @param \stdClass $post      Parent post row.
 	 * @param int       $viewer_id Viewer user ID (0 for guests).
 	 */
 	public static function apply_private_tombstone( \stdClass $reply, \stdClass $post, int $viewer_id ): void {
-		if ( empty( $reply->is_private ) ) {
-			return;
-		}
+		// can_read_reply() is the one rule: a private reply this viewer may not read, and (2.2.3) any reply whose
+		// author's account is paused for deletion. Every reply read (flat list, thread tree, accepted-answer callout)
+		// comes through here.
 		if ( \Jetonomy\Permissions\Permission_Engine::can_read_reply( $viewer_id, $reply, $post ) ) {
 			return;
 		}
 		$reply->is_private_hidden = true;
+		$reply->is_unavailable    = in_array( (int) $reply->author_id, \Jetonomy\Privacy::hidden_author_ids( $viewer_id ), true );
 		$reply->content           = '';
 		$reply->content_plain     = '';
 	}
@@ -1601,6 +1603,61 @@ class Reply extends Model {
 	}
 
 	/**
+	 * What the current viewer may see of a member's replies, as SQL on r (replies), p (topics) and sp (spaces).
+	 *
+	 * @return array{0:string,1:array} SQL starting with ' AND', or '', and its params.
+	 */
+	private static function profile_gate_sql(): array {
+		[ $space_vis_sql, $space_vis_params ] = \Jetonomy\Models\Space::content_visibility_sql( get_current_user_id(), 'sp' );
+		[ $priv_sql, $priv_params ]           = \Jetonomy\Permissions\Read_Visibility::post_clause( null, 'p' );
+
+		$gate_sql    = '';
+		$gate_params = array();
+		if ( '1=1' !== $space_vis_sql ) {
+			$gate_sql   .= ' AND ' . $space_vis_sql;
+			$gate_params = array_merge( $gate_params, $space_vis_params );
+		}
+		if ( '' !== $priv_sql ) {
+			$gate_sql   .= ' AND ' . $priv_sql;
+			$gate_params = array_merge( $gate_params, $priv_params );
+		}
+
+		// Hide replies from users the viewer has blocked. no-op for guests/no-blocks.
+		[ $block_sql ] = BlockedUser::exclusion_sql( get_current_user_id(), 'r', 'author_id' );
+		if ( '' !== $block_sql ) {
+			$gate_sql .= ' AND ' . $block_sql;
+		}
+
+		return array( $gate_sql, $gate_params );
+	}
+
+	/**
+	 * How many replies list_by_user() pages through, for several members in one query (KEY author_created).
+	 *
+	 * @since 2.2.3
+	 * @param int[] $user_ids Author user IDs.
+	 * @return array<int,int> Author id => replies the viewer sees listed; authors with none are left out.
+	 */
+	public static function count_by_users( array $user_ids ): array {
+		$in = implode( ',', array_map( 'intval', $user_ids ) );
+		if ( '' === $in ) {
+			return array();
+		}
+		$posts_tbl  = \Jetonomy\table( 'posts' );
+		$spaces_tbl = \Jetonomy\table( 'spaces' );
+
+		[ $gate_sql, $gate_params ] = self::profile_gate_sql();
+
+		$sql = 'SELECT r.author_id, COUNT(*) AS n FROM ' . static::table() . " r
+			LEFT JOIN {$posts_tbl} p ON p.id = r.post_id
+			LEFT JOIN {$spaces_tbl} sp ON sp.id = p.space_id
+			WHERE r.author_id IN ({$in}) AND r.status = 'publish' AND p.status = 'publish' AND r.is_anonymous = 0{$gate_sql} GROUP BY r.author_id";
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- integers cast above, literal SQL and bound values.
+		$rows = static::db()->get_results( $gate_params ? static::db()->prepare( $sql, ...$gate_params ) : $sql );
+		return array_map( 'intval', array_column( $rows ?: array(), 'n', 'author_id' ) );
+	}
+
+	/**
 	 * List published replies by a specific user, with parent post info.
 	 *
 	 * Anonymous replies (is_anonymous = 1) are always excluded, including from
@@ -1623,25 +1680,7 @@ class Reply extends Model {
 		// Space-visibility + per-post is_private gate on the PARENT post: a
 		// reply in a private/hidden space (or under a private post) must not
 		// surface to non-member / non-author viewers of this user's profile.
-		[ $space_vis_sql, $space_vis_params ] = \Jetonomy\Models\Space::content_visibility_sql( get_current_user_id(), 'sp' );
-		[ $priv_sql, $priv_params ]           = \Jetonomy\Permissions\Read_Visibility::post_clause( null, 'p' );
-
-		$gate_sql    = '';
-		$gate_params = array();
-		if ( '1=1' !== $space_vis_sql ) {
-			$gate_sql   .= ' AND ' . $space_vis_sql;
-			$gate_params = array_merge( $gate_params, $space_vis_params );
-		}
-		if ( '' !== $priv_sql ) {
-			$gate_sql   .= ' AND ' . $priv_sql;
-			$gate_params = array_merge( $gate_params, $priv_params );
-		}
-
-		// Hide replies from users the viewer has blocked. no-op for guests/no-blocks.
-		[ $block_sql ] = BlockedUser::exclusion_sql( get_current_user_id(), 'r', 'author_id' );
-		if ( '' !== $block_sql ) {
-			$gate_sql .= ' AND ' . $block_sql;
-		}
+		[ $gate_sql, $gate_params ] = self::profile_gate_sql();
 
 		// post_content_plain gives feed-space topics (stored without a title) a
 		// readable "on <excerpt>" line in the profile Replies tab.

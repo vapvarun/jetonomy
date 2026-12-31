@@ -16,23 +16,26 @@ defined( 'ABSPATH' ) || exit;
 final class Read_Visibility {
 
 	/**
-	 * Private-topic guard: a private topic is found only by its author and by space staff.
+	 * Private-topic guard: a private topic is found only by its author and by space staff. A topic of a member waiting
+	 * for their account to be deleted is found by nobody but them and site admins, replies under it included.
 	 *
 	 * @param int|null $space_id Space context, or null for a global list.
 	 * @param string   $alias    Posts table alias (e.g. 'p'); '' if unaliased.
-	 * @return array{0:string,1:array} [ where fragment, params ]; an empty fragment when the viewer is space staff.
+	 * @return array{0:string,1:array} [ where fragment, params ]; an empty fragment when the viewer may read them all.
 	 */
 	public static function post_clause( ?int $space_id, string $alias = '' ): array {
 		$col       = '' !== $alias ? $alias . '.' : '';
 		$viewer_id = get_current_user_id();
+		$paused    = \Jetonomy\Privacy::hidden_sql( "{$col}author_id", $viewer_id );
 
 		if ( $space_id && Permission_Engine::is_space_privileged( $viewer_id, $space_id ) ) {
-			return array( '', array() );
+			return array( $paused, array() );
 		}
+		$and = '' !== $paused ? " AND {$paused}" : '';
 		if ( $viewer_id > 0 ) {
-			return array( "({$col}is_private = 0 OR {$col}author_id = %d)", array( $viewer_id ) );
+			return array( "({$col}is_private = 0 OR {$col}author_id = %d){$and}", array( $viewer_id ) );
 		}
-		return array( "{$col}is_private = 0", array() );
+		return array( "{$col}is_private = 0{$and}", array() );
 	}
 
 	/**

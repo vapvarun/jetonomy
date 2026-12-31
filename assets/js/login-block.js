@@ -136,7 +136,7 @@
 	 *
 	 * Body shape: { user_login, user_password, remember? }
 	 * Success response: { success: true, message: '…' } (200)
-	 * Error response:   { code, message, data: { status } } (400 / 401 / 429)
+	 * Error response:   { code, message, data: { status, login_url? } } (400 / 401 / 409 / 429)
 	 */
 	function submitLoginREST( block, form ) {
 		var unlock = lockSubmit( form );
@@ -148,6 +148,8 @@
 			user_login:    ( form.querySelector( '[name="login"]' )    || {} ).value || '',
 			user_password: ( form.querySelector( '[name="password"]' ) || {} ).value || '',
 			remember:      ( form.querySelector( '[name="remember"]' ) || {} ).checked === true,
+			// Back to this page after the standard login page, when a second factor sends the member there.
+			redirect_to:   window.location.href,
 		};
 
 		getCaptchaToken( form ).then( function ( captchaToken ) {
@@ -179,6 +181,10 @@
 					if ( payload.json && payload.json.code === 'jetonomy_pending_verification' ) {
 						renderResendVerificationLink( block, form, body.user_login );
 					}
+					// A second factor runs on the standard login page: link the member there.
+					if ( payload.json && payload.json.code === 'jetonomy_second_factor' && payload.json.data && payload.json.data.login_url ) {
+						renderLoginPageLink( form, payload.json.data.login_url );
+					}
 					if ( unlock ) { unlock(); }
 					return;
 				}
@@ -189,6 +195,25 @@
 				setMessage( form, __( 'Network error. Please try again.', 'jetonomy' ), false );
 				if ( unlock ) { unlock(); }
 			} );
+	}
+
+	/**
+	 * Append a "Continue to the login page" link under the message slot.
+	 *
+	 * @param {HTMLElement} form Login form.
+	 * @param {string}      url  The site's login URL, from the server.
+	 */
+	function renderLoginPageLink( form, url ) {
+		var holder = form.querySelector( '.jt-login-message' );
+		if ( ! holder || holder.querySelector( '.jt-login-continue' ) ) {
+			return;
+		}
+		var link = document.createElement( 'a' );
+		link.className = 'jt-login-continue';
+		link.href = url;
+		link.textContent = __( 'Continue to the login page', 'jetonomy' );
+		holder.appendChild( document.createTextNode( ' ' ) );
+		holder.appendChild( link );
 	}
 
 	/**

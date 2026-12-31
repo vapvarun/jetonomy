@@ -61,6 +61,19 @@ function community_title(): string {
 }
 
 /**
+ * The Community Title the owner set, or '' when none is set. Before 2.2.3 the field came pre-filled with
+ * "Community", so any General save stored it untouched: that exact word is the default, not a chosen name
+ * (community_home_name() reads it the same way). Nothing is rewritten in the database.
+ *
+ * @since 2.2.3
+ */
+function community_title_setting(): string {
+	$settings = get_option( 'jetonomy_settings', array() );
+	$title    = trim( (string) ( is_array( $settings ) ? ( $settings['community_title'] ?? '' ) : '' ) );
+	return in_array( $title, array( 'Community', __( 'Community', 'jetonomy' ) ), true ) ? '' : $title;
+}
+
+/**
  * How a category shows its sub-categories: 'compact' (chips, the default, as before 2.2.2) or 'cards' (cover cards
  * that open their spaces in place, and a banner on category pages). Settings > Appearance > Subcategory layout.
  *
@@ -147,9 +160,8 @@ function base_slug(): string {
  * translatable or filterable by design - labels are display-only. Keys are the router's jetonomy_route values; Router::add_rewrite_rules()
  * holds the matching regexes, so a segment changed here must change there.
  *
- * Arguments are substituted verbatim - encode them at the call site where the
- * caller already did (rawurlencode for logins / tag slugs), so URLs stay
- * byte-identical to the hand-built ones this replaced.
+ * Arguments are substituted verbatim. Never rawurlencode() a stored slug here: WordPress stores a non-Latin slug
+ * already encoded (%d8%b1...), and a second round makes a dead link.
  *
  * @param string                $route   Route key (see the map below).
  * @param string|int|float|null ...$args Values for the %s placeholders, in order.
@@ -1311,6 +1323,10 @@ function profile_user( string $slug ): ?\WP_User {
 		$login = rawurldecode( $slug );
 		$user  = is_email( $login ) ? false : get_user_by( 'login', $login );
 	}
+	// A profile whose account is paused for deletion is not found by others (2.2.3).
+	if ( $user && in_array( (int) $user->ID, Privacy::hidden_author_ids( get_current_user_id() ), true ) ) {
+		return null;
+	}
 	return $user ?: null;
 }
 
@@ -1898,7 +1914,7 @@ function get_space_edit_url( $space ): string {
 	$use_frontend = (bool) apply_filters( 'jetonomy_use_frontend_space_edit', true, $space );
 
 	if ( $use_frontend && '' !== $slug ) {
-		return route_url( 'edit-space', rawurlencode( $slug ) );
+		return route_url( 'edit-space', $slug );
 	}
 
 	if ( $id > 0 ) {
@@ -2017,25 +2033,77 @@ function seo_settings(): array {
  * makes selected() mark it. A form that offers no option matching the stored
  * value does not fail loudly — it quietly shows the first one and saves that.
  *
- * @param string $current      The space's stored visibility, '' when creating.
- * @param bool   $with_details Append the level description to each label. On by
- *                             default for member-facing forms, where the whole
- *                             question is "which one hides it"; wp-admin passes
- *                             false because its table row carries its own copy.
+ * @param string $current The space's stored visibility, '' when creating.
  */
-function space_visibility_options( string $current = '', bool $with_details = true ): void {
+function space_visibility_options( string $current = '' ): void {
+	$options = array();
 	foreach ( \Jetonomy\Models\Space::visibility_levels() as $value => $level ) {
-		$label = $with_details
-			/* translators: 1: visibility level, e.g. "Private". 2: what it means. */
-			? sprintf( _x( '%1$s: %2$s', 'space visibility option', 'jetonomy' ), $level['label'], $level['description'] )
-			: $level['label'];
+		/* translators: 1: visibility level, e.g. "Private". 2: what it means. */
+		$options[ $value ] = sprintf( _x( '%1$s: %2$s', 'space visibility option', 'jetonomy' ), $level['label'], $level['description'] );
+	}
+	echo_space_options( $options, $current );
+}
 
-		printf(
-			'<option value="%1$s" %2$s>%3$s</option>',
-			esc_attr( $value ),
-			selected( $current, $value, false ),
-			esc_html( $label )
-		);
+/**
+ * Echo the <option> list for a space's type, with what each one is for.
+ *
+ * @param string $current The space's stored type.
+ */
+function space_type_options( string $current = 'forum' ): void {
+	echo_space_options(
+		array(
+			/* translators: %s: plural reply label. */
+			'forum' => sprintf( __( 'Forum: discussions and %s', 'jetonomy' ), jetonomy_label( 'reply', true, true ) ),
+			'qa'    => __( 'Q&A: questions with accepted answers', 'jetonomy' ),
+			/* translators: %s: plural member label. */
+			'ideas' => sprintf( __( 'Ideas: feedback voted by %s', 'jetonomy' ), jetonomy_label( 'member', true, true ) ),
+			'feed'  => __( 'Feed: short-form posts', 'jetonomy' ),
+		),
+		$current
+	);
+}
+
+/**
+ * Echo the <option> list for a space's join policy, with how people get in.
+ *
+ * @param string $current The space's stored join policy.
+ */
+function space_join_policy_options( string $current = 'open' ): void {
+	echo_space_options(
+		array(
+			'open'     => __( 'Open: anyone can join', 'jetonomy' ),
+			'approval' => __( 'Requires Approval: a moderator accepts each request', 'jetonomy' ),
+			'invite'   => __( 'Invite Only: only people you invite can join', 'jetonomy' ),
+		),
+		$current
+	);
+}
+
+/**
+ * Echo the <option> list for a space's status, with what still works in it.
+ *
+ * @param string $current The space's stored status.
+ */
+function space_status_options( string $current = 'active' ): void {
+	echo_space_options(
+		array(
+			'active'   => __( 'Active: open for reading and posting', 'jetonomy' ),
+			'archived' => __( 'Archived: finished, kept for reading only', 'jetonomy' ),
+			'locked'   => __( 'Locked: paused, reading only until you make it active again', 'jetonomy' ),
+		),
+		$current
+	);
+}
+
+/**
+ * Echo <option> tags and mark the stored value.
+ *
+ * @param array<string,string> $options Labels keyed by stored value.
+ * @param string               $current The stored value.
+ */
+function echo_space_options( array $options, string $current ): void {
+	foreach ( $options as $value => $label ) {
+		printf( '<option value="%1$s" %2$s>%3$s</option>', esc_attr( $value ), selected( $current, $value, false ), esc_html( $label ) );
 	}
 }
 
@@ -2377,19 +2445,20 @@ function member_notification_prefs( int $user_id ): array {
 	$settings = $profile ? json_decode( $profile->settings ?? '{}', true ) : array();
 	$prefs    = is_array( $settings['notifications'] ?? null ) ? $settings['notifications'] : array();
 	$defaults = get_option( 'jetonomy_settings', array() )['notification_defaults'] ?? array();
+	$replies  = jetonomy_label( 'reply', true, true );
 	$types    = array(
-		/* translators: %s: the plural reply label (e.g. Replies). */
-		'reply_to_post'       => sprintf( __( '%s to what I started', 'jetonomy' ), jetonomy_label( 'reply', true ) ),
-		/* translators: %s: the plural reply label (e.g. Replies). */
-		'reply_to_reply'      => sprintf( __( '%s to what I wrote', 'jetonomy' ), jetonomy_label( 'reply', true ) ),
-		'mention'             => __( '@Mention', 'jetonomy' ),
-		'vote_on_post'        => __( 'Votes on what I started', 'jetonomy' ),
-		'accepted_answer'     => __( 'Accepted answer', 'jetonomy' ),
-		'idea_status_changed' => __( 'My idea roadmap status changed', 'jetonomy' ),
-		'new_post_in_sub'     => __( 'Posted where you follow', 'jetonomy' ),
+		/* translators: 1: reply label (e.g. "Reply"). 2: the item replied to, lowercase (e.g. "topic" or "reply"). */
+		'reply_to_post'       => upper_first( sprintf( __( '%1$s to your %2$s', 'jetonomy' ), $replies, jetonomy_label( 'topic', true, true ) ) ),
+		/* translators: 1: reply label (e.g. "Reply"). 2: the item replied to, lowercase (e.g. "topic" or "reply"). */
+		'reply_to_reply'      => upper_first( sprintf( __( '%1$s to your %2$s', 'jetonomy' ), $replies, $replies ) ),
+		'mention'             => __( 'Mention (@username)', 'jetonomy' ),
+		/* translators: %s: plural topic label. */
+		'vote_on_post'        => sprintf( __( 'Votes on your %s', 'jetonomy' ), jetonomy_label( 'topic', true, true ) ),
+		'accepted_answer'     => __( 'Your answer accepted', 'jetonomy' ),
+		'idea_status_changed' => __( 'Status changes on your ideas', 'jetonomy' ),
+		'new_post_in_sub'     => __( 'New activity where you follow', 'jetonomy' ),
 		'badge_earned'        => __( 'Badge earned', 'jetonomy' ),
-		/* translators: %s: singular space label, lowercase. */
-		'join_request_result' => sprintf( __( 'Answer to my request to join a %s', 'jetonomy' ), space_label( false, true ) ),
+		'join_request_result' => __( 'Your join request was answered', 'jetonomy' ),
 	);
 	if ( messaging_active() ) {
 		$types['message'] = __( 'Private message', 'jetonomy' );

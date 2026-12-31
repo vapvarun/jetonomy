@@ -227,7 +227,7 @@ class Shortcodes {
 	}
 
 	/**
-	 * [jetonomy_recent_posts count="5" space_id="" sort="latest"]
+	 * [jetonomy_recent_posts count="5" space_id="" sort="latest" faces="no"]
 	 */
 	public static function recent_posts( $atts ): string {
 		$atts = shortcode_atts(
@@ -235,6 +235,7 @@ class Shortcodes {
 				'count'    => 5,
 				'space_id' => 0,
 				'sort'     => 'latest',
+				'faces'    => 'no', // 'yes' adds the author's photo and marks answered topics.
 			),
 			$atts,
 			'jetonomy_recent_posts'
@@ -273,11 +274,14 @@ class Shortcodes {
 		cache_users( $author_ids );
 		Models\UserProfile::prime( $author_ids );
 
-		$out = '<div class="jt-shortcode jt-shortcode-recent-posts">';
+		$faces = 'yes' === $atts['faces'];
+		$out   = '<div class="jt-shortcode jt-shortcode-recent-posts">';
 		foreach ( $posts as $post ) {
 			$url    = route_url( 'post', $post->space_slug, $post->slug );
 			$author = \Jetonomy\Author::for_display( (int) $post->author_id, $post );
-			$out   .= '<div class="jt-shortcode-post">';
+			$out   .= $faces
+				? '<div class="jt-shortcode-post jt-shortcode-post--faces">' . self::avatar_html( (int) $author['id'], 36 ) . '<div class="jt-shortcode-post-body">'
+				: '<div class="jt-shortcode-post">';
 			$out   .= '<a href="' . esc_url( $url ) . '" class="jt-shortcode-post-title">' . esc_html( $post->title ) . '</a>';
 			$out   .= '<div class="jt-shortcode-post-meta">';
 			$out   .= esc_html( $author['name'] );
@@ -288,7 +292,10 @@ class Shortcodes {
 			/* translators: %s: number of votes. */
 			$out .= '<span>' . esc_html( sprintf( _n( '%s vote', '%s votes', (int) $post->vote_score, 'jetonomy' ), number_format_i18n( (int) $post->vote_score ) ) ) . '</span>';
 			$out .= '<span>' . esc_html( count_label( (int) $post->reply_count, 'reply' ) ) . '</span>';
-			$out .= '</div></div>';
+			if ( $faces && ! empty( $post->accepted_reply_id ) ) {
+				$out .= '<span class="jt-sc-answered">' . esc_html__( 'Answered', 'jetonomy' ) . '</span>';
+			}
+			$out .= $faces ? '</div></div></div>' : '</div></div>';
 		}
 		$out .= '</div>';
 
@@ -368,13 +375,14 @@ class Shortcodes {
 	}
 
 	/**
-	 * [jetonomy_spaces count="6" category_id=""]
+	 * [jetonomy_spaces count="6" category_id="" columns=""]
 	 */
 	public static function spaces( $atts ): string {
 		$atts = shortcode_atts(
 			array(
 				'count'       => 6,
 				'category_id' => 0,
+				'columns'     => 0, // The most columns (1-4); 0 = as many as fit.
 			),
 			$atts,
 			'jetonomy_spaces'
@@ -410,7 +418,9 @@ class Shortcodes {
 			return '<div class="jt-shortcode-empty">' . esc_html( sprintf( __( 'No %s yet.', 'jetonomy' ), \Jetonomy\space_label( true, true ) ) ) . '</div>';
 		}
 
-		$out = '<div class="jt-shortcode jt-shortcode-spaces">';
+		$columns = min( 4, absint( $atts['columns'] ) );
+		Models\Post::warm_hidden_counts( array_column( $spaces, 'id' ) );
+		$out = '<div class="jt-shortcode jt-shortcode-spaces"' . ( $columns ? ' style="--jt-sc-cols:' . $columns . '"' : '' ) . '>';
 		foreach ( $spaces as $space ) {
 			$url  = route_url( 'space', $space->slug );
 			$out .= '<a href="' . esc_url( $url ) . '" class="jt-shortcode-space">';
@@ -418,7 +428,7 @@ class Shortcodes {
 			if ( ! empty( $space->description ) ) {
 				$out .= '<span class="jt-shortcode-space-desc">' . esc_html( wp_trim_words( $space->description, 12 ) ) . '</span>';
 			}
-			$out .= '<span class="jt-shortcode-space-stats">' . esc_html( \Jetonomy\count_label( (int) $space->post_count, 'topic' ) ) . '</span>';
+			$out .= '<span class="jt-shortcode-space-stats">' . esc_html( \Jetonomy\count_label( Models\Space::visible_post_count( $space ), 'topic' ) ) . '</span>';
 			$out .= '</a>';
 		}
 		$out .= '</div>';

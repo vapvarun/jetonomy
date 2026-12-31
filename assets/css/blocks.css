@@ -193,8 +193,8 @@ details.jt-nav-category[open] > summary.jt-nav-category-title::after {
 }
 .jt-nav-space.is-active .jt-nav-count,
 .jt-nav-space > a[aria-current="page"] .jt-nav-count {
-	background: var(--jt-accent);
-	color: var(--jt-accent-fg);
+	background: var(--jt-accent-fill);
+	color: var(--jt-accent-fill-fg);
 }
 
 .jt-nav-spaces-uncategorized {
@@ -323,8 +323,8 @@ details.jt-nav-category[open] > summary.jt-nav-category-title::after {
 	outline-offset: 2px;
 }
 .jt-login-tab.is-active {
-	background: var(--jt-accent) !important;
-	color: var(--jt-accent-fg) !important;
+	background: var(--jt-accent-fill) !important;
+	color: var(--jt-accent-fill-fg) !important;
 }
 
 .jt-login-form {
@@ -414,8 +414,8 @@ details.jt-nav-category[open] > summary.jt-nav-category-title::after {
 	align-items: center;
 	justify-content: center;
 	padding: 10px 16px;
-	background: var(--jt-accent);
-	color: var(--jt-accent-fg);
+	background: var(--jt-accent-fill);
+	color: var(--jt-accent-fill-fg);
 	border: 0;
 	border-radius: var(--jt-radius-full);
 	font: inherit;
@@ -427,8 +427,8 @@ details.jt-nav-category[open] > summary.jt-nav-category-title::after {
 }
 .jt-login-submit:hover,
 .jt-login-submit:focus-visible {
-	background: var(--jt-accent-hover);
-	color: var(--jt-accent-hover-fg);
+	background: var(--jt-accent-fill-hover);
+	color: var(--jt-accent-fill-hover-fg);
 }
 .jt-login-submit:focus-visible {
 	outline: 2px solid var(--jt-focus-ring);
@@ -498,6 +498,16 @@ details.jt-nav-category[open] > summary.jt-nav-category-title::after {
 .jt-login-message:focus { outline: none; }
 .jt-login-message.is-success {
 	color: color-mix(in srgb, #16a34a 80%, var(--jt-text));
+}
+.jt-login-continue {
+	color: inherit;
+	font-weight: 600;
+	text-decoration: underline;
+}
+.jt-login-continue:hover,
+.jt-login-continue:focus-visible {
+	color: inherit;
+	text-decoration-thickness: 2px;
 }
 
 /* ─── User Panel block (logged-in companion) ────────────────────────── */
@@ -623,8 +633,8 @@ details.jt-nav-category[open] > summary.jt-nav-category-title::after {
 	height: 20px;
 	padding: 0 6px;
 	border-radius: var(--jt-radius-full);
-	background: var(--jt-accent);
-	color: var(--jt-accent-fg);
+	background: var(--jt-accent-fill);
+	color: var(--jt-accent-fill-fg);
 	font-size: 0.75rem;
 	font-weight: 700;
 	font-variant-numeric: tabular-nums;
@@ -638,7 +648,8 @@ details.jt-nav-category[open] > summary.jt-nav-category-title::after {
 	border-radius: var(--jt-radius-lg);
 	box-shadow: var(--jt-shadow-sm);
 	padding: 20px;
-	margin: 0 0 24px;
+	/* Bottom only: the theme owns the space above a block, as it does for the Leaderboard. */
+	margin-block-end: 24px;
 }
 
 .jt-feed-header {
@@ -714,9 +725,13 @@ details.jt-nav-category[open] > summary.jt-nav-category-title::after {
 	flex-direction: column;
 	gap: var(--jt-space-1);
 	padding: var(--jt-space-2) var(--jt-space-3);
-	border-radius: var(--jt-radius);
 	transition: background-color 0.15s ease;
 }
+/* faces="yes": the author's photo beside the text. */
+.jt-shortcode-post--faces { flex-direction: row; gap: var(--jt-space-3); }
+.jt-shortcode-post-body { display: flex; flex-direction: column; gap: var(--jt-space-1); min-width: 0; flex: 1 1 auto; }
+.jt-shortcode-post--faces .jt-sc-avatar { inline-size: 36px; block-size: 36px; }
+.jt-sc-answered { color: var(--jt-success-strong); font-weight: 600; }
 .jt-shortcode-post + .jt-shortcode-post {
 	border-top: 1px solid var(--jt-border);
 }
@@ -764,11 +779,12 @@ details.jt-nav-category[open] > summary.jt-nav-category-title::after {
 	text-align: center;
 }
 
-/* Spaces grid */
+/* Spaces grid. --jt-sc-cols (the Columns setting) is the most columns; fewer show when a card would get under 200px. */
 .jt-shortcode-spaces {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(max(200px, calc((100% - (var(--jt-sc-cols, 99) - 1) * var(--jt-space-3)) / var(--jt-sc-cols, 99))), 1fr));
 	gap: var(--jt-space-3);
+	margin-block-end: 24px; /* As .jt-feed-block. */
 }
 .jt-shortcode-space {
 	display: flex;
@@ -843,6 +859,8 @@ details.jt-nav-category[open] > summary.jt-nav-category-title::after {
 	gap: var(--jt-space-3);
 	padding: var(--jt-space-2) 0;
 }
+/* A theme's list spacing (Reign: 10px) would push each row off center between its lines. */
+.jt-shortcode-leaderboard ol > li { margin: 0; }
 .jt-shortcode-leaderboard li::before {
 	content: counter(jt-rank);
 	flex: 0 0 28px;
@@ -1020,8 +1038,8 @@ details.jt-nav-category[open] > summary.jt-nav-category-title::after {
 	gap: var(--jt-space-1);
 }
 .jt-shortcode-trending-post:hover .jt-shortcode-trending-rank {
-	background: var(--jt-accent);
-	color: var(--jt-accent-fg);
+	background: var(--jt-accent-fill);
+	color: var(--jt-accent-fill-fg);
 }
 
 /* ─── Responsive (390px) ───────────────────────────────────────────── */
@@ -1144,8 +1162,8 @@ details.jt-nav-category[open] > summary.jt-nav-category-title::after {
 	justify-content: center;
 	padding: 0.5rem 1rem;
 	border-radius: var(--jt-radius-full);
-	background: var(--jt-accent, #3b82f6);
-	color: var(--jt-accent-fg);
+	background: var(--jt-accent-fill, #3b82f6);
+	color: var(--jt-accent-fill-fg);
 	font-weight: 600;
 	text-decoration: none;
 	line-height: 1.2;
@@ -1153,8 +1171,8 @@ details.jt-nav-category[open] > summary.jt-nav-category-title::after {
 }
 .jt-compose-topic-login-primary:hover,
 .jt-compose-topic-login-primary:focus-visible {
-	background: var(--jt-accent-hover, color-mix(in srgb, var(--jt-accent, #3b82f6) 88%, #000));
-	color: var(--jt-accent-hover-fg);
+	background: var(--jt-accent-fill-hover, color-mix(in srgb, var(--jt-accent, #3b82f6) 88%, #000));
+	color: var(--jt-accent-fill-hover-fg);
 	text-decoration: none;
 }
 .jt-compose-topic-login-primary:focus-visible {
@@ -1317,17 +1335,17 @@ details.jt-nav-category[open] > summary.jt-nav-category-title::after {
 	padding: 0.5rem 1rem;
 	border: 0;
 	border-radius: var(--jt-radius-full);
-	background: var(--jt-accent, #3b82f6);
-	color: var(--jt-accent-fg);
+	background: var(--jt-accent-fill, #3b82f6);
+	color: var(--jt-accent-fill-fg);
 	font: inherit;
 	font-weight: 600;
 	min-width: 8rem;
 }
 .jt-compose-topic-submit:hover:not([disabled]),
 .jt-compose-topic-submit:focus-visible:not([disabled]) {
-	background: var(--jt-accent-hover, color-mix(in srgb, var(--jt-accent, #3b82f6) 88%, #000));
+	background: var(--jt-accent-fill-hover, color-mix(in srgb, var(--jt-accent, #3b82f6) 88%, #000));
 	/* The embed's ghost-button hover above sets the body text colour. */
-	color: var(--jt-accent-hover-fg, #fff);
+	color: var(--jt-accent-fill-hover-fg, #fff);
 }
 .jt-compose-topic-submit[disabled],
 .jt-compose-topic-submit.is-submitting {
@@ -1365,8 +1383,8 @@ details.jt-nav-category[open] > summary.jt-nav-category-title::after {
 	align-self: flex-end;
 	padding: 0.375rem 0.75rem;
 	border-radius: var(--jt-radius-full);
-	background: var(--jt-accent, #3b82f6);
-	color: var(--jt-accent-fg);
+	background: var(--jt-accent-fill, #3b82f6);
+	color: var(--jt-accent-fill-fg);
 	font-size: 0.875rem;
 }
 

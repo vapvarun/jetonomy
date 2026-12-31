@@ -318,8 +318,9 @@ function jetonomy_render_threaded_reply( $reply, $post, $depth = 0, $space = nul
 		);
 		?>
 		<?php
-		// Every child says whom it answers (the masked name for an anonymous parent), at any depth.
-		if ( ! empty( $reply->children ) ) {
+		// Every child says whom it answers (the masked name for an anonymous parent), at any depth. A paused author's
+		// reply is not available, so nobody is named.
+		if ( ! empty( $reply->children ) && empty( $reply->is_unavailable ) ) {
 			$jt_parent_name = \Jetonomy\Author::for_display( (int) $reply->author_id, $reply )['name'];
 			foreach ( $reply->children as $child ) {
 				$child->jt_parent_name = '' !== $jt_parent_name ? $jt_parent_name : __( 'Anonymous', 'jetonomy' );

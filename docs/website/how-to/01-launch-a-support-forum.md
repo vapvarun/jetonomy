@@ -62,9 +62,9 @@ Jetonomy notifies people who **follow** a space. Your staff are members now, so 
 
 1. Open the space on the community side and click **Follow** in the space header.
 2. Open your profile edit screen (`/community/u/your-username/edit/`).
-3. Under **Notification Preferences**, find **New topic in followed space** and switch **Email** on.
+3. Under **Notification Preferences**, find **New activity where you follow** and switch **Email** on.
 
-Email is off by default for this notification. To turn it on for everyone at once, go to **Jetonomy → Settings → Email → Notification Defaults**, tick **Email** on the **Posted where you follow** row, and click **Save Settings**. Members can still change it for themselves.
+Email is off by default for this notification. To turn it on for everyone at once, go to **Jetonomy → Settings → Email → Notification Defaults**, tick **Email** on the **New activity where you follow** row, and click **Save Settings**. Members can still change it for themselves.
 
 (Pro) **Reply by Email** lets people answer a notification email without logging in. See [Reply by Email](../pro-features/11-reply-by-email.md).
 

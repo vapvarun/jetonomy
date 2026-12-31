@@ -63,8 +63,8 @@ class Feed {
 		cache_users( $author_ids );
 		Models\UserProfile::prime( $author_ids );
 
-		$space_url = route_url( 'space', rawurlencode( (string) $space->slug ) );
-		$self_url  = route_url( 'space-feed', rawurlencode( (string) $space->slug ) );
+		$space_url = route_url( 'space', (string) $space->slug );
+		$self_url  = route_url( 'space-feed', (string) $space->slug );
 		$newest    = ! empty( $posts ) ? (string) $posts[0]->created_at : (string) ( $space->created_at ?? now() );
 
 		status_header( 200 );
@@ -84,7 +84,7 @@ class Feed {
 	<generator>Jetonomy <?php echo self::xml( JETONOMY_VERSION ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- xml() returns esc_xml(). ?></generator>
 		<?php foreach ( $posts as $post ) : ?>
 			<?php
-			$post_url = route_url( 'post', rawurlencode( (string) $space->slug ), rawurlencode( (string) $post->slug ) );
+			$post_url = route_url( 'post', (string) $space->slug, (string) $post->slug );
 			$display  = \Jetonomy\Author::for_display( (int) $post->author_id, $post );
 			$excerpt  = wp_trim_words( (string) ( $post->content_plain ?? \jetonomy_content_to_plain( (string) $post->content ) ), 55 );
 			?>
@@ -159,7 +159,7 @@ class Feed {
 		printf(
 			'<link rel="alternate" type="application/rss+xml" title="%s" href="%s" />' . "\n",
 			esc_attr( wp_specialchars_decode( (string) $space->title, ENT_QUOTES ) . ' – RSS' ), // decode-ok: plain title, then esc_attr().
-			esc_url( route_url( 'space-feed', rawurlencode( (string) $space->slug ) ) )
+			esc_url( route_url( 'space-feed', (string) $space->slug ) )
 		);
 	}
 }

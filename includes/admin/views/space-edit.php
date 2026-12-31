@@ -112,10 +112,7 @@ $edit_url   = admin_url( 'admin.php?page=jetonomy-spaces&action=edit&space_id=' 
 					<th scope="row"><label for="space-type"><?php esc_html_e( 'Type', 'jetonomy' ); ?></label></th>
 					<td>
 						<select id="space-type">
-							<option value="forum" <?php selected( $space->type, 'forum' ); ?>><?php esc_html_e( 'Forum', 'jetonomy' ); ?></option>
-							<option value="qa" <?php selected( $space->type, 'qa' ); ?>><?php esc_html_e( 'Q&A', 'jetonomy' ); ?></option>
-							<option value="ideas" <?php selected( $space->type, 'ideas' ); ?>><?php esc_html_e( 'Ideas', 'jetonomy' ); ?></option>
-							<option value="feed" <?php selected( $space->type, 'feed' ); ?>><?php esc_html_e( 'Feed', 'jetonomy' ); ?></option>
+							<?php \Jetonomy\space_type_options( (string) $space->type ); ?>
 						</select>
 					</td>
 				</tr>
@@ -123,7 +120,7 @@ $edit_url   = admin_url( 'admin.php?page=jetonomy-spaces&action=edit&space_id=' 
 					<th scope="row"><label for="space-visibility"><?php esc_html_e( 'Visibility', 'jetonomy' ); ?></label></th>
 					<td>
 						<select id="space-visibility">
-							<?php \Jetonomy\space_visibility_options( (string) $space->visibility, false ); ?>
+							<?php \Jetonomy\space_visibility_options( (string) $space->visibility ); ?>
 						</select>
 					</td>
 				</tr>
@@ -131,9 +128,7 @@ $edit_url   = admin_url( 'admin.php?page=jetonomy-spaces&action=edit&space_id=' 
 					<th scope="row"><label for="space-join-policy"><?php esc_html_e( 'Join Policy', 'jetonomy' ); ?></label></th>
 					<td>
 						<select id="space-join-policy">
-							<option value="open" <?php selected( $space->join_policy, 'open' ); ?>><?php esc_html_e( 'Open', 'jetonomy' ); ?></option>
-							<option value="approval" <?php selected( $space->join_policy, 'approval' ); ?>><?php esc_html_e( 'Requires Approval', 'jetonomy' ); ?></option>
-							<option value="invite" <?php selected( $space->join_policy, 'invite' ); ?>><?php esc_html_e( 'Invite Only', 'jetonomy' ); ?></option>
+							<?php \Jetonomy\space_join_policy_options( (string) $space->join_policy ); ?>
 						</select>
 						<?php
 						// Adding a restrictive rule switches a public space to Private, which also
@@ -158,9 +153,7 @@ $edit_url   = admin_url( 'admin.php?page=jetonomy-spaces&action=edit&space_id=' 
 					<th scope="row"><label for="space-status"><?php esc_html_e( 'Status', 'jetonomy' ); ?></label></th>
 					<td>
 						<select id="space-status">
-							<option value="active" <?php selected( $space->status, 'active' ); ?>><?php esc_html_e( 'Active', 'jetonomy' ); ?></option>
-							<option value="archived" <?php selected( $space->status, 'archived' ); ?>><?php esc_html_e( 'Archived', 'jetonomy' ); ?></option>
-							<option value="locked" <?php selected( $space->status, 'locked' ); ?>><?php esc_html_e( 'Locked', 'jetonomy' ); ?></option>
+							<?php \Jetonomy\space_status_options( (string) $space->status ); ?>
 						</select>
 					</td>
 				</tr>

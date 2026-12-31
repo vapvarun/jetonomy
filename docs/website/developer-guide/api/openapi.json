@@ -12386,6 +12386,11 @@
             "maxLength": 2048,
             "description": "Settings section: general."
           },
+          "abuse_contact_email": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Settings section: general."
+          },
           "posts_per_page": {
             "type": "integer",
             "minimum": 1,

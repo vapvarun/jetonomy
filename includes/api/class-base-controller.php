@@ -430,14 +430,18 @@ abstract class Base_Controller extends WP_REST_Controller {
 	 * Defaults to 5 attempts per minute. Caller can override for tighter or
 	 * looser buckets.
 	 *
+	 * Signed-in actions pass the member as $who, so members behind one office or
+	 * mobile network never use up each other's attempts.
+	 *
 	 * @param string $bucket  Unique bucket key, e.g. 'login' / 'delete_account'.
 	 * @param int    $max     Max attempts in the window.
 	 * @param int    $seconds Window size in seconds.
+	 * @param string $who     Who is counted. Empty = the client IP (signed-out routes).
 	 * @return bool True when within limit, false when exhausted.
 	 */
-	protected static function check_rate_limit( string $bucket, int $max = 5, int $seconds = MINUTE_IN_SECONDS ): bool {
-		$ip  = \Jetonomy\client_ip() ?: 'unknown';
-		$key = 'jt_auth_' . $bucket . '_' . md5( $ip );
+	protected static function check_rate_limit( string $bucket, int $max = 5, int $seconds = MINUTE_IN_SECONDS, string $who = '' ): bool {
+		$who = '' !== $who ? $who : ( \Jetonomy\client_ip() ?: 'unknown' );
+		$key = 'jt_auth_' . $bucket . '_' . md5( $who );
 		$now = time();
 
 		// Store BOTH the hit count AND a fixed expiry timestamp in the
@@ -820,6 +824,7 @@ abstract class Base_Controller extends WP_REST_Controller {
 		$uid = get_current_user_id();
 		$ids = array_map( static fn( $s ) => (int) $s->id, $spaces );
 		\Jetonomy\Models\Space::prime( $ids );
+		\Jetonomy\Models\Post::warm_hidden_counts( $ids, $uid );
 		if ( ! $uid || ! $ids ) {
 			return $spaces;
 		}
@@ -988,7 +993,7 @@ abstract class Base_Controller extends WP_REST_Controller {
 			'category_id'      => $space->category_id ? (int) $space->category_id : null,
 			'title'            => $space->title,
 			'slug'             => $space->slug,
-			'url'              => \Jetonomy\route_url( 'space', rawurlencode( (string) $space->slug ) ),
+			'url'              => \Jetonomy\route_url( 'space', (string) $space->slug ),
 			'description'      => $space->description ?? '',
 			'type'             => $space->type ?? 'forum',
 			'visibility'       => $space->visibility ?? 'public',
@@ -998,7 +1003,7 @@ abstract class Base_Controller extends WP_REST_Controller {
 			'settings'         => ! empty( $space->settings ) ? json_decode( $space->settings, true ) : array(),
 			'is_mature'        => \Jetonomy\Models\Space::is_mature( (int) $space->id ),
 			'member_count'     => (int) ( $space->member_count ?? 0 ),
-			'post_count'       => (int) ( $space->post_count ?? 0 ),
+			'post_count'       => \Jetonomy\Models\Space::visible_post_count( $space ),
 			'sort_order'       => (int) ( $space->sort_order ?? 0 ),
 			'author_id'        => $space->author_id ? (int) $space->author_id : null,
 			'created_at'       => $space->created_at ?? null,
@@ -1191,7 +1196,7 @@ abstract class Base_Controller extends WP_REST_Controller {
 			'space_title'             => $space ? $space->title : '',
 			'space_slug'              => $space ? $space->slug : '',
 			// The post's page on the website, for sharing (additive, 2.2.2).
-			'url'                     => $space && ! empty( $post->slug ) ? \Jetonomy\route_url( 'post', rawurlencode( (string) $space->slug ), rawurlencode( (string) $post->slug ) ) : '',
+			'url'                     => $space && ! empty( $post->slug ) ? \Jetonomy\route_url( 'post', (string) $space->slug, (string) $post->slug ) : '',
 			// Tags as the website shows them; lists warm them in enrich_viewer_state() (additive, 2.2.2).
 			'tags'                    => array_map(
 				static fn( object $tag ): array => array(
@@ -1246,6 +1251,7 @@ abstract class Base_Controller extends WP_REST_Controller {
 		 * their old behaviour, so the flag is additive, never required.
 		 */
 		$data['can_block_author'] = $uid > 0
+			&& empty( $post->is_anonymous ) // The answer would say whether the author is staff.
 			&& $real_author_id > 0
 			&& $real_author_id !== $uid
 			&& ! user_can( $real_author_id, 'manage_options' )

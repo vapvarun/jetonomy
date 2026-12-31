@@ -42,7 +42,7 @@ $_jt_can_edit_space = is_user_logged_in()
 			<div class="jt-space-head__titles">
 				<h1 class="jt-space-head__title" dir="auto"><?php echo esc_html( $space->title ); ?></h1>
 				<div class="jt-space-nums">
-					<span class="jt-num"><span class="jt-num-val"><?php echo esc_html( number_format_i18n( (int) $space->post_count ) ); ?></span> <span class="jt-num-lbl"><?php echo esc_html( \Jetonomy\count_noun( (int) $space->post_count, 'topic' ) ); ?></span></span>
+					<span class="jt-num"><span class="jt-num-val"><?php echo esc_html( number_format_i18n( \Jetonomy\Models\Space::visible_post_count( $space ) ) ); ?></span> <span class="jt-num-lbl"><?php echo esc_html( \Jetonomy\count_noun( \Jetonomy\Models\Space::visible_post_count( $space ), 'topic' ) ); ?></span></span>
 					<span class="jt-num"><span class="jt-num-val"><?php echo esc_html( number_format_i18n( (int) $space->member_count ) ); ?></span> <span class="jt-num-lbl"><?php echo esc_html( \Jetonomy\count_noun( (int) $space->member_count, 'member' ) ); ?></span></span>
 				</div>
 			</div>

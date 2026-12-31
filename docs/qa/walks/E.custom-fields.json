@@ -110,6 +110,18 @@
   "e-custom-fields.21": {
    "result": "pass",
    "evidence": "Searchable off / deactivate / force delete -> search stops matching; back on -> matches."
+  },
+  "e-custom-fields.22": {
+   "result": "pass",
+   "evidence": "2.2.3 walk at 431093d0 / 303f349f: Without force: off, values kept. With force: field gone, values removed by the background job."
+  },
+  "e-custom-fields.23": {
+   "result": "pass",
+   "evidence": "2.2.3 walk at 431093d0 / 303f349f: Owner-only field: member and moderators see it, others do not."
+  },
+  "e-custom-fields.24": {
+   "result": "pass",
+   "evidence": "2.2.3 walk at 431093d0 / 303f349f: 403."
   }
  }
 }

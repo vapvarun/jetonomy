@@ -1029,15 +1029,16 @@ class Post extends Model {
 		// Cached 120s per viewer bucket: the COUNT doubles the
 		// query cost of the hottest list on the site for a pager number that
 		// barely moves. Bucket honors EVERY viewer-dependent clause below
-		// (U2): privileged viewers share 'priv' (they see everything),
-		// guests share 'guest' (no blocks by definition), and any logged-in
-		// non-privileged viewer gets a per-user key — the own-private clause
-		// binds their literal id. TTL-ONLY by design: the sort+bucket key
+		// (U2): privileged viewers who hide nobody (no blocks, and site admins
+		// see paused authors) share 'priv', guests share 'guest', and any
+		// other viewer gets a per-user key — the own-private clause binds
+		// their literal id, and a moderator's hidden set is their own. TTL-ONLY by design: the sort+bucket key
 		// set is unbounded per space, so no write can enumerate it, and a
 		// ≤120s-stale pager count is invisible. The denormalized
 		// jt_spaces.post_count is a DIFFERENT population and is never
 		// substituted here (it would give wrong pager counts).
-		$bucket = $is_privileged ? 'priv' : ( $user_id > 0 ? "u{$user_id}" : 'guest' );
+		$reader = self::space_reader_sql( $user_id, $is_privileged );
+		$bucket = $user_id > 0 ? ( '' === $reader ? 'priv' : "u{$user_id}" ) : 'guest';
 		$key    = "postcount:{$space_id}:{$sort}:{$bucket}";
 		$cached = Cache::get( $key );
 		if ( false !== $cached ) {
@@ -1055,7 +1056,7 @@ class Post extends Model {
 		}
 
 		// The same filter as list_by_space_visible(), or the pager disagrees with the list.
-		$extra_where .= self::space_reader_sql( $user_id, $is_privileged );
+		$extra_where .= $reader;
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$count = (int) static::db()->get_var(
@@ -1578,13 +1579,15 @@ class Post extends Model {
 			$is_privileged = \Jetonomy\Permissions\Permission_Engine::is_space_privileged( $user_id, $space_id );
 		}
 
-		// Every viewer-dependent clause is in the key: privileged viewers see
-		// the same list, guests have no blocks, anyone else binds their own id.
-		$bucket = $is_privileged ? 'priv' : ( $user_id ? "u{$user_id}" : 'guest' );
+		// Every viewer-dependent clause is in the key: privileged viewers who
+		// hide nobody share one list, guests have no blocks, anyone else
+		// (a moderator hiding paused authors included) binds their own id.
+		$reader = self::space_reader_sql( $user_id, $is_privileged, 'p' );
+		$bucket = $user_id ? ( '' === $reader ? 'priv' : "u{$user_id}" ) : 'guest';
 
 		return Cache::remember(
 			"sidebar:trending:{$space_id}:{$bucket}",
-			static function () use ( $space_id, $user_id, $is_privileged ) {
+			static function () use ( $space_id, $user_id, $reader ) {
 				$table      = static::table();
 				$spaces_tbl = \Jetonomy\table( 'spaces' );
 				// prepare() only with a value to bind: with no placeholder it raises a
@@ -1592,7 +1595,7 @@ class Post extends Model {
 				$where  = $space_id > 0
 					? static::db()->prepare( "p.status = 'publish' AND p.space_id = %d", $space_id )
 					: "p.status = 'publish'";
-				$where .= self::space_reader_sql( $user_id, $is_privileged, 'p' );
+				$where .= $reader;
 
 				// One space is already gated by the page that shows it; every
 				// other page needs the viewer's space access as well.
@@ -1672,6 +1675,79 @@ class Post extends Model {
 			"({$col}is_private = 0 OR {$col}author_id = %d OR {$col}space_id IN (SELECT space_id FROM {$members} WHERE user_id = %d AND role IN ('moderator','admin')))",
 			array( $user_id, $user_id ),
 		);
+	}
+
+	/**
+	 * Per-request memo: topics hidden from a viewer, keyed "space|viewer".
+	 *
+	 * @var array<string,int>
+	 */
+	private static array $hidden_memo = array();
+
+	/**
+	 * Load, in one query, how many private topics of each space the viewer may not read, and in a second one, only while
+	 * members wait for their account to be deleted, how many topics are hidden with them. A space's stored counter
+	 * includes both, so every count shown to a visitor takes them off (Space::visible_post_count()).
+	 *
+	 * @since 2.2.3
+	 * @param int[]    $space_ids Spaces about to be shown.
+	 * @param int|null $user_id   Viewer (0 for guest); null for the current user.
+	 */
+	public static function warm_hidden_counts( array $space_ids, ?int $user_id = null ): void {
+		static $registered = false;
+		if ( ! $registered ) {
+			$registered = true;
+			Cache::register_memo_reset(
+				static function (): void {
+					self::$hidden_memo = array();
+				}
+			);
+		}
+
+		$user_id = $user_id ?? get_current_user_id();
+		$ids     = array();
+		foreach ( array_unique( array_map( 'intval', $space_ids ) ) as $id ) {
+			if ( $id > 0 && ! isset( self::$hidden_memo[ "{$id}|{$user_id}" ] ) ) {
+				self::$hidden_memo[ "{$id}|{$user_id}" ] = 0;
+				$ids[]                                   = $id;
+			}
+		}
+		[ $read_sql, $read_vals ] = self::private_reader_sql( $user_id, 'p' );
+		if ( ! $ids || '1=1' === $read_sql ) {
+			return;
+		}
+
+		$ph = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- literal SQL, every value bound; reads private rows only (space_private_reply index).
+		$rows = static::db()->get_results( static::db()->prepare( 'SELECT p.space_id, COUNT(*) AS n FROM ' . static::table() . " p WHERE p.space_id IN ({$ph}) AND p.is_private = 1 AND p.status = 'publish' AND NOT ({$read_sql}) GROUP BY p.space_id", ...array_merge( $ids, $read_vals ) ) );
+		foreach ( $rows ?: array() as $row ) {
+			self::$hidden_memo[ "{$row->space_id}|{$user_id}" ] = (int) $row->n;
+		}
+
+		$authors = \Jetonomy\Privacy::hidden_author_ids( $user_id );
+		if ( ! $authors ) {
+			return;
+		}
+		$in = implode( ',', array_map( 'absint', $authors ) );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- as above; $in holds integers. Only topics the query above did not count.
+		$rows = static::db()->get_results( static::db()->prepare( 'SELECT p.space_id, COUNT(*) AS n FROM ' . static::table() . " p WHERE p.author_id IN ({$in}) AND p.space_id IN ({$ph}) AND p.status = 'publish' AND {$read_sql} GROUP BY p.space_id", ...array_merge( $ids, $read_vals ) ) );
+		foreach ( $rows ?: array() as $row ) {
+			self::$hidden_memo[ "{$row->space_id}|{$user_id}" ] += (int) $row->n;
+		}
+	}
+
+	/**
+	 * Topics of one space the viewer may not see. Lists call warm_hidden_counts() first.
+	 *
+	 * @since 2.2.3
+	 * @param int      $space_id Space.
+	 * @param int|null $user_id  Viewer (0 for guest); null for the current user.
+	 * @return int
+	 */
+	public static function hidden_count( int $space_id, ?int $user_id = null ): int {
+		$user_id = $user_id ?? get_current_user_id();
+		self::warm_hidden_counts( array( $space_id ), $user_id );
+		return self::$hidden_memo[ "{$space_id}|{$user_id}" ] ?? 0;
 	}
 
 	/**
@@ -2623,7 +2699,7 @@ class Post extends Model {
 	 *
 	 * @param string   $since  UTC MySQL datetime.
 	 * @param int|null $viewer Null = every topic; a user id (0 = guest) counts
-	 *                         only topics in spaces that viewer can read.
+	 *                         only topics that viewer can read.
 	 * @return int
 	 */
 	public static function count_published_since( string $since, ?int $viewer = null ): int {
@@ -2632,13 +2708,15 @@ class Post extends Model {
 				static::db()->prepare( 'SELECT COUNT(*) FROM ' . static::table() . " WHERE status = 'publish' AND created_at >= %s", $since )
 			);
 		}
-		[ $where, $values ] = Space::content_visibility_sql( $viewer, 's' );
+		[ $where, $values ]     = Space::content_visibility_sql( $viewer, 's' );
+		[ $read, $read_values ] = self::private_reader_sql( $viewer );
 		return (int) static::db()->get_var(
 			static::db()->prepare(
 				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $where is literal SQL plus %d placeholders from content_visibility_sql().
-				'SELECT COUNT(*) FROM ' . static::table() . ' p INNER JOIN ' . \Jetonomy\table( 'spaces' ) . " s ON s.id = p.space_id WHERE p.status = 'publish' AND p.created_at >= %s AND {$where}",
+				'SELECT COUNT(*) FROM ' . static::table() . ' p INNER JOIN ' . \Jetonomy\table( 'spaces' ) . " s ON s.id = p.space_id WHERE p.status = 'publish' AND p.created_at >= %s AND {$where} AND {$read}",
 				$since,
-				...$values
+				...$values,
+				...$read_values
 			)
 		);
 	}
@@ -2779,21 +2857,33 @@ class Post extends Model {
 	 * @return int
 	 */
 	public static function count_by_author( int $user_id ): int {
+		return self::count_by_authors( array( $user_id ) )[ $user_id ] ?? 0;
+	}
+
+	/**
+	 * The same count for several authors in one query (KEY author_created).
+	 *
+	 * @since 2.2.3
+	 * @param int[] $user_ids Author user IDs.
+	 * @return array<int,int> Author id => topics the viewer can read; authors with none are left out.
+	 */
+	public static function count_by_authors( array $user_ids ): array {
+		$in = implode( ',', array_map( 'intval', $user_ids ) );
+		if ( '' === $in ) {
+			return array();
+		}
 		$spaces_tbl = \Jetonomy\table( 'spaces' );
 
 		[ $gate_sql, $gate_params ] = self::viewer_gate_sql( 's' );
 
-		return (int) static::db()->get_var(
-			static::db()->prepare(
-				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-				'SELECT COUNT(*) FROM ' . static::table() . " p
-				 LEFT JOIN {$spaces_tbl} s ON s.id = p.space_id
-				 WHERE p.author_id = %d AND p.status = 'publish' AND p.is_anonymous = 0{$gate_sql}",
-				$user_id,
-				...$gate_params
-			)
-		);
+		$sql = 'SELECT p.author_id, COUNT(*) AS n FROM ' . static::table() . " p
+			LEFT JOIN {$spaces_tbl} s ON s.id = p.space_id
+			WHERE p.author_id IN ({$in}) AND p.status = 'publish' AND p.is_anonymous = 0{$gate_sql} GROUP BY p.author_id";
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- integers cast above, literal SQL and bound values.
+		$rows = static::db()->get_results( $gate_params ? static::db()->prepare( $sql, ...$gate_params ) : $sql );
+		return array_map( 'intval', array_column( $rows ?: array(), 'n', 'author_id' ) );
 	}
+
 
 	/**
 	 * Ids of every topic an author wrote that is not in the trash.
@@ -2868,8 +2958,10 @@ class Post extends Model {
 		// s.visibility = 'public' stays explicit: the guest listing predicate also
 		// admits private spaces when the owner turns on guest teasers, and their
 		// topics must never reach a sitemap.
+		// Authors paused for deletion are hidden from guests, so their topics leave the sitemap too.
 		[ $vis_s ] = Space::listing_visibility_sql( 0, 's' );
-		return 'FROM ' . static::table() . ' p INNER JOIN ' . \Jetonomy\table( 'spaces' ) . " s ON p.space_id = s.id WHERE p.status = 'publish' AND p.is_private = 0 AND {$vis_s} AND s.visibility = 'public' AND s.status = 'active'";
+		$paused    = \Jetonomy\Privacy::hidden_sql( 'p.author_id', 0 );
+		return 'FROM ' . static::table() . ' p INNER JOIN ' . \Jetonomy\table( 'spaces' ) . " s ON p.space_id = s.id WHERE p.status = 'publish' AND p.is_private = 0 AND {$vis_s} AND s.visibility = 'public' AND s.status = 'active'" . ( $paused ? " AND {$paused}" : '' );
 	}
 
 	/**

@@ -41,7 +41,7 @@
        themes, then a neutral fallback. Verified host-theme brand-token map:
          BuddyX / BuddyX Pro 5.1+ → --bx-color-accent (flip on [data-bx-mode="dark"])
          Reign 8.0+               → --reign-colors-theme
-         BuddyNext                → --brand
+         BuddyNext                → --bn-accent, first: the owner can pick a colour that is not the theme's
          Any "primary"-slug theme → --wp--preset--color--primary (TT3, classic themes)
          Astra                    → --ast-global-color-0
          Kadence                  → --global-palette1
@@ -57,7 +57,7 @@
        accent in Appearance is emitted inline by palette_css() and outranks all
        of this. Verified against 11 themes; --nv-primary-accent (Neve) was being
        missed, which is why Neve sites rendered the fallback instead of their brand. */
-    --jt-accent: var(--bx-color-accent, var(--reign-colors-theme, var(--brand, var(--wp--preset--color--primary, var(--ast-global-color-0, var(--global-palette1, var(--theme-palette-color-1, var(--nv-primary-accent, var(--wp--preset--color--accent, #0073aa)))))))));
+    --jt-accent: var(--bn-accent, var(--bx-color-accent, var(--reign-colors-theme, var(--brand, var(--wp--preset--color--primary, var(--ast-global-color-0, var(--global-palette1, var(--theme-palette-color-1, var(--nv-primary-accent, var(--wp--preset--color--accent, #0073aa))))))))));
 
     /* Readable text ON --jt-accent, derived from whatever colour we ended up
        adopting. This CANNOT be computed in PHP: --jt-accent usually resolves to a
@@ -251,6 +251,12 @@
   .jt-dark,
   [data-theme="dark"],
   [data-bx-mode="dark"] {
+    /* A filled control: the accent and its own text. Apart from --jt-accent because dark mode needs the two to
+       differ: a theme's dark accent is pale so links read, while a fill stays deep with white text (below). */
+    --jt-accent-fill: var(--jt-accent);
+    --jt-accent-fill-hover: var(--jt-accent-hover);
+    --jt-accent-fill-fg: var(--jt-accent-fg);
+    --jt-accent-fill-hover-fg: var(--jt-accent-hover-fg);
     --jt-accent-hover: #2563EB;
     --jt-accent-hover: color-mix(in srgb, var(--jt-accent) 85%, black);
     /* The accent used AS a line or as text on the page (links, outlines,
@@ -471,6 +477,10 @@
     [data-theme="dark"],
     [data-bx-mode="dark"] {
       --jt-accent-ink: oklch(from var(--jt-accent) max(l, 0.72) c h);
+      --jt-accent-fill: oklch(from var(--jt-accent) 0.5 min(calc(c * 1.8), 0.17) h);
+      --jt-accent-fill-hover: oklch(from var(--jt-accent) 0.44 min(calc(c * 1.8), 0.17) h);
+      --jt-accent-fill-fg: #fff;
+      --jt-accent-fill-hover-fg: #fff;
       --jt-accent-ink-hover: oklch(from var(--jt-accent-hover) max(l, 0.72) c h);
       /* The dark control outline gets a lightness floor the same way: 50% of
          a dim host text colour on a lifted card or a tinted panel fell under

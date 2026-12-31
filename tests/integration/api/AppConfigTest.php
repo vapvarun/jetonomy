@@ -71,10 +71,79 @@ class AppConfigTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The branding block carries the site icon, the light logo (core Custom Logo) and the
+	 * theme's dark logo: Reign's setting, then the filter for any other theme.
+	 */
+	public function test_branding_sends_site_icon_and_light_and_dark_logos(): void {
+		$logo_id = self::factory()->attachment->create_object( 'logo.png', 0, array( 'post_mime_type' => 'image/png' ) );
+		$dark_id = self::factory()->attachment->create_object( 'logo-dark.png', 0, array( 'post_mime_type' => 'image/png' ) );
+		add_filter( 'get_site_icon_url', static fn() => 'https://example.test/icon-512.png' );
+		set_theme_mod( 'custom_logo', $logo_id );
+
+		$branding = $this->server->dispatch( new WP_REST_Request( 'GET', $this->route ) )->get_data()['branding'];
+		$this->assertSame( 'https://example.test/icon-512.png', $branding['site_icon_url'] );
+		$this->assertSame( wp_get_attachment_url( $logo_id ), $branding['logo_light_url'] );
+		$this->assertSame( '', $branding['logo_dark_url'] );
+
+		set_theme_mod( 'reign_dark_mode_logo', $dark_id );
+		$branding = $this->server->dispatch( new WP_REST_Request( 'GET', $this->route ) )->get_data()['branding'];
+		$this->assertSame( wp_get_attachment_url( $dark_id ), $branding['logo_dark_url'] );
+
+		add_filter( 'jetonomy_app_dark_logo_url', static fn() => 'https://example.test/other-theme-dark.png' );
+		$branding = $this->server->dispatch( new WP_REST_Request( 'GET', $this->route ) )->get_data()['branding'];
+		remove_all_filters( 'jetonomy_app_dark_logo_url' );
+		remove_all_filters( 'get_site_icon_url' );
+		remove_theme_mods();
+		$this->assertSame( 'https://example.test/other-theme-dark.png', $branding['logo_dark_url'] );
+	}
+
+	/**
+	 * The owner's own Jetonomy logo is the app's light logo, and no dark logo is sent, so dark mode shows
+	 * the same tile instead of the theme's logos.
+	 */
+	public function test_owners_own_logo_is_the_light_logo_with_no_dark_logo(): void {
+		set_theme_mod( 'custom_logo', self::factory()->attachment->create_object( 'logo.png', 0, array( 'post_mime_type' => 'image/png' ) ) );
+		set_theme_mod( 'reign_dark_mode_logo', 'https://example.test/reign-dark.png' );
+		update_option( 'jetonomy_settings', array( 'logo_url' => 'https://example.test/own-logo.png' ) );
+
+		$branding = $this->server->dispatch( new WP_REST_Request( 'GET', $this->route ) )->get_data()['branding'];
+		delete_option( 'jetonomy_settings' );
+		remove_theme_mods();
+		$this->assertSame( 'https://example.test/own-logo.png', $branding['logo_url'] );
+		$this->assertSame( 'https://example.test/own-logo.png', $branding['logo_light_url'] );
+		$this->assertSame( '', $branding['logo_dark_url'] );
+	}
+
+	/**
 	 * 1.7.1: terms_url/privacy_url always come back as strings ('' when
 	 * unconfigured) so the app's EULA screen can do a simple truthiness
 	 * check without null-guarding.
 	 */
+	/**
+	 * app_name is the name the owner set, '' when none: the untouched "Community" that the settings page used to
+	 * pre-fill counts as none. The Site Title travels as branding.site_name; a General save without a title stores ''.
+	 */
+	public function test_app_name_is_empty_until_the_owner_names_the_community(): void {
+		update_option( 'blogname', 'Harbour Site' );
+		$name = function (): array {
+			$data = $this->server->dispatch( new WP_REST_Request( 'GET', $this->route ) )->get_data();
+			return array( $data['app_name'], $data['branding']['app_name'], $data['branding']['site_name'] ?? null );
+		};
+
+		delete_option( 'jetonomy_settings' );
+		$this->assertSame( array( '', '', 'Harbour Site' ), $name(), 'Nothing saved: no app name.' );
+
+		update_option( 'jetonomy_settings', array( 'community_title' => 'Community' ) );
+		$this->assertSame( array( '', '', 'Harbour Site' ), $name(), 'The old pre-filled default is not a name.' );
+		$this->assertSame( 'Community', \Jetonomy\community_title(), 'The website still shows Community.' );
+
+		update_option( 'jetonomy_settings', array( 'community_title' => 'Harbour Club' ) );
+		$this->assertSame( array( 'Harbour Club', 'Harbour Club', 'Harbour Site' ), $name() );
+
+		$this->assertSame( '', \Jetonomy\Settings::sanitize( array( 'base_slug' => 'community' ) )['community_title'], 'A save without the field stores no word.' );
+		delete_option( 'jetonomy_settings' );
+	}
+
 	public function test_terms_and_privacy_url_default_to_empty_string(): void {
 		update_option( 'jetonomy_settings', array() );
 
@@ -101,6 +170,22 @@ class AppConfigTest extends WP_UnitTestCase {
 		$this->assertSame( 'https://example.com/terms/', $data['terms_url'] );
 		$this->assertSame( get_privacy_policy_url(), $data['privacy_url'] );
 		$this->assertNotSame( '', $data['privacy_url'] );
+	}
+
+	/**
+	 * The abuse contact is the owner's own setting, written through the settings door: empty by
+	 * default (the app hides "Report abuse"), never the admin's address, and a typo keeps the stored one.
+	 */
+	public function test_abuse_contact_is_the_owners_setting_and_never_the_admin_email(): void {
+		update_option( 'admin_email', 'owner@example.com' );
+		update_option( 'jetonomy_settings', array() );
+		$this->assertSame( '', $this->server->dispatch( new WP_REST_Request( 'GET', $this->route ) )->get_data()['legal']['abuse_contact'] );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		\Jetonomy\Settings::write( array( 'abuse_contact_email' => ' abuse@example.com ' ), 'rest' );
+		\Jetonomy\Settings::write( array( 'abuse_contact_email' => 'not an address' ), 'rest' );
+		$this->assertSame( 'abuse@example.com', get_option( 'jetonomy_settings' )['abuse_contact_email'], 'A typo keeps the stored address.' );
+		$this->assertSame( 'abuse@example.com', $this->server->dispatch( new WP_REST_Request( 'GET', $this->route ) )->get_data()['legal']['abuse_contact'] );
 	}
 
 	/**

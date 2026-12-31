@@ -49,7 +49,7 @@ Jetonomy ships with ten notification types. The **Channels** column shows the de
 | A moderator reviews or acts on your content | Content author | In-app, email |
 | A member requests to join a space you manage | Space managers | In-app, email |
 
-> **Note:** The badge notification only fires on communities running Jetonomy Pro. Votes are reported through a single "vote on your post" notification (it covers both upvotes and downvotes).
+> **Note:** The badge notification only fires on communities running Jetonomy Pro. Votes are reported through a single "Votes on your topics" notification (it covers both upvotes and downvotes).
 
 These channels are the defaults that ship with Jetonomy. An administrator can change the site-wide default for any type under **Jetonomy → Settings → Email**, and each member can override their own preferences. The full default table lives in [Email Notifications](02-email-settings.md).
 

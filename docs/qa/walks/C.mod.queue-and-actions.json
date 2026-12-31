@@ -139,12 +139,20 @@
    "evidence": "Held reply with two open reports returned flag_count 2."
   },
   "c-mod-queue-and-actions.29": {
-   "result": "fail",
-   "evidence": "Proposed. lena (moderates one space) opening /community/mod/?view=approvals is redirected to /community/s/community-garden-plots/mod/ with ?view dropped: Flags tab says '0 pending flags ... The community is clean!' while 60 items are held. includes/class-template-loader.php ~line 67."
+   "result": "pass",
+   "evidence": "2.2.3 walk at 431093d0 / 303f349f: Moderator of one space lands on its queue, Awaiting approval active."
   },
   "c-mod-queue-and-actions.30": {
-   "result": "fail",
-   "evidence": "Proposed. GET /moderation/queue as test_moderator for an anonymous held topic returns author_name 'Anonymous' but author_login 'david', author_id 7, profile_url /community/u/david/. Public post/list/search responses are masked."
+   "result": "pass",
+   "evidence": "2.2.3 walk at 431093d0 / 303f349f: author_id 0, empty login."
+  },
+  "c-mod-queue-and-actions.31": {
+   "result": "pass",
+   "evidence": "2.2.3 walk at 431093d0 / 303f349f: Space review and word rule each show their reason. AI review not run."
+  },
+  "c-mod-queue-and-actions.32": {
+   "result": "pass",
+   "evidence": "2.2.3 walk at 431093d0 / 303f349f: Held by hand: no reason line."
   }
  }
 }

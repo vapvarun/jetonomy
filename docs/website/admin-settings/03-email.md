@@ -68,15 +68,15 @@ Each notification type has an independent toggle for both **web** (in-app bell) 
 
 | Notification Type | Web Default | Email Default |
 |---|---|---|
-| Reply to your post | On | On |
-| Reply to a reply you made | On | Off |
-| @mention | On | On |
-| Accepted answer (Q&A) | On | On |
-| Your idea roadmap status changed | On | On |
-| New post in followed space | On | Off |
+| Replies to your topics | On | On |
+| Replies to your replies | On | Off |
+| Mention (@username) | On | On |
+| Your answer accepted (Q&A) | On | On |
+| Status changes on your ideas | On | On |
+| New activity where you follow | On | Off |
 | Badge earned | On | Off |
-| Vote on your post | On | Off |
-| Reaction on your post | On | Off |
+| Votes on your topics | On | Off |
+| Reactions on your topics | On | Off |
 | Moderator action on your content | On | On |
 | Space join request | On | On |
 | Your report was reviewed | On | Off |
@@ -92,7 +92,7 @@ The values you set here are the starting defaults for new members. Individual me
 
 Below the notification toggles is a table with one row per notification type, where you can rewrite the subject line and the body intro Jetonomy sends. Leave a row empty and it uses the built-in default, so you only need to fill in the ones you actually want to change.
 
-Every empty field shows its built-in default as grey placeholder text, so you can see what will be sent before you change anything. The rows are: welcome, reply to your topic, reply in a topic you follow, reply to your reply, mention, your answer accepted, idea roadmap status changed, new topic in a followed space, badge earned, site announcements, vote on your topic, reaction on your topic, moderator action on your content, new report for moderators, your report was reviewed, space join request, your join request answered, confirm your email (new accounts), verification reminder, and emailed reply not posted. With Jetonomy Pro's private messaging on, a Private message row is added. The site announcement row is used by Jetonomy Pro's [Site announcements](../pro-features/15-site-announcements.md); its default body reads "Hi {user}, {message} Open the community to read the full announcement.", where `{message}` is "Announcement: (title)".
+Every empty field shows its built-in default as grey placeholder text, so you can see what will be sent before you change anything. The rows are: welcome, replies to your topics, replies in a topic you follow, replies to your replies, mention, your answer accepted, status changes on your ideas, new activity where you follow, badge earned, site announcements, votes on your topics, reactions on your topics, moderator action on your content, new report for moderators, your report was reviewed, space join request, your join request answered, confirm your email (new accounts), verification reminder, and emailed reply not posted. With Jetonomy Pro's private messaging on, a Private message row is added. The site announcement row is used by Jetonomy Pro's [Site announcements](../pro-features/15-site-announcements.md); its default body reads "Hi {user}, {message} Open the community to read the full announcement.", where `{message}` is "Announcement: (title)".
 
 ### Placeholders
 

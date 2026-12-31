@@ -131,8 +131,9 @@ class Schema_Markup {
 
 		if ( 'question' === $post->type && $post->accepted_reply_id ) {
 			$accepted = \Jetonomy\Models\Reply::find( (int) $post->accepted_reply_id );
-			// A private accepted answer is for the asker and staff only, never public structured data.
-			if ( $accepted && ! empty( $accepted->is_private ) ) {
+			// A private accepted answer is for the asker and staff only, never public structured data; nor is one whose
+			// author's account is paused for deletion.
+			if ( $accepted && ( ! empty( $accepted->is_private ) || ! \Jetonomy\Permissions\Permission_Engine::can_read_reply( get_current_user_id(), $accepted, $post ) ) ) {
 				$accepted = null;
 			}
 			$answer_name = $accepted ? \Jetonomy\Author::for_display( (int) $accepted->author_id, $accepted )['name'] : '';
@@ -280,7 +281,7 @@ class Schema_Markup {
 			'url'         => $space_url,
 			'mainEntity'  => array(
 				'@type'           => 'ItemList',
-				'numberOfItems'   => (int) $space->post_count,
+				'numberOfItems'   => \Jetonomy\Models\Space::visible_post_count( $space ),
 				'itemListElement' => $item_entries,
 			),
 		);
@@ -386,7 +387,7 @@ class Schema_Markup {
 			return null;
 		}
 
-		$tag_url = \Jetonomy\route_url( 'tag', rawurlencode( $tag->slug ) );
+		$tag_url = \Jetonomy\route_url( 'tag', $tag->slug );
 
 		// Top 10 recent posts under this tag — gives the schema a real
 		// itemListElement instead of an empty container. Capped at 10 so a
@@ -504,7 +505,7 @@ class Schema_Markup {
 			if ( $tag ) {
 				$items[] = array(
 					'name' => '#' . $tag->name,
-					'url'  => \Jetonomy\route_url( 'tag', rawurlencode( $tag->slug ) ),
+					'url'  => \Jetonomy\route_url( 'tag', $tag->slug ),
 				);
 			}
 		}

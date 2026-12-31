@@ -136,6 +136,75 @@ class MessagingTest extends WP_UnitTestCase {
 	 * Creating a conversation with a valid recipient must return 201 and
 	 * include a conversation_id in the response body.
 	 */
+	/**
+	 * A member paused for deletion is hidden, so naming them by id does not start a conversation with them.
+	 */
+	public function test_paused_member_is_not_a_valid_recipient(): void {
+		add_filter( 'pre_wp_mail', '__return_true' );
+		$filed = \Jetonomy\Privacy::request_account_deletion( get_userdata( $this->recipient_id ) );
+		wp_set_current_user( $this->recipient_id ); // The emailed link counts only when opened signed in as the member.
+		do_action( 'user_request_action_confirmed', $filed['request_id'] );
+		$this->assertTrue( \Jetonomy\Privacy::is_paused( $this->recipient_id ) );
+		get_userdata( $this->sender_id )->add_cap( 'jetonomy_moderate' ); // Past the trust gate; not a site admin, who sees paused members.
+
+		$response = $this->do_request(
+			'POST',
+			'/jetonomy/v1/conversations',
+			array(
+				'recipient_ids' => array( $this->recipient_id ),
+				'message'       => 'Hello',
+			),
+			$this->sender_id
+		);
+		$this->assertSame( 400, $response->get_status() );
+		$this->assertSame( 'jetonomy_validation', $response->get_data()['code'] ?? '' );
+	}
+
+	/**
+	 * A thread that existed before the pause no longer delivers to (or notifies) the paused member, and the composer's
+	 * typeahead does not offer them. Cancel restores both.
+	 */
+	public function test_paused_member_gets_no_messages_in_an_existing_thread_or_suggestions(): void {
+		add_filter( 'pre_wp_mail', '__return_true' );
+		$create = $this->do_request(
+			'POST',
+			'/jetonomy/v1/conversations',
+			array(
+				'recipient_ids' => array( $this->recipient_id ),
+				'message'       => 'Before the pause.',
+			),
+			$this->admin_id
+		);
+		$conv_id = (int) $create->get_data()['conversation_id'];
+		// The sender joins the thread and shares a space with the recipient (the typeahead's scope).
+		global $wpdb;
+		$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prefix . 'jt_pro_conversation_participants',
+			array(
+				'conversation_id' => $conv_id,
+				'user_id'         => $this->sender_id,
+			)
+		);
+		$space = (int) Space::create( array( 'title' => 'Shared ' . wp_rand( 1000, 9999 ), 'visibility' => 'public' ) );
+		\Jetonomy\Models\SpaceMember::add( $space, $this->sender_id );
+		\Jetonomy\Models\SpaceMember::add( $space, $this->recipient_id );
+		wp_update_user( array( 'ID' => $this->recipient_id, 'display_name' => 'Pausedperson' ) );
+		\Jetonomy\Cache::delete( "profile:{$this->sender_id}" ); // set_up raised the trust level past the cached row.
+
+		$filed = \Jetonomy\Privacy::request_account_deletion( get_userdata( $this->recipient_id ) );
+		wp_set_current_user( $this->recipient_id ); // The emailed link counts only when opened signed in as the member.
+		do_action( 'user_request_action_confirmed', $filed['request_id'] );
+
+		$send = $this->do_request( 'POST', "/jetonomy/v1/conversations/{$conv_id}/messages", array( 'content' => 'After.' ), $this->sender_id );
+		$this->assertSame( 403, $send->get_status() );
+		$ids = static fn( $r ) => array_map( static fn( $row ) => (int) $row['id'], (array) $r->get_data() );
+		$this->assertNotContains( $this->recipient_id, $ids( $this->do_request( 'GET', '/jetonomy/v1/messaging/recipient-suggestions', array( 'q' => 'Pausedperson' ), $this->sender_id ) ) );
+
+		\Jetonomy\Privacy::cancel_account_deletion( $this->recipient_id );
+		$this->assertSame( 201, $this->do_request( 'POST', "/jetonomy/v1/conversations/{$conv_id}/messages", array( 'content' => 'Back.' ), $this->sender_id )->get_status() );
+		$this->assertContains( $this->recipient_id, $ids( $this->do_request( 'GET', '/jetonomy/v1/messaging/recipient-suggestions', array( 'q' => 'Pausedperson' ), $this->sender_id ) ) );
+	}
+
 	public function test_create_conversation_returns_201_with_conversation_id(): void {
 		$response = $this->do_request(
 			'POST',
@@ -510,6 +579,68 @@ class MessagingTest extends WP_UnitTestCase {
 				array( 401, 403 ),
 				"Anonymous POST to /{$action} must be rejected (got {$response->get_status()})."
 			);
+		}
+	}
+
+	// Messages the member sent stay in the other person's conversation, shown as from a deleted account (sender 0),
+	// whether they deleted their own account or an admin did (Account Deletion Standard, owner 2026-12-28). In both,
+	// no notice or "left the conversation" line names them.
+	public function test_account_deletion_and_the_members_messages(): void {
+		global $wpdb;
+		$p = $wpdb->prefix . 'jt_pro_';
+		foreach ( array( true, false ) as $own ) {
+			$mia  = self::factory()->user->create( array( 'role' => 'subscriber', 'display_name' => 'Mia Zebrafinch' ) );
+			$anna = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+			$bob  = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+			$room = (int) \Jetonomy\Models\Space::create( array( 'title' => 'Room ' . wp_generate_password( 8, false ), 'visibility' => 'public' ) );
+			foreach ( array( $mia, $anna, $bob ) as $member ) {
+				\Jetonomy\Models\SpaceMember::add( $room, $member );
+				UserProfile::find_or_create( $member );
+				$wpdb->update( $wpdb->prefix . 'jt_user_profiles', array( 'trust_level' => 1 ), array( 'user_id' => $member ) ); // phpcs:ignore WordPress.DB
+			}
+			wp_cache_flush();
+			$new  = fn( int $from, array $to, string $text ): int => (int) ( $this->do_request( 'POST', '/jetonomy/v1/conversations', array( 'recipient_ids' => $to, 'title' => 'G', 'message' => $text ), $from )->get_data()['conversation_id'] ?? 0 );
+			$both  = $new( $anna, array( $mia ), 'Anna words' );
+			$this->assertSame( 201, $this->do_request( 'POST', "/jetonomy/v1/conversations/{$both}/messages", array( 'content' => 'Mia secret' ), $mia )->get_status() );
+			$alone = $new( $mia, array( $bob ), 'Mia alone' );
+			$group = $new( $anna, array( $mia, $bob ), 'Anna group' );
+			$this->do_request( 'POST', "/jetonomy/v1/conversations/{$group}/leave", array(), $mia );
+			$this->assertNotContains( 0, array( $both, $alone, $group ) );
+
+			if ( $own ) {
+				$request = \Jetonomy\Privacy::request_account_deletion( get_userdata( $mia ) )['request_id'];
+				wp_set_current_user( $mia ); // The emailed link counts only when opened signed in as the member.
+				do_action( 'user_request_action_confirmed', $request );
+				update_user_option( $mia, \Jetonomy\Privacy::PAUSE_OPTION, time() - 1 );
+			} else {
+				wp_delete_user( $mia );
+			}
+			for ( $i = 0; $i < 20; $i++ ) {
+				do_action( \Jetonomy\Privacy::ERASE_HOOK, $mia, get_current_blog_id() );
+			}
+			$this->assertFalse( get_userdata( $mia ), 'The account should be gone.' );
+
+			// phpcs:disable WordPress.DB
+			$words = (string) $wpdb->get_var( "SELECT GROUP_CONCAT(content) FROM {$p}messages WHERE conversation_id IN ({$both},{$alone},{$group})" )
+				. $wpdb->get_var( "SELECT GROUP_CONCAT(last_message_preview) FROM {$p}conversations WHERE id IN ({$both},{$alone},{$group})" );
+			$this->assertStringNotContainsString( 'Zebrafinch', $words . $wpdb->get_var( 'SELECT GROUP_CONCAT(message) FROM ' . \Jetonomy\table( 'notifications' ) ) );
+			$this->assertStringContainsString( 'Anna words', $words );
+			$how = $own ? 'own deletion' : 'admin deletion';
+			$this->assertStringContainsString( 'Mia secret', $words, $how );
+			$this->assertStringContainsString( 'Mia alone', $words, "$how: the other person keeps the conversation" );
+			$this->assertNotNull( $wpdb->get_row( "SELECT id FROM {$p}conversations WHERE id = {$alone}" ), $how );
+			$this->assertSame( '0', $wpdb->get_var( "SELECT sender_id FROM {$p}messages WHERE content = 'Mia secret' ORDER BY id DESC LIMIT 1" ), "$how: from a deleted account" );
+			$this->assertSame( '0', (string) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$p}messages WHERE sender_id = %d", $mia ) ), $how );
+			// phpcs:enable WordPress.DB
+
+			// The one-to-one conversation stays readable for Bob, but nothing more goes into it; the group goes on.
+			$this->assertSame( 200, $this->do_request( 'GET', "/jetonomy/v1/conversations/{$alone}", array(), $bob )->get_status(), $how );
+			$sent = $this->do_request( 'POST', "/jetonomy/v1/conversations/{$alone}/messages", array( 'content' => 'Hello?' ), $bob );
+			$this->assertSame( 403, $sent->get_status(), $how );
+			$this->assertSame( 'jetonomy_recipient_deleted', $sent->get_data()['code'] ?? '', $how );
+			$this->assertSame( 201, $this->do_request( 'POST', "/jetonomy/v1/conversations/{$group}/messages", array( 'content' => 'Still here' ), $anna )->get_status(), $how );
+			// phpcs:disable WordPress.DB
+			// phpcs:enable WordPress.DB
 		}
 	}
 }

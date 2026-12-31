@@ -163,6 +163,19 @@ class SpaceAndTopicTemplateFixesTest extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'jt-reply-op', $html );
 	}
 
+	public function test_author_badge_never_tells_who_an_anonymous_member_is(): void {
+		$space = $this->space();
+		$post  = Post::find( (int) Post::create( array( 'space_id' => (int) $space->id, 'author_id' => $this->member, 'title' => 'Knee pain', 'slug' => 'knee-' . uniqid(), 'content' => '<p>Topic.</p>', 'status' => 'publish' ) ) );
+		$reply = Reply::find( (int) Reply::create( array( 'post_id' => (int) $post->id, 'author_id' => $this->member, 'content' => '<p>Same author.</p>', 'status' => 'publish' ) ) );
+		$badge = function ( int $topic_anonymous, int $reply_anonymous ) use ( $post, $reply, $space ): bool {
+			$post->is_anonymous  = $topic_anonymous;
+			$reply->is_anonymous = $reply_anonymous;
+			return str_contains( $this->render_partial( 'reply-card', compact( 'reply', 'post', 'space' ) ), 'jt-reply-op' );
+		};
+
+		$this->assertSame( array( true, false, false, true ), array( $badge( 0, 0 ), $badge( 0, 1 ), $badge( 1, 0 ), $badge( 1, 1 ) ) );
+	}
+
 	public function test_a_pinned_topic_in_a_qa_space_is_not_waiting_for_an_answer(): void {
 		$space = $this->space( 'open', 'qa' );
 		$card  = fn( array $state ): string => $this->render_partial(

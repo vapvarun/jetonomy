@@ -162,6 +162,10 @@ class Blocks {
 						'type'    => 'string',
 						'default' => 'latest',
 					),
+					'showFaces'  => array(
+						'type'    => 'boolean',
+						'default' => false,
+					),
 					'showHeader' => array(
 						'type'    => 'boolean',
 						'default' => false,
@@ -232,6 +236,10 @@ class Blocks {
 						'type'    => 'number',
 						'default' => 0,
 					),
+					'columns'    => array(
+						'type'    => 'number',
+						'default' => 0,
+					),
 				),
 				'render_callback' => array( __CLASS__, 'render_space_list' ),
 				'category'        => 'widgets',
@@ -249,14 +257,22 @@ class Blocks {
 			array(
 				'api_version'     => '3',
 				'attributes'      => array(
-					'count'  => array(
+					'count'      => array(
 						'type'    => 'number',
 						'default' => 10,
 					),
-					'period' => array(
+					'period'     => array(
 						'type'    => 'string',
 						'default' => 'all',
 						'enum'    => array( 'all', 'month', 'week' ),
+					),
+					'showHeader' => array(
+						'type'    => 'boolean',
+						'default' => false,
+					),
+					'title'      => array(
+						'type'    => 'string',
+						'default' => '',
 					),
 				),
 				'render_callback' => array( __CLASS__, 'render_leaderboard' ),
@@ -392,6 +408,9 @@ class Blocks {
 			$atts .= ' space_id="' . $space_id . '"';
 		}
 		$atts .= ' sort="' . esc_attr( $attributes['sort'] ?? 'latest' ) . '"';
+		if ( ! empty( $attributes['showFaces'] ) ) {
+			$atts .= ' faces="yes"';
+		}
 
 		$header = $show_hdr ? self::render_space_header( $space_id, $title_attr, sprintf( /* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */ __( 'Recent %s', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', true, true ) ) ) : '';
 
@@ -443,16 +462,26 @@ class Blocks {
 		if ( $space_id > 0 && class_exists( Space::class ) ) {
 			$space = Space::find( $space_id );
 			if ( $space && ! empty( $space->slug ) ) {
-				$link = route_url( 'space', rawurlencode( (string) $space->slug ) );
+				$link = route_url( 'space', (string) $space->slug );
 				if ( '' === $custom_title ) {
 					$heading_text = sprintf( /* translators: 1: space title, 2: plural topic label. */ __( '%1$s · %2$s', 'jetonomy' ), (string) ( $space->title ?? '' ), \Jetonomy\jetonomy_label( 'topic', true ) );
 				}
 			}
 		}
 
+		return self::block_header( $heading_text, $link );
+	}
+
+	/**
+	 * A block's title with a "View all" link beside it.
+	 *
+	 * @param string $title Title text.
+	 * @param string $link  Where "View all" goes.
+	 */
+	private static function block_header( string $title, string $link ): string {
 		return sprintf(
 			'<header class="jt-feed-header"><h3 class="jt-feed-title">%1$s</h3><a class="jt-feed-viewall" href="%2$s">%3$s<span aria-hidden="true"> →</span></a></header>',
-			esc_html( $heading_text ),
+			esc_html( $title ),
 			esc_url( $link ),
 			esc_html__( 'View all', 'jetonomy' )
 		);
@@ -465,6 +494,9 @@ class Blocks {
 		if ( ! empty( $attributes['categoryId'] ) ) {
 			$atts .= ' category_id="' . absint( $attributes['categoryId'] ) . '"';
 		}
+		if ( ! empty( $attributes['columns'] ) ) {
+			$atts .= ' columns="' . absint( $attributes['columns'] ) . '"';
+		}
 
 		return '<div class="wp-block-jetonomy-space-list">' . do_shortcode( '[jetonomy_spaces ' . $atts . ']' ) . '</div>';
 	}
@@ -472,7 +504,16 @@ class Blocks {
 	public static function render_leaderboard( array $attributes ): string {
 		wp_enqueue_style( 'jetonomy-blocks' );
 
-		return '<div class="wp-block-jetonomy-leaderboard">' . do_shortcode( '[jetonomy_leaderboard count="' . absint( $attributes['count'] ?? 10 ) . '" period="' . esc_attr( (string) ( $attributes['period'] ?? 'all' ) ) . '"]' ) . '</div>';
+		$list = do_shortcode( '[jetonomy_leaderboard count="' . absint( $attributes['count'] ?? 10 ) . '" period="' . esc_attr( (string) ( $attributes['period'] ?? 'all' ) ) . '"]' );
+		if ( empty( $attributes['showHeader'] ) ) {
+			return '<div class="wp-block-jetonomy-leaderboard">' . $list . '</div>';
+		}
+
+		$title = (string) ( $attributes['title'] ?? '' );
+		return '<div class="wp-block-jetonomy-leaderboard jt-feed-block jt-app">'
+			. self::block_header( '' !== $title ? $title : __( 'Leaderboard', 'jetonomy' ), route_url( 'leaderboard' ) )
+			. $list
+			. '</div>';
 	}
 
 	/**
@@ -504,13 +545,13 @@ class Blocks {
 		if ( '' === $slug || '' === $title ) {
 			return '';
 		}
-		$url        = route_url( 'space', rawurlencode( $slug ) );
+		$url        = route_url( 'space', $slug );
 		$is_active  = $slug === $active_slug;
 		$aria_attr  = $is_active ? ' aria-current="page"' : '';
 		$active_cls = $is_active ? ' is-active' : '';
 		$count_html = '';
 		if ( $show_count && isset( $space->post_count ) ) {
-			$count_html = ' <span class="jt-nav-count">' . (int) $space->post_count . '</span>';
+			$count_html = ' <span class="jt-nav-count">' . Space::visible_post_count( $space ) . '</span>';
 		}
 		return sprintf(
 			'<li class="jt-nav-space%s"><a href="%s"%s>%s%s</a></li>',
@@ -551,6 +592,9 @@ class Blocks {
 		// never per-page HTML.
 		$spaces_by_cat = Space::top_by_category( 200, $user_id )['spaces'];
 		$children      = Category::children_by_parent( $user_id );
+		if ( $show_count ) {
+			\Jetonomy\Models\Post::warm_hidden_counts( array_column( array_merge( ...array_values( $spaces_by_cat ) ), 'id' ), $user_id );
+		}
 
 		$sections = array();
 

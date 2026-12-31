@@ -69,19 +69,9 @@ class Bookmarks_Controller extends Base_Controller {
 		$total = Bookmark::count_by_user( $user_id );
 
 		$items = array_map(
-			function ( $post ) {
-				return array(
-					'id'            => (int) $post->id,
-					'title'         => $post->title ?? '',
-					'slug'          => $post->slug ?? '',
-					'space_id'      => (int) $post->space_id,
-					'vote_score'    => (int) ( $post->vote_score ?? 0 ),
-					'reply_count'   => (int) ( $post->reply_count ?? 0 ),
-					'bookmarked_at' => $post->bookmarked_at ?? null,
-					'created_at'    => $post->created_at ?? null,
-				);
-			},
-			$posts
+			// The same shape as the other topic lists, so a saved topic shows its author and Resolved mark too.
+			fn( $post ) => array( 'bookmarked_at' => $post->bookmarked_at ?? null ) + $this->prepare_post( $post ),
+			$this->enrich_viewer_state( $this->enrich_with_author( $posts ) )
 		);
 
 		return $this->paginated_response(

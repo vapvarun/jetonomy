@@ -86,8 +86,8 @@
    "evidence": "Public approval-join with Participate and private with Read: plain 'Rule added: ...' toast, no warning. (Private also asks a confirm, see .16.)"
   },
   "c-gating-builder-explains-itself.16": {
-   "result": "fail",
-   "evidence": "Proposed. Private space, Logged In with Grants=Read: confirm dialog says 'Logged In will be let in to this private space and can take part right away. Continue?' but the rule only lets them read and report (toast: 'recorded as Viewer'). assets/js/admin-common.js:87."
+   "result": "pass",
+   "evidence": "2.2.3 walk at 431093d0 / 303f349f: Read: \"can read and report posts and replies\". Participate: \"can read, post, reply, vote and report\"."
   },
   "c-gating-builder-explains-itself.17": {
    "result": "pass",

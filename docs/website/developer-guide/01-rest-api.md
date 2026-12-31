@@ -551,7 +551,7 @@ The Updates endpoint powers the "N new replies" banner in single-post view. It i
 
 | Method | Route | Auth | Description |
 |--------|-------|------|-------------|
-| GET | `/bookmarks` | Logged in | List the current user's bookmarked posts |
+| GET | `/bookmarks` | Logged in | List the current user's bookmarked posts, in the same shape as the other post lists plus `bookmarked_at` |
 | POST | `/bookmarks` | Logged in | Toggle a bookmark on a post (adds if absent, removes if present) |
 | DELETE | `/bookmarks/{post_id}` | Logged in | Remove a specific bookmark by post ID |
 
@@ -622,11 +622,30 @@ Endpoints that power the [Jetonomy mobile app](../mobile-app/00-mobile-app-overv
 
 **GET /app/config**
 
-Public - the app reads it on connect to theme itself per site before a user signs in. `app_name` comes from **Settings -> General -> Community Title** (falling back to the site name). `space_label` carries the singular and plural of the configurable "Space" noun so the app labels match the web. `accent_color`, `logo_url`, and `login_bg_url` come from branding: the Pro white-label row when Pro is active, otherwise the free **Settings -> Appearance** values. The `features` map reflects which Pro extensions are active, so the app gates its UI on them.
+Public - the app reads it on connect to theme itself per site before a user signs in. `app_name` is **Settings -> General -> Community Title** when the owner set one, else an empty string; the app then shows `branding.site_name` (the WordPress Site Title). `space_label` carries the singular and plural of the configurable "Space" noun so the app labels match the web. `accent_color`, `logo_url`, and `login_bg_url` come from branding: the Pro white-label row when Pro is active, otherwise the free **Settings -> Appearance** values. The `features` map reflects which Pro extensions are active, so the app gates its UI on them.
 
-`app_enabled` is the fail-closed gate that decides whether the mobile app signs in at all. It defaults to `false` in the free plugin. Jetonomy Pro flips it to `true` through the `jetonomy_app_config` filter, whenever Pro is active. The Pro license controls updates only, so an expired or missing license does not turn the app off. When it is `false` (a free-only install), the app shows a "requires Jetonomy Pro" screen and refuses to sign in.
+`app_enabled` is the fail-closed gate that decides whether the mobile app signs in at all. It defaults to `false` in the free plugin. Jetonomy Pro flips it to `true` through the `jetonomy_app_enabled` filter while its license is valid, including 7 days past the saved expiry date (filter `jetonomy_pro_licence_grace_days`). Pro features keep working without a license; only the app and updates depend on it. When it is `false` (a free-only install, or a missing or lapsed license), the app shows a "requires Jetonomy Pro" screen and refuses to sign in.
 
 Dark mode is not part of this payload - the app follows the device/OS theme.
+
+The `branding` block also carries the site's own marks for the app header and sign-in, the same three fields every Wbcom app reads. Each is an absolute URL or `""` when the site has none:
+
+- `site_icon_url` - the WordPress Site Icon at 512 px (**Appearance -> Customize -> Site Identity**).
+- `logo_light_url` - the community's own logo (**Settings -> Appearance -> Logo URL**) when set, otherwise the theme's Custom Logo at full size.
+- `logo_dark_url` - empty when the community's own logo is set, so dark mode shows the same logo. Otherwise the active theme's dark-mode logo (Reign, BuddyX and BuddyX Pro); another theme supplies its own through the `jetonomy_app_dark_logo_url` filter.
+
+```json
+"branding": {
+  "app_name":             "Course Academy",
+  "accent_color":         "#7C3AED",
+  "logo_url":             "https://example.com/logo.png",
+  "login_bg_url":         "",
+  "site_icon_url":        "https://example.com/wp-content/uploads/icon-512x512.png",
+  "logo_light_url":       "https://example.com/wp-content/uploads/logo.png",
+  "logo_dark_url":        "https://example.com/wp-content/uploads/logo-dark.png",
+  "color_scheme_default": "auto"
+}
+```
 
 When the Pro Reactions extension is active, `reactions` lists the reactions the site has switched on, in the site's order, each with `slug`, `label` and `emoji`. The app's reaction picker offers exactly these. The key is absent when the extension is off.
 

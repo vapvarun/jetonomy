@@ -44,6 +44,8 @@ class Auth_Controller extends Base_Controller {
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'login' ),
 					'permission_callback' => REST_Auth::auth_public_write(),
+					// A member paused for deletion signs in to reach Cancel deletion.
+					'allow_paused'        => true,
 					'args'                => array(
 						// The login and password, by these names (the site's login block) or by the shared app
 						// login's (`user` or `username`, `password`); checked for empty in the handler.
@@ -73,6 +75,13 @@ class Auth_Controller extends Base_Controller {
 						'remember'           => array(
 							'type'    => 'boolean',
 							'default' => false,
+						),
+						// Where the site's own form sends a two-factor member back to after the login page.
+						'redirect_to'        => array(
+							'required'          => false,
+							'type'              => 'string',
+							'default'           => '',
+							'sanitize_callback' => 'esc_url_raw',
 						),
 						'captcha_token'      => array(
 							'required' => false,
@@ -252,6 +261,8 @@ class Auth_Controller extends Base_Controller {
 						'methods'             => \WP_REST_Server::CREATABLE,
 						'callback'            => array( $this, 'app_connect' ),
 						'permission_callback' => REST_Auth::auth_mutation( 'read' ),
+						// A member paused for deletion signs in to the app to reach Cancel deletion.
+						'allow_paused'        => true,
 						'args'                => array(
 							'scheme'       => array(
 								'required'          => true,
@@ -318,11 +329,16 @@ class Auth_Controller extends Base_Controller {
 	 * Re-validate the auth cookie directly (the same trust basis core's
 	 * own admin-ajax `rest-nonce` refresh uses: cookie alone, no nonce)
 	 * and mint for that user. Safe: the response is only a nonce usable
-	 * by the same session, and cross-origin callers can't read it.
+	 * by the same session, and an origin WordPress does not allow is refused:
+	 * core's REST CORS headers would let any origin read the answer.
 	 *
-	 * @return WP_REST_Response
+	 * @return WP_REST_Response|WP_Error
 	 */
-	public function get_nonce(): WP_REST_Response {
+	public function get_nonce() {
+		// Our own pages send no Origin on this GET. JSONP is read without one.
+		if ( ( '' !== get_http_origin() && ! is_allowed_http_origin() ) || isset( $_GET['_jsonp'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- this route hands out the nonce.
+			return new WP_Error( 'jetonomy_forbidden_origin', __( 'You do not have permission to perform this action.', 'jetonomy' ), array( 'status' => 403 ) );
+		}
 		if ( ! is_user_logged_in() ) {
 			$cookie_user = wp_validate_auth_cookie( '', 'logged_in' );
 			if ( $cookie_user ) {
@@ -375,6 +391,196 @@ class Auth_Controller extends Base_Controller {
 	}
 
 	/**
+	 * The one answer for a wrong login or password, a blank one, or one core would rewrite.
+	 *
+	 * @return WP_Error
+	 */
+	private static function invalid_credentials(): WP_Error {
+		return new WP_Error(
+			'jetonomy_invalid_credentials',
+			__( 'Incorrect username or password.', 'jetonomy' ),
+			array( 'status' => 401 )
+		);
+	}
+
+	/**
+	 * Transient key of an app sign-in failure bucket (`ip:...` or `typed:...`).
+	 *
+	 * @param string $bucket Bucket name.
+	 * @return string
+	 */
+	private static function failure_key( string $bucket ): string {
+		return 'jt_app_fail_' . md5( wp_salt() . $bucket );
+	}
+
+	/**
+	 * Has this bucket used up its failed sign-ins in 15 minutes (30 for an `ip:` bucket, 5 for `typed:`; window fixed from the first)?
+	 *
+	 * @param string $bucket Bucket name.
+	 * @return bool
+	 */
+	private static function is_locked_out( string $bucket ): bool {
+		$data = get_transient( self::failure_key( $bucket ) );
+		$max  = str_starts_with( $bucket, 'ip:' ) ? 30 : 5;
+		return is_array( $data ) && (int) ( $data['count'] ?? 0 ) >= $max && ( time() - (int) ( $data['start'] ?? 0 ) ) < 15 * MINUTE_IN_SECONDS;
+	}
+
+	/**
+	 * Count one rejected credential against a bucket.
+	 *
+	 * @param string $bucket Bucket name.
+	 * @return void
+	 */
+	private static function record_failure( string $bucket ): void {
+		$key   = self::failure_key( $bucket );
+		$data  = get_transient( $key );
+		$start = is_array( $data ) ? (int) ( $data['start'] ?? 0 ) : 0;
+		if ( ! is_array( $data ) || ( time() - $start ) >= 15 * MINUTE_IN_SECONDS ) {
+			$data  = array( 'count' => 0 );
+			$start = time();
+		}
+		$data['start'] = $start;
+		++$data['count'];
+		// ponytail: read-modify-write on a transient, so concurrent bursts all pass without a persistent object cache; upgrade is an atomic counter.
+		set_transient( $key, $data, max( 1, 15 * MINUTE_IN_SECONDS - ( time() - $start ) ) );
+	}
+
+	/**
+	 * Does a second-factor plugin on this site want a step after the password for this member?
+	 *
+	 * Asked of every member, whoever owns the bridge: each plugin's second step runs after the password check, so
+	 * wp_authenticate() succeeds for them. Every plugin is asked through callables inside try/catch, and a plugin
+	 * that throws counts as yes. For any plugin not listed here, use `jetonomy_app_password_requires_interactive`
+	 * or turn the app's password sign-in off.
+	 *
+	 * @param \WP_User $user The member who passed the password check.
+	 * @param bool     $site True on the site's own form, which asks BuddyNext only whether the member has enrolled:
+	 *                       BuddyNext's own login lets a member whose role requires two-step in to enrol.
+	 * @return bool
+	 */
+	private static function has_second_factor( \WP_User $user, bool $site = false ): bool {
+		$id   = (int) $user->ID;
+		$asks = array(
+			static function () use ( $id, $user, $site ): bool {
+				if ( ! class_exists( '\\BuddyNext\\Auth\\TwoFactorService' ) ) {
+					return false;
+				}
+				if ( ! is_callable( array( '\\BuddyNext\\Auth\\TwoFactorService', 'is_enabled' ) ) || ! is_callable( array( '\\BuddyNext\\Auth\\TwoFactorService', 'is_required_for' ) ) ) {
+					return true;
+				}
+				return (bool) call_user_func( array( '\\BuddyNext\\Auth\\TwoFactorService', 'is_enabled' ), $id ) || ( ! $site && (bool) call_user_func( array( '\\BuddyNext\\Auth\\TwoFactorService', 'is_required_for' ), $user ) );
+			},
+			// A plugin whose class is here but whose expected method is not callable is a version we cannot ask: count it as yes.
+			static function () use ( $id ): bool {
+				if ( ! class_exists( 'Two_Factor_Core' ) ) {
+					return false;
+				}
+				return ! is_callable( array( 'Two_Factor_Core', 'is_user_using_two_factor' ) ) || (bool) call_user_func( array( 'Two_Factor_Core', 'is_user_using_two_factor' ), $id );
+			},
+			static function () use ( $user ): bool {
+				if ( ! class_exists( '\\WordfenceLS\\Controller_Users' ) ) {
+					return false;
+				}
+				if ( ! is_callable( array( '\\WordfenceLS\\Controller_Users', 'shared' ) ) ) {
+					return true;
+				}
+				$wf = call_user_func( array( '\\WordfenceLS\\Controller_Users', 'shared' ) );
+				if ( ! is_callable( array( $wf, 'has_2fa_active' ) ) || ! is_callable( array( $wf, 'requires_2fa' ) ) ) {
+					return true;
+				}
+				return (bool) $wf->has_2fa_active( $user ) || (bool) $wf->requires_2fa( $user );
+			},
+			static function () use ( $id ): bool {
+				if ( ! class_exists( '\\WP2FA\\Admin\\Helpers\\User_Helper' ) ) {
+					return false;
+				}
+				if ( ! is_callable( array( '\\WP2FA\\Admin\\Helpers\\User_Helper', 'is_user_using_two_factor' ) ) || ! is_callable( array( '\\WP2FA\\Admin\\Helpers\\User_Helper', 'is_enforced' ) ) ) {
+					return true;
+				}
+				return (bool) call_user_func( array( '\\WP2FA\\Admin\\Helpers\\User_Helper', 'is_user_using_two_factor' ), $id )
+					|| (bool) call_user_func( array( '\\WP2FA\\Admin\\Helpers\\User_Helper', 'is_enforced' ), $id, true );
+			},
+			static function () use ( $id ): bool {
+				if ( ! class_exists( 'ITSEC_Two_Factor' ) || ! is_callable( array( 'ITSEC_Two_Factor', 'get_instance' ) ) ) {
+					return false;
+				}
+				$solid = call_user_func( array( 'ITSEC_Two_Factor', 'get_instance' ) );
+				return ( is_callable( array( $solid, 'is_user_using_two_factor' ) ) && (bool) $solid->is_user_using_two_factor( $id ) )
+					|| ( is_callable( array( $solid, 'user_requires_two_factor' ) ) && (bool) $solid->user_requires_two_factor( $id ) );
+			},
+			static function () use ( $id ): bool {
+				$simba = $GLOBALS['simba_two_factor_authentication'] ?? null;
+				return is_object( $simba ) && is_callable( array( $simba, 'is_activated_for_user' ) ) && (bool) $simba->is_activated_for_user( $id )
+					&& ( ( is_callable( array( $simba, 'is_activated_by_user' ) ) && (bool) $simba->is_activated_by_user( $id ) )
+						|| ( is_callable( array( $simba, 'is_required_for_user' ) ) && (bool) $simba->is_required_for_user( $id ) ) );
+			},
+			static function () use ( $user ): bool {
+				// Looked up by name: Shield is optional and its function is not known to static analysis.
+				$getter = 'shield_security_get_plugin';
+				if ( ! function_exists( $getter ) ) {
+					return false;
+				}
+				// @phpstan-ignore-next-line -- Shield is optional; its function and component tree are not typed for us.
+				$shield = $getter();
+				return (bool) $shield->getController()->comps->mfa->isSubjectToLoginIntent( $user );
+			},
+			// miniOrange and Loginizer are site-wide: their step applies to every member.
+			static fn(): bool => defined( 'MO2F_VERSION' ) && ( 1 === (int) get_site_option( 'mo2f_activate_plugin', 1 ) || 1 === (int) get_site_option( 'mo2f_allow_user_optin' ) ),
+			static function (): bool {
+				if ( ! defined( 'LOGINIZER_VERSION' ) ) {
+					return false;
+				}
+				$conf = (array) get_option( 'loginizer_2fa', array() );
+				foreach ( array( '2fa_app', '2fa_email', '2fa_email_force', '2fa_passkey', 'question' ) as $key ) {
+					if ( ! empty( $conf[ $key ] ) ) {
+						return true;
+					}
+				}
+				return false;
+			},
+		);
+
+		foreach ( $asks as $ask ) {
+			try {
+				if ( $ask() ) {
+					return true;
+				}
+			} catch ( \Throwable $e ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Must this member sign in on the website instead of with the app's password form?
+	 *
+	 * Two Factor, Wordfence Login Security, WP 2FA and BuddyNext run their second step AFTER the password check, so
+	 * wp_signon() succeeds for those members. Fails closed: administrators and editors always sign in on the
+	 * website, and so does every member of a site where another plugin owns sign-in and cannot be asked.
+	 *
+	 * @param \WP_User $user The member who passed the password check.
+	 * @return bool
+	 */
+	private static function requires_interactive( \WP_User $user ): bool {
+		$owner = \Jetonomy\Integrations\App_Connect::bridge_info()['owner'];
+		// Fails closed where another plugin owns sign-in and cannot be asked: ours, or BuddyNext when its second factor can be asked.
+		$owner_ok = 'jetonomy' === $owner || ( 'buddynext' === $owner && is_callable( array( '\\BuddyNext\\Auth\\TwoFactorService', 'is_enabled' ) ) );
+		$needs    = user_can( $user, 'manage_options' ) || user_can( $user, 'edit_others_posts' ) || ! $owner_ok || self::has_second_factor( $user );
+
+		/**
+		 * Filter whether a member must sign in on the website instead of the app's password form.
+		 *
+		 * @since 2.2.3
+		 *
+		 * @param bool     $needs Whether the member has a second factor or must use the website.
+		 * @param \WP_User $user  The member.
+		 */
+		return (bool) apply_filters( 'jetonomy_app_password_requires_interactive', $needs, $user );
+	}
+
+	/**
 	 * POST /jetonomy/v1/auth/login — authenticate via wp_signon().
 	 *
 	 * Public endpoint. Rate-limited per IP. Returns a generic 401 on bad
@@ -391,25 +597,43 @@ class Auth_Controller extends Base_Controller {
 			return \Jetonomy\app_disabled_error();
 		}
 
-		if ( ! self::check_rate_limit( 'login' ) ) {
-			return new WP_Error(
-				'jetonomy_rate_limited',
-				__( 'Too many attempts. Please wait a minute and try again.', 'jetonomy' ),
-				array( 'status' => 429 )
-			);
-		}
-
 		// The site's own names first, then the shared app login's (kit LoginScreen sends user, username, password).
-		$user_login    = (string) ( $request->get_param( 'user_login' ) ?: $request->get_param( 'user' ) ?: $request->get_param( 'username' ) );
+		$user_login    = trim( (string) ( $request->get_param( 'user_login' ) ?: $request->get_param( 'user' ) ?: $request->get_param( 'username' ) ) );
 		$user_password = (string) ( $request->get_param( 'user_password' ) ?: $request->get_param( 'password' ) );
 		$remember      = (bool) $request->get_param( 'remember' );
+		$is_app        = (bool) $request->get_param( 'issue_app_password' );
 
-		if ( '' === $user_login || '' === $user_password ) {
+		// A blank login or password (a password of "0" counts, as in wp-login.php) never reaches core: it would fall
+		// through to cookie auth. The app gets the uniform answer; the site's own form keeps its message.
+		if ( empty( $user_login ) || empty( trim( $user_password ) ) ) {
+			if ( $is_app ) {
+				return self::invalid_credentials();
+			}
 			return new WP_Error(
 				'jetonomy_missing_credentials',
 				__( 'Enter your username and password.', 'jetonomy' ),
 				array( 'status' => 400 )
 			);
+		}
+
+		// The app's password form behaves like wp-login.php: a login core would rewrite (entities, octets, padding)
+		// or one over 100 characters gets the uniform answer, so the lockout below is keyed on exactly what core tries.
+		if ( $is_app && ( strlen( $user_login ) > 100 || trim( sanitize_user( $user_login ) ) !== $user_login ) ) {
+			return self::invalid_credentials();
+		}
+
+		// Both branches: failures lock the IP (30 in 15 minutes) and the login as typed (5), and only those answer
+		// 429. A success never adds to either and clears the typed bucket only, so one member signing in cannot wipe
+		// the counter of an attacker on the same address, and a shared network is never locked out by its members.
+		$buckets = array( 'ip:' . ( \Jetonomy\client_ip() ?: 'unknown' ), 'typed:' . strtolower( $user_login ) );
+		foreach ( $buckets as $bucket ) {
+			if ( self::is_locked_out( $bucket ) ) {
+				return new WP_Error(
+					'jetonomy_rate_limited',
+					__( 'Too many attempts. Please wait a few minutes and try again.', 'jetonomy' ),
+					array( 'status' => 429 )
+				);
+			}
 		}
 
 		// CAPTCHA gate (parity with register/lost-password). Anonymous user_id 0;
@@ -429,15 +653,28 @@ class Auth_Controller extends Base_Controller {
 		// accept an application password here, so a revocable app credential could open a web session and mint a
 		// fresh credential that outlives its own revoke.
 		add_filter( 'application_password_is_api_request', '__return_false', PHP_INT_MAX );
-		$user = wp_signon(
-			array(
-				'user_login'    => $user_login,
-				'user_password' => $user_password,
-				'remember'      => $remember,
-			),
-			is_ssl()
-		);
-		remove_filter( 'application_password_is_api_request', '__return_false', PHP_INT_MAX );
+		// Core's cookie check would answer for a request that carries a valid auth cookie; this route authenticates
+		// what was typed and nothing else.
+		$cookie_prio = has_filter( 'authenticate', 'wp_authenticate_cookie' );
+		if ( false !== $cookie_prio ) {
+			remove_filter( 'authenticate', 'wp_authenticate_cookie', $cookie_prio );
+		}
+		try {
+			// Neither branch signs in here: the app is stateless (its credential is the Application Password), and the
+			// site's own form only gets its session once a second factor has been ruled out below. wp_signon() would
+			// queue valid auth cookies first, so a member whose second factor runs after the password check would
+			// hold a full session on the password alone.
+			if ( ! $is_app ) {
+				// What wp_signon() fires first, by reference: login limiters and CAPTCHA plugins hook it.
+				do_action_ref_array( 'wp_authenticate', array( &$user_login, &$user_password ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's hook.
+			}
+			$user = wp_authenticate( $user_login, $user_password );
+		} finally {
+			remove_filter( 'application_password_is_api_request', '__return_false', PHP_INT_MAX );
+			if ( false !== $cookie_prio ) {
+				add_filter( 'authenticate', 'wp_authenticate_cookie', $cookie_prio, 3 );
+			}
+		}
 
 		if ( is_wp_error( $user ) ) {
 			// Preserve Jetonomy-specific authenticate-filter errors so the
@@ -456,11 +693,50 @@ class Auth_Controller extends Base_Controller {
 			if ( $refusal ) {
 				return $refusal;
 			}
+			foreach ( $buckets as $bucket ) {
+				self::record_failure( $bucket );
+			}
+			return self::invalid_credentials();
+		}
+
+		// A password is one factor. A member with a second one signs in on the website's own login, where it runs; a
+		// session or credential here would walk them past it. The password was right, so this is not a failed
+		// attempt. The app also sends staff and unknown sign-in owners to the website; the site's form lets staff in.
+		if ( $is_app && self::requires_interactive( $user ) ) {
 			return new WP_Error(
-				'jetonomy_invalid_credentials',
-				__( 'Incorrect username or password.', 'jetonomy' ),
-				array( 'status' => 401 )
+				'jetonomy_second_factor',
+				__( 'This site needs another step to sign you in. Use the website to sign in instead.', 'jetonomy' ),
+				array( 'status' => 409 )
 			);
+		}
+		// The site's own form is already on the website: it sends the member to the standard login page, where the
+		// second-factor plugin runs, and back to the page they were on.
+		if ( ! $is_app && self::has_second_factor( $user, true ) ) {
+			return new WP_Error(
+				'jetonomy_second_factor',
+				__( 'Your account needs one more sign-in step. Continue on the login page to finish.', 'jetonomy' ),
+				array(
+					'status'    => 409,
+					'login_url' => wp_login_url( wp_validate_redirect( (string) $request->get_param( 'redirect_to' ), '' ) ),
+				)
+			);
+		}
+
+		if ( ! $is_app ) {
+			// What wp_signon() does after a successful wp_authenticate(), the secure-cookie filter included.
+			$credentials = array(
+				'user_login'    => $user_login,
+				'user_password' => $user_password,
+				'remember'      => $remember,
+			);
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's hook.
+			wp_set_auth_cookie( $user->ID, $remember, (bool) apply_filters( 'secure_signon_cookie', is_ssl(), $credentials ) );
+			// Clear `user_activation_key` after a successful login, as wp_signon() does.
+			if ( ! empty( $user->user_activation_key ) ) {
+				$GLOBALS['wpdb']->update( $GLOBALS['wpdb']->users, array( 'user_activation_key' => '' ), array( 'ID' => $user->ID ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				$user->user_activation_key = '';
+			}
+			do_action( 'wp_login', $user->user_login, $user ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's hook.
 		}
 
 		$payload = array(
@@ -474,16 +750,19 @@ class Auth_Controller extends Base_Controller {
 		// with HTTP Basic — no cookie jar, no nonce. Minting sits AFTER the
 		// full wp_signon() above, so the rate limit, CAPTCHA, ban and
 		// pending-verification gates all fail closed by construction.
-		if ( (bool) $request->get_param( 'issue_app_password' ) ) {
+		if ( $is_app ) {
 			$minted = $this->mint_app_password(
 				(int) $user->ID,
 				(string) $request->get_param( 'device_name' ),
 				(string) $request->get_param( 'app_id' )
 			);
-			if ( ! is_wp_error( $minted ) ) {
-				$payload['app_password'] = $minted;
+			if ( is_wp_error( $minted ) ) {
+				return $minted;
 			}
+			$payload['app_password'] = $minted;
 		}
+		// Not the IP bucket: signing in to one's own account must not reset a run against others.
+		delete_transient( self::failure_key( $buckets[1] ) );
 
 		$response = rest_ensure_response( $payload );
 		if ( isset( $payload['app_password'] ) ) {

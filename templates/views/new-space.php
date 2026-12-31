@@ -78,10 +78,7 @@ $crumbs = array(
 				<div class="jt-form-row">
 					<label for="jt-ns-type"><?php esc_html_e( 'Type', 'jetonomy' ); ?></label>
 					<select id="jt-ns-type" name="type" class="jt-input">
-						<option value="forum" <?php selected( $default_type, 'forum' ); ?>><?php printf( /* translators: %s: plural reply label. */ esc_html__( 'Forum: discussions and %s', 'jetonomy' ), esc_html( \Jetonomy\jetonomy_label( 'reply', true, true ) ) ); ?></option>
-						<option value="qa" <?php selected( $default_type, 'qa' ); ?>><?php esc_html_e( 'Q&A: questions with accepted answers', 'jetonomy' ); ?></option>
-						<option value="ideas" <?php selected( $default_type, 'ideas' ); ?>><?php printf( /* translators: %s: plural member label. */ esc_html__( 'Ideas: feedback voted by %s', 'jetonomy' ), esc_html( \Jetonomy\jetonomy_label( 'member', true, true ) ) ); ?></option>
-						<option value="feed" <?php selected( $default_type, 'feed' ); ?>><?php esc_html_e( 'Feed: short-form posts', 'jetonomy' ); ?></option>
+						<?php \Jetonomy\space_type_options( $default_type ); ?>
 					</select>
 				</div>
 
@@ -95,14 +92,12 @@ $crumbs = array(
 				<div class="jt-form-row">
 					<label for="jt-ns-join-policy"><?php esc_html_e( 'Join policy', 'jetonomy' ); ?></label>
 					<select id="jt-ns-join-policy" name="join_policy" class="jt-input" data-wp-on--change="actions.syncJoinPolicy">
-						<option value="open"><?php esc_html_e( 'Open: anyone can join', 'jetonomy' ); ?></option>
-						<option value="approval"><?php esc_html_e( 'Approval required', 'jetonomy' ); ?></option>
-						<option value="invite"><?php esc_html_e( 'Invite only', 'jetonomy' ); ?></option>
+						<?php \Jetonomy\space_join_policy_options(); ?>
 					</select>
 					<p class="jt-form-hint" data-jt-visibility-hint role="status" aria-live="polite" hidden
 						data-msg-forces="<?php /* translators: %s: plural space label the site owner configured. */ echo esc_attr( sprintf( __( 'Hidden %s are invite-only, so the join policy was switched to Invite only.', 'jetonomy' ), \Jetonomy\space_label( true, true ) ) ); ?>"
 						data-msg-requires="<?php /* translators: %s: plural space label the site owner configured. */ echo esc_attr( sprintf( __( 'Only invite-only %s can be hidden, so visibility was switched to Private.', 'jetonomy' ), \Jetonomy\space_label( true, true ) ) ); ?>"
-					data-msg-private-forces="<?php /* translators: %s: plural space label the site owner configured. */ echo esc_attr( sprintf( __( 'Private %s need approval or an invite, so the join policy was switched to Approval required.', 'jetonomy' ), \Jetonomy\space_label( true, true ) ) ); ?>"
+					data-msg-private-forces="<?php /* translators: %s: plural space label the site owner configured. */ echo esc_attr( sprintf( __( 'Private %s need approval or an invite, so the join policy was switched to Requires Approval.', 'jetonomy' ), \Jetonomy\space_label( true, true ) ) ); ?>"
 					data-msg-open-requires="<?php esc_attr_e( 'Anyone can join only a public one, so visibility was switched to Public.', 'jetonomy' ); ?>"></p>
 				</div>
 

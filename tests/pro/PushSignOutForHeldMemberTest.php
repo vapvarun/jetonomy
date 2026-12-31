@@ -63,6 +63,20 @@ class PushSignOutForHeldMemberTest extends WP_UnitTestCase {
 		$this->assertSame( 403, $this->call( 'POST', '/jetonomy/v1/push/register-device', array( 'expo_push_token' => $token, 'platform' => 'ios' ) ) );
 	}
 
+	public function test_paused_member_can_remove_their_device_but_not_add_one(): void {
+		remove_all_filters( 'jetonomy_content_can_access' );
+		add_filter( 'pre_wp_mail', '__return_true' );
+		$filed = \Jetonomy\Privacy::request_account_deletion( get_userdata( $this->member ) );
+		wp_set_current_user( $this->member ); // The emailed link counts only when opened signed in as the member.
+		do_action( 'user_request_action_confirmed', $filed['request_id'] );
+		$this->assertTrue( \Jetonomy\Privacy::is_paused( $this->member ) );
+		wp_set_current_user( $this->member );
+		$token = 'ExponentPushToken[paused-member-phone]';
+		$this->assertNotSame( 403, $this->call( 'DELETE', '/jetonomy/v1/push/register-device', array( 'expo_push_token' => $token ) ) );
+		$this->assertNotSame( 403, $this->call( 'DELETE', '/jetonomy/v1/push/subscribe', array( 'endpoint' => 'https://push.example.com/paused' ) ) );
+		$this->assertSame( 403, $this->call( 'POST', '/jetonomy/v1/push/register-device', array( 'expo_push_token' => $token, 'platform' => 'ios' ) ) );
+	}
+
 	public function test_unverified_member_can_remove_their_device(): void {
 		remove_all_filters( 'jetonomy_content_can_access' );
 		update_user_meta( $this->member, '_jetonomy_pending_verification', 1 );

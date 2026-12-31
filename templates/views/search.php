@@ -61,7 +61,7 @@ if ( ! $author_id && '' !== $author_name ) {
 	$author_name    = $jt_author_user ? \Jetonomy\user_display_name( $jt_author_user ) : '';
 }
 // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-$tag_slug = isset( $_GET['tag'] ) ? sanitize_text_field( wp_unslash( $_GET['tag'] ) ) : '';
+$tag_slug = isset( $_GET['tag'] ) ? sanitize_title( wp_unslash( $_GET['tag'] ) ) : ''; // Not sanitize_text_field(): it strips the %xx of a non-Latin slug.
 // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 $sort = isset( $_GET['sort'] ) ? sanitize_key( $_GET['sort'] ) : 'relevance';
 if ( ! in_array( $sort, array( 'relevance', 'newest', 'votes' ), true ) ) {
@@ -301,6 +301,7 @@ $crumbs = array(
 					<input type="text" name="q" dir="auto"
 						value="<?php echo esc_attr( $q ); ?>"
 						placeholder="<?php esc_attr_e( 'Search the community', 'jetonomy' ); ?>"
+						aria-label="<?php esc_attr_e( 'Search the community', 'jetonomy' ); ?>"
 						autofocus>
 				</div>
 				<input type="hidden" name="filter" value="<?php echo esc_attr( $filter ); ?>">

@@ -23,11 +23,32 @@ final class Jetonomy {
 		$this->register_hooks();
 	}
 
+	/**
+	 * The app-password cookie stop: a request authenticated by an Application Password never sends auth cookies.
+	 *
+	 * A named callback of its own, so another code path's temporary `__return_false` stop and its removal cannot
+	 * take this one off.
+	 *
+	 * @return bool
+	 */
+	public static function block_auth_cookies(): bool {
+		return false;
+	}
+
 	private function register_hooks(): void {
 		register_activation_hook( JETONOMY_FILE, 'Jetonomy\activate_plugin' );
 		register_deactivation_hook( JETONOMY_FILE, array( $this, 'deactivate' ) );
 		add_action( 'wp_initialize_site', 'Jetonomy\install_on_new_site', 10, 2 );
 		add_action( 'init', array( $this, 'load_textdomain' ), 1 );
+		// A request authenticated by an Application Password never sends auth cookies, whichever code path (core's
+		// wp_update_user() on a password change included) would otherwise issue one. Registered last in line.
+		add_action(
+			'application_password_did_authenticate',
+			static function (): void {
+				// Its own callback, not __return_false: a temporary stop elsewhere in the request removes only its own.
+				add_filter( 'send_auth_cookies', array( self::class, 'block_auth_cookies' ), PHP_INT_MAX );
+			}
+		);
 		add_action( 'plugins_loaded', array( $this, 'init' ) );
 		add_filter( 'pre_wp_mail', array( Admin\Ajax\Demo_Seeder::class, 'skip_demo_mail' ), 10, 2 );
 
@@ -714,6 +735,7 @@ final class Jetonomy {
 
 		if ( is_admin() ) {
 			new Admin\Admin();
+			new Admin\Account_Deletions();
 		}
 	}
 

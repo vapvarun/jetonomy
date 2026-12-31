@@ -33,10 +33,10 @@ You can change this to any URL-safe string, for example `forum`, `hub`, or `disc
 ## Community Title
 
 **Setting:** `community_title`
-**Default:** `Community`
+**Default:** empty (the field shows your Site Title as a hint)
 **Location:** General tab → Community URL section
 
-The display name of your community. It is shown as the main heading at the top of the community home page. Change it to your brand or community name (for example "Acme Support Forum" or "The Builders Hub"). This is a display label only - it does not change the base URL or any links.
+The display name of your community. It is the community name in the mobile app and the main heading at the top of the community home page. Set it to your brand or community name (for example "Acme Support Forum" or "The Builders Hub"). Left empty, the app shows your WordPress Site Title and the website shows "Community". This is a display label only - it does not change the base URL or any links.
 
 ## Default Space Type
 
@@ -97,6 +97,16 @@ Links to your terms, privacy policy and a support page. They are shown to member
 Leave them empty if you have none - the app simply omits them. If you publish an app, though, app store review generally expects both to be reachable from the sign-up screen, so filling these in is usually part of getting an app approved rather than an optional nicety.
 
 These do not change anything on the web community, which follows whatever your WordPress theme and privacy settings already do.
+
+## Abuse Contact Email
+
+**Setting:** `abuse_contact_email`
+**Default:** empty
+**Location:** General tab → Community Setup card, below the Support URL
+
+An email address where people can write to you about abuse. The mobile app shows it under Settings > Safety as **Report abuse**, which opens the member's mail app. App stores ask community apps for one.
+
+Anyone using the app can read it, so use an address made for this rather than your own. Leave it empty and the row is hidden; Jetonomy never fills in the site admin's address for you.
 
 ## Guest Access (Public / Private)
 

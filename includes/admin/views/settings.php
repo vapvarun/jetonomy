@@ -162,8 +162,8 @@ $jetonomy_schema = \Jetonomy\Settings::schema();
 					<tr>
 						<th scope="row"><label for="community_title"><?php esc_html_e( 'Community Title', 'jetonomy' ); ?></label></th>
 						<td>
-							<input type="text" id="community_title" name="jetonomy_settings[community_title]" value="<?php echo esc_attr( $settings['community_title'] ?? __( 'Community', 'jetonomy' ) ); ?>" class="regular-text">
-							<p class="description"><?php esc_html_e( 'Displayed as the main heading on the community home page.', 'jetonomy' ); ?></p>
+							<input type="text" id="community_title" name="jetonomy_settings[community_title]" value="<?php echo esc_attr( \Jetonomy\community_title_setting() ); ?>" placeholder="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>" class="regular-text">
+							<p class="description"><?php esc_html_e( 'The community name in the mobile app and the main heading on the community home page. Leave empty to use your Site Title in the app and "Community" on the website.', 'jetonomy' ); ?></p>
 						</td>
 					</tr>
 					<tr>
@@ -185,6 +185,13 @@ $jetonomy_schema = \Jetonomy\Settings::schema();
 						<td>
 							<input type="url" id="support_url" name="jetonomy_settings[support_url]" value="<?php echo esc_attr( $settings['support_url'] ?? '' ); ?>" class="regular-text" placeholder="https://example.com/support/">
 							<p class="description"><?php /* translators: %s: member label, plural, lowercase (e.g. "members"). */ echo esc_html( sprintf( __( 'Where %s can reach you for help. Shown in the mobile app settings. Leave empty to hide the link.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'member', true, true ) ) ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="abuse_contact_email"><?php esc_html_e( 'Abuse contact email', 'jetonomy' ); ?></label></th>
+						<td>
+							<input type="email" id="abuse_contact_email" name="jetonomy_settings[abuse_contact_email]" value="<?php echo esc_attr( $settings['abuse_contact_email'] ?? '' ); ?>" class="regular-text" placeholder="abuse@example.com">
+							<p class="description"><?php esc_html_e( 'Shown in the mobile app as "Report abuse", so people can email you about abuse. App stores ask for one. Anyone can read it, so use an address made for this. Leave empty to hide the row.', 'jetonomy' ); ?></p>
 						</td>
 					</tr>
 					<tr>
@@ -486,6 +493,7 @@ $jetonomy_schema = \Jetonomy\Settings::schema();
 								<?php /* translators: 1: topic label, plural, lowercase. 2: reply label, plural, lowercase. 3: member label, singular, lowercase. */ echo esc_html( sprintf( __( 'Also delete their %1$s and %2$s when a %3$s\'s account is deleted', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', true, true ), \Jetonomy\jetonomy_label( 'reply', true, true ), \Jetonomy\jetonomy_label( 'member', false, true ) ) ); ?>
 							</label>
 							<p class="description"><?php /* translators: 1: topic label, plural, lowercase. 2: reply label, plural, lowercase. 3: topic label, singular, lowercase. */ echo esc_html( sprintf( __( 'Off by default: their %1$s and %2$s stay and show as "Deleted account", so conversations stay readable. When on, they are removed with the account, including the %2$s others wrote under a deleted %3$s, and the WordPress personal-data eraser does the same. Use it when you must honour erasure requests. This cannot be undone.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', true, true ), \Jetonomy\jetonomy_label( 'reply', true, true ), \Jetonomy\jetonomy_label( 'topic', false, true ) ) ); ?></p>
+							<p class="description"><?php /* translators: 1: topic label, plural, lowercase. 2: reply label, plural, lowercase. 3: member label, singular, lowercase. */ echo esc_html( sprintf( __( 'A %3$s who deletes their own account always has their %1$s and %2$s deleted too, whatever this setting says.', 'jetonomy' ), \Jetonomy\jetonomy_label( 'topic', true, true ), \Jetonomy\jetonomy_label( 'reply', true, true ), \Jetonomy\jetonomy_label( 'member', false, true ) ) ); ?></p>
 						</td>
 					</tr>
 					<tr>
@@ -579,6 +587,15 @@ $jetonomy_schema = \Jetonomy\Settings::schema();
 												$jt_unlocks[] = $jt_ability_labels[ $jt_ab ];
 											}
 										}
+										/**
+										 * Filter what one trust level unlocks, as shown in Settings, Permissions.
+										 *
+										 * @since 2.2.3
+										 *
+										 * @param string[] $jt_unlocks Translated lines.
+										 * @param int      $level      Trust level (1-3).
+										 */
+										$jt_unlocks = (array) apply_filters( 'jetonomy_trust_level_unlocks', $jt_unlocks, $level );
 										// One unlock per line: Level 3's seven abilities ran together as one comma-joined sentence.
 										if ( $jt_unlocks ) {
 											echo '<ul class="jt-unlock-list"><li>' . implode( '</li><li>', array_map( 'esc_html', $jt_unlocks ) ) . '</li></ul>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- each item escaped.
@@ -1644,7 +1661,7 @@ $jetonomy_schema = \Jetonomy\Settings::schema();
 			<div class="jt-settings-card">
 				<div class="jt-settings-card__head">
 					<p class="jt-settings-card__title"><?php esc_html_e( 'Jetonomy Pro License', 'jetonomy' ); ?></p>
-					<p class="jt-settings-card__desc"><?php esc_html_e( 'Activate or manage your license key to receive Pro updates. Every Pro feature works with or without it.', 'jetonomy' ); ?></p>
+					<p class="jt-settings-card__desc"><?php esc_html_e( 'Activate or manage your license key to receive Pro updates and use the mobile app. Everything else works with or without it.', 'jetonomy' ); ?></p>
 				</div>
 				<?php
 				/**

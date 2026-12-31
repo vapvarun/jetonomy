@@ -151,7 +151,7 @@ if ( $prefix_name && $space ) {
 				// instead of inert <span> elements. CSS selectors stay
 				// `.jt-tag` so existing styles still apply (the `<a>` carries
 				// the same class).
-				$jt_tag_url = \Jetonomy\route_url( 'tag', rawurlencode( (string) $post_tag->slug ) );
+				$jt_tag_url = \Jetonomy\route_url( 'tag', (string) $post_tag->slug );
 				?>
 				<a class="jt-tag" href="<?php echo esc_url( $jt_tag_url ); ?>"><?php echo esc_html( $post_tag->name ); ?></a>
 			<?php endforeach; ?>

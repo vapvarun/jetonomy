@@ -1122,6 +1122,11 @@ class Template_Loader {
 			if ( $ct && ! empty( $ct->name ) ) {
 				return (string) $ct->name;
 			}
+		} elseif ( 'tag' === $route ) {
+			$tag = \Jetonomy\Models\Tag::find_by_slug( $slug );
+			if ( $tag && ! empty( $tag->name ) ) {
+				return (string) $tag->name;
+			}
 		}
 		return $fallback;
 	}
@@ -1225,7 +1230,7 @@ class Template_Loader {
 						$parts['title'] = '@' . ( $jt_pu ? \Jetonomy\user_handle( $jt_pu ) : (string) $data['slug'] );
 						break;
 					case 'tag':
-						$parts['title'] = '#' . (string) $data['slug'];
+						$parts['title'] = '#' . self::seo_display_name( 'tag', (string) $data['slug'], (string) $data['slug'] );
 						break;
 					case 'category':
 						$parts['title'] = self::seo_display_name( 'category', (string) $data['slug'], $slug_pretty ) . ' — ' . community_title();
@@ -1334,7 +1339,7 @@ class Template_Loader {
 						$title = self::seo_display_name( 'category', (string) $data['slug'], ucfirst( str_replace( '-', ' ', (string) $data['slug'] ) ) );
 						/* translators: 1: plural space label, 2: category name, 3: site title, 4: singular category label. */
 						$desc      = sprintf( __( '%1$s in the %2$s %4$s on %3$s.', 'jetonomy' ), \Jetonomy\space_label( true ), $title, $site_name, \Jetonomy\jetonomy_label( 'category', false, true ) );
-						$url       = route_url( 'category', rawurlencode( (string) $data['slug'] ) );
+						$url       = route_url( 'category', (string) $data['slug'] );
 						$image_alt = $title;
 						break;
 					case 'space':
@@ -1470,10 +1475,10 @@ class Template_Loader {
 						$noindex = ! empty( \Jetonomy\seo_settings()['seo_noindex_profiles'] );
 						break;
 					case 'tag':
-						$title = '#' . (string) $data['slug'];
+						$title = '#' . self::seo_display_name( 'tag', (string) $data['slug'], (string) $data['slug'] );
 						/* translators: 1: tag name, 2: site title. */
 						$desc      = sprintf( __( 'Discussions tagged %1$s on %2$s.', 'jetonomy' ), $title, $site_name );
-						$url       = route_url( 'tag', rawurlencode( (string) $data['slug'] ) );
+						$url       = route_url( 'tag', (string) $data['slug'] );
 						$image_alt = $title;
 						break;
 					case 'leaderboard':
@@ -1516,7 +1521,7 @@ class Template_Loader {
 						$title = self::compose_route_title( $slug, ucfirst( str_replace( '-', ' ', $slug ) ) );
 						/* translators: %s: site title. */
 						$desc      = sprintf( __( 'Compose a new discussion on %s.', 'jetonomy' ), $site_name );
-						$url       = '' !== $slug ? route_url( 'new-post', rawurlencode( $slug ) ) : $base . '/new/';
+						$url       = '' !== $slug ? route_url( 'new-post', $slug ) : $base . '/new/';
 						$image_alt = $site_name;
 						$noindex   = true; // Composer page.
 						break;
@@ -1538,7 +1543,7 @@ class Template_Loader {
 						$title = __( 'You are invited', 'jetonomy' );
 						/* translators: %s: site title. */
 						$desc      = sprintf( __( 'Accept your community invite to %s.', 'jetonomy' ), $site_name );
-						$url       = route_url( 'invite', rawurlencode( (string) $data['slug'] ) );
+						$url       = route_url( 'invite', (string) $data['slug'] );
 						$image_alt = $site_name;
 						$noindex   = true; // One-shot landing.
 						break;
@@ -1572,7 +1577,7 @@ class Template_Loader {
 						$title = sprintf( __( 'Edit %s', 'jetonomy' ), \Jetonomy\space_label( false, true ) );
 						/* translators: %s: singular space label. */
 						$desc      = sprintf( __( 'Edit your community %s settings.', 'jetonomy' ), \Jetonomy\space_label( false, true ) );
-						$url       = route_url( 'edit-space', rawurlencode( (string) $data['slug'] ) );
+						$url       = route_url( 'edit-space', (string) $data['slug'] );
 						$image_alt = $site_name;
 						$noindex   = true; // Logged-in editor view.
 						break;

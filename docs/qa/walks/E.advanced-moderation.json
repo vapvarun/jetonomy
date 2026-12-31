@@ -109,6 +109,10 @@
     "e-advanced-moderation.22": {
       "result": "pass",
       "evidence": "[carried from 46a7afcd; the only covered change to 8635a1b4 is the avatar URL in list_privileged()/enrich_flag_actors(), browser-checked on the Managed by card 1440+390 and REST /moderation/flags 2026-12-16] With 206 rules the list pages at 50: page 1 shows 50 rows with Next, page 2 (\"51-100 of 206\") shows 50 rows with \"Previous 1 2 3 4 5 Next\"."
+    },
+    "e-advanced-moderation.23": {
+      "result": "pass",
+      "evidence": "2.2.3 walk at 431093d0 / 303f349f: Queue and author notice give the word reason."
     }
   },
   "proposed_checks": []

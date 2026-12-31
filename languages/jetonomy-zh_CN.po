@@ -3,9 +3,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Jetonomy 1.6.0\n"
-"Report-Msgid-Bugs-To: https://wbcomdesigns.com/support/#submit-ticket-"
-"section\n"
-"POT-Creation-Date: 2026-12-26T09:13:49+00:00\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/jetonomy\n"
+"POT-Creation-Date: 2026-12-28T06:31:31+00:00\n"
 "PO-Revision-Date: 2026-06-28 11:51:58+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -25,14 +24,14 @@ msgstr ""
 "X-Generator: grunt-wp-i18n 1.0.4\n"
 
 #. Plugin Name of the plugin
-#: jetonomy.php includes/admin/class-admin.php:116 includes/functions.php:2663
+#: jetonomy.php includes/admin/class-admin.php:116 includes/functions.php:2664
 msgid "Jetonomy"
 msgstr "Jetonomy"
 
 #. Plugin URI of the plugin
 #: jetonomy.php
 msgid "https://wbcomdesigns.com/downloads/jetonomy/"
-msgstr ""
+msgstr "https://wbcomdesigns.com/downloads/jetonomy/"
 
 #. Description of the plugin
 #: jetonomy.php
@@ -207,7 +206,7 @@ msgstr "封面图片"
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
 #: includes/admin/ajax/class-categories-handler.php:75
 #: includes/admin/ajax/class-spaces-handler.php:161
-#: includes/api/class-categories-controller.php:191
+#: includes/api/class-categories-controller.php:210
 #: includes/api/class-replies-controller.php:360
 #: includes/api/class-spaces-controller.php:734
 #: includes/api/class-spaces-controller.php:744
@@ -260,7 +259,7 @@ msgstr "已更新：%s。"
 
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
 #: includes/admin/ajax/class-categories-handler.php:189
-#: includes/api/class-categories-controller.php:279
+#: includes/api/class-categories-controller.php:298
 #, php-format
 msgid "Failed to delete %s."
 msgstr "删除失败：%s。"
@@ -562,12 +561,12 @@ msgstr "社区链接已修复。"
 #: includes/admin/views/settings.php:74
 #: includes/admin/views/setup-wizard.php:200
 #: includes/admin/views/space-edit.php:42 includes/class-abilities.php:408
-#: includes/class-abilities.php:710 assets/js/setup-wizard.js:152
+#: includes/class-abilities.php:743 assets/js/setup-wizard.js:152
 msgid "General"
 msgstr "常规"
 
 #: includes/admin/ajax/class-setup-handler.php:66
-#: includes/admin/views/setup-wizard.php:208 includes/class-abilities.php:711
+#: includes/admin/views/setup-wizard.php:208 includes/class-abilities.php:744
 #: assets/js/setup-wizard.js:153
 msgid "Community Discussion"
 msgstr "社区讨论"
@@ -577,7 +576,7 @@ msgid "Sample community created with realistic multi-user content."
 msgstr "已创建包含真实多用户内容的示例社区。"
 
 #: includes/admin/ajax/class-spaces-handler.php:115
-#: includes/class-shortcodes.php:693
+#: includes/class-shortcodes.php:703
 msgid "Title is required."
 msgstr "标题为必填项。"
 
@@ -589,11 +588,11 @@ msgstr "%1$s已创建。其地址为%2$s"
 
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
 #: includes/admin/ajax/class-spaces-handler.php:393
-#: includes/admin/class-admin.php:1547 includes/admin/class-admin.php:1989
+#: includes/admin/class-admin.php:1549 includes/admin/class-admin.php:1991
 #: includes/api/class-base-controller.php:98
 #: includes/api/class-spaces-controller.php:366
 #: includes/api/class-spaces-controller.php:385
-#: includes/class-abilities.php:2950 includes/models/class-reply.php:659
+#: includes/class-abilities.php:2995 includes/models/class-reply.php:659
 #: includes/models/class-reply.php:663 includes/models/class-reply.php:738
 #: includes/models/class-reply.php:742
 #: includes/models/class-space-member.php:383
@@ -637,7 +636,7 @@ msgstr "缺少必填字段。"
 
 #: includes/admin/ajax/class-spaces-handler.php:483
 #: includes/api/class-spaces-controller.php:1139
-#: includes/class-abilities.php:2599 includes/models/class-blocked-user.php:77
+#: includes/class-abilities.php:2644 includes/models/class-blocked-user.php:77
 #: templates/views/user-profile.php:20
 msgid "User not found."
 msgstr "未找到用户。"
@@ -926,12 +925,12 @@ msgid "System"
 msgstr "系统"
 
 #: includes/admin/class-activity-list-table.php:276
-#: includes/admin/class-admin.php:1750
+#: includes/admin/class-admin.php:1752
 #: includes/admin/class-revisions-list-table.php:362
 #: includes/admin/views/dashboard.php:176
 #: includes/admin/views/revisions.php:162
-#: includes/api/class-base-controller.php:884
-#: includes/api/class-base-controller.php:1107
+#: includes/api/class-base-controller.php:885
+#: includes/api/class-base-controller.php:1108
 #: includes/api/class-notifications-controller.php:365
 #: includes/api/class-oembed-controller.php:141
 #: includes/api/class-replies-controller.php:834 includes/class-author.php:60
@@ -939,11 +938,10 @@ msgstr "系统"
 #: includes/integrations/class-buddypress.php:1061
 #: includes/notifications/class-message-composer.php:303
 #: includes/notifications/class-notifier.php:1366
-#: templates/partials/avatar.php:17 templates/partials/feed-card.php:37
-#: templates/partials/post-card.php:126 templates/partials/reply-card.php:127
-#: templates/partials/reply-card.php:269 templates/partials/reply-card.php:276
-#: templates/views/notifications.php:236 templates/views/single-post.php:325
-#: templates/views/single-post.php:556
+#: templates/partials/feed-card.php:37 templates/partials/post-card.php:126
+#: templates/partials/reply-card.php:127 templates/partials/reply-card.php:269
+#: templates/partials/reply-card.php:276 templates/views/notifications.php:236
+#: templates/views/single-post.php:325 templates/views/single-post.php:556
 msgid "Anonymous"
 msgstr "匿名"
 
@@ -1440,161 +1438,163 @@ msgstr "加入了该%s"
 msgid "Updated idea roadmap status"
 msgstr "更新了创意路线图状态"
 
-#: includes/admin/class-admin.php:594
+#: includes/admin/class-admin.php:596
 msgid "Welcome: someone joined"
 msgstr "欢迎：有人加入了"
 
 #. translators: 1: reply label (e.g. "Reply"). 2: the item replied to, lowercase (e.g. "topic" or "reply").
-#: includes/admin/class-admin.php:596 includes/admin/class-admin.php:600
+#: includes/admin/class-admin.php:598 includes/admin/class-admin.php:602
+#: includes/functions.php:2383 includes/functions.php:2385
 #: includes/notifications/class-community-notification-contract.php:198
 #: includes/notifications/class-community-notification-contract.php:203
 #, php-format
 msgid "%1$s to your %2$s"
 msgstr "您的%2$s收到%1$s"
 
-#. translators: 1: reply label (e.g. "Reply"). 2: singular topic label, lowercase.
-#: includes/admin/class-admin.php:598
+#. translators: 1: plural reply label (e.g. "replies"). 2: singular topic label, lowercase.
+#: includes/admin/class-admin.php:600
 #, php-format
 msgid "%1$s in a %2$s you follow"
 msgstr "您关注的%2$s中有%1$s"
 
 #. translators: 1: singular topic label, lowercase. 2: singular reply label, lowercase.
-#: includes/admin/class-admin.php:598
+#: includes/admin/class-admin.php:600
 #, php-format
 msgid ""
 "Sent to followers who did not start the %1$s. On or off follows the %2$s "
 "notification above."
 msgstr "发送给未发起该%1$s的关注者。开启或关闭与上方的%2$s通知保持一致。"
 
-#: includes/admin/class-admin.php:601
+#: includes/admin/class-admin.php:603 includes/functions.php:2386
 msgid "Mention (@username)"
 msgstr "提及（@username）"
 
-#: includes/admin/class-admin.php:602
+#: includes/admin/class-admin.php:604 includes/functions.php:2389
 msgid "Your answer accepted"
 msgstr "您的回答已被采纳"
 
-#: includes/admin/class-admin.php:603
-msgid "Your idea roadmap status changed"
-msgstr "您的创意路线图状态已更改"
-
-#: includes/admin/class-admin.php:604 includes/functions.php:2389
-#: includes/notifications/class-community-notification-contract.php:193
-msgid "Posted where you follow"
-msgstr "发布在你关注的位置"
-
 #: includes/admin/class-admin.php:605 includes/functions.php:2390
+msgid "Status changes on your ideas"
+msgstr "您的想法的状态变更"
+
+#: includes/admin/class-admin.php:606 includes/functions.php:2391
+#: includes/notifications/class-community-notification-contract.php:193
+msgid "New activity where you follow"
+msgstr "您关注内容的新动态"
+
+#: includes/admin/class-admin.php:607 includes/functions.php:2392
 msgid "Badge earned"
 msgstr "已获得徽章"
 
-#: includes/admin/class-admin.php:607
+#: includes/admin/class-admin.php:609
 #: includes/notifications/class-community-notification-contract.php:247
 msgid "Site announcements"
 msgstr "站点公告"
 
-#. translators: %s: singular topic label, lowercase.
-#: includes/admin/class-admin.php:609
+#. translators: %s: plural topic label.
+#: includes/admin/class-admin.php:611 includes/functions.php:2388
+#: includes/notifications/class-community-notification-contract.php:209
 #, php-format
-msgid "Vote on your %s"
-msgstr "您的%s收到投票"
+msgid "Votes on your %s"
+msgstr "您的%s收到的投票"
 
-#. translators: %s: singular topic label, lowercase.
-#: includes/admin/class-admin.php:611
+#. translators: %s: plural topic label.
+#: includes/admin/class-admin.php:613
 #, php-format
-msgid "Reaction on your %s"
-msgstr "您的%s收到表情回应"
+msgid "Reactions on your %s"
+msgstr "对您的%s的回应"
 
-#: includes/admin/class-admin.php:612
+#: includes/admin/class-admin.php:614
 msgid "Moderator action on your content"
 msgstr "版主对您的内容执行了操作"
 
-#: includes/admin/class-admin.php:613
+#: includes/admin/class-admin.php:615
 msgid "New report for moderators"
 msgstr "发给版主的新举报"
 
-#: includes/admin/class-admin.php:613
+#: includes/admin/class-admin.php:615
 msgid ""
 "Sent to moderators when content is reported. On or off follows Moderator "
 "action on your content."
 msgstr ""
 "内容被举报时发送给版主。开启或关闭与“版主对您的内容执行了操作”保持一致。"
 
-#: includes/admin/class-admin.php:614
+#: includes/admin/class-admin.php:616
 msgid "Your report was reviewed"
 msgstr "您的举报已被审核"
 
 #. translators: %s: the singular space label the site owner configured (e.g. space, group).
-#: includes/admin/class-admin.php:616
+#: includes/admin/class-admin.php:618
 #, php-format
 msgid "%s join request"
 msgstr "%s加入申请"
 
-#: includes/admin/class-admin.php:617
+#: includes/admin/class-admin.php:619 includes/functions.php:2393
 #: includes/notifications/class-notifier.php:1945
 msgid "Your join request was answered"
 msgstr "您的加入申请已有答复"
 
-#: includes/admin/class-admin.php:618
+#: includes/admin/class-admin.php:620
 msgid "Confirm your email (new accounts)"
 msgstr "确认您的邮箱（新账户）"
 
-#: includes/admin/class-admin.php:618
+#: includes/admin/class-admin.php:620
 msgid ""
 "The confirmation link is always added below your text. Placeholders here: "
 "{site} and {user}."
 msgstr "确认链接始终会添加在您的文字下方。此处可用的占位符：{site} 和 {user}。"
 
-#: includes/admin/class-admin.php:619
+#: includes/admin/class-admin.php:621
 msgid "Verification reminder"
 msgstr "验证提醒"
 
 #. translators: %s: reply label, lowercase (e.g. "reply").
-#: includes/admin/class-admin.php:621
+#: includes/admin/class-admin.php:623
 #, php-format
 msgid "Emailed %s not posted"
 msgstr "通过邮件发送的%s未发布"
 
-#: includes/admin/class-admin.php:625 includes/functions.php:2395
+#: includes/admin/class-admin.php:627 includes/functions.php:2396
 msgid "Private message"
 msgstr "私信"
 
 #. translators: %s: product name shown in wp-admin (default "Jetonomy").
-#: includes/admin/class-admin.php:656 includes/admin/class-admin.php:687
+#: includes/admin/class-admin.php:658 includes/admin/class-admin.php:689
 #, php-format
 msgid "%s:"
 msgstr "%s："
 
 #. translators: %s: product name shown in wp-admin (default "Jetonomy").
-#: includes/admin/class-admin.php:657
+#: includes/admin/class-admin.php:659
 msgid ""
 "your community cannot be reached while permalinks are set to Plain. Visitors "
 "see the homepage instead."
 msgstr "固定链接设置为“朴素”时，您的社区无法访问，访客只会看到首页。"
 
-#: includes/admin/class-admin.php:659
+#: includes/admin/class-admin.php:661
 msgid "Choose a permalink structure"
 msgstr "选择固定链接结构"
 
-#: includes/admin/class-admin.php:677
+#: includes/admin/class-admin.php:679
 msgid "search highlighting and non-English text matching are limited"
 msgstr "搜索高亮和非英文文本匹配功能受限"
 
-#: includes/admin/class-admin.php:678
+#: includes/admin/class-admin.php:680
 msgid "link previews show only a plain link"
 msgstr "链接预览仅显示普通链接"
 
-#: includes/admin/class-admin.php:679
+#: includes/admin/class-admin.php:681
 msgid "a few number checks use a slower fallback"
 msgstr "部分数字检查使用较慢的备用方案"
 
 #. translators: 1: a name (a PHP extension or a membership level). 2: what it limits, or what kind of level it is (e.g. Course, Group).
-#: includes/admin/class-admin.php:683 includes/models/class-access-rule.php:875
+#: includes/admin/class-admin.php:685 includes/models/class-access-rule.php:875
 #, php-format
 msgid "%1$s (%2$s)"
 msgstr "%1$s（%2$s）"
 
 #. translators: %s: list of missing PHP extensions with what each limits.
-#: includes/admin/class-admin.php:688
+#: includes/admin/class-admin.php:690
 #, php-format
 msgid ""
 "your server is missing: %s. Jetonomy keeps working; ask your host to enable "
@@ -1602,21 +1602,21 @@ msgid ""
 msgstr "您的服务器缺少：%s。Jetonomy 仍可正常工作；请联系主机服务商启用它们。"
 
 #. translators: 1: reply label (e.g. "Reply"). 2: title of the topic the flagged reply belongs to.
-#: includes/admin/class-admin.php:836
+#: includes/admin/class-admin.php:838
 #, php-format
 msgid "%1$s on \"%2$s\""
 msgstr "%1$s，所属“%2$s”"
 
-#: includes/admin/class-admin.php:969 includes/admin/views/settings.php:668
+#: includes/admin/class-admin.php:971 includes/admin/views/settings.php:668
 msgid "Only administrators can change the role capability mapping."
 msgstr "只有管理员可以更改角色权限映射。"
 
-#: includes/admin/class-admin.php:979
+#: includes/admin/class-admin.php:981
 msgid "Role capabilities are back to the Jetonomy defaults."
 msgstr "角色权限已恢复为Jetonomy默认值。"
 
 #. translators: 1: member label, plural (e.g. "Members"). 2: role name. 3: the Subscriber role name.
-#: includes/admin/class-admin.php:1025
+#: includes/admin/class-admin.php:1027
 #, php-format
 msgid ""
 "%1$s with the %2$s role now have the same access as the %3$s role. Their "
@@ -1626,64 +1626,64 @@ msgstr ""
 "取消勾选即可更改。"
 
 #. translators: %s: plugin name.
-#: includes/admin/class-admin.php:1062
+#: includes/admin/class-admin.php:1064
 #, php-format
 msgid "Thank you for building your community with %s."
 msgstr "感谢您使用%s打造社区。"
 
-#: includes/admin/class-admin.php:1169
+#: includes/admin/class-admin.php:1171
 msgid "Community emails"
 msgstr "社区邮件"
 
 #. translators: %s: product name shown in wp-admin (default "Jetonomy").
-#: includes/admin/class-admin.php:1173
+#: includes/admin/class-admin.php:1175
 #, php-format
 msgid "Pause all %s email notifications for this user."
 msgstr "暂停向该用户发送所有%s邮件通知。"
 
 #. translators: %s: product name shown in wp-admin (default "Jetonomy").
-#: includes/admin/class-admin.php:1175
+#: includes/admin/class-admin.php:1177
 #, php-format
 msgid ""
 "When enabled, the email verification reminder and other %s emails are "
 "suppressed. Web notifications are unaffected."
 msgstr "启用后，邮件验证提醒及其他%s邮件将不再发送。网页通知不受影响。"
 
-#: includes/admin/class-admin.php:1525
+#: includes/admin/class-admin.php:1527
 #: includes/api/class-spaces-controller.php:297
 msgid "Only site administrators can manage access rules here."
 msgstr "只有站点管理员可以在此管理访问规则。"
 
-#: includes/admin/class-admin.php:1526 includes/admin/views/space-edit.php:44
+#: includes/admin/class-admin.php:1528 includes/admin/views/space-edit.php:44
 msgid "Access Rules"
 msgstr "访问规则"
 
 #. translators: %s: where the link returns to - the configured space label, or a specific space title.
-#: includes/admin/class-admin.php:1531 includes/admin/views/space-edit.php:37
+#: includes/admin/class-admin.php:1533 includes/admin/views/space-edit.php:37
 #: includes/integrations/class-fluent-community.php:837
 #: templates/views/new-post.php:59 templates/views/new-post.php:105
 #, php-format
 msgid "Back to %s"
 msgstr "返回%s"
 
-#: includes/admin/class-admin.php:1538
+#: includes/admin/class-admin.php:1540
 msgid "Sorry, you are not allowed to access this page."
 msgstr "抱歉，您无权访问此页面。"
 
-#: includes/admin/class-admin.php:1666
+#: includes/admin/class-admin.php:1668
 msgid "Entries per page"
 msgstr "每页条目数"
 
-#: includes/admin/class-admin.php:1698 includes/admin/class-admin.php:1789
+#: includes/admin/class-admin.php:1700 includes/admin/class-admin.php:1791
 msgid "You do not have sufficient permissions to access this page."
 msgstr "您没有足够的权限访问此页面。"
 
-#: includes/admin/class-admin.php:1723
+#: includes/admin/class-admin.php:1725
 msgid "You do not have sufficient permissions to export activity."
 msgstr "您没有足够的权限导出活动记录。"
 
 #. translators: 1: reply label (e.g. "Reply"). 2: parent post title.
-#: includes/admin/class-admin.php:1847
+#: includes/admin/class-admin.php:1849
 #: includes/admin/class-revisions-list-table.php:310
 #, php-format
 msgid "%1$s to: %2$s"
@@ -1973,7 +1973,7 @@ msgstr "拖动排序"
 #: includes/admin/views/categories.php:218 includes/admin/views/content.php:245
 #: includes/admin/views/replies.php:247 includes/admin/views/spaces.php:303
 #: includes/admin/views/tags.php:154 templates/partials/reply-card.php:300
-#: templates/views/my-spaces.php:138 templates/views/single-post.php:816
+#: templates/views/my-spaces.php:140 templates/views/single-post.php:816
 #: templates/views/space-edit.php:62
 msgid "Edit"
 msgstr "编辑"
@@ -2113,7 +2113,7 @@ msgstr "（无标题）"
 #: includes/admin/views/moderation.php:501
 #: includes/api/class-moderation-controller.php:907
 #: includes/api/class-moderation-controller.php:919
-#: includes/class-abilities.php:2531 includes/class-author.php:77
+#: includes/class-abilities.php:2576 includes/class-author.php:77
 #: templates/partials/moderation/flag-card.php:69
 #: templates/views/edit-profile.php:288 templates/views/moderation.php:364
 #: templates/views/moderation.php:573
@@ -2458,7 +2458,7 @@ msgstr "快捷操作"
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
 #: includes/admin/views/dashboard.php:200
 #: includes/admin/views/setup-wizard.php:231
-#: includes/admin/views/spaces.php:147 includes/class-blocks.php:741
+#: includes/admin/views/spaces.php:147 includes/class-blocks.php:785
 #: includes/class-template-loader.php:1267
 #: includes/class-template-loader.php:1563 includes/functions.php:723
 #: includes/permissions/class-capabilities.php:356
@@ -3075,7 +3075,7 @@ msgstr "权限"
 
 #: includes/admin/views/settings.php:76 includes/admin/views/settings.php:936
 #: includes/admin/views/settings.php:958 includes/class-abilities.php:413
-#: includes/class-blocks.php:912 templates/views/edit-profile.php:200
+#: includes/class-blocks.php:956 templates/views/edit-profile.php:200
 #: templates/views/subscriptions.php:44
 msgid "Email"
 msgstr "电子邮件"
@@ -3120,7 +3120,7 @@ msgstr "社区基础 URL"
 msgid "Community Title"
 msgstr "社区标题"
 
-#: includes/admin/views/settings.php:165 includes/class-blocks.php:626
+#: includes/admin/views/settings.php:165 includes/class-blocks.php:670
 #: includes/class-nav-menus.php:96 includes/class-settings.php:905
 #: includes/class-template-loader.php:47 includes/functions.php:60
 #: includes/functions.php:81
@@ -4353,7 +4353,7 @@ msgstr ""
 
 #: includes/admin/views/settings.php:1276
 #: templates/partials/sidebar/trending.php:23
-#: templates/partials/sidebar/trending.php:25 assets/js/blocks-editor.js:123
+#: templates/partials/sidebar/trending.php:25 assets/js/blocks-editor.js:124
 msgid "Trending"
 msgstr "热门"
 
@@ -5177,7 +5177,7 @@ msgstr "版主"
 #: jetonomy.php:792 templates/partials/feed-card.php:56
 #: templates/partials/managed-by-card.php:23
 #: templates/partials/post-card.php:137 templates/partials/reply-card.php:139
-#: templates/views/my-spaces.php:103 templates/views/single-post.php:870
+#: templates/views/my-spaces.php:105 templates/views/single-post.php:870
 #: assets/js/admin-common.js:123
 msgid "Admin"
 msgstr "管理员"
@@ -6212,7 +6212,7 @@ msgstr[1] "刚刚已发送链接，请等待 %d 秒后再重新申请。"
 msgid "Confirmation link"
 msgstr "确认链接"
 
-#: includes/api/class-auth-controller.php:1054 includes/class-blocks.php:797
+#: includes/api/class-auth-controller.php:1054 includes/class-blocks.php:841
 msgid "Go to the community"
 msgstr "前往社区"
 
@@ -6276,24 +6276,24 @@ msgstr "请使用 ISO-8601 UTC 时间，例如 2026-12-21T04:30:36Z。"
 msgid "A valid user_id is required."
 msgstr "需要有效的 user_id。"
 
-#: includes/api/class-bookmarks-controller.php:107
+#: includes/api/class-bookmarks-controller.php:97
 msgid "A valid post_id is required."
 msgstr "需要有效的 post_id。"
 
 #. translators: %s: the singular Category label.
-#: includes/api/class-categories-controller.php:158
+#: includes/api/class-categories-controller.php:177
 #, php-format
 msgid "%s name is required."
 msgstr "%s名称为必填项。"
 
-#: includes/api/class-categories-controller.php:247
+#: includes/api/class-categories-controller.php:266
 #: includes/api/class-posts-controller.php:902
 #: includes/api/class-replies-controller.php:539
 #: includes/api/class-spaces-controller.php:899
 msgid "No fields provided for update."
 msgstr "未提供任何更新字段。"
 
-#: includes/api/class-categories-controller.php:310
+#: includes/api/class-categories-controller.php:329
 #: includes/api/class-spaces-controller.php:695
 #: includes/api/class-spaces-controller.php:875 assets/js/composer.js:391
 msgid "You do not have permission to upload images."
@@ -6449,7 +6449,7 @@ msgid ""
 msgstr "您已将其安排在同一时间发布。请在个人资料的“草稿”中查看。"
 
 #: includes/api/class-posts-controller.php:694
-#: includes/class-abilities.php:2261
+#: includes/class-abilities.php:2294
 msgid "Failed to create post."
 msgstr "帖子创建失败。"
 
@@ -7116,11 +7116,24 @@ msgstr ""
 "社区是否已完成设置：每个步骤（地址与默认空间类型、固定链接、首个空间、设置完"
 "成）及缺失项和修复位置。"
 
-#: includes/class-abilities.php:643
+#: includes/class-abilities.php:644
+msgid "Get Community Totals"
+msgstr "获取社区总数"
+
+#: includes/class-abilities.php:645
+msgid ""
+"How big the community is, the same numbers as the Jetonomy dashboard: active "
+"spaces, published discussions and replies, discussions started today, "
+"reports waiting for review, and members."
+msgstr ""
+"社区规模，与 Jetonomy 仪表盘中的数字相同：活跃空间、已发布的讨论和回复、今日"
+"发起的讨论、待审核的举报以及成员数。"
+
+#: includes/class-abilities.php:676
 msgid "Run Community Setup"
 msgstr "运行社区设置"
 
-#: includes/class-abilities.php:644
+#: includes/class-abilities.php:677
 msgid ""
 "Do what the setup wizard does for whatever is still missing: save the "
 "address and default space type, create a first category and space with you "
@@ -7134,50 +7147,50 @@ msgstr ""
 "替换站长已保存的值（这些会在 kept 中返回），也从不更改固定链接设置。dry_run "
 "仅给出答案而不保存。"
 
-#: includes/class-abilities.php:651
+#: includes/class-abilities.php:684
 msgid "Community address, used only when none is saved. Default community."
 msgstr "社区地址，仅在未保存时使用。默认 community。"
 
-#: includes/class-abilities.php:658
+#: includes/class-abilities.php:691
 msgid "Default space type, used only when none is saved. Default forum."
 msgstr "默认空间类型，仅在未保存时使用。默认 forum。"
 
-#: includes/class-abilities.php:664
+#: includes/class-abilities.php:697
 msgid ""
 "First category, used only when the community has no space. Default General."
 msgstr "首个分类，仅在社区没有任何空间时使用。默认 通用。"
 
-#: includes/class-abilities.php:670
+#: includes/class-abilities.php:703
 msgid ""
 "First space, used only when the community has no space. Default Community "
 "Discussion."
 msgstr "首个空间，仅在社区没有任何空间时使用。默认 社区讨论。"
 
-#: includes/class-abilities.php:673
+#: includes/class-abilities.php:706
 msgid ""
 "Description of the first space, used only when the community has no space."
 msgstr "首个空间的描述，仅在社区没有任何空间时使用。"
 
-#: includes/class-abilities.php:678
+#: includes/class-abilities.php:711
 msgid "Answer what would change, without saving."
 msgstr "回答将会发生的变更，但不保存。"
 
-#: includes/class-abilities.php:760
+#: includes/class-abilities.php:793
 msgid "Get Sample Content State"
 msgstr "获取示例内容状态"
 
-#: includes/class-abilities.php:761
+#: includes/class-abilities.php:794
 msgid ""
 "Whether the sample community is on this site, with how many members, "
 "categories, spaces, topics and replies it added."
 msgstr ""
 "示例社区是否已添加到本站，以及已添加的成员、分类、空间、主题和回复数量。"
 
-#: includes/class-abilities.php:781
+#: includes/class-abilities.php:814
 msgid "Add Sample Content"
 msgstr "添加示例内容"
 
-#: includes/class-abilities.php:782
+#: includes/class-abilities.php:815
 msgid ""
 "Add the sample community: members with profiles, categories, spaces, topics "
 "and replies, dated over the last 90 days, with no email sent. It is one "
@@ -7190,15 +7203,15 @@ msgstr ""
 "例社区，则不再添加。若社区已有自己的空间或主题，除非 force 为 true，否则会拒"
 "绝执行。dry_run 仅说明将会发生的情况。"
 
-#: includes/class-abilities.php:790
+#: includes/class-abilities.php:823
 msgid "Add it beside the community's own content. Ask the site owner first."
 msgstr "与社区现有内容并存添加。请先征得站长同意。"
 
-#: includes/class-abilities.php:793
+#: includes/class-abilities.php:826
 msgid "Answer what would be added, without adding it."
 msgstr "回答将添加的内容，但不实际添加。"
 
-#: includes/class-abilities.php:800
+#: includes/class-abilities.php:833
 msgid ""
 "Shared Central Command input. Jetonomy adds one fixed set, so this is not "
 "used; the answer's notes say so."
@@ -7206,14 +7219,14 @@ msgstr ""
 "Central Command 共享输入。Jetonomy 只添加一组固定内容，因此不使用此项；回答中"
 "的 notes 会说明这一点。"
 
-#: includes/class-abilities.php:804
+#: includes/class-abilities.php:837
 msgid ""
 "Shared Central Command input. Not used by Jetonomy; the answer's notes say "
 "so."
 msgstr ""
 "Central Command 共享输入。Jetonomy 不使用此项；回答中的 notes 会说明这一点。"
 
-#: includes/class-abilities.php:808
+#: includes/class-abilities.php:841
 msgid ""
 "Shared Central Command input: member ids to use. Not used by Jetonomy, which "
 "adds its own sample members; the answer's notes say so."
@@ -7221,13 +7234,13 @@ msgstr ""
 "Central Command 共享输入：要使用的成员 ID。Jetonomy 不使用此项，它会添加自己"
 "的示例成员；回答中的 notes 会说明这一点。"
 
-#: includes/class-abilities.php:813
+#: includes/class-abilities.php:846
 msgid ""
 "Shared Central Command input. Not used: the sample content is dated over the "
 "last 90 days."
 msgstr "Central Command 共享输入。未使用：示例内容的日期分布在过去 90 天内。"
 
-#: includes/class-abilities.php:817
+#: includes/class-abilities.php:850
 msgid ""
 "Shared Central Command input for multi-step seeding. Jetonomy finishes in "
 "one step, so leave it empty."
@@ -7235,18 +7248,18 @@ msgstr ""
 "Central Command 共享输入，用于多步骤填充数据。Jetonomy 一步完成，因此请留空。"
 
 #. translators: %s: input names.
-#: includes/class-abilities.php:844
+#: includes/class-abilities.php:877
 #, php-format
 msgid "Jetonomy adds one fixed sample community, so it did not use: %s."
 msgstr "Jetonomy 只添加一个固定的示例社区，因此未使用：%s。"
 
-#: includes/class-abilities.php:848
+#: includes/class-abilities.php:881
 msgid ""
 "Already seeded: the sample community is on this site. Remove it first to add "
 "it again."
 msgstr "已添加：示例社区已在本站。如需再次添加，请先将其删除。"
 
-#: includes/class-abilities.php:852
+#: includes/class-abilities.php:885
 msgid ""
 "This community already has spaces or topics of its own. Send force: true to "
 "add the sample content beside them, after asking the site owner."
@@ -7254,15 +7267,15 @@ msgstr ""
 "此社区已有自己的空间或主题。请发送 force: true，以便在征得站长同意后将示例内"
 "容与之并存添加。"
 
-#: includes/class-abilities.php:856
+#: includes/class-abilities.php:889
 msgid "Would add the sample community."
 msgstr "将添加示例社区。"
 
-#: includes/class-abilities.php:889
+#: includes/class-abilities.php:922
 msgid "Remove Sample Content"
 msgstr "删除示例内容"
 
-#: includes/class-abilities.php:890
+#: includes/class-abilities.php:923
 msgid ""
 "Remove only what seed-demo added. It refuses while the site's own members "
 "have posted inside a sample space, so their posts are never removed; the "
@@ -7272,7 +7285,7 @@ msgstr ""
 "确保其帖子不会被删除；管理工具页面可在获得站长同意后删除这些内容。"
 
 #. translators: 1: number of posts. 2: plural space label, lowercase (e.g. spaces).
-#: includes/class-abilities.php:907
+#: includes/class-abilities.php:940
 #, php-format
 msgid ""
 "%1$s post by the site's own members is inside the sample %2$s, so nothing "
@@ -7289,11 +7302,11 @@ msgstr[1] ""
 "示例%2$s中有 %1$s 篇站点原有成员发布的帖子，因此未删除任何内容。站长同意后，"
 "管理工具页面可连同这些帖子一并删除示例内容。"
 
-#: includes/class-abilities.php:937
+#: includes/class-abilities.php:970
 msgid "Update Community Settings"
 msgstr "更新社区设置"
 
-#: includes/class-abilities.php:938
+#: includes/class-abilities.php:971
 msgid ""
 "Change some settings through the settings screen's own checks. Answers the "
 "old and new value of each key sent. All or nothing: one refused value "
@@ -7308,121 +7321,121 @@ msgstr ""
 "外部服务，或之后删除内容）。发回未更改的遮蔽机密值即可保留它；发送空机密值则"
 "将其删除。"
 
-#: includes/class-abilities.php:945
+#: includes/class-abilities.php:978
 msgid "Setting key => new value. Only keys get-settings lists; at most 50."
 msgstr "设置键 => 新值。仅限 get-settings 列出的键，最多 50 个。"
 
-#: includes/class-abilities.php:954
+#: includes/class-abilities.php:987
 msgid "Check and answer what would be saved, without saving."
 msgstr "检查并给出将保存的内容，但不保存。"
 
-#: includes/class-abilities.php:959
+#: includes/class-abilities.php:992
 msgid ""
 "Needed when a key in needs_confirm is changed. Ask the site owner first."
 msgstr "当 needs_confirm 中的键被更改时必需。请先征得站长同意。"
 
 #. translators: %s: comma-separated setting keys.
-#: includes/class-abilities.php:994
+#: includes/class-abilities.php:1027
 #, php-format
 msgid "These changes need confirm: true, so ask the site owner first: %s."
 msgstr "这些更改需要 confirm: true，因此请先询问网站所有者：%s。"
 
-#: includes/class-abilities.php:1068
+#: includes/class-abilities.php:1101
 msgid "Create Post"
 msgstr "创建话题"
 
-#: includes/class-abilities.php:1069
+#: includes/class-abilities.php:1102
 msgid ""
 "Create a new topic, question, or discussion post in a community space. "
 "Supports tags and auto-subscribes the author."
 msgstr "在社区版块中创建新话题、提问或讨论。支持标签，并自动为作者订阅。"
 
-#: includes/class-abilities.php:1157
+#: includes/class-abilities.php:1190
 msgid "Get Post"
 msgstr "获取话题"
 
-#: includes/class-abilities.php:1158
+#: includes/class-abilities.php:1191
 msgid ""
 "Retrieve a single forum post by ID, including its author, vote score, reply "
 "count, and metadata."
 msgstr "根据 ID 获取单个话题，包括作者、投票得分、回复数和元数据。"
 
-#: includes/class-abilities.php:1207
+#: includes/class-abilities.php:1240
 msgid "List Posts"
 msgstr "话题列表"
 
-#: includes/class-abilities.php:1208
+#: includes/class-abilities.php:1241
 msgid ""
 "List posts in a community space with pagination. Returns titles, authors, "
 "scores, and reply counts."
 msgstr "分页列出社区版块中的话题，返回标题、作者、得分和回复数。"
 
-#: includes/class-abilities.php:1259
+#: includes/class-abilities.php:1292
 msgid "Create Reply"
 msgstr "创建回复"
 
-#: includes/class-abilities.php:1260
+#: includes/class-abilities.php:1293
 msgid ""
 "Reply to an existing forum post. Supports threaded replies up to 3 levels "
 "via parent_id."
 msgstr "回复现有话题。通过 parent_id 支持最多 3 层的嵌套回复。"
 
-#: includes/class-abilities.php:1298 includes/class-abilities.php:2305
-#: includes/class-abilities.php:2363 includes/class-abilities.php:2973
+#: includes/class-abilities.php:1331 includes/class-abilities.php:2338
+#: includes/class-abilities.php:2396 includes/class-abilities.php:3018
 #: includes/moderation/class-moderation-service.php:1104
 msgid "Post not found."
 msgstr "未找到该话题。"
 
-#: includes/class-abilities.php:1329
+#: includes/class-abilities.php:1362
 msgid "List Replies"
 msgstr "回复列表"
 
-#: includes/class-abilities.php:1330
+#: includes/class-abilities.php:1363
 msgid ""
 "List replies for a forum post with pagination. Includes author info, vote "
 "scores, and thread structure."
 msgstr "分页列出话题的回复，包含作者信息、投票得分和回复层级结构。"
 
-#: includes/class-abilities.php:1383
+#: includes/class-abilities.php:1416
 msgid "Vote on Content"
 msgstr "为内容投票"
 
-#: includes/class-abilities.php:1384
+#: includes/class-abilities.php:1417
 msgid ""
 "Upvote or downvote a post or reply. Toggles if voting the same direction "
 "again."
 msgstr "对话题或回复投赞成票或反对票。再次向同一方向投票将取消该票。"
 
-#: includes/class-abilities.php:1427
+#: includes/class-abilities.php:1460
 msgid "Authentication required."
 msgstr "需要身份验证。"
 
-#: includes/class-abilities.php:1451
+#: includes/class-abilities.php:1484
 msgid "List Spaces"
 msgstr "版块列表"
 
-#: includes/class-abilities.php:1452
+#: includes/class-abilities.php:1485
 msgid ""
 "List all community spaces (forums, Q&A boards, idea boards) the current user "
 "can access, grouped by category."
 msgstr ""
 "按分类分组，列出当前用户可访问的所有社区版块（论坛、问答版块、创意版块）。"
 
-#: includes/class-abilities.php:1492
+#: includes/class-abilities.php:1525
 msgid "Get Space Details"
 msgstr "获取版块详情"
 
-#: includes/class-abilities.php:1493
+#: includes/class-abilities.php:1526
 msgid ""
 "Retrieve detailed information about a community space including description, "
 "rules, member count, and settings."
 msgstr "获取社区版块的详细信息，包括描述、规则、成员数和设置。"
 
-#: includes/class-abilities.php:1539
+#: includes/class-abilities.php:1572
 msgid "Join Space"
 msgstr "加入版块"
 
-#: includes/class-abilities.php:1540
+#: includes/class-abilities.php:1573
 msgid ""
 "Join a space as yourself. It follows the space's join policy: an open space "
 "joins at once, a space that approves members files a request and answers "
@@ -7431,67 +7444,67 @@ msgstr ""
 "以你自己的身份加入一个空间。它遵循该空间的加入策略：开放空间立即加入，需审核"
 "成员的空间会提交申请并返回 pending_approval，仅限邀请或隐藏的空间则拒绝加入。"
 
-#: includes/class-abilities.php:1584
+#: includes/class-abilities.php:1617
 msgid "List Space Members"
 msgstr "版块成员列表"
 
-#: includes/class-abilities.php:1585
+#: includes/class-abilities.php:1618
 msgid ""
 "List members of a community space with their roles, trust levels, and "
 "reputation."
 msgstr "列出社区版块的成员及其角色、信任等级和声望。"
 
-#: includes/class-abilities.php:1629
+#: includes/class-abilities.php:1662
 msgid "Create Space"
 msgstr "创建版块"
 
-#: includes/class-abilities.php:1630
+#: includes/class-abilities.php:1663
 msgid "Create a new community space (forum, Q&A, ideas, or social)."
 msgstr "创建一个新的社区空间（论坛、问答、创意或社交）。"
 
-#: includes/class-abilities.php:1700
+#: includes/class-abilities.php:1733
 msgid "Get User Profile"
 msgstr "获取用户个人资料"
 
-#: includes/class-abilities.php:1701
+#: includes/class-abilities.php:1734
 msgid ""
 "Retrieve a community member's profile including bio, trust level, "
 "reputation, post/reply counts, and badges."
 msgstr "获取社区成员的个人资料，包括简介、信任等级、声望、话题/回复数和徽章。"
 
-#: includes/class-abilities.php:1745
+#: includes/class-abilities.php:1778
 msgid "List Notifications"
 msgstr "通知列表"
 
-#: includes/class-abilities.php:1746
+#: includes/class-abilities.php:1779
 msgid ""
 "List the current user's community notifications (replies, mentions, votes, "
 "badges) with read/unread status."
 msgstr "列出当前用户的社区通知（回复、提及、投票、徽章）及其已读/未读状态。"
 
-#: includes/class-abilities.php:1788
+#: includes/class-abilities.php:1821
 msgid "Mark Notifications Read"
 msgstr "将通知标为已读"
 
-#: includes/class-abilities.php:1789
+#: includes/class-abilities.php:1822
 msgid "Mark one or all of the current user's notifications as read."
 msgstr "将当前用户的一条或全部通知标为已读。"
 
-#: includes/class-abilities.php:1829
+#: includes/class-abilities.php:1862
 msgid "Get Activity Feed"
 msgstr "获取动态流"
 
-#: includes/class-abilities.php:1830
+#: includes/class-abilities.php:1863
 msgid ""
 "Retrieve the community activity feed showing recent posts, replies, votes, "
 "and other events."
 msgstr "获取社区动态流，显示最近的话题、回复、投票及其他事件。"
 
-#: includes/class-abilities.php:1888
+#: includes/class-abilities.php:1921
 msgid "Flag Content"
 msgstr "举报内容"
 
-#: includes/class-abilities.php:1889
+#: includes/class-abilities.php:1922
 msgid ""
 "Report a post, reply or member for moderator review. Provide a reason (spam, "
 "offensive, off_topic, harassment, other)."
@@ -7499,35 +7512,35 @@ msgstr ""
 "向版主举报话题、回复或成员以供审核。请提供原因（spam、offensive、off_topic、"
 "harassment、other）。"
 
-#: includes/class-abilities.php:1950
+#: includes/class-abilities.php:1983
 msgid "Approve Content"
 msgstr "批准内容"
 
-#: includes/class-abilities.php:1951
+#: includes/class-abilities.php:1984
 msgid "Approve a held or flagged topic or reply, so members can see it again."
 msgstr "批准被暂存或标记的话题或回复，使成员能够再次看到。"
 
-#: includes/class-abilities.php:1996
+#: includes/class-abilities.php:2029
 msgid "Remove Content"
 msgstr "删除内容"
 
-#: includes/class-abilities.php:1997
+#: includes/class-abilities.php:2030
 msgid "Move a topic or reply to the trash or mark it as spam. Needs confirm."
 msgstr "将话题或回复移入回收站或标记为垃圾内容。需要确认。"
 
-#: includes/class-abilities.php:2049
+#: includes/class-abilities.php:2082
 msgid "List Pending Flags"
 msgstr "待处理举报列表"
 
-#: includes/class-abilities.php:2050
+#: includes/class-abilities.php:2083
 msgid "List all pending content flags awaiting moderator review."
 msgstr "列出所有等待版主审核的待处理内容标记。"
 
-#: includes/class-abilities.php:2098
+#: includes/class-abilities.php:2131
 msgid "Search Community"
 msgstr "搜索社区"
 
-#: includes/class-abilities.php:2099
+#: includes/class-abilities.php:2132
 msgid ""
 "Full-text search across posts, spaces, and tags. Supports filtering by type "
 "(posts, spaces, tags, all) and returns ranked results."
@@ -7535,15 +7548,15 @@ msgstr ""
 "在话题、版块和标签中进行全文搜索。支持按类型（话题、版块、标签、全部）筛选，"
 "并返回按相关度排序的结果。"
 
-#: includes/class-abilities.php:2582
+#: includes/class-abilities.php:2627
 msgid "Failed to create space."
 msgstr "创建版块失败。"
 
-#: includes/class-abilities.php:2859
+#: includes/class-abilities.php:2904
 msgid "Rows to return. Default 10, at most 100."
 msgstr "要返回的行数。默认 10，最多 100。"
 
-#: includes/class-abilities.php:2872
+#: includes/class-abilities.php:2917
 msgid "Rows to skip. For the next page send next_cursor from the last answer."
 msgstr "要跳过的行数。若要获取下一页，请发送上一次响应中的 next_cursor。"
 
@@ -7553,7 +7566,7 @@ msgstr "打开社区首页"
 
 #. translators: %s: the plural space label the site owner configured (e.g. spaces, groups).
 #: includes/class-admin-bar.php:71 templates/partials/empty-state.php:60
-#: templates/partials/header.php:342 templates/views/my-spaces.php:80
+#: templates/partials/header.php:342 templates/views/my-spaces.php:82
 #: templates/views/search.php:416
 #, php-format
 msgid "Browse %s"
@@ -7563,7 +7576,7 @@ msgstr "浏览%s"
 msgid "My notifications"
 msgstr "我的通知"
 
-#: includes/class-admin-bar.php:90 includes/class-blocks.php:798
+#: includes/class-admin-bar.php:90 includes/class-blocks.php:842
 #: templates/partials/header.php:306
 msgid "My profile"
 msgstr "我的个人资料"
@@ -7598,59 +7611,59 @@ msgstr "社区头像"
 msgid "Remove this custom avatar (falls back to Gravatar)"
 msgstr "移除此自定义头像（将改用 Gravatar）"
 
-#: includes/class-blocks.php:176 assets/js/blocks-editor.js:93
+#: includes/class-blocks.php:180 assets/js/blocks-editor.js:93
 msgid "Forum Feed"
 msgstr "论坛动态"
 
-#: includes/class-blocks.php:177
+#: includes/class-blocks.php:181
 msgid ""
 "Display recent forum discussions. Optionally scope to a single space with a "
 "header."
 msgstr "显示最近的论坛讨论。可选择限定为单个版块并显示标题。"
 
-#: includes/class-blocks.php:213
+#: includes/class-blocks.php:217
 msgid "Trending Topics"
 msgstr "热门话题"
 
-#: includes/class-blocks.php:214
+#: includes/class-blocks.php:218
 msgid ""
 "Display trending forum topics ranked by recent engagement (votes + replies "
 "over the last 7 days)."
 msgstr "显示按近期互动（最近 7 天的投票与回复）排名的热门论坛话题。"
 
-#: includes/class-blocks.php:238 assets/js/blocks-editor.js:144
+#: includes/class-blocks.php:246 assets/js/blocks-editor.js:145
 msgid "Space List"
 msgstr "版块列表"
 
-#: includes/class-blocks.php:239
+#: includes/class-blocks.php:247
 msgid "Display forum spaces as a grid."
 msgstr "以网格形式显示论坛版块。"
 
-#: includes/class-blocks.php:264 includes/class-nav-menus.php:122
-#: includes/seo/class-schema-markup.php:513 templates/partials/header.php:85
-#: templates/partials/header.php:87 templates/partials/header.php:309
-#: templates/views/leaderboard.php:64 templates/views/leaderboard.php:76
-#: assets/js/blocks-editor.js:167
+#: includes/class-blocks.php:280 includes/class-blocks.php:514
+#: includes/class-nav-menus.php:122 includes/seo/class-schema-markup.php:513
+#: templates/partials/header.php:85 templates/partials/header.php:87
+#: templates/partials/header.php:309 templates/views/leaderboard.php:64
+#: templates/views/leaderboard.php:76 assets/js/blocks-editor.js:169
 msgid "Leaderboard"
 msgstr "排行榜"
 
-#: includes/class-blocks.php:265
+#: includes/class-blocks.php:281
 msgid "Display top community members by reputation."
 msgstr "按声望显示社区排名靠前的成员。"
 
-#: includes/class-blocks.php:301
+#: includes/class-blocks.php:317
 msgid "Jetonomy Navigation"
 msgstr "Jetonomy 导航"
 
-#: includes/class-blocks.php:302
+#: includes/class-blocks.php:318
 msgid "Sidebar navigation for categories and spaces, permission-aware."
 msgstr "用于分类和版块的侧边栏导航，会根据权限显示。"
 
-#: includes/class-blocks.php:322
+#: includes/class-blocks.php:338
 msgid "Jetonomy User Panel"
 msgstr "Jetonomy 用户面板"
 
-#: includes/class-blocks.php:323
+#: includes/class-blocks.php:339
 msgid ""
 "Logged-in profile card for the sidebar: avatar, notifications, profile, and "
 "logout. Empty for logged-out viewers."
@@ -7658,11 +7671,11 @@ msgstr ""
 "侧边栏中的已登录用户资料卡：头像、通知、个人资料及退出登录。未登录的访客看不"
 "到内容。"
 
-#: includes/class-blocks.php:347
+#: includes/class-blocks.php:363
 msgid "Jetonomy Login"
 msgstr "Jetonomy 登录"
 
-#: includes/class-blocks.php:348
+#: includes/class-blocks.php:364
 msgid ""
 "Login and register form. Signed-in viewers see a greeting with links to the "
 "community, their profile and log out; in the sidebar it renders empty."
@@ -7670,11 +7683,11 @@ msgstr ""
 "登录和注册表单。已登录的访客会看到问候语，以及指向社区、个人资料和退出登录的"
 "链接；在侧边栏中则不显示内容。"
 
-#: includes/class-blocks.php:373
+#: includes/class-blocks.php:389
 msgid "Jetonomy Compose Topic"
 msgstr "Jetonomy 发布话题"
 
-#: includes/class-blocks.php:374
+#: includes/class-blocks.php:390
 msgid ""
 "Let signed-in members start a new topic from any page. Fixed-space mode or "
 "member-only picker."
@@ -7683,50 +7696,50 @@ msgstr ""
 "块。"
 
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
-#: includes/class-blocks.php:396
+#: includes/class-blocks.php:415
 #: includes/integrations/class-fluent-community.php:903
 #, php-format
 msgid "Recent %s"
 msgstr "最近的%s"
 
 #. translators: %s: plural topic label the site owner configured.
-#: includes/class-blocks.php:426
+#: includes/class-blocks.php:445
 #, php-format
 msgid "Trending %s"
 msgstr "热门%s"
 
 #. translators: 1: space title, 2: plural topic label.
-#: includes/class-blocks.php:448
+#: includes/class-blocks.php:467
 #, php-format
 msgid "%1$s · %2$s"
 msgstr "%1$s · %2$s"
 
-#: includes/class-blocks.php:457
+#: includes/class-blocks.php:486
 msgid "View all"
 msgstr "查看全部"
 
 #. translators: %s: user display name
-#: includes/class-blocks.php:695
+#: includes/class-blocks.php:739
 #, php-format
 msgid "Hi, %s"
 msgstr "你好，%s"
 
 #. translators: %d: trust level number (0-5).
-#: includes/class-blocks.php:707
+#: includes/class-blocks.php:751
 #, php-format
 msgid "Trust Level %d"
 msgstr "信任等级 %d"
 
-#: includes/class-blocks.php:717
+#: includes/class-blocks.php:761
 msgid "Account"
 msgstr "账户"
 
-#: includes/class-blocks.php:719 includes/class-nav-menus.php:135
+#: includes/class-blocks.php:763 includes/class-nav-menus.php:135
 #: templates/partials/header.php:90 templates/partials/header.php:92
 msgid "My Profile"
 msgstr "我的个人资料"
 
-#: includes/class-blocks.php:722 includes/class-nav-menus.php:127
+#: includes/class-blocks.php:766 includes/class-nav-menus.php:127
 #: includes/class-template-loader.php:1251
 #: includes/class-template-loader.php:1524 templates/partials/header.php:119
 #: templates/partials/header.php:127 templates/views/edit-profile.php:54
@@ -7734,97 +7747,97 @@ msgstr "我的个人资料"
 msgid "Notifications"
 msgstr "通知"
 
-#: includes/class-blocks.php:729
+#: includes/class-blocks.php:773
 msgid "Messages"
 msgstr "消息"
 
-#: includes/class-blocks.php:733 includes/class-template-loader.php:1260
+#: includes/class-blocks.php:777 includes/class-template-loader.php:1260
 #: includes/class-template-loader.php:1546 templates/partials/header.php:335
-#: templates/partials/header.php:337 templates/views/my-spaces.php:51
-#: templates/views/my-spaces.php:63
+#: templates/partials/header.php:337 templates/views/my-spaces.php:53
+#: templates/views/my-spaces.php:65
 msgid "Memberships"
 msgstr "成员资格"
 
-#: includes/class-blocks.php:736 includes/class-template-loader.php:1263
+#: includes/class-blocks.php:780 includes/class-template-loader.php:1263
 #: includes/class-template-loader.php:1554 templates/views/subscriptions.php:92
 #: templates/views/subscriptions.php:103
 msgid "My Subscriptions"
 msgstr "我的订阅"
 
-#: includes/class-blocks.php:745 templates/views/edit-profile.php:38
+#: includes/class-blocks.php:789 templates/views/edit-profile.php:38
 #: templates/views/edit-profile.php:49 templates/views/user-profile.php:168
 msgid "Edit Profile"
 msgstr "编辑个人资料"
 
-#: includes/class-blocks.php:748 includes/class-blocks.php:799
+#: includes/class-blocks.php:792 includes/class-blocks.php:843
 msgid "Log out"
 msgstr "退出登录"
 
 #. translators: %s: the signed-in member's display name.
-#: includes/class-blocks.php:795
+#: includes/class-blocks.php:839
 #, php-format
 msgid "You are signed in as %s."
 msgstr "您已以 %s 的身份登录。"
 
-#: includes/class-blocks.php:807 includes/class-blocks.php:822
+#: includes/class-blocks.php:851 includes/class-blocks.php:866
 #: templates/partials/compose-topic-embed.php:52
 msgid "Join the conversation"
 msgstr "加入讨论"
 
-#: includes/class-blocks.php:810 includes/class-blocks.php:868
-#: includes/class-blocks.php:874 includes/class-blocks.php:898
+#: includes/class-blocks.php:854 includes/class-blocks.php:912
+#: includes/class-blocks.php:918 includes/class-blocks.php:942
 #: templates/views/home.php:76
 msgid "Log in"
 msgstr "登录"
 
-#: includes/class-blocks.php:811 includes/class-blocks.php:869
-#: includes/class-blocks.php:877 templates/views/space.php:107
+#: includes/class-blocks.php:855 includes/class-blocks.php:913
+#: includes/class-blocks.php:921 templates/views/space.php:107
 msgid "Register"
 msgstr "注册"
 
-#: includes/class-blocks.php:884 includes/class-blocks.php:955
+#: includes/class-blocks.php:928 includes/class-blocks.php:999
 msgid "Username or Email"
 msgstr "用户名或电子邮件"
 
-#: includes/class-blocks.php:888 includes/class-blocks.php:916
+#: includes/class-blocks.php:932 includes/class-blocks.php:960
 msgid "Password"
 msgstr "密码"
 
-#: includes/class-blocks.php:893
+#: includes/class-blocks.php:937
 msgid "Remember me"
 msgstr "记住我"
 
-#: includes/class-blocks.php:901
+#: includes/class-blocks.php:945
 msgid "Forgot password?"
 msgstr "忘记密码？"
 
-#: includes/class-blocks.php:908
+#: includes/class-blocks.php:952
 msgid "Username"
 msgstr "用户名"
 
-#: includes/class-blocks.php:933
+#: includes/class-blocks.php:977
 msgid "Website"
 msgstr "网站"
 
-#: includes/class-blocks.php:940
+#: includes/class-blocks.php:984
 msgid "Create account"
 msgstr "创建账户"
 
-#: includes/class-blocks.php:947
+#: includes/class-blocks.php:991
 msgid "No account yet? Ask an administrator for one."
 msgstr "还没有账号？请联系管理员获取。"
 
-#: includes/class-blocks.php:952
+#: includes/class-blocks.php:996
 msgid ""
 "Enter your username or email and we will send a reset link if an account "
 "matches."
 msgstr "请输入您的用户名或电子邮件，如果找到匹配的账户，我们将发送重置链接。"
 
-#: includes/class-blocks.php:961
+#: includes/class-blocks.php:1005
 msgid "Send reset link"
 msgstr "发送重置链接"
 
-#: includes/class-blocks.php:964
+#: includes/class-blocks.php:1008
 msgid "Back to login"
 msgstr "返回登录"
 
@@ -9193,38 +9206,42 @@ msgid "jetonomy_widget: unknown id \"%1$s\". Valid ids are %2$s."
 msgstr "jetonomy_widget：未知的 id“%1$s”。有效的 id 为 %2$s。"
 
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
-#: includes/class-shortcodes.php:268 includes/class-shortcodes.php:410
-#: includes/class-shortcodes.php:594 includes/functions.php:216
+#: includes/class-shortcodes.php:269 includes/class-shortcodes.php:418
+#: includes/class-shortcodes.php:604 includes/functions.php:216
 #: templates/views/single-post.php:1035 templates/views/space-members.php:406
-#: templates/views/space.php:549 templates/views/user-profile.php:391
+#: templates/views/space.php:550 templates/views/user-profile.php:391
 #: templates/views/user-profile.php:655
 #, php-format
 msgid "No %s yet."
 msgstr "暂无%s。"
 
 #. translators: %s: number of votes.
-#: includes/class-shortcodes.php:289 includes/class-shortcodes.php:361
+#: includes/class-shortcodes.php:293 includes/class-shortcodes.php:368
 #, php-format
 msgid "%s vote"
 msgid_plural "%s votes"
 msgstr[0] "%s 票"
 msgstr[1] "%s 票"
 
+#: includes/class-shortcodes.php:296 templates/partials/post-card.php:113
+msgid "Answered"
+msgstr "已回答"
+
 #. translators: %s: plural topic label, lowercase.
-#: includes/class-shortcodes.php:335
+#: includes/class-shortcodes.php:342
 #, php-format
 msgid "No trending %s yet. Check back soon."
 msgstr "暂无热门%s，请稍后再来看看。"
 
 #. translators: %s: reputation points.
-#: includes/class-shortcodes.php:474 includes/class-shortcodes.php:606
+#: includes/class-shortcodes.php:484 includes/class-shortcodes.php:616
 #, php-format
 msgid "%s rep"
 msgid_plural "%s rep"
 msgstr[0] "%s 声望"
 msgstr[1] "%s 声望"
 
-#: includes/class-shortcodes.php:490
+#: includes/class-shortcodes.php:500
 msgid ""
 "jetonomy_user_profile needs a user_id attribute when nobody is logged in, "
 "e.g. [jetonomy_user_profile user_id=\"1\"]."
@@ -9233,25 +9250,25 @@ msgstr ""
 "[jetonomy_user_profile user_id=\"1\"]。"
 
 #. translators: %d: the user ID that was passed.
-#: includes/class-shortcodes.php:502
+#: includes/class-shortcodes.php:512
 #, php-format
 msgid "jetonomy_user_profile: no user with ID %d."
 msgstr "jetonomy_user_profile：没有 ID 为 %d 的用户。"
 
 #. translators: %d: trust level number (0-5).
-#: includes/class-shortcodes.php:516 templates/views/user-profile.php:159
+#: includes/class-shortcodes.php:526 templates/views/user-profile.php:159
 #: templates/views/user-profile.php:293
 #, php-format
 msgid "Trust level %d"
 msgstr "信任等级 %d"
 
 #. translators: %s: the space slug or id that was passed.
-#: includes/class-shortcodes.php:569
+#: includes/class-shortcodes.php:579
 #, php-format
 msgid "jetonomy_space_members: no space matching \"%s\"."
 msgstr "jetonomy_space_members：没有与“%s”匹配的版块。"
 
-#: includes/class-shortcodes.php:579
+#: includes/class-shortcodes.php:589
 msgid ""
 "jetonomy_space_members needs a space_id attribute - the space slug or its "
 "numeric id, e.g. [jetonomy_space_members space_id=\"announcements\"]."
@@ -9260,13 +9277,13 @@ msgstr ""
 "[jetonomy_space_members space_id=\"announcements\"]。"
 
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
-#: includes/class-shortcodes.php:692 includes/class-template-loader.php:2075
+#: includes/class-shortcodes.php:702 includes/class-template-loader.php:2075
 #, php-format
 msgid "Choose the %s first."
 msgstr "请先选择%s。"
 
 #. translators: %s: the label of the item (the configured noun); "Post" is the verb.
-#: includes/class-shortcodes.php:698 includes/class-template-loader.php:301
+#: includes/class-shortcodes.php:708 includes/class-template-loader.php:301
 #: includes/class-template-loader.php:304
 #: templates/partials/compose-topic-embed.php:219
 #: templates/partials/composer.php:111 templates/views/new-post.php:125
@@ -9687,7 +9704,7 @@ msgstr "保存中..."
 msgid "Failed to save."
 msgstr "保存失败。"
 
-#: includes/class-template-loader.php:1946 includes/helpers.php:752
+#: includes/class-template-loader.php:1946 includes/helpers.php:753
 #: templates/partials/category-follow-button.php:39
 #: templates/partials/space-header.php:133 templates/views/single-post.php:492
 #: templates/views/single-post.php:600
@@ -9695,7 +9712,7 @@ msgid "Follow"
 msgstr "关注"
 
 #: includes/class-template-loader.php:1947
-#: includes/class-template-loader.php:1952 includes/helpers.php:752
+#: includes/class-template-loader.php:1952 includes/helpers.php:753
 #: templates/partials/category-follow-button.php:39
 #: templates/partials/space-header.php:133 templates/views/single-post.php:492
 #: templates/views/single-post.php:600
@@ -9703,7 +9720,7 @@ msgid "Following"
 msgstr "已关注"
 
 #. translators: %s: the name of what is followed: a space or category name, or the space label.
-#: includes/class-template-loader.php:1949 includes/helpers.php:721
+#: includes/class-template-loader.php:1949 includes/helpers.php:722
 #: templates/partials/category-follow-button.php:27
 #, php-format
 msgid "Following %s"
@@ -10276,42 +10293,7 @@ msgstr "全部"
 msgid "%s must be a full address starting with http:// or https://."
 msgstr "%s必须是以http://或https://开头的完整网址。"
 
-#. translators: %s: the plural reply label (e.g. Replies).
-#: includes/functions.php:2382
-#, php-format
-msgid "%s to what I started"
-msgstr "%s 到我发起的内容"
-
-#. translators: %s: the plural reply label (e.g. Replies).
-#: includes/functions.php:2384
-#, php-format
-msgid "%s to what I wrote"
-msgstr "%s 到我撰写的内容"
-
-#: includes/functions.php:2385
-msgid "@Mention"
-msgstr "@提及"
-
-#: includes/functions.php:2386
-msgid "Votes on what I started"
-msgstr "我发起内容的投票"
-
-#: includes/functions.php:2387 templates/views/single-post.php:991
-#: templates/views/single-post.php:994
-msgid "Accepted answer"
-msgstr "已采纳的回答"
-
-#: includes/functions.php:2388
-msgid "My idea roadmap status changed"
-msgstr "我的想法路线图状态已更改"
-
-#. translators: %s: singular space label, lowercase.
-#: includes/functions.php:2392
-#, php-format
-msgid "Answer to my request to join a %s"
-msgstr "对我申请加入%s的回复"
-
-#: includes/functions.php:2588
+#: includes/functions.php:2589
 msgid ""
 "The app is not available for this community. Ask the site owner, or use the "
 "website."
@@ -10335,19 +10317,19 @@ msgid "No %s here yet."
 msgstr "此处暂无 %s。"
 
 #. translators: %s: the name of the space or category being followed.
-#: includes/helpers.php:719 templates/partials/category-follow-button.php:25
+#: includes/helpers.php:720 templates/partials/category-follow-button.php:25
 #, php-format
 msgid "Follow %s"
 msgstr "关注 %s"
 
 #. translators: %s: space title.
-#: includes/helpers.php:750
+#: includes/helpers.php:751
 #, php-format
 msgid "Get notified about new activity in %s"
 msgstr "在 %s 中有新动态时通知我"
 
 #. translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces".
-#: includes/helpers.php:801 includes/integrations/class-buddypress.php:1069
+#: includes/helpers.php:802 includes/integrations/class-buddypress.php:1069
 #: includes/notifications/class-notifier.php:1954
 #: includes/notifications/class-notifier.php:1958
 #: templates/partials/feed-card.php:121 templates/partials/feed-card.php:131
@@ -10593,7 +10575,7 @@ msgstr "此论坛为私密论坛。"
 
 #. translators: %s: the compose action for this space type, e.g. "Ask a Question".
 #: includes/integrations/class-buddypress.php:1033
-#: templates/views/space.php:440
+#: templates/views/space.php:441
 #, php-format
 msgid "+ %s"
 msgstr "+ %s"
@@ -10855,7 +10837,7 @@ msgstr "Listora"
 msgid "Member-submitted directory listings."
 msgstr "成员提交的目录列表。"
 
-#: includes/integrations/class-companion-registry.php:134
+#: includes/integrations/class-companion-registry.php:133
 msgid ""
 "Sets up your site and fills it with sample people and content, then removes "
 "the samples in one click."
@@ -11580,12 +11562,12 @@ msgstr "标题过长。请将其控制在%s个字符以内。"
 msgid "The title cannot be empty."
 msgstr "标题不能为空。"
 
-#: includes/models/class-post.php:2433
+#: includes/models/class-post.php:2494
 msgid "Private. Make it public before merging it."
 msgstr "私密。合并前请先将其设为公开。"
 
 #. translators: %s: title of the topic that was merged in.
-#: includes/models/class-post.php:2506
+#: includes/models/class-post.php:2567
 #, php-format
 msgid "Merged from \"%s\":"
 msgstr "合并自“%s”："
@@ -11979,12 +11961,6 @@ msgstr "有人回复了你发起的话题。"
 #, php-format
 msgid "Someone responded to your %s."
 msgstr "有人回复了您的%s。"
-
-#. translators: %s: plural topic label.
-#: includes/notifications/class-community-notification-contract.php:209
-#, php-format
-msgid "Votes on your %s"
-msgstr "您的%s收到的投票"
 
 #. translators: %s: singular topic label.
 #: includes/notifications/class-community-notification-contract.php:211
@@ -13000,17 +12976,17 @@ msgid "Time period:"
 msgstr "时间范围："
 
 #: includes/widgets/class-leaderboard-widget.php:54
-#: templates/views/leaderboard.php:85 assets/js/blocks-editor.js:170
+#: templates/views/leaderboard.php:85 assets/js/blocks-editor.js:172
 msgid "All time"
 msgstr "全部时间"
 
 #: includes/widgets/class-leaderboard-widget.php:55
-#: templates/views/leaderboard.php:86 assets/js/blocks-editor.js:171
+#: templates/views/leaderboard.php:86 assets/js/blocks-editor.js:173
 msgid "This month"
 msgstr "本月"
 
 #: includes/widgets/class-leaderboard-widget.php:56
-#: templates/views/leaderboard.php:87 assets/js/blocks-editor.js:172
+#: templates/views/leaderboard.php:87 assets/js/blocks-editor.js:174
 msgid "This week"
 msgstr "本周"
 
@@ -13164,8 +13140,8 @@ msgid "Show %1$s in %2$s"
 msgstr "在%2$s中显示%1$s"
 
 #. translators: %s: a plural label the site owner configured (e.g. spaces, categories).
-#: templates/partials/category-chips.php:38 templates/views/space.php:363
-#: templates/views/space.php:367
+#: templates/partials/category-chips.php:38 templates/views/space.php:364
+#: templates/views/space.php:368
 #, php-format
 msgid "Sub-%s"
 msgstr "子%s"
@@ -13381,7 +13357,7 @@ msgstr "未找到"
 #: templates/partials/feed-card.php:57
 #: templates/partials/managed-by-card.php:24
 #: templates/partials/post-card.php:138 templates/partials/reply-card.php:140
-#: templates/views/my-spaces.php:103
+#: templates/views/my-spaces.php:105
 msgid "Mod"
 msgstr "版主"
 
@@ -13709,10 +13685,6 @@ msgstr "已关闭"
 #, php-format
 msgid "Scheduled: %s"
 msgstr "已计划：%s"
-
-#: templates/partials/post-card.php:113
-msgid "Answered"
-msgstr "已回答"
 
 #: templates/partials/post-card.php:115
 msgid "Needs answer"
@@ -14379,29 +14351,29 @@ msgid "Moderation queue pagination"
 msgstr "审核队列分页"
 
 #. translators: %s: the plural space label the site owner configured (e.g. spaces, groups).
-#: templates/views/my-spaces.php:67
+#: templates/views/my-spaces.php:69
 #, php-format
 msgid "%s you run, plus the ones you are part of."
 msgstr "您管理的和您参与的%s。"
 
 #. translators: %s: the plural space label the site owner configured (e.g. spaces, groups).
-#: templates/views/my-spaces.php:78
+#: templates/views/my-spaces.php:80
 #, php-format
 msgid "You are not in any %s yet."
 msgstr "您还没有加入任何%s。"
 
 #. translators: %s: the plural space label the site owner configured (e.g. spaces, groups).
-#: templates/views/my-spaces.php:98
+#: templates/views/my-spaces.php:100
 #, php-format
 msgid "%s you run"
 msgstr "你管理的%s"
 
-#: templates/views/my-spaces.php:143
+#: templates/views/my-spaces.php:145
 msgid "Mod queue"
 msgstr "审核队列"
 
 #. translators: %s: the plural space label the site owner configured (e.g. spaces, groups).
-#: templates/views/my-spaces.php:159
+#: templates/views/my-spaces.php:161
 #, php-format
 msgid "%s you are part of"
 msgstr "你所属的%s"
@@ -14889,6 +14861,10 @@ msgstr "最早"
 msgid "Best"
 msgstr "最佳"
 
+#: templates/views/single-post.php:991 templates/views/single-post.php:994
+msgid "Accepted answer"
+msgstr "已采纳的回答"
+
 #. translators: %s: plural reply label.
 #: templates/views/single-post.php:1034
 #, php-format
@@ -15296,82 +15272,82 @@ msgstr "给管理员的留言（可选）"
 msgid "Optional: why do you want to join?"
 msgstr "可选：您为何想要加入？"
 
-#: templates/views/space.php:403 templates/views/tag.php:97
+#: templates/views/space.php:404 templates/views/tag.php:97
 #: assets/js/blocks-editor.js:100
 msgid "Latest"
 msgstr "最新"
 
-#: templates/views/space.php:404 templates/views/tag.php:98
+#: templates/views/space.php:405 templates/views/tag.php:98
 msgid "Popular"
 msgstr "热门"
 
-#: templates/views/space.php:405
+#: templates/views/space.php:406
 msgid "Unanswered"
 msgstr "未解答"
 
-#: templates/views/space.php:451
+#: templates/views/space.php:452
 msgid "Log in to post"
 msgstr "登录后发帖"
 
-#: templates/views/space.php:496
+#: templates/views/space.php:497
 msgid "Community announcements"
 msgstr "社区公告"
 
 #. translators: %s: plural topic label.
-#: templates/views/space.php:536
+#: templates/views/space.php:537
 #, php-format
 msgid "No %s were posted here."
 msgstr "这里还没有发布任何%s。"
 
-#: templates/views/space.php:539
+#: templates/views/space.php:540
 msgid "Every question has an accepted answer."
 msgstr "每个问题都有已采纳的回答。"
 
 #. translators: 1: plural topic label; 2: plural reply label.
-#: templates/views/space.php:540
+#: templates/views/space.php:541
 #, php-format
 msgid "No %1$s without %2$s yet."
 msgstr "目前每个%1$s都有%2$s。"
 
-#: templates/views/space.php:544
+#: templates/views/space.php:545
 msgid "No questions yet."
 msgstr "暂无问题。"
 
-#: templates/views/space.php:545
+#: templates/views/space.php:546
 msgid "Nothing posted yet."
 msgstr "暂无内容。"
 
-#: templates/views/space.php:546
+#: templates/views/space.php:547
 msgid "No ideas yet."
 msgstr "暂无想法。"
 
-#: templates/views/space.php:553
+#: templates/views/space.php:554
 msgid "No questions yet. Ask the first one and get answers from the community."
 msgstr "暂无问题。抢先提问，获取社区解答。"
 
-#: templates/views/space.php:556
+#: templates/views/space.php:557
 msgid "Nothing posted yet. Share the first update."
 msgstr "暂无内容。抢先分享第一条动态。"
 
-#: templates/views/space.php:559
+#: templates/views/space.php:560
 msgid "No ideas yet. Suggest the first one and let the community vote."
 msgstr "暂无想法。抢先提出想法，让社区投票。"
 
 #. translators: %s: plural topic label.
-#: templates/views/space.php:563
+#: templates/views/space.php:564
 #, php-format
 msgid "No %s yet. Be the first to start a discussion!"
 msgstr "暂无%s。快来抢先发起讨论吧！"
 
-#: templates/views/space.php:567
+#: templates/views/space.php:568
 msgid "Ask a question"
 msgstr "提问"
 
-#: templates/views/space.php:568
+#: templates/views/space.php:569
 msgid "Share an update"
 msgstr "分享动态"
 
-#: templates/views/space.php:569
+#: templates/views/space.php:570
 msgid "Suggest an idea"
 msgstr "提出想法"
 
@@ -16017,12 +15993,12 @@ msgstr "已筛选至版块 #"
 msgid "Latest topics from all spaces"
 msgstr "来自所有版块的最新话题"
 
-#: assets/js/blocks-editor.js:94 assets/js/blocks-editor.js:124
-#: assets/js/blocks-editor.js:145 assets/js/blocks-editor.js:168
+#: assets/js/blocks-editor.js:94 assets/js/blocks-editor.js:125
+#: assets/js/blocks-editor.js:146 assets/js/blocks-editor.js:170
 msgid "Count"
 msgstr "数量"
 
-#: assets/js/blocks-editor.js:95 assets/js/blocks-editor.js:125
+#: assets/js/blocks-editor.js:95 assets/js/blocks-editor.js:126
 msgid "Space ID (0 = all)"
 msgstr "版块 ID（0 为全部）"
 
@@ -16030,124 +16006,138 @@ msgstr "版块 ID（0 为全部）"
 msgid "Top voted"
 msgstr "得票最高"
 
-#: assets/js/blocks-editor.js:105 assets/js/blocks-editor.js:127
+#: assets/js/blocks-editor.js:105
+msgid "Show author photos and answered topics"
+msgstr "显示作者照片和已回答的话题"
+
+#: assets/js/blocks-editor.js:106 assets/js/blocks-editor.js:128
+#: assets/js/blocks-editor.js:176
 msgid "Show header"
 msgstr "显示页眉"
 
-#: assets/js/blocks-editor.js:106 assets/js/blocks-editor.js:128
+#: assets/js/blocks-editor.js:107 assets/js/blocks-editor.js:129
+#: assets/js/blocks-editor.js:177
 msgid "Header title (optional)"
 msgstr "页眉标题（可选）"
 
-#: assets/js/blocks-editor.js:109
+#: assets/js/blocks-editor.js:110
 msgid "Jetonomy · Forum Feed"
 msgstr "Jetonomy · 论坛动态"
 
-#: assets/js/blocks-editor.js:120
+#: assets/js/blocks-editor.js:121
 msgid "day window"
 msgstr "天数范围"
 
-#: assets/js/blocks-editor.js:126
+#: assets/js/blocks-editor.js:127
 msgid "Window (days)"
 msgstr "时间范围（天）"
 
-#: assets/js/blocks-editor.js:131
+#: assets/js/blocks-editor.js:132
 msgid "Jetonomy · Trending Topics"
 msgstr "Jetonomy · 热门话题"
 
-#: assets/js/blocks-editor.js:146
+#: assets/js/blocks-editor.js:147
 msgid "Category ID (0 = all)"
 msgstr "分类 ID（0 = 全部）"
 
-#: assets/js/blocks-editor.js:150
+#: assets/js/blocks-editor.js:148
+msgid "Most columns (1 to 4)"
+msgstr "最多列数（1 到 4）"
+
+#: assets/js/blocks-editor.js:148
+msgid "Leave empty for as many as fit."
+msgstr "留空则显示可容纳的数量。"
+
+#: assets/js/blocks-editor.js:152
 msgid "Jetonomy · Space List"
 msgstr "Jetonomy · 版块列表"
 
-#: assets/js/blocks-editor.js:152
+#: assets/js/blocks-editor.js:154
 msgid "Filtered to category #"
 msgstr "筛选分类 #"
 
-#: assets/js/blocks-editor.js:153
+#: assets/js/blocks-editor.js:155
 msgid "All public spaces"
 msgstr "所有公开版块"
 
-#: assets/js/blocks-editor.js:169
+#: assets/js/blocks-editor.js:171
 msgid "Period"
 msgstr "时间段"
 
-#: assets/js/blocks-editor.js:176
+#: assets/js/blocks-editor.js:180
 msgid "Jetonomy · Leaderboard"
 msgstr "Jetonomy · 排行榜"
 
-#: assets/js/blocks-editor.js:176
+#: assets/js/blocks-editor.js:180
 msgid "Top members by reputation"
 msgstr "按声望排列的热门成员"
 
-#: assets/js/blocks-editor.js:189
+#: assets/js/blocks-editor.js:193
 msgid "Navigation"
 msgstr "导航"
 
-#: assets/js/blocks-editor.js:190
+#: assets/js/blocks-editor.js:194
 msgid "Show category headings"
 msgstr "显示分类标题"
 
-#: assets/js/blocks-editor.js:191
+#: assets/js/blocks-editor.js:195
 msgid "Collapsible sections"
 msgstr "可折叠分区"
 
-#: assets/js/blocks-editor.js:192
+#: assets/js/blocks-editor.js:196
 msgid "Show post counts"
 msgstr "显示帖子数"
 
-#: assets/js/blocks-editor.js:193
+#: assets/js/blocks-editor.js:197
 msgid "Hide empty categories"
 msgstr "隐藏空分类"
 
-#: assets/js/blocks-editor.js:194 assets/js/blocks-editor.js:212
-#: assets/js/blocks-editor.js:233
+#: assets/js/blocks-editor.js:198 assets/js/blocks-editor.js:216
+#: assets/js/blocks-editor.js:237
 msgid "Title (optional)"
 msgstr "标题（可选）"
 
-#: assets/js/blocks-editor.js:197
+#: assets/js/blocks-editor.js:201
 msgid "Jetonomy · Navigation"
 msgstr "Jetonomy · 导航"
 
-#: assets/js/blocks-editor.js:197
+#: assets/js/blocks-editor.js:201
 msgid "Categories → spaces tree, permission-aware"
 msgstr "分类 → 版块树，依权限显示"
 
-#: assets/js/blocks-editor.js:210
+#: assets/js/blocks-editor.js:214
 msgid "User Panel"
 msgstr "用户面板"
 
-#: assets/js/blocks-editor.js:215
+#: assets/js/blocks-editor.js:219
 msgid "Defaults to \"Hi, {display name}\"."
 msgstr "默认为“Hi, {display name}”。"
 
-#: assets/js/blocks-editor.js:219
+#: assets/js/blocks-editor.js:223
 msgid "Jetonomy · User Panel"
 msgstr "Jetonomy · 用户面板"
 
-#: assets/js/blocks-editor.js:219
+#: assets/js/blocks-editor.js:223
 msgid "Logged-in profile card. Empty for guests."
 msgstr "登录后显示的个人资料卡片。访客不显示。"
 
-#: assets/js/blocks-editor.js:232
+#: assets/js/blocks-editor.js:236
 msgid "Login"
 msgstr "登录"
 
-#: assets/js/blocks-editor.js:235
+#: assets/js/blocks-editor.js:239
 msgid "Show register tab"
 msgstr "显示注册标签页"
 
-#: assets/js/blocks-editor.js:238
+#: assets/js/blocks-editor.js:242
 msgid "Tab only appears if site allows new registrations."
 msgstr "仅当站点允许新用户注册时显示此标签页。"
 
-#: assets/js/blocks-editor.js:242
+#: assets/js/blocks-editor.js:246
 msgid "Jetonomy · Login"
 msgstr "Jetonomy · 登录"
 
-#: assets/js/blocks-editor.js:242
+#: assets/js/blocks-editor.js:246
 msgid "Quick login + register. Signed-in viewers see a greeting with links."
 msgstr "快速登录与注册。已登录用户会看到带链接的问候语。"
 
@@ -16444,6 +16434,41 @@ msgstr "6"
 msgctxt "Space size name"
 msgid "7"
 msgstr "7"
+
+#~ msgid "Your idea roadmap status changed"
+#~ msgstr "您的创意路线图状态已更改"
+
+#~ msgid "Posted where you follow"
+#~ msgstr "发布在你关注的位置"
+
+#, php-format
+#~ msgid "Vote on your %s"
+#~ msgstr "您的%s收到投票"
+
+#, php-format
+#~ msgid "Reaction on your %s"
+#~ msgstr "您的%s收到表情回应"
+
+#, php-format
+#~ msgid "%s to what I started"
+#~ msgstr "%s 到我发起的内容"
+
+#, php-format
+#~ msgid "%s to what I wrote"
+#~ msgstr "%s 到我撰写的内容"
+
+#~ msgid "@Mention"
+#~ msgstr "@提及"
+
+#~ msgid "Votes on what I started"
+#~ msgstr "我发起内容的投票"
+
+#~ msgid "My idea roadmap status changed"
+#~ msgstr "我的想法路线图状态已更改"
+
+#, php-format
+#~ msgid "Answer to my request to join a %s"
+#~ msgstr "对我申请加入%s的回复"
 
 #~ msgid "https://store.wbcomdesigns.com/jetonomy/"
 #~ msgstr "https://store.wbcomdesigns.com/jetonomy/"

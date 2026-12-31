@@ -64,6 +64,49 @@ class Users_Controller extends Base_Controller {
 						)
 					),
 					'args'                => $this->get_delete_account_args(),
+					'allow_paused'        => true,
+				),
+			)
+		);
+
+		// The member's own deletion (Account Deletion Standard): status, start (same as DELETE /users/me), cancel.
+		register_rest_route(
+			$this->namespace,
+			'/account/delete',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'get_account_deletion' ),
+					'permission_callback' => '__return_true',
+				),
+				array(
+					'methods'             => \WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'delete_account' ),
+					'permission_callback' => REST_Auth::auth_mutation(
+						'read',
+						array(
+							'allow_banned'     => true,
+							'allow_unverified' => true,
+						)
+					),
+					'args'                => $this->get_delete_account_args(),
+					'allow_paused'        => true,
+				),
+			)
+		);
+		register_rest_route(
+			$this->namespace,
+			'/account/delete/cancel',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'cancel_account_deletion' ),
+				'allow_paused'        => true,
+				'permission_callback' => REST_Auth::auth_mutation(
+					'read',
+					array(
+						'allow_banned'     => true,
+						'allow_unverified' => true,
+					)
 				),
 			)
 		);
@@ -259,7 +302,8 @@ class Users_Controller extends Base_Controller {
 		// Exclude blocked users in the query itself, not after the LIMIT — a
 		// post-fetch filter would trim the capped set of 10 down to fewer and the
 		// typeahead would show a short, uneven list. Loaded once here.
-		$blocked_ids = \Jetonomy\Models\BlockedUser::blocked_ids( get_current_user_id() );
+		// Members paused for deletion are not offered either (2.2.3); both branches below share this exclude list.
+		$blocked_ids = array_values( array_unique( array_merge( \Jetonomy\Models\BlockedUser::blocked_ids( get_current_user_id() ), \Jetonomy\Privacy::hidden_author_ids( get_current_user_id() ) ) ) );
 
 		$users = array();
 		if ( $space_id > 0 ) {
@@ -403,7 +447,7 @@ class Users_Controller extends Base_Controller {
 		$id = absint( $request->get_param( 'id' ) );
 
 		$wp_user = get_userdata( $id );
-		if ( ! $wp_user ) {
+		if ( ! $wp_user || in_array( $id, \Jetonomy\Privacy::hidden_author_ids( get_current_user_id() ), true ) ) {
 			return $this->not_found( 'User' );
 		}
 
@@ -687,14 +731,13 @@ class Users_Controller extends Base_Controller {
 	}
 
 	/**
-	 * DELETE /users/me — "Delete my account": files WordPress's own erasure request.
+	 * POST /account/delete (and DELETE /users/me, kept for app builds before 2.2.3) — "Delete my account".
 	 *
-	 * Apple Guideline 5.1.1(v) / GDPR Art. 17. Body: { password?: string, confirm: "DELETE" }. Since 2.2.2 this call
-	 * deletes nothing itself: it files (or reuses) the core remove_personal_data request and emails the member the
-	 * confirmation link. When they open it, Privacy::finish_account_deletion() queues every registered eraser and the
-	 * delete of the account, without waiting for the site owner (Apple requires app-started deletion to complete). Content
-	 * follows the site's eraser policy (anonymized to the "Deleted account" tombstone by default); the member's own
-	 * delete-content choice went with the immediate delete (owner decision, 2026-12-20).
+	 * Apple Guideline 5.1.1(v) / GDPR Art. 17. Body: { password } or { method: "email" } (a `confirm` from older apps is
+	 * ignored). A correct password files the core remove_personal_data request confirmed and pauses the account for the
+	 * wait at once; "email" sends the core confirmation link instead, and opening it starts the wait. Both are limited
+	 * per member. After the wait (default 7 days, Cancel deletion restores it) Jetonomy's delete job removes everything
+	 * they posted and the account (Account Deletion Standard, owner 2026-12-29). There is no choice on screen.
 	 *
 	 * @param WP_REST_Request $request
 	 * @return WP_REST_Response|WP_Error
@@ -716,7 +759,15 @@ class Users_Controller extends Base_Controller {
 			);
 		}
 
-		if ( ! self::check_rate_limit( 'delete_account', 5, HOUR_IN_SECONDS ) ) {
+		$wp_user = get_userdata( $user_id );
+		if ( ! $wp_user ) {
+			return $this->not_found( 'User' );
+		}
+
+		// "I don't know my password" (social sign-in, or forgotten): email the confirmation link; opening it starts the
+		// wait. Its own per-user limit, so link requests can't use up password tries or the other way round.
+		$by_email = 'email' === $request->get_param( 'method' );
+		if ( ! self::check_rate_limit( $by_email ? 'delete_account_email' : 'delete_account', $by_email ? 3 : 5, HOUR_IN_SECONDS, 'user:' . $user_id ) ) {
 			return new WP_Error(
 				'jetonomy_rate_limited',
 				__( 'Too many attempts. Please wait a while and try again.', 'jetonomy' ),
@@ -724,41 +775,31 @@ class Users_Controller extends Base_Controller {
 			);
 		}
 
-		$wp_user = get_userdata( $user_id );
-		if ( ! $wp_user ) {
-			return $this->not_found( 'User' );
-		}
-
-		// "Type DELETE to confirm" is the only guard available to accounts
-		// with no usable password (SSO / social login) and is always required.
-		$confirm = (string) $request->get_param( 'confirm' );
-		if ( ! hash_equals( 'DELETE', $confirm ) ) {
-			return new WP_Error(
-				'jetonomy_confirm_required',
-				__( 'Type DELETE to confirm you want to permanently delete your account.', 'jetonomy' ),
-				array( 'status' => 400 )
-			);
-		}
-
-		// SSO / social-login accounts are commonly provisioned with no usable
-		// WP password — an empty user_pass is the detectable signal. Those
-		// accounts rely on the confirm check above only; every other account
-		// must additionally prove the current password.
-		$has_password = '' !== (string) $wp_user->user_pass;
-		if ( $has_password ) {
+		// The password stops someone holding an unlocked phone or a copied app session. Counted above, before the check.
+		if ( ! $by_email ) {
 			$password = (string) $request->get_param( 'password' );
+			if ( '' === (string) $wp_user->user_pass ) {
+				return new WP_Error(
+					'jetonomy_bad_password',
+					__( 'Your account has no password. Choose "I don\'t know my password" and we\'ll email you a link to confirm.', 'jetonomy' ),
+					array( 'status' => 403 )
+				);
+			}
 			if ( '' === $password || ! wp_check_password( $password, $wp_user->user_pass, $user_id ) ) {
 				return new WP_Error(
 					'jetonomy_bad_password',
-					__( 'That password is incorrect.', 'jetonomy' ),
+					__( 'That password is incorrect. If you don\'t know it, choose "I don\'t know my password".', 'jetonomy' ),
 					array( 'status' => 403 )
 				);
 			}
 		}
 
-		// WordPress's own erasure request: the member confirms from the email, and the account is erased and deleted
-		// then (Privacy::finish_account_deletion). Nothing is deleted by this call (owner, 2026-12-20).
-		$filed = \Jetonomy\Privacy::request_account_deletion( $wp_user );
+		// WordPress's own erasure request, confirmed now (password) or by the emailed link. The account is then paused
+		// for the wait and deleted with everything they posted (Privacy::start_wait). Nothing is deleted by this call.
+		$filed = \Jetonomy\Privacy::request_account_deletion( $wp_user, ! $by_email );
+		if ( is_wp_error( $filed ) && 'jetonomy_delete_use_password' === $filed->get_error_code() ) {
+			return $filed;
+		}
 		if ( is_wp_error( $filed ) ) {
 			// The request is kept when only the email failed, so trying again resends it.
 			$mail = 'privacy_email_error' === $filed->get_error_code();
@@ -770,22 +811,64 @@ class Users_Controller extends Base_Controller {
 				array( 'status' => 500 )
 			);
 		}
+		return new WP_REST_Response( $this->deletion_payload( $filed ), 200 );
+	}
 
-		$completed = 'request-completed' === $filed['status'];
-		$running   = 'request-confirmed' === $filed['status'];
-		return new WP_REST_Response(
-			array(
-				'deleted'    => $completed,
-				'requested'  => true,
-				'status'     => $filed['status'],
-				'request_id' => $filed['request_id'],
-				'message'    => $completed
-					? __( 'Your account has been deleted.', 'jetonomy' )
-					: ( $running
-						? __( 'You already confirmed. Your account and your data are being deleted. This can take a few minutes.', 'jetonomy' )
-						: __( 'We sent a confirmation link to your email address. When you open it, your account and your data are deleted. This can take a few minutes.', 'jetonomy' ) ),
-			),
-			200
+	/**
+	 * GET /account/delete — where the signed-in member's own deletion stands, for the app's Settings.
+	 */
+	public function get_account_deletion(): WP_REST_Response|WP_Error {
+		$user_id = $this->require_auth();
+		if ( is_wp_error( $user_id ) ) {
+			return $user_id;
+		}
+		$response = new WP_REST_Response( $this->deletion_payload( \Jetonomy\Privacy::deletion_status( $user_id ) ), 200 );
+		$response->header( 'Cache-Control', 'private, no-cache' );
+		return $response;
+	}
+
+	/**
+	 * POST /account/delete/cancel — Cancel deletion: unpauses the account and withdraws the request, before the
+	 * deleting starts.
+	 */
+	public function cancel_account_deletion(): WP_REST_Response|WP_Error {
+		$user_id = $this->require_auth();
+		if ( is_wp_error( $user_id ) ) {
+			return $user_id;
+		}
+		$done = \Jetonomy\Privacy::cancel_account_deletion( $user_id );
+		if ( is_wp_error( $done ) ) {
+			return $done;
+		}
+		$data            = $this->deletion_payload( \Jetonomy\Privacy::deletion_status( $user_id ) );
+		$data['message'] = __( 'Deletion cancelled. Your account is back to normal.', 'jetonomy' );
+		return new WP_REST_Response( $data, 200 );
+	}
+
+	/**
+	 * The member-facing shape of Privacy::deletion_status(), with the site's own words.
+	 *
+	 * @param array{status:string,request_id:int,delete_after:int,can_cancel:bool} $state Status.
+	 */
+	private function deletion_payload( array $state ): array {
+		$after   = (int) $state['delete_after'];
+		$message = '';
+		if ( 'pending' === $state['status'] ) {
+			$message = __( 'We sent a confirmation link to your email address. Open it to confirm. Nothing is deleted until then.', 'jetonomy' ) . ' ' . \Jetonomy\Privacy::wait_notice( 0 );
+		} elseif ( 'scheduled' === $state['status'] ) {
+			$message = \Jetonomy\Privacy::wait_notice( $after );
+		} elseif ( 'deleting' === $state['status'] ) {
+			$message = __( 'Your account and everything you posted are being deleted. This can take a few minutes.', 'jetonomy' );
+		}
+		return array(
+			'status'             => $state['status'],
+			'requested'          => 'none' !== $state['status'],
+			'deleted'            => false,
+			'request_id'         => (int) $state['request_id'],
+			'delete_after'       => $after ? gmdate( 'Y-m-d\TH:i:s\Z', $after ) : null,
+			'delete_after_label' => $after ? \Jetonomy\date_label( gmdate( 'Y-m-d H:i:s', $after ) ) : '',
+			'can_cancel'         => (bool) $state['can_cancel'],
+			'message'            => $message,
 		);
 	}
 
@@ -798,9 +881,10 @@ class Users_Controller extends Base_Controller {
 				'type'     => 'string',
 				'required' => false,
 			),
-			'confirm'  => array(
+			'method'   => array(
 				'type'     => 'string',
-				'required' => true,
+				'enum'     => array( 'password', 'email' ),
+				'required' => false,
 			),
 		);
 	}
@@ -811,7 +895,7 @@ class Users_Controller extends Base_Controller {
 	public function get_user_posts( WP_REST_Request $request ): WP_REST_Response|WP_Error {
 		$id = absint( $request->get_param( 'id' ) );
 
-		if ( ! get_userdata( $id ) ) {
+		if ( ! get_userdata( $id ) || in_array( $id, \Jetonomy\Privacy::hidden_author_ids( get_current_user_id() ), true ) ) {
 			return $this->not_found( 'User' );
 		}
 
@@ -849,6 +933,8 @@ class Users_Controller extends Base_Controller {
 	 * Format a UserProfile row for API output.
 	 */
 	private function prepare_profile( ?object $profile ): array {
+		$profile = $profile ? UserProfile::with_public_counts( array( $profile ) )[0] : null;
+
 		$data = array(
 			'id'             => (int) ( $profile->user_id ?? 0 ),
 			'user_id'        => (int) ( $profile->user_id ?? 0 ),

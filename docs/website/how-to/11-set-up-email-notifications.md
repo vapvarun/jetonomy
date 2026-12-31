@@ -48,15 +48,15 @@ Scroll to the **Notification Defaults** card. Each row is one event. Tick **Web*
 
 The rows are:
 
-- Reply to your post
-- Reply to your reply
+- Replies to your topics
+- Replies to your replies
 - Mention (@username)
 - Your answer accepted
-- Your idea roadmap status changed
-- Posted where you follow
+- Status changes on your ideas
+- New activity where you follow
 - Badge earned
-- Vote on your post
-- Reaction on your post
+- Votes on your topics
+- Reactions on your topics
 - Moderator action on your content
 - Your report was reviewed
 - Space join request
@@ -110,7 +110,7 @@ Turn on each feature at **Jetonomy → Extensions** first.
 2. Open a private browser window and sign in as a test member who has not changed their notification choices.
 3. Post a topic as that test member.
 4. As another account, reply to that topic.
-5. The test member should get a bell notification and, because "Reply to your post" emails by default, an email.
+5. The test member should get a bell notification and, because "Replies to your topics" emails by default, an email.
 6. Untick **Email** for that row in the member's **Notification Preferences**, save, reply again, and confirm no email arrives.
 
 ## Common questions

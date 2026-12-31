@@ -1287,11 +1287,13 @@ const _n = ( single, plural, n, domain ) => {
 // has happened, the next navigation is a full page load. Removals the router
 // makes itself are discarded right after each navigation (takeRecords).
 let regionDirty = false;
+// The runtime itself drops HTML comments (icons carry a licence one) when a page starts, and never tracks them.
+const removedByHand = ( records ) => records.some( ( r ) => [ ...r.removedNodes ].some( ( n ) => Node.COMMENT_NODE !== n.nodeType ) );
 // window.jetonomyRest.writes at the last soft navigation.
 let seenWrites = 0;
 const regionObserver = 'undefined' !== typeof MutationObserver
     ? new MutationObserver( ( records ) => {
-        if ( records.some( ( r ) => r.removedNodes.length ) ) regionDirty = true;
+        if ( removedByHand( records ) ) regionDirty = true;
     } )
     : null;
 const watchRegion = () => {
@@ -1302,22 +1304,48 @@ const watchRegion = () => {
 };
 watchRegion();
 
-// Re-render the router region from the server at the current URL. The swap is
-// the router's own work, not a hand edit, so later tab clicks stay soft.
-const reloadRegion = async () => {
-    const router = await import( '@wordpress/interactivity-router' );
-    await router.actions.navigate( window.location.href, { force: true, replace: true } );
+// A page without the forum region (the login page, once a login has ended) cannot be
+// swapped in: the router takes the old view away and leaves nothing. Load it in full.
+const reloadWithoutRegion = () => {
+    if ( document.querySelector( '[data-wp-router-region="jetonomy/main"]' ) ) return false;
+    window.location.reload();
+    return true;
+};
+
+// The page the region shows, so a Back between two #fragments of one page is not a page change.
+const pageKey = () => window.location.pathname + window.location.search;
+let shownPage = pageKey();
+
+// Every swap of the region ends here: a click, Back, Forward or a reload after a write.
+const afterSwap = () => {
+    shownPage = pageKey();
+    // The swap was the router's own work, not a hand edit, so the next click stays soft.
     regionDirty = false;
     watchRegion();
     if ( regionObserver ) regionObserver.takeRecords();
+    // The top nav is outside the region. The phone bar's active tab is recomputed by header.js (syncMobileTabs),
+    // which knows that a topic or space page belongs to Spaces and not just an exact path match.
+    document.querySelectorAll( '.jt-community-nav-links a' ).forEach( ( a ) => {
+        a.classList.toggle( 'active', a.pathname === window.location.pathname );
+    } );
+    // The iAPI store auto-hydrates swapped content, but classic content scripts (Load More, link previews)
+    // bind on page load and don't observe the swap. Fire a hook they re-init from.
     document.dispatchEvent( new CustomEvent( 'jetonomy:navigated', { detail: { href: window.location.href } } ) );
 };
 
-// Back and Forward repaint the router's cached copy of the page. After a write
-// that copy is out of date, so fetch the page again.
+// Re-render the router region at the current URL, from the server unless its cached copy is still good.
+const reloadRegion = async ( force = true ) => {
+    const router = await import( '@wordpress/interactivity-router' );
+    await router.actions.navigate( window.location.href, { force, replace: true } );
+    if ( reloadWithoutRegion() ) return;
+    afterSwap();
+};
+
+// Back and Forward: the router's own handler repaints the page but does not say when it is done.
+// After a write its cached copy is out of date, so fetch the page again.
 window.addEventListener( 'popstate', () => {
-    if ( ( window.jetonomyRest?.writes || 0 ) !== seenWrites && document.querySelector( '[data-wp-router-region="jetonomy/main"]' ) ) {
-        reloadRegion();
+    if ( pageKey() !== shownPage && document.querySelector( '[data-wp-router-region="jetonomy/main"]' ) ) {
+        reloadRegion( ( window.jetonomyRest?.writes || 0 ) !== seenWrites );
     }
 } );
 
@@ -1436,7 +1464,7 @@ const { state, actions } = store( 'jetonomy', {
             // full-load; default is client-side navigation — no allow-list to keep.
             const editorRoute = 's' === seg[ 0 ] && [ 't', 'new' ].includes( seg[ 2 ] );
             if ( editorRoute ) return; // full-page load
-            if ( regionDirty || ( regionObserver && regionObserver.takeRecords().some( ( r ) => r.removedNodes.length ) ) ) return; // full-page load
+            if ( regionDirty || ( regionObserver && removedByHand( regionObserver.takeRecords() ) ) ) return; // full-page load
             event.preventDefault();
             try {
                 const router = yield import( '@wordpress/interactivity-router' );
@@ -1445,23 +1473,12 @@ const { state, actions } = store( 'jetonomy', {
                 // those copies are out of date, so fetch this one fresh.
                 const writes = window.jetonomyRest?.writes || 0;
                 yield router.actions.navigate( href, writes !== seenWrites ? { force: true } : {} );
+                if ( reloadWithoutRegion() ) return;
                 seenWrites = writes;
-                // The swap was the router's own work, not a hand edit.
-                regionDirty = false;
-                watchRegion();
-                if ( regionObserver ) regionObserver.takeRecords();
-
-                // The iAPI store auto-hydrates swapped content, but classic
-                // content scripts (Load More, link previews) bind on page load
-                // and don't observe the swap. Fire a hook they re-init from.
-                document.dispatchEvent(
-                    new CustomEvent( 'jetonomy:navigated', { detail: { href } } )
-                );
+                afterSwap();
 
                 // A11y: move focus + scroll to the freshly-swapped region so
-                // keyboard + screen-reader users land on the new content, and
-                // sync the persistent nav's active state (it lives outside the
-                // region, so the server-rendered .active class is now stale).
+                // keyboard + screen-reader users land on the new content.
                 const region = document.querySelector( '[data-wp-router-region="jetonomy/main"]' );
                 if ( region ) {
                     if ( ! region.hasAttribute( 'tabindex' ) ) {
@@ -1493,11 +1510,6 @@ const { state, actions } = store( 'jetonomy', {
                 if ( ! jtScrolled ) {
                     window.scrollTo( 0, 0 );
                 }
-                // The top nav only: the phone bar's active tab is recomputed by header.js (syncMobileTabs), which knows that
-                // a topic or space page belongs to Spaces and not just an exact path match.
-                document.querySelectorAll( '.jt-community-nav-links a' ).forEach( ( a ) => {
-                    a.classList.toggle( 'active', a.pathname === window.location.pathname );
-                } );
             } catch ( e ) {
                 window.location.href = href; // never strand the user
             }
@@ -2107,6 +2119,52 @@ const { state, actions } = store( 'jetonomy', {
             if ( ! ( yield confirmButton( btn ) ) ) return;
             btn.disabled = true;
             const res = yield window.jetonomyRest.restFetch( '/posts/' + id, { method: 'PATCH', body: { published_at: '' } } );
+            if ( res.ok ) {
+                window.location.reload();
+                return;
+            }
+            btn.disabled = false;
+            if ( window.bnToast ) window.bnToast( ( res.data && res.data.message ) || state.i18n?.networkError || 'Network error. Please try again.' );
+        },
+        // Delete my account on the website: the account password, or "I don't know my password" (data-method="email")
+        // to have the confirmation link emailed. The page then shows the date and Cancel deletion.
+        // Submit (the password, Enter works) or "I don't know my password" (data-method="email").
+        *deleteAccount( event ) {
+            if ( 'submit' === event.type ) event.preventDefault();
+            const el = triggerOf( event );
+            const box = el && el.closest( 'form' );
+            if ( ! box ) return;
+            const btn = 'submit' === event.type ? box.querySelector( 'button[type="submit"]' ) : el;
+            const byEmail = 'email' === el.getAttribute( 'data-method' );
+            const input = box.querySelector( '[data-jt-delete-password]' );
+            const body = byEmail ? { method: 'email' } : { password: input ? input.value : '' };
+            btn.disabled = true;
+            const res = yield window.jetonomyRest.restFetch( '/account/delete', { method: 'POST', body } );
+            if ( res.ok ) {
+                // The reload must land on the notice (date + Cancel), not the old scroll position far below it.
+                if ( 'scrollRestoration' in window.history ) window.history.scrollRestoration = 'manual';
+                window.location.hash = 'account-deletion';
+                window.location.reload();
+                return;
+            }
+            btn.disabled = false;
+            // Under the password field, read out (a toast was easy to miss).
+            const errEl = box.querySelector( '[data-jt-delete-error]' );
+            const msg = ( res.data && res.data.message ) || state.i18n?.networkError || 'Network error. Please try again.';
+            if ( errEl ) {
+                errEl.textContent = msg;
+                errEl.hidden = false;
+                if ( input && ! byEmail ) input.focus();
+            } else if ( window.bnToast ) {
+                window.bnToast( msg );
+            }
+        },
+        // Cancel deletion on the website (account deletion's second entry point; the app has the first).
+        *cancelAccountDeletion( event ) {
+            const btn = triggerOf( event );
+            if ( ! btn ) return;
+            btn.disabled = true;
+            const res = yield window.jetonomyRest.restFetch( '/account/delete/cancel', { method: 'POST' } );
             if ( res.ok ) {
                 window.location.reload();
                 return;
@@ -5406,6 +5464,24 @@ if ( window.wp?.i18n?.setLocaleData && state.localeData ) {
  * reply" is literally true. Re-checked after client-side
  * navigation per the re-init contract.
  */
+( function () {
+    // After "Delete my account" the page reloads on #account-deletion: show the date notice and its Cancel, and move
+    // focus there so a screen reader announces it.
+    function focusDeletionNotice() {
+        if ( window.location.hash !== '#account-deletion' ) return;
+        var notice = document.getElementById( 'account-deletion' );
+        if ( ! notice ) return;
+        notice.setAttribute( 'tabindex', '-1' );
+        notice.scrollIntoView( { block: 'start' } );
+        notice.focus( { preventScroll: true } );
+    }
+    if ( document.readyState === 'loading' ) {
+        document.addEventListener( 'DOMContentLoaded', focusDeletionNotice );
+    } else {
+        focusDeletionNotice();
+    }
+} )();
+
 ( function () {
     function focusComposer() {
         if ( window.location.hash !== '#reply' ) return;

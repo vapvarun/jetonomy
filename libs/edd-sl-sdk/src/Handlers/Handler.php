@@ -140,6 +140,9 @@ abstract class Handler {
 			return;
 		}
 
+		// First, so it also happens without a key or when the store cannot be reached.
+		$this->license->forget_holder();
+
 		if ( empty( $this->license->get_license_key() ) ) {
 			return;
 		}

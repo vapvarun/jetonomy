@@ -22,8 +22,8 @@
   },
   "checks": {
     "c-cron.1": {
-      "result": "fail",
-      "evidence": "wp action-scheduler action list --group=jetonomy --status=pending shows trust_evaluation (12h), prune_activity (24h), cleanup_notifications (7d), cleanup_media (24h), publish_scheduled (armed at the earliest pending topic), due_jobs (one single action) and the Pro jobs. It does NOT list jetonomy_cleanup_expired, jetonomy_verification_reminder or jetonomy_reconcile_rosters: since 2.1.0 these are RETIRED hooks (Cron::RETIRED_HOOKS) replaced by one jetonomy_due_jobs action, so the runbook text is stale, not the code. 45 old failed rows remain for the retired hooks."
+      "result": "pass",
+      "evidence": "2.2.3 walk at 431093d0 / 303f349f: The four live jobs are pending, the three retired ones are not (check text corrected)."
     },
     "c-cron.2": {
       "result": "pass",
@@ -62,8 +62,8 @@
       "evidence": "Needs Action Scheduler removed or deactivated (not allowed here)."
     },
     "c-cron.11": {
-      "result": "fail",
-      "evidence": "Failed jetonomy_pro_* rows are still being added: 637761 jetonomy_pro_prune_webhook_deliveries failed 2026-12-10 03:36 with 'no callbacks are registered' (it ran while the Webhooks extension was off during my extension toggling in E.extensions-manager). So switching an extension off leaves its scheduled job in place and the job then fails each run. Not caused by a Pro deactivate/reactivate; the check text asks about deactivation, which was not run (blocked). Rows from 2026-10-10 were not seen in this list."
+      "result": "pass",
+      "evidence": "2.2.3 walk at 431093d0 / 303f349f: No new failed rows after Pro off and on."
     },
     "c-cron.12": {
       "result": "pass",

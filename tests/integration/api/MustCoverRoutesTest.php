@@ -417,10 +417,7 @@ class MustCoverRoutesTest extends WP_UnitTestCase {
 				0,
 				'DELETE',
 				'/users/me',
-				array(
-					'confirm'  => 'DELETE',
-					'password' => 'password',
-				)
+				array( 'password' => 'password' )
 			),
 			'a guest has no account to delete'
 		);
@@ -428,44 +425,32 @@ class MustCoverRoutesTest extends WP_UnitTestCase {
 			$this->admin,
 			'DELETE',
 			'/users/me',
-			array(
-				'confirm'  => 'DELETE',
-				'password' => 'password',
-			)
+			array( 'password' => 'password' )
 		);
 		$this->assertSame( 'jetonomy_admin_must_use_wp_admin', $admin->get_data()['code'] ?? '', 'admins use wp-admin' );
-		$this->assertSame( 400, $this->call( $this->outsider, 'DELETE', '/users/me', array( 'confirm' => 'yes' ) )->get_status(), 'typing DELETE is required' );
-		$wrong = $this->call(
-			$this->outsider,
-			'DELETE',
-			'/users/me',
-			array(
-				'confirm'  => 'DELETE',
-				'password' => 'not-it',
-			)
-		);
-		$this->assertContains( $wrong->get_status(), array( 400, 401, 403 ), 'and the right password' );
+		$wrong = $this->call( $this->outsider, 'DELETE', '/users/me', array( 'password' => 'not-it' ) );
+		$this->assertSame( 403, $wrong->get_status(), 'the right password is required' );
 		$this->assertNotFalse( get_userdata( $this->outsider ) );
 
 		add_filter( 'pre_wp_mail', '__return_true' ); // This container has no mailer; the route's own contract is under test.
-		$gone = $this->call(
-			$this->outsider,
-			'DELETE',
-			'/users/me',
-			array(
-				'confirm'  => 'DELETE',
-				'password' => 'password',
-			)
-		);
+		// "I don't know my password": the erasure request is filed and the link emailed.
+		$gone = $this->call( $this->outsider, 'DELETE', '/users/me', array( 'method' => 'email' ) );
 		$this->assertSame( 200, $gone->get_status(), (string) ( $gone->get_data()['code'] ?? '' ) );
-		$this->assertSame( 'request-pending', $gone->get_data()['status'] ?? '', 'files the erasure request and emails the link' );
+		$this->assertSame( 'pending', $gone->get_data()['status'] ?? '', 'files the erasure request and emails the link' );
 		$this->assertNotFalse( get_userdata( $this->outsider ), 'nothing is deleted before the member confirms' );
 
-		// The member opens the emailed link.
+		// The member opens the emailed link: paused for the wait, then the delete job runs.
+		wp_set_current_user( $this->outsider ); // The emailed link counts only when opened signed in as the member.
 		do_action( 'user_request_action_confirmed', (int) $gone->get_data()['request_id'] ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's own action.
-		$job = array( (int) $gone->get_data()['request_id'], 0, 1 );
-		$this->assertTrue( \Jetonomy\Queue::is_queued( \Jetonomy\Privacy::FINISH_HOOK, $job ), 'confirming queues the deletion' );
-		do_action_ref_array( \Jetonomy\Privacy::FINISH_HOOK, $job );
+		$status = $this->call( $this->outsider, 'GET', '/account/delete' )->get_data();
+		$this->assertSame( 'scheduled', $status['status'] ?? '', 'confirming pauses the account for the wait' );
+		$this->assertTrue( $status['can_cancel'] ?? false );
+		update_user_option( $this->outsider, \Jetonomy\Privacy::PAUSE_OPTION, time() - 1 );
+		$job = array( $this->outsider, get_current_blog_id() );
+		for ( $i = 0; $i < 20 && \Jetonomy\Queue::is_pending( \Jetonomy\Privacy::ERASE_HOOK, $job ); $i++ ) {
+			\Jetonomy\Queue::cancel( \Jetonomy\Privacy::ERASE_HOOK, $job );
+			do_action_ref_array( \Jetonomy\Privacy::ERASE_HOOK, $job );
+		}
 		clean_user_cache( $this->outsider );
 		$this->assertFalse( get_userdata( $this->outsider ) );
 		$this->assertSame( 'request-completed', get_post_status( (int) $gone->get_data()['request_id'] ) );

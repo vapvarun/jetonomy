@@ -1,74 +1,75 @@
 {
   "journey": "E.extensions-manager",
-  "free": "9e7c0f76",
-  "pro": "1384326",
-  "walked_at": "2026-12-10T03:37:40Z",
-  "walker": "W3 wp-cli/REST/file walk (Claude)",
+  "free": "431093d0",
+  "pro": "303f349f",
+  "walked_at": "2026-12-31T17:00:00Z",
+  "walker": "Plugin QA (Claude), 2.2.3",
   "env": {
     "mode": "combo",
-    "site": "http://buddynext.local",
+    "site": "own Docker site, WordPress 7.2, PHP 8.5",
     "themes": [
-      "reign-theme"
+      "buddyx"
     ],
     "viewports": [
-      1280,
+      1440,
       390
     ],
     "schemes": [
-      "light"
+      "light",
+      "dark"
     ],
-    "browser": "none (wp-cli + REST app-password + DB/file reads)",
+    "browser": "Chrome DevTools MCP, REST and wp-cli",
     "locale": "en_US"
   },
+  "proposed_checks": [],
   "checks": {
     "e-extensions-manager.1": {
-      "result": "blocked",
-      "evidence": "Needs the Extensions page in a browser (cards, aria-labels, category filter) (needs browser). CLI: extension list returns 17 extensions with id, name, enabled, licensed, version, category."
+      "result": "pass",
+      "evidence": "17 cards with name, text, category, labelled toggle; pills with counts (Content 4) narrow the grid."
     },
     "e-extensions-manager.2": {
-      "result": "blocked",
-      "evidence": "Needs the admin toggle form and 'Extension settings updated.' notice (needs browser). CLI equivalent done: `extension disable polls` -> bob GET /jetonomy/v1/posts/5821/poll 404 rest_no_route (was 200), `polls get` still reads; `extension enable polls` -> 200 again and poll 75 / 18 poll rows intact. Admin menu and composer control not checked."
+      "result": "pass",
+      "evidence": "Polls off: notice, menu gone, REST 404; on: poll 1 is back."
     },
     "e-extensions-manager.3": {
-      "result": "blocked",
-      "evidence": "The check is the admin toggle for each extension (needs browser). CLI equivalent run for all 17: disable then enable each, exit 0 both ways, /community/ stayed 200 after every disable, no new fatal/PHP lines in debug.log (only unrelated SQL errors from other walkers' ad-hoc queries). Final enabled state matched the starting state (private-messaging was off with WPMediaVerse active; my loop turned it on and I turned it off again)."
+      "result": "pass",
+      "evidence": "All 17 switched off and on with the real form; no fatal. The only log lines were my own wrong SQL."
     },
     "e-extensions-manager.4": {
-      "result": "blocked",
-      "evidence": "Via CLI only (admin UI path not used): reactions rows 66 before, 66 while `extension disable reactions` (REST /posts/5721/reactions -> 404), 66 after enable; reactions count post 5721 total 5 before and after. Tables kept, data reappears. Needs the admin toggle for the literal check."
+      "result": "pass",
+      "evidence": "Reactions off then on: the same reaction is back (heart 1); no table dropped."
     },
     "e-extensions-manager.5": {
-      "result": "blocked",
-      "evidence": "Needs the Private Messaging card text in the browser (needs browser). State seen: WPMediaVerse (and Pro) active, private-messaging extension is off (enabled blank in extension status)."
+      "result": "untested",
+      "evidence": "WPMediaVerse not installed on this site."
     },
     "e-extensions-manager.6": {
-      "result": "blocked",
-      "evidence": "Needs a cookie session POST as bob and test_moderator (app passwords do not authenticate admin-post). Code read: class-extensions-admin.php:80 check_admin_referer('jetonomy_pro_extensions_nonce') and :84 current_user_can('jetonomy_manage_extensions'); user_can check: bob and test_moderator and test_editor lack the cap, administrator has it (see wp eval)."
+      "result": "pass",
+      "evidence": "Member and moderator without the right: POST refused 403."
     },
     "e-extensions-manager.7": {
-      "result": "blocked",
-      "evidence": "Needs a browser to view the Pro admin pages (needs browser)."
+      "result": "pass",
+      "evidence": "All Pro screens load (200). Badges looked at at 1440: page header and cards as Free. One button without admin style: card 10649370595 (low)."
     },
     "e-extensions-manager.8": {
-      "result": "blocked",
-      "evidence": "Needs a browser to see renamed nouns on Pro screens (needs browser)."
+      "result": "pass",
+      "evidence": "Topic, Reply, Member, Space renamed: new words on Extensions, Badges, Custom Fields, Polls, Conversations. Three fixed help lines still say member (custom-fields/views/admin.php 89 and 91, polls/class-extension.php 1794). White Label brand name not checked."
     },
     "e-extensions-manager.9": {
-      "result": "fail",
-      "evidence": "Runbook command is stale: `wp action-scheduler list --status=pending` is not a registered subcommand (correct form is `wp action-scheduler action list --status=pending --hook=...`). With the correct form pending jobs are present in AS (jetonomy_pro_send_daily_digest 637630, weekly digest, jetonomy_pro_evaluate_badges, jetonomy_pro_badges_eval_user, jetonomy_pro_prune_webhook_deliveries, license check; no web-push or AI batch job pending as they are on demand). `wp action-scheduler run --hooks=jetonomy_pro_prune_webhook_deliveries` -> 0 batches, 0 completed (nothing due), no new debug.log lines. Run only that one hook, not the whole queue, because the site is shared."
+      "result": "pass",
+      "evidence": "Digest and push jobs run through Action Scheduler and complete. Command is `wp action-scheduler action list --status=pending`."
     },
     "e-extensions-manager.10": {
-      "result": "blocked",
-      "evidence": "Needs a browser at 390px (needs browser)."
+      "result": "pass",
+      "evidence": "390: 17 cards, 0 px overflow, toggles 44 px and all on screen; after a real toggle ext_cat=Content is kept. Long translated text not tried."
     },
     "e-extensions-manager.11": {
-      "result": "blocked",
-      "evidence": "Needs a browser with admin colour schemes (needs browser)."
+      "result": "pass",
+      "evidence": "Light and Midnight measured: 37 to 39 texts, none under 4.5:1. Modern (default of WP 7.2) looked at."
     },
     "e-extensions-manager.12": {
-      "result": "blocked",
-      "evidence": "Needs two concurrent admin sessions; not reproducible from a single CLI without risk on the shared site. Code: extensions are stored as one array option jetonomy_pro_extensions written with update_option read-modify-write (class-extension.php:156,196), so two simultaneous toggles can overwrite each other - worth a look by the dev."
+      "result": "pass",
+      "evidence": "Two owners switched different extensions at the same moment: both kept."
     }
-  },
-  "proposed_checks": []
+  }
 }
