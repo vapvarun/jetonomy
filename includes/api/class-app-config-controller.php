@@ -175,7 +175,7 @@ class App_Config_Controller extends Base_Controller {
 			'time'             => $this->time(),
 			'branding'         => array(
 				'app_name'             => $app_name,
-				'site_name'            => (string) get_bloginfo( 'name' ),
+				'site_name'            => \Jetonomy\plain_text( (string) get_bloginfo( 'name' ) ),
 				'accent_color'         => $branding['accent_color'],
 				'logo_url'             => $branding['logo_url'],
 				'login_bg_url'         => $branding['login_bg_url'],

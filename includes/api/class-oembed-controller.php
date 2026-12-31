@@ -168,7 +168,7 @@ class OEmbed_Controller extends Base_Controller {
 			'title'         => $title,
 			'author_name'   => $author_name,
 			'author_url'    => $author_url,
-			'provider_name' => get_bloginfo( 'name' ),
+			'provider_name' => \Jetonomy\plain_text( (string) get_bloginfo( 'name' ) ),
 			'provider_url'  => home_url( '/' ),
 			'cache_age'     => 3600,
 		);
