@@ -1567,7 +1567,7 @@ Each step below is a contract, not a script. When you verify it, exercise the UI
 
 ### C.member.delete-account
 **Covers:** includes/class-privacy.php, includes/admin/class-account-deletions.php
-**Verified:** 01e10e00
+**Verified:** d0c06a0f
 **What to verify:** A member deletes their own account and the site owner can follow it: password or emailed link, a 7-day wait during which the account is paused and hidden, Cancel from every door (Edit Profile, email, app route, wp-admin), then a complete deletion in small background steps. Standard: Pro `docs/standards/account-deletion.md`. Check the pages at 1440 and 390.
 
 **Checks:**
@@ -2569,7 +2569,7 @@ wp eval 'echo "free:" . JETONOMY_VERSION . " pro:" . JETONOMY_PRO_VERSION;'
 
 ### E.attachments
 **Covers:** pro:includes/extensions/attachments/**, pro:assets/css/attachments.css, pro:assets/css/attachments-files.css, pro:assets/js/attachments-admin.js, pro:assets/js/attachments-frontend.js, pro:assets/js/pdf-viewer.js
-**Verified:** 01e10e00 pro:3b1a11f
+**Verified:** d0c06a0f pro:c7fabda
 **What to verify:** As admin, set allowed types and size limits on the Attachments settings page. As a member, attach an image, a PDF and a disallowed file type to a topic and a reply. Confirm the allowed ones upload and render, the PDF opens in the viewer modal, and the disallowed or oversized one is refused with a clear message. A guest cannot upload, a user who cannot see the topic cannot download the file, and deleting the post removes the file. Walk 1440 and 390 widths.
 
 **File Attachments (1.7.0).** Extension id `attachments` (`includes/extensions/attachments/`). Option key `jetonomy_pro_attachments` (`Extension::OPTION` / `Settings::OPTION`), fields `allowed_types` (array of extensions), `max_size_bytes` (int), `max_files` (int, default 5). Link table `wp_jt_attachments` (FREE owns it from 1.7.1 — it is the old `wp_jt_attachments`, renamed by free's Migration_1_7_1; same schema, no rows copied) (`object_type` enum post/reply, `object_id`, `attachment_id`, `sort`, `created_at`, `UNIQUE KEY object_attachment (object_type,object_id,attachment_id)`).

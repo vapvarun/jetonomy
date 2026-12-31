@@ -1,7 +1,7 @@
 {
   "journey": "E.attachments",
-  "free": "01e10e00",
-  "pro": "3b1a11f",
+  "free": "d0c06a0f",
+  "pro": "c7fabda",
   "walked_at": "2026-12-31T18:30:00Z",
   "walker": "Plugin QA (Claude), 2.2.3",
   "env": {
@@ -45,7 +45,7 @@
     },
     "e-attachments.6": {
       "result": "pass",
-      "evidence": "Another member's file 403 jetonomy_attach_forbidden; renamed text file refused by type; sixth file 400 by REST."
+      "evidence": "Another member's file 403 jetonomy_attach_forbidden; renamed text file refused by type; sixth file 400 by REST. Walked again at f84f18bf / a8cf59d."
     },
     "e-attachments.7": {
       "result": "pass",
@@ -61,7 +61,7 @@
     },
     "e-attachments.10": {
       "result": "pass",
-      "evidence": "2.2.3 re-check at 01e10e00 / 3b1a11f: Files of a private topic and a private reply: guest and another member get 404 from the download route and 403 from the uploads folder (Apache); author, moderator and admin get the file. A topic made private later is locked at once, and the background job locks older files."
+      "evidence": "2.2.3 re-check at 01e10e00 / 3b1a11f: Files of a private topic and a private reply: guest and another member get 404 from the download route and 403 from the uploads folder (Apache); author, moderator and admin get the file. A topic made private later is locked at once, and the background job locks older files. Walked again at f84f18bf / a8cf59d. The other checks are carried over: the code change since 01e10e00 / 3b1a11f was read and does not touch them."
     },
     "e-attachments.11": {
       "result": "pass",
