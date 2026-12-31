@@ -368,6 +368,7 @@ class AuthLoginAppPasswordTest extends WP_UnitTestCase {
 		$this->assertArrayNotHasKey( 'success', (array) $response->get_data() );
 	}
 
+	/** @covers-existing */
 	public function test_a_minted_credential_is_never_cacheable(): void {
 		$this->member( 'jt_app_cache' );
 		$response = $this->app_login( 'jt_app_cache', 'correct-password', '198.51.100.51' );

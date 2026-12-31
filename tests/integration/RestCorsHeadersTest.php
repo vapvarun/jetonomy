@@ -29,6 +29,7 @@ class RestCorsHeadersTest extends WP_UnitTestCase {
 		$this->assertContains( 'x-jetonomy-pending-flags', $exposed );
 	}
 
+	/** @covers-existing */
 	public function test_a_name_already_listed_is_not_doubled(): void {
 		$allowed = (array) apply_filters( 'rest_allowed_cors_headers', array_merge( self::CORE_ALLOWED, array( 'idempotency-key' ) ), new \WP_REST_Request( 'GET', '/' ) );
 
