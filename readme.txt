@@ -318,7 +318,7 @@ Topic counts match what each visitor can see, clearer notification settings, and
 * Fix      - The mobile app shows the site's name as typed when it has "&" or an apostrophe.
 * Security - Anonymous topics and replies keep their author private in one more place.
 * Security - Community uploads are left out of WordPress's own attachment pages, embeds and media lists for everyone who may not edit the file. Editors and administrators still see them.
-* Security - Blocking a member no longer changes how anonymous topics and replies look.
+* Security - Blocking a member no longer changes how anonymous topics, replies and their notifications look.
 * Security - The route that renews a page's REST key answers the site's own pages only.
 * Security - The license library no longer stores the license holder's name and email, and removes them where an older version stored them.
 * Dev      - `GET /bookmarks` sends each saved topic in the same shape as the other topic lists, with `bookmarked_at`.

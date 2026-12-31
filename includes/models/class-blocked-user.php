@@ -362,8 +362,12 @@ class BlockedUser extends Model {
 			return array( $paused_sql, array() );
 		}
 		$and = '' !== $paused_sql ? $paused_sql . ' AND ' : '';
-		// Topics and replies (author_id) can be anonymous: leaving one out would tell the blocker who wrote it.
-		$anon = 'author_id' === $column ? ' OR ' . ( '' !== $alias ? $alias . '.' : '' ) . 'is_anonymous = 1' : '';
+		// An anonymous topic, reply or notice stays: leaving it out would tell the blocker who wrote it.
+		$flag = array(
+			'author_id' => 'is_anonymous',
+			'actor_id'  => 'actor_anonymous',
+		)[ $column ] ?? '';
+		$anon = '' !== $flag ? ' OR ' . ( '' !== $alias ? $alias . '.' : '' ) . $flag . ' = 1' : '';
 
 		if ( count( $ids ) > self::INLINE_CAP ) {
 			return array(

@@ -58,6 +58,42 @@ class AnonymousBlockTest extends WP_UnitTestCase {
 		[ $sql ] = BlockedUser::exclusion_sql( self::factory()->user->create(), 'p', 'author_id' );
 		$this->assertStringContainsString( 'p.is_anonymous = 1', $sql );
 		[ $sql ] = BlockedUser::exclusion_sql( self::factory()->user->create(), 'n', 'actor_id' );
-		$this->assertStringNotContainsString( 'is_anonymous', $sql );
+		$this->assertStringContainsString( 'n.actor_anonymous = 1', $sql );
+	}
+
+	/** List, count, the copy for other plugins, push, grouped push and email give one answer. */
+	public function test_notices_from_a_blocked_member_stay_only_when_anonymous(): void {
+		$actor  = self::factory()->user->create();
+		$viewer = self::factory()->user->create();
+		$space  = (int) Space::create( array( 'title' => 'S', 'slug' => 's-' . uniqid(), 'visibility' => 'public', 'author_id' => $viewer ) );
+		$topic  = (int) Post::create( array( 'space_id' => $space, 'author_id' => $viewer, 'title' => 'T', 'slug' => 't-' . uniqid(), 'content' => '<p>c</p>', 'status' => 'publish' ) );
+		$sent   = array();
+		$mails  = array();
+		add_action( 'jetonomy_notification_created', static function ( $id, $user, $type, $object_type, $object_id, $message ) use ( &$sent ) {
+			$sent[ $message ] = (int) $id;
+		}, 10, 6 );
+		add_filter( 'pre_wp_mail', static function ( $done, $mail ) use ( &$mails ) {
+			$mails[] = $mail['to'];
+			return true;
+		}, 10, 2 );
+		update_option( 'jetonomy_settings', array( 'notification_defaults' => array( 'mention' => array( 'web' => true, 'email' => true ) ) ) );
+		$this->assertTrue( BlockedUser::block( $viewer, $actor ) );
+
+		\Jetonomy\Notifications\Notifier::create_and_maybe_email( $viewer, $actor, 'mention', 'post', $topic, 'named', '', array(), false );
+		$this->assertSame( array( array(), array() ), array( $sent, $mails ), 'named: no push, no email' );
+		\Jetonomy\Notifications\Notifier::create_and_maybe_email( $viewer, $actor, 'mention', 'post', $topic, 'hidden', '', array(), true );
+		$this->assertSame( array( 'hidden' ), array_keys( $sent ), 'anonymous: push' );
+		$this->assertCount( 1, $mails, 'anonymous: email' );
+
+		$rows = \Jetonomy\Models\Notification::list_for_user( $viewer );
+		$this->assertCount( 1, $rows );
+		$this->assertSame( 1, (int) $rows[0]->actor_anonymous );
+		$this->assertSame( 1, \Jetonomy\Models\Notification::unread_count( $viewer ) );
+		$this->assertCount( 1, \Jetonomy\Models\Notification::same_push_after( $sent['hidden'], $sent['hidden'], 0, 10 ) );
+		$target = array( 'type' => 'mention', 'object_type' => 'post', 'object_id' => $topic, 'actor_id' => $actor );
+		$this->assertSame(
+			array( false, true ),
+			\Jetonomy\Models\Notification::targets_visible( $viewer, array( $target, $target + array( 'actor_anonymous' => true ) ) )
+		);
 	}
 }
