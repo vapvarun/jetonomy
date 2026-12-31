@@ -360,6 +360,19 @@ class WebPushHardeningTest extends WP_UnitTestCase {
 		);
 	}
 
+	/** An expired subscription is removed on 404 as well as 410; another error keeps it. */
+	public function test_an_expired_subscription_is_removed(): void {
+		foreach ( array( 404 => false, 410 => false, 503 => true ) as $code => $kept ) {
+			$endpoint = 'https://8.8.8.8/fcm/send/' . $code;
+			$this->store( $this->alice, $endpoint, 'key-alice' );
+			$answer = static fn() => array( 'response' => array( 'code' => $code ), 'body' => '', 'headers' => array(), 'cookies' => array() );
+			add_filter( 'pre_http_request', $answer );
+			$this->ext->do_send_push( $this->push_args( $endpoint ) );
+			remove_filter( 'pre_http_request', $answer );
+			$this->assertSame( $kept, null !== $this->subscription_row( $endpoint ), (string) $code );
+		}
+	}
+
 	public function test_push_send_uses_the_safe_http_transport(): void {
 		$seen = null;
 		add_filter(

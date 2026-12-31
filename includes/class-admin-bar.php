@@ -123,7 +123,7 @@ class Admin_Bar {
 							'parent' => 'jetonomy-community',
 							'id'     => 'jetonomy-community-edit-space',
 							'title'  => sprintf( /* translators: %s: the owner-configured noun (space, topic, reply, member or category), sometimes with a count such as "14 spaces". */ __( 'Edit %s', 'jetonomy' ), \Jetonomy\space_label( false, true ) ),
-							'href'   => esc_url( route_url( 'edit-space', rawurlencode( $space->slug ) ) ),
+							'href'   => esc_url( route_url( 'edit-space', $space->slug ) ),
 						)
 					);
 				}

@@ -69,7 +69,7 @@ class Search_Controller extends Base_Controller {
 					),
 					'tag'       => array(
 						'type'              => 'string',
-						'sanitize_callback' => 'sanitize_text_field',
+						'sanitize_callback' => 'sanitize_title', // Not sanitize_text_field(): it strips the %xx of a non-Latin slug.
 					),
 					'sort'      => array(
 						'type'    => 'string',
@@ -147,7 +147,7 @@ class Search_Controller extends Base_Controller {
 				$author_id = (int) $author_user->ID;
 			}
 		}
-		$tag_slug = $request->get_param( 'tag' ) ? sanitize_text_field( $request->get_param( 'tag' ) ) : null;
+		$tag_slug = $request->get_param( 'tag' ) ? (string) $request->get_param( 'tag' ) : null;
 		$sort     = $request->get_param( 'sort' ) ?? 'relevance';
 		$match    = $request->get_param( 'match' ) ?? 'all';
 

@@ -160,9 +160,8 @@ function base_slug(): string {
  * translatable or filterable by design - labels are display-only. Keys are the router's jetonomy_route values; Router::add_rewrite_rules()
  * holds the matching regexes, so a segment changed here must change there.
  *
- * Arguments are substituted verbatim - encode them at the call site where the
- * caller already did (rawurlencode for logins / tag slugs), so URLs stay
- * byte-identical to the hand-built ones this replaced.
+ * Arguments are substituted verbatim. Never rawurlencode() a stored slug here: WordPress stores a non-Latin slug
+ * already encoded (%d8%b1...), and a second round makes a dead link.
  *
  * @param string                $route   Route key (see the map below).
  * @param string|int|float|null ...$args Values for the %s placeholders, in order.
@@ -1915,7 +1914,7 @@ function get_space_edit_url( $space ): string {
 	$use_frontend = (bool) apply_filters( 'jetonomy_use_frontend_space_edit', true, $space );
 
 	if ( $use_frontend && '' !== $slug ) {
-		return route_url( 'edit-space', rawurlencode( $slug ) );
+		return route_url( 'edit-space', $slug );
 	}
 
 	if ( $id > 0 ) {

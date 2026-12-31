@@ -310,6 +310,11 @@ Topic counts match what each visitor can see, clearer notification settings, and
 * Fix      - An account deletion continues after Jetonomy was switched off for any length of time.
 * Fix      - Cancel deletion in the email opens its own page with one button, so it works with BuddyNext too.
 * Fix      - The Delete Users screen says when a member's topics and replies are deleted too, and Deletion pending filters only the users table.
+* Fix      - On communities in Arabic, Hindi, Russian and other non-Latin languages, tag links, RSS links, header search results, API links and the address given to search engines open the right page instead of Page not found.
+* Fix      - Search can be filtered by a tag with a non-Latin name, and a tag page's browser title shows the tag's name.
+* Fix      - Right-to-left: code in topics and replies starts at the left on BuddyX.
+* Fix      - Space List block: the same space below it as the other blocks.
+* Fix      - The Show more icons button in wp-admin has the same look as the buttons beside it.
 * Fix      - The mobile app shows the site's name as typed when it has "&" or an apostrophe.
 * Security - Anonymous topics and replies keep their author private in one more place.
 * Security - Community uploads are left out of WordPress's own attachment pages and embeds for visitors and members.

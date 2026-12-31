@@ -238,7 +238,7 @@ $jt_ip_search_id = $jt_ip_id_prefix . '-search';
 		<?php endforeach; ?>
 		<p class="jt-icon-picker-empty" data-jt-icon-empty hidden><?php esc_html_e( 'No icons match.', 'jetonomy' ); ?></p>
 	</div>
-	<button type="button" class="jt-btn jt-btn-ghost jt-icon-picker-more" data-jt-icon-more>
+	<button type="button" class="<?php echo is_admin() ? 'button' : 'jt-btn jt-btn-ghost'; ?> jt-icon-picker-more" data-jt-icon-more>
 		<?php esc_html_e( 'Show more icons', 'jetonomy' ); ?>
 	</button>
 </div>
