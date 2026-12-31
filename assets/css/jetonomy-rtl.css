@@ -2088,6 +2088,9 @@
   }
   .jt-app .jt-btn-danger, .jt-app a.jt-btn-danger { background: var(--jt-danger-solid); color: var(--jt-danger-fg); }
   .jt-app .jt-btn-danger:hover { color: var(--jt-danger-fg); }
+  /* The outlined red look of button.jt-btn-ghost.jt-btn-danger, for the same pair on a <summary> or a link. */
+  .jt-app .jt-btn-ghost.jt-btn-danger { background: var(--jt-bg); color: var(--jt-danger); }
+  .jt-app .jt-btn-ghost.jt-btn-danger:hover { background: var(--jt-danger-light); color: var(--jt-danger-strong); border-color: var(--jt-danger); }
 
   /* Resolve error surfaced by assets/js/moderation.js when REST fails. */
   .jt-mod-flag-error { color: var(--jt-danger); font-size: var(--jt-text-sm); margin-top: var(--jt-space-2); }
