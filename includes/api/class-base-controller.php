@@ -1251,6 +1251,7 @@ abstract class Base_Controller extends WP_REST_Controller {
 		 * their old behaviour, so the flag is additive, never required.
 		 */
 		$data['can_block_author'] = $uid > 0
+			&& empty( $post->is_anonymous ) // The answer would say whether the author is staff.
 			&& $real_author_id > 0
 			&& $real_author_id !== $uid
 			&& ! user_can( $real_author_id, 'manage_options' )

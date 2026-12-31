@@ -34,6 +34,10 @@ In a space that allows it, members get:
 
 When a member submits with either one on, their post or reply shows as **Anonymous** to everyone else - in the feed, on the topic, in replies, in search, in the RSS feed, in notifications, on profiles, and in the mobile app. It uses the same author-resolution path everywhere, so no surface can leak the real name by accident.
 
+Blocking a member does not touch their anonymous posts: they stay visible as **Anonymous**, so a block tells nobody who wrote them (since 2.2.3).
+
+**Files on an anonymous post:** the WordPress Media Library lists who uploaded each file. Administrators and editors can see community uploads there, so an editor who looks up the file can see its uploader. Give the Editor role only to people you trust with that.
+
 ## Server-Side Enforcement
 
 The anonymity flag is never trusted from the client alone. Every post and reply create request is re-validated server-side against both gates (the global switch and the space opt-in) before it is allowed to save as anonymous - so a member cannot force anonymity in a space that has not opted in, even by editing the request.

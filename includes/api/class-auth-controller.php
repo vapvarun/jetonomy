@@ -329,11 +329,16 @@ class Auth_Controller extends Base_Controller {
 	 * Re-validate the auth cookie directly (the same trust basis core's
 	 * own admin-ajax `rest-nonce` refresh uses: cookie alone, no nonce)
 	 * and mint for that user. Safe: the response is only a nonce usable
-	 * by the same session, and cross-origin callers can't read it.
+	 * by the same session, and an origin WordPress does not allow is refused:
+	 * core's REST CORS headers would let any origin read the answer.
 	 *
-	 * @return WP_REST_Response
+	 * @return WP_REST_Response|WP_Error
 	 */
-	public function get_nonce(): WP_REST_Response {
+	public function get_nonce() {
+		// Our own pages send no Origin on this GET. JSONP is read without one.
+		if ( ( '' !== get_http_origin() && ! is_allowed_http_origin() ) || isset( $_GET['_jsonp'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- this route hands out the nonce.
+			return new WP_Error( 'jetonomy_forbidden_origin', __( 'You do not have permission to perform this action.', 'jetonomy' ), array( 'status' => 403 ) );
+		}
 		if ( ! is_user_logged_in() ) {
 			$cookie_user = wp_validate_auth_cookie( '', 'logged_in' );
 			if ( $cookie_user ) {

@@ -52,6 +52,45 @@ class CommunityMediaPageTest extends WP_UnitTestCase {
 		$this->assertSame( $this->theirs, $library->hide_community_media_from_oembed( $this->theirs ) );
 	}
 
+	/** The media API, the media window and XML-RPC follow the same rule: your own file, or the right to edit others' files. */
+	public function test_an_author_gets_only_their_own_community_uploads(): void {
+		$author = self::factory()->user->create( array( 'role' => 'author' ) );
+		$own    = self::factory()->attachment->create_object( 'own.png', 0, array( 'post_mime_type' => 'image/png', 'post_author' => $author ) );
+		Media_Library::tag_upload( $own );
+		( new Media_Library() )->register();
+		$library = new Media_Library();
+		$seen    = function ( int $id ) use ( $library ): array {
+			$post = get_post( $id );
+			return array(
+				200 === rest_do_request( new \WP_REST_Request( 'GET', '/wp/v2/media/' . $id ) )->get_status(),
+				array() !== $library->hide_community_media_from_js( array( 'id' => $id ), $post ),
+				array() !== $library->hide_community_media_from_xmlrpc( array( 'attachment_id' => $id ), $post ),
+			);
+		};
+		$list = static fn(): array => wp_list_pluck( rest_do_request( new \WP_REST_Request( 'GET', '/wp/v2/media' ) )->get_data(), 'id' );
+
+		wp_set_current_user( $author );
+		$this->assertSame( array( false, false, false ), $seen( $this->ours ) );
+		$this->assertSame( array( true, true, true ), $seen( $own ) );
+		$this->assertSame( array( true, true, true ), $seen( $this->theirs ) );
+		$this->assertNotContains( $this->ours, $list() );
+		$this->assertContains( $this->theirs, $list() );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		$this->assertSame( array( true, true, true ), $seen( $this->ours ) );
+		$this->assertContains( $this->ours, $list() );
+	}
+
+	public function test_an_author_cannot_switch_on_show_community_uploads(): void {
+		$_GET[ Media_Library::SHOW_PARAM ] = '1';
+		$library                           = new Media_Library();
+		foreach ( array( 'author' => true, 'editor' => false ) as $role => $hidden ) {
+			wp_set_current_user( self::factory()->user->create( array( 'role' => $role ) ) );
+			$this->assertSame( $hidden, isset( $library->filter_grid_query( array() )['meta_query'] ), $role );
+		}
+		unset( $_GET[ Media_Library::SHOW_PARAM ] );
+	}
+
 	public function test_both_are_hooked(): void {
 		$library = new Media_Library();
 		$library->register();

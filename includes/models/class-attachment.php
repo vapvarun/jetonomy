@@ -410,6 +410,20 @@ class Attachment {
 	}
 
 	/**
+	 * Link rows of one media item, across every post and reply.
+	 *
+	 * @since 2.2.3
+	 * @param int $attachment_id WP attachment id.
+	 * @return object[]
+	 */
+	public static function links_to( int $attachment_id ): array {
+		global $wpdb;
+		$table = static::table();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE attachment_id = %d", $attachment_id ) );
+	}
+
+	/**
 	 * Clear the uploader (post_author -> 0) on media linked to forum content.
 	 *
 	 * The privacy eraser and account deletion anonymise topics and replies

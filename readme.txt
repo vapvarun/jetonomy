@@ -317,13 +317,16 @@ Topic counts match what each visitor can see, clearer notification settings, and
 * Fix      - The Show more icons button in wp-admin has the same look as the buttons beside it.
 * Fix      - The mobile app shows the site's name as typed when it has "&" or an apostrophe.
 * Security - Anonymous topics and replies keep their author private in one more place.
-* Security - Community uploads are left out of WordPress's own attachment pages and embeds for visitors and members.
+* Security - Community uploads are left out of WordPress's own attachment pages, embeds and media lists for everyone who may not edit the file. Editors and administrators still see them.
+* Security - Blocking a member no longer changes how anonymous topics and replies look.
+* Security - The route that renews a page's REST key answers the site's own pages only.
 * Security - The license library no longer stores the license holder's name and email, and removes them where an older version stored them.
 * Dev      - `GET /bookmarks` sends each saved topic in the same shape as the other topic lists, with `bookmarked_at`.
 * Dev      - `post_count` on a space, and `post_count` and `reply_count` on a member, are in the REST API the numbers the current user can read.
 * Dev      - `GET /leaderboards` sends `trust_level_name` and `trust_level_label` (the name on your site) for each member.
 * Dev      - `GET /account/delete`, `POST /account/delete` and `POST /account/delete/cancel`; `/app/config` sends `account_deletion`. Filters `jetonomy_account_delete_wait`, `jetonomy_account_delete_batch` and `jetonomy_account_delete_gap`.
 * Dev      - The `jetonomy_delete_account_network_wide` filter is removed: on multisite a member who deletes their own account leaves this site only.
+* Fix      - Multisite: a member removed from a site and added back keeps their topics when the clean-up had not run yet.
 * Dev      - New filter `jetonomy_trust_level_unlocks` adds lines to what a level unlocks in Settings > Permissions.
 * Compat   - Released together with Jetonomy Pro 2.2.3. Install both updates together.
 

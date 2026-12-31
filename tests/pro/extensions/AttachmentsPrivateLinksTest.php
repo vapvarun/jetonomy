@@ -88,6 +88,39 @@ class AttachmentsPrivateLinksTest extends WP_UnitTestCase {
 		$this->assertFileDoesNotExist( $files[1][0][1] . '/.htaccess' );
 	}
 
+	/** A file on a private topic and a public one stays locked, and the public one shows it through the checked route. */
+	public function test_a_second_public_link_does_not_unlock_a_private_file(): void {
+		[ $link, $dir ] = $this->file( 'post', $this->topic( array( 'is_private' => 1 ) ) );
+		$this->url( $link );
+		$public = Attachment::link( 'post', $this->topic(), (int) Attachment::find( $link )->attachment_id );
+		$this->assertStringContainsString( 'download', $this->url( $public ) );
+		Rest::run_lock_job( array( 'space_id' => $this->space ) );
+		$this->assertFileExists( "{$dir}/.htaccess" );
+		Attachment::unlink( $link );
+		$this->assertStringNotContainsString( 'download', $this->url( $public ) );
+		$this->assertFileDoesNotExist( "{$dir}/.htaccess" );
+	}
+
+	/** An editor who is not in the space neither sees its files in the batch list nor links them elsewhere. */
+	public function test_an_editor_cannot_list_or_link_files_of_a_space_they_cannot_read(): void {
+		$space  = (int) Space::create( array( 'title' => 'Closed', 'slug' => 'closed-' . uniqid(), 'visibility' => 'private', 'author_id' => $this->author ) );
+		$secret = $this->topic( array( 'space_id' => $space ) );
+		$open   = $this->topic();
+		[ $link ] = $this->file( 'post', $secret );
+		$this->file( 'post', $open );
+		$editor = self::factory()->user->create( array( 'role' => 'editor' ) );
+		wp_set_current_user( $editor );
+		$batch = new \WP_REST_Request( 'GET', '/jetonomy-pro/v1/attachments/batch' );
+		$batch->set_query_params( array( 'object_type' => 'post', 'object_ids' => "{$secret},{$open}" ) );
+		$this->assertSame( array( $open ), array_keys( ( new Rest() )->batch( $batch )->get_data() ) );
+
+		$attach = new \WP_REST_Request( 'POST', '/jetonomy-pro/v1/attachments' );
+		$attach->set_body_params( array( 'object_type' => 'post', 'object_id' => $this->topic( array( 'author_id' => $editor ) ), 'attachment_id' => (int) Attachment::find( $link )->attachment_id ) );
+		$answer = ( new Rest() )->attach( $attach );
+		$this->assertWPError( $answer );
+		$this->assertSame( 'jetonomy_attach_forbidden', $answer->get_error_code() );
+	}
+
 	public function test_files_of_a_page_cost_one_read(): void {
 		global $wpdb;
 		$topic   = $this->topic();

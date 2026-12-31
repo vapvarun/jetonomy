@@ -1926,6 +1926,12 @@ class Privacy {
 		}
 		$request_id = (int) $state['request'];
 
+		// Removed from this site of a network and added back before the job ran: they keep their data.
+		if ( ! $request_id && is_multisite() && is_user_member_of_blog( $user_id ) ) {
+			delete_option( $key );
+			return;
+		}
+
 		if ( $request_id && get_userdata( $user_id ) ) {
 			$after = self::delete_after( $user_id );
 			if ( ! $after ) {

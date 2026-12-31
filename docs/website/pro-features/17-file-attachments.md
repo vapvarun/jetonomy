@@ -64,7 +64,7 @@ The cards are server-rendered on every page load, so they show correctly even wi
 
 ## Files in Private Spaces
 
-Members only see attachment cards on topics and replies they are allowed to read, and community uploads are left out of the WordPress media API (`/wp/v2/media`) and of WordPress's own attachment pages for anyone who cannot manage media, so visitors cannot browse a list of files.
+Members only see attachment cards on topics and replies they are allowed to read, and community uploads are left out of the WordPress media API (`/wp/v2/media`) and of WordPress's own attachment pages for anyone who may not edit that file (administrators and editors can), so visitors cannot browse a list of files.
 
 With Pro, files in a private or hidden space, and (since 2.2.3) files on a private topic or a private reply in any space, are served only through Jetonomy's download link, which checks that the viewer may read the topic. Pro adds a small `.htaccess` file to that file's own folder under `wp-content/uploads/jetonomy/`, so its direct address stops working on Apache and LiteSpeed servers. It does this in the background when the extension is switched on, when Pro is reactivated or updated, and whenever a space is saved as private or hidden; saving a space as public removes it again. Files in public spaces keep their normal, cacheable addresses.
 
