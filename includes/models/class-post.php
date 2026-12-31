@@ -1685,8 +1685,9 @@ class Post extends Model {
 	private static array $hidden_memo = array();
 
 	/**
-	 * Load, in one query, how many private topics of each space the viewer may not read. A space's stored counter
-	 * includes them, so every count shown to a visitor takes them off (Space::visible_post_count()).
+	 * Load, in one query, how many private topics of each space the viewer may not read, and in a second one, only while
+	 * members wait for their account to be deleted, how many topics are hidden with them. A space's stored counter
+	 * includes both, so every count shown to a visitor takes them off (Space::visible_post_count()).
 	 *
 	 * @since 2.2.3
 	 * @param int[]    $space_ids Spaces about to be shown.
@@ -1722,10 +1723,21 @@ class Post extends Model {
 		foreach ( $rows ?: array() as $row ) {
 			self::$hidden_memo[ "{$row->space_id}|{$user_id}" ] = (int) $row->n;
 		}
+
+		$authors = \Jetonomy\Privacy::hidden_author_ids( $user_id );
+		if ( ! $authors ) {
+			return;
+		}
+		$in = implode( ',', array_map( 'absint', $authors ) );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- as above; $in holds integers. Only topics the query above did not count.
+		$rows = static::db()->get_results( static::db()->prepare( 'SELECT p.space_id, COUNT(*) AS n FROM ' . static::table() . " p WHERE p.author_id IN ({$in}) AND p.space_id IN ({$ph}) AND p.status = 'publish' AND {$read_sql} GROUP BY p.space_id", ...array_merge( $ids, $read_vals ) ) );
+		foreach ( $rows ?: array() as $row ) {
+			self::$hidden_memo[ "{$row->space_id}|{$user_id}" ] += (int) $row->n;
+		}
 	}
 
 	/**
-	 * Private topics of one space the viewer may not read. Lists call warm_hidden_counts() first.
+	 * Topics of one space the viewer may not see. Lists call warm_hidden_counts() first.
 	 *
 	 * @since 2.2.3
 	 * @param int      $space_id Space.

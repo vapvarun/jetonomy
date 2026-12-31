@@ -182,6 +182,8 @@ class BlockedUser extends Model {
 	 * Unblock affordance, and avatar/permission checks would error on a null
 	 * author.
 	 *
+	 * Anonymous rows are left alone: the notice would tell the blocker who wrote them.
+	 *
 	 * Callers pass their own authored-text field list because the shapes differ
 	 * (a reply has no title). Everything else about the treatment is identical,
 	 * which is why it lives here once rather than per model.
@@ -192,7 +194,7 @@ class BlockedUser extends Model {
 	 * @param string[] $fields      Authored-text fields to empty when blocked.
 	 */
 	public static function apply_tombstone( object $row, array $blocked_ids, array $fields ): void {
-		$row->is_blocked_author = in_array( (int) ( $row->author_id ?? 0 ), $blocked_ids, true );
+		$row->is_blocked_author = empty( $row->is_anonymous ) && in_array( (int) ( $row->author_id ?? 0 ), $blocked_ids, true );
 
 		if ( ! $row->is_blocked_author ) {
 			return;
@@ -360,17 +362,23 @@ class BlockedUser extends Model {
 			return array( $paused_sql, array() );
 		}
 		$and = '' !== $paused_sql ? $paused_sql . ' AND ' : '';
+		// An anonymous topic, reply or notice stays: leaving it out would tell the blocker who wrote it.
+		$flag = array(
+			'author_id' => 'is_anonymous',
+			'actor_id'  => 'actor_anonymous',
+		)[ $column ] ?? '';
+		$anon = '' !== $flag ? ' OR ' . ( '' !== $alias ? $alias . '.' : '' ) . $flag . ' = 1' : '';
 
 		if ( count( $ids ) > self::INLINE_CAP ) {
 			return array(
 				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $col is built from a fixed alias/column, not user input; the %d placeholder still carries $viewer_id.
-				$and . "{$col} NOT IN (SELECT blocked_id FROM " . static::table() . ' WHERE blocker_id = %d)',
+				$and . "({$col} NOT IN (SELECT blocked_id FROM " . static::table() . " WHERE blocker_id = %d){$anon})",
 				array( $viewer_id ),
 			);
 		}
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- ids are absint()'d bigint-unsigned PK values from blocked_ids(); inlining (instead of %d placeholders) keeps $params empty so this fragment never shifts the ordinal position of a caller's own prepare() params.
-		return array( $and . "{$col} NOT IN (" . implode( ',', $ids ) . ')', array() );
+		return array( $and . "({$col} NOT IN (" . implode( ',', $ids ) . "){$anon})", array() );
 	}
 
 	/**

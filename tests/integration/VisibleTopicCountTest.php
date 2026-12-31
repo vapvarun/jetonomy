@@ -74,6 +74,22 @@ class VisibleTopicCountTest extends WP_UnitTestCase {
 		}
 	}
 
+	public function test_the_count_leaves_out_a_member_waiting_for_deletion(): void {
+		$this->topic( 'By someone else', array( 'author_id' => $this->member ) );
+		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		update_user_option( $this->asker, \Jetonomy\Privacy::PAUSE_OPTION, time() + DAY_IN_SECONDS );
+		\Jetonomy\Cache::reset_memos();
+		foreach ( array( array( 0, 1 ), array( $this->member, 1 ), array( $this->moderator, 1 ), array( $this->asker, 4 ), array( $admin, 4 ) ) as [ $viewer, $want ] ) {
+			wp_set_current_user( $viewer );
+			$this->assertSame( $want, Space::visible_post_count( Space::find( $this->space ) ), "viewer {$viewer}" );
+			$this->assertSame( $want, $this->rest( '/spaces/' . $this->space )['post_count'], "REST, viewer {$viewer}" );
+		}
+		delete_user_option( $this->asker, \Jetonomy\Privacy::PAUSE_OPTION );
+		\Jetonomy\Cache::reset_memos();
+		wp_set_current_user( 0 );
+		$this->assertSame( 2, Space::visible_post_count( Space::find( $this->space ) ), 'back after Cancel' );
+	}
+
 	public function test_a_members_numbers_match_the_list_on_their_profile(): void {
 		$public = $this->topic( 'Public two' );
 		$this->topic( 'Nobody knows', array( 'is_anonymous' => 1 ) );
@@ -112,6 +128,7 @@ class VisibleTopicCountTest extends WP_UnitTestCase {
 		for ( $i = 0; $i < 4; $i++ ) {
 			$ids[] = (int) Space::create( array( 'title' => "S{$i}", 'slug' => 'vc-' . $i . wp_generate_password( 6, false, false ), 'author_id' => $this->moderator ) );
 		}
+		\Jetonomy\Privacy::hidden_author_ids( $this->member ); // Read once per request, shared by every list.
 		$before = $wpdb->num_queries;
 		Post::warm_hidden_counts( $ids );
 		array_map( array( Post::class, 'hidden_count' ), $ids );

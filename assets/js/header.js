@@ -530,18 +530,19 @@
 			 * The overlay queries posts (space_slug + slug); the same endpoint
 			 * can return spaces (slug, no space_slug). Anything unrecognised
 			 * goes to the search page for the query, which is always a useful
-			 * destination - never a broken one.
+			 * destination - never a broken one. Slugs arrive already
+			 * encoded: encoding a non-Latin one again makes a dead link.
 			 */
 			function searchResultUrl(r, query) {
 				var base = (D && D.base) || '';
 				if (r && r.space_slug && r.slug) {
-					return base + '/s/' + encodeURIComponent(r.space_slug) + '/t/' + encodeURIComponent(r.slug) + '/';
+					return base + '/s/' + r.space_slug + '/t/' + r.slug + '/';
 				}
 				if (r && r.slug && r.category_id !== undefined) {
-					return base + '/s/' + encodeURIComponent(r.slug) + '/';
+					return base + '/s/' + r.slug + '/';
 				}
 				if (r && r.slug && r.space_id === undefined) {
-					return base + '/tag/' + encodeURIComponent(r.slug) + '/';
+					return base + '/tag/' + r.slug + '/';
 				}
 				return searchPageUrl(query);
 			}

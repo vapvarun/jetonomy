@@ -78,7 +78,7 @@ $crumbs = array(
 					$jt_tag_compose_url = add_query_arg(
 						'tag',
 						rawurlencode( $tag->slug ),
-						\Jetonomy\route_url( 'new-post', rawurlencode( $jt_tag_post_space ) )
+						\Jetonomy\route_url( 'new-post', $jt_tag_post_space )
 					);
 					?>
 					<a href="<?php echo esc_url( $jt_tag_compose_url ); ?>" class="jt-btn jt-btn-fill jt-btn-sm jt-ml-auto">

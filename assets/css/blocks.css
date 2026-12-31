@@ -784,6 +784,7 @@ details.jt-nav-category[open] > summary.jt-nav-category-title::after {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(max(200px, calc((100% - (var(--jt-sc-cols, 99) - 1) * var(--jt-space-3)) / var(--jt-sc-cols, 99))), 1fr));
 	gap: var(--jt-space-3);
+	margin-block-end: 24px; /* As .jt-feed-block. */
 }
 .jt-shortcode-space {
 	display: flex;

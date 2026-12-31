@@ -993,7 +993,7 @@ abstract class Base_Controller extends WP_REST_Controller {
 			'category_id'      => $space->category_id ? (int) $space->category_id : null,
 			'title'            => $space->title,
 			'slug'             => $space->slug,
-			'url'              => \Jetonomy\route_url( 'space', rawurlencode( (string) $space->slug ) ),
+			'url'              => \Jetonomy\route_url( 'space', (string) $space->slug ),
 			'description'      => $space->description ?? '',
 			'type'             => $space->type ?? 'forum',
 			'visibility'       => $space->visibility ?? 'public',
@@ -1196,7 +1196,7 @@ abstract class Base_Controller extends WP_REST_Controller {
 			'space_title'             => $space ? $space->title : '',
 			'space_slug'              => $space ? $space->slug : '',
 			// The post's page on the website, for sharing (additive, 2.2.2).
-			'url'                     => $space && ! empty( $post->slug ) ? \Jetonomy\route_url( 'post', rawurlencode( (string) $space->slug ), rawurlencode( (string) $post->slug ) ) : '',
+			'url'                     => $space && ! empty( $post->slug ) ? \Jetonomy\route_url( 'post', (string) $space->slug, (string) $post->slug ) : '',
 			// Tags as the website shows them; lists warm them in enrich_viewer_state() (additive, 2.2.2).
 			'tags'                    => array_map(
 				static fn( object $tag ): array => array(
@@ -1251,6 +1251,7 @@ abstract class Base_Controller extends WP_REST_Controller {
 		 * their old behaviour, so the flag is additive, never required.
 		 */
 		$data['can_block_author'] = $uid > 0
+			&& empty( $post->is_anonymous ) // The answer would say whether the author is staff.
 			&& $real_author_id > 0
 			&& $real_author_id !== $uid
 			&& ! user_can( $real_author_id, 'manage_options' )

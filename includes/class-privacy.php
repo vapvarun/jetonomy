@@ -251,7 +251,7 @@ class Privacy {
 				sprintf(
 					/* translators: %s: site name. */
 					__( '[%s] Your account deletion was cancelled', 'jetonomy' ),
-					wp_specialchars_decode( (string) get_option( 'blogname' ), ENT_QUOTES )
+					wp_specialchars_decode( (string) get_option( 'blogname' ), ENT_QUOTES ) // decode-ok: plain-text email subject.
 				),
 				__( 'Your account deletion was cancelled and your account is back to normal.', 'jetonomy' ) . "\n\n" . sprintf(
 					/* translators: %s: link to set a new password. */
@@ -401,7 +401,7 @@ class Privacy {
 			sprintf(
 				/* translators: 1: site name, 2: date. */
 				__( '[%1$s] Your account will be deleted on %2$s', 'jetonomy' ),
-				wp_specialchars_decode( (string) get_option( 'blogname' ), ENT_QUOTES ),
+				wp_specialchars_decode( (string) get_option( 'blogname' ), ENT_QUOTES ), // decode-ok: plain-text email subject.
 				self::date( $after )
 			),
 			self::wait_notice( $after ) . "\n\n" . sprintf(
@@ -595,11 +595,11 @@ class Privacy {
 		$replies = \Jetonomy\jetonomy_label( 'reply', true, true );
 		if ( $after ) {
 			/* translators: 1: date, 2: plural Topic label, lowercase, 3: plural Reply label, lowercase. */
-			return sprintf( __( 'Your account will be deleted on %1$s, with everything you posted: your %2$s, %3$s, votes and files. Private messages you sent stay in the other person\'s conversation, from a deleted account, without the photos and files you sent in them. Until then it is paused: you can\'t post, and others can\'t see your profile or posts. Changed your mind? Choose Cancel deletion in the app\'s Settings or on your Edit Profile page before that date.', 'jetonomy' ), self::date( $after ), $topics, $replies );
+			return sprintf( __( 'Your account will be deleted on %1$s, with everything you posted: your %2$s, %3$s, votes and files. Private messages you sent stay in the other person\'s conversation, from a deleted account, without the photos and files you sent in them. Until then it is paused: you can\'t post, and others can\'t see your profile or posts. You can cancel any time before that date.', 'jetonomy' ), self::date( $after ), $topics, $replies );
 		}
 		$days = max( 1, (int) round( (int) apply_filters( 'jetonomy_account_delete_wait', WEEK_IN_SECONDS, 0 ) / DAY_IN_SECONDS ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- documented in start_wait().
 		/* translators: 1: number of days, 2: plural Topic label, lowercase, 3: plural Reply label, lowercase. */
-		return sprintf( _n( 'After you confirm, your account is paused and deleted %1$d day later, with everything you posted: your %2$s, %3$s, votes and files. Private messages you sent stay in the other person\'s conversation, from a deleted account, without the photos and files you sent in them. You can cancel any time before then in the app\'s Settings or on your Edit Profile page.', 'After you confirm, your account is paused and deleted %1$d days later, with everything you posted: your %2$s, %3$s, votes and files. Private messages you sent stay in the other person\'s conversation, from a deleted account, without the photos and files you sent in them. You can cancel any time before then in the app\'s Settings or on your Edit Profile page.', $days, 'jetonomy' ), $days, $topics, $replies );
+		return sprintf( _n( 'After you confirm, your account is paused and deleted %1$d day later, with everything you posted: your %2$s, %3$s, votes and files. Private messages you sent stay in the other person\'s conversation, from a deleted account, without the photos and files you sent in them. You can cancel any time before then.', 'After you confirm, your account is paused and deleted %1$d days later, with everything you posted: your %2$s, %3$s, votes and files. Private messages you sent stay in the other person\'s conversation, from a deleted account, without the photos and files you sent in them. You can cancel any time before then.', $days, 'jetonomy' ), $days, $topics, $replies );
 	}
 
 	/**
@@ -1925,6 +1925,12 @@ class Privacy {
 			);
 		}
 		$request_id = (int) $state['request'];
+
+		// Removed from this site of a network and added back before the job ran: they keep their data.
+		if ( ! $request_id && is_multisite() && is_user_member_of_blog( $user_id ) ) {
+			delete_option( $key );
+			return;
+		}
 
 		if ( $request_id && get_userdata( $user_id ) ) {
 			$after = self::delete_after( $user_id );

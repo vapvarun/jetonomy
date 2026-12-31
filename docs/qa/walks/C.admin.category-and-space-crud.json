@@ -140,6 +140,38 @@
   "c-admin-category-and-space-crud.30": {
    "result": "pass",
    "evidence": "Space Settings tab (wp-admin, #ss-mature) and the website space-edit page (#jt-se-mature) both have a Mature content checkbox, off by default. Ticked in wp-admin and saved -> GET /spaces/309 is_mature true (settings mature 1 with require_approval, allow_voting, enable_prefixes, prefixes kept) and the website edit page showed it ticked; unticked on the website page and saved -> is_mature false and the admin tab unticked."
+  },
+  "c-admin-category-and-space-crud.32": {
+   "result": "pass",
+   "evidence": "2.2.3 walk at 431093d0 / 303f349f: Cover set and removed with the picker; page banner follows."
+  },
+  "c-admin-category-and-space-crud.33": {
+   "result": "pass",
+   "evidence": "2.2.3 walk at 431093d0 / 303f349f: 403 without the upload right; javascript: address 400."
+  },
+  "c-admin-category-and-space-crud.34": {
+   "result": "pass",
+   "evidence": "2.2.3 walk at 431093d0 / 303f349f: Compact: chips as before."
+  },
+  "c-admin-category-and-space-crud.35": {
+   "result": "pass",
+   "evidence": "2.2.3 walk at 431093d0 / 303f349f: Cards 3, 2 and 1 per row. Icon colour exists on top-level categories only, by design."
+  },
+  "c-admin-category-and-space-crud.36": {
+   "result": "pass",
+   "evidence": "2.2.3 walk at 431093d0 / 303f349f: Panel full width, one open at a time, aria-expanded, named button."
+  },
+  "c-admin-category-and-space-crud.37": {
+   "result": "pass",
+   "evidence": "2.2.3 walk at 431093d0 / 303f349f: Hidden-only and empty sub-categories get no card."
+  },
+  "c-admin-category-and-space-crud.38": {
+   "result": "pass",
+   "evidence": "2.2.3 walk at 431093d0 / 303f349f: Dark and right-to-left at 390 readable, label at the start edge."
+  },
+  "c-admin-category-and-space-crud.31": {
+   "result": "pass",
+   "evidence": "2.2.3 walk at 431093d0 / 303f349f: REST is_mature follows the box, saved with the real form. The old check also asked for a notice on the web page; there is none, only the app shows it."
   }
  },
  "proposed_checks": []

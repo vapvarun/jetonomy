@@ -1,85 +1,83 @@
 {
- "journey": "E.pro-license-and-lockstep",
- "free": "ab0a6b35",
- "pro": "5496b1f",
- "walked_at": "2026-12-22T06:46:20Z",
- "walker": "Sonnet walker A, Jetonomy 2.2.2 release scoped walk",
- "env": {
-  "mode": "combo",
-  "site": "http://localhost:8195",
-  "themes": [
-   "reign-theme"
-  ],
-  "viewports": [
-   1440,
-   390
-  ],
-  "schemes": [
-   "light",
-   "dark (checks that name it)"
-  ],
-  "browser": "headless Chromium via chrome-devtools MCP; REST/CLI checks via curl and WP-CLI",
-  "locale": "en_US"
- },
- "proposed_checks": [
-  "Define the expected behaviour when Free is newer than Pro (warning or not); checks .1/.10 currently contradict a Free-only patch release."
- ],
- "checks": {
-  "e-pro-license-and-lockstep.1": {
-   "result": "fail",
-   "evidence": "free:2.2.2 pro:2.2.1. Literal check fails; the release as tasked pairs these two versions - owner to confirm intended."
+  "journey": "E.pro-license-and-lockstep",
+  "free": "431093d0",
+  "pro": "303f349f",
+  "walked_at": "2026-12-31T17:00:00Z",
+  "walker": "Plugin QA (Claude), 2.2.3",
+  "env": {
+    "mode": "combo",
+    "site": "own Docker site, WordPress 7.2, PHP 8.5",
+    "themes": [
+      "buddyx"
+    ],
+    "viewports": [
+      1440,
+      390
+    ],
+    "schemes": [
+      "light",
+      "dark"
+    ],
+    "browser": "Chrome DevTools MCP, REST and wp-cli",
+    "locale": "en_US"
   },
-  "e-pro-license-and-lockstep.2": {
-   "result": "untested",
-   "evidence": "Deactivation forbidden (second walker)."
-  },
-  "e-pro-license-and-lockstep.3": {
-   "result": "untested",
-   "evidence": "Deactivated-free half not run. Both active: /jetonomy/v1/ and /jetonomy-pro/v1/ 200."
-  },
-  "e-pro-license-and-lockstep.4": {
-   "result": "pass",
-   "evidence": "audit-rest-routes: OK (no mutation routes missing REST_Auth)."
-  },
-  "e-pro-license-and-lockstep.5": {
-   "result": "untested",
-   "evidence": "No licence key; site runs JETONOMY_PRO_LICENSE_BYPASS (mu-plugin), so the tab has no key form."
-  },
-  "e-pro-license-and-lockstep.6": {
-   "result": "untested",
-   "evidence": "Same bypass: no key field or Expired state."
-  },
-  "e-pro-license-and-lockstep.7": {
-   "result": "untested",
-   "evidence": "Needs the bypass constant removed (config change not allowed)."
-  },
-  "e-pro-license-and-lockstep.8": {
-   "result": "pass",
-   "evidence": "Extensions: 17 cards, all toggles on, none disabled or blank."
-  },
-  "e-pro-license-and-lockstep.9": {
-   "result": "untested",
-   "evidence": "No store version newer to offer; plugin list shows 2.2.2 / 2.2.1, update none."
-  },
-  "e-pro-license-and-lockstep.10": {
-   "result": "fail",
-   "evidence": "With Free 2.2.2 + Pro 2.2.1 no drift warning on Plugins page or admin bar; code warns only when Free is older than Pro. No fatal."
-  },
-  "e-pro-license-and-lockstep.11": {
-   "result": "untested",
-   "evidence": "No multisite."
-  },
-  "e-pro-license-and-lockstep.12": {
-   "result": "untested",
-   "evidence": "Deleting Pro forbidden."
-  },
-  "e-pro-license-and-lockstep.13": {
-   "result": "untested",
-   "evidence": "Bypass state only (no key or buttons). Status table at 390 dark: no overflow."
-  },
-  "e-pro-license-and-lockstep.14": {
-   "result": "untested",
-   "evidence": "bob POST to licence tab and admin-post 403, no licence REST route; no key stored, so 'key never in source' not provable."
+  "proposed_checks": [],
+  "checks": {
+    "e-pro-license-and-lockstep.1": {
+      "result": "pass",
+      "evidence": "2.2.3 / 2.2.3."
+    },
+    "e-pro-license-and-lockstep.2": {
+      "result": "pass",
+      "evidence": "Free off: the named notice, all pages 200; on again: Pro is back."
+    },
+    "e-pro-license-and-lockstep.3": {
+      "result": "pass",
+      "evidence": "Routes 200 with both, 404 with Free off, never 500."
+    },
+    "e-pro-license-and-lockstep.4": {
+      "result": "pass",
+      "evidence": "audit-rest-routes: OK (no mutation routes missing REST_Auth)."
+    },
+    "e-pro-license-and-lockstep.5": {
+      "result": "untested",
+      "evidence": "Needs a real key; none used."
+    },
+    "e-pro-license-and-lockstep.6": {
+      "result": "pass",
+      "evidence": "Walked at 95c0f664 / 35c1f93, carried over. Invalid key text; expired state with date and Renew."
+    },
+    "e-pro-license-and-lockstep.7": {
+      "result": "pass",
+      "evidence": "Walked at 95c0f664 / 35c1f93, carried over. Grace with days left, then the clear message; good key clears it (stand-in store)."
+    },
+    "e-pro-license-and-lockstep.8": {
+      "result": "pass",
+      "evidence": "Every extension can be switched on, no blank card."
+    },
+    "e-pro-license-and-lockstep.9": {
+      "result": "untested",
+      "evidence": "Needs the live store."
+    },
+    "e-pro-license-and-lockstep.10": {
+      "result": "pass",
+      "evidence": "Pro 2.2.3 with Free 2.2.2: notice names both versions, Pro off, site runs. Free 2.2.4 with Pro 2.2.3: no notice, Pro works."
+    },
+    "e-pro-license-and-lockstep.11": {
+      "result": "untested",
+      "evidence": "No network site in this walk."
+    },
+    "e-pro-license-and-lockstep.12": {
+      "result": "pass",
+      "evidence": "uninstall.php run by hand. Remove data off: 20 Pro tables and 18 options kept. On: 0 tables, 0 options, 0 jobs; 23 Free tables, 19 Free options and 16 topics untouched."
+    },
+    "e-pro-license-and-lockstep.13": {
+      "result": "pass",
+      "evidence": "License screen 1440 and 390 without overflow. wp-admin has no dark mode."
+    },
+    "e-pro-license-and-lockstep.14": {
+      "result": "pass",
+      "evidence": "No licence route for members; settings 403/401; screen refused; key in no page."
+    }
   }
- }
 }

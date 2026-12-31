@@ -462,7 +462,7 @@ class Blocks {
 		if ( $space_id > 0 && class_exists( Space::class ) ) {
 			$space = Space::find( $space_id );
 			if ( $space && ! empty( $space->slug ) ) {
-				$link = route_url( 'space', rawurlencode( (string) $space->slug ) );
+				$link = route_url( 'space', (string) $space->slug );
 				if ( '' === $custom_title ) {
 					$heading_text = sprintf( /* translators: 1: space title, 2: plural topic label. */ __( '%1$s · %2$s', 'jetonomy' ), (string) ( $space->title ?? '' ), \Jetonomy\jetonomy_label( 'topic', true ) );
 				}
@@ -545,7 +545,7 @@ class Blocks {
 		if ( '' === $slug || '' === $title ) {
 			return '';
 		}
-		$url        = route_url( 'space', rawurlencode( $slug ) );
+		$url        = route_url( 'space', $slug );
 		$is_active  = $slug === $active_slug;
 		$aria_attr  = $is_active ? ' aria-current="page"' : '';
 		$active_cls = $is_active ? ' is-active' : '';

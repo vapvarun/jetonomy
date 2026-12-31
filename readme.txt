@@ -306,18 +306,27 @@ Topic counts match what each visitor can see, clearer notification settings, and
 * Fix      - When a login ends while a forum page is open, the next click on Notifications or another members-only page opens the login page instead of a broken one.
 * Fix      - While an account waits for deletion, its replies say "This content is not available" and name nobody, on the page, in the API and in search engine data.
 * Fix      - Deleting a member also deletes the notifications that carry their name.
-* Fix      - While an account waits for deletion the member gets no notifications or emails, and their topics are left out of reply search and other members' Replies tabs.
+* Fix      - While an account waits for deletion the member gets no notifications or emails, and their topics are left out of reply search, other members' Replies tabs and a space's topic count.
 * Fix      - An account deletion continues after Jetonomy was switched off for any length of time.
 * Fix      - Cancel deletion in the email opens its own page with one button, so it works with BuddyNext too.
 * Fix      - The Delete Users screen says when a member's topics and replies are deleted too, and Deletion pending filters only the users table.
+* Fix      - On communities in Arabic, Hindi, Russian and other non-Latin languages, tag links, RSS links, header search results, API links and the address given to search engines open the right page instead of Page not found.
+* Fix      - Search can be filtered by a tag with a non-Latin name, and a tag page's browser title shows the tag's name.
+* Fix      - Right-to-left: code in topics and replies starts at the left on BuddyX.
+* Fix      - Space List block: the same space below it as the other blocks.
+* Fix      - The Show more icons button in wp-admin has the same look as the buttons beside it.
 * Fix      - The mobile app shows the site's name as typed when it has "&" or an apostrophe.
 * Security - Anonymous topics and replies keep their author private in one more place.
+* Security - Community uploads are left out of WordPress's own attachment pages, embeds and media lists for everyone who may not edit the file. Editors and administrators still see them.
+* Security - Blocking a member no longer changes how anonymous topics, replies and their notifications look.
+* Security - The route that renews a page's REST key answers the site's own pages only.
 * Security - The license library no longer stores the license holder's name and email, and removes them where an older version stored them.
 * Dev      - `GET /bookmarks` sends each saved topic in the same shape as the other topic lists, with `bookmarked_at`.
 * Dev      - `post_count` on a space, and `post_count` and `reply_count` on a member, are in the REST API the numbers the current user can read.
 * Dev      - `GET /leaderboards` sends `trust_level_name` and `trust_level_label` (the name on your site) for each member.
 * Dev      - `GET /account/delete`, `POST /account/delete` and `POST /account/delete/cancel`; `/app/config` sends `account_deletion`. Filters `jetonomy_account_delete_wait`, `jetonomy_account_delete_batch` and `jetonomy_account_delete_gap`.
 * Dev      - The `jetonomy_delete_account_network_wide` filter is removed: on multisite a member who deletes their own account leaves this site only.
+* Fix      - Multisite: a member removed from a site and added back keeps their topics when the clean-up had not run yet.
 * Dev      - New filter `jetonomy_trust_level_unlocks` adds lines to what a level unlocks in Settings > Permissions.
 * Compat   - Released together with Jetonomy Pro 2.2.3. Install both updates together.
 

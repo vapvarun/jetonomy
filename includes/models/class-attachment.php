@@ -128,6 +128,16 @@ class Attachment {
 	}
 
 	public static function find( int $link_id ): ?object {
+		foreach ( static::$cache as $objects ) { // Rows a list already loaded this request.
+			foreach ( $objects as $links ) {
+				foreach ( $links as $link ) {
+					if ( (int) $link->id === $link_id ) {
+						return $link;
+					}
+				}
+			}
+		}
+
 		global $wpdb;
 		$table = static::table();
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
@@ -397,6 +407,20 @@ class Attachment {
 		$table = static::table();
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE attachment_id = %d", $attachment_id ) );
+	}
+
+	/**
+	 * Link rows of one media item, across every post and reply.
+	 *
+	 * @since 2.2.3
+	 * @param int $attachment_id WP attachment id.
+	 * @return object[]
+	 */
+	public static function links_to( int $attachment_id ): array {
+		global $wpdb;
+		$table = static::table();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE attachment_id = %d", $attachment_id ) );
 	}
 
 	/**

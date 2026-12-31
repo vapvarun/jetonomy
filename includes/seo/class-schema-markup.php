@@ -387,7 +387,7 @@ class Schema_Markup {
 			return null;
 		}
 
-		$tag_url = \Jetonomy\route_url( 'tag', rawurlencode( $tag->slug ) );
+		$tag_url = \Jetonomy\route_url( 'tag', $tag->slug );
 
 		// Top 10 recent posts under this tag — gives the schema a real
 		// itemListElement instead of an empty container. Capped at 10 so a
@@ -505,7 +505,7 @@ class Schema_Markup {
 			if ( $tag ) {
 				$items[] = array(
 					'name' => '#' . $tag->name,
-					'url'  => \Jetonomy\route_url( 'tag', rawurlencode( $tag->slug ) ),
+					'url'  => \Jetonomy\route_url( 'tag', $tag->slug ),
 				);
 			}
 		}

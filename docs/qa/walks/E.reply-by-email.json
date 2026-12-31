@@ -59,8 +59,8 @@
    "evidence": "Extension off 404 rest_no_route; IMAP configured 400 inbound_method_disabled; IMAP unconfigured 503."
   },
   "e-reply-by-email.9": {
-   "result": "fail",
-   "evidence": "No To: answers 400 'No reply token found in To address.' not 'No To address found in payload.' (that string is not in code; likely stale runbook). No-token and empty-body as stated."
+   "result": "pass",
+   "evidence": "2.2.3 walk at 431093d0 / 303f349f: Both 400 texts."
   },
   "e-reply-by-email.10": {
    "result": "pass",
@@ -89,6 +89,10 @@
   "e-reply-by-email.16": {
    "result": "untested",
    "evidence": "Webhook: Arabic and 5000-char bodies stored and shown without mojibake. QP/base64 decoding is IMAP only: no mailbox."
+  },
+  "e-reply-by-email.17": {
+   "result": "pass",
+   "evidence": "2.2.3 walk at 431093d0 / 303f349f: success:true, nothing posted, mail says why."
   }
  }
 }
