@@ -128,6 +128,16 @@ class Attachment {
 	}
 
 	public static function find( int $link_id ): ?object {
+		foreach ( static::$cache as $objects ) { // Rows a list already loaded this request.
+			foreach ( $objects as $links ) {
+				foreach ( $links as $link ) {
+					if ( (int) $link->id === $link_id ) {
+						return $link;
+					}
+				}
+			}
+		}
+
 		global $wpdb;
 		$table = static::table();
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared

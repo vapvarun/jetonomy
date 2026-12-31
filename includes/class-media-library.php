@@ -69,6 +69,9 @@ class Media_Library {
 		// on /wp/v2/media requests.
 		add_filter( 'rest_attachment_query', array( $this, 'hide_community_media_from_rest_list' ) );
 		add_filter( 'rest_prepare_attachment', array( $this, 'hide_community_media_from_rest_item' ), 10, 2 );
+		// Before core's redirect_canonical() (10).
+		add_action( 'template_redirect', array( $this, 'hide_community_media_page' ), 1 );
+		add_filter( 'oembed_request_post_id', array( $this, 'hide_community_media_from_oembed' ) );
 
 		if ( ! is_admin() ) {
 			return;
@@ -123,6 +126,47 @@ class Media_Library {
 			),
 			404
 		);
+	}
+
+	/**
+	 * Whether the viewer gets "not found" for a community upload's own WordPress page.
+	 *
+	 * @param int $attachment_id Post id, any type.
+	 */
+	private static function page_is_hidden( int $attachment_id ): bool {
+		return 'attachment' === get_post_type( $attachment_id )
+			&& get_post_meta( $attachment_id, self::META_FLAG, true )
+			&& ! current_user_can( 'edit_post', $attachment_id );
+	}
+
+	/**
+	 * Answer a community upload's attachment page as "not found", like the REST item above.
+	 *
+	 * @since 2.2.3
+	 */
+	public function hide_community_media_page(): void {
+		$object = get_queried_object();
+		if ( ! $object instanceof \WP_Post || ! self::page_is_hidden( (int) $object->ID ) ) {
+			return;
+		}
+		global $wp_query;
+		$wp_query->set_404();
+		$wp_query->post  = null; // set_404() keeps the loaded file for the theme's loop.
+		$wp_query->posts = array();
+		status_header( 404 );
+		nocache_headers();
+		remove_action( 'template_redirect', 'redirect_canonical' ); // On a 404 it looks the id up again and redirects.
+	}
+
+	/**
+	 * Leave community uploads out of core's oEmbed answers.
+	 *
+	 * @since 2.2.3
+	 * @param int $post_id Post id core found for the URL.
+	 * @return int 0 when the viewer may not see it.
+	 */
+	public function hide_community_media_from_oembed( $post_id ): int {
+		return self::page_is_hidden( (int) $post_id ) ? 0 : (int) $post_id;
 	}
 
 	/**

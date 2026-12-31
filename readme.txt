@@ -312,6 +312,7 @@ Topic counts match what each visitor can see, clearer notification settings, and
 * Fix      - The Delete Users screen says when a member's topics and replies are deleted too, and Deletion pending filters only the users table.
 * Fix      - The mobile app shows the site's name as typed when it has "&" or an apostrophe.
 * Security - Anonymous topics and replies keep their author private in one more place.
+* Security - Community uploads are left out of WordPress's own attachment pages and embeds for visitors and members.
 * Security - The license library no longer stores the license holder's name and email, and removes them where an older version stored them.
 * Dev      - `GET /bookmarks` sends each saved topic in the same shape as the other topic lists, with `bookmarked_at`.
 * Dev      - `post_count` on a space, and `post_count` and `reply_count` on a member, are in the REST API the numbers the current user can read.
