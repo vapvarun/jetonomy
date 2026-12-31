@@ -83,6 +83,9 @@ class Privacy {
 		add_filter( 'user_request_action_email_content', array( __CLASS__, 'request_email_note' ), 10, 2 );
 		add_filter( 'user_request_action_confirmed_message', array( __CLASS__, 'confirmed_message' ), 10, 2 );
 
+		// The emailed Cancel link. Before 5, where a companion plugin may send Jetonomy's profile pages to its own.
+		add_action( 'template_redirect', array( __CLASS__, 'cancel_page' ), 1 );
+
 		// A paused member changes nothing in the community until they cancel.
 		add_filter( 'rest_request_before_callbacks', array( __CLASS__, 'refuse_paused_writes' ), 10, 3 );
 	}
@@ -269,6 +272,47 @@ class Privacy {
 		return true;
 	}
 
+	/** Query var, and nonce, of the page the "will be deleted" email links to. */
+	private const CANCEL_PAGE = 'jetonomy_cancel_deletion';
+
+	/**
+	 * The page behind the emailed Cancel link: the date and one button, for the signed-in member. Opening it changes
+	 * nothing (mail scanners open links); only the button cancels. A page of its own, so it works whichever plugin
+	 * shows the member's profile.
+	 */
+	public static function cancel_page(): void {
+		if ( ! isset( $_GET[ self::CANCEL_PAGE ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- opens a page; the button below is checked.
+			return;
+		}
+		$url     = add_query_arg( self::CANCEL_PAGE, '1', home_url( '/' ) );
+		$user_id = get_current_user_id();
+		if ( ! $user_id ) {
+			wp_safe_redirect( wp_login_url( $url ) );
+			exit;
+		}
+		$title = __( 'Cancel deletion', 'jetonomy' );
+		$home  = '<p><a href="' . esc_url( home_url( '/' ) ) . '">' . esc_html__( 'Back to the site', 'jetonomy' ) . '</a></p>';
+		if ( isset( $_POST['_wpnonce'] ) ) {
+			check_admin_referer( self::CANCEL_PAGE );
+			$done = self::cancel_account_deletion( $user_id );
+			$text = is_wp_error( $done ) ? $done->get_error_message() : __( 'Your account deletion was cancelled and your account is back to normal.', 'jetonomy' );
+			wp_die( '<p>' . esc_html( $text ) . '</p>' . $home, esc_html( $title ), array( 'response' => is_wp_error( $done ) ? 409 : 200 ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+		}
+		$state = self::deletion_status( $user_id );
+		if ( ! $state['can_cancel'] ) {
+			$text = 'deleting' === $state['status'] ? __( 'Your account is already being deleted, so it can no longer be cancelled.', 'jetonomy' ) : __( 'There is no account deletion to cancel.', 'jetonomy' );
+			wp_die( '<p>' . esc_html( $text ) . '</p>' . $home, esc_html( $title ), array( 'response' => 200 ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+		}
+		/* translators: %s: date. */
+		$text = $state['delete_after'] ? sprintf( __( 'Your account will be deleted on %s. Until then it is paused. Cancel the deletion and everything is as it was.', 'jetonomy' ), self::date( (int) $state['delete_after'] ) ) : self::wait_notice( 0 );
+		wp_die(
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped here; wp_nonce_field() is core's own field.
+			'<p>' . esc_html( $text ) . '</p><form method="post" action="' . esc_url( $url ) . '">' . wp_nonce_field( self::CANCEL_PAGE, '_wpnonce', true, false ) . '<p><button type="submit" class="button button-primary button-large">' . esc_html( $title ) . '</button></p></form>',
+			esc_html( $title ),
+			array( 'response' => 200 )
+		);
+	}
+
 	/**
 	 * The email link starts the wait only when opened signed in as the member who asked. Signed out, or signed in as
 	 * someone else, it shows "Sign in to confirm" and stops before core marks the request confirmed, so the same link
@@ -363,7 +407,7 @@ class Privacy {
 			self::wait_notice( $after ) . "\n\n" . sprintf(
 				/* translators: %s: link to the member's Edit Profile page. */
 				__( 'Didn\'t ask for this, or changed your mind? Cancel deletion here: %s', 'jetonomy' ),
-				route_url( 'edit-profile', (string) $user->user_nicename ) . '#account-deletion'
+				add_query_arg( self::CANCEL_PAGE, '1', home_url( '/' ) )
 			)
 		);
 
@@ -666,7 +710,7 @@ class Privacy {
 	 */
 	private static function log_unfinished( int $user_id, string $why ): void {
 		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-		error_log( "[Jetonomy] Deleting the data of user {$user_id} stopped: {$why}. Finish it in Tools > Erase Personal Data, then delete the user in Users." );
+		error_log( "[Jetonomy] Deleting the data of user {$user_id} stopped: {$why}. To finish it, " . ( get_userdata( $user_id ) ? 'delete the user in Users.' : 'run: wp jetonomy privacy purge-orphans' ) );
 	}
 
 	/**
@@ -1988,13 +2032,15 @@ class Privacy {
 	 * @param int[]|null $user_ids     The users being deleted.
 	 */
 	public function render_delete_screen_note( $current_user, $user_ids = null ): void {
-		unset( $current_user, $user_ids );
+		unset( $current_user );
+		$user_ids = array_map( 'intval', (array) $user_ids );
+		$asked    = array_filter( $user_ids, static fn( int $id ): bool => self::asked_to_delete_account( $id, true ) ); // The same question the delete asks.
+		$keep     = ! self::deletes_content() && ( ! $user_ids || count( $asked ) < count( $user_ids ) );
 		?>
 		<div class="jetonomy-delete-note">
 			<p><strong><?php esc_html_e( 'Jetonomy community data', 'jetonomy' ); ?></strong></p>
 			<p>
 				<?php
-				$keep = ! self::deletes_content();
 				echo esc_html(
 					sprintf(
 						/* translators: 1: plural Topic label, lowercase. 2: plural Reply label, lowercase. 3: plural Space label, lowercase. 4: singular Topic label, lowercase. */
@@ -2007,6 +2053,21 @@ class Privacy {
 				);
 				?>
 			</p>
+			<?php if ( $keep && $asked ) : ?>
+				<p>
+					<?php
+					echo esc_html(
+						sprintf(
+							/* translators: 1: member names. 2: plural Topic label, lowercase. 3: plural Reply label, lowercase. */
+							__( 'Asked to delete their own account, so their %2$s and %3$s are deleted too: %1$s.', 'jetonomy' ),
+							implode( ', ', array_map( '\Jetonomy\user_display_name', $asked ) ),
+							\Jetonomy\jetonomy_label( 'topic', true, true ),
+							\Jetonomy\jetonomy_label( 'reply', true, true )
+						)
+					);
+					?>
+				</p>
+			<?php endif; ?>
 		</div>
 		<?php
 	}

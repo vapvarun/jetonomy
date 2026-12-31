@@ -306,6 +306,11 @@ Topic counts match what each visitor can see, clearer notification settings, and
 * Fix      - When a login ends while a forum page is open, the next click on Notifications or another members-only page opens the login page instead of a broken one.
 * Fix      - While an account waits for deletion, its replies say "This content is not available" and name nobody, on the page, in the API and in search engine data.
 * Fix      - Deleting a member also deletes the notifications that carry their name.
+* Fix      - While an account waits for deletion the member gets no notifications or emails, and their topics are left out of reply search and other members' Replies tabs.
+* Fix      - An account deletion continues after Jetonomy was switched off for any length of time.
+* Fix      - Cancel deletion in the email opens its own page with one button, so it works with BuddyNext too.
+* Fix      - The Delete Users screen says when a member's topics and replies are deleted too, and Deletion pending filters only the users table.
+* Fix      - The mobile app shows the site's name as typed when it has "&" or an apostrophe.
 * Security - Anonymous topics and replies keep their author private in one more place.
 * Security - The license library no longer stores the license holder's name and email, and removes them where an older version stored them.
 * Dev      - `GET /bookmarks` sends each saved topic in the same shape as the other topic lists, with `bookmarked_at`.

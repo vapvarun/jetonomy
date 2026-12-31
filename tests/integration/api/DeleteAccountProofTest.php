@@ -76,7 +76,7 @@ class DeleteAccountProofTest extends WP_UnitTestCase {
 
 		$to_member = array_values( array_filter( $this->mails, static fn( $m ) => str_contains( $m['to'], get_userdata( $uid )->user_email ) ) );
 		$this->assertCount( 1, $to_member, 'one email to the member: the date and Cancel' );
-		$this->assertStringContainsString( '#account-deletion', $to_member[0]['message'], 'with a Cancel link' );
+		$this->assertStringContainsString( 'jetonomy_cancel_deletion=1', $to_member[0]['message'], 'with a Cancel link' );
 	}
 
 	public function test_a_wrong_password_changes_nothing(): void {

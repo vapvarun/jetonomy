@@ -1593,6 +1593,10 @@ class Notifier {
 			return false;
 		}
 
+		if ( \Jetonomy\Privacy::is_paused( $user_id ) ) {
+			return false; // Waiting for their account to be deleted: nothing is sent until they cancel.
+		}
+
 		// Master kill-switch — suppresses ALL email (web notifications unaffected).
 		if ( get_user_meta( $user_id, 'jetonomy_email_opt_out', true ) ) {
 			return false;
@@ -1629,6 +1633,9 @@ class Notifier {
 	 * @return bool
 	 */
 	public static function should_web( int $user_id, string $type, ?array $user_prefs = null, ?array $global_defaults = null ): bool {
+		if ( \Jetonomy\Privacy::is_paused( $user_id ) ) {
+			return false; // As in should_email(). Push follows the row.
+		}
 		if ( null === $user_prefs ) {
 			$user_prefs = self::user_prefs( $user_id );
 		}

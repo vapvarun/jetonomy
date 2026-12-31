@@ -4737,10 +4737,6 @@ msgstr ""
 msgid "Jetonomy Pro License"
 msgstr ""
 
-#: includes/admin/views/settings.php:1664
-msgid "Activate or manage your license key to receive Pro updates. Every Pro feature works with or without it."
-msgstr ""
-
 #: includes/admin/views/settings.php:1685
 #: includes/integrations/class-buddypress.php:1735
 msgid "BuddyPress"
@@ -15818,4 +15814,24 @@ msgstr ""
 #: theme.json
 msgctxt "Space size name"
 msgid "7"
+msgstr ""
+
+#: includes/admin/views/settings.php:1664
+msgid "Activate or manage your license key to receive Pro updates and use the mobile app. Everything else works with or without it."
+msgstr ""
+
+#: includes/class-privacy.php:294
+msgid "Back to the site"
+msgstr ""
+
+#. translators: %s: date.
+#: includes/class-privacy.php:307
+#, php-format
+msgid "Your account will be deleted on %s. Until then it is paused. Cancel the deletion and everything is as it was."
+msgstr ""
+
+#. translators: 1: member names. 2: plural Topic label, lowercase. 3: plural Reply label, lowercase.
+#: includes/class-privacy.php:2062
+#, php-format
+msgid "Asked to delete their own account, so their %2$s and %3$s are deleted too: %1$s."
 msgstr ""

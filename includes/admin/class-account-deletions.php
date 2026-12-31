@@ -23,7 +23,7 @@ final class Account_Deletions {
 
 	public function __construct() {
 		add_filter( 'views_users', array( $this, 'add_view' ) );
-		add_action( 'pre_get_users', array( $this, 'filter_view' ) );
+		add_filter( 'users_list_table_query_args', array( $this, 'filter_view' ) );
 		add_filter( 'manage_users_columns', array( $this, 'add_column' ) );
 		add_filter( 'manage_users_custom_column', array( $this, 'render_column' ), 10, 3 );
 		add_filter( 'user_row_actions', array( $this, 'row_action' ), 10, 2 );
@@ -68,21 +68,24 @@ final class Account_Deletions {
 	}
 
 	/**
-	 * Narrow the Users list to paused members, soonest deletion first unless the admin sorted by a column.
+	 * Narrow the Users list to paused members, soonest deletion first unless the admin sorted by a column. Only the
+	 * table's own query: another plugin's counts on the same screen are not ours to change.
 	 *
-	 * @param \WP_User_Query $query The Users screen query.
+	 * @param array<string,mixed> $args The Users table's query args.
+	 * @return array<string,mixed>
 	 */
-	public function filter_view( $query ): void {
-		if ( ! self::in_view() || ! function_exists( 'get_current_screen' ) || 'users' !== ( get_current_screen()->id ?? '' ) ) {
-			return;
+	public function filter_view( $args ) {
+		if ( ! self::in_view() || is_network_admin() ) {
+			return $args;
 		}
-		$query->set( 'meta_key', Privacy::pause_meta_key() );
-		$query->set( 'meta_compare', 'EXISTS' );
+		$args['meta_key']     = Privacy::pause_meta_key(); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- one indexed key, few rows.
+		$args['meta_compare'] = 'EXISTS';
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only sort arg.
 		if ( empty( $_GET['orderby'] ) ) {
-			$query->set( 'orderby', 'meta_value_num' );
-			$query->set( 'order', 'ASC' );
+			$args['orderby'] = 'meta_value_num';
+			$args['order']   = 'ASC';
 		}
+		return $args;
 	}
 
 	/**

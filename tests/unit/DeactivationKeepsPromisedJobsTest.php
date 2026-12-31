@@ -183,6 +183,28 @@ class DeactivationKeepsPromisedJobsTest extends WP_UnitTestCase {
 		\ActionScheduler::store()->delete_action( (string) $old );
 	}
 
+	/** A member's account deletion is queued again however long Jetonomy was off, or they stay paused for good. */
+	public function test_an_account_deletion_failed_long_ago_is_queued_again(): void {
+		global $wpdb;
+		$hook = \Jetonomy\Privacy::ERASE_HOOK;
+		$old  = (int) as_enqueue_async_action( $hook, array( 987654, 1 ), Queue::GROUP );
+		remove_all_actions( $hook );
+		$this->run_row( $old );
+		$at = gmdate( 'Y-m-d H:i:s', time() - 60 * DAY_IN_SECONDS );
+		$wpdb->update( $wpdb->prefix . 'actionscheduler_actions', array( 'last_attempt_gmt' => $at ), array( 'action_id' => $old ) ); // phpcs:ignore WordPress.DB
+
+		add_action( $hook, '__return_null' );
+		Queue::flag_recovery();
+		add_filter( 'wp_doing_cron', '__return_true' );
+		try {
+			$this->assertSame( 1, Queue::recover_kept_jobs() );
+		} finally {
+			remove_filter( 'wp_doing_cron', '__return_true' );
+		}
+		$this->assertTrue( Queue::is_pending( $hook, array( 987654, 1 ) ) );
+		Queue::cancel( $hook, array( 987654, 1 ) );
+	}
+
 	/**
 	 * Parallel recovery: 452 rows failed while Jetonomy was off. While the first request recovers them, a runner
 	 * completes the first copy and a second request starts on the same rows (the copy's store hook stands in for the

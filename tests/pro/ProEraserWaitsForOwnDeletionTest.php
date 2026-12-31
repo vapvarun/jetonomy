@@ -32,6 +32,7 @@ class ProEraserWaitsForOwnDeletionTest extends WP_UnitTestCase {
 				'created_at' => '2026-12-29 10:00:00',
 			)
 		);
+		wp_set_current_user( $uid );
 		$this->assertNotWPError( Privacy::request_account_deletion( get_userdata( $uid ), true ) );
 		$this->assertTrue( Privacy::is_paused( $uid ) );
 
