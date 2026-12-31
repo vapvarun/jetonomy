@@ -112,7 +112,9 @@ class AttachmentsPrivateLinksTest extends WP_UnitTestCase {
 		wp_set_current_user( $editor );
 		$batch = new \WP_REST_Request( 'GET', '/jetonomy-pro/v1/attachments/batch' );
 		$batch->set_query_params( array( 'object_type' => 'post', 'object_ids' => "{$secret},{$open}" ) );
-		$this->assertSame( array( $open ), array_keys( ( new Rest() )->batch( $batch )->get_data() ) );
+		$groups = ( new Rest() )->batch( $batch )->get_data();
+		$this->assertSame( array(), $groups[ $secret ] );
+		$this->assertCount( 1, $groups[ $open ] );
 
 		$attach = new \WP_REST_Request( 'POST', '/jetonomy-pro/v1/attachments' );
 		$attach->set_body_params( array( 'object_type' => 'post', 'object_id' => $this->topic( array( 'author_id' => $editor ) ), 'attachment_id' => (int) Attachment::find( $link )->attachment_id ) );

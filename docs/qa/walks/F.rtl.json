@@ -27,8 +27,8 @@
       "evidence": "Site language ar, bob: /community/, /community/s/general-discussion/, Arabic topic, /community/u/bob/ at 1440 (html dir=rtl, body direction rtl, community wrapper rtl, scrollWidth 1440 = clientWidth) and at 390 touch (dir rtl, scrollWidth 390 = clientWidth on all four)."
     },
     "f-rtl.2": {
-      "result": "fail",
-      "evidence": "2.2.3 walk at 431093d0 / 303f349f: Arabic topic at 1440 and 390, light and dark: all mirrored; code block is pushed right on BuddyX: card 10649370069 (low)."
+      "result": "pass",
+      "evidence": "2.2.3 re-check at 01e10e00 / 3b1a11f: Code in an Arabic topic at 390 on BuddyX starts at the left; the rest of the page was walked at 431093d0."
     },
     "f-rtl.3": {
       "result": "pass",

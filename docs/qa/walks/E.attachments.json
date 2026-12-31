@@ -1,8 +1,8 @@
 {
   "journey": "E.attachments",
-  "free": "431093d0",
-  "pro": "303f349f",
-  "walked_at": "2026-12-31T17:00:00Z",
+  "free": "01e10e00",
+  "pro": "3b1a11f",
+  "walked_at": "2026-12-31T18:30:00Z",
   "walker": "Plugin QA (Claude), 2.2.3",
   "env": {
     "mode": "combo",
@@ -36,8 +36,8 @@
       "evidence": "Photo as thumbnail, PDF as card with pages and size."
     },
     "e-attachments.4": {
-      "result": "fail",
-      "evidence": "Opens, Esc and overlay close and focus returns, scripts load only on click. Page picture stretched, zoom without effect on BuddyX, Tab leaves the dialog: card 10649308023."
+      "result": "pass",
+      "evidence": "2.2.3 re-check at 01e10e00 / 3b1a11f: Twenty Twenty-Five at 390: the page opens at full width in its own shape, zoom works both ways, all of it can be scrolled to, Shift+Tab stays in the dialog. Closing and load on click were walked at 431093d0, that code is unchanged."
     },
     "e-attachments.5": {
       "result": "pass",
@@ -52,16 +52,16 @@
       "evidence": "Same link twice: one row, 200 both times."
     },
     "e-attachments.8": {
-      "result": "fail",
-      "evidence": "Shows on the reply; one extra database read per file: card 10649323928."
+      "result": "pass",
+      "evidence": "2.2.3 re-check at 01e10e00 / 3b1a11f: Strip shows on the reply; a topic with five files makes one read of the attachments table."
     },
     "e-attachments.9": {
       "result": "pass",
       "evidence": "Guest: no button, 401 on upload; public file 200."
     },
     "e-attachments.10": {
-      "result": "fail",
-      "evidence": "Private space passes. To be walked again on the merged code."
+      "result": "pass",
+      "evidence": "2.2.3 re-check at 01e10e00 / 3b1a11f: Files of a private topic and a private reply: guest and another member get 404 from the download route and 403 from the uploads folder (Apache); author, moderator and admin get the file. A topic made private later is locked at once, and the background job locks older files."
     },
     "e-attachments.11": {
       "result": "pass",
@@ -76,8 +76,8 @@
       "evidence": "Long name wraps at 390 with its ending, 0 px overflow; Arabic name readable."
     },
     "e-attachments.14": {
-      "result": "fail",
-      "evidence": "Five wrap well at 390. A sixth is accepted without a message and lost: card 10649304572."
+      "result": "pass",
+      "evidence": "2.2.3 re-check at 01e10e00 / 3b1a11f: 390 on Slow 4G: six chosen files give one message and five chips; posting while they upload waits and all five arrive. A failed upload stops the post and shows the reason with Retry."
     },
     "e-attachments.15": {
       "result": "pass",
