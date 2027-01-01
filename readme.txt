@@ -280,6 +280,7 @@ Topic counts match what each visitor can see, clearer notification settings, and
 * Fix      - Erase Personal Data pressed while a member's own deletion waits no longer deletes their data early, and the deletion still completes on its date.
 * Fix      - A member who deletes their own account through another plugin, such as BuddyNext, now loses their topics and replies too, instead of keeping them as "Deleted account".
 * Compat   - Members who have no password need the latest app to use "I don't know my password"; until they update, they can delete their account from Edit Profile on the website.
+* Improve  - In the editor, the Forum Feed, Trending Topics, Space List, Leaderboard and Navigation blocks show the real block instead of a grey box.
 * Improve  - Account deletion runs in small background steps and removes everything the member posted, so even a very active member is deleted without timing out.
 * Improve  - When anyone deletes a user (the Users screen, WP-CLI or another plugin), Jetonomy clears that member's forum data in small background steps.
 * Improve  - Saved topics in the mobile app can show the author and the Resolved mark.

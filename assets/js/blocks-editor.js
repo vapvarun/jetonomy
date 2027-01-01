@@ -7,11 +7,11 @@
  * via support ticket: only Compose Topic showed up in the inserter because it
  * was the only block with an editor_script.)
  *
- * One file, one registerBlockType per block. Each `edit` returns a static
- * preview card (the real render lives server-side in class-blocks.php), so
- * dropping any of these blocks in the editor is fast and safe — no live REST.
+ * One file, one registerBlockType per block. List blocks show the real block,
+ * rendered by class-blocks.php; User Panel and Login differ per visitor, so
+ * they keep a static card.
  */
-( function ( blocks, element, blockEditor, components, i18n ) {
+( function ( blocks, element, blockEditor, components, i18n, serverSideRender ) {
 	'use strict';
 
 	var registerBlockType = blocks.registerBlockType;
@@ -25,12 +25,26 @@
 	var SelectControl     = components.SelectControl;
 	var __                = i18n.__;
 
-	function previewCard( label, hint, props ) {
-		return createElement( 'div',
-			useBlockProps( { className: 'jt-block-preview' } ),
-			createElement( 'div', { className: 'jt-block-preview-frame' },
-				createElement( 'p', { className: 'jt-block-preview-label' }, label ),
-				hint ? createElement( 'p', { className: 'jt-block-preview-hint' }, hint ) : null
+	function cardFrame( label, hint ) {
+		return createElement( 'div', { className: 'jt-block-preview-frame' },
+			createElement( 'p', { className: 'jt-block-preview-label' }, label ),
+			hint ? createElement( 'p', { className: 'jt-block-preview-hint' }, hint ) : null
+		);
+	}
+
+	function previewCard( label, hint ) {
+		return createElement( 'div', useBlockProps( { className: 'jt-block-preview' } ), cardFrame( label, hint ) );
+	}
+
+	// The real block, not clickable here; the card stays for when there is nothing to show yet.
+	function livePreview( block, attributes, label, hint ) {
+		return createElement( 'div', useBlockProps(),
+			createElement( components.Disabled, {},
+				createElement( serverSideRender, {
+					block: block,
+					attributes: attributes,
+					EmptyResponsePlaceholder: function () { return cardFrame( label, hint ); },
+				} )
 			)
 		);
 	}
@@ -107,7 +121,7 @@
 						a.showHeader ? textControl( __( 'Header title (optional)', 'jetonomy' ), a.title, function ( v ) { set( { title: v } ); } ) : null
 					)
 				),
-				previewCard( __( 'Jetonomy · Forum Feed', 'jetonomy' ), hint )
+				livePreview( 'jetonomy/forum-feed', a, __( 'Jetonomy · Forum Feed', 'jetonomy' ), hint )
 			);
 		},
 		save: function () { return null; },
@@ -129,7 +143,7 @@
 						a.showHeader ? textControl( __( 'Header title (optional)', 'jetonomy' ), a.title, function ( v ) { set( { title: v } ); } ) : null
 					)
 				),
-				previewCard( __( 'Jetonomy · Trending Topics', 'jetonomy' ), hint )
+				livePreview( 'jetonomy/trending', a, __( 'Jetonomy · Trending Topics', 'jetonomy' ), hint )
 			);
 		},
 		save: function () { return null; },
@@ -148,7 +162,7 @@
 						numberControl( __( 'Most columns (1 to 4)', 'jetonomy' ), a.columns, function ( v ) { set( { columns: Math.max( 0, Math.min( 4, v ) ) } ); }, __( 'Leave empty for as many as fit.', 'jetonomy' ) )
 					)
 				),
-				previewCard(
+				livePreview( 'jetonomy/space-list', a,
 					__( 'Jetonomy · Space List', 'jetonomy' ),
 					a.categoryId
 						? __( 'Filtered to category #', 'jetonomy' ) + a.categoryId
@@ -177,7 +191,7 @@
 						a.showHeader ? textControl( __( 'Header title (optional)', 'jetonomy' ), a.title, function ( v ) { set( { title: v } ); } ) : null
 					)
 				),
-				previewCard( __( 'Jetonomy · Leaderboard', 'jetonomy' ), __( 'Top members by reputation', 'jetonomy' ) )
+				livePreview( 'jetonomy/leaderboard', a, __( 'Jetonomy · Leaderboard', 'jetonomy' ), __( 'Top members by reputation', 'jetonomy' ) )
 			);
 		},
 		save: function () { return null; },
@@ -198,7 +212,7 @@
 						textControl( __( 'Title (optional)', 'jetonomy' ), a.title, function ( v ) { set( { title: v } ); } )
 					)
 				),
-				previewCard( __( 'Jetonomy · Navigation', 'jetonomy' ), __( 'Categories → spaces tree, permission-aware', 'jetonomy' ) )
+				livePreview( 'jetonomy/navigation', a, __( 'Jetonomy · Navigation', 'jetonomy' ), __( 'Categories → spaces tree, permission-aware', 'jetonomy' ) )
 			);
 		},
 		save: function () { return null; },
@@ -253,5 +267,6 @@
 	window.wp.element,
 	window.wp.blockEditor,
 	window.wp.components,
-	window.wp.i18n
+	window.wp.i18n,
+	window.wp.serverSideRender
 );
