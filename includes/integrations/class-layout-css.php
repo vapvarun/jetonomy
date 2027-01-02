@@ -89,16 +89,15 @@ class Layout_CSS {
 
 		// ── Page padding ──
 		// "None" pulls Jetonomy's outer wrapper to the viewport edge; "comfortable"
-		// adds a generous responsive inline padding. Theme Default → no rule.
+		// adds a generous responsive inline padding. Theme Default → no rule. Never `.jt-app`: the
+		// login box and every other Jetonomy block carry it too and would lose their own inner space.
 		$padding = isset( $settings['padding_preset'] ) ? (string) $settings['padding_preset'] : 'theme';
 		if ( 'none' === $padding ) {
 			$css .= 'body.jt-page #jetonomy-app,'
-				. 'body.jt-page .jt-app,'
 				. 'body.jt-page .jt-container'
 				. '{padding-inline:0;}';
 		} elseif ( 'comfortable' === $padding ) {
 			$css .= 'body.jt-page #jetonomy-app,'
-				. 'body.jt-page .jt-app,'
 				. 'body.jt-page .jt-container'
 				. '{padding-inline:clamp(16px,4vw,48px);}';
 		}
