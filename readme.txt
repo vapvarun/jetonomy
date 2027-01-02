@@ -330,6 +330,7 @@ Topic counts match what each visitor can see, clearer notification settings, and
 * Dev      - `GET /account/delete`, `POST /account/delete` and `POST /account/delete/cancel`; `/app/config` sends `account_deletion`. Filters `jetonomy_account_delete_wait`, `jetonomy_account_delete_batch` and `jetonomy_account_delete_gap`.
 * Dev      - The `jetonomy_delete_account_network_wide` filter is removed: on multisite a member who deletes their own account leaves this site only.
 * Fix      - Multisite: a member removed from a site and added back keeps their topics when the clean-up had not run yet.
+* Fix      - On sites that run on SQLite (WordPress Studio, Playground), the forum home lists its spaces, and deleting a member removes their uploads too.
 * Dev      - New filter `jetonomy_trust_level_unlocks` adds lines to what a level unlocks in Settings > Permissions.
 * Compat   - Released together with Jetonomy Pro 2.2.3. Install both updates together.
 
