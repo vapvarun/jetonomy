@@ -1300,7 +1300,7 @@ class Notifier {
 					'message'         => $message,
 				);
 				// Votes and reactions never name the voter; the callers' "Someone" was translated in their language.
-				if ( in_array( $type, array( 'vote_on_post', 'reaction' ), true ) ) {
+				if ( in_array( $type, Notification::SOMEONE_TYPES, true ) ) {
 					$extra['actor_display_name'] = __( 'Someone', 'jetonomy' );
 				}
 				self::send_email_notification( $user_id, $type, Message_Composer::compose( $row ), $object_type, $object_id, $url, $extra + self::email_context( $actor_id, $object_type, $object_id, $actor_anonymous, $reply, $post ) );

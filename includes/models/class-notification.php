@@ -18,6 +18,23 @@ class Notification extends Model {
 	}
 
 	/**
+	 * Notices that say "Someone": the recipient is never told who it was.
+	 */
+	public const SOMEONE_TYPES = array( 'vote_on_post', 'reaction' );
+
+	/**
+	 * The member a notice may show, 0 when it must not name one.
+	 *
+	 * `actor_id` stays on the row for the block and ban rules; every surface that shows a notice reads this.
+	 *
+	 * @param object $row Notification row (actor_id, actor_anonymous, type).
+	 * @return int
+	 */
+	public static function shown_actor( object $row ): int {
+		return ! empty( $row->actor_anonymous ) || in_array( (string) ( $row->type ?? '' ), self::SOMEONE_TYPES, true ) ? 0 : (int) ( $row->actor_id ?? 0 );
+	}
+
+	/**
 	 * Create a new notification.
 	 *
 	 * Automatically sets is_read to 0 and created_at if absent.

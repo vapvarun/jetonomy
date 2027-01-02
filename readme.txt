@@ -308,6 +308,7 @@ Topic counts match what each visitor can see, clearer notification settings, and
 * Fix      - With BuddyNext active, forums use the community's color when it differs from the theme's.
 * Fix      - When a login ends while a forum page is open, the next click on Notifications or another members-only page opens the login page instead of a broken one.
 * Fix      - While an account waits for deletion, its replies say "This content is not available" and name nobody, on the page, in the API and in search engine data.
+* Fix      - Notifications that say "Someone" voted or reacted show a neutral picture, on the page and in the app.
 * Fix      - Deleting a member also deletes the notifications that carry their name.
 * Fix      - While an account waits for deletion the member gets no notifications or emails, and their topics are left out of reply search, other members' Replies tabs and a space's topic count.
 * Fix      - An account deletion continues after Jetonomy was switched off for any length of time.
@@ -330,6 +331,7 @@ Topic counts match what each visitor can see, clearer notification settings, and
 * Dev      - `GET /account/delete`, `POST /account/delete` and `POST /account/delete/cancel`; `/app/config` sends `account_deletion`. Filters `jetonomy_account_delete_wait`, `jetonomy_account_delete_batch` and `jetonomy_account_delete_gap`.
 * Dev      - The `jetonomy_delete_account_network_wide` filter is removed: on multisite a member who deletes their own account leaves this site only.
 * Fix      - Multisite: a member removed from a site and added back keeps their topics when the clean-up had not run yet.
+* Fix      - On sites that run on SQLite (WordPress Studio, Playground), the forum home lists its spaces, and deleting a member removes their uploads too.
 * Dev      - New filter `jetonomy_trust_level_unlocks` adds lines to what a level unlocks in Settings > Permissions.
 * Compat   - Released together with Jetonomy Pro 2.2.3. Install both updates together.
 
