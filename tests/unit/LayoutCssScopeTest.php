@@ -49,8 +49,10 @@ class LayoutCssScopeTest extends WP_UnitTestCase {
 	public function test_page_padding_leaves_the_blocks_alone(): void {
 		foreach ( array( 'none', 'comfortable' ) as $preset ) {
 			$css = $this->rules( array( 'padding_preset' => $preset ) );
-			$this->assertStringContainsString( '#jetonomy-app', $css );
+			$this->assertStringContainsString( '.jt-container', $css );
 			$this->assertStringNotContainsString( '.jt-app', $css, 'The login box and the other blocks carry .jt-app.' );
 		}
+		$css = $this->rules( array( 'padding_preset' => 'none' ) );
+		$this->assertStringNotContainsString( '#jetonomy-app', $css, 'The theme may give the forum its page edge here.' );
 	}
 }

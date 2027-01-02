@@ -93,9 +93,8 @@ class Layout_CSS {
 		// login box and every other Jetonomy block carry it too and would lose their own inner space.
 		$padding = isset( $settings['padding_preset'] ) ? (string) $settings['padding_preset'] : 'theme';
 		if ( 'none' === $padding ) {
-			$css .= 'body.jt-page #jetonomy-app,'
-				. 'body.jt-page .jt-container'
-				. '{padding-inline:0;}';
+			// Only our own padding: #jetonomy-app may carry the theme's page edge (Reign).
+			$css .= 'body.jt-page .jt-container{padding-inline:0;}';
 		} elseif ( 'comfortable' === $padding ) {
 			$css .= 'body.jt-page #jetonomy-app,'
 				. 'body.jt-page .jt-container'
