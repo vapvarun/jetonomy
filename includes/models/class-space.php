@@ -1477,8 +1477,9 @@ class Space extends Model {
 		foreach ( array_chunk( array_keys( $counts ), 50 ) as $chunk ) {
 			$branches = array();
 			foreach ( $chunk as $category_id ) {
+				// A derived table, not a bracketed SELECT: SQLite sites refuse the brackets.
 				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- literal SQL, every value bound.
-				$branches[] = '(' . $db->prepare( "SELECT * FROM {$table} WHERE category_id = %d AND {$vis_where} ORDER BY sort_order ASC, title ASC LIMIT %d", $category_id, ...array_merge( $vis_values, array( $per_category ) ) ) . ')';
+				$branches[] = 'SELECT * FROM (' . $db->prepare( "SELECT * FROM {$table} WHERE category_id = %d AND {$vis_where} ORDER BY sort_order ASC, title ASC LIMIT %d", $category_id, ...array_merge( $vis_values, array( $per_category ) ) ) . ') c' . (int) $category_id;
 			}
 			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- each branch prepared above.
 			foreach ( $db->get_results( implode( ' UNION ALL ', $branches ) ) ?: array() as $row ) {

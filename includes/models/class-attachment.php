@@ -479,7 +479,7 @@ class Attachment {
 		}
 		$aside = "SELECT e.post_id FROM {$wpdb->postmeta} e INNER JOIN {$wpdb->postmeta} o ON o.post_id = e.post_id AND o.meta_key = %s AND o.meta_value = 'upload' WHERE e.meta_key = %s AND e.meta_value = %s LIMIT %d";
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared
-		$ids = $wpdb->get_col( $wpdb->prepare( "( {$own} ) UNION ( {$aside} ) LIMIT %d", \Jetonomy\Media_Library::META_ORIGIN, $user_id, $limit, \Jetonomy\Media_Library::META_ORIGIN, self::ERASE_OF, (string) $user_id, $limit, $limit ) );
+		$ids = $wpdb->get_col( $wpdb->prepare( "SELECT * FROM ( {$own} ) a UNION SELECT * FROM ( {$aside} ) b LIMIT %d", \Jetonomy\Media_Library::META_ORIGIN, $user_id, $limit, \Jetonomy\Media_Library::META_ORIGIN, self::ERASE_OF, (string) $user_id, $limit, $limit ) );
 		return array_map( 'intval', (array) $ids );
 	}
 
