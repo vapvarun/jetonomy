@@ -1,4 +1,4 @@
-# Copyright (C) 2026 Wbcom Designs
+# Copyright (C) 2027 Wbcom Designs
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-31T18:32:22+00:00\n"
+"POT-Creation-Date: 2027-01-02T03:28:59+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -4359,7 +4359,7 @@ msgstr ""
 #: includes/admin/views/settings.php:1293
 #: templates/partials/sidebar/trending.php:23
 #: templates/partials/sidebar/trending.php:25
-#: assets/js/blocks-editor.js:124
+#: assets/js/blocks-editor.js:138
 msgid "Trending"
 msgstr ""
 
@@ -7251,7 +7251,7 @@ msgid "Remove this custom avatar (falls back to Gravatar)"
 msgstr ""
 
 #: includes/class-blocks.php:180
-#: assets/js/blocks-editor.js:93
+#: assets/js/blocks-editor.js:107
 msgid "Forum Feed"
 msgstr ""
 
@@ -7268,7 +7268,7 @@ msgid "Display trending forum topics ranked by recent engagement (votes + replie
 msgstr ""
 
 #: includes/class-blocks.php:246
-#: assets/js/blocks-editor.js:145
+#: assets/js/blocks-editor.js:159
 msgid "Space List"
 msgstr ""
 
@@ -7285,7 +7285,7 @@ msgstr ""
 #: templates/partials/header.php:309
 #: templates/views/leaderboard.php:64
 #: templates/views/leaderboard.php:76
-#: assets/js/blocks-editor.js:169
+#: assets/js/blocks-editor.js:183
 msgid "Leaderboard"
 msgstr ""
 
@@ -12362,19 +12362,19 @@ msgstr ""
 
 #: includes/widgets/class-leaderboard-widget.php:54
 #: templates/views/leaderboard.php:85
-#: assets/js/blocks-editor.js:172
+#: assets/js/blocks-editor.js:186
 msgid "All time"
 msgstr ""
 
 #: includes/widgets/class-leaderboard-widget.php:55
 #: templates/views/leaderboard.php:86
-#: assets/js/blocks-editor.js:173
+#: assets/js/blocks-editor.js:187
 msgid "This month"
 msgstr ""
 
 #: includes/widgets/class-leaderboard-widget.php:56
 #: templates/views/leaderboard.php:87
-#: assets/js/blocks-editor.js:174
+#: assets/js/blocks-editor.js:188
 msgid "This week"
 msgstr ""
 
@@ -14103,7 +14103,7 @@ msgid "Name or username"
 msgstr ""
 
 #: templates/views/search.php:342
-#: assets/js/blocks-editor.js:97
+#: assets/js/blocks-editor.js:111
 msgid "Sort"
 msgstr ""
 
@@ -14683,7 +14683,7 @@ msgstr ""
 
 #: templates/views/space.php:404
 #: templates/views/tag.php:97
-#: assets/js/blocks-editor.js:100
+#: assets/js/blocks-editor.js:114
 msgid "Latest"
 msgstr ""
 
@@ -15378,165 +15378,165 @@ msgstr ""
 msgid "Delete the selected tags?"
 msgstr ""
 
-#: assets/js/blocks-editor.js:89
+#: assets/js/blocks-editor.js:103
 msgid "Filtered to space #"
 msgstr ""
 
-#: assets/js/blocks-editor.js:90
+#: assets/js/blocks-editor.js:104
 msgid "Latest topics from all spaces"
 msgstr ""
 
-#: assets/js/blocks-editor.js:94
-#: assets/js/blocks-editor.js:125
-#: assets/js/blocks-editor.js:146
-#: assets/js/blocks-editor.js:170
+#: assets/js/blocks-editor.js:108
+#: assets/js/blocks-editor.js:139
+#: assets/js/blocks-editor.js:160
+#: assets/js/blocks-editor.js:184
 msgid "Count"
 msgstr ""
 
-#: assets/js/blocks-editor.js:95
-#: assets/js/blocks-editor.js:126
+#: assets/js/blocks-editor.js:109
+#: assets/js/blocks-editor.js:140
 msgid "Space ID (0 = all)"
 msgstr ""
 
-#: assets/js/blocks-editor.js:101
+#: assets/js/blocks-editor.js:115
 msgid "Top voted"
 msgstr ""
 
-#: assets/js/blocks-editor.js:105
+#: assets/js/blocks-editor.js:119
 msgid "Show author photos and answered topics"
 msgstr ""
 
-#: assets/js/blocks-editor.js:106
-#: assets/js/blocks-editor.js:128
-#: assets/js/blocks-editor.js:176
+#: assets/js/blocks-editor.js:120
+#: assets/js/blocks-editor.js:142
+#: assets/js/blocks-editor.js:190
 msgid "Show header"
 msgstr ""
 
-#: assets/js/blocks-editor.js:107
-#: assets/js/blocks-editor.js:129
-#: assets/js/blocks-editor.js:177
+#: assets/js/blocks-editor.js:121
+#: assets/js/blocks-editor.js:143
+#: assets/js/blocks-editor.js:191
 msgid "Header title (optional)"
 msgstr ""
 
-#: assets/js/blocks-editor.js:110
+#: assets/js/blocks-editor.js:124
 msgid "Jetonomy · Forum Feed"
 msgstr ""
 
-#: assets/js/blocks-editor.js:121
+#: assets/js/blocks-editor.js:135
 msgid "day window"
 msgstr ""
 
-#: assets/js/blocks-editor.js:127
+#: assets/js/blocks-editor.js:141
 msgid "Window (days)"
 msgstr ""
 
-#: assets/js/blocks-editor.js:132
+#: assets/js/blocks-editor.js:146
 msgid "Jetonomy · Trending Topics"
 msgstr ""
 
-#: assets/js/blocks-editor.js:147
+#: assets/js/blocks-editor.js:161
 msgid "Category ID (0 = all)"
 msgstr ""
 
-#: assets/js/blocks-editor.js:148
+#: assets/js/blocks-editor.js:162
 msgid "Most columns (1 to 4)"
 msgstr ""
 
-#: assets/js/blocks-editor.js:148
+#: assets/js/blocks-editor.js:162
 msgid "Leave empty for as many as fit."
 msgstr ""
 
-#: assets/js/blocks-editor.js:152
+#: assets/js/blocks-editor.js:166
 msgid "Jetonomy · Space List"
 msgstr ""
 
-#: assets/js/blocks-editor.js:154
+#: assets/js/blocks-editor.js:168
 msgid "Filtered to category #"
 msgstr ""
 
-#: assets/js/blocks-editor.js:155
+#: assets/js/blocks-editor.js:169
 msgid "All public spaces"
 msgstr ""
 
-#: assets/js/blocks-editor.js:171
+#: assets/js/blocks-editor.js:185
 msgid "Period"
 msgstr ""
 
-#: assets/js/blocks-editor.js:180
+#: assets/js/blocks-editor.js:194
 msgid "Jetonomy · Leaderboard"
 msgstr ""
 
-#: assets/js/blocks-editor.js:180
+#: assets/js/blocks-editor.js:194
 msgid "Top members by reputation"
 msgstr ""
 
-#: assets/js/blocks-editor.js:193
+#: assets/js/blocks-editor.js:207
 msgid "Navigation"
 msgstr ""
 
-#: assets/js/blocks-editor.js:194
+#: assets/js/blocks-editor.js:208
 msgid "Show category headings"
 msgstr ""
 
-#: assets/js/blocks-editor.js:195
+#: assets/js/blocks-editor.js:209
 msgid "Collapsible sections"
 msgstr ""
 
-#: assets/js/blocks-editor.js:196
+#: assets/js/blocks-editor.js:210
 msgid "Show post counts"
 msgstr ""
 
-#: assets/js/blocks-editor.js:197
+#: assets/js/blocks-editor.js:211
 msgid "Hide empty categories"
 msgstr ""
 
-#: assets/js/blocks-editor.js:198
-#: assets/js/blocks-editor.js:216
-#: assets/js/blocks-editor.js:237
+#: assets/js/blocks-editor.js:212
+#: assets/js/blocks-editor.js:230
+#: assets/js/blocks-editor.js:251
 msgid "Title (optional)"
 msgstr ""
 
-#: assets/js/blocks-editor.js:201
+#: assets/js/blocks-editor.js:215
 msgid "Jetonomy · Navigation"
 msgstr ""
 
-#: assets/js/blocks-editor.js:201
+#: assets/js/blocks-editor.js:215
 msgid "Categories → spaces tree, permission-aware"
 msgstr ""
 
-#: assets/js/blocks-editor.js:214
+#: assets/js/blocks-editor.js:228
 msgid "User Panel"
 msgstr ""
 
-#: assets/js/blocks-editor.js:219
+#: assets/js/blocks-editor.js:233
 msgid "Defaults to \"Hi, {display name}\"."
 msgstr ""
 
-#: assets/js/blocks-editor.js:223
+#: assets/js/blocks-editor.js:237
 msgid "Jetonomy · User Panel"
 msgstr ""
 
-#: assets/js/blocks-editor.js:223
+#: assets/js/blocks-editor.js:237
 msgid "Logged-in profile card. Empty for guests."
 msgstr ""
 
-#: assets/js/blocks-editor.js:236
+#: assets/js/blocks-editor.js:250
 msgid "Login"
 msgstr ""
 
-#: assets/js/blocks-editor.js:239
+#: assets/js/blocks-editor.js:253
 msgid "Show register tab"
 msgstr ""
 
-#: assets/js/blocks-editor.js:242
+#: assets/js/blocks-editor.js:256
 msgid "Tab only appears if site allows new registrations."
 msgstr ""
 
-#: assets/js/blocks-editor.js:246
+#: assets/js/blocks-editor.js:260
 msgid "Jetonomy · Login"
 msgstr ""
 
-#: assets/js/blocks-editor.js:246
+#: assets/js/blocks-editor.js:260
 msgid "Quick login + register. Signed-in viewers see a greeting with links."
 msgstr ""
 
