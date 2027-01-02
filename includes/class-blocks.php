@@ -123,7 +123,7 @@ class Blocks {
 		wp_register_script(
 			'jetonomy-blocks-editor',
 			JETONOMY_URL . 'assets/js/blocks-editor.js',
-			array( 'wp-blocks', 'wp-element', 'wp-i18n', 'wp-block-editor', 'wp-components' ),
+			array( 'wp-blocks', 'wp-element', 'wp-i18n', 'wp-block-editor', 'wp-components', 'wp-server-side-render' ),
 			JETONOMY_VERSION,
 			true
 		);
@@ -131,11 +131,11 @@ class Blocks {
 
 		// Editor-only stylesheet — frames the preview cards + harmonises the
 		// Compose Topic mock so the family reads as one Jetonomy set in the
-		// inserter and on the canvas. Keeps live REST out of the editor.
+		// inserter and on the canvas.
 		wp_register_style(
 			'jetonomy-blocks-editor',
 			JETONOMY_URL . 'assets/css/blocks-editor.css',
-			array(),
+			array( 'jetonomy-blocks' ), // The list blocks show the real block in the editor.
 			JETONOMY_VERSION
 		);
 	}
