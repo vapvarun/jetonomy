@@ -145,10 +145,9 @@ class Community_Notification_Contract {
 		$payload = array(
 			'recipient_id'    => $user_id,
 			'type'            => $slug,
-			// The host names the member from this id, so an anonymous actor is 0
-			// (the message already says "Anonymous"). The self-notify guard above
-			// used the real id.
-			'actor_id'        => $actor_anonymous ? 0 : $actor_id,
+			// The host names the member from this id, so an anonymous actor and a "Someone
+			// voted" notice carry 0. The self-notify guard above used the real id.
+			'actor_id'        => $actor_anonymous || in_array( $type, Notification::SOMEONE_TYPES, true ) ? 0 : $actor_id,
 			'object_type'     => sanitize_key( $object_type ),
 			'object_id'       => max( 0, $object_id ),
 			'message'         => $message,

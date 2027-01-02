@@ -220,7 +220,7 @@ $settings_url = \Jetonomy\get_profile_action_url( 'notification-settings', get_c
 
 		<?php
 		// One load for every actor's profile + avatar on the page.
-		\Jetonomy\Avatar::prime( array_map( 'intval', wp_list_pluck( $notifications, 'actor_id' ) ) );
+		\Jetonomy\Avatar::prime( array_map( array( \Jetonomy\Models\Notification::class, 'shown_actor' ), $notifications ) );
 		?>
 		<div class="jt-card jt-card-flush jt-notif-list" data-jt-notif-list>
 			<?php foreach ( $notifications as $notif ) : ?>
@@ -232,7 +232,8 @@ $settings_url = \Jetonomy\get_profile_action_url( 'notification-settings', get_c
 				// message text) stops the real author's avatar/name/name-link
 				// leaking beside an "Anonymous replied…" message.
 				$jt_notif_anon = ! empty( $notif->actor_anonymous );
-				$actor         = ( $notif->actor_id && ! $jt_notif_anon ) ? get_userdata( (int) $notif->actor_id ) : null;
+				$jt_shown      = \Jetonomy\Models\Notification::shown_actor( $notif );
+				$actor         = $jt_shown ? get_userdata( $jt_shown ) : null;
 				$actor_name    = $jt_notif_anon ? __( 'Anonymous', 'jetonomy' ) : ( $actor ? \Jetonomy\user_display_name( $actor ) : __( 'Someone', 'jetonomy' ) );
 				$action_label  = ! empty( $notif->message )
 					? $notif->message
@@ -310,7 +311,7 @@ $settings_url = \Jetonomy\get_profile_action_url( 'notification-settings', get_c
 								);
 								?>
 							</span>
-						<?php elseif ( $jt_notif_anon ) : ?>
+						<?php elseif ( $jt_notif_anon || in_array( $notif->type, \Jetonomy\Models\Notification::SOMEONE_TYPES, true ) ) : ?>
 							<span class="jt-avatar jt-avatar-anon jt-avatar-sm jt-flex-shrink-0" aria-hidden="true">
 								<?php jetonomy_echo_icon( 'user', 18 ); ?>
 							</span>

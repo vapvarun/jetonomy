@@ -153,7 +153,7 @@ class Notifications_Controller extends Base_Controller {
 		$this->batch_load_users(
 			array_filter(
 				array_map(
-					static fn( $n ) => empty( $n->actor_anonymous ) ? (int) ( $n->actor_id ?? 0 ) : 0,
+					static fn( $n ) => Notification::shown_actor( $n ),
 					$notifications
 				)
 			)
@@ -342,7 +342,7 @@ class Notifications_Controller extends Base_Controller {
 		// the already-masked $message text) stops the real author's identity
 		// leaking through this enriched actor_* payload.
 		$is_actor_anonymous = ! empty( $notification->actor_anonymous );
-		$actor_id           = $is_actor_anonymous ? 0 : (int) ( $notification->actor_id ?? 0 );
+		$actor_id           = Notification::shown_actor( $notification );
 		$actor              = $actor_id ? get_userdata( $actor_id ) : null;
 
 		$object_type = $notification->object_type ?? '';
@@ -362,7 +362,7 @@ class Notifications_Controller extends Base_Controller {
 			// Enriched actor data (for app clients + JS rendering)
 			// Rebuilt in the reader's language; a row loaded through a list is already composed (compose() is idempotent).
 			'message'        => \Jetonomy\Notifications\Message_Composer::compose( $notification ),
-			'actor_name'     => $is_actor_anonymous ? __( 'Anonymous', 'jetonomy' ) : ( $actor ? \Jetonomy\user_display_name( $actor ) : __( 'System', 'jetonomy' ) ),
+			'actor_name'     => $is_actor_anonymous ? __( 'Anonymous', 'jetonomy' ) : ( $actor ? \Jetonomy\user_display_name( $actor ) : ( in_array( $notification->type ?? '', Notification::SOMEONE_TYPES, true ) ? __( 'Someone', 'jetonomy' ) : __( 'System', 'jetonomy' ) ) ),
 			'actor_avatar'   => $actor ? \Jetonomy\Avatar::display_url( $actor_id, 64 ) : '',
 			'actor_login'    => $actor ? \Jetonomy\user_handle( $actor ) : '',
 			'time_ago'       => $notification->created_at ? \Jetonomy\time_ago( (string) $notification->created_at ) : '',
